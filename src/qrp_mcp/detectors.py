@@ -7902,7 +7902,26 @@ STRONGSWAN_HYBRIDS = {
     for kw in ike.STRONGSWAN_GROUPS for n in range(1, 8) for pq, param in _STRONGSWAN_PQ.items()}
 for _name, _halves in STRONGSWAN_HYBRIDS.items():
     HYBRIDS.setdefault(_name, (_name, _halves))
-_STRONGSWAN_PROPOSAL = re.compile(r"[\w-]*\bke[1-7]_mlkem(?:512|768|1024)\b[\w-]*", re.I)
+_STRONGSWAN_KE = re.compile(r"(?<![A-Za-z0-9])ke[1-7]_mlkem(?:512|768|1024)(?![A-Za-z0-9])", re.I)
+
+
+def _strongswan_proposals(line: str) -> list[str]:
+    """The dash-joined proposals holding a keN_mlkem keyword, widened from the keyword outwards.
+    A pattern that widened from every position (`[\\w-]*ke...`) took quadratic time on a long
+    minified line (MasterKale/SimpleWebAuthn in the corpus, 30.11.2026)."""
+    if "_mlkem" not in line.lower():
+        return []
+    spans: list[tuple[int, int]] = []
+    for m in _STRONGSWAN_KE.finditer(line):
+        if spans and m.start() < spans[-1][1]:
+            continue
+        start, end = m.start(), m.end()
+        while start > 0 and (line[start - 1].isalnum() or line[start - 1] in "_-"):
+            start -= 1
+        while end < len(line) and (line[end].isalnum() or line[end] in "_-"):
+            end += 1
+        spans.append((start, end))
+    return [line[a:b] for a, b in spans]
 # Rows 477, 478: a composite ML-DSA signature (RFC 10073) is a hybrid too, named by its name,
 # its label or its OID; one table (oids.COMPOSITE_ML_DSA), the name as the entry's name.
 for _oid, (_name, _label, _halves, _) in oids.COMPOSITE_ML_DSA.items():
@@ -7985,8 +8004,8 @@ def scan_hybrid_names(line: str) -> list[str]:
         if name not in out:
             out.append(name)
     # Rows 637, 608: a strongSwan proposal's initial methods, each with each additional ML-KEM.
-    for proposal in _STRONGSWAN_PROPOSAL.finditer(line):
-        tokens = proposal.group(0).lower().split("-")
+    for proposal in _strongswan_proposals(line):
+        tokens = proposal.lower().split("-")
         initial = [t for t in tokens if t in ike.STRONGSWAN_GROUPS]
         extra = [t for t in tokens if re.fullmatch(r"ke[1-7]_mlkem(?:512|768|1024)", t)]
         for kw in initial:

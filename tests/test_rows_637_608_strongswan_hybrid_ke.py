@@ -83,3 +83,13 @@ def test_the_hybrid_lines_are_not_counted_as_exposed(tmp_path):
     # left above 1 is the modp2048 line counted once per view (row 609, for decision).
     control = _block(tmp_path, "ecp256")["mandates"]["nist-ir-8547"]
     assert block["hndl_exposed"] == control["hndl_exposed"]
+
+
+def test_a_long_minified_line_is_read_in_time(tmp_path):
+    # The first pattern widened from every position and took quadratic time on a long line of
+    # word characters (MasterKale/SimpleWebAuthn, corpus run of 30.11.2026).
+    import time
+    (tmp_path / "bundle.min.js").write_text("var a=\"" + "x25519" + "a" * 200000 + "\";\n")
+    start = time.monotonic()
+    scan_directory(tmp_path)
+    assert time.monotonic() - start < 30
