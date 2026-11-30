@@ -481,7 +481,31 @@ LEAD_RULES = {
     "key_file_from_environment": ("a key or certificate file whose path is read from an "
                                   "environment variable at run time: the file is not known "
                                   "from the files read"),
+    "strongswan_credential": ("a swanctl.conf `certs`, `cacerts`, `cacert` or `pubkeys` entry, "
+                              "each of its list, followed where strongSwan reads it: swanctl/x509, "
+                              "swanctl/x509ca or swanctl/pubkey beside swanctl.conf"),
 }
+# Row 638: swanctl.conf(5) reads `certs` "from the swanctl/x509 directory", `cacerts` and an
+# authority's `cacert` "from the swanctl/x509ca directory", `pubkeys` "from the swanctl/pubkey
+# directory" (docs.strongswan.org/docs/latest/swanctl/swanctlConf.html, read 30.11.2026); each a
+# comma-separated list, also written inside a one-line section (`local { certs = a.pem }`).
+_SWANCTL_DIRS = {"certs": "x509", "cacerts": "x509ca", "cacert": "x509ca", "pubkeys": "pubkey"}
+_SWANCTL_CREDENTIAL = re.compile(r"^[^=]*?(?:^|[{\s])(certs|cacerts|cacert|pubkeys)\s*=\s*"
+                                 r"([^{}=]+?)\s*\}*\s*$", re.I)
+
+
+def _swanctl_dir(rel: str) -> str | None:
+    """The swanctl directory of a swanctl configuration: the directory of swanctl.conf, or the
+    one above conf.d for a file included from there."""
+    path = PurePosixPath(rel)
+    if path.name == "swanctl.conf":
+        return str(path.parent)
+    if path.suffix == ".conf" and path.parent.name == "conf.d" and \
+            path.parent.parent.name in ("swanctl", "strongswan"):
+        return str(path.parent.parent)
+    return None
+
+
 LEADS_MEANING = (
     "the leads the files read point to -- an include directive, a key or certificate file named "
     "by path or read from an environment variable -- each followed to the files this scan read: "
@@ -523,7 +547,7 @@ def fixed_setting(lead: dict[str, Any]) -> bool:
     taken from the scanned file (`zzhost.corp.example: certs/c.pem`), which is source text and is
     masked below `full` (review B2, 18.11)."""
     setting, rule = str(lead.get("setting") or ""), lead.get("rule")
-    if rule == "include" or rule == "key_file_from_environment":
+    if rule in ("include", "key_file_from_environment", "strongswan_credential"):
         return True
     return bool(_FIXED_SPACE_SETTING.fullmatch(setting) or _FIXED_SSH_SETTING.fullmatch(setting)
                 or _FIXED_CODE_LOAD.fullmatch(setting + "("))
@@ -611,6 +635,7 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
             continue
         including = (config and suffix in _INCLUDE_SUFFIXES and name not in _NOT_INCLUDING
                      and not name.startswith("Dockerfile"))
+        swan_dir = _swanctl_dir(rel) if config else None
         for n, raw in enumerate(text.splitlines(), 1):
             line = raw.strip()
             if not line or line.startswith(_COMMENT):
@@ -630,6 +655,18 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
                         if target:
                             add("include", rel, n, m.group(1), target,
                                 _resolve(target, rel, read, root))
+                    continue
+            if swan_dir is not None:
+                m = _SWANCTL_CREDENTIAL.match(raw.split("#", 1)[0])
+                if m:
+                    sub = _SWANCTL_DIRS[m.group(1).lower()]
+                    for target in (t.strip().strip("\"'") for t in m.group(2).split(",")):
+                        if not target:
+                            continue
+                        where = (target if target.startswith("/") or _TEMPLATED.search(target)
+                                 else posixpath.normpath(posixpath.join(swan_dir, sub, target)))
+                        add("strongswan_credential", rel, n, m.group(1), target,
+                            _resolve(where, rel, read, root))
                     continue
             if config:
                 if detectors.CERTIFICATE_FILE_SETTING.match(raw):
