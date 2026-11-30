@@ -88,3 +88,11 @@ def test_through_the_command_line_at_every_level(tmp_path):
         assert RAW not in text
         if level == "full":
             assert json.loads(text)["evidence"]["embedded_keys"][0]["line"] == 1
+
+
+def test_a_hex_value_is_read_as_hex(tmp_path):
+    # bitcoin's BIP 352 / BIP 341 test vectors: `"private_key": "eadc7816..."`, 32 bytes in hex.
+    hexkey = os.urandom(32).hex()
+    rows = _keys(tmp_path, "vectors.json", json.dumps({"given": {"private_key": hexkey}}, indent=1))
+    assert rows and rows[0]["type"] == "private key in hex under a name", rows
+    assert rows[0]["key_bytes"] == 32 and hexkey not in json.dumps(rows)

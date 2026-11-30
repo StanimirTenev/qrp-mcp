@@ -6590,7 +6590,7 @@ def _policy_assets(line: str) -> list[dict[str, Any]]:
 # not determined. The value is never quoted (no excerpt), as for a WireGuard PrivateKey.
 _PRIVATE_KEY_NAME = re.compile(r"(?:private[_-]?key|priv[_-]?key)(?:[_-]?(?:b64|base64|bytes|raw|der))?$",
                                re.IGNORECASE)
-_NAMED_VALUE = re.compile(r"^\s*(?:-\s*)?[\"']?([\w.-]+)[\"']?\s*:\s*[\"']?([A-Za-z0-9+/_=-]{20,})[\"']?\s*,?\s*$")
+_NAMED_VALUE = re.compile(r"^\s*(?:-\s*)?[\"']?([\w.-]+)[\"']?\s*:\s*[\"']?((?:0x)?[A-Za-z0-9+/_=-]{20,})[\"']?\s*,?\s*$")
 _BESIDE = re.compile(r"^\s*(?:-\s*)?[\"']?(\w+)[\"']?\s*:\s*[\"']?([\w-]+)")
 _FAMILY_FIELDS = {"kem", "alg", "algorithm", "curve", "crv", "kty", "key_type", "keytype", "type"}
 _FAMILY_WORDS = {"x25519": "X25519", "x448": "X448", "ed25519": "Ed25519", "ed448": "Ed448",
@@ -6598,6 +6598,15 @@ _FAMILY_WORDS = {"x25519": "X25519", "x448": "X448", "ed25519": "Ed25519", "ed44
                  "prime256v1": "EC", "p-384": "EC", "secp384r1": "EC", "p-521": "EC",
                  "secp521r1": "EC", "rsa": "RSA", "ec": "EC"}
 _NOT_A_FIELD = ("{", "}", "},", "[", "]", "],")
+
+
+def _key_bytes(value: str) -> tuple[bytes | None, str]:
+    """The bytes of a key value and how it is written: hex where every character is a hex digit
+    (bitcoin's BIP test vectors write `"private_key": "eadc78..."`), base64 otherwise."""
+    text = value[2:] if value[:2] in ("0x", "0X") else value
+    if len(text) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", text):
+        return bytes.fromhex(text), "hex"
+    return _b64_bytes(value), "base64"
 
 
 def _b64_bytes(value: str) -> bytes | None:
@@ -6630,11 +6639,13 @@ def _family_beside(lines: list[str], index: int) -> str | None:
     return None
 
 
-def _named_key_row(number: int, name: str, raw: bytes, beside: str | None) -> dict[str, Any]:
+def _named_key_row(number: int, name: str, raw: bytes, beside: str | None,
+                   encoding: str = "base64") -> dict[str, Any]:
     from .certificates import _load_der_private_key
-    row: dict[str, Any] = {"line": number, "type": "private key in base64 under a name",
-                           "description": ("private key material: a value in base64 under the "
-                                           "name `" + name[:60] + "`; its value is not quoted")}
+    row: dict[str, Any] = {"line": number, "type": f"private key in {encoding} under a name",
+                           "description": (f"private key material: a value in {encoding} under "
+                                           "the name `" + name[:60] + "`; its value is not "
+                                           "quoted")}
     fields = _load_der_private_key(raw)
     if fields.get("key_algorithm"):
         row.update(fields)
@@ -6668,14 +6679,14 @@ def _json_named_keys(lines: list[str]) -> list[dict[str, Any]] | None:
                        and v.lower() in _FAMILY_WORDS), None)
         for key, value in node.items():
             if (isinstance(value, str) and _PRIVATE_KEY_NAME.search(key)
-                    and re.fullmatch(r"[A-Za-z0-9+/_=-]{20,}", value)):
-                raw = _b64_bytes(value)
+                    and re.fullmatch(r"(?:0x)?[A-Za-z0-9+/_=-]{20,}", value)):
+                raw, encoding = _key_bytes(value)
                 if raw is not None and len(raw) >= 16:
                     used = {r["line"] for r in out}
                     number = next((i for i, line in enumerate(lines, 1) if value in line
                                    and json.dumps(key) in line and i not in used), None) or next(
                         (i for i, line in enumerate(lines, 1) if value in line), 1)
-                    out.append(_named_key_row(number, key, raw, beside))
+                    out.append(_named_key_row(number, key, raw, beside, encoding))
             walk(value)
 
     walk(doc)
@@ -6692,10 +6703,11 @@ def named_private_keys(lines: list[str], json_file: bool = False) -> list[dict[s
         m = _NAMED_VALUE.match(line)
         if not m or not _PRIVATE_KEY_NAME.search(m.group(1)):
             continue
-        raw = _b64_bytes(m.group(2))
+        raw, encoding = _key_bytes(m.group(2))
         if raw is None or len(raw) < 16:
             continue
-        out.append(_named_key_row(number, m.group(1), raw, _family_beside(lines, number - 1)))
+        out.append(_named_key_row(number, m.group(1), raw, _family_beside(lines, number - 1),
+                                  encoding))
     return out
 
 
