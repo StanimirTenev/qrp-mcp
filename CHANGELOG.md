@@ -47,7 +47,11 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
   Base64 or hex. Its family is read from DER or from a field beside it; otherwise, where the bytes
   are a raw key's length (32, 48, 56, 57, 64 or 66), `key_unread: family_not_named` with
   `key_bytes`. A path or an identifier under the name is not a key. The value is never quoted,
-  and the field's name (`name`) is masked below `full`.
+  and the field's name (`name`) is masked below `full`. On bitcoin this adds 133 keys, all in
+  test vectors: 14 under `src/test/` and 119 in secp256k1's `bip352_send_and_receive_test_vectors.json`.
+- **A file named as test vectors is test code** (row 657): `*_test_vectors`, `*-test-vectors`,
+  `*testvectors`, `*TestVectors`, so the 119 keys of that file carry `in_test_code`. They stay
+  findings, named, not excluded, as every finding in test code.
 - **Every strongSwan initial key exchange with `keN_mlkem*` is a hybrid** (rows 637, 608): modp*,
   ecp*, ecp*bp, curve25519/x25519, curve448/x448, with ke1-ke7 and mlkem512/768/1024, in any order
   within a proposal. Before, one spelling was (`ecp256-ke1_mlkem768`), and `x25519-ke1_mlkem768`
@@ -83,7 +87,9 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
 - **Fields cut from the line are masked below `full`** (row 513): `signing_key.path`,
   `recipient_key.path` of a key outside the files read, and a place's `read_from` and `setting`, on
   scan --out, the scan_repo tool and the CBOM. A URI keeps its scheme, a whole variable stays, a key
-  read in the tree keeps its path. The written key is at `--level full`, as before.
+  read in the tree keeps its path. The written key is at `--level full`, as before. **A change at
+  the default level:** in 0.54.0 these paths were visible at `masked`; a reader that took them from
+  a default scan now gets the masked form and reads them at `full`.
 - **jarsigner on a PKCS #11 keystore gives `key_location: pkcs11_token`** (row 604 a):
   `-storetype PKCS11`, a SunPKCS11 provider by `-providerName`, `-addprovider` or `-providerClass`.
   Who triggers the signature (604 b) waits on a decision.

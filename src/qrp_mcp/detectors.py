@@ -240,9 +240,13 @@ def rendered_path(path: Path) -> Path:
 # the counts, so a number can be read together with what produced it.
 TEST_PATH_RULE = ("a path component named test/tests/testing/spec/specs/fixtures/"
                   "testdata, or a file named test_*, conftest, *_test, *.test.*, "
-                  "*Test, *Tests, *_spec, *.spec")
+                  "*Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, "
+                  "*-test-vectors, *testvectors, *TestVectors)")
 _TEST_DIRS = {"test", "tests", "testing", "spec", "specs", "fixtures", "testdata"}
-_TEST_FILE = re.compile(r"^(?:test_|conftest$)|(?:_test|\.test|Test|Tests|_spec|\.spec)$")
+# Row 657 (30.11.2026): bitcoin's bip352_send_and_receive_test_vectors.json held 119 private keys in
+# hex that counted as findings outside test code. A file named as test vectors is test material.
+_TEST_FILE = re.compile(r"^(?:test_|conftest$)|(?:_test|\.test|Test|Tests|_spec|\.spec)$"
+                        r"|(?:^|[_-])test[_-]?vectors?$|TestVectors?$")
 
 
 @functools.lru_cache(maxsize=4096)
