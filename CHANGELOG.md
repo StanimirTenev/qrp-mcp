@@ -15,7 +15,10 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
 - **Solidity, Vyper, circom and Swift have an ecosystem** (row 596). They were read and stood in
   `ecosystems.not_attributed`. Rows 564-567's Solidity and Vyper spellings and circomlib's verifiers
   are now in the closure catalogue (`sign_contracts.toml`, `apiname_contracts.toml`): 53 pairs and
-  2,010 sourced spellings. Swift has no catalogue entry and reads `not_closed`.
+  2,010 sourced spellings. Swift has no catalogue entry and reads `not_closed`. Solidity, Vyper and
+  circom read `closed` against the spellings their entries list (`closed_scope`); a post-quantum
+  verifier called through a Solidity interface (row 617) and an optional PQ signature (row 630) are
+  outside that list and still give no row.
 - **`.circom` is read** (row 590). circomlib's EdDSA verifiers (EdDSA over Baby Jubjub, role
   signature) and its Baby Jubjub arithmetic (EC) count where a template is instantiated, not on an
   `include` line or in a `template` definition. Pedersen and Poseidon are not read.
@@ -40,8 +43,10 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
   ARN; CDK `ListenerCertificate.fromArn`, `Certificate.fromCertificateArn`. `kind:
   certificate_reference`, with `key_location`; no family is claimed.
 - **A private key in base64 under a private-key name in JSON or YAML is an embedded key** (row 550).
-  Its family is read from DER or from a field beside it; otherwise `key_unread: family_not_named`
-  with `key_bytes`. The value is never quoted.
+  Base64 or hex. Its family is read from DER or from a field beside it; otherwise, where the bytes
+  are a raw key's length (32, 48, 56, 57, 64 or 66), `key_unread: family_not_named` with
+  `key_bytes`. A path or an identifier under the name is not a key. The value is never quoted,
+  and the field's name (`name`) is masked below `full`.
 - **Every strongSwan initial key exchange with `keN_mlkem*` is a hybrid** (rows 637, 608): modp*,
   ecp*, ecp*bp, curve25519/x25519, curve448/x448, with ke1-ke7 and mlkem512/768/1024, in any order
   within a proposal. Before, one spelling was (`ecp256-ke1_mlkem768`), and `x25519-ke1_mlkem768`
@@ -53,12 +58,14 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
   `SSL_CTX_set_security_level` / `SSL_set_security_level`, with what the level prohibits.
 - **The crypto-policies files are read** (row 634): `config`, `*.pol`, `*.pmod`,
   `back-ends/*.config` and `local.d/*.config` under a `crypto-policies` directory. `config` gives the
-  policy and subpolicies as written; a policy name is not expanded into algorithms.
+  policy and subpolicies as written (masked below `full`); a policy name is not expanded into
+  algorithms.
 - **`-Djava.security.properties=<file>` is a lead** (row 635), with `overrides_master` for `==`. A
   custom `*.security` file other than `java.security` is said `in_the_tree_not_read`: that type is
   not read.
 - **Cipher suites say `aead` and `bulk_mode`** (row 647), read from the IANA name. OpenSSL's alias
-  `RSA` (RSA key exchange and RSA authentication) is a static RSA key exchange, as `kRSA` was.
+  `RSA` (RSA key exchange and RSA authentication) is a static RSA key exchange, as `kRSA` was;
+  joined by `+` to another key exchange (`ECDHE+RSA`) it selects nothing and is no row.
 - **The client side's groups are listed beside the listeners** (row 530), as `tls_client_groups`
   (scan JSON and CBOM): HAProxy server curves, nginx `proxy_ssl_conf_command Groups`, curl
   `--curves`, and Python `set_ecdh_curve` / Go `CurvePreferences` in a file that connects as a
@@ -66,7 +73,8 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
   drawn.
 - **TLS settings of the onward hop say so** (row 159): nginx `proxy_ssl_*` and its grpc/uwsgi twins,
   Apache `SSLProxy*` (`SSLProxyProtocol` is now read), HAProxy server options and
-  `ssl-default-server-*` carry `hop: to_proxied_server`. The readiness is still one label for the
+  `ssl-default-server-*` carry `hop: to_proxied_server`; an nginx `server {` block or a variable
+  named `server` does not. The readiness is still one label for the
   tree; a label per hop waits on a decision.
 
 ### Signing in CI

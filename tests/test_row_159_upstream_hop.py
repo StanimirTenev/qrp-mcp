@@ -67,3 +67,12 @@ def test_a_listener_setting_has_no_hop(tmp_path):
     result = _protocols(tmp_path, "haproxy.cfg",
                         "frontend fe\n  bind :443 ssl crt /x.pem ssl-max-ver TLSv1.2\n")
     assert all("hop" not in r for r in result["evidence"]["protocols"])
+
+
+@pytest.mark.parametrize("name, text", [
+    ("nginx.conf", "server { listen 443 ssl; ssl_protocols TLSv1.2; }\n"),
+    ("srv.py", "import ssl\nserver = ssl.wrap_socket(s, ssl_version=ssl.PROTOCOL_TLSv1_2)\n"),
+], ids=["nginx-server-block", "python-variable-named-server"])
+def test_a_line_starting_with_server_is_not_the_hop(tmp_path, name, text):
+    rows = [r for r in _protocols(tmp_path, name, text)["evidence"]["protocols"] if r.get("version")]
+    assert rows and all("hop" not in r for r in rows), rows

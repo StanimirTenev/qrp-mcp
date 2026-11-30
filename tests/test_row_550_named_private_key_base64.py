@@ -96,3 +96,23 @@ def test_a_hex_value_is_read_as_hex(tmp_path):
     rows = _keys(tmp_path, "vectors.json", json.dumps({"given": {"private_key": hexkey}}, indent=1))
     assert rows and rows[0]["type"] == "private key in hex under a name", rows
     assert rows[0]["key_bytes"] == 32 and hexkey not in json.dumps(rows)
+
+
+@pytest.mark.parametrize("name, text", [
+    ("k.json", '{"private_key": "/run/secrets/app_signing_key"}\n'),
+    ("k.yaml", "ssl_private_key: /etc/ssl/private/ssl-cert-snakeoil\n"),
+    ("k2.yaml", "private_key: my-service-account-key-name\n"),
+])
+def test_a_path_or_identifier_is_not_a_key(tmp_path, name, text):
+    # Neither DER, nor a raw key's length (32, 48, 56, 57, 64, 66 bytes), nor a family beside it.
+    assert _keys(tmp_path, name, text) == []
+
+
+def test_the_field_name_is_masked_below_full(tmp_path):
+    tree = tmp_path / "t"
+    tree.mkdir()
+    (tree / "k.json").write_text(json.dumps({"zzcorp_private_key_b64": RAW}))
+    from qrp_mcp.server import export_cbom, scan_repo
+    assert "zzcorp" in json.dumps(scan_repo(str(tree), level="full"))
+    for text in (json.dumps(scan_repo(str(tree))), json.dumps(export_cbom(str(tree)))):
+        assert "zzcorp" not in text and RAW not in text

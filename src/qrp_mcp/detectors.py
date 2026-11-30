@@ -2970,11 +2970,10 @@ def crypto_policy_name(lines: list[str]) -> list[dict[str, Any]]:
         return [{"line": number, "protocol": "tls", "version": None,
                  "basis": "system_crypto_policy", "policy": policy, "subpolicies": subs,
                  "deprecated": False, "excerpt": text[:200],
-                 "description": (f"the system-wide crypto policy is {policy}"
-                                 + (f" with the subpolicies {', '.join(subs)}" if subs else "")
-                                 + " (crypto-policies(7)): what it allows is in its definition "
-                                   "(.pol, .pmod), read where the tree has it; no family is "
-                                   "claimed from the name")}]
+                 "description": ("the system-wide crypto policy (crypto-policies(7)), named in "
+                                 "`policy` and `subpolicies`: what it allows is in its definition "
+                                 "(.pol, .pmod), read where the tree has it; no family is "
+                                 "claimed from the name")}]
     return []
 
 
@@ -6639,16 +6638,26 @@ def _family_beside(lines: list[str], index: int) -> str | None:
     return None
 
 
+# What a raw private key is long, where no DER and no field beside it says more: 32 (X25519,
+# Ed25519, a P-256 or secp256k1 scalar), 48 (P-384), 56 (X448), 57 (Ed448), 64 (an expanded
+# Ed25519 key), 66 (P-521). A path or an identifier under the name decodes to anything else.
+_RAW_KEY_BYTES = frozenset({32, 48, 56, 57, 64, 66})
+
+
 def _named_key_row(number: int, name: str, raw: bytes, beside: str | None,
-                   encoding: str = "base64") -> dict[str, Any]:
+                   encoding: str = "base64") -> dict[str, Any] | None:
     from .certificates import _load_der_private_key
+    # The field's name is the file's text: in `name`, masked below `--level full` (row 513).
     row: dict[str, Any] = {"line": number, "type": f"private key in {encoding} under a name",
+                           "name": name[:60],
                            "description": (f"private key material: a value in {encoding} under "
-                                           "the name `" + name[:60] + "`; its value is not "
+                                           "a private-key name (`name`); its value is not "
                                            "quoted")}
     fields = _load_der_private_key(raw)
     if fields.get("key_algorithm"):
         row.update(fields)
+    elif not beside and len(raw) not in _RAW_KEY_BYTES:
+        return None
     elif beside:
         row["key_algorithm"] = beside
     else:
@@ -6686,7 +6695,9 @@ def _json_named_keys(lines: list[str]) -> list[dict[str, Any]] | None:
                     number = next((i for i, line in enumerate(lines, 1) if value in line
                                    and json.dumps(key) in line and i not in used), None) or next(
                         (i for i, line in enumerate(lines, 1) if value in line), 1)
-                    out.append(_named_key_row(number, key, raw, beside, encoding))
+                    row = _named_key_row(number, key, raw, beside, encoding)
+                    if row:
+                        out.append(row)
             walk(value)
 
     walk(doc)
@@ -6706,8 +6717,9 @@ def named_private_keys(lines: list[str], json_file: bool = False) -> list[dict[s
         raw, encoding = _key_bytes(m.group(2))
         if raw is None or len(raw) < 16:
             continue
-        out.append(_named_key_row(number, m.group(1), raw, _family_beside(lines, number - 1),
-                                  encoding))
+        row = _named_key_row(number, m.group(1), raw, _family_beside(lines, number - 1), encoding)
+        if row:
+            out.append(row)
     return out
 
 

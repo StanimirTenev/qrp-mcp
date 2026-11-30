@@ -71,3 +71,9 @@ def test_not_the_alias(tmp_path, text):
 
 def test_a_trailing_comment_is_not_the_alias(tmp_path):
     assert _static(tmp_path, "nginx.conf", "ssl_ciphers ECDHE+AESGCM;  # no static RSA here\n") == []
+
+
+@pytest.mark.parametrize("text", ["ssl_ciphers ECDHE+RSA:EDH+RSA;\n", "ssl_ciphers EECDH+RSA+AESGCM;\n"])
+def test_rsa_joined_to_another_key_exchange_selects_nothing(tmp_path, text):
+    # `+` intersects: `openssl ciphers -v ECDHE+RSA` -> no cipher match (OpenSSL 3.0.13).
+    assert _static(tmp_path, "nginx.conf", text) == []

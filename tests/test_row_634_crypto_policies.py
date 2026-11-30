@@ -16,6 +16,7 @@ which is not expanded here: no family is claimed from a policy's name.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -60,3 +61,11 @@ def test_a_pol_elsewhere_is_not_claimed(tmp_path):
 def test_a_config_elsewhere_is_not_claimed(tmp_path):
     result = _scan(tmp_path, "app/config", "DEFAULT\n")
     assert "app/config" not in result["files_read"]
+
+
+def test_a_policy_name_is_masked_below_full(tmp_path):
+    from qrp_mcp.server import export_cbom, scan_repo
+    _scan(tmp_path, f"{ETC}/config", "ZZCORPPOLICY:ZZSUB\n")
+    assert "ZZCORPPOLICY" in json.dumps(scan_repo(str(tmp_path), level="full"))
+    for text in (json.dumps(scan_repo(str(tmp_path))), json.dumps(export_cbom(str(tmp_path)))):
+        assert "ZZCORP" not in text and "ZZSUB" not in text

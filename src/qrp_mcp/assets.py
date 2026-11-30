@@ -1691,7 +1691,8 @@ def scan_security_level(line: str) -> list[dict[str, Any]]:
 # flavors for proxy usage", mod_ssl 2.4); HAProxy options on a server / default-server line and
 # the global ssl-default-server-* ("when SSL is used to communicate with the server", 3.0).
 _UPSTREAM_NGINX = re.compile(r"^\s*(?:proxy|grpc|uwsgi)_ssl_\w+")
-_UPSTREAM_LINE = re.compile(r"^\s*(?:SSLProxy\w+|ssl-default-server-\w+|(?:server|default-server)\s)")
+_UPSTREAM_LINE = re.compile(r"^\s*(?:SSLProxy\w+\s|ssl-default-server-\w+\s|"
+                            r"server\s+[^\s={;]+\s+[^\s={;]+\s[^{=]*$|default-server\s[^{=]*$)")
 _TLS_WORDS = re.compile(r"tls|ssl|cipher", re.I)
 UPSTREAM_HOP_BASIS = {
     "nginx": ("nginx {d}: set for the connection nginx makes to the proxied server (proxy_pass, "
@@ -2014,7 +2015,22 @@ def static_rsa_positions(line: str) -> list[tuple[str, int]]:
     comment = re.search(r"\s#", line)
     return [(m.group(1), m.start()) for m in _STATIC_RSA.finditer(line)
             if not (m.start() > 0 and line[m.start() - 1] in "!-")
-            and not (m.group(1) == "RSA" and comment and m.start() > comment.start())]
+            and not (m.group(1) == "RSA" and comment and m.start() > comment.start())
+            and not (m.group(1) == "RSA" and _with_other_kex(line, m.start()))]
+
+
+# `+` intersects (openssl-ciphers(1)): `ECDHE+RSA` is ECDHE suites with RSA key exchange -- none
+# (`openssl ciphers -v ECDHE+RSA`: "no cipher match", OpenSSL 3.0.13, 30.11.2026), unlike
+# `RSA+AESGCM` or `RC4+RSA`. So the bare alias joined by `+` to another key exchange is no row.
+_OTHER_KEX = {"ECDHE", "EECDH", "KEECDH", "ECDH", "EDH", "DHE", "KDHE", "KEDH", "DH", "ADH",
+              "AECDH", "PSK", "KPSK", "SRP", "KSRP", "ECDHEPSK", "DHEPSK", "RSAPSK"}
+
+
+def _with_other_kex(line: str, at: int) -> bool:
+    start = max(line.rfind(c, 0, at) for c in ":, '\"") + 1
+    ends = [i for i in (line.find(c, at) for c in ":, '\";") if i >= 0]
+    combo = line[start:min(ends) if ends else len(line)]
+    return any(part.upper() in _OTHER_KEX for part in combo.split("+"))
 
 
 def scan_static_rsa_kex(line: str) -> list[dict[str, Any]]:

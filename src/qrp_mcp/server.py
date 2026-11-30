@@ -473,6 +473,13 @@ def _mask_owners(result: dict[str, Any]) -> None:
                     key = item.get(field)
                     if isinstance(key, dict) and key.get("path") and not key.get("in_tree"):
                         key["path"] = _mask_key_path(str(key["path"]))
+    for item in (result.get("evidence") or {}).get("embedded_keys") or []:
+        if isinstance(item, dict) and item.get("name"):  # row 550: the field's name
+            item["name"] = _mask_excerpt(str(item["name"]), "")
+    for item in (result.get("evidence") or {}).get("protocols") or []:
+        if isinstance(item, dict) and item.get("basis") == "system_crypto_policy":  # row 634
+            item["policy"] = _mask_excerpt(str(item.get("policy") or ""), "")
+            item["subpolicies"] = [_mask_excerpt(str(x), "") for x in item.get("subpolicies") or []]
     for place in (result.get("chosen_outside_files") or {}).get("places") or []:
         if not isinstance(place, dict) or place.get("kind") in _OWN_WORDS_KINDS:
             continue
