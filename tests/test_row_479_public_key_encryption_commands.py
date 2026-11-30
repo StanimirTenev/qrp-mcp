@@ -61,8 +61,13 @@ def _rows(result):
 def test_each_command_is_a_key_establishment_row(tmp_path):
     root = _tree(tmp_path)
     out = tmp_path / "s.json"
-    _cli(["scan", str(root), "--out", str(out)])
-    for result in (json.loads(out.read_text()), scan_repo(str(root)), scan_directory(root)):
+    # Row 513 (0.55.0): a recipient key outside the files read is the line's text, quoted at
+    # level full; below it the path is masked as the line is.
+    _cli(["scan", str(root), "--out", str(out), "--level", "full"])
+    masked = {(r["path"], r["line"]): r for r in _rows(scan_repo(str(root)))}
+    assert masked[("offsite_backup.sh", 3)]["recipient_key"]["path"] == "/***/******/*****-*******.***"
+    for result in (json.loads(out.read_text()), scan_repo(str(root), level="full"),
+                   scan_directory(root)):
         rows = {(r["path"], r["line"]): r for r in _rows(result)}
         assert set(rows) == {("offsite_backup.sh", n) for n in (2, 3, 4, 5, 6)}
         # The finding beside the row: not a signing command, and not an algorithm component.
