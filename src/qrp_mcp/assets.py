@@ -1930,7 +1930,10 @@ STATIC_RSA_SUITES = (
 _STATIC_RSA = re.compile(
     r"(?<![A-Za-z0-9_-])("
     + "|".join(re.escape(s) for s in sorted(STATIC_RSA_SUITES, key=len, reverse=True))
-    + r"|kRSA|TLS_RSA_WITH_[A-Z0-9_]+)(?![A-Za-z0-9_-])")
+    + r"|kRSA|RSA|TLS_RSA_WITH_[A-Z0-9_]+)(?![A-Za-z0-9_-])")
+# Row 647: `RSA` alone is OpenSSL's alias for suites with RSA key exchange and RSA authentication
+# (openssl-ciphers(1): "kRSA, aRSA, RSA -- Cipher suites using RSA key exchange, RSA
+# authentication, or both of them respectively"), so every suite it selects is static RSA.
 
 
 # A YAML block list under a key that has no value of its own: Envoy's `cipher_suites:` and
@@ -1969,8 +1972,11 @@ def static_rsa_positions(line: str) -> list[tuple[str, int]]:
     enables. A suite struck out with `!` or `-` is not enabled."""
     if line.lstrip().startswith(_COMMENT_START) or not _cipher_setting(line):
         return []
+    # The bare alias (row 647) only as a list entry, never in a trailing `# ...` comment.
+    comment = re.search(r"\s#", line)
     return [(m.group(1), m.start()) for m in _STATIC_RSA.finditer(line)
-            if not (m.start() > 0 and line[m.start() - 1] in "!-")]
+            if not (m.start() > 0 and line[m.start() - 1] in "!-")
+            and not (m.group(1) == "RSA" and comment and m.start() > comment.start())]
 
 
 def scan_static_rsa_kex(line: str) -> list[dict[str, Any]]:

@@ -2425,8 +2425,26 @@ def scan_suite_names(line: str) -> list[dict[str, Any]]:
         if "RSA" not in families and static_rsa_positions("ssl_ciphers " + text):
             families.append("RSA")
         out.append({"name": iana, "written": text, "families": families,
-                    "tls13": bool(_TLS13_SUITE.match(iana))})
+                    "tls13": bool(_TLS13_SUITE.match(iana)), **_bulk_mode(iana)})
     return out
+
+
+# Row 647: whether a suite's bulk cipher is an AEAD, read from its IANA name: GCM, CCM, CCM_8 and
+# CHACHA20_POLY1305 are AEAD modes (RFC 5116, RFC 6655, RFC 7905); CBC is not; RC4 is a stream
+# cipher; NULL encrypts nothing; RFC 9150's TLS_SHA256_SHA256 and TLS_SHA384_SHA384 are integrity
+# only. Every TLS 1.3 suite of RFC 8446 B.4 is one of the AEAD modes.
+_BULK_MODES = (("CHACHA20_POLY1305", True), ("CCM_8", True), ("CCM", True), ("GCM", True),
+               ("CBC", False), ("RC4", False), ("NULL", False))
+
+
+def _bulk_mode(iana: str) -> dict[str, Any]:
+    if re.fullmatch(r"TLS_SHA(?:256|384)_SHA(?:256|384)", iana):
+        return {"aead": False, "bulk_mode": "integrity_only"}
+    bulk = iana.split("_WITH_", 1)[-1]
+    for mode, aead in _BULK_MODES:
+        if re.search(rf"(?:^|_){mode}(?:_|$)", bulk):
+            return {"aead": aead, "bulk_mode": mode}
+    return {}
 
 
 # A key type given as a value (ZA-OPRAVYANE row 126, decision 25.10): `key_type = 'rsa'`,
