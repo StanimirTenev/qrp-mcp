@@ -100,7 +100,12 @@ def test_scan_json(tree, tmp_path):
 
 
 def test_mcp_tool(tree):
-    _check(server.scan_repo(str(tree))["evidence"]["ci_pipeline"])
+    # Row 513 (0.55.0): the key a step names outside the files read is the line's text, quoted
+    # at level full; below it the scheme stays and the rest is masked.
+    _check(server.scan_repo(str(tree), level="full")["evidence"]["ci_pipeline"])
+    masked = _steps(server.scan_repo(str(tree))["evidence"]["ci_pipeline"])
+    assert masked[("more.sh", 2)]["signing_key"]["path"] == "pkcs11:*****=*;******=*"
+    assert masked[("more.sh", 3)]["signing_key"]["path"] == "awskms:///*****/*******"
 
 
 def test_cbom(tree):

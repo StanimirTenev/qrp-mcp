@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, jsonout, mandates, profiles, sarif
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, jsonout, mandates, profiles, sarif
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -420,6 +420,22 @@ def _mask_excerpts(result: dict[str, Any]) -> dict[str, Any]:
 _URL_AFTER_SCHEME = re.compile(r"(\b[A-Za-z][A-Za-z0-9+.-]*://|\bfile:)(.+)$")
 
 
+def _mask_key_path(path: str) -> str:
+    """Row 513: a key named outside the files read, masked as a line is. What says where the key
+    is stays -- a URI's scheme (`pkcs11:`, `awskms://`), and a whole variable (`$1`, `${KEY}`),
+    which names no key."""
+    if detectors._WHOLE_VARIABLE.match(path):
+        return path
+    scheme = re.match(r"^([A-Za-z][A-Za-z0-9+.-]*:(?://)?)(.*)$", path)
+    if scheme:
+        return scheme.group(1) + _mask_excerpt(scheme.group(2), "")
+    return _mask_excerpt(path, "")
+
+
+# Row 513: the places whose `read_from` and `setting` are the scanner's words, not the line's.
+_OWN_WORDS_KINDS = ("remote_signing", "remote_timestamp", "go_setting")
+
+
 def _mask_owners(result: dict[str, Any]) -> None:
     """CODEOWNERS handles are names of people and teams: below `full` they are masked as
     a line is, on every occurrence, and so in the CBOM built from it (ZA-OPRAVYANE row 112)."""
@@ -445,6 +461,25 @@ def _mask_owners(result: dict[str, Any]) -> None:
                     item["requested"] = _URL_AFTER_SCHEME.sub(
                         lambda m: m.group(1) + _mask_excerpt(m.group(2), ""),
                         item["requested"])
+    # Row 513: a field cut from the line is the line's text, masked as the line is: the key a
+    # signing or encryption step names where it is not a file read here, and a place's
+    # `read_from` and `setting`, except where they are the scanner's own words.
+    for items in _evidence_lists(result):
+        if isinstance(items, list):
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                for field in ("signing_key", "recipient_key"):
+                    key = item.get(field)
+                    if isinstance(key, dict) and key.get("path") and not key.get("in_tree"):
+                        key["path"] = _mask_key_path(str(key["path"]))
+    for place in (result.get("chosen_outside_files") or {}).get("places") or []:
+        if not isinstance(place, dict) or place.get("kind") in _OWN_WORDS_KINDS:
+            continue
+        if place.get("read_from"):
+            place["read_from"] = _mask_excerpt(str(place["read_from"]), "")
+        if place.get("setting") and place.get("kind") != "certificate_reference":
+            place["setting"] = _mask_excerpt(str(place["setting"]), "")
     # Row 490: a listener's server names are host names, masked as owners are.
     for place in (result.get("tls_listeners") or {}).get("places") or []:
         place["server_name"] = [_mask_excerpt(str(n), "") for n in place["server_name"]]

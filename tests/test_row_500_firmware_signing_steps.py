@@ -73,12 +73,13 @@ def _check(evidence, with_tree_key=False):
 
 def test_steps_in_the_scan_json(tree, tmp_path):
     out = tmp_path / "r.json"
-    assert server.scan_to_file([str(tree), "--out", str(out)]) == 0
+    # Row 513 (0.55.0): a key named outside the files read is quoted at level full.
+    assert server.scan_to_file([str(tree), "--out", str(out), "--level", "full"]) == 0
     _check(json.loads(out.read_text())["evidence"])
 
 
 def test_steps_in_the_mcp_tool(tree):
-    result = server.scan_repo(str(tree))
+    result = server.scan_repo(str(tree), level="full")
     _check(result["evidence"])
     reasons = {f["location"]: f["reason"] for f in result["findings"]
                if f["algorithm_family"] == "signing_command"}
@@ -88,13 +89,17 @@ def test_steps_in_the_mcp_tool(tree):
 
 
 def test_steps_reach_the_cbom(tree):
-    for doc in (server.export_cbom(str(tree)), cyclonedx.build(scan_directory(tree))):
+    for doc in (server.export_cbom(str(tree), level="full"), cyclonedx.build(scan_directory(tree))):
         props = {p["name"]: p["value"] for p in doc["properties"]}
         assert props["qrp:evidence:ci_signing_commands"] == "4"
         listed = {s["line"]: s for s in json.loads(props["qrp:evidence:signing_commands"])}
         assert listed[2]["key_algorithm"] == "RSA-4096, named on the line (sha256,rsa4096)"
         assert listed[3]["key_algorithm"] == "not determined: key not in the files read"
         assert listed[4]["signing_key"] == {"path": "root-ec-p256.pem", "in_tree": False}
+    # Below full the name is masked as the line is (row 513).
+    props = {p["name"]: p["value"] for p in server.export_cbom(str(tree))["properties"]}
+    listed = {s["line"]: s for s in json.loads(props["qrp:evidence:signing_commands"])}
+    assert listed[4]["signing_key"] == {"path": "****-**-****.***", "in_tree": False}
 
 
 def test_a_key_in_the_tree_is_not_undetermined(tree):
