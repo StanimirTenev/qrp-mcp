@@ -481,10 +481,20 @@ LEAD_RULES = {
     "key_file_from_environment": ("a key or certificate file whose path is read from an "
                                   "environment variable at run time: the file is not known "
                                   "from the files read"),
+    "java_security_properties": ("a JVM flag -Djava.security.properties=<file> (or == , which "
+                                 "replaces the JDK's java.security instead of adding to it: "
+                                 "overrides_master), on a command line or in JAVA_TOOL_OPTIONS, "
+                                 "JDK_JAVA_OPTIONS, _JAVA_OPTIONS or JAVA_OPTS"),
     "strongswan_credential": ("a swanctl.conf `certs`, `cacerts`, `cacert` or `pubkeys` entry, "
                               "each of its list, followed where strongSwan reads it: swanctl/x509, "
                               "swanctl/x509ca or swanctl/pubkey beside swanctl.conf"),
 }
+# Row 635: the JDK's master java.security: "An alternate java.security properties file may be
+# specified from the command line via the system property -Djava.security.properties=<URL>",
+# which appends to it; "-Djava.security.properties==<URL> (2 equals)" "completely overrides the
+# master security properties file" (openjdk/jdk, read 30.11.2026).
+_JAVA_SECURITY_PROPERTIES = re.compile(
+    r"-Djava\.security\.properties(==?)\s*(\"[^\"]*\"|'[^']*'|[^\s\"';]+)")
 # Row 638: swanctl.conf(5) reads `certs` "from the swanctl/x509 directory", `cacerts` and an
 # authority's `cacert` "from the swanctl/x509ca directory", `pubkeys` "from the swanctl/pubkey
 # directory" (docs.strongswan.org/docs/latest/swanctl/swanctlConf.html, read 30.11.2026); each a
@@ -547,7 +557,8 @@ def fixed_setting(lead: dict[str, Any]) -> bool:
     taken from the scanned file (`zzhost.corp.example: certs/c.pem`), which is source text and is
     masked below `full` (review B2, 18.11)."""
     setting, rule = str(lead.get("setting") or ""), lead.get("rule")
-    if rule in ("include", "key_file_from_environment", "strongswan_credential"):
+    if rule in ("include", "key_file_from_environment", "strongswan_credential",
+                "java_security_properties"):
         return True
     return bool(_FIXED_SPACE_SETTING.fullmatch(setting) or _FIXED_SSH_SETTING.fullmatch(setting)
                 or _FIXED_CODE_LOAD.fullmatch(setting + "("))
@@ -656,6 +667,16 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
                             add("include", rel, n, m.group(1), target,
                                 _resolve(target, rel, read, root))
                     continue
+            if "java.security.properties" in raw:  # row 635
+                for m in _JAVA_SECURITY_PROPERTIES.finditer(raw):
+                    target = m.group(2).strip("\"'")
+                    if target.startswith("file:"):
+                        target = re.sub(r"^file:(?://(?=/))?", "", target)
+                    resolved = _resolve(target, rel, read, root)
+                    if m.group(1) == "==":
+                        resolved = {**resolved, "overrides_master": True}
+                    add("java_security_properties", rel, n, "-Djava.security.properties", target,
+                        resolved)
             if swan_dir is not None:
                 m = _SWANCTL_CREDENTIAL.match(raw.split("#", 1)[0])
                 if m:
