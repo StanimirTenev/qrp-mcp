@@ -62,8 +62,8 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
 - **The client side's groups are listed beside the listeners** (row 530), as `tls_client_groups`
   (scan JSON and CBOM): HAProxy server curves, nginx `proxy_ssl_conf_command Groups`, curl
   `--curves`, and Python `set_ecdh_curve` / Go `CurvePreferences` in a file that connects as a
-  client and serves nothing. Whether
-  they meet a listener's groups is not established; no pair is drawn.
+  client and serves nothing. Whether they meet a listener's groups is not established; no pair is
+  drawn.
 - **TLS settings of the onward hop say so** (row 159): nginx `proxy_ssl_*` and its grpc/uwsgi twins,
   Apache `SSLProxy*` (`SSLProxyProtocol` is now read), HAProxy server options and
   `ssl-default-server-*` carry `hop: to_proxied_server`. The readiness is still one label for the
