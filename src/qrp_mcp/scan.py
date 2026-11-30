@@ -479,6 +479,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     _library_default_key_exchange(result)
     _authentication_not_read(result, repo_path)
     result["tls_listeners"] = _tls_listeners(result, repo_path)
+    result["tls_client_groups"] = _tls_client_groups(result, repo_path)  # row 530
     result["trust_stores"] = _trust_stores(result, repo_path)
     _readiness_by_role(result)
     _unowned(result)
@@ -926,6 +927,88 @@ def _tls_listeners(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
     if not places:
         return None
     return {"meaning": LISTENERS_MEANING, "count": len(places), "places": places}
+
+
+# Row 530 (Rohan Ramesh, 17.11.2026): the groups the client side of a TLS connection asks for,
+# beside the listeners, because which client reaches which listener is not in the files. HAProxy
+# 3.0 `curves` on a server / default-server line and `ssl-default-server-curves`; nginx
+# `proxy_ssl_conf_command Groups` ("when establishing a connection with the proxied HTTPS
+# server", and its grpc_ / uwsgi_ twins); curl `--curves`; Python set_ecdh_curve and Go
+# CurvePreferences only in a file that connects as a client and serves nothing.
+_CLIENT_HAPROXY = re.compile(r"^\s*(server|default-server)\s.*?(?<!\S)curves\s+([^\s#]+)")
+_CLIENT_HAPROXY_DEFAULT = re.compile(r"^\s*(ssl-default-server-curves)\s+([^\s#]+)")
+_CLIENT_NGINX = re.compile(r"^\s*((?:proxy|grpc|uwsgi)_ssl_conf_command)\s+(Groups|Curves)\s+"
+                           r"[\"']?([^\s;\"']+)", re.I)
+_CLIENT_CURL = re.compile(r"\bcurl\b.*?\s--curves[\s=]+[\"']?([^\s\"']+)")
+_CLIENT_PYTHON = re.compile(r"\.set_ecdh_curve\(\s*[\"']([^\"']+)[\"']")
+_CLIENT_GO = re.compile(r"\bCurvePreferences\s*[:=]\s*\[\]tls\.CurveID\s*\{([^}]*)\}")
+_PY_CLIENT = re.compile(r"PROTOCOL_TLS_CLIENT|server_hostname\s*=|create_default_context\(")
+_PY_SERVER = re.compile(r"PROTOCOL_TLS_SERVER|Purpose\.CLIENT_AUTH|server_side\s*=\s*True")
+_GO_CLIENT = re.compile(r"\btls\.(?:Dial|DialWithDialer|Client)\(|\bTLSClientConfig\b")
+_GO_SERVER = re.compile(r"\btls\.(?:Listen|NewListener|Server)\(|\bListenAndServeTLS\b|\bServeTLS\b")
+CLIENT_GROUPS_MEANING = (
+    "the key-exchange groups the client side of a TLS connection asks for in the files read -- "
+    "HAProxy `curves` on a server or default-server line and ssl-default-server-curves, nginx "
+    "[proxy_|grpc_|uwsgi_]ssl_conf_command Groups, curl --curves, and Python set_ecdh_curve or Go "
+    "CurvePreferences in a file that connects as a client and serves nothing (`side`) -- listed "
+    "beside tls_listeners. Which client connects to which listener is not in the files: whether "
+    "these groups meet a listener's is not established, and no pair is drawn. Context only: it "
+    "does not affect the findings, their fingerprint, a gate or the exit code")
+
+
+def _tls_client_groups(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
+    places = []
+    for rel in result.get("files_read") or []:
+        suffix = Path(rel).suffix.lower()
+        try:
+            text = (root / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if not any(w in text for w in ("curves", "ssl_conf_command", "set_ecdh_curve",
+                                       "CurvePreferences")):
+            continue
+        side = "client side by the setting"
+        if suffix == ".py":
+            if not (_PY_CLIENT.search(text) and not _PY_SERVER.search(text)):
+                continue
+            side = "client: the file connects as a client and serves nothing"
+        if suffix == ".go":
+            if not (_GO_CLIENT.search(text) and not _GO_SERVER.search(text)):
+                continue
+            side = "client: the file connects as a client and serves nothing"
+        for n, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith(("#", "//", ";")):
+                continue
+            found = None
+            if suffix == ".py":
+                m = _CLIENT_PYTHON.search(line)
+                found = ("set_ecdh_curve", [m.group(1)]) if m else None
+            elif suffix == ".go":
+                m = _CLIENT_GO.search(line)
+                found = ("CurvePreferences", [g.strip().removeprefix("tls.")
+                                              for g in m.group(1).split(",") if g.strip()]) \
+                    if m else None
+            else:
+                m = _CLIENT_HAPROXY.match(line)
+                if m:
+                    found = (f"{m.group(1)} ... curves", m.group(2).split(":"))
+                m = None if found else _CLIENT_HAPROXY_DEFAULT.match(line)
+                if m:
+                    found = (m.group(1), m.group(2).split(":"))
+                m = None if found else _CLIENT_NGINX.match(line)
+                if m:
+                    found = (f"{m.group(1)} {m.group(2)}", m.group(3).split(":"))
+                m = None if found else _CLIENT_CURL.search(line)
+                if m:
+                    found = ("curl --curves", m.group(1).split(":"))
+            if found:
+                places.append({"path": rel, "line": n, "setting": found[0], "side": side,
+                               "groups": [_group_entry(g) for g in found[1] if g],
+                               "in_test_code": detectors.in_test_code(rel)})
+    if not places:
+        return None
+    return {"meaning": CLIENT_GROUPS_MEANING, "meet_a_listener": "not established",
+            "count": len(places), "places": places}
 
 
 # Row 517 (Georgi Ivanov, 17.11.2026): the roots were read and nothing said who trusts them. A

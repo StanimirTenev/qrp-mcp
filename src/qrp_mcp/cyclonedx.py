@@ -1792,6 +1792,13 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
                   "certificates_set": sorted({c["set"] for c in x["certificates"]})}
                  for x in scan_result["tls_listeners"]["places"]], ensure_ascii=False)}]
             if scan_result.get("tls_listeners") else []) + (
+            # Row 530: the groups the client side asks for; whether they meet is not established.
+            [{"name": f"{NS}tls_client_groups", "value": json.dumps(
+                [{"location": x["path"], "line": x["line"], "setting": x["setting"],
+                  "groups": [g["name"] for g in x["groups"]],
+                  "meet_a_listener": "not established"}
+                 for x in scan_result["tls_client_groups"]["places"]], ensure_ascii=False)}]
+            if scan_result.get("tls_client_groups") else []) + (
             # Row 517: each place that loads a trust store, with the anchors read in it.
             [{"name": f"{NS}trust_stores", "value": json.dumps(
                 [{"location": x["path"], "line": x["line"], "setting": x["setting"],
