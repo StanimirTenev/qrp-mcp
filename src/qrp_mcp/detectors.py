@@ -6731,8 +6731,86 @@ def _merge(into: list[dict[str, Any]], extra: list[dict[str, Any]],
             into.append(f)
 
 
+# Row 605 (Danny Hetzel, 25.11.2026): a key generated in a file read, with its type written, says
+# what a later signing step with the same path signs with. The generators' own options: MCUboot
+# imgtool `keygen -k/--key FILE -t/--type TYPE` (docs/imgtool.md: rsa-2048, rsa-3072, ecdsa-p256,
+# ecdsa-p384, ed25519, x25519); OpenSSL `genpkey -algorithm ALG [-pkeyopt rsa_keygen_bits:N |
+# ec_paramgen_curve:C] -out FILE`, `genrsa -out FILE [bits]`, `ecparam -genkey -name C -out FILE`;
+# OpenSSH `ssh-keygen -t TYPE [-b BITS] -f FILE`. Read 30.11.2026.
+_IMGTOOL_TYPES = {"rsa-2048": "RSA-2048", "rsa-3072": "RSA-3072", "ecdsa-p256": "ECDSA P-256",
+                  "ecdsa-p384": "ECDSA P-384", "ed25519": "Ed25519", "x25519": "X25519"}
+_GEN_IMGTOOL = re.compile(r"\bimgtool(?:\.py)?\s+keygen\b(?=[^|;&\n]*\s(?:-k|--key)[\s=]+(\S+))"
+                          r"(?=[^|;&\n]*\s(?:-t|--type)[\s=]+([\w-]+))")
+_GEN_GENPKEY = re.compile(r"\bopenssl\s+genpkey\b(?=[^|;&\n]*\s-algorithm\s+([\w-]+))"
+                          r"(?=[^|;&\n]*\s-out\s+(\S+))")
+_GEN_GENRSA = re.compile(r"\bopenssl\s+genrsa\b(?=[^|;&\n]*\s-out\s+(\S+))")
+_GEN_ECPARAM = re.compile(r"\bopenssl\s+ecparam\b(?=[^|;&\n]*\s-genkey\b)"
+                          r"(?=[^|;&\n]*\s-name\s+([\w-]+))(?=[^|;&\n]*\s-out\s+(\S+))")
+_GEN_SSH = re.compile(r"\bssh-keygen\b(?![^|;&\n]*\s-Y\s)(?=[^|;&\n]*\s-t\s+([\w@.-]+))"
+                      r"(?=[^|;&\n]*\s-f\s+(\S+))")
+_SSH_SIGN_KEY = re.compile(r"\s-f(?:\s+|=)(\"[^\"\n]*\"|'[^'\n]*'|[^\s;|&)]+)")
+_SSH_TYPES = {"rsa": "RSA", "dsa": "DSA", "ecdsa": "ECDSA", "ed25519": "Ed25519",
+              "ecdsa-sk": "ECDSA (security key)", "ed25519-sk": "Ed25519 (security key)"}
+
+
+def _generated_type(line: str) -> tuple[str, str, str] | None:
+    """(path as written, what is generated, tool) for a key generation on this line."""
+    m = _GEN_IMGTOOL.search(line)
+    if m and m.group(2).lower() in _IMGTOOL_TYPES:
+        return m.group(1), _IMGTOOL_TYPES[m.group(2).lower()], "imgtool keygen"
+    m = _GEN_GENPKEY.search(line)
+    if m:
+        alg = m.group(1).upper()
+        bits = re.search(r"rsa_keygen_bits:(\d+)", line)
+        curve = re.search(r"ec_paramgen_curve:([\w-]+)", line)
+        what = (f"RSA-{bits.group(1)}" if alg == "RSA" and bits else
+                f"EC {curve.group(1)}" if alg == "EC" and curve else
+                {"ED25519": "Ed25519", "ED448": "Ed448", "X25519": "X25519", "X448": "X448"}
+                .get(alg, alg))
+        return m.group(2), what, "openssl genpkey"
+    m = _GEN_GENRSA.search(line)
+    if m:
+        bits = re.search(r"\s(\d{3,5})\s*$", line.split("#", 1)[0])
+        return m.group(1), f"RSA-{bits.group(1)}" if bits else "RSA", "openssl genrsa"
+    m = _GEN_ECPARAM.search(line)
+    if m:
+        return m.group(2), f"EC {m.group(1)}", "openssl ecparam -genkey"
+    m = _GEN_SSH.search(line)
+    if m and m.group(1).lower() in _SSH_TYPES:
+        what = _SSH_TYPES[m.group(1).lower()]
+        bits = re.search(r"\s-b\s+(\d{3,5})\b", line)
+        return m.group(2), f"{what}-{bits.group(1)}" if bits and what == "RSA" else what, \
+            "ssh-keygen -t"
+    return None
+
+
+def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
+    """Normalised path -> what was generated there, and where (row 605)."""
+    out: dict[str, str] = {}
+    seen: set[tuple[str, int]] = set()
+    for row in rows:
+        place = (row.get("path", ""), row.get("line", 0))
+        if place in seen or not row.get("excerpt"):
+            continue
+        seen.add(place)
+        got = _generated_type(str(row["excerpt"]))
+        if not got:
+            continue
+        written, what, tool = got
+        written = written.strip("\"'")
+        if not written or "$" in written or "{" in written:
+            continue
+        said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
+        here = posixpath.dirname(place[0])
+        for candidate in (posixpath.normpath(written),
+                          posixpath.normpath(posixpath.join(here, written))):
+            out.setdefault(candidate, said)
+    return out
+
+
 def _link_signing_keys(ci_findings: list[dict[str, Any]],
-                       key_files: dict[str, list[str]]) -> None:
+                       key_files: dict[str, list[str]],
+                       generated: dict[str, str] | None = None) -> None:
     """Join each signing step to the key it names, where the scan read that file.
 
     The path is read as the step writes it, from the root of the tree and from the
@@ -6747,6 +6825,9 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
         # -inkey k` the bare -sign takes no argument, and the word after it is `-in`.
         values = [m.group(1) or m.group(2)
                   for m in _SIGNING_KEY_ARG.finditer(step.get("excerpt", ""))]
+        if step.get("command_type") == "ssh_keygen_sign":
+            # Row 605: ssh-keygen(1) `-Y sign -f key_file`; -f is the key there only.
+            values = [m.group(1) for m in _SSH_SIGN_KEY.finditer(step.get("excerpt", ""))]
         written = next((v.strip("\"'") for v in values if not v.startswith("-")), "")
         found = None
         uri = _KEY_URI.match(written)
@@ -6787,6 +6868,12 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
             if family:
                 step["key_algorithm"] = (f"{family}, named on the line "
                                          f"({(scheme or mechanism).group(1)})")
+            # Row 605: generated in a file read, with its type written, at the same path.
+            path = (step.get("signing_key") or {}).get("path")
+            if (generated and not named and not family and path and not uri
+                    and path in generated):
+                step["key_algorithm"] = generated[path]
+                step["key_algorithm_basis"] = "generated_in"
         step["key_location"] = _key_location(step, written if uri else "")
 
 
@@ -9217,7 +9304,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         content_parts.append(f"{rel}\0{'symlink' if kind == 'symlink_text' else kind}")
 
     _join_properties(property_reads, property_values, source_findings)
-    _link_signing_keys(ci_findings, key_files)
+    _link_signing_keys(ci_findings, key_files, _generated_keys(source_findings + ci_findings))
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(
