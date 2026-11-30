@@ -6527,6 +6527,121 @@ def _policy_assets(line: str) -> list[dict[str, Any]]:
     return out
 
 
+# Row 550 (Dong's ECH bench, 24.11.2026): a private key as base64 under a name that says so, in
+# JSON or YAML (`"private_key_b64": "PjntTf1q..."`). Its family is read from DER bytes or from a
+# field beside it; 32 raw bytes are as much X25519 as Ed25519 or an EC scalar, so otherwise it is
+# not determined. The value is never quoted (no excerpt), as for a WireGuard PrivateKey.
+_PRIVATE_KEY_NAME = re.compile(r"(?:private[_-]?key|priv[_-]?key)(?:[_-]?(?:b64|base64|bytes|raw|der))?$",
+                               re.IGNORECASE)
+_NAMED_VALUE = re.compile(r"^\s*(?:-\s*)?[\"']?([\w.-]+)[\"']?\s*:\s*[\"']?([A-Za-z0-9+/_=-]{20,})[\"']?\s*,?\s*$")
+_BESIDE = re.compile(r"^\s*(?:-\s*)?[\"']?(\w+)[\"']?\s*:\s*[\"']?([\w-]+)")
+_FAMILY_FIELDS = {"kem", "alg", "algorithm", "curve", "crv", "kty", "key_type", "keytype", "type"}
+_FAMILY_WORDS = {"x25519": "X25519", "x448": "X448", "ed25519": "Ed25519", "ed448": "Ed448",
+                 "secp256k1": "ECDSA", "p-256": "EC", "p256": "EC", "secp256r1": "EC",
+                 "prime256v1": "EC", "p-384": "EC", "secp384r1": "EC", "p-521": "EC",
+                 "secp521r1": "EC", "rsa": "RSA", "ec": "EC"}
+_NOT_A_FIELD = ("{", "}", "},", "[", "]", "],")
+
+
+def _b64_bytes(value: str) -> bytes | None:
+    import base64
+    import binascii
+    text = value.replace("-", "+").replace("_", "/")
+    try:
+        return base64.b64decode(text + "=" * (-len(text) % 4), validate=True)
+    except (binascii.Error, ValueError):
+        return None
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" -"))
+
+
+def _family_beside(lines: list[str], index: int) -> str | None:
+    """A field of the same object naming a family: the lines of the same indentation around it."""
+    indent = _indent(lines[index])
+    for step in (-1, 1):
+        n = index + step
+        while 0 <= n < len(lines):
+            other = lines[n]
+            if not other.strip() or other.strip() in _NOT_A_FIELD or _indent(other) < indent:
+                break
+            f = _BESIDE.match(other) if _indent(other) == indent else None
+            if f and f.group(1).lower() in _FAMILY_FIELDS and f.group(2).lower() in _FAMILY_WORDS:
+                return _FAMILY_WORDS[f.group(2).lower()]
+            n += step
+    return None
+
+
+def _named_key_row(number: int, name: str, raw: bytes, beside: str | None) -> dict[str, Any]:
+    from .certificates import _load_der_private_key
+    row: dict[str, Any] = {"line": number, "type": "private key in base64 under a name",
+                           "description": ("private key material: a value in base64 under the "
+                                           "name `" + name[:60] + "`; its value is not quoted")}
+    fields = _load_der_private_key(raw)
+    if fields.get("key_algorithm"):
+        row.update(fields)
+    elif beside:
+        row["key_algorithm"] = beside
+    else:
+        # As for a PEM block whose family is not read: `key_unread`, and no family named.
+        row.update(key_unread="family_not_named", key_bytes=len(raw))
+        row["description"] += (f"; {len(raw)} bytes and no field beside them naming a family"
+                               + (" (X25519, Ed25519 and an EC scalar are all 32 bytes)"
+                                  if len(raw) == 32 else ""))
+    return row
+
+
+def _json_named_keys(lines: list[str]) -> list[dict[str, Any]] | None:
+    """JSON parsed, so a minified file is read as one written over lines; None if it is not JSON."""
+    try:
+        doc = json.loads("\n".join(lines))
+    except ValueError:
+        return None
+    out: list[dict[str, Any]] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, list):
+            for item in node:
+                walk(item)
+        if not isinstance(node, dict):
+            return
+        beside = next((_FAMILY_WORDS[v.lower()] for k, v in node.items()
+                       if k.lower() in _FAMILY_FIELDS and isinstance(v, str)
+                       and v.lower() in _FAMILY_WORDS), None)
+        for key, value in node.items():
+            if (isinstance(value, str) and _PRIVATE_KEY_NAME.search(key)
+                    and re.fullmatch(r"[A-Za-z0-9+/_=-]{20,}", value)):
+                raw = _b64_bytes(value)
+                if raw is not None and len(raw) >= 16:
+                    used = {r["line"] for r in out}
+                    number = next((i for i, line in enumerate(lines, 1) if value in line
+                                   and json.dumps(key) in line and i not in used), None) or next(
+                        (i for i, line in enumerate(lines, 1) if value in line), 1)
+                    out.append(_named_key_row(number, key, raw, beside))
+            walk(value)
+
+    walk(doc)
+    return sorted(out, key=lambda r: r["line"])
+
+
+def named_private_keys(lines: list[str], json_file: bool = False) -> list[dict[str, Any]]:
+    if json_file:
+        parsed = _json_named_keys(lines)
+        if parsed is not None:
+            return parsed
+    out: list[dict[str, Any]] = []
+    for number, line in enumerate(lines, 1):
+        m = _NAMED_VALUE.match(line)
+        if not m or not _PRIVATE_KEY_NAME.search(m.group(1)):
+            continue
+        raw = _b64_bytes(m.group(2))
+        if raw is None or len(raw) < 16:
+            continue
+        out.append(_named_key_row(number, m.group(1), raw, _family_beside(lines, number - 1)))
+    return out
+
+
 def scan_embedded_keys(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
     """PEM private-key headers in any text file. A key pasted into source code is
     as exposed as one in a Terraform variable.
@@ -8457,6 +8572,10 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         embedded_key_findings.extend({**k, "path": rel_path} for k in wg_keys)
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
         embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
+        if path.suffix.lower() in (".json", ".yaml", ".yml") and re.search(rb"(?i)priv", raw):
+            embedded_key_findings.extend({**k, "path": rel_path}
+                                         for k in named_private_keys(
+                                             lines, path.suffix.lower() == ".json"))  # row 550
         for item in src:
             if item["algorithm"] == "RSA" and item.get("key_size") in (None, "undetermined"):
                 bits = dnssec.rsa_dnskey_bits(lines[item["line"] - 1])
