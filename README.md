@@ -517,6 +517,19 @@ that wraps it. In the CBOM as `qrp:wraps`. AES itself is still not reported: sym
 is out of scope by design ([measurement][docs-measurement]).
 ECIES and AES key wrap under a DH-derived key are not read.
 
+Unreleased (0.55.0), fields that are new in the output ([changelog](CHANGELOG.md)):
+`tls_client_groups` -- the groups the client side of a TLS connection asks for (HAProxy server
+curves, nginx `proxy_ssl_conf_command Groups`, curl `--curves`, Python and Go in a file that
+connects as a client and serves nothing), listed beside `tls_listeners`; whether they meet a listener is not established. `hop:
+to_proxied_server` on a TLS setting of the onward connection (nginx `proxy_ssl_*`, Apache
+`SSLProxy*`, HAProxy server options). A `chosen_outside_files` place of `kind:
+certificate_reference` for a certificate an IaC file names by ARN, variable or parameter. A
+protocols row with `basis: security_level` for OpenSSL's `@SECLEVEL=N`, and `basis:
+system_crypto_policy` for `/etc/crypto-policies/config`. `aead` and `bulk_mode` on each cipher suite.
+`key_algorithm_basis: generated_in` on a signing step whose key a file read generates. Leads of rule
+`strongswan_credential` and `java_security_properties`. Below `--level full`, `signing_key.path`,
+`recipient_key.path`, and a place's `read_from` and `setting` are masked as a line is.
+
 ## Documentation
 
 - [What it looks at](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/what-it-reads.md) — the rules, file types and formats, and their limits
