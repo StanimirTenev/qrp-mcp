@@ -7255,6 +7255,100 @@ def remote_signing(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
     return out
 
 
+# Row 443 (09.11.2026): a certificate an IaC file names by reference -- an ARN from a variable, a
+# data source, a module, a parameter, an import, or written literally -- is in AWS Certificate
+# Manager or IAM, not in the files: a place, with no family claimed. The attributes are each
+# tool's own (Terraform AWS provider docs: aws_lb_listener, aws_lb_listener_certificate, aws_elb,
+# aws_cloudfront_distribution, aws_api_gateway_domain_name, aws_apigatewayv2_domain_name;
+# CloudFormation: ELBv2 Certificate, ELB Listeners, CloudFront ViewerCertificate, ApiGateway
+# DomainName; CDK ListenerCertificate.fromArn, Certificate.fromCertificateArn; read 30.11.2026).
+# A reference to a certificate resource of the same configuration or template is not a place.
+CERTIFICATE_REFERENCE_BYTES = re.compile(
+    rb"certificate_arn|ssl_certificate_id|iam_certificate_id|CertificateArn|SSLCertificateId|"
+    rb"IamCertificateId|ListenerCertificate\.from|Certificate\.from_?[cC]ertificate_?[aA]rn")
+# Where the documentation says the source: "AWS Certificate Manager is the only supported source"
+# (API Gateway's certificate_arn and regional_certificate_arn), "AWS Certificate Manager"
+# (CloudFront's acm_certificate_arn), "IAM certificate identifier" (iam_certificate_id). Elsewhere
+# (a load balancer's certificate_arn, ssl_certificate_id) ACM or IAM, read from a literal ARN only.
+_CERT_SETTING_LOCATION = {"regional_certificate_arn": "acm", "acm_certificate_arn": "acm",
+                          "iam_certificate_id": "iam", "RegionalCertificateArn": "acm",
+                          "AcmCertificateArn": "acm", "IamCertificateId": "iam"}
+_TF_CERT = re.compile(r"^\s*(certificate_arn|regional_certificate_arn|ssl_certificate_id|"
+                      r"acm_certificate_arn|iam_certificate_id)\s*=\s*(.+?)\s*(?:#.*|//.*)?$")
+_TF_OUTSIDE = re.compile(r'^"?(?:\$\{\s*)?(?:var|data|module|local)\.[\w.\[\]"-]+|^"arn:aws[\w-]*:(?:acm|iam):')
+_CFN_CERT = re.compile(r'^\s*(?:-\s*)?"?(CertificateArn|SSLCertificateId|AcmCertificateArn|'
+                       r'IamCertificateId|RegionalCertificateArn)"?\s*:\s*(.*?)\s*,?\s*$')
+_CFN_OUTSIDE = re.compile(r'^(?:!Ref\s+(\w+)|!ImportValue\b|!Sub\b|\{\s*"Ref"\s*:\s*"(\w+)"|'
+                          r'\{\s*"Fn::(?:ImportValue|Sub)"|["\']?arn:aws[\w-]*:(?:acm|iam):)')
+_CFN_NEXT = re.compile(r'^\s*"?(?:Ref"?\s*:\s*"?(\w+)|Fn::(?:ImportValue|Sub)\b)')
+_CFN_CERT_RESOURCE = re.compile(r"AWS::(?:CertificateManager::Certificate|IAM::ServerCertificate)")
+_CDK_CERT = re.compile(r"\bListenerCertificate\.from_?[aA]rn\s*\(|"
+                       r"\bCertificate\.from(?:CertificateArn|_certificate_arn)\s*\(")
+_ARN_SERVICE = re.compile(r"arn:aws[\w-]*:(acm|iam):")
+
+
+def _cfn_resources_of_type(lines: list[str]) -> set[str]:
+    """Logical names of the template's own certificate resources (YAML `Name:` then `Type:`, or
+    JSON `"Name": {` then `"Type":`)."""
+    names = set()
+    for n, line in enumerate(lines):
+        if _CFN_CERT_RESOURCE.search(line) and "Type" in line:
+            for back in range(n - 1, max(n - 3, -1), -1):
+                m = re.match(r'^\s*"?(\w+)"?\s*:\s*\{?\s*$', lines[back])
+                if m:
+                    names.add(m.group(1))
+                    break
+    return names
+
+
+def certificate_references(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
+    suffix = Path(rel_path).suffix.lower()
+    terraform = suffix in (".tf", ".tf.json")
+    template = suffix in (".yaml", ".yml", ".json", ".template")
+    cdk = suffix in (".ts", ".js", ".mjs", ".py")
+    own = _cfn_resources_of_type(lines) if template else set()
+    out: list[dict[str, Any]] = []
+
+    def add(number: int, setting: str, value: str) -> None:
+        arn = _ARN_SERVICE.search(value)
+        location = (_CERT_SETTING_LOCATION.get(setting)
+                    or (arn.group(1) if arn else "not determined"))
+        out.append({"path": rel_path, "line": number, "setting": setting, "read_from": value[:200],
+                    "kind": "certificate_reference", "key_location": location,
+                    "excerpt": lines[number - 1].strip()[:200],
+                    "in_test_code": in_test_code(rel_path)})
+
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("#", "//", "*", "/*")):
+            continue
+        if terraform:
+            m = _TF_CERT.match(line)
+            if m and _TF_OUTSIDE.match(m.group(2)):
+                add(number, m.group(1), m.group(2))
+            continue
+        if template:
+            m = _CFN_CERT.match(line)
+            if not m:
+                continue
+            value = m.group(2)
+            if not value or value in ("{", "|"):
+                nxt = lines[number] if number < len(lines) else ""
+                follow = _CFN_NEXT.match(nxt)
+                if follow and follow.group(1) not in own:
+                    add(number, m.group(1), nxt.strip())
+                continue
+            ref = _CFN_OUTSIDE.match(value)
+            if ref and (ref.group(1) or ref.group(2)) not in own:
+                add(number, m.group(1), value)
+            continue
+        if cdk:
+            m = _CDK_CERT.search(line)
+            if m:
+                add(number, m.group(0).rstrip("( "), stripped)
+    return out
+
+
 # Row 536 (19.11.2026): an RFC 3161 time-stamp request. The token is signed by the time-stamping
 # authority with its own key, so the signature algorithm is chosen there -- a place, as a KMS
 # signature is; no family is claimed. The hash of the request's messageImprint is the requester's
@@ -8065,6 +8159,10 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     if TIMESTAMP_BYTES.search(raw):
         taken = {(p["path"], p["line"]) for p in runtime_choices_found}
         runtime_choices_found.extend(p for p in remote_timestamps(rel_path, lines)
+                                     if (p["path"], p["line"]) not in taken)
+    if CERTIFICATE_REFERENCE_BYTES.search(raw):  # row 443
+        taken = {(p["path"], p["line"]) for p in runtime_choices_found}
+        runtime_choices_found.extend(p for p in certificate_references(rel_path, lines)
                                      if (p["path"], p["line"]) not in taken)
     if b"qrp:ignore" in raw:
         found, lines = suppression.read_markers(rel_path, lines)

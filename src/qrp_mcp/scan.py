@@ -465,7 +465,11 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                     "standard library's cryptography (`tlsmlkem=0`, `fips140=only`) or a "
                     "GOFIPS140 build setting, written in go.mod, go.work, a //go:debug line or "
                     "an environment (`setting`, `value`); the GODEBUG the program runs with can "
-                    "still replace it"),
+                    "still replace it. A place with `kind: certificate_reference` is a certificate "
+                    "an infrastructure file names by reference -- a Terraform variable, data "
+                    "source or module, a CloudFormation parameter or import, a CDK fromArn, or an "
+                    "ARN -- so the certificate, its key and their algorithms are in AWS "
+                    "Certificate Manager or IAM (`key_location`), not in the files"),
         "count": len(places), "places": places}
     _library_default_key_exchange(result)
     _authentication_not_read(result, repo_path)
