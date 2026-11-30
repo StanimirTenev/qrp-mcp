@@ -50,7 +50,8 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
   and the field's name (`name`) is masked below `full`. On bitcoin this adds 133 keys, all in
   test vectors: 14 under `src/test/` and 119 in secp256k1's `bip352_send_and_receive_test_vectors.json`.
 - **A file named as test vectors is test code** (row 657): `*_test_vectors`, `*-test-vectors`,
-  `*testvectors`, `*TestVectors`, so the 119 keys of that file carry `in_test_code`. They stay
+  `*testvectors`, `*TestVectors`, so the rows of that file's 119 keys in `evidence.embedded_keys`
+  carry `in_test_code: true`. They stay
   findings, named, not excluded, as every finding in test code.
 - **Every strongSwan initial key exchange with `keN_mlkem*` is a hybrid** (rows 637, 608): modp*,
   ecp*, ecp*bp, curve25519/x25519, curve448/x448, with ke1-ke7 and mlkem512/768/1024, in any order
