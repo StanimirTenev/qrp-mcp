@@ -416,7 +416,9 @@ def test_a_vrf_only_in_test_code_does_not_move_the_status(tmp_path):
 
 NA_TREE = {
     "cmd/main.go": 'package main\nimport "crypto/rsa"\nfunc main() { _ = rsa.GenerateKey }\n',
-    "keys/ech-keys.json": '{"A": {"private_key_b64": "PjntTf1q+KbBhGczUxAis5BZQ1P0uLZyhLaOkFiuOdg="}}\n',
+    # Row 550 (0.55.0): a `private_key_b64` value is an embedded key now, and its file PKI; the
+    # file stands here with the bench's public config only.
+    "keys/ech-keys.json": '{"A": {"ech_config_b64": "AEH+DQA9AQAgACDtAiDtK3t5vwCekcdjGnh1STdU"}}\n',
     "dns/https-rr.zone": "_8441._https.inner.example. 300 IN HTTPS 1 inner.example. port=8441 "
                          "ech=AEH+DQA9AQAgACDtAiDt\n",
     "dns/signed.zone": "example. 3600 IN DNSKEY 257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0d\n",
@@ -430,6 +432,14 @@ def test_a_file_read_in_no_ecosystem_is_said_so(tmp_path):
     assert na["count"] == 2 and na["meaning"].startswith("here we may miss")
     kinds = [i for i in result["where_to_look"]["items"] if i["kind"] == "files_not_attributed"]
     assert len(kinds) == 1 and kinds[0]["files"] == 2
+
+
+def test_a_private_key_in_the_json_puts_it_in_pki(tmp_path):
+    tree = {**NA_TREE, "keys/ech-keys.json":
+            '{"A": {"private_key_b64": "PjntTf1q+KbBhGczUxAis5BZQ1P0uLZyhLaOkFiuOdg="}}\n'}
+    result = scan_directory(_write(tmp_path, tree))
+    assert result["ecosystems"]["not_attributed"]["paths"] == ["dns/https-rr.zone"]
+    assert _eco(result, "PKI")["basis"] == {"key_file": 1}
 
 
 def test_a_zone_is_dnssec_only_with_a_dnssec_record(tmp_path):

@@ -7908,8 +7908,7 @@ def line_gate(use_core: bool = True) -> linegate.Gate:
     the HYBRIDS names, which are its words for scan_hybrid_names, and the cipher and group
     settings are their own regexes (release 3c)."""
     return linegate.Gate([f[3] for f in _FILTERED_PATTERNS], [f[2] for f in _FILTERED_PATTERNS],
-                         _BLOB.pattern, use_core=use_core,
-                         rule_words=tuple(set(HYBRIDS) - set(STRONGSWAN_HYBRIDS)) + ("_mlkem",),
+                         _BLOB.pattern, use_core=use_core, rule_words=tuple(HYBRIDS),
                          rule_patterns=_SETTING_PATTERNS)
 
 
