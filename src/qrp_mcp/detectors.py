@@ -2145,6 +2145,8 @@ _KEY_ENGINE = re.compile(r"\s-(?:engine|provider)(?:\s+|=)(pkcs11|tpm2)", re.IGN
 # pkcs11-tool `-m/--mechanism` (a PKCS #11 mechanism name, `ECDSA-SHA256`, `SHA256-RSA-PKCS`).
 _TPM2_SCHEME = re.compile(r"\s(?:-s|--scheme)(?:\s+|=)(rsassa|rsapss|ecdsa|sm2)\b", re.IGNORECASE)
 _TPM2_FAMILY = {"rsassa": "RSA", "rsapss": "RSA", "ecdsa": "ECDSA", "sm2": "SM2"}
+_JAVA_PKCS11 = re.compile(r"\s-storetype\s+[\"']?PKCS11\b|\s-(?:providerName|addprovider)\s+[\"']?SunPKCS11"
+                          r"|\s-providerClass\s+[\"']?sun\.security\.pkcs11\.SunPKCS11\b", re.I)
 _P11_MECHANISM = re.compile(r"\s(?:-m|--mechanism)(?:\s+|=)([A-Za-z0-9_-]+)")
 _WHOLE_VARIABLE = re.compile(r"^(?:\$\d+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|%[A-Za-z_]\w*%)$")
 
@@ -6800,6 +6802,10 @@ def _key_location(step: dict[str, Any], uri: str) -> str:
     if scheme in _KMS_SCHEMES:
         return "kms"
     engine = _KEY_ENGINE.search(step.get("excerpt", ""))
+    # Row 604 (a): jarsigner(1) and keytool(1) on a PKCS #11 token: "-keystore NONE -storetype
+    # PKCS11", a SunPKCS11 provider by -providerName, -addprovider or -providerClass.
+    if _JAVA_PKCS11.search(step.get("excerpt", "")):
+        return "pkcs11_token"
     if engine:
         return "pkcs11_token" if engine.group(1).lower() == "pkcs11" else "tpm"
     key = step.get("signing_key") or {}
