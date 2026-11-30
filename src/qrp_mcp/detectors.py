@@ -60,6 +60,7 @@ SOURCE_EXTENSIONS = {
     # Smart contracts and chain tooling
     ".sol", ".rs", ".move", ".cairo",
     ".vy",  # row 567: Vyper contracts
+    ".circom",  # row 590: circom circuits (circomlib's EdDSA verifiers over Baby Jubjub)
     # JVM languages other than Java, and the ES-module spellings of JavaScript.
     # Measured on a rival's labelled corpus: eight of its 176 labels sit in .kt and
     # .mjs files, and this scanner opened none of them -- the single largest hole in
@@ -3187,6 +3188,8 @@ _SLASH_COMMENT_EXT = {
     # Rows 562-566: Solidity takes `//`, `/* */` and NatSpec `/** */` comments. Until 0.54.0 its
     # comments were read as code: OpenZeppelin's P-256 was seen only in its NatSpec.
     ".sol",
+    # Row 590: circom takes C comments.
+    ".circom",
 }
 _HASH_COMMENT_EXT = {
     ".py", ".rb", ".sh", ".bash", ".zsh", ".pl", ".pm", ".ps1", ".psm1", ".vy",
@@ -4729,6 +4732,8 @@ def scan_source_file(path: Path, rel_path: str,
         findings = _solidity_signatures(findings, lines, rel_path)
     if ext == ".vy":
         findings = _vyper_curve_builtins(findings, lines, rel_path)
+    if ext == ".circom":
+        findings = _circom_templates(findings, lines, rel_path)
     _android_keystore_spec(findings, lines)
     _dotnet_key_size_property(findings, lines)
     _cng_key_pair_size(findings, lines)
@@ -5145,6 +5150,58 @@ def _vyper_curve_builtins(findings: list[dict[str, Any]], lines: list[str],
                       "excerpt": line.strip()[:200], "evidence_kind": "call",
                       "in_test_code": in_test_code(rel_path)})
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
+# Row 590: circomlib's templates over Baby Jubjub (iden3/circomlib circuits/, 8852c3bc): the EdDSA
+# verifiers of eddsa.circom, eddsamimc.circom, eddsamimcsponge.circom and eddsaposeidon.circom; the
+# curve arithmetic of babyjub.circom ("Arithmetic on Baby Jubjub elliptic curve"), escalarmul*.circom
+# and montgomery.circom. A template is used where it is instantiated -- `component x = T(...)`, an
+# array element `xs[i] = T(...)`, or circom 2.1's anonymous `T(...)(...)` -- not on its `include`
+# line nor in a `template T(...)` definition. Pedersen and Poseidon (hashes) are not read.
+_CIRCOM_EDDSA = ("EdDSAVerifier", "EdDSAMiMCVerifier", "EdDSAMiMCSpongeVerifier",
+                 "EdDSAPoseidonVerifier")
+_CIRCOM_EC = ("BabyAdd", "BabyDbl", "BabyCheck", "BabyPbk", "EscalarMul", "EscalarMulAny",
+              "EscalarMulFix", "Edwards2Montgomery", "Montgomery2Edwards", "MontgomeryAdd",
+              "MontgomeryDouble")
+_CIRCOM_TEMPLATE = re.compile(r"(?<![\w.])(" + "|".join(sorted(_CIRCOM_EDDSA + _CIRCOM_EC, key=len,
+                                                                reverse=True)) + r")\s*\(")
+_CIRCOM_NOT_A_USE = re.compile(r"^\s*(?:include|template|pragma)\b")
+
+
+def _circom_templates(findings: list[dict[str, Any]], lines: list[str],
+                      rel_path: str) -> list[dict[str, Any]]:
+    kept = []
+    added = []
+    inside = False
+    called: dict[int, str] = {}
+    for n, line in enumerate(lines, 1):
+        spans, inside = _comment_spans(line, ".circom", inside)
+        code = _code_only(line, spans)
+        if _CIRCOM_NOT_A_USE.match(code):
+            continue
+        m = _CIRCOM_TEMPLATE.search(code)
+        if m:
+            called[n] = m.group(1)
+    for f in findings:
+        # The generic rules read the template's name as a word (EdDSA, EC, ...): on a line of a
+        # circomlib template the template says what it is.
+        if f["line"] in called and f.get("evidence_kind") != "comment":
+            continue
+        kept.append(f)
+    for n, name in called.items():
+        eddsa = name in _CIRCOM_EDDSA
+        item = {"path": rel_path, "line": n, "algorithm": "EdDSA" if eddsa else "EC",
+                "curve": "BabyJubJub",
+                "description": ("EdDSA usage (circomlib's " + name + ": a signature check over "
+                                "Baby Jubjub)") if eddsa else
+                               ("EC usage (circomlib's " + name + ": arithmetic on Baby Jubjub)"),
+                "excerpt": lines[n - 1].strip()[:200], "evidence_kind": "call",
+                "in_test_code": in_test_code(rel_path)}
+        if eddsa:
+            item["role"] = "signature"
+            item["operation"] = "verify"
+        added.append(item)
+    return sorted(kept + added, key=lambda f: f["line"])
 
 
 def _evm_precompiles(findings: list[dict[str, Any]], lines: list[str],
