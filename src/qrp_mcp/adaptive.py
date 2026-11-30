@@ -59,9 +59,11 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     "nginx": ("ciphers", "external", "keysize", "pqc", "tlsend", "tlsgroups", "usectx"),
     "Apache": (),
     # Row 596 (0.55.0): the contract languages and Swift get an ecosystem by suffix. Solidity's sign:
-    # rows 564-566, 617, 630; Vyper's sign and apiname: row 567; circom's sign: row 590; Swift's
-    # keysize and external (the size and the Secure Enclave beside kSecAttrKeyType): row 483.
-    "Solidity": ("sign",),
+    # rows 564-566; its pqc: rows 617 (an ML-DSA verifier called through an interface) and 630 (an
+    # optional PQ signature), with no catalogue entry, so Solidity reads partially_closed; Vyper's
+    # sign and apiname: row 567; circom's sign: row 590; Swift's keysize and external (the size and
+    # the Secure Enclave beside kSecAttrKeyType): row 483.
+    "Solidity": ("pqc", "sign"),
     "Vyper": ("apiname", "sign"),
     "circom": ("sign",),
     "Swift": ("external", "keysize"),

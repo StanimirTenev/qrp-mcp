@@ -15,10 +15,11 @@ are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each
 - **Solidity, Vyper, circom and Swift have an ecosystem** (row 596). They were read and stood in
   `ecosystems.not_attributed`. Rows 564-567's Solidity and Vyper spellings and circomlib's verifiers
   are now in the closure catalogue (`sign_contracts.toml`, `apiname_contracts.toml`): 53 pairs and
-  2,010 sourced spellings. Swift has no catalogue entry and reads `not_closed`. Solidity, Vyper and
-  circom read `closed` against the spellings their entries list (`closed_scope`); a post-quantum
-  verifier called through a Solidity interface (row 617) and an optional PQ signature (row 630) are
-  outside that list and still give no row.
+  2,010 sourced spellings. Swift has no catalogue entry and reads `not_closed`. Vyper and circom
+  read `closed` against the spellings their entries list (`closed_scope`). Solidity reads
+  `partially_closed`: a post-quantum verifier called through an interface (row 617) and an optional
+  PQ signature (row 630) still give no row, so `pqc` is a known operation of Solidity with no
+  catalogue entry, and its `may_miss` names it.
 - **`.circom` is read** (row 590). circomlib's EdDSA verifiers (EdDSA over Baby Jubjub, role
   signature) and its Baby Jubjub arithmetic (EC) count where a template is instantiated, not on an
   `include` line or in a `template` definition. Pedersen and Poseidon are not read.
