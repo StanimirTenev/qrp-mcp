@@ -7723,13 +7723,35 @@ HYBRIDS: dict[str, tuple[str, tuple[tuple[str, str | None], ...]]] = {
         # page: "prefixing the algorithm keyword with keX_"; ecp256 is IANA group 19).
         ("ecp256-ke1_mlkem768", (("ECDH", "P-256"), ("ML-KEM", "768"))),
     )}
+# Rows 637, 608 (27.11.2026): the operation, not the one spelling above. strongSwan's proposals
+# page (read 30.11.2026): "prefixing the algorithm keyword with keX_ (where X is a number between
+# 1 and 7)", "x25519-ke1_mlkem768 adds ML-KEM-768 as additional key exchange method after the
+# initial key exchange with X25519", gaps allowed ("x25519-ke7_mlkem768"). Every initial method
+# (ike.STRONGSWAN_GROUPS) with every ML-KEM keyword; "The order of algorithms of different kinds
+# doesn't matter", so they are paired within a proposal (scan_hybrid_names), not by adjacency.
+_STRONGSWAN_PQ = {"mlkem512": "512", "mlkem768": "768", "mlkem1024": "1024"}
+
+
+def _strongswan_half(keyword: str) -> tuple[str, str | None]:
+    family, _name, size, curve = ike.IKE_GROUPS[ike.STRONGSWAN_GROUPS[keyword]]
+    return family, curve or (str(size) if family == "DH" and size else None)
+
+
+STRONGSWAN_HYBRIDS = {
+    f"{kw}-ke{n}_{pq}": (_strongswan_half(kw), ("ML-KEM", param))
+    for kw in ike.STRONGSWAN_GROUPS for n in range(1, 8) for pq, param in _STRONGSWAN_PQ.items()}
+for _name, _halves in STRONGSWAN_HYBRIDS.items():
+    HYBRIDS.setdefault(_name, (_name, _halves))
+_STRONGSWAN_PROPOSAL = re.compile(r"[\w-]*\bke[1-7]_mlkem(?:512|768|1024)\b[\w-]*", re.I)
 # Rows 477, 478: a composite ML-DSA signature (RFC 10073) is a hybrid too, named by its name,
 # its label or its OID; one table (oids.COMPOSITE_ML_DSA), the name as the entry's name.
 for _oid, (_name, _label, _halves, _) in oids.COMPOSITE_ML_DSA.items():
     for _key in (_name, _label, _oid):
         HYBRIDS[_key.lower()] = (_name, _halves)
+# The strongSwan combinations are paired by scan_hybrid_names, not searched one by one.
 _HYBRID_NAME = re.compile(
-    r"(?<![A-Za-z0-9])(" + "|".join(re.escape(n) for n in sorted(HYBRIDS, key=len, reverse=True))
+    r"(?<![A-Za-z0-9])(" + "|".join(re.escape(n) for n in sorted(
+        set(HYBRIDS) - set(STRONGSWAN_HYBRIDS) | {"ecp256-ke1_mlkem768"}, key=len, reverse=True))
     + r")(?:@openssh\.com)?(?![A-Za-z0-9])", re.IGNORECASE)
 
 
@@ -7738,7 +7760,8 @@ def line_gate(use_core: bool = True) -> linegate.Gate:
     the HYBRIDS names, which are its words for scan_hybrid_names, and the cipher and group
     settings are their own regexes (release 3c)."""
     return linegate.Gate([f[3] for f in _FILTERED_PATTERNS], [f[2] for f in _FILTERED_PATTERNS],
-                         _BLOB.pattern, use_core=use_core, rule_words=tuple(HYBRIDS),
+                         _BLOB.pattern, use_core=use_core,
+                         rule_words=tuple(set(HYBRIDS) - set(STRONGSWAN_HYBRIDS)) + ("_mlkem",),
                          rule_patterns=_SETTING_PATTERNS)
 
 
@@ -7802,6 +7825,16 @@ def scan_hybrid_names(line: str) -> list[str]:
         name = HYBRIDS[match.group(1).lower()][0]
         if name not in out:
             out.append(name)
+    # Rows 637, 608: a strongSwan proposal's initial methods, each with each additional ML-KEM.
+    for proposal in _STRONGSWAN_PROPOSAL.finditer(line):
+        tokens = proposal.group(0).lower().split("-")
+        initial = [t for t in tokens if t in ike.STRONGSWAN_GROUPS]
+        extra = [t for t in tokens if re.fullmatch(r"ke[1-7]_mlkem(?:512|768|1024)", t)]
+        for kw in initial:
+            for ke in extra:
+                name = HYBRIDS[f"{kw}-{ke}"][0]
+                if name not in out:
+                    out.append(name)
     # Row 548: a registry's hybrid names, as written.
     for match in _REGISTRY_HYBRID.finditer(line):
         if match.group(1) not in out and registry_hybrid(match.group(1)):
