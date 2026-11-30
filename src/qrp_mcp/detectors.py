@@ -34,7 +34,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
                      os_packages,
                      dockerfile_pins, library_support, names_none_of, pinned_versions,
                      scan_encrypted_at_rest, scan_hybrid_groups, scan_manifest, scan_openssl_fips, scan_openssl_cnf_keys,
-                     scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, scan_ssh_kex, scan_static_rsa_kex,
+                     scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, upstream_hop, scan_ssh_kex, scan_static_rsa_kex,
                      scan_tls_groups,
                      scan_tls_listeners, static_rsa_positions, yaml_list_settings)
 from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source,
@@ -8376,7 +8376,10 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # patterns' literals, so the lines in hot.patterns are not theirs to read.
     for number, text_line in (enumerate(lines, 1) if hot is None else
                               ((i + 1, lines[i]) for i in sorted(hot.lines))):
+        hop = upstream_hop(text_line)  # row 159
         for asset in scan_protocols(text_line) + scan_security_level(text_line):
+            if hop:
+                asset.update(hop)
             asset["path"] = rel_path
             asset["line"] = number
             asset["excerpt"] = text_line.strip()[:200]
@@ -8392,11 +8395,12 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             item["path"] = rel_path
             item["line"] = number
             item["in_test_code"] = in_test_code(rel_path)
+            item.update(hop or {})
             static_rsa_findings.append(item)
         suites = scan_suite_names(text_line)
         if suites:
             cipher_suite_findings.append({"path": rel_path, "line": number, "suites": suites,
-                                          "in_test_code": in_test_code(rel_path)})
+                                          "in_test_code": in_test_code(rel_path), **(hop or {})})
         for oid, arc in oids.not_known(text_line):
             oids_not_known.append({"path": rel_path, "line": number, "oid": oid, "arc": arc,
                                    "statement": oids.NOT_KNOWN,

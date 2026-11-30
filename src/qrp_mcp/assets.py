@@ -1160,7 +1160,7 @@ _TLS_CONTEXT = re.compile(
     r"min_?version|max_?version|MinVersion|MaxVersion|ssl_protocols|"
     # Python's ssl: `ctx.minimum_version = ssl.TLSVersion.TLSv1_3` (ZA-OPRAVYANE row 166).
     r"(?:minimum|maximum)_version\s*=|TLSVersion\.|"
-    r"enabled-protocols|SSLProtocol|set_ciphers|SslProtocols|protocol_version|"
+    r"enabled-protocols|SSL(?:Proxy)?Protocol|set_ciphers|SslProtocols|protocol_version|"
     r"SecurityProtocolType|"
     # Java SSLSocket/SSLEngine `setEnabledProtocols`, SSLParameters `setProtocols`, the
     # `jdk.tls.client|server.protocols` properties (row 406); Ruby `ssl_version =` (row 409);
@@ -1683,6 +1683,44 @@ def scan_security_level(line: str) -> list[dict[str, Any]]:
                                     f"{_SECLEVEL_SAYS[level]}). It bounds the key sizes the "
                                     f"library accepts; it names no algorithm.")})
     return out
+
+
+# Row 159: a TLS setting of the connection a proxy makes onward, not of the one it accepts. nginx
+# proxy_ssl_* / grpc_ssl_* / uwsgi_ssl_* ("Enables the specified protocols for requests to a
+# proxied HTTPS server", ngx_http_proxy_module); Apache SSLProxy* ("Configure usable SSL protocol
+# flavors for proxy usage", mod_ssl 2.4); HAProxy options on a server / default-server line and
+# the global ssl-default-server-* ("when SSL is used to communicate with the server", 3.0).
+_UPSTREAM_NGINX = re.compile(r"^\s*(?:proxy|grpc|uwsgi)_ssl_\w+")
+_UPSTREAM_LINE = re.compile(r"^\s*(?:SSLProxy\w+|ssl-default-server-\w+|(?:server|default-server)\s)")
+_TLS_WORDS = re.compile(r"tls|ssl|cipher", re.I)
+UPSTREAM_HOP_BASIS = {
+    "nginx": ("nginx {d}: set for the connection nginx makes to the proxied server (proxy_pass, "
+              "grpc_pass, uwsgi_pass), not for the clients that connect to it"),
+    "apache": ("Apache {d}: set for the connection mod_ssl makes to the backend when it proxies, "
+               "not for the clients that connect to it"),
+    "haproxy": ("HAProxy {d}: set for the connection HAProxy makes to the server, not for the "
+                "clients that connect to it"),
+}
+
+
+def upstream_hop(line: str) -> dict[str, str] | None:
+    """Whether this line's TLS settings are those of the onward connection to a proxied server."""
+    if "ssl" not in line.lower() and "SSLProxy" not in line:
+        return None
+    m = _UPSTREAM_LINE.match(line)
+    if m:
+        word = line.split()[0]
+        kind = "apache" if word.startswith("SSLProxy") else "haproxy"
+        return {"hop": "to_proxied_server",
+                "hop_basis": UPSTREAM_HOP_BASIS[kind].format(d=word if kind == "apache"
+                                                             or word.startswith("ssl-default")
+                                                             else f"`{word}` line options")}
+    statements = [st for st in nginx_statements(line) if _TLS_WORDS.search(st)]
+    upstream = [st for st in statements if _UPSTREAM_NGINX.match(st)]
+    if upstream and len(upstream) == len(statements):
+        return {"hop": "to_proxied_server",
+                "hop_basis": UPSTREAM_HOP_BASIS["nginx"].format(d=upstream[0].split()[0])}
+    return None
 
 
 def scan_protocols(line: str) -> list[dict[str, Any]]:
