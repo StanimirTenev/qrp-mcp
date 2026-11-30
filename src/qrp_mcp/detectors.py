@@ -6733,8 +6733,8 @@ def _merge(into: list[dict[str, Any]], extra: list[dict[str, Any]],
 
 # Row 605 (Danny Hetzel, 25.11.2026): a key generated in a file read, with its type written, says
 # what a later signing step with the same path signs with. The generators' own options: MCUboot
-# imgtool `keygen -k/--key FILE -t/--type TYPE` (docs/imgtool.md: rsa-2048, rsa-3072, ecdsa-p256,
-# ecdsa-p384, ed25519, x25519); OpenSSL `genpkey -algorithm ALG [-pkeyopt rsa_keygen_bits:N |
+# imgtool `keygen -k/--key FILE -t/--type TYPE` (docs/imgtool.md; the types from scripts/imgtool/
+# main.py `keygens`: rsa-2048, rsa-3072, ecdsa-p256, ecdsa-p384, ed25519, x25519); OpenSSL `genpkey -algorithm ALG [-pkeyopt rsa_keygen_bits:N |
 # ec_paramgen_curve:C] -out FILE`, `genrsa -out FILE [bits]`, `ecparam -genkey -name C -out FILE`;
 # OpenSSH `ssh-keygen -t TYPE [-b BITS] -f FILE`. Read 30.11.2026.
 _IMGTOOL_TYPES = {"rsa-2048": "RSA-2048", "rsa-3072": "RSA-3072", "ecdsa-p256": "ECDSA P-256",

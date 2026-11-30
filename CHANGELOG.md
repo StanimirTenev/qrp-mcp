@@ -4,6 +4,90 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## Unreleased (0.55.0)
+
+Detection changes: findings and their fingerprint move where these constructs are present. The rows
+are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each has a test named
+`test_row_NNN_*` that fails on 0.54.0.
+
+### Promised in 0.54.0
+
+- **Solidity, Vyper, circom and Swift have an ecosystem** (row 596). They were read and stood in
+  `ecosystems.not_attributed`. Rows 564-567's Solidity and Vyper spellings and circomlib's verifiers
+  are now in the closure catalogue (`sign_contracts.toml`, `apiname_contracts.toml`): 53 pairs and
+  2,010 sourced spellings. Swift has no catalogue entry and reads `not_closed`.
+- **`.circom` is read** (row 590). circomlib's EdDSA verifiers (EdDSA over Baby Jubjub, role
+  signature) and its Baby Jubjub arithmetic (EC) count where a template is instantiated, not on an
+  `include` line or in a `template` definition. Pedersen and Poseidon are not read.
+- **The word `kzg` in names is one finding per file** (row 597), with `same_name_lines` and
+  `same_name_count`. On lighthouse: 1,887 such rows in 137 files on 0.54.0, 198 now, in the same
+  137 files; the 63 rows on c-kzg-4844 and rust_eth_kzg calls are unchanged.
+
+### Limits said
+
+- **An unchanged hash is not "in force"** (row 529). The mandate block and `mandate-check` say that
+  an unchanged hash, like `stale: false`, does not show the document is still in force; a later
+  document that supersedes it is not seen.
+- **Constant time, zeroization, side channels and generated code are not checked** (row 512), said
+  in `coverage.claims.out_of_scope_by_design` and README. The build profile is not reported.
+
+### Infrastructure, keys and TLS
+
+- **A certificate named by reference in IaC is a place** (row 443): Terraform `certificate_arn`,
+  `regional_certificate_arn`, `ssl_certificate_id`, `acm_certificate_arn`, `iam_certificate_id` from
+  `var.`/`data.`/`module.`/`local.` or an ARN; CloudFormation `CertificateArn`, `SSLCertificateId`,
+  `AcmCertificateArn`, `IamCertificateId`, `RegionalCertificateArn` from Ref, ImportValue, Sub or an
+  ARN; CDK `ListenerCertificate.fromArn`, `Certificate.fromCertificateArn`. `kind:
+  certificate_reference`, with `key_location`; no family is claimed.
+- **A private key in base64 under a private-key name in JSON or YAML is an embedded key** (row 550).
+  Its family is read from DER or from a field beside it; otherwise `key_unread: family_not_named`
+  with `key_bytes`. The value is never quoted.
+- **Every strongSwan initial key exchange with `keN_mlkem*` is a hybrid** (rows 637, 608): modp*,
+  ecp*, ecp*bp, curve25519/x25519, curve448/x448, with ke1-ke7 and mlkem512/768/1024, in any order
+  within a proposal. Before, one spelling was (`ecp256-ke1_mlkem768`), and `x25519-ke1_mlkem768`
+  counted X25519 as exposed under `--mandate`. The count still includes a line once per view; that
+  is row 609, left for decision.
+- **swanctl `certs`, `cacerts`, `cacert` and `pubkeys` are leads** (row 638), each list entry
+  followed into swanctl/x509, x509ca or pubkey, also inside a section closed on the same line.
+- **OpenSSL's security level has a row** (row 633): `@SECLEVEL=N` in any cipher string and
+  `SSL_CTX_set_security_level` / `SSL_set_security_level`, with what the level prohibits.
+- **The crypto-policies files are read** (row 634): `config`, `*.pol`, `*.pmod`,
+  `back-ends/*.config` and `local.d/*.config` under a `crypto-policies` directory. `config` gives the
+  policy and subpolicies as written; a policy name is not expanded into algorithms.
+- **`-Djava.security.properties=<file>` is a lead** (row 635), with `overrides_master` for `==`. A
+  custom `*.security` file other than `java.security` is said `in_the_tree_not_read`: that type is
+  not read.
+- **Cipher suites say `aead` and `bulk_mode`** (row 647), read from the IANA name. OpenSSL's alias
+  `RSA` (RSA key exchange and RSA authentication) is a static RSA key exchange, as `kRSA` was.
+- **The client side's groups are listed beside the listeners** (row 530), as `tls_client_groups`
+  (scan JSON and CBOM): HAProxy server curves, nginx `proxy_ssl_conf_command Groups`, curl
+  `--curves`, and Python `set_ecdh_curve` / Go `CurvePreferences` in a file that connects as a
+  client and serves nothing. Whether
+  they meet a listener's groups is not established; no pair is drawn.
+- **TLS settings of the onward hop say so** (row 159): nginx `proxy_ssl_*` and its grpc/uwsgi twins,
+  Apache `SSLProxy*` (`SSLProxyProtocol` is now read), HAProxy server options and
+  `ssl-default-server-*` carry `hop: to_proxied_server`. The readiness is still one label for the
+  tree; a label per hop waits on a decision.
+
+### Signing in CI
+
+- **Fields cut from the line are masked below `full`** (row 513): `signing_key.path`,
+  `recipient_key.path` of a key outside the files read, and a place's `read_from` and `setting`, on
+  scan --out, the scan_repo tool and the CBOM. A URI keeps its scheme, a whole variable stays, a key
+  read in the tree keeps its path. The written key is at `--level full`, as before.
+- **jarsigner on a PKCS #11 keystore gives `key_location: pkcs11_token`** (row 604 a):
+  `-storetype PKCS11`, a SunPKCS11 provider by `-providerName`, `-addprovider` or `-providerClass`.
+  Who triggers the signature (604 b) waits on a decision.
+- **A key generated in a file read gives the algorithm of a signing step on its path** (row 605):
+  imgtool keygen, openssl genpkey/genrsa/ecparam -genkey and ssh-keygen -t, with
+  `key_algorithm_basis: generated_in`. `ssh-keygen -Y sign -f` names its key now. A gpg key, named by
+  user id, is not joined.
+
+### Not done here
+
+- Row 595 (bitcoinjs Psbt signing for a Taproot input is still ECDSA): waiting on a decision, fix or
+  stated limit.
+
 ## 0.54.0 (2026-11-25)
 
 Detection changes: findings and their fingerprint move.
