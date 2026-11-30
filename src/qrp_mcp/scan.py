@@ -248,6 +248,11 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
             # A `.db` is read only when it starts like a DNS zone file (row 340).
             "config_when_a_zone_file": [".db"],
             "config_extensionless_in_directories": sorted(detectors.CONFIG_DIRECTORIES),
+            # Row 634: under a crypto-policies directory only.
+            "config_crypto_policies": ["crypto-policies/config", "crypto-policies/**/*.pol",
+                                       "crypto-policies/**/*.pmod",
+                                       "crypto-policies/back-ends/*.config",
+                                       "crypto-policies/local.d/*.config"],
             # Read for owners only (ZA-OPRAVYANE row 94), never matched for algorithms.
             "codeowners": list(detectors.CODEOWNERS_LOCATIONS),
             "ci_filenames": sorted(detectors.CI_CONFIG_FILENAMES),

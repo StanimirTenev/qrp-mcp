@@ -34,7 +34,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
                      os_packages,
                      dockerfile_pins, library_support, names_none_of, pinned_versions,
                      scan_encrypted_at_rest, scan_hybrid_groups, scan_manifest, scan_openssl_fips, scan_openssl_cnf_keys,
-                     scan_ike_proposals, scan_protocols, scan_ssh_kex, scan_static_rsa_kex,
+                     scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, scan_ssh_kex, scan_static_rsa_kex,
                      scan_tls_groups,
                      scan_tls_listeners, static_rsa_positions, yaml_list_settings)
 from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source,
@@ -2922,9 +2922,46 @@ def is_ci_config_file(path: Path, repo_path: Path) -> bool:
 DOTENV_NAME = re.compile(r"^\.env(?:\.[\w.-]+)?$")
 
 
+# Row 634: the system-wide crypto policy of Fedora/RHEL and their kin (crypto-policies(7), FILES):
+# `config` "containing the name of the active crypto-policy", the back-end configurations
+# (`back-ends/*.config`, `local.d/*.config`), and the policy definitions ("Full policy definition
+# files have suffix `.pol`, subpolicy files have suffix `.pmod`"). Only under a `crypto-policies`
+# directory: a `.pol` elsewhere is a Windows registry policy, binary.
+CRYPTO_POLICIES_DIR = "crypto-policies"
+
+
+def is_crypto_policies_file(path: Path) -> bool:
+    if CRYPTO_POLICIES_DIR not in path.parts[:-1]:
+        return False
+    suffix = path.suffix.lower()
+    return ((path.name == "config" and path.parent.name == CRYPTO_POLICIES_DIR)
+            or suffix in (".pol", ".pmod")
+            or (suffix == ".config" and path.parent.name in ("back-ends", "local.d")))
+
+
+def crypto_policy_name(lines: list[str]) -> list[dict[str, Any]]:
+    """The active policy `config` names (`DEFAULT:PQ`: the policy DEFAULT with the subpolicy PQ),
+    as written. What it allows is in its definition; no family is claimed from a name."""
+    for number, line in enumerate(lines, 1):
+        text = line.split("#", 1)[0].strip()
+        if not text:
+            continue
+        policy, *subs = text.split(":")
+        return [{"line": number, "protocol": "tls", "version": None,
+                 "basis": "system_crypto_policy", "policy": policy, "subpolicies": subs,
+                 "deprecated": False, "excerpt": text[:200],
+                 "description": (f"the system-wide crypto policy is {policy}"
+                                 + (f" with the subpolicies {', '.join(subs)}" if subs else "")
+                                 + " (crypto-policies(7)): what it allows is in its definition "
+                                   "(.pol, .pmod), read where the tree has it; no family is "
+                                   "claimed from the name")}]
+    return []
+
+
 def is_config_file(path: Path) -> bool:
     """A configuration file, by extension or by one of the extensionless names."""
     return (path.suffix.lower() in CONFIG_EXTENSIONS or path.name in CONFIG_FILENAMES
+            or is_crypto_policies_file(path)
             or bool(DOTENV_NAME.match(path.name))
             or bool(CONFIG_FILENAME_PATTERN.match(path.name))
             or (not path.suffix and path.parent.name in CONFIG_DIRECTORIES)
@@ -7771,7 +7808,7 @@ def line_gate(use_core: bool = True) -> linegate.Gate:
 _SETTING_PATTERNS = tuple(
     (p, _warm.derived("prefilter", (p.pattern, p.flags), lambda p=p: _prefilter(p)))
     for p in (_TLS_CIPHER_SETTING, _HAPROXY_CIPHERS, _TLS_GROUP_SETTING, _HAPROXY_CURVES,
-              GROUP_CONSTANT))
+              GROUP_CONSTANT, SECLEVEL_SETTING))
 
 
 # The lines of a file any rule could match, in one search of the file (release D). The other
@@ -8321,7 +8358,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # patterns' literals, so the lines in hot.patterns are not theirs to read.
     for number, text_line in (enumerate(lines, 1) if hot is None else
                               ((i + 1, lines[i]) for i in sorted(hot.lines))):
-        for asset in scan_protocols(text_line):
+        for asset in scan_protocols(text_line) + scan_security_level(text_line):
             asset["path"] = rel_path
             asset["line"] = number
             asset["excerpt"] = text_line.strip()[:200]
@@ -8574,6 +8611,9 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                 asset["path"] = rel_path
                 protocol_findings.append(asset)
         _schannel_disabled(src, lines)
+        if path.name == "config" and path.parent.name == CRYPTO_POLICIES_DIR:
+            protocol_findings.extend({**row, "path": rel_path}
+                                     for row in crypto_policy_name(lines))  # row 634
         for asset in _java_security_bans(src, lines):
             asset.update(path=rel_path, excerpt=lines[asset["line"] - 1].strip()[:200])
             protocol_findings.append(asset)

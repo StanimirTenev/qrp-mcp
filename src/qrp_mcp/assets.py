@@ -1645,6 +1645,46 @@ _PROTOCOL_WORDS = ("_version", "tls", "sslv", "protocol", "ssh-", "ecdsa-sha2-",
 _HOST_PATTERN_START = re.compile(r"\*[^\s/*]")
 
 
+# Row 633: OpenSSL's security level, set in a cipher string (openssl-ciphers(1), 3.0: "@SECLEVEL=n
+# can be used at any point to set the security level to n, which should be a number between zero
+# and five, inclusive") or by SSL_CTX_set_security_level / SSL_set_security_level. What each level
+# prohibits, from SSL_CTX_set_security_level(3) (OpenSSL 3.0, read 30.11.2026).
+SECLEVEL_SETTING = re.compile(r"@SECLEVEL\s*=\s*([0-5])(?!\d)|"
+                       r"\bSSL(?:_CTX)?_set_security_level\s*\(\s*[\w>.-]+\s*,\s*([0-5])\s*\)")
+_SECLEVEL_SAYS = {
+    0: "Everything is permitted",
+    1: ("a minimum of 80 bits of security: RSA, DSA and DH keys shorter than 1024 bits and ECC keys "
+        "shorter than 160 bits are prohibited"),
+    2: ("112 bits of security: RSA, DSA and DH keys shorter than 2048 bits and ECC keys shorter "
+        "than 224 bits are prohibited"),
+    3: ("128 bits of security: RSA, DSA and DH keys shorter than 3072 bits and ECC keys shorter "
+        "than 256 bits are prohibited"),
+    4: ("192 bits of security: RSA, DSA and DH keys shorter than 7680 bits and ECC keys shorter "
+        "than 384 bits are prohibited"),
+    5: ("256 bits of security: RSA, DSA and DH keys shorter than 15360 bits and ECC keys shorter "
+        "than 512 bits are prohibited"),
+}
+
+
+def scan_security_level(line: str) -> list[dict[str, Any]]:
+    """An OpenSSL security level set on this line, as a protocols row with no algorithm claim."""
+    stripped = line.lstrip()
+    if "SECLEVEL" not in line and "security_level" not in line:
+        return []
+    if stripped.startswith(_COMMENT_START) and not _HOST_PATTERN_START.match(stripped):
+        return []
+    out = []
+    for m in SECLEVEL_SETTING.finditer(line):
+        level = int(m.group(1) or m.group(2))
+        out.append({"protocol": "tls", "version": None, "basis": "security_level",
+                    "security_level": level, "deprecated": False,
+                    "description": (f"OpenSSL security level {level} is set here "
+                                    f"(SSL_CTX_set_security_level(3), OpenSSL 3.0: "
+                                    f"{_SECLEVEL_SAYS[level]}). It bounds the key sizes the "
+                                    f"library accepts; it names no algorithm.")})
+    return out
+
+
 def scan_protocols(line: str) -> list[dict[str, Any]]:
     """Protocol versions pinned on this line, as assets with no algorithm claim."""
     # A commented setting configures nothing (ZA-OPRAVYANE row 107). A `*` that a host
