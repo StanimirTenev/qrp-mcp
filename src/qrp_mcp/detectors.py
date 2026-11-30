@@ -289,6 +289,7 @@ def _in_base64_run(text: str, m: "re.Match") -> bool:
 PAIRING_BN254 = "Pairing: the pairing-friendly curve BN254 (alt_bn128)"
 PAIRING_EIP4844_KZG = "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)"
 PAIRING_CURVES = {PAIRING_BN254: "BN254", PAIRING_EIP4844_KZG: "BLS12-381"}
+PAIRING_KZG_WORD = "Pairing: a KZG polynomial commitment (pairing-checked)"
 
 GENERALIZED_XMSS = ("Generalized XMSS (leanSig / hash-sig, ePrint 2025/055), not RFC 8391 / "
                     "SP 800-208 XMSS")
@@ -941,7 +942,7 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"(?<![A-Za-z])groth16(?![0-9])", re.IGNORECASE)),
     ("Pairing", "Pairing: snarkjs (Groth16, PLONK and FFLONK over pairing curves)", re.compile(
         r"(?<![A-Za-z0-9])snarkjs(?![A-Za-z0-9])")),
-    ("Pairing", "Pairing: a KZG polynomial commitment (pairing-checked)", re.compile(
+    ("Pairing", PAIRING_KZG_WORD, re.compile(
         r"(?<![A-Za-z])kzg(?![a-z])|(?<![A-Z])(?:Kzg|KZG)(?![a-z])")),
     ("Pairing", "Pairing: gnark's PLONK backend", re.compile(r"gnark/backend/plonk\b")),
     # MD5, SHA-1 and DES as a MAC or inside a key derivation: HmacSHA1, sshd's `MACs
@@ -4760,7 +4761,7 @@ def scan_source_file(path: Path, rel_path: str,
                                                   signature_lines)
     if len(lines) > 1:
         findings = _split_call_names(path, rel_path, lines, findings, cipher_exclusions)
-    return findings
+    return _kzg_word_one_per_file(findings)  # row 597: last, after imports covered by a call go
 
 
 # Row 494 (Keyber, IACR ePrint 2026/2766): where a post-quantum key is generated, apart from
@@ -5202,6 +5203,34 @@ def _circom_templates(findings: list[dict[str, Any]], lines: list[str],
             item["operation"] = "verify"
         added.append(item)
     return sorted(kept + added, key=lambda f: f["line"])
+
+
+# Row 597 (decision of 25.11.2026): the word `kzg` in names -- a field `kzg_commitment`, its reads, a
+# type `KzgSettings` -- gave a Pairing row on every line, hundreds in lighthouse. True, and noise:
+# the rows of the word rule are one finding per file, on the first line, keeping the other lines.
+# A call of c-kzg-4844 or rust_eth_kzg is another rule (PAIRING_EIP4844_KZG) and keeps its row.
+# Uses and non-uses (a comment, a ban list, an import) are grouped apart, so a comment never stands
+# for a use.
+_KZG_NOT_A_USE = ("comment", "ban", "import")
+
+
+def _kzg_word_one_per_file(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    word = [f for f in findings if f["algorithm"] == "Pairing"
+            and f.get("description") == PAIRING_KZG_WORD]
+    if len(word) < 2:
+        return findings
+    drop: set[int] = set()
+    for use in (True, False):
+        group = [f for f in word if (f.get("evidence_kind") not in _KZG_NOT_A_USE
+                                     and not f.get("not_a_use_rule")) == use]
+        if len(group) < 2:
+            continue
+        first = min(group, key=lambda f: f["line"])
+        lines = sorted({f["line"] for f in group})
+        first["same_name_lines"] = lines
+        first["same_name_count"] = len(lines)
+        drop.update(id(f) for f in group if f is not first)
+    return [f for f in findings if id(f) not in drop]
 
 
 def _evm_precompiles(findings: list[dict[str, Any]], lines: list[str],
