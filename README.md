@@ -571,6 +571,10 @@ A **free inventory tool**, not a readiness assessment. It deliberately does not 
   quality of a seed are not read. MD5, SHA-1, DES, 3DES and RC4 are still named where
   found. Four `--mandate` documents date AES or SHA sizes (`cnsa-2.0`, `au-ism`, `ca-cccs`,
   `nist-ir-8547`); under them the gate says `not_established` for symmetric rather than pass,
+- properties of the implementation: constant time, zeroization of secrets, side channels and the
+  generated code a compiler makes from the source. These are properties of the machine code; a
+  `zeroize()` call or an inlining attribute is not read as one, and a build profile (`opt-level`,
+  target) is not reported. Said in `coverage.claims.out_of_scope_by_design` from 0.55.0 (row 512),
 - which OpenSSL or other TLS library a base image carries: `FROM alpine:3.12` or
   `FROM ubuntu:16.04` says nothing about the OpenSSL inside it (only `nginx:1.24.0` is known); a
   package a `RUN` line installs is a dependency row with its version,

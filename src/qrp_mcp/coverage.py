@@ -227,7 +227,12 @@ OUT_OF_SCOPE_BY_DESIGN = {
              "`randomness` as context, not findings (rows 531, 539), and the entropy behind them, "
              "the quality of a seed and the statistical quality of output are not read "
              "(randomness.not_read); os.urandom(n), secrets.token_bytes(n) and get_random_bytes(n) "
-             "are read for one thing more, the size of a symmetric key an RSA key wraps"],
+             "are read for one thing more, the size of a symmetric key an RSA key wraps",
+             # Row 512 (16.11.2026): properties of the machine code, not of the source.
+             "properties of the implementation: constant time, zeroization of secrets, side "
+             "channels and the generated code a compiler makes from the source; a call to "
+             "zeroize() or an inlining attribute is not read as one, and a build profile "
+             "(opt-level, target) is not reported"],
     "meaning": "not read: this instrument reports the public-key cryptography a "
                "cryptographically relevant quantum computer would break. A file that holds only "
                "these is read and gives no row; that is the scope, not a finding of absence",
