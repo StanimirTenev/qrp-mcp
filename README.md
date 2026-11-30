@@ -236,6 +236,10 @@ test.
   (`apiname_chains.toml`, `pqc_chains.toml`, `sign_chains.toml`) -- and nine pairs of five parts
   named apart (`keysize_gpg`, `external_placeholder`, `tlsend_android`, `pqc_standalone`,
   `sign_unverified`), which, like `rng_source`, never count toward an ecosystem's status.
+  Unreleased (0.55.0): 53 pairs and 2,010 sourced spellings, adding `sign` in Solidity, Vyper and
+  circom and `apiname` in Vyper and circom (`sign_contracts.toml`, `apiname_contracts.toml`, row
+  596). Solidity, Vyper, circom and Swift are ecosystems of their own by suffix; Swift has no
+  catalogue entry and reads `not_closed`.
 - **`randomness`: the generators the code calls, as context.** Each generator API called on a line
   is a row in one of three classes, from the generator's own documentation: `weak` (a non-cryptographic
   PRNG: Python `random` and `numpy.random`, Go `math/rand` and `math/rand/v2`,
@@ -312,7 +316,7 @@ rules, file types and their limits is in [What it looks at](https://github.com/S
 
 | Kind | Read as |
 | --- | --- |
-| Source code | C and C++, C#, Visual Basic and F#, Go, Rust, Java, Kotlin, Scala and Groovy, Swift (from 0.47.0: CryptoKit's `P256.Signing`/`.KeyAgreement`, `Curve25519.Signing`, the Security framework's `kSecAttrKeyTypeECSECPrimeRandom`, from 0.49.0 `kSecAttrKeyTypeRSA`), Python, JavaScript and TypeScript, Ruby, PHP, Perl, Solidity, Move and Cairo |
+| Source code | C and C++, C#, Visual Basic and F#, Go, Rust, Java, Kotlin, Scala and Groovy, Swift (from 0.47.0: CryptoKit's `P256.Signing`/`.KeyAgreement`, `Curve25519.Signing`, the Security framework's `kSecAttrKeyTypeECSECPrimeRandom`, from 0.49.0 `kSecAttrKeyTypeRSA`), Python, JavaScript and TypeScript, Ruby, PHP, Perl, Solidity, Vyper, circom (from 0.55.0: circomlib's EdDSA verifiers and Baby Jubjub templates), Move and Cairo |
 | Scripts | `.sh`/`.bash`/`.zsh`/`.ksh`, `.bat`/`.cmd`, PowerShell `.ps1`/`.psm1`/`.psd1` — algorithms, and signing commands as a pipeline's are |
 | CI/CD pipelines | signing commands (`gpg --sign`, `--detach-sign`/`-b` and `--clearsign` (from 0.49.0), `cosign sign`, `signtool`, `jarsigner`, `codesign`, Secure Boot and kernel-module signing, firmware signing with `mkimage -k`/`-G`/`-K`, `binman sign` and `imgtool sign`, and from 0.47.0 keys in hardware: `tpm2_sign`, `pkcs11-tool --sign`, `openssl pkeyutl -sign`), with the key they name, `key_location` (`file`, `tpm`, `pkcs11_token`, `kms`, from the command, an `-engine`/`-provider pkcs11` or `tpm2`, a `pkcs11:` URI without its query or PIN, or cosign's `awskms://`/`gcpkms://`/`azurekms://`/`hashivault://`), and where that key is not a file the scan read, `key_algorithm`: the algorithm the line names (`-a sha256,rsa4096`) or "not determined: key not in the files read"; encryption to a public key (`gpg --encrypt`, `openssl smime`/`cms`/`pkeyutl -encrypt`, `age -r`), with the recipient key where it is in the tree |
 | Infrastructure as code | Terraform/HCL (an `aws_kms_alias` and its `aws_kms_key` tie a composite signature declared beside KMS aliases to its two keys), Kubernetes manifests and Helm (`.tpl`, `.gotmpl`), Dockerfiles (including the crypto libraries a `RUN` installs) |

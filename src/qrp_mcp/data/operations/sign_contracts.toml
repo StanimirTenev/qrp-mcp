@@ -1,0 +1,605 @@
+# Operations `sign` and `apiname`, ecosystems Solidity, Vyper and circom (qrp-mcp 0.55.0, row 596).
+# Solidity and Vyper: the spellings of rows 564-567 (0.54.0), tested apart until now; circom: row 590.
+# Written by zadachi/qrp-mcp/triazh-0.55/izpalnenie/skripti/gen_sign_contracts.py; every quote is
+# checked verbatim on the saved page. The other operation of these ecosystems is in the sibling
+# file (sign_contracts.toml / apiname_contracts.toml).
+
+operation = "sign"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Solidity"
+scope = "OpenZeppelin utils/cryptography: P256 verify/verifyNative/verifySolidity/recovery/isValidPublicKey (ECDSA P-256), the RIP-7212 P256VERIFY precompile as address(0x100).staticcall, RSA.pkcs1Sha256, ECDSA recover/tryRecover/recoverCalldata and the using-for h.recover (ECDSA secp256k1), SignatureChecker isValidSignatureNow/isValidSignatureNowCalldata/isValidERC1271SignatureNow. Not covered: a post-quantum verifier called through an interface (row 617), a PQ signature made optional by a condition (row 630), WebAuthn and the Signer* contracts (read by rules, not catalogued), Solady and other libraries."
+
+[[ecosystems.spellings]]
+id = "oz-p256-verify"
+spelling = "P256.verify(h, r, s, qx, qy)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/P256.sol"
+quote = "function verify(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view returns (bool) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        bool ok = P256.verify(h, r, s, qx, qy);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return P256.verify(digest, sigR, sigS, pubX, pubY);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-p256-verifynative"
+spelling = "P256.verifyNative(h, r, s, qx, qy)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/P256.sol"
+quote = "function verifyNative(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view returns (bool) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        bool ok = P256.verifyNative(h, r, s, qx, qy);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return P256.verifyNative(digest, sigR, sigS, pubX, pubY);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-p256-verifysolidity"
+spelling = "P256.verifySolidity(h, r, s, qx, qy)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/P256.sol"
+quote = "function verifySolidity(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view returns (bool) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        bool ok = P256.verifySolidity(h, r, s, qx, qy);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return P256.verifySolidity(digest, sigR, sigS, pubX, pubY);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-p256-recovery"
+spelling = "P256.recovery(h, v, r, s)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/P256.sol"
+quote = "function recovery(bytes32 h, uint8 v, bytes32 r, bytes32 s) internal view returns (bytes32 x, bytes32 y) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        (bytes32 x, bytes32 y) = P256.recovery(h, v, r, s);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-p256-isvalidpublickey"
+spelling = "P256.isValidPublicKey(x, y)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/P256.sol"
+quote = "function isValidPublicKey(bytes32 x, bytes32 y) internal pure returns (bool result) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return P256.isValidPublicKey(qx, qy);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "rip7212-p256verify"
+spelling = "address(0x100).staticcall(input)"
+source = "https://raw.githubusercontent.com/ethereum/RIPs/master/RIPS/rip-7212.md"
+quote = "at address `PRECOMPILED_ADDRESS` in `0x100`"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        (bool ok, bytes memory out) = address(0x100).staticcall(input);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        (success, result) = address(0x100).staticcall(abi.encode(h, r, s, x, y));
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-rsa-pkcs1sha256"
+spelling = "RSA.pkcs1Sha256(digest, s, e, n)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/RSA.sol"
+quote = "function pkcs1Sha256(bytes32 digest, bytes memory s, bytes memory e, bytes memory n) internal view returns (bool) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return RSA.pkcs1Sha256(digest, sig, e, n);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "RSA", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        bool ok = RSA.pkcs1Sha256(message, signature, exponent, modulus);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "RSA", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-ecdsa-recover"
+spelling = "ECDSA.recover(h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/ECDSA.sol"
+quote = "function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return ECDSA.recover(h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        address signer = ECDSA.recover(digest, signature);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-ecdsa-recovercalldata"
+spelling = "ECDSA.recoverCalldata(h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/ECDSA.sol"
+quote = "function recoverCalldata(bytes32 hash, bytes calldata signature) internal pure returns (address) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return ECDSA.recoverCalldata(h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        address signer = ECDSA.recoverCalldata(digest, signature);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-ecdsa-tryrecover"
+spelling = "ECDSA.tryRecover(h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/ECDSA.sol"
+quote = "function tryRecover("
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return ECDSA.tryRecover(h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        address signer = ECDSA.tryRecover(digest, signature);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-ecdsa-using-for"
+spelling = "using ECDSA for bytes32; h.recover(sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/ECDSA.sol"
+quote = "function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return h.recover(sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        address who = digest.recover(signature);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-signaturechecker-isvalidsignaturenow"
+spelling = "SignatureChecker.isValidSignatureNow(signer, h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/SignatureChecker.sol"
+quote = "function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) {"
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return SignatureChecker.isValidSignatureNow(signer, h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-signaturechecker-isvalidsignaturenowcalldata"
+spelling = "SignatureChecker.isValidSignatureNowCalldata(signer, h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/SignatureChecker.sol"
+quote = "function isValidSignatureNowCalldata("
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return SignatureChecker.isValidSignatureNowCalldata(signer, h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "oz-signaturechecker-isvaliderc1271signaturenow"
+spelling = "SignatureChecker.isValidERC1271SignatureNow(signer, h, sig)"
+source = "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/contracts/utils/cryptography/SignatureChecker.sol"
+quote = "function isValidERC1271SignatureNow("
+file = "C.sol"
+snippet = '''
+pragma solidity ^0.8.24;
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+contract C {
+    using ECDSA for bytes32;
+    function f() external view {
+        return SignatureChecker.isValidERC1271SignatureNow(signer, h, sig);
+    }
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "C.sol", line = 7, algorithm = "ECDSA", evidence_kind = "call", curve = "secp256k1"}}]}
+
+[[ecosystems]]
+ecosystem = "Vyper"
+scope = "The built-in ecrecover (ECDSA). Not covered: snekmate and other libraries."
+
+[[ecosystems.spellings]]
+id = "vyper-ecrecover"
+spelling = "ecrecover(hash, v, r, s)"
+source = "https://raw.githubusercontent.com/vyperlang/vyper/master/docs/built-in-functions.rst"
+quote = "Recover the address associated with the public key from the given elliptic curve signature."
+file = "verify.vy"
+snippet = '''
+@external
+@view
+def f(h: bytes32, v: uint8, r: bytes32, s: bytes32, p: uint256[2], q: uint256[2], k: uint256) -> address:
+    return ecrecover(h, v, r, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "verify.vy", line = 4, algorithm = "ECDSA", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "verify.vy"
+snippet = '''
+@external
+@view
+def f(h: bytes32, v: uint8, r: bytes32, s: bytes32, p: uint256[2], q: uint256[2], k: uint256) -> address:
+    signer: address = ecrecover(msg_hash, sig_v, sig_r, sig_s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "verify.vy", line = 4, algorithm = "ECDSA", evidence_kind = "call"}}]}
+
+[[ecosystems]]
+ecosystem = "circom"
+scope = "circomlib's EdDSA verifiers over Baby Jubjub: EdDSAVerifier, EdDSAMiMCVerifier, EdDSAMiMCSpongeVerifier, EdDSAPoseidonVerifier, as a component, an array element or circom 2.1's anonymous form. Not covered: other circuit libraries, and the proof system a circuit is compiled for (it is not in the .circom file)."
+
+[[ecosystems.spellings]]
+id = "circomlib-eddsaverifier"
+spelling = "component v = EdDSAVerifier(80);"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/eddsa.circom"
+quote = "template EdDSAVerifier(n) {"
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsa.circom";
+template Main() {
+    component v = EdDSAVerifier(80);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsa.circom";
+template Main() {
+    verifier[i] = EdDSAVerifier(80);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsa.circom";
+template Main() {
+    EdDSAVerifier(80)(enabled, Ax, Ay, S, R8x, R8y, M);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-eddsamimcverifier"
+spelling = "component v = EdDSAMiMCVerifier();"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/eddsamimc.circom"
+quote = "template EdDSAMiMCVerifier() {"
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimc.circom";
+template Main() {
+    component v = EdDSAMiMCVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimc.circom";
+template Main() {
+    verifier[i] = EdDSAMiMCVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimc.circom";
+template Main() {
+    EdDSAMiMCVerifier()(enabled, Ax, Ay, S, R8x, R8y, M);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-eddsamimcspongeverifier"
+spelling = "component v = EdDSAMiMCSpongeVerifier();"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/eddsamimcsponge.circom"
+quote = "template EdDSAMiMCSpongeVerifier() {"
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimcsponge.circom";
+template Main() {
+    component v = EdDSAMiMCSpongeVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimcsponge.circom";
+template Main() {
+    verifier[i] = EdDSAMiMCSpongeVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsamimcsponge.circom";
+template Main() {
+    EdDSAMiMCSpongeVerifier()(enabled, Ax, Ay, S, R8x, R8y, M);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-eddsaposeidonverifier"
+spelling = "component v = EdDSAPoseidonVerifier();"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/eddsaposeidon.circom"
+quote = "template EdDSAPoseidonVerifier() {"
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsaposeidon.circom";
+template Main() {
+    component v = EdDSAPoseidonVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsaposeidon.circom";
+template Main() {
+    verifier[i] = EdDSAPoseidonVerifier();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "auth.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/eddsaposeidon.circom";
+template Main() {
+    EdDSAPoseidonVerifier()(enabled, Ax, Ay, S, R8x, R8y, M);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "auth.circom", line = 4, algorithm = "EdDSA", evidence_kind = "call", curve = "BabyJubJub"}}]}

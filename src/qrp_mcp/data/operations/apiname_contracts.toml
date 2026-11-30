@@ -1,0 +1,108 @@
+# Operations `sign` and `apiname`, ecosystems Solidity, Vyper and circom (qrp-mcp 0.55.0, row 596).
+# Solidity and Vyper: the spellings of rows 564-567 (0.54.0), tested apart until now; circom: row 590.
+# Written by zadachi/qrp-mcp/triazh-0.55/izpalnenie/skripti/gen_sign_contracts.py; every quote is
+# checked verbatim on the saved page. The other operation of these ecosystems is in the sibling
+# file (sign_contracts.toml / apiname_contracts.toml).
+
+operation = "apiname"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Vyper"
+scope = "The built-ins ecadd and ecmul on Alt-BN128 (Pairing, BN254)."
+
+[[ecosystems.spellings]]
+id = "vyper-ecadd"
+spelling = "ecadd(a, b)"
+source = "https://raw.githubusercontent.com/vyperlang/vyper/master/docs/built-in-functions.rst"
+quote = "Take two points on the Alt-BN128 curve and add them together."
+file = "curve.vy"
+snippet = '''
+@external
+@view
+def f(h: bytes32, v: uint8, r: bytes32, s: bytes32, p: uint256[2], q: uint256[2], k: uint256) -> address:
+    x: uint256[2] = ecadd(p, q)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "curve.vy", line = 4, algorithm = "Pairing", evidence_kind = "call", curve = "BN254"}}]}
+
+[[ecosystems.spellings]]
+id = "vyper-ecmul"
+spelling = "ecmul(point, scalar)"
+source = "https://raw.githubusercontent.com/vyperlang/vyper/master/docs/built-in-functions.rst"
+quote = "Take a point on the Alt-BN128 curve"
+file = "curve.vy"
+snippet = '''
+@external
+@view
+def f(h: bytes32, v: uint8, r: bytes32, s: bytes32, p: uint256[2], q: uint256[2], k: uint256) -> address:
+    x: uint256[2] = ecmul(p, k)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "curve.vy", line = 4, algorithm = "Pairing", evidence_kind = "call", curve = "BN254"}}]}
+
+[[ecosystems]]
+ecosystem = "circom"
+scope = "circomlib's curve arithmetic over Baby Jubjub (babyjub.circom, escalarmul*.circom, montgomery.circom), EC. Not covered: Pedersen and Poseidon (hashes), other circuit libraries."
+
+[[ecosystems.spellings]]
+id = "circomlib-babypbk"
+spelling = "component x = BabyPbk();"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/babyjub.circom"
+quote = "template BabyPbk() {"
+file = "pbk.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/babyjub.circom";
+template Main() {
+    component x = BabyPbk();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "pbk.circom", line = 4, algorithm = "EC", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-babyadd"
+spelling = "component x = BabyAdd();"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/babyjub.circom"
+quote = "template BabyAdd() {"
+file = "pbk.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/babyjub.circom";
+template Main() {
+    component x = BabyAdd();
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "pbk.circom", line = 4, algorithm = "EC", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-escalarmulany"
+spelling = "component x = EscalarMulAny(254);"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/escalarmulany.circom"
+quote = "template EscalarMulAny(n) {"
+file = "pbk.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/escalarmulany.circom";
+template Main() {
+    component x = EscalarMulAny(254);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "pbk.circom", line = 4, algorithm = "EC", evidence_kind = "call", curve = "BabyJubJub"}}]}
+
+[[ecosystems.spellings]]
+id = "circomlib-escalarmulfix"
+spelling = "component x = EscalarMulFix(253, BASE8);"
+source = "https://raw.githubusercontent.com/iden3/circomlib/8852c3bc91e3ede890f2143f36457b25302abce2/circuits/escalarmulfix.circom"
+quote = "template EscalarMulFix(n, BASE) {"
+file = "pbk.circom"
+snippet = '''
+pragma circom 2.1.6;
+include "circomlib/circuits/escalarmulfix.circom";
+template Main() {
+    component x = EscalarMulFix(253, BASE8);
+}
+component main = Main();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "pbk.circom", line = 4, algorithm = "EC", evidence_kind = "call", curve = "BabyJubJub"}}]}

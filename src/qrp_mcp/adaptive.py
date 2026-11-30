@@ -58,6 +58,13 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     "netdev": ("ciphers", "external", "keyfile", "keysize", "protover", "tlsend"),
     "nginx": ("ciphers", "external", "keysize", "pqc", "tlsend", "tlsgroups", "usectx"),
     "Apache": (),
+    # Row 596 (0.55.0): the contract languages and Swift get an ecosystem by suffix. Solidity's sign:
+    # rows 564-566, 617, 630; Vyper's sign and apiname: row 567; circom's sign: row 590; Swift's
+    # keysize and external (the size and the Secure Enclave beside kSecAttrKeyType): row 483.
+    "Solidity": ("sign",),
+    "Vyper": ("apiname", "sign"),
+    "circom": ("sign",),
+    "Swift": ("external", "keysize"),
 }
 
 _CODE_SUFFIXES = {
@@ -70,6 +77,10 @@ _CODE_SUFFIXES = {
     "JS": (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts"),
     "PHP": (".php", ".rb"),
     "CI": (".sh", ".bash", ".zsh", ".ksh", ".bat", ".cmd"),
+    "Solidity": (".sol",),
+    "Vyper": (".vy",),
+    "circom": (".circom",),
+    "Swift": (".swift",),
 }
 _SUFFIX_TO_CODE = {s: eco for eco, suffixes in _CODE_SUFFIXES.items() for s in suffixes}
 # An operation most trees never perform counts toward an ecosystem's status -- known, closed or
