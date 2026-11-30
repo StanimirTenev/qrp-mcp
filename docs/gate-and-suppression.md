@@ -55,8 +55,11 @@ one place. The CHANGELOG entry named beside each item is the full text.
   it makes no network call. `qrp-mcp mandate-check NAME --document FILE ...` compares copies you
   downloaded (without `--document` it lists the documents with a `curl` for each) and says
   `document_changed` true, false or not_fetched; exit 1 when one changed. A changed hash says the
-  bytes changed, not that a deadline moved. Only PDFs are recorded: an HTML page changes its
-  bytes without a change to its text.
+  bytes changed, not that a deadline moved. From 0.55.0 (row 529) the block and `mandate-check`
+  also say the converse: an unchanged hash, like `stale: false`, says the copy is the one read,
+  not that it is still in force. A later letter or guidance that supersedes it, or a new reading
+  of the same text, is not seen. Only PDFs are recorded: an HTML page changes its bytes without
+  a change to its text.
 - `--mandate nist-ir-8547` follows the final NIST IR 8547; the gate counts the deprecation date
   (2030), named in `gate_counts` and `next_gate_deadline` beside `next_deadline` (0.38.0, 0.41.0).
 - `--mandate nist-ir-8547` also says, in `federal_high_value_assets` on each clause and on the

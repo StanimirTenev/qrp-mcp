@@ -441,7 +441,8 @@ Bank of Israel (`il-boi`), FINMA (`ch-finma`), HKMA (`hk-hkma`) and MAS (`sg-mas
 consultation): the sector and the duty, quoted, with no clause on any occurrence and a gate that
 never counts them. A mandate block also carries the sha256 of each document as it was read, and
 `qrp-mcp mandate-check NAME --document FILE` says whether a copy you downloaded is still the same
-document (the tool itself still fetches nothing)
+document (the tool itself still fetches nothing). The same hash says the copy is the one read,
+not that it is still in force: a later document that supersedes it is not seen (row 529)
 ([details][docs-gate-and-suppression]).
 
 Four of the mandates also date symmetric or hash algorithms, which the scan does not read:

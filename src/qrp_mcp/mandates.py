@@ -348,9 +348,11 @@ def _stale(m: dict[str, Any], day: date) -> dict[str, Any]:
 DOCUMENT_LIMITS = (
     "qrp-mcp makes no network call: the documents are downloaded by you (`how`) and compared "
     "here by sha256 with the copy read on `read_on`. A changed hash says the bytes changed, not "
-    "that a deadline moved: re-read the document. Only PDFs are recorded (an HTML page changes "
-    "its bytes without a change to its text); a site that blocks scripts can serve an error "
-    "page, which reads as changed.")
+    "that a deadline moved: re-read the document. An unchanged hash, like `stale: false`, says "
+    "the copy is the one read, not that it is still in force: a later letter or guidance can "
+    "supersede it, or the same text be read anew, and neither is seen here (row 529). Only PDFs "
+    "are recorded (an HTML page changes its bytes without a change to its text); a site that "
+    "blocks scripts can serve an error page, which reads as changed.")
 
 
 # Row 527: four of the documents date symmetric or hash algorithms, which a scan does not read
@@ -413,7 +415,10 @@ SYMMETRIC: dict[str, dict[str, Any]] = {
 def _documents(name: str, m: dict[str, Any]) -> dict[str, Any]:
     return {"documents": m.get("documents") or [], "document_changed": "not_fetched",
             "document_check": f"not fetched by a scan; compare a fresh download with "
-                              f"`qrp-mcp mandate-check {name} --document FILE`"}
+                              f"`qrp-mcp mandate-check {name} --document FILE`. An unchanged "
+                              f"hash, like `stale: false`, says the copy is the one read, not "
+                              f"that it is still in force: a later document can supersede it "
+                              f"(row 529)"}
 
 
 def check_documents(name: str, files: list[str]) -> dict[str, Any]:
