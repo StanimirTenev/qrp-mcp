@@ -189,7 +189,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: StanimirTenev/qrp-mcp@v0.54.0
+      - uses: StanimirTenev/qrp-mcp@v0.55.0
         id: qrp
         with:
           path: "."               # default; SARIF locations are relative to it
@@ -232,16 +232,17 @@ test.
   number generators the code calls, below. From 0.53.0 a spelling can carry `variants`, the same
   spelling with its free parts (a variable, setting or receiver name) changed, each its own test:
   two gaps inside closed pairs (rows 540, 546) came from a catalogue that held those parts fixed.
-  Unreleased (0.54.0): 48 pairs and 1,985 sourced spellings, adding the calls of crypto-asset
+  0.54.0: 48 pairs and 1,985 sourced spellings, adding the calls of crypto-asset
   libraries -- wallets, BLS, pairing-based proofs and commitments in Go, JS, Python, Rust and on
   snarkjs's command line, and the post-quantum signature libraries of the chains
   (`apiname_chains.toml`, `pqc_chains.toml`, `sign_chains.toml`) -- and nine pairs of five parts
   named apart (`keysize_gpg`, `external_placeholder`, `tlsend_android`, `pqc_standalone`,
   `sign_unverified`), which, like `rng_source`, never count toward an ecosystem's status.
-  Unreleased (0.55.0): 53 pairs and 2,010 sourced spellings, adding `sign` in Solidity, Vyper and
+  0.55.0: 53 pairs and 2,010 sourced spellings, adding `sign` in Solidity, Vyper and
   circom and `apiname` in Vyper and circom (`sign_contracts.toml`, `apiname_contracts.toml`, row
   596). Solidity, Vyper, circom and Swift are ecosystems of their own by suffix; Swift has no
-  catalogue entry and reads `not_closed`.
+  catalogue entry and reads `not_closed`; Solidity reads `partially_closed`, its `pqc` open (rows
+  617, 630).
 - **`randomness`: the generators the code calls, as context.** Each generator API called on a line
   is a row in one of three classes, from the generator's own documentation: `weak` (a non-cryptographic
   PRNG: Python `random` and `numpy.random`, Go `math/rand` and `math/rand/v2`,
@@ -519,7 +520,7 @@ that wraps it. In the CBOM as `qrp:wraps`. AES itself is still not reported: sym
 is out of scope by design ([measurement][docs-measurement]).
 ECIES and AES key wrap under a DH-derived key are not read.
 
-Unreleased (0.55.0), fields that are new in the output ([changelog](CHANGELOG.md)):
+0.55.0, fields that are new in the output ([changelog](CHANGELOG.md)):
 `tls_client_groups` -- the groups the client side of a TLS connection asks for (HAProxy server
 curves, nginx `proxy_ssl_conf_command Groups`, curl `--curves`, Python and Go in a file that
 connects as a client and serves nothing), listed beside `tls_listeners`; whether they meet a listener is not established. `hop:

@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## Unreleased (0.55.0)
+## 0.55.0 (2026-12-01)
 
 Detection changes: findings and their fingerprint move where these constructs are present. The rows
 are from the fix list (ZA-OPRAVYANE), triaged against 0.54.0 on 30.11.2026; each has a test named
