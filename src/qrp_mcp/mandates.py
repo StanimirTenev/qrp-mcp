@@ -203,6 +203,10 @@ def _hybrid_halves(result: dict[str, Any]) -> dict[tuple[str, int], set[str]]:
         halves = {str(name) for name, _ in h.get("halves") or []}
         if halves & _EC_AGREEMENT:
             halves.add("ECDH")
+        # Row 692: a strongSwan `ecpNNN` half is ECDH in the hybrid, and the line's own row is
+        # the generic EC its keyword is read as.
+        if "ECDH" in halves:
+            halves.add("EC")
         out.setdefault((h.get("path"), h.get("line")), set()).update(halves)
     return out
 

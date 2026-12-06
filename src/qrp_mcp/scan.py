@@ -1594,6 +1594,15 @@ def _read_roles(scan_result: dict[str, Any]) -> dict[str, dict[str, int]]:
     Comments carry a role but are not counted: what a comment says is not what the code does.
     Nor are identifier rows: a name is too weak to set a role (rel3-rules)."""
     counts: dict[str, dict[str, int]] = {}
+    # Row 692: the classical half of a hybrid named on its own line (strongSwan
+    # `ecp521-ke1_mlkem768`, whose row is EC) is read for its role -- key establishment -- but
+    # not counted: the hybrid is the line's key exchange, as nginx `X25519MLKEM768` is.
+    halves: dict[tuple[Any, Any], set[str]] = {}
+    for h in scan_result.get("hybrid_names") or []:
+        names = {str(n) for n, _ in h.get("halves") or []}
+        if names & {"ECDH", "X25519", "X448"}:
+            names |= {"EC", "ECDH"}
+        halves.setdefault((h.get("path"), h.get("line")), set()).update(names)
     for key in ("source_code_findings", "ci_pipeline_findings", "iac_findings",
                 "embedded_key_findings"):
         for item in scan_result.get(key) or []:
@@ -1605,6 +1614,8 @@ def _read_roles(scan_result: dict[str, Any]) -> dict[str, dict[str, int]]:
             if role is None:
                 continue
             item["role"] = role
+            if item.get("algorithm") in halves.get((item.get("path"), item.get("line")), ()):
+                continue
             if item.get("evidence_kind") not in ("comment", "identifier"):
                 fam = counts.setdefault(item["algorithm"], {
                     "signature": 0, "key_establishment": 0, "undetermined": 0})

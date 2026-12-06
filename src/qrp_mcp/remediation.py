@@ -176,6 +176,10 @@ _KEY_ESTABLISHMENT = re.compile(
 # other role, so what the excerpt shows is not the whole line.
 _EXCERPT_LIMIT = 200
 _EITHER_NAME = "signature or padding name"
+_IKE_PROPOSAL_LINE = re.compile(
+    r"^\s*(?:[\w.-]+\s*\{\s*)*(?:(?:esp_|ah_)?proposals|ike|esp|ah|phase2alg)\s*=\s*[^#\n]*"
+    r"(?<![A-Za-z0-9])(?:ecp\d{3}(?:bp)?|modp\d{3,4}|curve(?:25519|448)|x(?:25519|448)|dh\d{1,2})"
+    r"(?![A-Za-z0-9])", re.IGNORECASE)
 _GENERIC_RSA = re.compile(r"evp_pkey_rsa(?![_a-z])")
 _CIPHER_LIST = re.compile(r"[a-z0-9]+-[a-z0-9-]+:[a-z0-9]+-")
 
@@ -186,6 +190,10 @@ def role_of(item: dict[str, Any]) -> str | None:
     if item.get("algorithm") not in ROLE_FAMILIES:
         return None
     excerpt = str(item.get("excerpt") or "")
+    # Row 692: a group in an IKE or ESP proposal (strongSwan proposals/esp_proposals, Libreswan
+    # ike=/esp=) is the key exchange of the SA; a proposal names no authentication.
+    if _IKE_PROPOSAL_LINE.match(excerpt):
+        return "key_establishment"
     if len(excerpt) >= _EXCERPT_LIMIT and _CIPHER_LIST.search(excerpt.lower()):
         return "undetermined"
     # The JCA/Bouncy Castle name rule's description says "signature or padding name" for an

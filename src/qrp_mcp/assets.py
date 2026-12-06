@@ -2252,8 +2252,10 @@ CLASSICAL_IKE_GROUPS = {
     "modp1024s160": "DH", "modp2048s224": "DH", "modp2048s256": "DH",
     "x25519": "X25519", "curve25519": "X25519", "x448": "X448", "curve448": "X448",
 }
-_IKE_PROPOSAL_SETTING = re.compile(r"^\s*((?:esp_|ah_)?proposals|ike|esp|ah)\s*=\s*([^#\n]+)",
-                                   re.IGNORECASE)
+# Row 692: also after the section names a swanctl line opens first, `net { esp_proposals = ... }`;
+# the value ends at the brace that closes them.
+_IKE_PROPOSAL_SETTING = re.compile(r"^\s*(?:[\w.-]+\s*\{\s*)*((?:esp_|ah_)?proposals|ike|esp|ah)"
+                                   r"\s*=\s*([^#\n}]+)", re.IGNORECASE)
 _IKE_ADDITIONAL = re.compile(r"^ke([1-7])_(\w+)$", re.IGNORECASE)
 
 
