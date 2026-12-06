@@ -317,7 +317,8 @@ repository gives the same reference.
 
 ## What it reads
 
-It never runs anything from the tree it reads. From 0.56.0 that includes the tree's git
+It is built never to run anything from the tree it reads (tested on Linux; Windows is not
+tested). From 0.56.0 that includes the tree's git
 configuration: the git calls that pin the scanned commit run with settings the repository
 cannot override (no pager, hooks, fsmonitor, signature verification, fetch or bare-repository
 discovery), and `git status` is not run at all where the repository names a filter or diff
@@ -480,7 +481,8 @@ row with a path says `in_test_code`
 
 From 0.56.0 a key below 112 bits of security strength (RSA or DSA under 2048, DH under 2048, a
 curve under 224) is `disallowed` under `--mandate nist-ir-8547`, sourced to SP 800-131A Rev. 2,
-the status document IR 8547 names, and the gate counts it at any lead; `uk-ncsc` dates its
+the status document IR 8547 names, and the gate counts it at any lead (a verify-only line stays
+legacy use); `uk-ncsc` dates its
 highest-priority milestone 1 January 2031, as NCSC's statement of 2 December 2026 does; and under
 `cnsa-2.0` a signature in a firmware or boot path is in the firmware-signing class (2030).
 

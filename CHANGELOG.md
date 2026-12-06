@@ -11,9 +11,10 @@ has a test named `test_row_NNN_*` that fails on 0.55.0.
 
 ### Security: a scanned repository could make git run a program it names (row 697)
 
-**Fixed.** Every earlier version that pins the scanned commit (`coverage.corpus.pinned_at`) runs
-`git` on the scanned tree, and that tree's own configuration was partly trusted. Reproduced on
-0.55.0 through `qrp-mcp scan`, `qrp-mcp cbom` and the MCP tools `scan_repo`, `export_cbom` and
+**Fixed.** The scan pins the scanned commit (`coverage.corpus.pinned_at`) by running `git` on the
+scanned tree, and that tree's own configuration was partly trusted. The `git log -1
+--format=%cI` call that reached `gpg.program` has been there, without an override of
+`log.showSignature`, since before 0.7.0; the trap was reproduced on 0.55.0 only, through `qrp-mcp scan`, `qrp-mcp cbom` and the MCP tools `scan_repo`, `export_cbom` and
 `run_self_seeded_control`: a repository whose HEAD carries a signature and whose `.git/config`
 sets `log.showSignature = true` and `gpg.program = <any program>` had that program started by
 `git log` during the scan, with the user's rights. The same held for `gpg.ssh.program` and
@@ -39,7 +40,8 @@ One test per vector (`tests/test_row_697_repository_programs.py`), each trap fir
 under plain git: 16 fail on 0.55.0. The pager, `diff.external`, textconv, hooks, `core.sshCommand`
 without a fetch, and filters in `.git/config` or its includes were not reached by 0.55.0's calls;
 they are kept as guards. Not claimed: Windows was not tested (there a bare `git` may be looked up
-in the current directory first).
+in the current directory first). qrp-dora runs its own git calls (`git blame`, `git log`) on the
+scanned tree and is not changed by this release.
 
 ### Detection
 
@@ -81,8 +83,9 @@ in the current directory first).
 - **Below 112 bits is disallowed under `nist-ir-8547`** (row 696), by SP 800-131A Rev. 2 (March
   2019), the status document IR 8547 section 4.1 names: Tables 2, 4 and 5. RSA-1024 was "due" by
   2035; it is `disallowed`, dated 2019-03-01 (the document gives the month), and the gate counts
-  it at any lead. A DSA key's size is read for its strength. DSA at 112 bits or more is still not
-  dated (IR 8547 does not list DSA).
+  it at any lead. A verify-only line stays legacy use (Table 2) with IR 8547's dates. A DSA key's
+  size and a curve under 224 bits (P-192) are read for strength. DSA at 112 bits or more is still
+  not dated (IR 8547 does not list DSA).
 - **`uk-ncsc`: the highest-priority milestone is 1 January 2031** (row 688), as NCSC's statement
   of 2 December 2026 dates it, not 31 December 2031. 2028 and 2035 are unchanged.
 - **`cnsa-2.0`: a signature in a firmware or boot path is firmware signing** (row 705), 2030, not
