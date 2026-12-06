@@ -83,3 +83,25 @@ def test_the_network_probe_line(tmp_path):
     assert ("esp_proposals", "aes256gcm16-ecp384") in {
         (p["setting"], p["proposal"]) for p in r["evidence"]["ike_proposals"]}
     assert _ec(r, 7)["role"] == "key_establishment"
+
+
+def test_an_x25519_hybrid_does_not_make_another_curve_its_half(tmp_path):
+    # Review: EC was added wherever ECDH was, and ECDH is synthesised for an X25519 hybrid; so
+    # secp384r1 offered beside X25519MLKEM768 would have read as that hybrid's classical half.
+    (tmp_path / "nginx.conf").write_text("http {\n  server {\n    listen 443 ssl;\n"
+                                         "    ssl_ecdh_curve X25519MLKEM768:secp384r1;\n  }\n}\n")
+    r = scan_directory(tmp_path)
+    mandates.apply(r, ["nist-ir-8547"], date(2026, 12, 6))
+    ec = [e for e in r["evidence"]["source_code"] if e["line"] == 4 and e["algorithm"] == "EC"]
+    assert ec, r["evidence"]["source_code"]
+    for e in ec:
+        assert e["mandates"]["nist-ir-8547"].get("status") != "composite_allowed", e["mandates"]
+
+
+def test_an_openssh_nist_hybrid_keeps_its_ec_half(tmp_path):
+    # mlkem768nistp256-sha256 lists ECDH P-256 as its half: its EC row is the composite's half.
+    (tmp_path / "kex.h").write_text('#define KEX_MLKEM768NISTP256_SHA256 "mlkem768nistp256-sha256"\n')
+    r = scan_directory(tmp_path)
+    mandates.apply(r, ["nist-ir-8547"], date(2026, 12, 6))
+    ec = [e for e in r["evidence"]["source_code"] if e["algorithm"] == "EC"]
+    assert ec and all(e["mandates"]["nist-ir-8547"]["status"] == "composite_allowed" for e in ec)

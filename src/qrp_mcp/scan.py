@@ -1369,13 +1369,18 @@ def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]
     a line of an import statement none of whose names is called in the file, or of a type
     annotation that no call starts on. A file that does not parse answers no."""
     import ast
+    import warnings
     spans: dict[str, tuple[set[int], set[int]] | None] = {}
 
     def named_only(path: str, line: int) -> bool:
         if path not in spans:
             try:
-                tree = ast.parse((repo_path / path).read_bytes())
-            except (OSError, SyntaxError, ValueError, RecursionError):
+                # A scanned file's invalid escape (`"\d"`) made the parse print a SyntaxWarning on
+                # the scan's stderr; a parse that runs out of memory answers no as well.
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    tree = ast.parse((repo_path / path).read_bytes())
+            except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
                 spans[path] = None
             else:
                 names: set[int] = set()
@@ -1606,8 +1611,10 @@ def _read_roles(scan_result: dict[str, Any]) -> dict[str, dict[str, int]]:
     halves: dict[tuple[Any, Any], set[str]] = {}
     for h in scan_result.get("hybrid_names") or []:
         names = {str(n) for n, _ in h.get("halves") or []}
-        if names & {"ECDH", "X25519", "X448"}:
-            names |= {"EC", "ECDH"}
+        if "ECDH" in names:
+            names.add("EC")
+        elif names & {"X25519", "X448"}:
+            names.add("ECDH")
         halves.setdefault((h.get("path"), h.get("line")), set()).update(names)
     for key in ("source_code_findings", "ci_pipeline_findings", "iac_findings",
                 "embedded_key_findings"):

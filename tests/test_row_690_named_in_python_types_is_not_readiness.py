@@ -104,3 +104,23 @@ def test_the_cbom_component_says_it_too(tmp_path):
     marked = {c["name"] for c in doc["components"]
               if any(p["name"] == "qrp:named_without_a_call" for p in c.get("properties", []))}
     assert "ML-DSA" in marked and any(n.startswith("ML-KEM") for n in marked), marked
+
+
+def test_the_parse_prints_nothing_and_survives_a_deep_file(tmp_path):
+    # Found in review: `ast.parse` of a scanned file with `"\d"` printed a SyntaxWarning on the
+    # scan's stderr. A file nested too deeply to parse answers "no" (the family is counted).
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    tree = tmp_path / "t"
+    tree.mkdir()
+    imp = "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA44PublicKey\n"
+    (tree / "a.py").write_text(imp + 's = "\\d"\n')
+    (tree / "b.py").write_text(imp + "x = " + "(" * 100000 + "1" + ")" * 100000 + "\n")
+    src = str(Path(__file__).resolve().parents[1] / "src")
+    done = subprocess.run([sys.executable, "-m", "qrp_mcp.server", "scan", str(tree), "--no-config",
+                           "--out", str(tmp_path / "o.json")], capture_output=True, text=True,
+                          env={**os.environ, "PYTHONPATH": src, "QRP_MCP_CACHE": "0"}, timeout=300)
+    assert done.returncode in (0, 1), done.stderr
+    assert "Warning" not in done.stderr, done.stderr

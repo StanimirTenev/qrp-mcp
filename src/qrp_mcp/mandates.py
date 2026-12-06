@@ -158,7 +158,9 @@ def _nist_row(family: str, role: str) -> str | None:
 # status; SP 800-131A Rev. 2 (March 2019): Table 2 "< 112 bits of security strength ...
 # Disallowed" for signature generation (verification "Legacy use"), Table 4 for DH and MQV
 # (finite field and elliptic curve), Table 5 "len(n) < 2048 Disallowed" for RSA key agreement
-# and key transport. The document gives a month, not a day: its first day is the date.
+# and key transport. The document gives a month, not a day. The gate compares full dates, so the
+# fields hold its first day, and the clause says the precision and the words (стенли, 06.12.2026:
+# no invented day without saying so).
 SP_800_131A = ("NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms "
                "and Key Lengths (March 2019), the status document NIST IR 8547 section 4.1 "
                "names: Table 2 (digital signatures), Table 4 (DH and MQV), Table 5 (RSA key "
@@ -172,6 +174,7 @@ def _below_112(row: str, item: dict[str, Any], day: date) -> dict[str, Any]:
         "source": SP_800_131A, "strength": "below 112 bits",
         "disallowed_after": SP_800_131A_DATE, "deadline": SP_800_131A_DATE,
         "status": "disallowed",
+        "date_precision": "month", "date_as_written": "March 2019",
         "note": ("already disallowed when SP 800-131A Rev. 2 was published (March 2019); "
                  "IR 8547's tables start at 112 bits. Verifying a signature made with such a "
                  "key is legacy use there (Table 2)")}
@@ -235,12 +238,14 @@ def _hybrid_halves(result: dict[str, Any]) -> dict[tuple[str, int], set[str]]:
     elliptic-curve half: the generic family a group setting's line is also read as."""
     out: dict[tuple[str, int], set[str]] = {}
     for h in result.get("hybrid_names") or []:
-        halves = {str(name) for name, _ in h.get("halves") or []}
+        listed = {str(name) for name, _ in h.get("halves") or []}
+        halves = set(listed)
         if halves & _EC_AGREEMENT:
             halves.add("ECDH")
         # Row 692: a strongSwan `ecpNNN` half is ECDH in the hybrid, and the line's own row is
-        # the generic EC its keyword is read as.
-        if "ECDH" in halves:
+        # the generic EC its keyword is read as. Only where the hybrid itself lists an ECDH
+        # half: an X25519 hybrid does not make another curve on its line its half.
+        if "ECDH" in listed:
             halves.add("EC")
         out.setdefault((h.get("path"), h.get("line")), set()).update(halves)
     return out

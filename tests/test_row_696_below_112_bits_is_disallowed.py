@@ -87,3 +87,13 @@ def test_a_curve_under_224_bits_is_below_112(tmp_path):
     clauses = [e["mandates"]["nist-ir-8547"] for e in r["evidence"]["source_code"]
                if e["line"] == 2 and (e.get("mandates") or {}).get("nist-ir-8547")]
     assert clauses and all(c["status"] == "disallowed" for c in clauses), clauses
+
+
+def test_the_date_says_it_is_a_month(tmp_path):
+    # SP 800-131A Rev. 2 is dated "March 2019"; the gate needs a full date, so the clause says the
+    # precision and the document's own words beside it, rather than inventing a day silently.
+    _r, rows = _row(tmp_path, "keys.c", "#include <openssl/rsa.h>\nRSA *k(void) {\n"
+                    "    return RSA_generate_key(1024, RSA_F4, NULL, NULL);\n}\n", "RSA")
+    c = rows[0]["mandates"]["nist-ir-8547"]
+    assert c["date_precision"] == "month" and c["date_as_written"] == "March 2019"
+    assert c["deadline"].startswith("2019-03")
