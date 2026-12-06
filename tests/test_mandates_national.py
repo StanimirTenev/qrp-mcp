@@ -97,7 +97,7 @@ def test_uk_2035_with_2031_said(tree):
     r = _annotated(tree, "uk-ncsc")
     c = _row(r, 6, "Ed25519")["mandates"]["uk-ncsc"]
     assert c["deadline"] == "2035-12-31" and "all your systems" in c["clause"]
-    assert c["earlier_if"][0]["date"] == "2031-12-31"
+    assert c["earlier_if"][0]["date"] == "2031-01-01"     # row 688
     assert r["mandates"]["uk-ncsc"]["milestones"][0]["date"] == "2028-12-31"
 
 

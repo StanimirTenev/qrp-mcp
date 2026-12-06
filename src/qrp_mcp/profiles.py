@@ -447,12 +447,18 @@ DATED_MANDATES: dict[str, dict[str, Any]] = {
              "source": "Executive summary, key milestones"},
         ],
         "conditional": [
-            {"date": "2031-12-31",
+            # Row 688: "By 2031" was read as the end of 2031. NCSC dates it itself in its
+            # statement of 2 December 2026 (read 03.12.2026): "completing the highest
+            # priority actions by 1st January 2031". 2028 and 2035 are not dated there.
+            {"date": "2031-01-01",
              "clause": "By 2031: Carry out your early, highest-priority PQC migration "
                        "activities",
              "applies": "only if this system is among the owner's highest-priority "
                         "migrations; the scan cannot tell",
-             "source": "Executive summary, key milestones"},
+             "source": "Executive summary, key milestones; the date as NCSC states it on "
+                       "2 December 2026: 'completing the highest priority actions by 1st "
+                       "January 2031' (https://www.ncsc.gov.uk/news/ncsc-advises-urgent-"
+                       "action-on-migration-to-post-quantum-cryptography)"},
         ],
         "milestones": [
             {"date": "2028-12-31",
