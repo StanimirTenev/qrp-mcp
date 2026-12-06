@@ -1361,8 +1361,8 @@ def _in_use(scan_result: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
 
 def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]:
     """Row 690: families, by the detector's name, whose every use is a row in a Python file on
-    a line of an import statement, or of a type annotation that no call starts on. A file that
-    does not parse answers no."""
+    a line of an import statement none of whose names is called in the file, or of a type
+    annotation that no call starts on. A file that does not parse answers no."""
     import ast
     spans: dict[str, tuple[set[int], set[int]] | None] = {}
 
@@ -1375,17 +1375,31 @@ def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]
             else:
                 names: set[int] = set()
                 calls: set[int] = set()
+                called: set[str] = set()
+                imports: list[ast.AST] = []
                 for node in ast.walk(tree):
                     if isinstance(node, (ast.Import, ast.ImportFrom)):
-                        names.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                        imports.append(node)
                     elif isinstance(node, ast.Call):
                         calls.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                        func = node.func
+                        while isinstance(func, ast.Attribute):
+                            called.add(func.attr)
+                            func = func.value
+                        if isinstance(func, ast.Name):
+                            called.add(func.id)
                     annotations = (
                         [node.annotation] if isinstance(node, (ast.arg, ast.AnnAssign)) else
                         [node.returns] if isinstance(node, (ast.FunctionDef,
                                                             ast.AsyncFunctionDef)) else [])
                     for a in filter(None, annotations):
                         names.update(range(a.lineno, (a.end_lineno or a.lineno) + 1))
+                # An import whose name is called (`generate_keypair()` from pqcrypto's ml_kem)
+                # is a use; one whose names only annotate is not.
+                for node in imports:
+                    bound = {(a.asname or a.name).split(".")[0] for a in node.names}
+                    if not bound & called:
+                        names.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
                 spans[path] = (names, calls)
         got = spans[path]
         return got is not None and line in got[0] and line not in got[1]

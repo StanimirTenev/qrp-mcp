@@ -80,3 +80,11 @@ def test_a_variable_annotation_with_a_call_on_the_line_counts(tmp_path):
                                  "k: MLDSA65PrivateKey = MLDSA65PrivateKey.generate()\n"})
     assert r["summary"]["readiness_by_role"]["signature"] in ("hybrid_partial", "pqc_ready")
     assert "named_without_a_call" not in _finding(r, "ML-DSA")
+
+
+def test_an_imported_function_that_is_called_is_a_use(tmp_path):
+    # pqcrypto names the scheme only in its module path; the call is to the imported name.
+    r = _scan(tmp_path, {"kem.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\n"
+                                   "pk, sk = generate_keypair()\n"})
+    assert r["summary"]["pqc_readiness"] == "pqc_ready"
+    assert "named_without_a_call" not in _finding(r, "ML-KEM")
