@@ -344,7 +344,9 @@ rules, file types and their limits is in [What it looks at](https://github.com/S
 
 From 0.56.0 a post-quantum family named in Python only by imports that are never called and by
 type annotations (`def verify(key: Union[RSAPublicKey, MLDSA44PublicKey])`) does not count towards
-`pqc_readiness`; its finding says so in `named_without_a_call` (row 690).
+`pqc_readiness`; its finding says so in `named_without_a_call`, and its CBOM component in
+`qrp:named_without_a_call` (row 690). A finding also lists the `parameter_sets` its rows read
+(`["768"]` for ML-KEM-768), as it lists `providers` (row 670).
 
 A name is not a use. A post-quantum name that only names something the file defines
 (`self.mlkem_key = ec.generate_private_key(...)`, `def kyber_exchange`) is an identifier row and
@@ -481,8 +483,9 @@ row with a path says `in_test_code`
 
 From 0.56.0 a key below 112 bits of security strength (RSA or DSA under 2048, DH under 2048, a
 curve under 224) is `disallowed` under `--mandate nist-ir-8547`, sourced to SP 800-131A Rev. 2,
-the status document IR 8547 names, and the gate counts it at any lead (a verify-only line stays
-legacy use); `uk-ncsc` dates its
+the status document IR 8547 names (dated at month precision, `date_precision: month`, as the
+document is), and **the gate now fails on such a key at any lead** -- certbot and OpenSSH did, mostly
+on test fixtures, which `--baseline` can accept (a verify-only line stays legacy use); `uk-ncsc` dates its
 highest-priority milestone 1 January 2031, as NCSC's statement of 2 December 2026 does; and under
 `cnsa-2.0` a signature in a firmware or boot path is in the firmware-signing class (2030).
 

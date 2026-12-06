@@ -49,6 +49,8 @@ scanned tree and is not changed by this release.
   `openssl x509` with `-key`/`-signkey`/`-CA`/`-CAkey`, `openssl ca` (key from `-keyfile`; its
   `-key` is a password), `openssl req -x509` or `-CA`, as `command_type: openssl_cert_sign`, with
   the key it names; `openssl req -newkey rsa:N -keyout F` is a key generator for that binding.
+  Like every `ci_pipeline` step, under `--mandate cnsa-2.0` it is in the software-and-firmware
+  signing class (2030), a self-signed TLS certificate included.
 - **keytool and cosign key generation are rows** (row 675): `keytool -genkeypair`/`-genkey
   -keyalg` (sizes and curves, with keytool's defaults when none is given) and `cosign
   generate-key-pair` (ECDSA P-256). A jarsigner step finds the key generated for its keystore and
@@ -61,7 +63,8 @@ scanned tree and is not changed by this release.
   `esp_proposals` written after `net {` on one line is read as a proposal.
 - **Go crypto/ecdh used only to validate a public key** (row 703) -- `ecdh.P256().NewPublicKey`
   in a file that generates no key and calls no ECDH -- is an EC row with no key-establishment
-  role, and `ecdh.P256()` is no TLS group. Boulder's key establishment: `classical_only` ->
+  role, and `ecdh.P256()` is no TLS group. The rule is per file: a file that only parses a peer's
+  key while the exchange is in another file loses its ECDH rows. Boulder's key establishment: `classical_only` ->
   `none_found`.
 - **Python imports and type annotations are not readiness** (row 690): a post-quantum family
   whose every row is a Python import none of whose names is called, or a type annotation, is set
@@ -76,14 +79,23 @@ scanned tree and is not changed by this release.
   as Java/JCA names; `dh.DHPrivateKey` as a C type. Families and roles are unchanged.
 - **The provider of `ec.ECDSA(...)`** is the `ec` module the file imports (row 678b): providers are
   pooled per family group (EC/ECDSA/ECDH, Ed25519/EdDSA).
-- **A finding carries the `parameter_sets` its rows read** (row 670), as it carries `providers`.
+- **A finding carries the `parameter_sets` its rows read** (row 670), as it carries `providers`:
+  `["512"]` for `OQS_KEM_alg_ml_kem_512`, absent where no row read one. New field.
+- **`named_without_a_call`** (row 690) is a new field on a finding (a sentence) and a CBOM property
+  (`qrp:named_without_a_call: true`); the classification stays `pqc_ready`.
 
 ### Mandates
 
 - **Below 112 bits is disallowed under `nist-ir-8547`** (row 696), by SP 800-131A Rev. 2 (March
   2019), the status document IR 8547 section 4.1 names: Tables 2, 4 and 5. RSA-1024 was "due" by
-  2035; it is `disallowed`, dated 2019-03-01 (the document gives the month), and the gate counts
-  it at any lead. A verify-only line stays legacy use (Table 2) with IR 8547's dates. A DSA key's
+  2035; it is `disallowed`. The document gives a month, not a day: the clause's dates hold
+  2019-03-01 for the gate's arithmetic and say `date_precision: month` and `date_as_written: "March
+  2019"`. **The gate can now fail on such keys at any lead.** Measured with `--lead-months 0` on
+  certbot @56ee049: `not_established` -> `fail`, 31 rows disallowed, all 31 in test code; on OpenSSH:
+  `not_established` -> `fail`, 46 rows, 38 in test code (the others include kex.h's
+  `diffie-hellman-group1-sha1` and 1024-bit keys under `regress/`, which the test-code rule does
+  not mark). Baseline the rows you accept (`--baseline`) to keep a gate passing. A verify-only
+  line stays legacy use (Table 2) with IR 8547's dates. A DSA key's
   size and a curve under 224 bits (P-192) are read for strength. DSA at 112 bits or more is still
   not dated (IR 8547 does not list DSA).
 - **`uk-ncsc`: the highest-priority milestone is 1 January 2031** (row 688), as NCSC's statement
