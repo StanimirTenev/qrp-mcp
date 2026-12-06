@@ -177,6 +177,18 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                                f"read as names, not uses (`mlkem_key`, `kyber_exchange`): "
                                f"not counted as post-quantum. Were it used, it would be "
                                f"{f.classification}. {f.reason}")})
+    # Row 690: a post-quantum family whose every row is, in Python, an import or a type
+    # annotation and no call (certbot's `Union[..., MLDSA44PublicKey, ...]`) is set aside from
+    # the readiness headline and by_role, and says so. A classical family keeps its count.
+    for family in _python_named_only(repo_path, scan_result):
+        for f in response.findings:
+            if (detected_by_name.get(f.raw_value) == family
+                    and f.classification in ("pqc_ready", "pqc_pre_standard")):
+                notes.setdefault(f.algorithm_family, {})["named_without_a_call"] = (
+                    f"{f.algorithm_family} is named only in Python import statements and type "
+                    f"annotations, with no call anywhere in the tree: not counted towards "
+                    f"post-quantum readiness.")
+                set_aside.add(f.algorithm_family)
     # Row 594, the owner's decision of 25.11.2026: a family whose every row is a decode that a
     # verification follows (`verified_after`) stays a finding, low, and is not counted -- neither
     # weak_count nor the high severity of an unverified token moves for it.
@@ -1345,6 +1357,42 @@ def _in_use(scan_result: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         if item.get("evidence_kind") not in {"comment", "ban"} and item.get("algorithm"):
             out.setdefault(item["algorithm"], []).append(item)
     return out
+
+
+def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]:
+    """Row 690: families, by the detector's name, whose every use is a row in a Python file on
+    a line of an import statement, or of a type annotation that no call starts on. A file that
+    does not parse answers no."""
+    import ast
+    spans: dict[str, tuple[set[int], set[int]] | None] = {}
+
+    def named_only(path: str, line: int) -> bool:
+        if path not in spans:
+            try:
+                tree = ast.parse((repo_path / path).read_bytes())
+            except (OSError, SyntaxError, ValueError, RecursionError):
+                spans[path] = None
+            else:
+                names: set[int] = set()
+                calls: set[int] = set()
+                for node in ast.walk(tree):
+                    if isinstance(node, (ast.Import, ast.ImportFrom)):
+                        names.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                    elif isinstance(node, ast.Call):
+                        calls.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                    annotations = (
+                        [node.annotation] if isinstance(node, (ast.arg, ast.AnnAssign)) else
+                        [node.returns] if isinstance(node, (ast.FunctionDef,
+                                                            ast.AsyncFunctionDef)) else [])
+                    for a in filter(None, annotations):
+                        names.update(range(a.lineno, (a.end_lineno or a.lineno) + 1))
+                spans[path] = (names, calls)
+        got = spans[path]
+        return got is not None and line in got[0] and line not in got[1]
+
+    return {name for name, items in _in_use(scan_result).items()
+            if items and all(str(i.get("path", "")).endswith(".py")
+                             and named_only(i["path"], i["line"]) for i in items)}
 
 
 def _identifier_only(scan_result: dict[str, Any]) -> set[str]:
