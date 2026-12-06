@@ -144,6 +144,9 @@ _KEY_ESTABLISHMENT = re.compile(
     # `ECDHE_RSA` with an underscore is the IANA spelling of the suite the dash form
     # names; 0.21 read only the dash and called nine TLS lines key transport.
     r"oaep|rsaes|rsa1_5|(?<![a-z])(?:(?<!private_)en|(?<!public_)de)crypt|(?<![a-z])kex"
+    # Row 677: GnuPG's usage keyword for an encryption key, `--quick-generate-key uid rsa4096
+    # encr` ("encr" for an encryption subkey, OpenPGP Key Management).
+    r"|(?<![a-z])encr(?![a-z])"
     r"|(?<!fixed_)ecdh(?!e?[-_](rsa|ecdsa))|op_type_crypt"
     # 0.24: RSA-PSK suites transport the premaster secret under RSA (curl, 13 of 20 left
     # undetermined in the 0.23 measurement).

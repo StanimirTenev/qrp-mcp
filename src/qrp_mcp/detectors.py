@@ -4833,6 +4833,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _certreq_request_hash(findings, lines, rel_path)
     findings = _python_key_generation(findings, lines, rel_path)  # keysize/Py
     findings = _gpg_key_generation(findings, lines, rel_path)  # keysize/CI, row 557
+    findings = _tool_key_generation(findings, lines, rel_path)  # row 675
     findings = _jose_unverified(findings, lines, rel_path)  # row 594
     findings = _schannel_min_key_length(findings, lines, rel_path)
     _wrapped_key(findings, lines)
@@ -6191,6 +6192,40 @@ def _gpg_key_generation(findings: list[dict[str, Any]], lines: list[str],
     return sorted(findings + added, key=lambda f: f["line"]) if added or replaced else findings
 
 
+def _tool_key_generation(findings: list[dict[str, Any]], lines: list[str],
+                         rel_path: str) -> list[dict[str, Any]]:
+    """Row 675: keytool -genkeypair and cosign generate-key-pair, one row each, as gpg's are."""
+    if not any("keytool" in line or "generate-key-pair" in line for line in lines):
+        return findings
+    added: list[dict[str, Any]] = []
+    for n, line in enumerate(lines, 1):
+        if line.lstrip().startswith(("#", "//")):
+            continue
+        k = _keytool_generation(line)
+        got = ((k[0], k[1], k[2], "the algorithm of a keytool key generation (-genkeypair -keyalg)")
+               if k else ("ECDSA", 256, "P-256", "a cosign key generation (generate-key-pair: "
+                                                 "ECDSA P-256 by default)")
+               if _COSIGN_GEN.search(line) and _cosign_generation(line) else None)
+        if not got:
+            continue
+        family, size, curve, said = got
+        held = [f for f in findings if f["line"] == n and f.get("algorithm") in
+                _SAME_FAMILY.get(family, {family})]
+        for f in held:
+            if size and f.get("key_size") in (None, "undetermined"):
+                f["key_size"] = size
+            if curve and not f.get("curve"):
+                f["curve"] = curve
+        if held:
+            continue
+        added.append({"path": rel_path, "line": n, "algorithm": family,
+                      "description": f"{family} as {said}",
+                      "excerpt": line.strip()[:200], "evidence_kind": "declaration",
+                      "in_test_code": in_test_code(rel_path),
+                      **({"key_size": size} if size else {}), **({"curve": curve} if curve else {})})
+    return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
 # Row 594 (25.11.2026): a JOSE token accepted or made with no verified signature. PyJWT's
 # `options={"verify_signature": False}` gave nothing, `algorithms=["none", "RS256"]` named only RSA,
 # jsonwebtoken's `algorithms: ['none']` and `{algorithm: 'none'}` and YAML `algorithm: none` gave
@@ -6826,8 +6861,83 @@ _GEN_REQ_NEWKEY = re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-newkey\s+(rsa:\d{
                              r"(?=[^|;&\n]*\s-keyout\s+(\S+))", re.IGNORECASE)
 
 
+# Row 675: keytool(1), JDK 21: `-genkeypair` (or the older `-genkey`), `-keyalg`, `-keysize`,
+# `-groupname`, `-keystore`, `-alias` (default "mykey"); default sizes 3072 for RSA, RSASSA-PSS
+# and DH, 384 for EC, 2048 for DSA, 255 for EdDSA and XDH. Curve names as keytool -groupname
+# takes them (the JDK's SunEC names).
+_KEYTOOL_GEN = re.compile(r"\bkeytool\b(?=[^|;&\n]*\s-genkey(?:pair)?\b)"
+                          r"(?=[^|;&\n]*\s-keyalg\s+[\"']?([\w-]+))")
+_KEYTOOL_OPTION = re.compile(r"\s-(keysize|groupname|keystore|alias)\s+[\"']?([^\s\"';|&]+)")
+_KEYTOOL_ALGS = {"rsa": ("RSA", 3072), "rsassa-pss": ("RSA", 3072), "ec": ("EC", 384),
+                 "dsa": ("DSA", 2048), "dh": ("DH", 3072), "eddsa": ("Ed25519", None),
+                 "ed25519": ("Ed25519", None), "ed448": ("Ed448", None),
+                 "xdh": ("X25519", None), "x25519": ("X25519", None), "x448": ("X448", None)}
+_KEYTOOL_CURVES = {"secp256r1": ("P-256", 256), "secp384r1": ("P-384", 384),
+                   "secp521r1": ("P-521", 521), "p-256": ("P-256", 256), "p-384": ("P-384", 384),
+                   "p-521": ("P-521", 521), "nistp256": ("P-256", 256), "nistp384": ("P-384", 384),
+                   "nistp521": ("P-521", 521)}
+# Row 675: cosign generate-key-pair writes `cosign.key`, or `<prefix>.key` with
+# `--output-key-prefix`; with `--kms URI` or a provider argument (k8s://, github://, gitlab://)
+# the key is not a file. ECDSA P-256 by default (pkg/cosign/keys.go, main @ 8d7d8498).
+_COSIGN_GEN = re.compile(r"\bcosign\s+generate-key-pair\b([^|;&\n]*)")
+
+
+def _keytool_generation(line: str) -> tuple[str, int | None, str | None, str, str] | None:
+    """(family, size, curve, keystore, alias) of a keytool key generation on this line."""
+    m = _KEYTOOL_GEN.search(line)
+    if not m or m.group(1).lower() not in _KEYTOOL_ALGS:
+        return None
+    family, size = _KEYTOOL_ALGS[m.group(1).lower()]
+    given = {k: v for k, v in _KEYTOOL_OPTION.findall(line)}
+    curve = None
+    if family == "EC":
+        named = _KEYTOOL_CURVES.get(given.get("groupname", "").lower())
+        if named:
+            curve, size = named
+        elif given.get("keysize", "").isdigit():
+            size = int(given["keysize"])
+            curve = {256: "P-256", 384: "P-384", 521: "P-521"}.get(size)
+        else:
+            curve = "P-384"
+    elif given.get("keysize", "").isdigit() and size:
+        size = int(given["keysize"])
+    return family, size, curve, given.get("keystore", ""), given.get("alias", "mykey")
+
+
+def _cosign_generation(line: str) -> str | None:
+    """The key file a `cosign generate-key-pair` on this line writes, or None."""
+    m = _COSIGN_GEN.search(line)
+    if not m or re.search(r"--kms\b|(?<![\w+.-])[a-z][a-z0-9+.-]*://", m.group(1)):
+        return None
+    prefix = re.search(r"--output-key-prefix(?:\s+|=)[\"']?([^\s\"']+)", m.group(1))
+    return f"{prefix.group(1) if prefix else 'cosign'}.key"
+
+
+# Row 677: `gpg --quick-generate-key user-id algo ...`; the generated key is found again by the
+# user id a later step names.
+_GPG_QUICK_UID = re.compile(
+    r"\bgpg2?\b[^|;&\n]*?\s--quick-gen(?:erate)?-key\s+(\"[^\"]*\"|'[^']*'|[^\s\"']+)\s+"
+    r"[\"']?([A-Za-z][\w-]*)")
+_GPG_STEP_UID = re.compile(r"\s(?:-u|--local-user|-r|--recipient)(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+GPG_UID = "gpg user id "
+
+
 def _generated_type(line: str) -> tuple[str, str, str] | None:
     """(path as written, what is generated, tool) for a key generation on this line."""
+    k = _keytool_generation(line)
+    if k and k[3]:
+        family, size, curve, keystore, alias = k
+        what = (f"EC {curve}" if family == "EC" and curve else
+                f"{family}-{size}" if size and family in ("RSA", "DSA", "DH") else family)
+        return f"{keystore}#{alias}", what, "keytool -genkeypair"
+    cosign = _cosign_generation(line)
+    if cosign:
+        return cosign, "ECDSA P-256", "cosign generate-key-pair"
+    m = _GPG_QUICK_UID.search(line)
+    if m and _gpg_algo(m.group(2)):
+        family, size, curve = _gpg_algo(m.group(2))
+        what = f"{family}-{size}" if size else (f"EC {curve}" if curve else family)
+        return GPG_UID + m.group(1).strip("\"'"), what, "gpg --quick-generate-key"
     m = _GEN_IMGTOOL.search(line)
     if m and m.group(2).lower() in _IMGTOOL_TYPES:
         return m.group(1), _IMGTOOL_TYPES[m.group(2).lower()], "imgtool keygen"
@@ -6880,6 +6990,9 @@ def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
         if not written or "$" in written or "{" in written:
             continue
         said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
+        if written.startswith(GPG_UID):
+            out.setdefault(written, said)
+            continue
         here = posixpath.dirname(place[0])
         for candidate in (posixpath.normpath(written),
                           posixpath.normpath(posixpath.join(here, written))):
@@ -6899,6 +7012,13 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
     for step in ci_findings:
         if step.get("operation") == "public_key_encryption":
             _link_recipient_key(step, key_files)
+            uid = _GPG_STEP_UID.search(step.get("excerpt", "")) if step.get(
+                "command_type") == "gpg_encrypt" else None
+            said = (generated or {}).get(GPG_UID + uid.group(1).strip("\"'")) if uid else None
+            if said:
+                # Row 677: the recipient's key is the one generated for that user id.
+                step["description"] = (f"public-key encryption to {uid.group(1).strip(chr(34) + chr(39))}"
+                                       f": {said}")
             continue
         # The first value that is not a flag: in `openssl cms -sign -in m -signer c
         # -inkey k` the bare -sign takes no argument, and the word after it is `-in`.
@@ -6951,11 +7071,39 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
                                          f"({(scheme or mechanism).group(1)})")
             # Row 605: generated in a file read, with its type written, at the same path.
             path = (step.get("signing_key") or {}).get("path")
+            # Row 675/677: a jarsigner keystore and alias, a gpg user id.
+            path = _generated_lookup(step, here_dir=posixpath.dirname(step["path"])) or path
             if (generated and not named and not family and path and not uri
                     and path in generated):
                 step["key_algorithm"] = generated[path]
                 step["key_algorithm_basis"] = "generated_in"
         step["key_location"] = _key_location(step, written if uri else "")
+
+
+_JARSIGNER_KEYSTORE = re.compile(r"\s-keystore\s+[\"']?([^\s\"';|&]+)")
+_JARSIGNER_VALUED = {"-keystore", "-storepass", "-storetype", "-keypass", "-sigfile", "-signedjar",
+                     "-digestalg", "-sigalg", "-tsa", "-tsacert", "-tsapolicyid", "-tsadigestalg",
+                     "-altsigner", "-altsignerpath", "-providerName", "-addprovider",
+                     "-providerClass", "-providerArg", "-providerPath", "-certchain", "-J"}
+
+
+def _generated_lookup(step: dict[str, Any], here_dir: str) -> str | None:
+    """The key a jarsigner or gpg signing step names, in the form _generated_keys records it:
+    `keystore#alias` (jarsigner(1): `jarsigner [options] jar-file alias`), `gpg user id <uid>`
+    for `-u`/`--local-user`. None where the step names no such key."""
+    excerpt = step.get("excerpt", "")
+    if step.get("command_type") == "gpg_sign":
+        uid = _GPG_STEP_UID.search(excerpt)
+        return GPG_UID + uid.group(1).strip("\"'") if uid else None
+    if step.get("command_type") != "jarsigner":
+        return None
+    store = _JARSIGNER_KEYSTORE.search(excerpt)
+    tokens = re.split(r"[|;&]", excerpt[excerpt.find("jarsigner"):])[0].split()[1:]
+    positional = [t for i, t in enumerate(tokens) if not t.startswith("-")
+                  and not (i and tokens[i - 1] in _JARSIGNER_VALUED)]
+    if not store or len(positional) < 2:
+        return None
+    return posixpath.normpath(store.group(1)) + "#" + positional[-1].strip("\"'")
 
 
 def _key_location(step: dict[str, Any], uri: str) -> str:
