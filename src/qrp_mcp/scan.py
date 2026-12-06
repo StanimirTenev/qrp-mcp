@@ -127,9 +127,13 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # by family: what the evidence items carry, said once on the finding.
     pins: dict[str, dict[str, set[str]]] = {}
     fips: dict[str, set[str]] = {}
+    # Row 670: the parameter sets the rows read, by family, said on the finding as providers are.
+    parameter_sets: dict[str, set[str]] = {}
     for item in scan_result["source_code_findings"] + scan_result["iac_findings"]:
         if item.get("provider"):
             providers.setdefault(item["algorithm"], set()).add(item["provider"])
+        if item.get("parameter_set") and item.get("evidence_kind") not in ("comment", "ban"):
+            parameter_sets.setdefault(item["algorithm"], set()).add(str(item["parameter_set"]))
         if item.get("provider_pin"):
             pin = item["provider_pin"]
             pins.setdefault(item["algorithm"], {}).setdefault(item["provider"], set()).add(
@@ -367,7 +371,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         # A replacement travels with the finding it is for, and only where one is due;
         # a suggestion, never an action.
         "findings": [{**_with_providers(_with_replacement(f.model_dump(), roles, profile),
-                                        providers, detected_by_name, pins, fips),
+                                        providers, detected_by_name, pins, fips,
+                                        parameter_sets),
                       **notes.get(f.algorithm_family, {})}
                      for f in response.findings],
         # Whose rules the replacements follow; NIST unless asked.
@@ -1875,10 +1880,14 @@ def _profile_parameter_sets(result: dict[str, Any], profile: str) -> None:
 def _with_providers(finding: dict[str, Any], providers: dict[str, set[str]],
                     detected_by_name: dict[str, str],
                     pins: dict[str, dict[str, set[str]]] | None = None,
-                    fips: dict[str, set[str]] | None = None) -> dict[str, Any]:
+                    fips: dict[str, set[str]] | None = None,
+                    parameter_sets: dict[str, set[str]] | None = None) -> dict[str, Any]:
     family = detected_by_name.get(finding.get("raw_value"))
     if family in providers:
         finding["providers"] = sorted(providers[family])
+    if (parameter_sets or {}).get(family):
+        finding["parameter_sets"] = sorted(parameter_sets[family],
+                                           key=lambda p: (len(p), p))
     # One version per provider, or none: two pins for the same provider are not chosen.
     pinned = {name: next(iter(said)) for name, said in ((pins or {}).get(family) or {}).items()
               if len(said) == 1}
