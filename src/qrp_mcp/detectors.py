@@ -4099,6 +4099,9 @@ def _join_fips(items: list[dict[str, Any]], fips: list[dict[str, Any]]) -> None:
             item["fips_provider_configured_in"] = where
 
 
+_PROVIDER_GROUP = {"ECDSA": "EC", "ECDH": "EC", "EdDSA": "Ed25519", "Ed448": "Ed25519"}
+
+
 def _attach_providers(findings: list[dict[str, Any]], lines: list[str]) -> None:
     """Name the provider on each finding of a family whose module this file names.
 
@@ -4121,12 +4124,15 @@ def _attach_providers(findings: list[dict[str, Any]], lines: list[str]) -> None:
         return named_on[line_no]
 
     used = [f for f in findings if f.get("evidence_kind") not in {"comment", "ban"}]
+    # Row 678 (b): pooled by family group -- pyca's `ec` module named on the import (an EC row)
+    # is the provider of `ec.ECDSA(...)` on the signing line (an ECDSA row).
+    group = lambda family: _PROVIDER_GROUP.get(family, family)  # noqa: E731
     in_file: dict[str, set[str]] = {}
     for f in used:
-        in_file.setdefault(f["algorithm"], set()).update(on(f["line"]))
+        in_file.setdefault(group(f["algorithm"]), set()).update(on(f["line"]))
     for f in used:
         own = on(f["line"])
-        names = own if own else sorted(in_file.get(f["algorithm"], ()))
+        names = own if own else sorted(in_file.get(group(f["algorithm"]), ()))
         if len(names) == 1:
             f["provider"] = names[0]
 
