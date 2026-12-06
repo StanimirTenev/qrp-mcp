@@ -57,7 +57,9 @@ RESEARCH = ("isogeny-based", "research", "pqc_pre_standard")
     ("nike.c", "mike_keypair(pk, sk);\n"),
     ("CMakeLists.txt", "set(MIKE_PRIME_CHOICE fast)\n"),
     ("main.rs", "use mike_rs::mike::MIKE_I;\n"),
-    ("t.py", "from mike.mike import Mike, PARAMS_I\n"),
+    # Row 690: a Python import whose names are never called is not counted towards the
+    # headline, so the import is followed by the call it would be made for.
+    ("t.py", "from mike.mike import Mike, PARAMS_I\nMike(PARAMS_I)\n"),
 ])
 def test_mike_is_research(tmp_path, name, text):
     for result in _both(tmp_path, {name: text}):
