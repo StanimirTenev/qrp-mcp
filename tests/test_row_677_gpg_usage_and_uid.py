@@ -66,3 +66,11 @@ def test_an_encryption_step_to_another_user_id_is_not_joined(tmp_path):
                          "gpg --batch --quick-generate-key archive@acme.example rsa4096 encr 5y"])
     (s,) = [s for s in r["evidence"]["ci_pipeline"] if s["command_type"] == "gpg_encrypt"]
     assert "generated at" not in s["description"]
+
+
+def test_a_sign_and_encrypt_step_signs_with_its_local_user(tmp_path):
+    r = _scan(tmp_path, ["gpg --batch --quick-generate-key a@x rsa4096 encr 5y",
+                         "gpg --batch --quick-generate-key b@x ed25519 sign 1y",
+                         "gpg -se -r a@x -u b@x backup.tar"])
+    (s,) = [s for s in r["evidence"]["ci_pipeline"] if s["command_type"] == "gpg_sign"]
+    assert s["key_algorithm"].startswith("Ed25519, generated at keys.sh:3"), s["key_algorithm"]

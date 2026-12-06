@@ -40,6 +40,9 @@ NOT_SIGNING = [
     "openssl req -new -key portal.key -out portal.csr",
     "openssl ca -revoke portal.crt -keyfile ca.key",
     "openssl verify -CAfile ca.crt portal.crt",
+    # The apt/apk package, the most common Dockerfile line: `ca` is not the command here.
+    "apt-get install -y --no-install-recommends openssl ca-certificates",
+    "apk add --no-cache openssl ca-certificates curl",
 ]
 
 

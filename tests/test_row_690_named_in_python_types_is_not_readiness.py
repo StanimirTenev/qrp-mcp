@@ -88,3 +88,8 @@ def test_an_imported_function_that_is_called_is_a_use(tmp_path):
                                    "pk, sk = generate_keypair()\n"})
     assert r["summary"]["pqc_readiness"] == "pqc_ready"
     assert "named_without_a_call" not in _finding(r, "ML-KEM")
+
+
+def test_a_star_import_is_a_use(tmp_path):
+    r = _scan(tmp_path, {"kem.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"})
+    assert r["summary"]["pqc_readiness"] == "pqc_ready"

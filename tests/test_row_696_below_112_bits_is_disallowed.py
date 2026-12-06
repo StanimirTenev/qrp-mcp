@@ -65,3 +65,25 @@ def test_2048_bits_keeps_the_ir_8547_dates(tmp_path):
     (e,) = rows
     c = e["mandates"]["nist-ir-8547"]
     assert c["status"] == "due" and c["deadline"] == "2035-12-31" and "112 bits" in c["clause"]
+
+
+def test_verifying_with_a_1024_bit_key_is_legacy_use_not_disallowed(tmp_path):
+    # SP 800-131A Rev. 2 Table 2: digital signature verification at < 112 bits is "Legacy use".
+    _r, rows = _row(tmp_path, "v.py", "from cryptography.hazmat.primitives.asymmetric import rsa, padding\n"
+                    "rsa.generate_private_key(public_exponent=65537, key_size=1024).public_key()"
+                    ".verify(sig, data, padding.PKCS1v15(), h)\n", "RSA")
+    verify = [e for e in rows if e.get("operation") == "verify" and e.get("key_size") == 1024]
+    assert verify, rows
+    for e in verify:
+        c = e["mandates"]["nist-ir-8547"]
+        assert c["status"] != "disallowed" and "legacy_use" in c, c
+
+
+def test_a_curve_under_224_bits_is_below_112(tmp_path):
+    (tmp_path / "e.py").write_text("from cryptography.hazmat.primitives.asymmetric import ec\n"
+                                   "k = ec.generate_private_key(ec.SECP192R1())\n")
+    r = scan_directory(tmp_path)
+    mandates.apply(r, ["nist-ir-8547"], DAY)
+    clauses = [e["mandates"]["nist-ir-8547"] for e in r["evidence"]["source_code"]
+               if e["line"] == 2 and (e.get("mandates") or {}).get("nist-ir-8547")]
+    assert clauses and all(c["status"] == "disallowed" for c in clauses), clauses

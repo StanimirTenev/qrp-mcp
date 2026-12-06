@@ -79,3 +79,15 @@ def test_a_java_spelling_is_not_described_as_python_or_javascript(tmp_path, line
     rows = _rows(tmp_path, "M.java", [line], family)
     assert rows, "the line is no longer found"
     assert not any("pyca" in e["description"] or "node-forge" in e["description"] for e in rows)
+
+
+@pytest.mark.parametrize("line, family", [
+    ("var k *C.EC_KEY", "EC"),
+    ("var c C.MD5_CTX", "MD5"),
+    ("var s *C.DSA_SIG", "DSA"),
+])
+def test_a_cgo_c_type_is_still_a_c_type(tmp_path, line, family):
+    # Narrowed after review: only pyca's module names (dh., dsa., rsa., ec.) keep the C type rule
+    # from matching; cgo's `C.` does not.
+    rows = _rows(tmp_path, "c.go", ["package c", "// #include <openssl/ec.h>", 'import "C"', line], family)
+    assert any("C type" in e["description"] for e in rows), [e["description"] for e in rows]

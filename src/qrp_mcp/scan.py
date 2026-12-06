@@ -1403,7 +1403,8 @@ def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]
                 # is a use; one whose names only annotate is not.
                 for node in imports:
                     bound = {(a.asname or a.name).split(".")[0] for a in node.names}
-                    if not bound & called:
+                    # `from m import *` binds names this cannot list: a use, not set aside.
+                    if "*" not in bound and not bound & called:
                         names.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
                 spans[path] = (names, calls)
         got = spans[path]

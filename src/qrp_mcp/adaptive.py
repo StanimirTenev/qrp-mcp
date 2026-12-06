@@ -23,7 +23,7 @@ import re
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from . import assets, confidence, config_values, detectors, operations
+from . import assets, confidence, detectors, operations
 
 # --- 1. by ecosystem ----------------------------------------------------------------------------
 
@@ -139,10 +139,16 @@ _CONFIG_PATTERNS = (
 )
 # Read from the text of a .conf or extension-less configuration: an nginx `server {` or a
 # `<VirtualHost`, which name no file of their own.
+OPENVPN_DIRECTIVES = re.compile(
+    r"^[ \t]*(?:client|tls-client|tls-server|dev[ \t]+(?:tun|tap)\d*|remote[ \t]+[\w.:-]+[ \t]+\d+"
+    r"|tls-version-min[ \t]+\S+|tls-groups[ \t]+\S+|ecdh-curve[ \t]+\S+|tls-cipher[ \t]+\S+"
+    r"|data-ciphers[ \t]+\S+|<ca>)[ \t]*(?:[#;].*)?$", re.M)
 _CONTENT_RULES = ((re.compile(r"^\s*server\s*\{", re.M), "nginx"),
                   (re.compile(r"^\s*<VirtualHost\b", re.M | re.I), "Apache"),
-                  # Row 680: the directives config_values reads a .conf as OpenVPN's by.
-                  (config_values.OPENVPN_FILE, "OpenVPN"))
+                  # Row 680: OpenVPN directives, each a whole word at the start of a line, so
+                  # nginx `client_max_body_size`, PostgreSQL `client_encoding = ...` and
+                  # `remote = origin` are not OpenVPN.
+                  (OPENVPN_DIRECTIVES, "OpenVPN"))
 KEY_SUFFIXES = (".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".csr", ".crl", ".jks",
                 ".keystore", ".p7b", ".p7c", ".p8", ".jwk", ".jwks", ".pub")
 

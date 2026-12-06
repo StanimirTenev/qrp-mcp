@@ -53,3 +53,10 @@ def test_a_signature_outside_firmware_keeps_its_class(tmp_path):
     got = _classes(tmp_path, "app/verify.c", "#include <sodium.h>\nint ok(const unsigned char *s) {\n"
                    "    return crypto_sign_verify_detached(s, m, n, pk) == 0;\n}\n")
     assert got and all(cls == "custom" for _, cls in got), got
+
+
+def test_spring_boot_is_no_boot_path(tmp_path):
+    got = _classes(tmp_path, "src/main/java/org/springframework/boot/Sig.java",
+                   "import java.security.*;\nclass S { void f() throws Exception {\n"
+                   "  Signature s = Signature.getInstance(\"SHA256withECDSA\"); s.verify(b); } }\n")
+    assert got and all(cls == "custom" for _, cls in got), got

@@ -1054,8 +1054,9 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
           ("MAYO", r"oqs/sig_mayo"), ("UOV", r"oqs/sig_uov"))],
     # C types. `RSA`, `DSA` and `DH` alone are words, so only as a pointer declaration.
     *[(family, f"{family} named by a C type", re.compile(
-        # Not after a dot: `dh.DHPrivateKey` is pyca's class, not the C type (row 706).
-        rf"(?<!\.)\b(?:{names})\b" + (rf"|(?<![\w.>])(?:const\s+)?{bare}\s*\*+\s*(?:const\s+)?[A-Za-z_]"
+        # Not after pyca's module: `dh.DHPrivateKey` is its class, not the C type (row 706); cgo's
+        # `C.EC_KEY` still is the C type.
+        rf"(?<!dh\.)(?<!dsa\.)(?<!rsa\.)(?<!ec\.)\b(?:{names})\b" + (rf"|(?<![\w.>])(?:const\s+)?{bare}\s*\*+\s*(?:const\s+)?[A-Za-z_]"
                                 if bare else "")))
       for family, bare, names in (
           ("RSA", "RSA", r"RSA_METHOD|RSA_OAEP_PARAMS|RSA_PSS_PARAMS|rsa_st|rsa_meth_st|"
@@ -2099,8 +2100,9 @@ SIGNING_COMMAND_PATTERNS: list[tuple[str, re.Pattern]] = [
     # X.509 certificate structure instead of a cert request") or `-CA` ("implies -x509").
     ("openssl_cert_sign", re.compile(
         r"\bopenssl\s+x509\b(?=[^|;&\n]*\s-(?:key|signkey|CA|CAkey)(?:\s|=))")),
+    # `openssl ca-certificates` (an apt package) is not the command: `ca` ends at a space or the end.
     ("openssl_cert_sign", re.compile(
-        r"\bopenssl\s+ca\b(?![^|;&\n]*\s-(?:revoke|status|updatedb)\b)")),
+        r"\bopenssl\s+ca(?=\s|$)(?![^|;&\n]*\s-(?:revoke|status|updatedb)\b)")),
     ("openssl_cert_sign", re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-(?:x509|CA)(?:\s|=|$))")),
 ]
 
@@ -6888,7 +6890,7 @@ _CERT_KEY_ORDER = ("CAkey", "keyfile", "signkey", "key", "keyout", "CA")
 
 def _cert_signing_key(excerpt: str) -> list[str]:
     """The key an `openssl x509|ca|req` signing step names, as a one-item list, or []."""
-    is_ca = re.search(r"\bopenssl\s+ca\b", excerpt) is not None
+    is_ca = re.search(r"\bopenssl\s+ca(?=\s|$)", excerpt) is not None
     given = {m.group(1): m.group(2) for m in reversed(list(_CERT_KEY_OPTION.finditer(excerpt)))}
     for option in _CERT_KEY_ORDER:
         if option in given and not (is_ca and option in ("key", "signkey", "CA")):
@@ -6958,7 +6960,8 @@ def _cosign_generation(line: str) -> str | None:
 _GPG_QUICK_UID = re.compile(
     r"\bgpg2?\b[^|;&\n]*?\s--quick-gen(?:erate)?-key\s+(\"[^\"]*\"|'[^']*'|[^\s\"']+)\s+"
     r"[\"']?([A-Za-z][\w-]*)")
-_GPG_STEP_UID = re.compile(r"\s(?:-u|--local-user|-r|--recipient)(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+_GPG_SIGNER_UID = re.compile(r"\s(?:-u|--local-user)(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+_GPG_RECIPIENT_UID = re.compile(r"\s(?:-r|--recipient)(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
 GPG_UID = "gpg user id "
 
 
@@ -7052,7 +7055,7 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
     for step in ci_findings:
         if step.get("operation") == "public_key_encryption":
             _link_recipient_key(step, key_files)
-            uid = _GPG_STEP_UID.search(step.get("excerpt", "")) if step.get(
+            uid = _GPG_RECIPIENT_UID.search(step.get("excerpt", "")) if step.get(
                 "command_type") == "gpg_encrypt" else None
             said = (generated or {}).get(GPG_UID + uid.group(1).strip("\"'")) if uid else None
             if said:
@@ -7133,7 +7136,7 @@ def _generated_lookup(step: dict[str, Any], here_dir: str) -> str | None:
     for `-u`/`--local-user`. None where the step names no such key."""
     excerpt = step.get("excerpt", "")
     if step.get("command_type") == "gpg_sign":
-        uid = _GPG_STEP_UID.search(excerpt)
+        uid = _GPG_SIGNER_UID.search(excerpt)
         return GPG_UID + uid.group(1).strip("\"'") if uid else None
     if step.get("command_type") != "jarsigner":
         return None

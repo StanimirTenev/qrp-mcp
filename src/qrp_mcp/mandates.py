@@ -66,7 +66,7 @@ _NETWORKING = re.compile(r"ipsec|swanctl|strongswan|libreswan|openswan|racoon|op
 _WEB = re.compile(r"nginx|apache|httpd|haproxy|caddy|envoy|traefik|lighttpd|tomcat|"
                   r"(^|/)ssl\.conf$", re.IGNORECASE)
 # A NIST prime curve named on the line, for the strength of an EC occurrence.
-_CURVE = re.compile(r"(?:P-?|secp|prime|nistp)(224|256|384|521)", re.IGNORECASE)
+_CURVE = re.compile(r"(?:P-?|secp|prime|nistp)(160|192|224|256|384|521)", re.IGNORECASE)
 _EDDSA = {"EdDSA", "Ed25519", "Ed448"}
 _EC_SIGNATURE = {"ECDSA"}
 _EC_AGREEMENT = {"ECDH", "X25519", "X448"}
@@ -128,7 +128,9 @@ def _strength(family: str, item: dict[str, Any]) -> str:
     if family in ("EC", "ECDSA", "ECDH"):
         found = _CURVE.search(f"{item.get('curve') or ''} {item.get('excerpt') or ''}")
         if found:
-            return "112 bits" if found.group(1) == "224" else "128 bits or more"
+            # Row 696: SP 800-57 Part 1 Table 2, f = 160-223 gives at most 80 bits.
+            return ("below 112 bits" if found.group(1) in ("160", "192") else
+                    "112 bits" if found.group(1) == "224" else "128 bits or more")
     return "not determined"
 
 
@@ -181,7 +183,9 @@ def _nist(item: dict[str, Any], family: str, role: str, day: date) -> dict[str, 
     m = MANDATES["nist-ir-8547"]
     row = _nist_row(family, role)
     strength = _strength(family, item)
-    if strength == "below 112 bits":
+    # A verify-only line is legacy use in SP 800-131A Rev. 2 Table 2, not disallowed: it keeps
+    # IR 8547's dates and the legacy-use sentence below.
+    if strength == "below 112 bits" and item.get("operation") != "verify":
         return _below_112(row or f"{family} [FIPS186-4]", item, day)
     if row is None:
         return None
@@ -245,9 +249,9 @@ def _hybrid_halves(result: dict[str, Any]) -> dict[tuple[str, int], set[str]]:
 # Row 705: a firmware or boot path. CNSA 2.0 FAQ (Ver. 2.1): "In many firmware-signing cases the
 # validation algorithm is not easily updated. Thus, firmware-signing algorithms are frequently
 # locked in for the life of a system" -- the verifier in the boot path is the class's point.
-_FIRMWARE = re.compile(r"(?:^|/)(?:firmware|fw|boot|bootloader|mcuboot|u-?boot|secure[-_]?boot)"
-                       r"(?:/|$)|firmware|bootloader|secure[-_]?boot|boot[-_]?verify",
-                       re.IGNORECASE)
+# Not a bare `boot` or `fw` directory: Spring Boot's `org/springframework/boot/` is no boot path.
+_FIRMWARE = re.compile(r"firmware|bootloader|mcuboot|(?:^|/)u-?boot(?:/|$)|secure[-_]?boot|"
+                       r"boot[-_]?verify", re.IGNORECASE)
 _SIGNATURE_FAMILIES = {"ECDSA", "EdDSA", "Ed25519", "Ed448", "DSA", "HSS/LMS", "XMSS", "SM2"}
 
 

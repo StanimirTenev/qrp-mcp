@@ -31,7 +31,7 @@ _PG_PASSWORD = re.compile(r"""^\s*password_encryption\s*=\s*['"]?md5['"]?\s*(?:#
 _PG_HBA = re.compile(r"^\s*(?:local|host|hostssl|hostnossl|hostgssenc|hostnogssenc)\s+\S.*\smd5"
                      r"(?:\s+\S.*)?\s*$")
 
-OPENVPN_FILE = re.compile(r"^\s*(?:client|tls-client|tls-server|dev\s+tun|dev\s+tap|"
+_OPENVPN_FILE = re.compile(r"^\s*(?:client|tls-client|tls-server|dev\s+tun|dev\s+tap|"
                            r"remote\s+\S+|tls-version-min\b|<ca>)", re.M)
 _OPENVPN_AUTH = re.compile(r"^\s*auth\s+(SHA1|MD5)\s*(?:#.*)?$", re.I)
 _OPENVPN_DH = re.compile(r"^\s*dh\s+(?!none\b)(\S+)\s*(?:#.*)?$", re.I)
@@ -47,7 +47,7 @@ def scan(file_name: str, lines: list[str]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     lower = file_name.lower()
     openvpn = (lower.endswith(".ovpn")
-               or (lower.endswith(".conf") and bool(OPENVPN_FILE.search("\n".join(lines)))))
+               or (lower.endswith(".conf") and bool(_OPENVPN_FILE.search("\n".join(lines)))))
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith(("#", ";")):
             continue

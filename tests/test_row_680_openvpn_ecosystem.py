@@ -37,7 +37,16 @@ def test_the_fallback_is_a_tls_groups_row(tmp_path):
         (8, "X25519", "X25519")]
 
 
-def test_a_conf_without_openvpn_directives_is_not_openvpn(tmp_path):
-    (tmp_path / "app.conf").write_text("[server]\nport = 8080\ngroups = admins\n")
+import pytest
+
+
+@pytest.mark.parametrize("text", [
+    "[server]\nport = 8080\ngroups = admins\n",
+    "server {\n  client_max_body_size 10m;\n}\n",            # nginx
+    "client_encoding = 'UTF8'\nlisten_addresses = '*'\n",    # PostgreSQL
+    "[core]\nremote = origin\n",
+])
+def test_a_conf_without_openvpn_directives_is_not_openvpn(tmp_path, text):
+    (tmp_path / "app.conf").write_text(text)
     r = scan_directory(tmp_path)
     assert not _ecosystem(r, "OpenVPN")
