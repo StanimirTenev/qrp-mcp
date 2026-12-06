@@ -118,6 +118,10 @@ def _strength(family: str, item: dict[str, Any]) -> str:
     if family in _NAMED_CURVE_STRENGTH:
         return _NAMED_CURVE_STRENGTH[family]
     size = item.get("key_size")
+    # Row 696: DSA's L, as SP 800-131A Rev. 2 Table 2 reads it (L < 2048 is below 112 bits).
+    if family == "DSA" and isinstance(size, int):
+        return "below 112 bits" if size < 2048 else "112 bits" if size < 3072 else \
+            "128 bits or more"
     if family in ("RSA", "DH") and isinstance(size, int):
         return "below 112 bits" if size < 2048 else "112 bits" if size < 3072 else \
             "128 bits or more"
@@ -148,12 +152,39 @@ def _nist_row(family: str, role: str) -> str | None:
     return None
 
 
+# Row 696: below the tables' lowest row. IR 8547 section 4.1 names SP 800-131A for the approval
+# status; SP 800-131A Rev. 2 (March 2019): Table 2 "< 112 bits of security strength ...
+# Disallowed" for signature generation (verification "Legacy use"), Table 4 for DH and MQV
+# (finite field and elliptic curve), Table 5 "len(n) < 2048 Disallowed" for RSA key agreement
+# and key transport. The document gives a month, not a day: its first day is the date.
+SP_800_131A = ("NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms "
+               "and Key Lengths (March 2019), the status document NIST IR 8547 section 4.1 "
+               "names: Table 2 (digital signatures), Table 4 (DH and MQV), Table 5 (RSA key "
+               "agreement and key transport)")
+SP_800_131A_DATE = "2019-03-01"
+
+
+def _below_112(row: str, item: dict[str, Any], day: date) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "clause": f"{row} below 112 bits of security strength: disallowed",
+        "source": SP_800_131A, "strength": "below 112 bits",
+        "disallowed_after": SP_800_131A_DATE, "deadline": SP_800_131A_DATE,
+        "status": "disallowed",
+        "note": ("already disallowed when SP 800-131A Rev. 2 was published (March 2019); "
+                 "IR 8547's tables start at 112 bits. Verifying a signature made with such a "
+                 "key is legacy use there (Table 2)")}
+    out["months_until"] = _months_until(day, date.fromisoformat(SP_800_131A_DATE))
+    return out
+
+
 def _nist(item: dict[str, Any], family: str, role: str, day: date) -> dict[str, Any] | None:
     m = MANDATES["nist-ir-8547"]
     row = _nist_row(family, role)
+    strength = _strength(family, item)
+    if strength == "below 112 bits":
+        return _below_112(row or f"{family} [FIPS186-4]", item, day)
     if row is None:
         return None
-    strength = _strength(family, item)
     table = m["tables"]["key_establishment" if role == "key_establishment" else "signature"]
     if role == "undetermined":
         table = f"{m['tables']['signature']}, or {m['tables']['key_establishment']}"
