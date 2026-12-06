@@ -93,3 +93,14 @@ def test_an_imported_function_that_is_called_is_a_use(tmp_path):
 def test_a_star_import_is_a_use(tmp_path):
     r = _scan(tmp_path, {"kem.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"})
     assert r["summary"]["pqc_readiness"] == "pqc_ready"
+
+
+def test_the_cbom_component_says_it_too(tmp_path):
+    # Found in review: the JSON summary said classical_only while the CBOM's ML-DSA component
+    # read pqc_ready with nothing beside it. The component now carries the note, as
+    # identifier_only does (the classification itself is not changed).
+    from qrp_mcp import cyclonedx
+    doc = cyclonedx.build(_scan(tmp_path, {"crypto_util.py": CERTBOT_LIKE}))
+    marked = {c["name"] for c in doc["components"]
+              if any(p["name"] == "qrp:named_without_a_call" for p in c.get("properties", []))}
+    assert "ML-DSA" in marked and any(n.startswith("ML-KEM") for n in marked), marked
