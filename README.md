@@ -243,6 +243,9 @@ test.
   596). Solidity, Vyper, circom and Swift are ecosystems of their own by suffix; Swift has no
   catalogue entry and reads `not_closed`; Solidity reads `partially_closed`, its `pqc` open (rows
   617, 630).
+  0.56.0: 54 pairs and 2,029 sourced spellings, adding `tlsgroups` in OpenVPN (`tls-groups`,
+  `ecdh-curve`; row 680). OpenVPN is an ecosystem by its directives in a `.conf`; its `tls-cipher`
+  is not catalogued, so it reads `partially_closed`.
 - **`randomness`: the generators the code calls, as context.** Each generator API called on a line
   is a row in one of three classes, from the generator's own documentation: `weak` (a non-cryptographic
   PRNG: Python `random` and `numpy.random`, Go `math/rand` and `math/rand/v2`,
@@ -314,6 +317,13 @@ repository gives the same reference.
 
 ## What it reads
 
+It never runs anything from the tree it reads. From 0.56.0 that includes the tree's git
+configuration: the git calls that pin the scanned commit run with settings the repository
+cannot override (no pager, hooks, fsmonitor, signature verification, fetch or bare-repository
+discovery), and `git status` is not run at all where the repository names a filter or diff
+program. Before 0.56.0 a repository that set `gpg.program` and `log.showSignature` in its own
+`.git/config` had that program started by the scan (row 697, CHANGELOG).
+
 Every file under the path is either read or named with the reason it was not. The full list of
 rules, file types and their limits is in [What it looks at](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/what-it-reads.md).
 
@@ -321,7 +331,7 @@ rules, file types and their limits is in [What it looks at](https://github.com/S
 | --- | --- |
 | Source code | C and C++, C#, Visual Basic and F#, Go, Rust, Java, Kotlin, Scala and Groovy, Swift (from 0.47.0: CryptoKit's `P256.Signing`/`.KeyAgreement`, `Curve25519.Signing`, the Security framework's `kSecAttrKeyTypeECSECPrimeRandom`, from 0.49.0 `kSecAttrKeyTypeRSA`), Python, JavaScript and TypeScript, Ruby, PHP, Perl, Solidity, Vyper, circom (from 0.55.0: circomlib's EdDSA verifiers and Baby Jubjub templates), Move and Cairo |
 | Scripts | `.sh`/`.bash`/`.zsh`/`.ksh`, `.bat`/`.cmd`, PowerShell `.ps1`/`.psm1`/`.psd1` — algorithms, and signing commands as a pipeline's are |
-| CI/CD pipelines | signing commands (`gpg --sign`, `--detach-sign`/`-b` and `--clearsign` (from 0.49.0), `cosign sign`, `signtool`, `jarsigner`, `codesign`, Secure Boot and kernel-module signing, firmware signing with `mkimage -k`/`-G`/`-K`, `binman sign` and `imgtool sign`, and from 0.47.0 keys in hardware: `tpm2_sign`, `pkcs11-tool --sign`, `openssl pkeyutl -sign`), with the key they name, `key_location` (`file`, `tpm`, `pkcs11_token`, `kms`, from the command, an `-engine`/`-provider pkcs11` or `tpm2`, a `pkcs11:` URI without its query or PIN, or cosign's `awskms://`/`gcpkms://`/`azurekms://`/`hashivault://`), and where that key is not a file the scan read, `key_algorithm`: the algorithm the line names (`-a sha256,rsa4096`) or "not determined: key not in the files read"; encryption to a public key (`gpg --encrypt`, `openssl smime`/`cms`/`pkeyutl -encrypt`, `age -r`), with the recipient key where it is in the tree |
+| CI/CD pipelines | signing commands (`gpg --sign`, `--detach-sign`/`-b` and `--clearsign` (from 0.49.0), from 0.56.0 certificate signing with `openssl x509`/`ca`/`req -x509`, `cosign sign`, `signtool`, `jarsigner`, `codesign`, Secure Boot and kernel-module signing, firmware signing with `mkimage -k`/`-G`/`-K`, `binman sign` and `imgtool sign`, and from 0.47.0 keys in hardware: `tpm2_sign`, `pkcs11-tool --sign`, `openssl pkeyutl -sign`), with the key they name, `key_location` (`file`, `tpm`, `pkcs11_token`, `kms`, from the command, an `-engine`/`-provider pkcs11` or `tpm2`, a `pkcs11:` URI without its query or PIN, or cosign's `awskms://`/`gcpkms://`/`azurekms://`/`hashivault://`), and where that key is not a file the scan read, `key_algorithm`: the algorithm the line names (`-a sha256,rsa4096`) or "not determined: key not in the files read"; encryption to a public key (`gpg --encrypt`, `openssl smime`/`cms`/`pkeyutl -encrypt`, `age -r`), with the recipient key where it is in the tree |
 | Infrastructure as code | Terraform/HCL (an `aws_kms_alias` and its `aws_kms_key` tie a composite signature declared beside KMS aliases to its two keys), Kubernetes manifests and Helm (`.tpl`, `.gotmpl`), Dockerfiles (including the crypto libraries a `RUN` installs) |
 | TLS, SSH and VPN configuration | nginx, Apache, HAProxy, Caddy, Envoy, Istio, Traefik, Ingress-NGINX, Postfix, Dovecot, MySQL, PostgreSQL, Kafka, ZooKeeper, OpenVPN, WireGuard, strongSwan, OpenSSH (`sshd_config` and its variants), `openssl.cnf` (keys, digest and protocol bounds), `java.security`, Vault, IBM MQ (`.mqsc`), AWS load-balancer policies, OPC UA |
 | Device configuration | FortiOS backups, Cisco IOS and Junos — read in part, and named as read in part with what was and was not read |
@@ -330,6 +340,10 @@ rules, file types and their limits is in [What it looks at](https://github.com/S
 | Certificates and keys | PEM and DER (`.pem`, `.der`, `.crt`, `.cer`, `.key`, `.pub`, …), PEM inside any text file or source string, base64 certificates in a Kubernetes TLS Secret, `.p12`/`.pfx`, Java keystores, SSH keys (OpenSSH private keys by their key type), `authorized_keys`, `known_hosts`, OpenPGP keys and signatures, JWKS, BIND DNSSEC key and zone files, Apple `.plist`, Chromium vboot `.vbprivk` (`.vbpubk`/`.keyblock` named as not decoded), public keys written as byte arrays (MCUboot's `*-rs.txt`), from 0.49.0 private keys written as a C byte array in source, and `.env` files (`.env`, `.env.production`), read as configuration for the private key they can hold |
 | Manifests and lockfiles | the dependencies that bring cryptography in, by ecosystem (npm, PyPI, Cargo, Go, Maven/Gradle, NuGet, RubyGems, CocoaPods, SwiftPM, deb/apk/rpm in a Dockerfile) |
 | Not read, on purpose | documentation (`.txt`, `.md`, `.rst`, `.pod`), binaries and images — counted and named, never silently left out |
+
+From 0.56.0 a post-quantum family named in Python only by imports that are never called and by
+type annotations (`def verify(key: Union[RSAPublicKey, MLDSA44PublicKey])`) does not count towards
+`pqc_readiness`; its finding says so in `named_without_a_call` (row 690).
 
 A name is not a use. A post-quantum name that only names something the file defines
 (`self.mlkem_key = ec.generate_private_key(...)`, `def kyber_exchange`) is an identifier row and
@@ -463,6 +477,12 @@ exchange alone is a row of its own (`evidence.ike_proposals`), so removing the f
 closed; a KMS SDK call (boto3 KMS, Azure Key Vault) says `key_location: kms`; and every evidence
 row with a path says `in_test_code`
 ([details][docs-tls]).
+
+From 0.56.0 a key below 112 bits of security strength (RSA or DSA under 2048, DH under 2048, a
+curve under 224) is `disallowed` under `--mandate nist-ir-8547`, sourced to SP 800-131A Rev. 2,
+the status document IR 8547 names, and the gate counts it at any lead; `uk-ncsc` dates its
+highest-priority milestone 1 January 2031, as NCSC's statement of 2 December 2026 does; and under
+`cnsa-2.0` a signature in a firmware or boot path is in the firmware-signing class (2030).
 
 From 0.47.0 `--mandate nist-ir-8547` also gives each clause `federal_high_value_assets`: the date
 by role that NIST IR 8547 (section 4) restates from EO 14412 and OMB M-26-15 -- post-quantum key

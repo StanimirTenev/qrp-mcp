@@ -4,6 +4,97 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## Unreleased (0.56.0)
+
+The rows are from the fix list (ZA-OPRAVYANE 660-707), triaged against 0.55.0 on 06.12.2026; each
+has a test named `test_row_NNN_*` that fails on 0.55.0.
+
+### Security: a scanned repository could make git run a program it names (row 697)
+
+**Fixed.** Every earlier version that pins the scanned commit (`coverage.corpus.pinned_at`) runs
+`git` on the scanned tree, and that tree's own configuration was partly trusted. Reproduced on
+0.55.0 through `qrp-mcp scan`, `qrp-mcp cbom` and the MCP tools `scan_repo`, `export_cbom` and
+`run_self_seeded_control`: a repository whose HEAD carries a signature and whose `.git/config`
+sets `log.showSignature = true` and `gpg.program = <any program>` had that program started by
+`git log` during the scan, with the user's rights. The same held for `gpg.ssh.program` and
+`gpg.x509.program`; for a clean filter named in `.git/config.worktree` (the old guard read only
+`config --local`); for a clean filter in a submodule's configuration (status recursed into it);
+for a partial clone whose missing objects made git fetch them, running the repository's
+`core.sshCommand` or `remote.*.uploadpack`; for a directory laid out as a bare repository (its
+`config` an ordinary file of the tree) and for a `.git` file pointing inside the tree.
+
+Now every git call over a scanned tree runs with `--no-pager` and command-line settings a
+repository's configuration cannot outrank: `core.fsmonitor=false`, `core.hooksPath` to the null
+device, `log.showSignature=false` (and `log --no-show-signature`), `protocol.allow=never` with
+`GIT_ALLOW_PROTOCOL` empty and `GIT_NO_LAZY_FETCH=1`, and `safe.bareRepository=explicit`. The
+check that keeps `git status` from running reads every scope the repository writes itself
+(`.git/config`, `config.worktree` and what they include) and counts a git error as "names a
+program"; status no longer looks inside submodules (`--ignore-submodules=dirty`), so `dirty` now
+says nothing about uncommitted changes *inside* a submodule (a submodule moved to another commit
+is still dirty). A directory laid out as a bare repository is no longer pinned
+(`not_a_repository`). `build-gap` runs `go` with `GOTOOLCHAIN=local` and `GOWORK=off`: a `go.mod`
+in the working directory naming a newer `toolchain` made go download that toolchain and run it.
+
+One test per vector (`tests/test_row_697_repository_programs.py`), each trap first shown to fire
+under plain git: 16 fail on 0.55.0. The pager, `diff.external`, textconv, hooks, `core.sshCommand`
+without a fetch, and filters in `.git/config` or its includes were not reached by 0.55.0's calls;
+they are kept as guards. Not claimed: Windows was not tested (there a bare `git` may be looked up
+in the current directory first).
+
+### Detection
+
+- **A certificate signed on the openssl command line is a signing step** (row 661a):
+  `openssl x509` with `-key`/`-signkey`/`-CA`/`-CAkey`, `openssl ca` (key from `-keyfile`; its
+  `-key` is a password), `openssl req -x509` or `-CA`, as `command_type: openssl_cert_sign`, with
+  the key it names; `openssl req -newkey rsa:N -keyout F` is a key generator for that binding.
+- **keytool and cosign key generation are rows** (row 675): `keytool -genkeypair`/`-genkey
+  -keyalg` (sizes and curves, with keytool's defaults when none is given) and `cosign
+  generate-key-pair` (ECDSA P-256). A jarsigner step finds the key generated for its keystore and
+  alias, `cosign sign --key` the file generate-key-pair wrote, a gpg `-u`/`--local-user` or
+  `-r`/`--recipient` step the key `--quick-generate-key` made for that user id (row 677). A gpg
+  step naming no user id signs with the keyring's default key and is not joined.
+- **A gpg key generated for `encr` is key establishment** (row 677).
+- **A strongSwan proposal's EC row is key establishment** (rows 692, 676), the EC half of
+  `ecp521-ke1_mlkem768` gets the composite clause the hybrid's other halves get, and
+  `esp_proposals` written after `net {` on one line is read as a proposal.
+- **Go crypto/ecdh used only to validate a public key** (row 703) -- `ecdh.P256().NewPublicKey`
+  in a file that generates no key and calls no ECDH -- is an EC row with no key-establishment
+  role, and `ecdh.P256()` is no TLS group. Boulder's key establishment: `classical_only` ->
+  `none_found`.
+- **Python imports and type annotations are not readiness** (row 690): a post-quantum family
+  whose every row is a Python import none of whose names is called, or a type annotation, is set
+  aside from `pqc_readiness` and `readiness_by_role` and says so in `named_without_a_call`. certbot
+  @56ee049: `hybrid_partial` -> `classical_only` for both roles.
+- **OpenVPN is an ecosystem** (row 680): a `.conf` with OpenVPN directives; `tls-groups` and
+  `ecdh-curve` are group settings, so the X25519 fallback in `tls-groups X25519MLKEM768:X25519` is a
+  `tls_groups` row; tlsgroups/OpenVPN is in the closure catalogue (54 pairs, 2,029 spellings). An
+  `.ovpn` is still read only for its PEM blocks.
+- **Descriptions name the library** (rows 706, 694, 661b, 681b): pyca `padding.OAEP/PSS/PKCS1v15`,
+  `ec.EllipticCurve*`, `rsa.RSA*`, `dsa.DSA*`, `dh.DH*` and node-forge's functions were described
+  as Java/JCA names; `dh.DHPrivateKey` as a C type. Families and roles are unchanged.
+- **The provider of `ec.ECDSA(...)`** is the `ec` module the file imports (row 678b): providers are
+  pooled per family group (EC/ECDSA/ECDH, Ed25519/EdDSA).
+- **A finding carries the `parameter_sets` its rows read** (row 670), as it carries `providers`.
+
+### Mandates
+
+- **Below 112 bits is disallowed under `nist-ir-8547`** (row 696), by SP 800-131A Rev. 2 (March
+  2019), the status document IR 8547 section 4.1 names: Tables 2, 4 and 5. RSA-1024 was "due" by
+  2035; it is `disallowed`, dated 2019-03-01 (the document gives the month), and the gate counts
+  it at any lead. A DSA key's size is read for its strength. DSA at 112 bits or more is still not
+  dated (IR 8547 does not list DSA).
+- **`uk-ncsc`: the highest-priority milestone is 1 January 2031** (row 688), as NCSC's statement
+  of 2 December 2026 dates it, not 31 December 2031. 2028 and 2035 are unchanged.
+- **`cnsa-2.0`: a signature in a firmware or boot path is firmware signing** (row 705), 2030, not
+  "custom applications" 2033: the CNSA 2.0 FAQ makes the verifier the point of that class.
+
+### Reasons
+
+- **Structured lattices** (rows 671, 672): ML-KEM and ML-DSA read "quantum-resistant at its
+  standardised parameters" and carry an informative sentence quoted from CIRG's statement and
+  Anthropic's post of 30.11.2026 -- not a downgrade; the classification is unchanged. Falcon does
+  not carry it (the paper: "The keys of Falcon are not treated").
+
 ## 0.55.0 (2026-12-01)
 
 Detection changes: findings and their fingerprint move where these constructs are present. The rows
