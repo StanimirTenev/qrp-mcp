@@ -190,6 +190,10 @@ def role_of(item: dict[str, Any]) -> str | None:
     if item.get("algorithm") not in ROLE_FAMILIES:
         return None
     excerpt = str(item.get("excerpt") or "")
+    # Row 703: a Go ecdh curve that only validates a public key is no exchange; the line's
+    # `ecdh` words are the package's name.
+    if "crypto/ecdh (NewPublicKey" in str(item.get("description") or ""):
+        return "undetermined"
     # Row 692: a group in an IKE or ESP proposal (strongSwan proposals/esp_proposals, Libreswan
     # ike=/esp=) is the key exchange of the SA; a proposal names no authentication.
     if _IKE_PROPOSAL_LINE.match(excerpt):

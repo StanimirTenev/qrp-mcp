@@ -2156,6 +2156,10 @@ def scan_tls_groups(line: str) -> list[dict[str, Any]]:
         group = token.group(0)
         key = group.lower().replace("-", "").replace("_", "")
         family = CLASSICAL_GROUPS.get(key)
+        # Row 703: Go's `ecdh.P256()` / `elliptic.P256()` is a curve object, not a group a TLS
+        # setting offers (Go's setting is CurvePreferences with tls.CurveP256).
+        if line[max(0, token.start() - 9):token.start()].endswith(("ecdh.", "elliptic.")):
+            continue
         if family is None or key in seen:
             continue
         seen.add(key)

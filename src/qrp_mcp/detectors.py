@@ -4838,6 +4838,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _schannel_min_key_length(findings, lines, rel_path)
     _wrapped_key(findings, lines)
     _attach_providers(findings, lines)
+    findings = _go_ecdh_point_validation(findings, lines, rel_path)  # row 703
     _mark_non_security_use(findings, lines)
     findings = _drop_ecdh_named_only_by_the_setting(findings)
     findings = _drop_signatures_covered_by_a_call(_drop_imports_covered_by_a_call(findings),
@@ -6190,6 +6191,39 @@ def _gpg_key_generation(findings: list[dict[str, Any]], lines: list[str],
                       "in_test_code": in_test_code(rel_path),
                       **({"key_size": size} if size else {}), **({"curve": curve} if curve else {})})
     return sorted(findings + added, key=lambda f: f["line"]) if added or replaced else findings
+
+
+# Row 703: Go's crypto/ecdh (go doc, go 1.22.2): a Curve's GenerateKey "generates a random
+# PrivateKey", NewPrivateKey and NewPublicKey "check that key is valid", and the exchange is
+# (*PrivateKey).ECDH(remote). A Go file that names an ecdh curve and never generates or takes a
+# private key nor calls ECDH validates public keys (Boulder's linters check an ECDSA
+# certificate key with NewPublicKey): its rows on the ecdh lines are EC, with no exchange.
+_GO_ECDH_LINE = re.compile(r"\becdh\.(?:P256|P384|P521|X25519)\s*\(\s*\)|\becdh\.Curve\b|"
+                           r"\.NewPublicKey\s*\(|\"crypto/ecdh\"")
+_GO_ECDH_EXCHANGE = re.compile(r"\.(?:GenerateKey|NewPrivateKey|ECDH)\s*\(|\becdh\.PrivateKey\b")
+GO_ECDH_VALIDATION = ("EC public key validated with Go crypto/ecdh (NewPublicKey; the file "
+                      "generates no key and calls no ECDH)")
+
+
+def _go_ecdh_point_validation(findings: list[dict[str, Any]], lines: list[str],
+                              rel_path: str) -> list[dict[str, Any]]:
+    if not rel_path.endswith(".go") or not any("ecdh." in line for line in lines):
+        return findings
+    text = "\n".join(lines)
+    if '"crypto/ecdh"' not in text or _GO_ECDH_EXCHANGE.search(text):
+        return findings
+    marked = {n for n, line in enumerate(lines, 1) if _GO_ECDH_LINE.search(line)}
+    out: list[dict[str, Any]] = []
+    kept: set[int] = set()
+    for f in findings:
+        if (f["line"] in marked and f.get("algorithm") in ("EC", "ECDH")
+                and f.get("evidence_kind") not in ("comment", "ban", "identifier")):
+            if f["line"] in kept:
+                continue
+            kept.add(f["line"])
+            f = {**f, "algorithm": "EC", "description": GO_ECDH_VALIDATION}
+        out.append(f)
+    return out
 
 
 def _tool_key_generation(findings: list[dict[str, Any]], lines: list[str],
