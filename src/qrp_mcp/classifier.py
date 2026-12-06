@@ -398,6 +398,18 @@ def classical_status(family: str, key_size: int | None) -> dict[str, str] | None
             "source": f"meets the {minimum}-bit minimum length of {where}; {unread}"}
 
 # Said in the reason where the family has something specific to say.
+# Row 671: informative, not a downgrade. Read in the primary sources (01.12.2026, saved with
+# their hashes): CIRG, "Initial Assessment of Anthropic's Findings on Lattice Cryptography"
+# (cirg.org/statements/1/, 30.11.2026) and Anthropic's post of 30.11.2026. Only ML-KEM and
+# ML-DSA, the two schemes both name: the paper says "The keys of Falcon are not treated".
+_STRUCTURED_LATTICE_NOTED = {"ML-KEM", "ML-DSA"}
+_STRUCTURED_LATTICE_NOTE = (
+    " A quantum algorithm for module lattices published by Anthropic on 30.11.2026 does not "
+    "reach the standardised parameters: CIRG, \"even (say) 2^1000 quantum operations would be "
+    "far below its cost for the smallest parameter sets (ML-KEM-512 and ML-DSA-44)\"; Anthropic: "
+    "it does \"lower our long-term confidence in structured lattices\". CIRG recommends choosing "
+    "\"the highest security level each application can support\" and \"hybrids that combine "
+    "schemes based on different mathematical foundations\".")
 _PRE_STANDARD_NOTE = {
     "Kyber": (
         " Named as Kyber, not as ML-KEM: round-3 Kyber uses a different "
@@ -867,7 +879,12 @@ def classify_algorithm(
                 severity="info",
                 reason=(
                     f"{family} is a post-quantum {pqc_family} scheme "
-                    f"({pqc_status}); quantum-resistant.{alongside}"
+                    f"({pqc_status}); quantum-resistant"
+                    # Row 672: what the sources establish is resistance at the standard's
+                    # parameters (CIRG, 30.11.2026).
+                    f"{' at its standardised parameters' if pqc_family == 'structured lattice' else ''}"
+                    f".{_STRUCTURED_LATTICE_NOTE if family in _STRUCTURED_LATTICE_NOTED else ''}"
+                    f"{alongside}"
                 ),
             )
 
