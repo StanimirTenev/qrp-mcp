@@ -2091,6 +2091,17 @@ SIGNING_COMMAND_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("ssh_keygen_sign", re.compile(r"\bssh-keygen\b[^|;&\n]*\s-Y\s+sign\b")),
     ("sigstore_action", re.compile(
         r"\buses:\s*[\"']?(?:sigstore/gh-action-sigstore-python|actions/attest(?:-build-provenance)?)@")),
+    # Row 661 (a): a certificate signed on the command line, from OpenSSL 3.0.13's help and
+    # manual pages. openssl-x509(1): `-key`/`-signkey` ("Key for signing", "Same as -key"),
+    # `-CA`/`-CAkey` (micro-CA; "-CAkey ... default is -CA arg"). openssl-ca(1): signs with
+    # `-keyfile` ("The CA private key") or its config's private_key; `-revoke`, `-status` and
+    # `-updatedb` sign nothing (`-gencrl` signs a CRL). openssl-req(1): `-x509` ("Output an
+    # X.509 certificate structure instead of a cert request") or `-CA` ("implies -x509").
+    ("openssl_cert_sign", re.compile(
+        r"\bopenssl\s+x509\b(?=[^|;&\n]*\s-(?:key|signkey|CA|CAkey)(?:\s|=))")),
+    ("openssl_cert_sign", re.compile(
+        r"\bopenssl\s+ca\b(?![^|;&\n]*\s-(?:revoke|status|updatedb)\b)")),
+    ("openssl_cert_sign", re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-(?:x509|CA)(?:\s|=|$))")),
 ]
 
 # Row 479: encryption to a public key from a script -- the backups kept longest. The recipient
@@ -6792,6 +6803,29 @@ _SSH_TYPES = {"rsa": "RSA", "dsa": "DSA", "ecdsa": "ECDSA", "ed25519": "Ed25519"
               "ecdsa-sk": "ECDSA (security key)", "ed25519-sk": "Ed25519 (security key)"}
 
 
+# Row 661 (a): the key a certificate is signed with, by option and in order of precedence:
+# `-CAkey` (else the `-CA` file, which then holds the key), `-keyfile` (openssl ca), `-key` or
+# `-signkey` (not for `openssl ca`, where -key is a password), `-keyout` of a `req -newkey`.
+_CERT_KEY_OPTION = re.compile(r"\s-(CAkey|CA|keyfile|signkey|key|keyout)(?:\s+|=)"
+                              r"(\"[^\"\n]*\"|'[^'\n]*'|(?!-)[^\s;|&)]+)")
+_CERT_KEY_ORDER = ("CAkey", "keyfile", "signkey", "key", "keyout", "CA")
+
+
+def _cert_signing_key(excerpt: str) -> list[str]:
+    """The key an `openssl x509|ca|req` signing step names, as a one-item list, or []."""
+    is_ca = re.search(r"\bopenssl\s+ca\b", excerpt) is not None
+    given = {m.group(1): m.group(2) for m in reversed(list(_CERT_KEY_OPTION.finditer(excerpt)))}
+    for option in _CERT_KEY_ORDER:
+        if option in given and not (is_ca and option in ("key", "signkey", "CA")):
+            return [given[option]]
+    return []
+
+
+# openssl-req(1) "-newkey arg ... rsa:nbits", "-keyout filename" (3.0.13).
+_GEN_REQ_NEWKEY = re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-newkey\s+(rsa:\d{3,5}|ed25519|ed448)\b)"
+                             r"(?=[^|;&\n]*\s-keyout\s+(\S+))", re.IGNORECASE)
+
+
 def _generated_type(line: str) -> tuple[str, str, str] | None:
     """(path as written, what is generated, tool) for a key generation on this line."""
     m = _GEN_IMGTOOL.search(line)
@@ -6814,6 +6848,12 @@ def _generated_type(line: str) -> tuple[str, str, str] | None:
     m = _GEN_ECPARAM.search(line)
     if m:
         return m.group(2), f"EC {m.group(1)}", "openssl ecparam -genkey"
+    m = _GEN_REQ_NEWKEY.search(line)
+    if m:
+        kind = m.group(1).lower()
+        what = f"RSA-{kind[4:]}" if kind.startswith("rsa:") else {"ed25519": "Ed25519",
+                                                                  "ed448": "Ed448"}[kind]
+        return m.group(2), what, "openssl req -newkey"
     m = _GEN_SSH.search(line)
     if m and m.group(1).lower() in _SSH_TYPES:
         what = _SSH_TYPES[m.group(1).lower()]
@@ -6867,6 +6907,8 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
         if step.get("command_type") == "ssh_keygen_sign":
             # Row 605: ssh-keygen(1) `-Y sign -f key_file`; -f is the key there only.
             values = [m.group(1) for m in _SSH_SIGN_KEY.finditer(step.get("excerpt", ""))]
+        elif step.get("command_type") == "openssl_cert_sign":
+            values = _cert_signing_key(step.get("excerpt", ""))
         written = next((v.strip("\"'") for v in values if not v.startswith("-")), "")
         found = None
         uri = _KEY_URI.match(written)
