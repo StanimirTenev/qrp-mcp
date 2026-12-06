@@ -23,7 +23,7 @@ import re
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from . import assets, confidence, detectors, operations
+from . import assets, confidence, config_values, detectors, operations
 
 # --- 1. by ecosystem ----------------------------------------------------------------------------
 
@@ -67,6 +67,10 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     "Vyper": ("apiname", "sign"),
     "circom": ("sign",),
     "Swift": ("external", "keysize"),
+    # Row 680 (0.56.0): OpenVPN by its directives in a .conf (an .ovpn is read only for its PEM
+    # blocks, so it is not put here: its directives are not read). tlsgroups:
+    # `tls-groups`/`ecdh-curve` (row 680); ciphers: `tls-cipher` (row 676), not catalogued.
+    "OpenVPN": ("ciphers", "tlsgroups"),
 }
 
 _CODE_SUFFIXES = {
@@ -136,7 +140,9 @@ _CONFIG_PATTERNS = (
 # Read from the text of a .conf or extension-less configuration: an nginx `server {` or a
 # `<VirtualHost`, which name no file of their own.
 _CONTENT_RULES = ((re.compile(r"^\s*server\s*\{", re.M), "nginx"),
-                  (re.compile(r"^\s*<VirtualHost\b", re.M | re.I), "Apache"))
+                  (re.compile(r"^\s*<VirtualHost\b", re.M | re.I), "Apache"),
+                  # Row 680: the directives config_values reads a .conf as OpenVPN's by.
+                  (config_values.OPENVPN_FILE, "OpenVPN"))
 KEY_SUFFIXES = (".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".csr", ".crl", ".jks",
                 ".keystore", ".p7b", ".p7c", ".p8", ".jwk", ".jwks", ".pub")
 

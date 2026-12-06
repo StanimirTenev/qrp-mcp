@@ -1342,3 +1342,69 @@ pattern = '\b(x25519\w*|x448\w*|secp\d{3}r1\w*)\b'
 file = "Caddyfile"
 snippet = "example.com {\n  tls {\n    curves {candidate}\n  }\n}\n"
 expect = {rows = [{at = "evidence.source_code", match = {path = "Caddyfile", line = 3}}]}
+
+# Row 680 (02.12.2026, Maher Hothaifi): an OpenVPN server.conf with `tls-groups
+# X25519MLKEM768:X25519` was read (the hybrid), but its X25519 fallback was no tls_groups row and
+# the file was in no ecosystem. OpenVPN's man page, doc/man-sections/tls-options.rst (master @
+# fb07522, read 06.12.2026): "--tls-groups list  A list of allowable groups/curves in order of
+# preference"; "--ecdh-curve name  Specify the curve to use for elliptic curve Diffie Hellman". A
+# configuration file writes the option without its dashes.
+[[ecosystems]]
+ecosystem = "OpenVPN"
+scope = "OpenVPN configuration in a .conf with OpenVPN directives: tls-groups, with the group names of the IANA registry and the OpenSSL list syntax as for nginx, and ecdh-curve. Not covered: tls-cipher/tls-ciphersuites (operation ciphers), dh parameter files (their size is in the .pem), the library's default list, groups set on the command line, an .ovpn profile (read only for its PEM blocks)."
+
+[[ecosystems.spellings]]
+id = "openvpn-tls-groups-classical"
+spelling = "tls-groups secp384r1"
+source = "https://raw.githubusercontent.com/OpenVPN/openvpn/master/doc/man-sections/tls-options.rst"
+quote = "--tls-groups list"
+file = "server.conf"
+snippet = '''
+port 1194
+dev tun
+tls-server
+tls-groups secp384r1
+'''
+expect = {rows = [{at = "evidence.tls_groups", match = {path = "server.conf", line = 4, group = "secp384r1", family = "ECDH", offered = "alone"}}]}
+
+[[ecosystems.spellings]]
+id = "openvpn-tls-groups-hybrid-with-fallback"
+spelling = "tls-groups X25519MLKEM768:X25519"
+source = "https://raw.githubusercontent.com/OpenVPN/openvpn/master/doc/man-sections/tls-options.rst"
+quote = "A list of allowable groups/curves in order of preference."
+file = "server.conf"
+snippet = '''
+port 1194
+dev tun
+tls-server
+tls-groups X25519MLKEM768:X25519
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "server.conf", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}, {at = "evidence.tls_groups", match = {path = "server.conf", line = 4, group = "X25519", family = "X25519", offered = "alone"}}]}
+
+[[ecosystems.spellings]]
+id = "openvpn-tls-groups-hybrid-alone"
+spelling = "tls-groups X25519MLKEM768"
+source = "https://raw.githubusercontent.com/OpenVPN/openvpn/master/doc/man-sections/tls-options.rst"
+quote = "Set the allowed elliptic curves/groups for the TLS session."
+file = "server.conf"
+snippet = '''
+port 1194
+dev tun
+tls-server
+tls-groups X25519MLKEM768
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "server.conf", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}, {at = "evidence.tls_groups", match = {path = "server.conf", line = 4}, absent = true}]}
+
+[[ecosystems.spellings]]
+id = "openvpn-ecdh-curve"
+spelling = "ecdh-curve secp384r1"
+source = "https://raw.githubusercontent.com/OpenVPN/openvpn/master/doc/man-sections/tls-options.rst"
+quote = "--ecdh-curve name"
+file = "server.conf"
+snippet = '''
+port 1194
+dev tun
+tls-server
+ecdh-curve secp384r1
+'''
+expect = {rows = [{at = "evidence.tls_groups", match = {path = "server.conf", line = 4, group = "secp384r1", family = "ECDH", offered = "alone"}}]}

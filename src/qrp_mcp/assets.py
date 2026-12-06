@@ -1877,6 +1877,8 @@ _TLS_GROUP_SETTING = re.compile(
     r"ssl-default-(?:bind|server)-curves|"
     # Ingress-NGINX `ssl-ecdh-curve:`, Dovecot `ssl_curve_list =` (row 343).
     r"ssl-ecdh-curve\s*:|^\s*ssl_curve_list\s*=|"
+    # OpenVPN `tls-groups list`, `ecdh-curve name` (tls-options.rst; row 680).
+    r"^\s*(?:--)?(?:tls-groups|ecdh-curve)[ \t]+|"
     # Caddy's `tls` block: `curves x25519 secp256r1`, the names alone on the line
     # (caddyserver.com/docs/caddyfile/directives/tls; ZA-OPRAVYANE row 111).
     # Each of Caddy's names holds a digit, so `curves P-256 are fine` stays prose.
