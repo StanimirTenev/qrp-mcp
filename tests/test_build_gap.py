@@ -339,7 +339,7 @@ def test_the_module_imports_no_disassembler_and_no_il_reader():
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             imported.add(node.module.split(".")[0])
     assert not imported & FORBIDDEN_IMPORTS, imported & FORBIDDEN_IMPORTS
-    assert imported <= {"__future__", "json", "re", "shutil", "struct", "subprocess",
+    assert imported <= {"__future__", "json", "os", "re", "shutil", "struct", "subprocess",
                         "pathlib", "typing"}, imported
 
 

@@ -304,14 +304,17 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
         absent = _absent("not_tracked")
         return lambda: absent
 
-    # `git status` is the one call here that can run programs the scanned repository
-    # configured for itself: an fsmonitor hook, or a clean filter consulted while
-    # comparing a changed file. The scanned code is not the user's, so its
-    # configuration is not trusted. fsmonitor is switched off on every call; if the
-    # repository still names an external program, status is not run at all and the
-    # flag says it was not checked rather than guessing.
-    runs_programs = git("config", "--local", "--includes", "--get-regexp", _REPO_PROGRAM_KEYS)
-    status = None if runs_programs else _start_git(repo_path, "status", "--porcelain", "--", ".")
+    # `git status` can run programs the scanned repository configured for itself: a
+    # clean filter consulted while comparing a changed file, under a driver name no `-c`
+    # can switch off in advance. The scanned code is not the user's, so its configuration
+    # is not trusted. The fixed keys are switched off on every call (_git_command); if
+    # the repository's own configuration -- .git/config, config.worktree, or a file
+    # either includes (row 697: `--local` alone does not read config.worktree) -- still
+    # names an external program, status is not run at all and the flag says it was not
+    # checked rather than guessing. A question git could not answer counts as yes.
+    runs_programs = _repository_names_programs(repo_path)
+    status = None if runs_programs else _start_git(
+        repo_path, "status", "--porcelain", "--ignore-submodules=dirty", "--", ".")
 
     def finish() -> dict[str, Any]:
         dirty_state: dict[str, Any]
@@ -329,7 +332,9 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
             "pinned": True,
             "kind": "git",
             "commit": commit,
-            "committed_at": git("log", "-1", "--format=%cI"),
+            # Never verified (row 697): a signed HEAD plus `log.showSignature` in the
+            # scanned repository's config started its `gpg.program`.
+            "committed_at": git("log", "-1", "--no-show-signature", "--format=%cI"),
             **dirty_state,
             # A shallow clone has no history and, more to the point here, none of the
             # build output or dependency trees a working checkout carries. The same
@@ -340,15 +345,52 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
     return finish
 
 
-# Repository-local keys under which git may start a program during status.
-_REPO_PROGRAM_KEYS = r"^(filter\..*\.(clean|smudge|process)|core\.fsmonitor|core\.hookspath)$"
+# Repository keys under which `git status` may start a program. fsmonitor and hooks are
+# also switched off on every call (_DISARMED); a driver named in .gitattributes
+# (filter.<driver>.*, diff.<driver>.*) cannot be switched off in advance, so its presence
+# keeps status from running at all.
+_REPO_PROGRAM_KEYS = (r"^(filter\..*\.(clean|smudge|process)|diff\..*\.(textconv|command)"
+                      r"|diff\.external|core\.fsmonitor|core\.hookspath)$")
+# The scopes the scanned repository writes itself (git config --show-scope).
+_REPO_SCOPES = ("local", "worktree")
+
+# Switched off on every git call over a scanned tree (row 697), whatever the repository's
+# own configuration says: a command-line `-c` outranks every configuration file. The
+# calls made here (rev-parse, ls-files, config, status, log) reach these keys only in the
+# cases named; each has a test with a trap that fires under plain git.
+_DISARMED = (
+    "core.fsmonitor=false",          # status: the fsmonitor hook
+    "core.untrackedCache=false",
+    "core.hooksPath=" + os.devnull,  # any hook (post-index-change on an index refresh)
+    "log.showSignature=false",       # log: verifying a signed commit runs gpg.*program
+    "protocol.allow=never",          # a partial clone's lazy fetch: core.sshCommand,
+                                     # remote.*.uploadpack, a transport helper
+    "safe.bareRepository=explicit",  # a scanned directory laid out as a bare repository
+)
 
 
 def _git_command(where: Path, *args: str) -> tuple[list[str], dict[str, str]]:
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0",
-               GIT_PAGER="cat", PAGER="cat")
-    return (["git", "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
-             "--no-optional-locks", "-C", str(where), *args], env)
+               GIT_PAGER="cat", PAGER="cat", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    disarmed = [arg for key in _DISARMED for arg in ("-c", key)]
+    return (["git", "--no-pager", *disarmed, "--no-optional-locks", "-C", str(where), *args],
+            env)
+
+
+def _repository_names_programs(where: Path) -> bool:
+    """Whether the scanned repository's own configuration names a program (_REPO_PROGRAM_KEYS)
+    in a scope it writes itself. True also when git could not say: the answer guards a call
+    that would run the program, so not knowing is not "no"."""
+    try:
+        out = _run_git(where, "config", "--includes", "--show-scope", "--get-regexp",
+                       _REPO_PROGRAM_KEYS)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    if out.returncode == 1 and not out.stdout.strip():
+        return False                 # no key matched
+    if out.returncode != 0:
+        return True
+    return any(line.split("\t", 1)[0] in _REPO_SCOPES for line in out.stdout.splitlines())
 
 
 def _run_git(where: Path, *args: str) -> subprocess.CompletedProcess:

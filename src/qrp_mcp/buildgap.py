@@ -26,6 +26,7 @@ import json
 import re
 import shutil
 import struct
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -339,15 +340,22 @@ def parse_go_nm(text: str) -> set[str]:
     return packages
 
 
+def _go_env() -> dict[str, str]:
+    """The environment for the go toolchain (row 697). Without GOTOOLCHAIN=local, a go.mod or
+    go.work in the working directory -- the scanned checkout, when that is where the tool runs
+    -- naming a newer `toolchain` makes go download that toolchain and run it in its place."""
+    return dict(os.environ, GOTOOLCHAIN="local", GOWORK="off")
+
+
 def go_binary(path: Path, go: str) -> dict[str, Any] | None:
     """What `go version -m` and `go tool nm` say of a file, or None when it is not a Go
     binary. The binary is read by the toolchain; it is never executed."""
     info = subprocess.run([go, "version", "-m", str(path)], capture_output=True, text=True,
-                          errors="replace", timeout=60)
+                          errors="replace", timeout=60, env=_go_env())
     if info.returncode != 0 or "\tpath\t" not in info.stdout and "\tmod\t" not in info.stdout:
         return None
     nm = subprocess.run([go, "tool", "nm", str(path)], capture_output=True, text=True,
-                        errors="replace", timeout=300)
+                        errors="replace", timeout=300, env=_go_env())
     record = parse_go_version_m(info.stdout)
     record["packages"] = parse_go_nm(nm.stdout) if nm.returncode == 0 else set()
     record["symbols_read"] = nm.returncode == 0
