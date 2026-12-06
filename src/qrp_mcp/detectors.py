@@ -1054,7 +1054,8 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
           ("MAYO", r"oqs/sig_mayo"), ("UOV", r"oqs/sig_uov"))],
     # C types. `RSA`, `DSA` and `DH` alone are words, so only as a pointer declaration.
     *[(family, f"{family} named by a C type", re.compile(
-        rf"\b(?:{names})\b" + (rf"|(?<![\w.>])(?:const\s+)?{bare}\s*\*+\s*(?:const\s+)?[A-Za-z_]"
+        # Not after a dot: `dh.DHPrivateKey` is pyca's class, not the C type (row 706).
+        rf"(?<!\.)\b(?:{names})\b" + (rf"|(?<![\w.>])(?:const\s+)?{bare}\s*\*+\s*(?:const\s+)?[A-Za-z_]"
                                 if bare else "")))
       for family, bare, names in (
           ("RSA", "RSA", r"RSA_METHOD|RSA_OAEP_PARAMS|RSA_PSS_PARAMS|rsa_st|rsa_meth_st|"
@@ -1081,22 +1082,31 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # Java and Bouncy Castle classes (C25), and the JS/Python/Rust equivalents.
     ("DSA", "DSA named by a Java/Bouncy Castle class", re.compile(
         r"\bDSA(?:Signer|DigestSigner|KeyPairGenerator|ParametersGenerator|Key|"
-        r"GenParameterSpec|ParameterSpec)\b|\bPlainDSAEncoding\b|\bdsa\.DSA\w+")),
+        r"GenParameterSpec|ParameterSpec)\b|\bPlainDSAEncoding\b")),
+    # Rows 706/694/661(b)/681(b): the pyca and node-forge spellings below were in the Java
+    # rules and carried their Java descriptions; each now names its own library.
+    ("DSA", "DSA named by a pyca/cryptography class", re.compile(r"\bdsa\.DSA\w+")),
     ("ECDH", "ECDH named by a Bouncy Castle class", re.compile(
         r"\bECDH(?:Basic|Raw|C)Agreement\b|\bECDHCUnifiedAgreement\b")),
     ("EC", "EC named by a Java/Bouncy Castle class", re.compile(
-        r"\bECKey(?:PairGenerator)?\b|\bEllipticCurve\b|\bec\.(?:EllipticCurve\w*|Brainpool\w+)")),
+        r"\bECKey(?:PairGenerator)?\b|(?<!\bec\.)\bEllipticCurve\b")),
+    ("EC", "EC named by a pyca/cryptography class", re.compile(
+        r"\bec\.(?:EllipticCurve\w*|Brainpool\w+)")),
     ("RSA", "RSA named by a Java/Bouncy Castle class", re.compile(
         r"\bRSA(?:KeyGenParameterSpec|PrivateCrtKey|MultiPrimePrivateCrtKey(?:Spec)?|"
         r"OtherPrimeInfo|DigestSigner|BlindingEngine|BlindingFactorGenerator|"
         r"BlindSignature(?:Client|Server)|KEMExtractor|KEMGenerator|KeyEncapsulation)\b|"
         r"\b(?:ISO9796d2(?:PSS)?|PSS|X931)Signer\b|\b(?:ISO9796d1|OAEP|PKCS1)Encoding\b|"
-        r"\b(?:PSS|OAEP)ParameterSpec\b|\brsa\.RSA\w+|"
+        r"\b(?:PSS|OAEP)ParameterSpec\b")),
+    ("RSA", "RSA named by a pyca/cryptography class", re.compile(r"\brsa\.RSA\w+")),
+    ("RSA", "RSA named by a node-forge function", re.compile(
         r"\bforge\.pki\.(?:wrap|encrypt|decrypt)RsaPrivateKey\b|\bpublicKeyToRSAPublicKey(?:Pem)?\b")),
-    ("DH", "DH named by a Java/pyca class", re.compile(
-        r"\bDH(?:Key|GenParameterSpec|ParameterSpec|PrivateKeySpec|PublicKeySpec)\b|\bdh\.DH\w+")),
+    ("DH", "DH named by a Java class", re.compile(
+        r"\bDH(?:Key|GenParameterSpec|ParameterSpec|PrivateKeySpec|PublicKeySpec)\b")),
+    ("DH", "DH named by a pyca/cryptography class", re.compile(r"\bdh\.DH\w+")),
     ("DES", "DES named by a Java/Bouncy Castle class", re.compile(
-        r"\bDES(?:KeyGenerator|KeySpec)\b|\bforge\.des\.")),
+        r"\bDES(?:KeyGenerator|KeySpec)\b")),
+    ("DES", "DES named by node-forge", re.compile(r"\bforge\.des\.")),
     ("3DES", "3DES named by the RustCrypto des crate", re.compile(r"\bdes::Tdes\w+")),
     ("EdDSA", "EdDSA named by a JCA type", re.compile(
         r"\bEdEC(?:Key|PrivateKey|PublicKey|Point|PrivateKeySpec|PublicKeySpec)\b|"
@@ -1112,7 +1122,8 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # the Bouncy Castle r1rv86v2 provider and JDK 27 Standard Names.
     ("RSA", "RSA named by a JCA/Bouncy Castle signature or padding name", re.compile(
         r"\w*with(?:RSAEncryption|RSASSA[-_]PSS|RSA/?PSS|RSA/X9\.31|RSA/ISO9796-2)\b|"
-        r"(?-i:(?<![A-Za-z0-9_])RAWRSA(?:SSA-PSS|PSS)?(?![A-Za-z0-9_]))|"
+        r"(?-i:(?<![A-Za-z0-9_])RAWRSA(?:SSA-PSS|PSS)?(?![A-Za-z0-9_]))", re.IGNORECASE)),
+    ("RSA", "RSA named by a pyca/cryptography padding class", re.compile(
         r"\bpadding\.(?:PSS|OAEP|PKCS1v15)\b|\bPKCS1v15\s*\(", re.IGNORECASE)),
     ("RSA", "RSA named as <digest>/RSA", re.compile(
         r"(?<![A-Za-z0-9])(?:MD[245]|SHA[-0-9()]*|RIPEMD\d+|RMD\d+)/RSA(?![A-Za-z])")),
