@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## Unreleased (0.56.0)
+## 0.56.0 (2026-12-06)
 
 The rows are from the fix list (ZA-OPRAVYANE 660-707), triaged against 0.55.0 on 06.12.2026; each
 has a test named `test_row_NNN_*` that fails on 0.55.0.
