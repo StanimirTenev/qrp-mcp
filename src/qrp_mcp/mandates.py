@@ -242,10 +242,22 @@ def _hybrid_halves(result: dict[str, Any]) -> dict[tuple[str, int], set[str]]:
     return out
 
 
+# Row 705: a firmware or boot path. CNSA 2.0 FAQ (Ver. 2.1): "In many firmware-signing cases the
+# validation algorithm is not easily updated. Thus, firmware-signing algorithms are frequently
+# locked in for the life of a system" -- the verifier in the boot path is the class's point.
+_FIRMWARE = re.compile(r"(?:^|/)(?:firmware|fw|boot|bootloader|mcuboot|u-?boot|secure[-_]?boot)"
+                       r"(?:/|$)|firmware|bootloader|secure[-_]?boot|boot[-_]?verify",
+                       re.IGNORECASE)
+_SIGNATURE_FAMILIES = {"ECDSA", "EdDSA", "Ed25519", "Ed448", "DSA", "HSS/LMS", "XMSS", "SM2"}
+
+
 def _cnsa(category: str, item: dict[str, Any], day: date) -> dict[str, Any]:
     m = MANDATES["cnsa-2.0"]
     path = str(item.get("path") or "")
     if category == "ci_pipeline":
+        cls = "signing"
+    elif _FIRMWARE.search(path) and (item.get("role") == "signature"
+                                     or item.get("algorithm") in _SIGNATURE_FAMILIES):
         cls = "signing"
     elif _NETWORKING.search(path):
         cls = "networking"
