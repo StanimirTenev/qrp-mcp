@@ -318,6 +318,24 @@ SECP256K1_RULE = "secp256k1 (ECDSA) usage"
 CNG_MACRO_RULE = "%s named by its CNG algorithm identifier macro"
 
 ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
+    # Row 718 (06.12.2026): mail signing (DKIM), whose public key is published in DNS -- a zone's
+    # TXT record, the same record in Terraform/CloudFormation/Pulumi, and the signer's
+    # configuration (OpenDKIM `SignatureAlgorithm`, rspamd `algorithm`... as RFC 6376 / RFC 8463
+    # name them). A key record (RFC 6376 section 3.6.1) is `v=DKIM1` with a `p=` key; its `k=` is
+    # rsa (the default when it is absent) or ed25519 (RFC 8463). An empty `p=` is a revoked key
+    # (the key's base64 itself is blanked before the rules read the line: _BLOB).
+    # The RSA key's size is read from the base64 SubjectPublicKeyInfo in `p=` (key_size_on_line).
+    # Before "RSA usage", which would take the line first.
+    ("Ed25519", "Ed25519 named by a DKIM key record (k=ed25519)", re.compile(
+        r"\bv=DKIM1\b(?![^\n]*\bp=\s*[;\"'])[^\n]*?\bk=ed25519\b", re.IGNORECASE)),
+    ("RSA", "RSA named by a DKIM key record (k=rsa, or no k=)", re.compile(
+        r"\bv=DKIM1\b(?![^\n]*\bk=ed25519)(?![^\n]*\bp=\s*[;\"'])", re.IGNORECASE)),
+    ("RSA", "RSA named as a DKIM signing algorithm", re.compile(
+        r"^\s*(?:SignatureAlgorithm\s+|sign_algorithm\s*[=:]\s*[\"']?|"
+        r"dkim[\w.-]*algorithm\s*[=:]\s*[\"']?)rsa-sha(?:1|256)\b", re.IGNORECASE | re.MULTILINE)),
+    ("Ed25519", "Ed25519 named as a DKIM signing algorithm", re.compile(
+        r"^\s*(?:SignatureAlgorithm\s+|sign_algorithm\s*[=:]\s*[\"']?|"
+        r"dkim[\w.-]*algorithm\s*[=:]\s*[\"']?)ed25519-sha256\b", re.IGNORECASE | re.MULTILINE)),
     ("RSA", "RSA usage", re.compile(
         r"Crypto\.PublicKey\.RSA|Crypto\.PublicKey\s+import\s+RSA|"
         r"hazmat\.primitives\.asymmetric\.rsa|crypto/rsa|"
@@ -2667,6 +2685,20 @@ _DH_NAMED_GROUP = re.compile(
     re.IGNORECASE)
 
 
+_DKIM_KEY = re.compile(r"\bp=([A-Za-z0-9+/]{40,}={0,2})", re.IGNORECASE)
+
+
+def _spki_rsa_bits(body: str) -> int | None:
+    try:
+        import base64
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        key = serialization.load_der_public_key(base64.b64decode(body + "=" * (-len(body) % 4)))
+    except Exception:  # noqa: BLE001 -- a truncated or foreign value is no size
+        return None
+    return key.key_size if isinstance(key, rsa.RSAPublicKey) else None
+
+
 def key_size_on_line(line: str, family: str = "RSA") -> int | None:
     """The key size named on this line, if any: RSA (where a size below the minimum is itself
     the finding), DSA and DH. Only a modulus size a key can have (registry._SIZES):
@@ -2682,6 +2714,14 @@ def key_size_on_line(line: str, family: str = "RSA") -> int | None:
         named = [int(next(g for g in m.groups() if g)) for m in _DH_NAMED_GROUP.finditer(line)]
         if named:
             return min(named)
+    if family == "RSA" and "DKIM1" in line.upper():
+        # Row 718: a DKIM key record's `p=` is the base64 SubjectPublicKeyInfo (RFC 6376 3.6.1),
+        # possibly split into several quoted strings on the line.
+        published = _DKIM_KEY.search(re.sub(r"[\"']\s+[\"']", "", line))
+        if published:
+            bits = _spki_rsa_bits(published.group(1))
+            if bits:
+                return bits
     if family == "RSA" and "CryptGenKey" in line:
         hexed = _CRYPTGENKEY_HEX.search(line)
         if hexed and int(hexed.group(1), 16) in registry._SIZES:
