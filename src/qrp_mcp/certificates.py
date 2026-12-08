@@ -75,6 +75,10 @@ _SSH_KEY_TYPES = {
     "ecdsa-sha2-nistp384": "ECDSA",
     "ecdsa-sha2-nistp521": "ECDSA",
     "sk-ecdsa-sha2-nistp256@openssh.com": "ECDSA",
+    # Row 729 (07.12.2026): the key types OpenSSH added on 05.12 (openssh-portable 0b7ebf7749,
+    # sshkey.c and ssh-mldsa-ecdsa.c): the P-384 security key and the ML-DSA-87 / P-384 composite.
+    "sk-ecdsa-sha2-nistp384@openssh.com": "ECDSA",
+    "ssh-mldsa87-p384": "ML-DSA-87-ECDSA-P384",
     "ssh-mldsa44": "ML-DSA",
     "ssh-mldsa65": "ML-DSA",
     # A composite names both halves, so the classifier can carry Ed25519 beside ML-DSA
@@ -897,7 +901,12 @@ _OPENSSH_KEY_TYPES = {
     "ssh-ed448": ("Ed448", 456, None), "ssh-dss": ("DSA", None, None),
     "ecdsa-sha2-nistp256": ("EC", 256, "P-256"), "ecdsa-sha2-nistp384": ("EC", 384, "P-384"),
     "ecdsa-sha2-nistp521": ("EC", 521, "P-521"),
-    "sk-ecdsa-sha2-nistp256@openssh.com": ("EC", 256, "P-256"), "ssh-rsa": ("RSA", None, None)}
+    "sk-ecdsa-sha2-nistp256@openssh.com": ("EC", 256, "P-256"), "ssh-rsa": ("RSA", None, None),
+    # Row 729: the new types (see _SSH_KEY_TYPES); a composite is named as one, its halves by the
+    # classifier.
+    "sk-ecdsa-sha2-nistp384@openssh.com": ("EC", 384, "P-384"),
+    "ssh-mldsa87-p384": ("ML-DSA-87-ECDSA-P384", None, None),
+    "ssh-mldsa44-ed25519": ("ML-DSA-44-Ed25519", None, None)}
 
 
 def _openssh_key_fields(body: str) -> dict[str, Any]:
@@ -1405,6 +1414,10 @@ def scan_certificate_file(path: Path, rel_path: str,
             head = head[:-len("-cert-v01@openssh.com")]
             if head.startswith("sk-"):
                 head += "@openssh.com"
+        elif head.endswith("-cert") and head[:-len("-cert")] in _SSH_KEY_TYPES:
+            # Row 729: the ML-DSA composites' certificates are `<type>-cert` (ssh-mldsa-eddsa.c,
+            # ssh-mldsa-ecdsa.c), without the -v01@openssh.com suffix.
+            certified, head = True, head[:-len("-cert")]
         named = _SSH_KEY_TYPES.get(head)
         if named:
             record(named, f"{named} in an SSH {'certificate' if certified else 'key'} "
