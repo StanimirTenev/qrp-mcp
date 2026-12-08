@@ -294,6 +294,7 @@ def _in_base64_run(text: str, m: "re.Match") -> bool:
 
 # Rows 562, 563: the pairing curve a Pairing rule's name gives.
 PAIRING_BN254 = "Pairing: the pairing-friendly curve BN254 (alt_bn128)"
+ACME_KEY_TYPE = "named as the key type of the certificates an ACME client requests"
 PAIRING_EIP4844_KZG = "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)"
 PAIRING_CURVES = {PAIRING_BN254: "BN254", PAIRING_EIP4844_KZG: "BLS12-381"}
 PAIRING_KZG_WORD = "Pairing: a KZG polynomial commitment (pairing-checked)"
@@ -318,6 +319,25 @@ SECP256K1_RULE = "secp256k1 (ECDSA) usage"
 CNG_MACRO_RULE = "%s named by its CNG algorithm identifier macro"
 
 ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
+    # Row 708 (06.12.2026): the key of the certificate an ACME client requests. Traefik's
+    # `keyType` (EC256, EC384, RSA2048, RSA4096, RSA8192) in its file (YAML/TOML), as a CLI flag
+    # (`--certificatesresolvers.<x>.acme.keytype=EC256`) and in the environment
+    # (`TRAEFIK_CERTIFICATESRESOLVERS_<X>_ACME_KEYTYPE`); lego's `--key-type` (ec256, ec384,
+    # rsa2048 ... rsa8192); certbot's `--key-type rsa|ecdsa`, `--elliptic-curve`, `--rsa-key-size`
+    # (and the same keys in cli.ini). Names as each client documents them (pages not re-read for
+    # this row, И). The size or curve is read from the value (_acme_key_sizes). Caddy's
+    # `key_type` was already read (_key_type_values). A Traefik resolver without keyType
+    # requests RSA4096 by default; that default is not reported here.
+    ("ECDSA", "ECDSA " + ACME_KEY_TYPE, re.compile(
+        r"(?<![A-Za-z])(?i:keytype)[\"']?\s*[:=]\s*[\"']?EC(?:256|384)\b|"
+        r"--key-type[= ]+[\"']?ec(?:256|384)\b|"
+        r"(?:--|^\s*)key-type\s*[= ]\s*[\"']?ecdsa\b|(?:--|^\s*)elliptic-curve\s*[= ]\s*[\"']?secp(?:256|384|521)r1\b",
+        re.MULTILINE)),
+    ("RSA", "RSA " + ACME_KEY_TYPE, re.compile(
+        r"(?<![A-Za-z])(?i:keytype)[\"']?\s*[:=]\s*[\"']?RSA(?:2048|4096|8192)\b|"
+        r"--key-type[= ]+[\"']?rsa(?:2048|3072|4096|8192)\b|"
+        r"(?:--|^\s*)key-type\s*[= ]\s*[\"']?rsa\b|(?:--|^\s*)rsa-key-size\s*[= ]\s*\d{4}\b",
+        re.MULTILINE)),
     # Row 718 (06.12.2026): mail signing (DKIM), whose public key is published in DNS -- a zone's
     # TXT record, the same record in Terraform/CloudFormation/Pulumi, and the signer's
     # configuration (OpenDKIM `SignatureAlgorithm`, rspamd `algorithm`... as RFC 6376 / RFC 8463
@@ -8599,6 +8619,26 @@ _SECP256K1_ONLY = re.compile(
     r"(?<![A-Za-z0-9])(?:eth_sign\w*|personal_sign)(?![A-Za-z0-9])|signTypedData")
 
 
+_ACME_VALUE = re.compile(r"(?i)(?:keytype[\"']?\s*[:=]\s*[\"']?|--key-type[= ]+[\"']?)"
+                         r"(ec|p|rsa)(\d{3,4})\b|rsa-key-size\s*[= ]\s*(\d{4})\b")
+
+
+def _acme_key_sizes(items: list[dict[str, Any]]) -> None:
+    """Row 708: the size and curve an ACME key type value names (EC384, p256, rsa4096)."""
+    for item in items:
+        if not str(item.get("description") or "").endswith(ACME_KEY_TYPE):
+            continue
+        m = _ACME_VALUE.search(item.get("excerpt") or "")
+        if not m:
+            continue
+        if m.group(3):
+            item["key_size"] = int(m.group(3))
+        elif m.group(1).lower() == "rsa":
+            item["key_size"] = int(m.group(2))
+        elif m.group(2) in ("256", "384", "521"):
+            item["curve"], item["key_size"] = f"P-{m.group(2)}", int(m.group(2))
+
+
 def _tag_curves(items: list[dict[str, Any]]) -> None:
     for item in items:
         if item.get("algorithm") not in ("EC", "ECDSA", "ECDH"):
@@ -9774,6 +9814,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
             row["in_test_code"] = in_test_code(row["path"])
     _join_pins(source_findings + iac_findings, pins)
     _tag_parameter_sets(source_findings + iac_findings)
+    _acme_key_sizes(source_findings + iac_findings)
     _tag_curves(source_findings + iac_findings)
     _tag_named_in_a_path(source_findings + iac_findings)
     _join_fips(source_findings + iac_findings, fips_findings)
