@@ -896,6 +896,11 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         re.IGNORECASE)),
     ("RSA", "RSA half of an oqs-provider composite signature", re.compile(
         r"(?<![A-Za-z0-9])rsa(?:2048|3072)_(?=mldsa|falcon|sphincs|slhdsa)", re.IGNORECASE)),
+    # Row 734: OpenSSH's ML-DSA-44 / Ed25519 composite (ssh-mldsa-eddsa.c @fc6f265: the key type
+    # and its `-cert`) is the Ed25519 half of a composite, as `ssh-mldsa87-p384` is the P-384 one
+    # (row 142, below). Before "Ed25519 usage", which would take the line first.
+    ("Ed25519", "Ed25519 half of an ML-DSA composite", re.compile(
+        r"(?<![A-Za-z0-9])ssh-mldsa\d+-ed25519(?![0-9])", re.IGNORECASE)),
     ("Ed448", "Ed448 usage", re.compile(
         r"(?<![A-Za-z])Ed448(?![0-9])|asymmetric\s+import\s+[^\n#]*\bed448\b|"
         r"\bNID_ED448\b|\bEVP_PKEY_ED448\b|\bEd448(?:Signer|KeyPairGenerator)\b",
