@@ -4,6 +4,94 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.57.0 (2026-12-08)
+
+The rows are from the fix list (ZA-OPRAVYANE 704-735), each reproduced on 0.56.0 first and pinned
+by a test named `test_row_NNN_*` that fails on 0.56.0 (the fix was then taken out and the new test
+seen to fail, and put back). Each row has a small probe tree on which 0.56.0 was silent or wrong;
+no row turned out to work already (parts did: Caddy's `key_type`, libsecp256k1 in C).
+
+### Changed default: more directories count as test code (row 726)
+
+`regress/`, `regression/`, `unittest/` and `unittests/` are now test directories, as `test/`,
+`tests/` and `testdata/` were: findings under them say `in_test_code: true`. Found on OpenSSH
+(V_10_0_P1), whose tests live under `regress/` -- the signing commands of
+`regress/unittests/sshsig/mktestdata.sh` counted as outside test code. On that tree the count of
+evidence rows in test code moves from 564 to 1,375 of 6,775; no row is added or removed by this
+part. Not checked: in machine-learning code `regression/` can be a model, not a test; the rule is
+path shape, a convention and not a fact, and is reported as such (`TEST_PATH_RULE`).
+
+A signing step in a script that is not a CI configuration file is now described as "Signing
+command in a script" instead of "CI/CD signing command"; its `source` stays `repo_ci_pipeline`
+(a new value would change the schema and is left to a decision).
+
+### Detection
+
+- **secp256k1 by the library** (rows 735, 713): coincurve, secp256k1-py, `@noble/secp256k1`,
+  k256 and btcec (ECDSA and Schnorr) calls give ECDSA, Schnorr or ECDH with curve secp256k1 in a
+  file that imports the library; `secp.schnorr.*` and k256's schnorr/ecdh modules are not read as
+  ECDSA. coincurve and secp256k1 (PyPI) and `btcec/v2` (Go) join the dependency table. Found on
+  a probe where `keys.py` called coincurve and the scan said nothing on that line.
+- **OpenSSH key types** (rows 734, 729): `ssh-mldsa44-ed25519` (and its `-cert`) is the Ed25519
+  half of an ML-DSA composite, as `ssh-mldsa87-p384` was already the P-384 half. Key files of the
+  types OpenSSH added on 05.12.2026 decode: `sk-ecdsa-sha2-nistp384@openssh.com` (P-384),
+  `ssh-mldsa87-p384` (ML-DSA with its ECDSA half), the composites' `-cert` lines and their
+  openssh-key-v1 private keys. Before, nine files of OpenSSH's own test data were
+  `claimed_but_not_decoded`.
+- **Signing steps in a script** (rows 724, 725): a backslash-continued command is one step, and a
+  step whose key is generated in a file the scan read says that key (`key RSA, generated at
+  ...:26 by ssh-keygen -t`) instead of "not visible". On OpenSSH this added two steps (`:39`,
+  `:41` of mktestdata.sh, security-key ECDSA and Ed25519); findings 72 -> 74.
+- **TLS hybrids** (row 711): SecP256r1MLKEM512, MLKEM512X25519 and MLKEM1024X448 from the IANA
+  TLS Supported Groups registry are hybrids with their halves. `MLKEM768X448` is not in the
+  registry (checked 08.12.2026) and is not added.
+- **DNSSEC** (row 720): BIND `dnssec-policy`, Knot policy and PowerDNS `default-*-algorithm` put a
+  configuration under the DNSSEC ecosystem; before, `named.conf` was `ecosystems.not_attributed`.
+- **Post-quantum** (rows 723, 712): Rainbow is recognised and reported as broken (Beullens,
+  ePrint 2022/214); sign/verify on a post-quantum signature line sets `operation` as it does for
+  RSA and ECDSA.
+- **Pairing** (row 721): ffjavascript's `buildBn128()` is the BN254 pairing.
+- **Indirection** (row 715): a JCA name passed through a String parameter with one literal in the
+  file is resolved; a key size read from the environment (`KEY_BITS`, a modulus size) is a place
+  in `chosen_outside_files`.
+- **Key attributes** (row 710): Apple's `kSecAttrKeySizeInBits` and Secure Enclave token,
+  Android's `KeyProperties.KEY_ALGORITHM_EC`/`_RSA` with `setKeySize` and StrongBox;
+  `key_location` gains the values `secure_enclave` and `strongbox`.
+- **Embedded roots of trust** (row 717): a PEM written as adjacent C string literals, and a DER
+  certificate as a C byte array, are parsed as certificates. The joining of adjacent literals
+  without `+` applies to every PEM block read in text.
+- **DKIM** (row 718): DKIM key records (zone files, Terraform) with the RSA size from `p=`, and
+  the signer's algorithm setting (OpenDKIM). Before, there was no DKIM rule at all.
+- **ACME** (row 708, partly): Traefik `keyType` (file, flag, environment), lego and certbot
+  key-type settings.
+
+### Corpus regression
+
+`regresiya.py` against 0.56.0 (185 public repositories, labels by an independent model) exited 1:
+three new places where the scanner reports and the model does not, all in the `obuchenie` split
+(ECDSA 158 -> 160, RSA 31 -> 32), none in `merene`, and no new place where the model sees an
+algorithm and the scanner is silent. All three were read by hand: an EC private key, a P-384
+certificate and an RSA private key written as C string literals in l8w8jwt's
+`tests/testkeys.h` -- the keys row 717 now reads. They are disagreement with the model, not
+false findings; no detection figure is claimed for this release.
+
+### Not in this release
+
+- Rows that need a decision on the schema or the scope: 704 (a CA-key marker), 719 (reading
+  OpenVPN/nginx logs), 722 (how a hybrid-only vault is described), 728 (FHE has no family yet).
+- Remainders: 721 -- a `classical_status` for BN254 (about 100-bit security per
+  draft-irtf-cfrg-pairing-friendly-curves-11) needs a new status value; 711 -- a name that looks
+  like a group and is not in the registry is not reported as `unknown`; 712 -- a hybrid assembled
+  in the protocol (ECDH + ML-KEM in one file); 715 -- Spring `@Value("${...}")` is not joined to
+  `application.properties`; 726 -- a separate `source` value for scripts; 735 -- an import of
+  `@noble/secp256k1` beside ethers calls of the same family is still folded into those calls;
+  708 -- Traefik's RSA4096 default, cert-manager, and Traefik as an ecosystem of its own;
+  723 -- GeMSS and other broken multivariate schemes (their sources were not read).
+- Names taken from documentation not re-read for this release: the ACME clients' settings, the
+  DNSSEC servers' settings and DKIM settings outside OpenDKIM (`sign_algorithm`,
+  `*dkim*algorithm`); k256's `random`, `sign_prehash`, `verify_prehash`, `sign_recoverable` and
+  `recover_from_prehash`; noble's `randomPrivateKey`. They are marked as such in the code.
+
 ## 0.56.0 (2026-12-06)
 
 The rows are from the fix list (ZA-OPRAVYANE 660-707), triaged against 0.55.0 on 06.12.2026; each
