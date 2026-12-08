@@ -120,6 +120,8 @@ _PUBLIC_KEY_FAMILIES: list[tuple[str, str, str, str]] = [
     # the point: unrecognised is the worst of the three outcomes, because it
     # reads as "nothing found" rather than "found and broken".
     ("SIKE", "SIKE", "pqc_ready", "key_exchange"),
+    # Row 723: the NIST round-3 multivariate finalist (liboqs and PQClean carried it).
+    ("RAINBOW", "Rainbow", "pqc_ready", "signature"),
     ("HAWK", "HAWK", "pqc_ready", "signature"),
     # Isogeny key exchange outside any standardisation process. MIKE and CSIDH are
     # non-interactive (NIKE), so key agreement rather than a KEM. "MIKE" is matched
@@ -234,6 +236,7 @@ _PQC_SCHEMES: dict[str, tuple[str, str]] = {
     "NTRU": ("structured lattice", "candidate"),
     "HAWK": ("structured lattice", "withdrawn"),
     "SIKE": ("isogeny-based", "broken"),
+    "Rainbow": ("multivariate", "broken"),
     "HSS/LMS": ("hash-based", "standardised"),
     "SQIsign": ("isogeny-based", "candidate"),
     "FAEST": ("symmetric-based", "candidate"),
@@ -253,6 +256,12 @@ _PQC_SCHEMES: dict[str, tuple[str, str]] = {
 }
 
 _PQC_UNSAFE = ("withdrawn", "broken", "eliminated")
+# The public attack behind a "broken", where the finding names it (row 723).
+_BROKEN_NOTE = {
+    "Rainbow": (" Ward Beullens, \"Breaking Rainbow Takes a Weekend on a Laptop\" (Cryptology ePrint "
+                "Archive 2022/214): the secret key of a Rainbow public key for the SL 1 parameters "
+                "of the second-round submission recovered after on average 53 hours on a laptop."),
+}
 
 
 def _pqc_classification(status: str) -> str:
@@ -840,6 +849,7 @@ def classify_algorithm(
                     reason=(
                         f"{family} is a post-quantum ({pqc_family}) scheme that is "
                         f"{pqc_status}; it must not be counted as quantum-resistant."
+                        f"{_BROKEN_NOTE.get(family, '')}"
                     ),
                 )
 

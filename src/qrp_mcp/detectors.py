@@ -1627,6 +1627,12 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"(?<![A-Za-z])sikep?\d{3}|(?<![A-Za-z])sike[-_]", re.IGNORECASE,
     )),
     ("SIKE", "SIKE usage (broken)", re.compile(r"(?<![A-Za-z])SIKE(?![A-Za-z])")),
+    # Row 723: Rainbow by its parameter-set names only -- liboqs's `Rainbow-I-Classic`,
+    # `OQS_SIG_alg_rainbow_V_compressed`, PQClean's `PQCLEAN_RAINBOWICLASSIC_CLEAN_*` -- never the
+    # word alone (rainbow tables, colours).
+    ("Rainbow", "Rainbow usage (broken)", re.compile(
+        r"(?<![A-Za-z])rainbow[-_]?(?:i{1,3}|v|1|3|5)[-_]?(?:classic|circumzenithal|compressed)"
+        r"(?![A-Za-z])", re.IGNORECASE)),
     ("HAWK", "HAWK usage (withdrawn)", re.compile(
         r"(?<![A-Za-z])hawk[-_]?(256|512|1024)", re.IGNORECASE,
     )),
