@@ -9398,7 +9398,8 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
     file read as text -- a FortiOS `set certificate "-----BEGIN ...`, a C# raw or verbatim
     string, a Go raw string constant. A block that does not parse is named, never silent;
     row 230: a key whose body did not parse says so rather than "key material parsed"."""
-    if b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw:   # row 467: base64 of a PEM
+    if (b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw   # row 467: base64 of a PEM
+            and b"0x30" not in raw):                                # row 717: a C byte array
         return
     rows, keys, problems = embedded_material(rel_path, raw)
     for row in rows:

@@ -953,8 +953,10 @@ _NOT_A_BODY = re.compile(r"[^A-Za-z0-9+/=:,\-]")
 def _bare_body(body: str) -> str:
     """A PEM body without its line breaks, whether real, JSON-escaped (`\\n`) or indented,
     and without the joins of a string concatenated in source (`"MIIB..." +\n "AgIU..."`):
-    `+` is a base64 letter, so a join left in would corrupt the body (row 301)."""
-    return re.sub(r"[\"']\s*\+\s*[\"']|\\[nr]|\s", "", body)
+    `+` is a base64 letter, so a join left in would corrupt the body (row 301). Row 717: C and
+    C++ join adjacent literals with no `+` at all (`"MIIB...\\n"` / `"FjEU...\\n"` in a header),
+    as Python does."""
+    return re.sub(r"[\"']\s*\+?\s*[\"']|\\[nr]|\s", "", body)
 
 
 def embedded_material(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]],
@@ -1066,6 +1068,23 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                 problem(line, label, "not_parsed_as_certificate")
                 continue
             add(line, f"base64 of -----BEGIN {label}----- (decoded)", "PEM", found)
+
+    # Row 717 (06.12.2026): a certificate compiled in as a C byte array (`xxd -i root.der`:
+    # `const unsigned char root_der[] = { 0x30, 0x82, ... };`), as IoT firmware keeps its root of
+    # trust. Each `{...}` of hex bytes that parses whole as a DER certificate; its bytes are not
+    # quoted. (A private key as such an array is c_array_private_keys'.)
+    if b"0x30" in raw:
+        for m in _C_ARRAY.finditer(raw):
+            der = b"\x30" + bytes(int(h.group(1), 16) for h in _HEX_BYTE.finditer(m.group(1)))
+            head = _der_header(der, 0, 0x30)
+            if head is None or head[1] + head[0] != len(der):
+                continue
+            try:
+                found = [x509.load_der_x509_certificate(der)]
+            except Exception:  # noqa: BLE001 -- a table of bytes is not a certificate
+                continue
+            add(raw.count(b"\n", 0, m.start()) + 1, "a certificate written as a C byte array (DER)",
+                "DER", found)
 
     if not blocks and not text.lstrip().startswith("-----BEGIN"):
         suffix = os.path.splitext(rel_path)[1].lower()
