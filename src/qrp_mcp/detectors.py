@@ -7515,7 +7515,10 @@ _RUNTIME_SETTING = re.compile(
     # Row 546 (24.11.2026): `KEM_ALGORITHM` (`\b` does not fall between `_` and a letter),
     # `KEM_SCHEME`, `SIGNATURE_SCHEME` -- a KEM or scheme chosen by name at run time.
     r"(?<![a-z])kems?(?![a-z])|(?:kem|sig(?:n|nature)?|crypto|key)_?schemes?\b|"
-    r"key_?size|key_?length|rsa_?bits|tls_?(?:min|max)_?version|ssl_?protocols",
+    r"key_?size|key_?length|rsa_?bits|tls_?(?:min|max)_?version|ssl_?protocols|"
+    # Row 715 (06.12.2026): `g.initialize(... System.getenv("KEY_BITS") ...)` -- the key size by
+    # the other spellings of its name.
+    r"key_?bits|modulus_?(?:size|bits|length)",
     re.IGNORECASE)
 _RUNTIME_ASSIGNMENT = re.compile(
     r"(" + _RUNTIME_SETTING.pattern + r")[\w.-]*[\"']?\s*(?:[:=(,]|\s)\s*(?:get\(\s*)?[\"']?("

@@ -175,6 +175,35 @@ def _constants(path: Path, lines: list[str], ext: str, root: Path
             if value:
                 out.append((re.compile(rf"(\bgetInstance\s*\(\s*){name}\b"), rf'\g<1>"{value}"',
                             f"the constant {name} of this file"))
+                continue
+            # Row 715 (06.12.2026): the name is a String parameter of the method around the call
+            # (`fresh(String alg)` ... `KeyPairGenerator.getInstance(alg)`), and the file calls that
+            # method with a literal in its place (`fresh("RSA")`). Only one method declares the
+            # parameter, and only where every call of it in the file passes the same literal.
+            parameter = re.compile(rf"\b(\w+)\s*\(([^()]*\bString\s+{re.escape(name)}\b[^()]*)\)"
+                                   rf"\s*(?:throws\s+[\w.,\s]+)?\{{")
+            methods = {(m.group(1), m.group(2)) for text in lines for m in parameter.finditer(text)
+                       if m.group(1) not in ("if", "for", "while", "switch", "catch")}
+            if len(methods) != 1:
+                continue
+            method, params = methods.pop()
+            names = [p.strip().split()[-1] if p.strip() else "" for p in params.split(",")]
+            if name not in names:
+                continue
+            position = names.index(name)
+            calls = re.compile(rf"(?<![\w.]){re.escape(method)}\s*\(([^()]*)\)")
+            passed = set()
+            for text in lines:
+                if parameter.search(text):
+                    continue
+                for m in calls.finditer(text):
+                    args = [a.strip() for a in m.group(1).split(",")]
+                    if position < len(args):
+                        passed.add(args[position])
+            literal = passed.pop() if len(passed) == 1 else None
+            if literal and re.fullmatch(r'"[^"\\]+"', literal) and _is_algorithm_name(literal[1:-1]):
+                out.append((re.compile(rf"(\bgetInstance\s*\(\s*){name}\b"), rf"\g<1>{literal}",
+                            f"the parameter {name} of {method}, given {literal} in this file"))
     elif ext in (".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx"):
         for text in lines:
             for m in _JS_REL_REQUIRE.finditer(text):
