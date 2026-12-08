@@ -56,6 +56,9 @@ class Lib:
     import_row: bool = True
     # Go: the package name a path is bound to when it is imported without an alias.
     go_names: dict[str, str] = field(default_factory=dict)
+    # Sub-modules of the library that are another scheme (rows 735, 713: `secp.schnorr.sign`,
+    # `k256::schnorr::SigningKey`): a path through one of them is not this entry's.
+    skip_sub: tuple[str, ...] = ()
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
@@ -160,9 +163,13 @@ def _imports(lib: Lib, text: str) -> tuple[set[str], dict[str, str], list[int]]:
         aliases.update(crates)
         mod = "(?:" + "|".join(re.escape(m) for m in lib.modules) + r")(?:::\w+)*"
         for m in re.finditer(rf"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+({mod})::\{{([^}}]*)\}}", text):
+            if _skipped(lib, m.group(1)):
+                continue
             named.update(_split_names(m.group(2), "as"))
             at(m)
         for m in re.finditer(rf"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+({mod})::(\w+)(?:[ \t]+as[ \t]+(\w+))?[ \t]*;", text):
+            if _skipped(lib, m.group(1)):
+                continue
             named[m.group(3) or m.group(2)] = m.group(2)
             at(m)
         for m in re.finditer(rf"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+({mod})(?:[ \t]+as[ \t]+(\w+))?[ \t]*;", text):
@@ -173,6 +180,10 @@ def _imports(lib: Lib, text: str) -> tuple[set[str], dict[str, str], list[int]]:
             named.update({n: n for n in lib.classes + lib.functions + lib.binds})
             at(m)
     return aliases, named, sorted(set(lines))
+
+
+def _skipped(lib: Lib, path: str) -> bool:
+    return any(part in lib.skip_sub for part in path.split("::")[1:])
 
 
 # ---- calls -----------------------------------------------------------------------------------
@@ -205,7 +216,8 @@ def _call_patterns(lib: Lib, aliases: set[str], named: dict[str, str],
             body.append(rf"(?:{cls})\b")
         if fns:
             body.append(rf"(?:{fns})\s*(?:<[^>()]*>\s*)?\(")
-        pats.append(rf"(?<![\w.$])(?:{_alt(aliases)})(?:{sep}\w+)*?{sep}(?:{'|'.join(body)})")
+        sub = rf"(?!(?:{_alt(lib.skip_sub)})\b)" if lib.skip_sub else ""
+        pats.append(rf"(?<![\w.$])(?:{_alt(aliases)})(?:{sep}{sub}\w+)*?{sep}(?:{'|'.join(body)})")
     named_classes = {b for b, o in named.items() if o in lib.classes}
     named_functions = {b for b, o in named.items() if o in lib.functions}
     if named_classes:
@@ -313,6 +325,13 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
             elif any(p.search(_code(line, lang)) for p in patterns):
                 kind = "call"
             else:
+                # Rows 735, 713: a row of the family already on a line that names the library
+                # by its bound name (`_ = schnorr.Sign`, a reference and no call) takes its curve.
+                held = here.get(n)
+                if (lib.curve and held is not None and not held.get("curve") and aliases
+                        and re.search(rf"(?<![\w.$])(?:{_alt(aliases)})\s*(?:\.|::)",
+                                      _code(line, lang))):
+                    held["curve"] = lib.curve
                 continue
             held = here.get(n)
             if held is not None:
@@ -457,6 +476,54 @@ register(
     Lib("py", ("bitcoin.wallet", "bitcoin.signmessage", "bitcoin.core.key"), "ECDSA", _K1,
         "python-bitcoinlib", classes=("CBitcoinSecret", "CKey", "CECKey"),
         functions=("SignMessage", "VerifyMessage")),
+    # Rows 735, 713: libraries whose name carries the curve (pages in the docstring of
+    # tests/test_row_735_curve_named_libraries.py). coincurve (docs/api.md):
+    Lib("py", ("coincurve",), "ECDSA", _K1, "coincurve", classes=("PrivateKey", "PublicKey"),
+        functions=("verify_signature",),
+        methods=("sign", "sign_recoverable", "verify", "from_signature_and_message")),
+    Lib("py", ("coincurve",), "Schnorr", _K1, "coincurve", classes=("PublicKeyXOnly",),
+        binds=("PrivateKey",), methods=("sign_schnorr",), import_row=False),
+    Lib("py", ("coincurve",), "ECDH", _K1, "coincurve", binds=("PrivateKey",),
+        methods=("ecdh",), import_row=False),
+    # secp256k1-py (README): the module is `secp256k1`.
+    Lib("py", ("secp256k1",), "ECDSA", _K1, "secp256k1-py", classes=("PrivateKey", "PublicKey"),
+        methods=("ecdsa_sign", "ecdsa_sign_recoverable", "ecdsa_verify", "ecdsa_recover")),
+    Lib("py", ("secp256k1",), "Schnorr", _K1, "secp256k1-py", binds=("PrivateKey", "PublicKey"),
+        methods=("schnorr_sign", "schnorr_verify"), import_row=False),
+    Lib("py", ("secp256k1",), "ECDH", _K1, "secp256k1-py", binds=("PrivateKey", "PublicKey"),
+        methods=("ecdh",), import_row=False),
+    # @noble/secp256k1 (README). `randomPrivateKey` is the name before v3 (И); `secp.schnorr.*`
+    # is BIP-340, never ECDSA.
+    Lib("js", ("@noble/secp256k1",), "ECDSA", _K1, "@noble/secp256k1", skip_sub=("schnorr",),
+        functions=("keygen", "keygenAsync", "getPublicKey", "sign", "signAsync", "verify",
+                   "verifyAsync", "recoverPublicKey", "recoverPublicKeyAsync", "randomSecretKey",
+                   "randomPrivateKey")),
+    Lib("js", ("@noble/secp256k1",), "Schnorr", _K1, "@noble/secp256k1", classes=("schnorr",),
+        import_row=False),
+    Lib("js", ("@noble/secp256k1",), "ECDH", _K1, "@noble/secp256k1",
+        functions=("getSharedSecret",), import_row=False),
+    # k256 (docs.rs: crate root and k256::ecdsa). `random`, `sign_prehash`, `verify_prehash`,
+    # `sign_recoverable` and `recover_from_prehash` are not on those pages (И). Its BIP-340
+    # module (k256::schnorr) has types of the same names, so names imported from it are not
+    # read as ECDSA, and neither is k256::ecdh.
+    Lib("rs", ("k256",), "ECDSA", _K1, "k256", skip_sub=("schnorr", "ecdh"),
+        classes=("SigningKey", "VerifyingKey", "SecretKey", "PublicKey", "RecoveryId"),
+        methods=("sign", "verify", "sign_prehash", "verify_prehash", "sign_recoverable",
+                 "recover_from_digest", "recover_from_prehash")),
+    # btcec (pkg.go.dev: btcec/v2, btcec/v2/ecdsa, btcec/v2/schnorr). The v2 path's package is
+    # `btcec`, not its last segment.
+    Lib("go", ("github.com/btcsuite/btcd/btcec/v2", "github.com/btcsuite/btcd/btcec"), "ECDSA",
+        _K1, "btcec", functions=("NewPrivateKey", "PrivKeyFromBytes", "PrivKeyFromScalar",
+                                 "ParsePubKey", "NewPublicKey"),
+        go_names={"github.com/btcsuite/btcd/btcec/v2": "btcec"}),
+    Lib("go", ("github.com/btcsuite/btcd/btcec/v2", "github.com/btcsuite/btcd/btcec"), "ECDH",
+        _K1, "btcec", functions=("GenerateSharedSecret",), import_row=False,
+        go_names={"github.com/btcsuite/btcd/btcec/v2": "btcec"}),
+    Lib("go", ("github.com/btcsuite/btcd/btcec/v2/ecdsa",), "ECDSA", _K1, "btcec's ecdsa",
+        functions=("Sign", "SignCompact", "RecoverCompact", "ParseSignature", "ParseDERSignature",
+                   "NewSignature")),
+    Lib("go", ("github.com/btcsuite/btcd/btcec/v2/schnorr",), "Schnorr", _K1, "btcec's schnorr",
+        functions=("Sign", "ParseSignature", "ParsePubKey", "SerializePubKey", "NewSignature")),
     # Solana: @solana/keys, @solana/kit, @solana/signers (README); web3.js v1 Keypair.
     Lib("js", ("@solana/keys", "@solana/kit", "@solana/signers"), "Ed25519", None, "the Solana kit",
         functions=("generateKeyPair", "createKeyPairFromBytes", "createKeyPairFromPrivateKeyBytes",

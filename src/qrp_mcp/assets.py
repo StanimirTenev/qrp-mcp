@@ -90,6 +90,9 @@ DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
         "pyopenssl": ("RSA", "ECDSA"),
         "pynacl": ("X25519", "EdDSA"),
         "tink": ("RSA", "ECDSA", "EdDSA", "ECIES"),
+        # Rows 735, 713: secp256k1 only.
+        "coincurve": ("ECDSA", "ECDH"),
+        "secp256k1": ("ECDSA", "ECDH"),
     },
     "go": {
         "golang.org/x/crypto": ("RSA", "ECDSA", "EdDSA", "ECDH"),
@@ -98,6 +101,7 @@ DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
         "github.com/go-jose/go-jose/v4": ("RSA", "ECDSA", "ECDH"),
         "github.com/cloudflare/circl": ("ECDH", "EdDSA"),
         "github.com/decred/dcrd/dcrec/secp256k1/v4": ("ECDSA", "ECDH"),
+        "github.com/btcsuite/btcd/btcec/v2": ("ECDSA", "ECDH"),
         "github.com/tink-crypto/tink-go/v2": ("RSA", "ECDSA", "EdDSA", "ECIES"),
         "github.com/google/tink/go": ("RSA", "ECDSA", "EdDSA", "ECIES"),
     },
