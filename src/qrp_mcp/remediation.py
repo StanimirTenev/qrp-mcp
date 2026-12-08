@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from . import profiles
+from .classifier import _PQC_SCHEMES, _PUBLIC_KEY_FAMILIES
 
 SOURCES = {
     "FIPS 203": ("ML-KEM, final, 13 August 2024", "https://csrc.nist.gov/pubs/fips/203/final"),
@@ -223,14 +224,24 @@ _OPERATION = re.compile(r"\.(?:init)?(sign|verify|encrypt|decrypt)(?:PSS|PKCS1v1
                         re.IGNORECASE)
 # RSA and EC, whose role a line shows, and the signature families whose name already says it.
 OPERATION_FAMILIES = (*ROLE_FAMILIES, "ECDSA", "EdDSA", "Ed25519", "Ed448", "DSA")
+# Row 712 (06.12.2026): the post-quantum signature schemes, by the same reading -- python-pkcs11's
+# `ml.sign(record, mechanism=Mechanism.ML_DSA)` gave operation None beside `ec.sign(...)`'s sign.
+# Sign and verify only: a signature scheme encrypts nothing.
+PQ_SIGNATURE_FAMILIES = frozenset(
+    family for _, family, _, kind in _PUBLIC_KEY_FAMILIES
+    if kind == "signature" and family in _PQC_SCHEMES)
 
 
 def operation_of(item: dict[str, Any]) -> str | None:
     """`sign`, `verify`, `encrypt` or `decrypt` where an RSA, EC, ECDSA, EdDSA or DSA line
-    calls exactly one of them on a key; None otherwise."""
-    if item.get("algorithm") not in OPERATION_FAMILIES:
+    calls exactly one of them on a key; `sign` or `verify` on a post-quantum signature
+    scheme's line (row 712); None otherwise."""
+    pq = item.get("algorithm") in PQ_SIGNATURE_FAMILIES
+    if item.get("algorithm") not in OPERATION_FAMILIES and not pq:
         return None
     said = {m.lower() for m in _OPERATION.findall(str(item.get("excerpt") or ""))}
+    if pq and not said <= {"sign", "verify"}:
+        return None
     return said.pop() if len(said) == 1 else None
 
 
