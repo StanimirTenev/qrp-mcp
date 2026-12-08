@@ -669,6 +669,10 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"\bkSecAttrKeyType(?:ECSECPrimeRandom|EC)\b")),
     # Row 528 (audit #39): its RSA key type, which read as an identifier, "named but not used".
     ("RSA", "RSA named by the Apple Security framework", re.compile(r"\bkSecAttrKeyTypeRSA\b")),
+    # Row 710: Android Keystore's key algorithm constants (KeyProperties: KEY_ALGORITHM_EC = "EC",
+    # KEY_ALGORITHM_RSA = "RSA"), passed to KeyPairGenerator.getInstance(..., "AndroidKeyStore").
+    ("EC", "EC named by Android KeyProperties", re.compile(r"\bKeyProperties\.KEY_ALGORITHM_EC\b")),
+    ("RSA", "RSA named by Android KeyProperties", re.compile(r"\bKeyProperties\.KEY_ALGORITHM_RSA\b")),
     # wolfCrypt, wolfSSL's crypto library: its classical API names the family only inside
     # a wc_ identifier, and a whole wolfSSL program scanned as empty (ZA-OPRAVYANE row 72).
     # Every prefix checked against wolfssl/wolfcrypt/{rsa,ecc,dh,md5,sha,hash,des3,falcon}.h
@@ -7208,6 +7212,64 @@ _AZURE_KEYVAULT_ENUM = re.compile(
     r"\b(?:SignatureAlgorithm|EncryptionAlgorithm|KeyWrapAlgorithm)\.\w")
 
 
+# Row 710 (06.12.2026): Apple's Security framework sets a key's size and where it lives in the
+# attributes dictionary passed to SecKeyCreateRandomKey -- `kSecAttrKeySizeInBits: 256`,
+# `kSecAttrTokenID: kSecAttrTokenIDSecureEnclave` -- on lines of their own; Android's Keystore in
+# the KeyGenParameterSpec builder chain (`setKeySize(256)`, `setIsStrongBoxBacked(true)`). Read
+# within the one dictionary or statement the row's line is in (up to its closing `]`, `}` or `;`,
+# 12 lines each way). A Secure Enclave or StrongBox key is bound to the hardware: it cannot be
+# exported or replaced by a software update. kSecAttrKeyTypeECSECPrimeRandom of 256, 384 or 521
+# bits is P-256, P-384 or P-521 (SecKey documentation).
+_APPLE_KEY_SIZE = re.compile(r"\bkSecAttrKeySizeInBits\b[^:\n]*:\s*(?:NSNumber\(value:\s*)?(\d{3,4})\b"
+                             r"|\(id\)kSecAttrKeySizeInBits\s*:\s*@\(?(\d{3,4})")
+_ANDROID_KEY_SIZE = re.compile(r"\.setKeySize\(\s*(\d{3,4})\s*\)")
+_HARDWARE_KEY = ((re.compile(r"\bkSecAttrTokenIDSecureEnclave\b"), "secure_enclave"),
+                 (re.compile(r"\.setIsStrongBoxBacked\(\s*true\s*\)"), "strongbox"))
+_KEY_ATTRIBUTE_RULES = ("EC named by the Apple Security framework",
+                        "RSA named by the Apple Security framework")
+_ANDROID_KEY_ALGORITHM = re.compile(r"\bKeyProperties\.KEY_ALGORITHM_(EC|RSA)\b")
+
+
+def _statement_around(lines: list[str], index: int) -> str:
+    start = index
+    while start > 0 and index - start < 12 and not re.search(r"[\[{(]\s*$|=\s*\[", lines[start]):
+        start -= 1
+    end = index
+    while end < len(lines) - 1 and end - index < 12 and not re.match(r"\s*[\]})]|.*;\s*$", lines[end]):
+        end += 1
+    return "\n".join(lines[start:end + 1])
+
+
+def _key_attributes(lines: list[str], rows: list[dict[str, Any]]) -> None:
+    text = "\n".join(lines)
+    if "kSecAttr" not in text and "KEY_ALGORITHM_" not in text:
+        return
+    for row in rows:
+        index = row.get("line", 0) - 1
+        if not 0 <= index < len(lines) or row.get("evidence_kind") in ("comment", "ban"):
+            continue
+        apple = row.get("description") in _KEY_ATTRIBUTE_RULES
+        android = (row.get("algorithm") in ("EC", "RSA")
+                   and _ANDROID_KEY_ALGORITHM.search(lines[index]))
+        if not (apple or android):
+            continue
+        if apple:
+            around = _statement_around(lines, index)
+        else:
+            # The builder usually follows the getInstance statement: to its `.build()`.
+            following = "\n".join(lines[index:index + 12])
+            around = following.split(".build()", 1)[0]
+        size = (_APPLE_KEY_SIZE if apple else _ANDROID_KEY_SIZE).search(around)
+        if size and not isinstance(row.get("key_size"), int):
+            bits = int(next(g for g in size.groups() if g))
+            row["key_size"] = bits
+            if row["algorithm"] == "EC" and bits in (256, 384, 521) and not row.get("curve"):
+                row["curve"] = f"P-{bits}"
+        for pattern, where in _HARDWARE_KEY:
+            if pattern.search(around):
+                row["key_location"] = where
+
+
 def _kms_key_location(lines: list[str], rows: list[dict[str, Any]]) -> None:
     text = "\n".join(lines)
     boto3 = "boto" in text and _BOTO3_KMS_CLIENT.search(text)
@@ -9032,6 +9094,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         files_scanned["source"] += 1
         found = scan_source_file(path, rel_path, lines, hot=hot)
         _kms_key_location(lines, found)
+        _key_attributes(lines, found)
         source_findings.extend(found)
         # Uses reached through an alias, folded literals or another file's constant.
         source_findings.extend(indirection.resolve(path, rel_path, lines, found,
