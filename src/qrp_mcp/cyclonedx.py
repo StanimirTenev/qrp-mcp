@@ -1017,7 +1017,9 @@ def _key_components(scan_result: dict[str, Any], components: list[dict[str, Any]
 _COMPOSITES = {name: (oid, prehash) for oid, (name, _, _, prehash) in oids.COMPOSITE_ML_DSA.items()}
 
 _TLS_HYBRIDS = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
-                "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00", "curveSM2MLKEM768"}
+                "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00", "curveSM2MLKEM768",
+                # Row 711 (detectors.HYBRIDS).
+                "SecP256r1MLKEM512", "MLKEM512X25519", "MLKEM1024X448"}
 
 
 def _tls_links(scan_result: dict[str, Any], hybrid_built) -> dict[str, dict[str, Any]]:

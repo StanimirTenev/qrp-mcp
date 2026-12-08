@@ -2360,7 +2360,7 @@ TLS_SETTING_NOTE = (
 HYBRID_TLS_GROUPS = {
     name.lower(): name for name in (
         "X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
-        "SecP256r1MLKEM512", "MLKEM512X25519", "curveSM2MLKEM768",
+        "SecP256r1MLKEM512", "MLKEM512X25519", "curveSM2MLKEM768", "MLKEM1024X448",
         "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00")}
 _OPENSSL_35_HYBRIDS = ("X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024")
 # image name, tag -> (TLS library, whether it is older than OpenSSL 3.5, the source)

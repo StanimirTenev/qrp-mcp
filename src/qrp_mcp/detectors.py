@@ -8173,6 +8173,13 @@ HYBRIDS: dict[str, tuple[str, tuple[tuple[str, str | None], ...]]] = {
         ("X25519Kyber768Draft00", (("X25519", None), ("Kyber", "768"))),
         ("SecP256r1Kyber768Draft00", (("ECDH", "P-256"), ("Kyber", "768"))),
         ("curveSM2MLKEM768", (("SM2", None), ("ML-KEM", "768"))),
+        # Row 711: the rest of the registry's ML-KEM hybrids (IANA TLS Supported Groups, read
+        # 08.12.2026, last updated 2026-11-05): 4585 SecP256r1MLKEM512 and 4586 MLKEM512X25519
+        # (draft-rosomakho-tls-ecdhe-mlkem512-00), 4591 MLKEM1024X448
+        # (draft-preussmattsson-tls-mlkem1024-x448-01). MLKEM768X448 is not in the registry.
+        ("SecP256r1MLKEM512", (("ECDH", "P-256"), ("ML-KEM", "512"))),
+        ("MLKEM512X25519", (("ML-KEM", "512"), ("X25519", None))),
+        ("MLKEM1024X448", (("ML-KEM", "1024"), ("X448", None))),
         ("mlkem768x25519-sha256", (("ML-KEM", "768"), ("X25519", None))),
         ("mlkem768nistp256-sha256", (("ML-KEM", "768"), ("ECDH", "P-256"))),
         ("mlkem1024nistp384-sha384", (("ML-KEM", "1024"), ("ECDH", "P-384"))),

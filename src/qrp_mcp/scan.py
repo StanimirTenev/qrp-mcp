@@ -517,7 +517,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
 
 # The TLS hybrid groups (detectors.HYBRIDS): what makes a group setting post-quantum.
 _TLS_HYBRID_GROUPS = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
-                      "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00", "curveSM2MLKEM768"}
+                      "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00", "curveSM2MLKEM768",
+                      # Row 711: the registry's other ML-KEM hybrids (detectors.HYBRIDS).
+                      "SecP256r1MLKEM512", "MLKEM512X25519", "MLKEM1024X448"}
 LAYERS_GOVERN = ("the weaker value applies until the connection is measured on the wire: "
                  "which layer terminates the client's TLS, and what it negotiates, is not "
                  "stated by the files")
