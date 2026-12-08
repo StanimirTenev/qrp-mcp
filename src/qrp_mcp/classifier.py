@@ -1012,6 +1012,26 @@ def _certificate_algorithms(certificate: dict[str, Any]) -> tuple[str | None, st
     return sig, pub, key_size
 
 
+def _signing_reason(item: dict[str, Any]) -> str:
+    """Row 500: `binman sign -a sha256,rsa4096` names the key on the line. Row 724: a key
+    generated in a file read (`ssh-keygen -t rsa -f rsa`, then `-Y sign -f rsa`) and a key file
+    the scan read are visible too, and were said not to be. Row 726: a step in a shell script is
+    not said to be in a CI/CD pipeline."""
+    from .detectors import is_ci_config_path   # detectors imports this module
+    where = ("CI/CD signing command detected" if is_ci_config_path(str(item.get("path") or ""))
+             else "Signing command in a script detected")
+    key_algorithm = str(item.get("key_algorithm") or "")
+    signing_key = item.get("signing_key") or {}
+    if "named on the line" in key_algorithm or item.get("key_algorithm_basis") == "generated_in":
+        return f"{where}; key {key_algorithm}."
+    if signing_key.get("in_tree") and signing_key.get("algorithms"):
+        return (f"{where}; key {signing_key.get('path')}, read in the tree: "
+                f"{', '.join(map(str, signing_key['algorithms']))}.")
+    return (f"{where}; the signing key's algorithm is not visible from the "
+            f"{'pipeline config' if where.startswith('CI') else 'script'} alone and should be "
+            "reviewed manually.")
+
+
 def extract_findings(request: FingerprintRequest) -> list[Finding]:
     findings: list[Finding] = []
 
@@ -1121,11 +1141,7 @@ def extract_findings(request: FingerprintRequest) -> list[Finding]:
                     quantum_vulnerable=False,
                     weak_key=False,
                     severity="info",
-                    reason=("CI/CD signing command detected; the signing key's algorithm is not "
-                            "visible from the pipeline config alone and should be reviewed manually."
-                            # Row 500: `binman sign -a sha256,rsa4096` names it on the line.
-                            if "named on the line" not in str(item.get("key_algorithm") or "")
-                            else f"CI/CD signing command detected; key {item['key_algorithm']}."),
+                    reason=_signing_reason(item),
                 )
             )
 

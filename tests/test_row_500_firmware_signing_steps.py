@@ -83,8 +83,9 @@ def test_steps_in_the_mcp_tool(tree):
     _check(result["evidence"])
     reasons = {f["location"]: f["reason"] for f in result["findings"]
                if f["algorithm_family"] == "signing_command"}
-    assert reasons["sign.sh:2"] == ("CI/CD signing command detected; key RSA-4096, named on the "
-                                    "line (sha256,rsa4096).")
+    # Row 726: sign.sh is a script, not a CI/CD pipeline.
+    assert reasons["sign.sh:2"] == ("Signing command in a script detected; key RSA-4096, named on "
+                                    "the line (sha256,rsa4096).")
     assert "not visible" in reasons["sign.sh:3"]
 
 
