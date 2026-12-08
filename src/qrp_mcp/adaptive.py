@@ -143,12 +143,22 @@ OPENVPN_DIRECTIVES = re.compile(
     r"^[ \t]*(?:client|tls-client|tls-server|dev[ \t]+(?:tun|tap)\d*|remote[ \t]+[\w.:-]+[ \t]+\d+"
     r"|tls-version-min[ \t]+\S+|tls-groups[ \t]+\S+|ecdh-curve[ \t]+\S+|tls-cipher[ \t]+\S+"
     r"|data-ciphers[ \t]+\S+|<ca>)[ \t]*(?:[#;].*)?$", re.M)
+DNSSEC_SERVER_DIRECTIVES = re.compile(
+    r"^[ \t]*dnssec-policy[ \t]+\"?[\w.-]+\"?[ \t]*[{;]"
+    r"|^policy:[ \t]*$(?:\n(?:[ \t].*|[ \t]*))*?\n[ \t]+(?:-[ \t]+)?algorithm:[ \t]*\S"
+    r"|^[ \t]*default-(?:ksk|zsk)-algorithm[ \t]*=", re.M)
 _CONTENT_RULES = ((re.compile(r"^\s*server\s*\{", re.M), "nginx"),
                   (re.compile(r"^\s*<VirtualHost\b", re.M | re.I), "Apache"),
                   # Row 680: OpenVPN directives, each a whole word at the start of a line, so
                   # nginx `client_max_body_size`, PostgreSQL `client_encoding = ...` and
                   # `remote = origin` are not OpenVPN.
-                  (OPENVPN_DIRECTIVES, "OpenVPN"))
+                  (OPENVPN_DIRECTIVES, "OpenVPN"),
+                  # Row 720 (07.12.2026): a DNS server's signing configuration names no zone file
+                  # and no record. BIND `dnssec-policy "x" {` / `dnssec-policy "x";`, Knot's
+                  # `policy:` section with an `algorithm:`, PowerDNS `default-ksk-algorithm=` /
+                  # `default-zsk-algorithm=` (as each documents them; the pages were not re-read
+                  # for this row, И).
+                  (DNSSEC_SERVER_DIRECTIVES, "DNSSEC"))
 KEY_SUFFIXES = (".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".csr", ".crl", ".jks",
                 ".keystore", ".p7b", ".p7c", ".p8", ".jwk", ".jwks", ".pub")
 
