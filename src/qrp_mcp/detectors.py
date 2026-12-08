@@ -943,7 +943,10 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # KZG commitments (pairing-checked by construction; c-kzg-4844 is EIP-4844's, over BLS12-381).
     # Not PLONK alone (also a word, and a PLONK over FRI is hash-based), not Poseidon or keccak.
     ("Pairing", PAIRING_BN254, re.compile(
-        r"(?<![A-Za-z0-9])(?:alt_)?bn(?:254|128)(?![0-9])", re.IGNORECASE)),
+        r"(?<![A-Za-z0-9])(?:alt_)?bn(?:254|128)(?![0-9])|"
+        # Row 721: ffjavascript's `buildBn128()` (snarkjs builds its curve with it); the name is
+        # glued to `build`, which the look-behind above refuses.
+        r"\bbuildBn128\s*\(", re.IGNORECASE)),
     ("Pairing", PAIRING_EIP4844_KZG, re.compile(
         r"(?<![A-Za-z0-9])c-?kzg(?:-4844)?(?![A-Za-z0-9])|\brust_eth_kzg\b|"
         r"\b(?:blob_to_kzg_commitment|compute_blob_kzg_proof|verify_blob_kzg_proof(?:_batch)?|"
