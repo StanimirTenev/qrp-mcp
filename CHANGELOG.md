@@ -1672,6 +1672,14 @@ MCP tools and the CBOM export, and each fix was reverted once to see its test fa
   file count and its paths (up to 50, then `paths_not_listed`). The counts are unchanged.
 - **CBOM: a named curve gives the key size its classical status is read from** (1c9b88a,
   unreleased since 0.44.0).
+- **A post-quantum key file and an ML-DSA certificate carry their parameter set** (PR #15,
+  df4eb1f, contributed by John B Joseph; thank you). An ML-KEM or ML-DSA key written by stock
+  OpenSSL, and an ML-DSA-65 certificate, gave the family with no `parameter_set`, although the
+  identifier names one set (2.16.840.1.101.3.4.4.2 is ML-KEM-768, 2.16.840.1.101.3.4.3.18 is
+  ML-DSA-65). The set is now read from the identifier, reaches `--profile` and `--mandate`, and
+  the CBOM carries it with the identifier and the NIST security level. Composite certificates are
+  not covered: their identifier names a pair. *This entry was missing from the 0.45.0 notes and
+  was added on 9 December 2026.*
 
 **What this changes for an existing pipeline.** Rows 458, 460, 461, 464 and 466-469 add rows or
 families, so a tree with such lines gets a new `findings_fingerprint`, new entries against an
