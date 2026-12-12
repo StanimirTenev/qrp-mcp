@@ -21,7 +21,7 @@ from . import _warm
 # The rules' regexes compile through the cache of _warm until the end of this module.
 _warm.start_regex()
 
-from . import energy, tlspolicy
+from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
                linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
                wireguard)
@@ -9391,6 +9391,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         embedded_key_findings.extend(key_findings)
         material_problems.extend(_device_grammar(rel_path, lines))
     _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
+    if any(b in raw for b in framework_keys.BYTES):  # row 795
+        embedded_key_findings.extend({**k, "path": rel_path} for k in framework_keys.scan(lines))
 
 
 def _policies_and_profiles(path: Path, rel_path: str, raw: bytes, lines: list[str],

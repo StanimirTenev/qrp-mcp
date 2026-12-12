@@ -1173,6 +1173,11 @@ def extract_findings(request: FingerprintRequest) -> list[Finding]:
                     reason=("Postquantum preshared key (RFC 8784) committed to the repository: "
                             "whoever has the tree has the secret the PPK adds to the key "
                             "derivation; rotate it and remove it from version control history."
+                            if item.get("type") == "strongSwan PPK secret" else
+                            # Row 795: a framework's symmetric key or secret (framework_keys.py).
+                            f"{item.get('type')} committed to the repository: whoever has the "
+                            f"tree has the key; rotate it and remove it from version control "
+                            f"history. A symmetric secret, not a quantum finding."
                             if item.get("key_material") == "shared secret" else
                             "Embedded private key material committed to the repository; rotate "
                             "the key and remove it from version control history."),

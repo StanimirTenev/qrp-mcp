@@ -988,7 +988,10 @@ def _key_components(scan_result: dict[str, Any], components: list[dict[str, Any]
         if isinstance(size, int) and not isinstance(size, bool):
             rcm["size"] = size
         if kind == "secret-key":
-            name = "PPK (RFC 8784) secret key" + (f", {size} bits" if isinstance(size, int) else "")
+            # Row 795: a framework's secret (ASP.NET machineKey, SECRET_KEY) by its own type.
+            label = ("PPK (RFC 8784) secret key" if k.get("type") == "strongSwan PPK secret"
+                     else k.get("type") or "Secret key")
+            name = label + (f", {size} bits" if isinstance(size, int) else "")
         elif family:
             name = (f"{family}-{size}" if isinstance(size, int) else family) + (
                 " private key" if kind == "private-key" else " public key")
@@ -996,6 +999,8 @@ def _key_components(scan_result: dict[str, Any], components: list[dict[str, Any]
             name = "Embedded private key material"
         # The slug alone folds `a_b.pem` and `a-b.pem` together; the exact place is hashed in.
         place = f"{kind}|{k['path']}|{k['line']}"
+        if kind == "secret-key" and k.get("type") != "strongSwan PPK secret":
+            place += f"|{k.get('type')}"  # row 795: two keys of one machineKey element
         if place in seen:
             continue
         seen.add(place)
