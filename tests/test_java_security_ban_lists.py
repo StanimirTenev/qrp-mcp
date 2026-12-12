@@ -34,8 +34,12 @@ def test_disabled_lists_are_bans_on_every_line(tmp_path):
     assert (3, "MD5") in kinds and (4, "ECDH") in kinds
     # The property after the lists is not a ban.
     assert kinds[(7, "SHA1")] != "ban"
-    protocols = {(p["line"], p["version"], p["banned"]) for p in r["evidence"]["protocols"]}
+    protocols = {(p["line"], p["version"], p["banned"]) for p in r["evidence"]["protocols"]
+                 if p.get("basis") == "configured_protocol"}
     assert protocols == {(2, "SSLv3", True), (2, "TLSv1.0", True), (2, "TLSv1.1", True)}
+    # Row 789 (0.58.0): `RSA keySize < 1024` is also the floor of the certificate path.
+    assert [(p["line"], p["key_size_floor"]) for p in r["evidence"]["protocols"]
+            if p.get("basis") == "key_size_floor"] == [(6, 1024)]
     assert r["summary"]["deprecated_protocols"] == []
 
 
@@ -43,4 +47,5 @@ def test_an_override_file_is_read(tmp_path):
     (tmp_path / "java.security.override").write_text(TEXT)
     r = scan_directory(tmp_path)
     assert r["coverage"]["scope"]["files_examined"] == 1
-    assert {p["version"] for p in r["evidence"]["protocols"]} == {"SSLv3", "TLSv1.0", "TLSv1.1"}
+    assert {p["version"] for p in r["evidence"]["protocols"]
+            if p.get("basis") == "configured_protocol"} == {"SSLv3", "TLSv1.0", "TLSv1.1"}
