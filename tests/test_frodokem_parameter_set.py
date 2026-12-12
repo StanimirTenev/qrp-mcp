@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from qrp_mcp import classifier
+from qrp_mcp import classifier, profiles
 from qrp_mcp.scan import scan_directory
 
 PQ_PY = """import oqs
@@ -84,3 +84,18 @@ def test_two_sets_on_a_line_are_two_rows(tmp_path):
 
 def test_standing_unchanged():
     assert classifier._PQC_SCHEMES["FrodoKEM"] == ("unstructured lattice", "candidate")
+
+
+@pytest.mark.parametrize("value,name", [
+    ("976-AES", "FrodoKEM-976-AES"),
+    ("1344-SHAKE", "FrodoKEM-1344-SHAKE"),
+    ("eFrodoKEM-1344-SHAKE", "eFrodoKEM-1344-SHAKE"),
+    ("eFrodoKEM-640-AES", "eFrodoKEM-640-AES"),
+])
+def test_parameter_set_name(value, name):
+    assert profiles.parameter_set_name({"algorithm": "FrodoKEM", "parameter_set": value}) == name
+
+
+def test_parameter_set_name_other_families_unchanged():
+    assert profiles.parameter_set_name({"algorithm": "ML-KEM", "parameter_set": "768"}) == "ML-KEM-768"
+    assert profiles.parameter_set_name({"algorithm": "ML-DSA", "parameter_set": "ML-DSA-65"}) == "ML-DSA-65"
