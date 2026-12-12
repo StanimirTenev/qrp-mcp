@@ -787,3 +787,8 @@ nor the exit code.
 - **Several values on one line** (row 794): a line naming several curves (an EC, ECDSA or ECDH
   row) or several parameter sets of one post-quantum family is one row per curve or set; before,
   the row took the first curve named, or none. RSA sizes are not split (the smallest is kept).
+- **Framework secrets** (row 795): ASP.NET `<machineKey>` `validationKey`/`decryptionKey` written
+  as hex (not `AutoGenerate`), with the `validation`/`decryption` algorithm; Django/Flask
+  `SECRET_KEY`, Flask `secret_key`, Rails `secret_key_base`, Laravel `APP_KEY` written literally.
+  Each is an `embedded_keys` row with `key_material: "shared secret"`; a value from the
+  environment, a template or under 16 characters is not.

@@ -6,7 +6,7 @@ is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on Git
 
 ## 0.58.0 (2026-12-12)
 
-The rows are from the fix list (ZA-OPRAVYANE 736, 784, 788-794), each reproduced on 0.57.0 first and
+The rows are from the fix list (ZA-OPRAVYANE 736, 784, 788-795), each reproduced on 0.57.0 first and
 pinned by a test named `test_row_NNN_*` that fails on 0.57.0 (the new tests were run against a frozen
 copy of 0.57.0 and fail there; the negative cases -- what must stay silent -- pass on both). The
 headline is energy and OT protocols. It comes from a scan of ten public energy repositories
@@ -75,6 +75,15 @@ opened.
   parameter set of a post-quantum row (`["ML-DSA-44", "ML-DSA-87"]`), is a row of its own, in every
   language, and the weaker curve reaches `algorithm_key_sizes`. RSA sizes are not split: a line
   naming two keeps the smallest, as before.
+- **Framework secrets written in configuration** (row 795): an ASP.NET `<machineKey>` whose
+  `validationKey`/`decryptionKey` is a hex key (not `AutoGenerate`) gave nothing at all; now each
+  is an embedded key (`key_material: "shared secret"`) with its size and the algorithm
+  `validation`/`decryption` names (HMAC-SHA256, AES, ...). Also Django/Flask `SECRET_KEY`, Flask
+  `secret_key`, Rails `secret_key_base` and Laravel `APP_KEY` written literally (16 characters or
+  more, not read from the environment), without an algorithm, which is not stated where the
+  secret is. A symmetric secret is not a quantum finding; its finding says so, and to rotate it.
+  The finding of such a key used to be worded as a PPK's: only the PPK's says PPK now. Spring
+  `jwt.secret` and other frameworks are not read.
 - **secp256k1 packages** (row 784): `tiny-secp256k1` (ECDSA, Schnorr) and `bip32` (ECDSA) are in
   the npm library table.
 - Row 736: no `SyntaxWarning` on Python 3.12+ (a docstring escape).
