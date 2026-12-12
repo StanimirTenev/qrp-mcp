@@ -1680,8 +1680,11 @@ def scan_security_level(line: str) -> list[dict[str, Any]]:
     out = []
     for m in SECLEVEL_SETTING.finditer(line):
         level = int(m.group(1) or m.group(2))
+        # Row 789: the smallest RSA key the level accepts (0: no floor).
+        floor = {0: 0, 1: 1024, 2: 2048, 3: 3072, 4: 7680, 5: 15360}[level]
         out.append({"protocol": "tls", "version": None, "basis": "security_level",
                     "security_level": level, "deprecated": False,
+                    "key_size_floor": floor, "weak_floor": floor < 2048,
                     "description": (f"OpenSSL security level {level} is set here "
                                     f"(SSL_CTX_set_security_level(3), OpenSSL 3.0: "
                                     f"{_SECLEVEL_SAYS[level]}). It bounds the key sizes the "

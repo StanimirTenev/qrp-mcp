@@ -285,11 +285,24 @@ _PROTOCOL_FIELDS = ("security_policy", "policy_status", "policy", "allows_versio
                     "channel", "channel_type", "tls_not_established",
                     # fortios.py (row 228).
                     "default_setting", "default_value", "firmware", "defaults_documented_for",
-                    "defaults_applied", "defaults_not_evaluated")
+                    "defaults_applied", "defaults_not_evaluated",
+                    # tlspolicy.py and energy.py (rows 789-793).
+                    "key_size_floor", "weak_floor", "insecure_renegotiation", "profile",
+                    "profile_algorithms", "profile_source", "profile_basis", "security_suite",
+                    "security_profile", "security_enable", "protection_off",
+                    "profile_mismatch", "profile_named_at")
 _CDX_PROTOCOLS = {"tls", "ssh", "ipsec", "ike", "sstp", "wpa"}
 
 
 def _protocol_label(asset: dict[str, Any]) -> str:
+    if asset.get("profile"):
+        return asset["profile"] + (" (profile does not match the algorithm)"
+                                   if asset.get("profile_mismatch") else "")
+    if asset.get("basis") == "key_size_floor":
+        floor = asset["key_size_floor"]
+        return f"TLS minimum RSA key size {floor or 'none'} ({asset['setting']})"
+    if asset.get("insecure_renegotiation"):
+        return f"TLS insecure renegotiation allowed ({asset['setting']})"
     if asset.get("listener"):
         return f"TLS listener ({asset['listener']})"
     if asset.get("basis") == "configured_pin":

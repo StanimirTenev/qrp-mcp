@@ -21,6 +21,7 @@ from . import _warm
 # The rules' regexes compile through the cache of _warm until the end of this module.
 _warm.start_regex()
 
+from . import energy, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
                linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
                wireguard)
@@ -3894,6 +3895,26 @@ _KCONFIG_NOT_SET = re.compile(r"^\s*#\s*(CONFIG_\w+)\s+is not set\s*$")
 # still a use.
 _REMOVE_DEFINE = re.compile(r"^\s*#\s*define\s+(\w*?(?<![A-Za-z0-9])REMOVE_\w+)")
 
+# Row 788: a build option that leaves an algorithm out of the build. OpenSSL's Configure
+# (INSTALL.md, "Enable and Disable Features": `no-{feature}`, e.g. `no-ml-dsa`, `no-ml-kem`,
+# `no-slh-dsa`, `no-rc4`), the OPENSSL_NO_<feature> macro it defines, given on a compiler line
+# (`-DOPENSSL_NO_RC4`) or by `#define OPENSSL_NO_...`, and autoconf's `--disable-<feature>` /
+# `--without-<feature>` (wolfSSL `./configure --disable-mlkem`). The option is one token; the
+# name inside it is what it removes. `#ifndef OPENSSL_NO_RSA` is a guard, not this.
+_BUILD_EXCLUSION = re.compile(r"(?:no-|--(?:disable|without)-|-DOPENSSL_NO_)[\w-]",
+                              re.IGNORECASE)
+_NO_DEFINE = re.compile(r"^\s*#\s*define\s+(OPENSSL_NO_\w+)")
+
+
+def _excluded_from_build(code: str, position: int) -> bool:
+    defined = _NO_DEFINE.match(code)
+    if defined and defined.start(1) <= position < defined.end(1):
+        return True
+    start = position
+    while start > 0 and code[start - 1] not in " \t\"'=,;([{":
+        start -= 1
+    return bool(_BUILD_EXCLUSION.match(code, start))
+
 
 def _switched_off(code: str, position: int) -> bool:
     unset = _KCONFIG_NOT_SET.match(code)
@@ -3949,6 +3970,8 @@ def _is_banned_here(line: str, position: int, in_denial_block: bool = False,
         return True
     removed = _REMOVE_DEFINE.match(searchable)
     if removed and position < removed.end(1):
+        return True
+    if _excluded_from_build(searchable, position):
         return True
     removal = _SSH_REMOVAL_LIST.match(searchable)
     if removal and position >= removal.end() - 1:
@@ -7373,7 +7396,7 @@ _SIGNING_DIGEST = {
 
 
 def _logical_lines(lines: list[str]) -> list[tuple[int, str, bool]]:
-    """Row 725 (07.12.2026): a command continued with a trailing backslash (`ssh-keygen -w "$K" \`
+    r"""Row 725 (07.12.2026): a command continued with a trailing backslash (`ssh-keygen -w "$K" \`
     / `-Y sign -f ecdsa_sk ...`) is one command. (first line number, the joined text, whether it
     was joined); the command is reported at its first line."""
     out: list[tuple[int, str, bool]] = []
@@ -8866,7 +8889,16 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         sniffed = _read_file(real, repo_path)
         # Row 556: an Android network security configuration too, by its root element.
         claimed = sniffed is not None and (opcua.SNIFF_MARKER in sniffed[0] or (
-            path.suffix.lower() == ".xml" and ANDROID_NSC_MARKER in sniffed[0]))
+            path.suffix.lower() == ".xml" and ANDROID_NSC_MARKER in sniffed[0]) or (
+            # Row 792: a DNP3 device profile (IEEE 1815 Device Profile XML).
+            path.suffix.lower() == ".xml" and energy.DNP3_PROFILE_MARKER in sniffed[0][:4096]))
+    # Row 792: IEC 61850-6 SCL files, by their root element; a file of the same extension
+    # that is not SCL stays the declared boundary.
+    if not claimed and path.suffix.lower() in energy.SCL_EXTENSIONS:
+        sniffed = _read_file(real, repo_path)
+        claimed = sniffed is not None and energy.is_scl(path.suffix.lower(), sniffed[0][:4096])
+        if not claimed:
+            sniffed = None
     # BIND's `db.<zone>`, `dsset-<zone>.` and a `<zone>.db` that starts like a zone file
     # (row 340); any other `.db` (SQLite) stays the declared boundary.
     if not claimed and (dnssec.ZONE_FILE_NAME.match(path.name)
@@ -9309,6 +9341,43 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         _embedded_pem(path, rel_path, raw, source_findings, key_findings, material_problems)
         embedded_key_findings.extend(key_findings)
         material_problems.extend(_device_grammar(rel_path, lines))
+    _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
+
+
+def _policies_and_profiles(path: Path, rel_path: str, raw: bytes, lines: list[str],
+                           protocol_findings: list[dict[str, Any]],
+                           source_findings: list[dict[str, Any]]) -> None:
+    """Rows 789-793: key-size floors and insecure renegotiation (tlspolicy.py), the energy
+    protocol profiles and SCL security (energy.py). Over the whole file, not behind the line
+    gate. A source row is added only where the line has no row of that family already; an
+    existing row without a size takes the floor's."""
+    protocols: list[dict[str, Any]] = []
+    sources: list[dict[str, Any]] = []
+    if any(b in raw for b in tlspolicy.BYTES):
+        found, rsa = tlspolicy.scan(lines)
+        protocols += found
+        sources += rsa
+    if any(b in raw for b in energy.BYTES):
+        found, keys = energy.scan(rel_path, raw, lines)
+        protocols += found
+        sources += keys
+    if energy.is_scl(path.suffix.lower(), raw[:4096]):
+        protocols += energy.scan_scl(lines)
+    if not (protocols or sources):
+        return
+    held = {(f["line"], f["algorithm"]): f for f in source_findings if f.get("path") == rel_path}
+    for item in sources:
+        existing = held.get((item["line"], item["algorithm"]))
+        if existing is not None:
+            if existing.get("key_size") in (None, "undetermined") and item.get("key_size"):
+                existing["key_size"] = item["key_size"]
+            continue
+        item.update(path=rel_path, in_test_code=in_test_code(rel_path))
+        source_findings.append(item)
+        held[(item["line"], item["algorithm"])] = item
+    for asset in protocols:
+        asset["path"] = rel_path
+        protocol_findings.append(asset)
 
 
 # Row 364: a SCHANNEL key whose "Enabled" value is 0 turns the cipher, hash, key exchange or
