@@ -46,10 +46,12 @@ def test_the_curve_named_on_the_line_reaches_the_cbom(tmp_path, name, text, curv
     assert curve in _curves(_cbom(tmp_path, name, text))
 
 
-def test_two_curves_on_one_line_name_none(tmp_path):
+def test_two_curves_on_one_line_are_one_row_each(tmp_path):
+    # Until 0.58.0 such a line named no curve; row 794 makes it one row per curve.
     (tmp_path / "a.py").write_text("c = ec.SECP256R1() if big is False else ec.SECP384R1()\n")
     result = scan_directory(str(tmp_path))
-    assert not [e for e in result["evidence"]["source_code"] if e.get("curve")]
+    assert sorted(e["curve"] for e in result["evidence"]["source_code"] if e.get("curve")) == [
+        "P-256", "P-384"]
 
 
 def test_secp256k1_is_not_p256(tmp_path):

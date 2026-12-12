@@ -49,11 +49,12 @@ def test_python_ecdsa_control_unchanged(tmp_path):
     assert rows and all(o.get("curve") == "secp256k1" for o in rows)
 
 
-def test_two_curves_on_a_line_name_none(tmp_path):
+def test_two_curves_on_a_line_are_one_row_each(tmp_path):
+    # Until 0.58.0 such a line named no curve; row 794 makes it one row per curve.
     (tmp_path / "t.py").write_text(
         "from cryptography.hazmat.primitives.asymmetric import ec\n"
         "CURVES = [ec.SECP256K1(), ec.SECP384R1()]\n")
-    assert all(not o.get("curve") for o in _ec_rows(scan_directory(tmp_path), 2))
+    assert {o["curve"] for o in _ec_rows(scan_directory(tmp_path), 2)} == {"P-384", "secp256k1"}
 
 
 def test_secp256k1_leaves_by_the_cli_and_mcp_tools(tmp_path):

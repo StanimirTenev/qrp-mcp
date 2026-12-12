@@ -73,7 +73,9 @@ opened.
   ec.SECP384R1, "secp256r1": ec.SECP256R1}` gave P-384 alone; the same dictionary over two lines
   gave both. Now each curve (NIST, by OID, secp256k1, Brainpool) of an EC/ECDSA/ECDH row, and each
   parameter set of a post-quantum row (`["ML-DSA-44", "ML-DSA-87"]`), is a row of its own, in every
-  language, and the weaker curve reaches `algorithm_key_sizes`. RSA sizes are not split: a line
+  language, and the weaker curve reaches `algorithm_key_sizes`. **Changed default:** until now
+  a line naming two curves gave its row no curve at all (rows 129, 458), except where one rule
+  had set the first. RSA sizes are not split: a line
   naming two keeps the smallest, as before.
 - **Framework secrets written in configuration** (row 795): an ASP.NET `<machineKey>` whose
   `validationKey`/`decryptionKey` is a hex key (not `AutoGenerate`) gave nothing at all; now each
