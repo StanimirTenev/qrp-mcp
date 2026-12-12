@@ -8662,6 +8662,55 @@ def _acme_key_sizes(items: list[dict[str, Any]]) -> None:
             item["curve"], item["key_size"] = f"P-{m.group(2)}", int(m.group(2))
 
 
+def _curves_named(excerpt: str) -> list[str]:
+    """Every curve a line names, in the order named: the NIST prime curves (and their OIDs),
+    secp256k1 and the Brainpool curves -- the spellings _tag_curves reads."""
+    found: list[tuple[int, str]] = []
+    found += [(m.start(), f"P-{next(g for g in m.groups() if g)}")
+              for m in _NIST_CURVE.finditer(excerpt)]
+    found += [(m.start(), _CURVE_OF_OID[m.group(1)]) for m in _NIST_CURVE_OID.finditer(excerpt)]
+    found += [(m.start(), "secp256k1") for m in _SECP256K1.finditer(excerpt)]
+    found += [(m.start(), f"brainpoolP{m.group(1)}{m.group(2).lower()}1")
+              for m in _BRAINPOOL_CURVE.finditer(excerpt)]
+    return list(dict.fromkeys(name for _, name in sorted(found)))
+
+
+def _split_named_values(items: list[dict[str, Any]]) -> None:
+    """Row 794 (12.12.2026): a line naming several curves, or several parameter sets of one
+    family, is one row per curve or set -- `ACCEPTED_CURVES = {"secp384r1": ec.SECP384R1,
+    "secp256r1": ec.SECP256R1}` was P-384 alone, and the same dictionary over two lines was
+    P-384 and P-256. A row whose curve or set is already one the line does not name, or whose
+    key size was read from the line, is left as it is. RSA sizes are not split: a line naming
+    two sizes keeps its smallest (key_size_on_line), the weaker."""
+    out: list[dict[str, Any]] = []
+    for item in items:
+        family = item.get("algorithm")
+        excerpt = item.get("excerpt") or ""
+        values: list[str] = []
+        field = None
+        if family in ("EC", "ECDSA", "ECDH"):
+            values, field = _curves_named(excerpt), "curve"
+        elif family in _PARAMETER_SETS:
+            rule = _PARAMETER_SETS[family]
+            values = list(dict.fromkeys(rule[1](m) for m in rule[0].finditer(excerpt)))
+            field = "parameter_set"
+        current = item.get(field) if field else None
+        if len(values) < 2 or (current and current not in values):
+            out.append(item)
+            continue
+        for value in values:
+            row = dict(item)
+            row[field] = value
+            if field == "curve":
+                row.pop("key_size", None)
+                if value in _CURVE_SIZE:
+                    row["key_size"] = _CURVE_SIZE[value]
+                elif value == "secp256k1":
+                    row["key_size"] = 256
+            out.append(row)
+    items[:] = out
+
+
 def _tag_curves(items: list[dict[str, Any]]) -> None:
     for item in items:
         if item.get("algorithm") not in ("EC", "ECDSA", "ECDH"):
@@ -9882,6 +9931,8 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         if isinstance(row.get("path"), str) and "in_test_code" not in row:
             row["in_test_code"] = in_test_code(row["path"])
     _join_pins(source_findings + iac_findings, pins)
+    _split_named_values(source_findings)  # row 794
+    _split_named_values(iac_findings)
     _tag_parameter_sets(source_findings + iac_findings)
     _acme_key_sizes(source_findings + iac_findings)
     _tag_curves(source_findings + iac_findings)
