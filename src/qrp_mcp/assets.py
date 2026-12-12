@@ -60,6 +60,11 @@ DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
         "ethers": ("ECDSA",),
         "web3": ("ECDSA",),
         "bitcoinjs-lib": ("ECDSA",),
+        # Row 784: secp256k1 only. tiny-secp256k1 v2 (README): sign/verify and
+        # signSchnorr/verifySchnorr; bip32: HD keys on secp256k1 that sign ECDSA (its Schnorr
+        # methods were not read, so not claimed).
+        "tiny-secp256k1": ("ECDSA", "Schnorr"),
+        "bip32": ("ECDSA",),
         "ethereumjs-util": ("ECDSA",),
         "openpgp": ("RSA", "ECDSA", "ECDH", "EdDSA"),
         "node-jose": ("RSA", "ECDSA", "ECDH"),
