@@ -236,3 +236,12 @@ def test_row_793_a_line_naming_both_parts_anchors_nothing(tmp_path):
 def test_row_793_secp521r1_for_iso15118_20_is_not(tmp_path):
     result = _scan(tmp_path, {"c.sh": "ISO_FOLDER=iso15118_20\nEC_CURVE=secp521r1\n"})
     assert not [r for r in result["evidence"]["protocols"] if r.get("profile_mismatch")]
+
+
+def test_row_793_a_comment_naming_both_curves_is_not(tmp_path):
+    # EVerest Evse15118D20 ISO15118_chargerImpl.cpp: a comment under a line naming -20.
+    text = ("    // because ISO 15118-20 depends on it.\n"
+            "    // (ISO 15118-2 secp256r1 -> TLS 1.2, ISO 15118-20 secp521r1 / Ed448 -> TLS 1.3).\n"
+            "    auto ssl = build_current_ssl_config();\n")
+    result = _scan(tmp_path, {"charger.cpp": text})
+    assert not [r for r in result["evidence"]["protocols"] if r.get("profile_mismatch")]

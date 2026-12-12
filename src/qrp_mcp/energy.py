@@ -239,7 +239,12 @@ def _iso20_mismatch(lines: list[str]) -> list[dict[str, Any]]:
             text = lines[later - 1]
             if later > number and _ISO2_MARK.search(text) and not _ISO20_MARK.search(text):
                 break
-            curve = _P256.search(text.split("#", 1)[0] if text.lstrip()[:1] != "#" else "")
+            # The curve must be set in code: a comment line, or a line that also names -2 or the
+            # curves -20 fixes, says which is which.
+            code = "" if text.lstrip().startswith(("#", "//", "/*", "*")) else text.split("#", 1)[0]
+            if _ISO2_MARK.search(code) or _ISO20_CURVES.search(code):
+                code = ""
+            curve = _P256.search(code)
             if curve and later in flagged:
                 break
             if curve:
