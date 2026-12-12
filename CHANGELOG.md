@@ -4,6 +4,96 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.58.0 (2026-12-12)
+
+The rows are from the fix list (ZA-OPRAVYANE 736, 784, 788-794), each reproduced on 0.57.0 first and
+pinned by a test named `test_row_NNN_*` that fails on 0.57.0 (the new tests were run against a frozen
+copy of 0.57.0 and fail there; the negative cases -- what must stay silent -- pass on both). The
+headline is energy and OT protocols. It comes from a scan of ten public energy repositories
+(libiec61850, lib60870, opendnp3, GuruxDLMS.c, Gurux.DLMS.Python, EVerest, ecog-io/iso15118,
+citrineos-core, the EPRI IEEE 2030.5 client, openleadr-python) with 0.57.0. In that scan
+`evidence.protocols` held TLS versions only, and the substation configuration files were never
+opened.
+
+### Energy and OT protocol profiles (rows 791, 792, 793)
+
+- **Security profiles** are protocols rows: `protocol`, `profile`, `profile_algorithms` (what the
+  profile fixes) and `profile_source` (where that list was read). They cover DLMS/COSEM security
+  suites 0-2 (GuruxDLMS.c `enums.h`) and OCPP security profiles 0-3 (OCA, OCPP Security Operations
+  Guide, January 2026; 0 and 1 have no TLS and say `tls_not_established`). They also cover
+  ISO 15118-2/-20 by message namespace (CharIN TLS implementation guide, 18.04.2026), IEEE 2030.5
+  (TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8), the Modbus/TCP Security role OID, and IEC 62351-3
+  connections built by the mz-automation stacks. DLMS suites 1 and 2 also give the ECDSA and ECDH
+  rows of their curve (P-256, P-384). In the CBOM each profile is a protocol of type `other`:
+  CycloneDX 1.6 and 1.7 have no type for these protocols.
+- **Not invented:** where a profile's algorithms are only in a paid standard (IEC 62351), the row
+  names the profile, `profile_algorithms` is null, and the description says the algorithms are not
+  stated in a public source this scan read. The P-256 curve of IEEE 2030.5 is not given: the
+  source read names only the suite. DNP3 Secure Authentication is not recognised. No open-source
+  implementation was found (opendnp3 has none), and IEEE 1815-2012 is withdrawn and paid.
+- **SCL and the DNP3 device profile are read** (row 792). IEC 61850-6 SCL files (`.icd`, `.cid`,
+  `.scd`, `.iid`, `.ssd`, `.sed`, by their `<SCL` root) were `files_skipped_by_type`: 46 in
+  libiec61850. They are now configuration. Each GOOSE and sampled-value control block is a row
+  with its `securityEnable`. An absent attribute is the schema's default None (SCL 2007B4,
+  `SCL_IED.xsd`) and says so. None means `protection_off`: no IEC 62351-6 authentication or
+  encryption. In libiec61850 all 22 control blocks in the 46 files are None, every one by
+  default (no `securityEnable` written). The DNP3 device profile XML (`DNP3DeviceProfileDocument`, opendnp3's
+  `profile/opendnp3_profile.xml`) is read as configuration; its security section is not
+  interpreted. The row said the `.dnp` files were device profiles. They are not: opendnp3's 93
+  `.dnp` files are binary DNP3 frames for fuzzing, and they stay unread and named.
+- **Profile against algorithm** (row 793): P-256 set in the branch that names ISO 15118-20 is a
+  row with `profile_mismatch: true`, because -20 fixes secp521r1 and Ed448. Josev's and EVerest's
+  `create_certs.sh` set `EC_CURVE=prime256v1  # TODO Check correct version for ISO 15118-20`.
+  The rule reads nearby lines (12, ended by a line naming -2), not the program's flow.
+
+### TLS policies (rows 789, 790)
+
+- **Minimum accepted RSA key size** (`basis: key_size_floor`, `key_size_floor`, `weak_floor`).
+  Spellings: mbed TLS `rsa_min_bitlen`; libiec61850/lib60870 `minKeyLengthInBits = N` and
+  `TLSConfiguration_setMinimumKeyLength`; wolfSSL `SetMinRsaKey_Sz` and `WOLFSSL_MIN_RSA_BITS`;
+  `java.security` `RSA keySize < N`; Go `rsa1024min=0`; and the OpenSSL security level rows of
+  0.55.0, which gain the floor of their level. A literal floor below 2048 also gives an RSA row of
+  that size where the line has no RSA row. The RSA finding then says such keys are accepted. On
+  libiec61850 (`hal/tls/mbedtls3/tls_mbedtls.c:897`, `minKeyLengthInBits = 1024`) the RSA
+  finding moves from RSA-2048 to RSA-1024, weak. A floor read from a variable is not read.
+- **Insecure (legacy) renegotiation allowed** (`basis: insecure_renegotiation`). Spellings:
+  mbed TLS `MBEDTLS_SSL_LEGACY_ALLOW_RENEGOTIATION` (libiec61850 and lib60870 set it); OpenSSL
+  `SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION` and `SSL_OP_LEGACY_SERVER_CONNECT` (also as Python,
+  Node and Ruby constants) and `Options = UnsafeLegacy...`; Apache `SSLInsecureRenegotiation on`;
+  GnuTLS `%UNSAFE_RENEGOTIATION`; JSSE `allowUnsafeRenegotiation=true`; SCHANNEL
+  `AllowInsecureReneg*` = 1. Clearing the option, a `#define` and a comment give nothing.
+
+### Detection
+
+- **Left out of the build is not a use** (row 788): OpenSSL `./Configure no-ml-dsa no-ml-kem
+  no-slh-dsa no-rc4`, `-DOPENSSL_NO_<alg>`, `#define OPENSSL_NO_<alg>` and autoconf
+  `--disable-`/`--without-` are a removal. On google/longfellow-zk these flags were the only
+  ML-KEM lines of the tree, and they made key establishment `hybrid_partial`.
+- **Several curves or parameter sets on one line** (row 794): `ACCEPTED_CURVES = {"secp384r1":
+  ec.SECP384R1, "secp256r1": ec.SECP256R1}` gave P-384 alone; the same dictionary over two lines
+  gave both. Now each curve (NIST, by OID, secp256k1, Brainpool) of an EC/ECDSA/ECDH row, and each
+  parameter set of a post-quantum row (`["ML-DSA-44", "ML-DSA-87"]`), is a row of its own, in every
+  language, and the weaker curve reaches `algorithm_key_sizes`. RSA sizes are not split: a line
+  naming two keeps the smallest, as before.
+- **secp256k1 packages** (row 784): `tiny-secp256k1` (ECDSA, Schnorr) and `bip32` (ECDSA) are in
+  the npm library table.
+- Row 736: no `SyntaxWarning` on Python 3.12+ (a docstring escape).
+
+### Not in this release
+
+- Rows 772-783 and 785-787 of the fix list (TLS 1.3 off and post-quantum groups; Postfix groups;
+  keys in unknown files; weak lines; scanner configuration files; Maven versions; build output,
+  own package name, string literals and test code in the role summary; Falcon parameter sets;
+  `#[cfg(test)]` in Rust). They are left for the next batch.
+- Row 784's second half (naming an injected implementation, `initEccLib`) is not done.
+- Sources. The energy profiles' sources were read on 11.12.2026 for the energy research, and
+  `SCL_IED.xsd` (2007B4, the `securityEnable` default) on 12.12.2026. The TLS setting names of rows
+  789 and 790 (mbed TLS, OpenSSL, wolfSSL, GnuTLS, JSSE, Apache, SCHANNEL, Go) were written from
+  each project's documented API. They were not re-read for this release; only the libiec61850 and
+  lib60870 lines were seen in code.
+- The energy profile rules ran on the ten repositories above. Because the corpus regression has no
+  energy repository, they were checked by hand there; no other measurement is claimed.
+
 ## 0.57.0 (2026-12-08)
 
 The rows are from the fix list (ZA-OPRAVYANE 704-735), each reproduced on 0.56.0 first and pinned

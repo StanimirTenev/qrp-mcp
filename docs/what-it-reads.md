@@ -721,3 +721,69 @@ nor the exit code.
   weak generator by data flow to sensitive use, and Sonar S2245 reports one in a security context
   (crypto imports or key-related names nearby, a co-location heuristic described here, not
   reused). No code or keyword list is taken from any of them.
+
+### Readings added in 0.58.0
+
+- **Energy and OT protocol profiles** (rows 791, 793): a protocols row per place a stack sets or
+  names its protocol's security profile, with `protocol` (`dlms`, `ocpp`, `iso15118`,
+  `ieee2030.5`, `modbus`, `iec62351`, `iec61850`), `profile`, `profile_algorithms` (what the
+  profile fixes) and `profile_source` (where that list was read). In the CBOM it is a protocol of
+  type `other`; CycloneDX 1.6 and 1.7 have no type for these protocols.
+  - DLMS/COSEM security suites, `DLMS_SECURITY_SUITE_V0`..`V2` and `SecuritySuite.SUITE_0`..`2`
+    (`Suite0`..`2`), in a file that names DLMS or Gurux: suite 0 AES-GCM-128 and AES-128 key wrap,
+    suite 1 adds ECDSA and ECDH on P-256 with SHA-256, suite 2 is AES-GCM-256 with ECDSA and ECDH
+    on P-384, SHA-384 and AES-256 key wrap (GuruxDLMS.c `enums.h`). Suites 1 and 2 also give the
+    ECDSA and ECDH rows of their curve: a declaration where the suite is assigned, defined or a
+    `case` label, a reference where it is compared (`profile_basis`).
+  - OCPP security profiles, a `SecurityProfile` / `security_profile` / `securityProfile` given a
+    literal value (not compared) in a file that names OCPP or under a path that does: 1 HTTP Basic
+    without TLS, 2 TLS with Basic, 3 TLS with client certificates (OCA, OCPP Security Operations
+    Guide, January 2026); 0 is no OCPP profile (libocpp reads it as no authentication and no TLS).
+    0 and 1 carry `tls_not_established`. The TLS suites of 2 and 3 are not fixed by the profile.
+  - ISO 15118 by the message namespace a stack offers (`urn:iso:15118:2:2013:MsgDef`,
+    `urn:iso:std:iso:15118:-20:...`): -2 is TLS 1.2 with ECDH(E)-ECDSA AES-128-CBC SHA-256 suites
+    and secp256r1; -20 is TLS 1.3 with mutual authentication, ECDSA secp521r1 and Ed448 (CharIN,
+    Implementation guide for TLS with ISO 15118, 18.04.2026).
+  - IEEE 2030.5 by `urn:ieee:std:2030.5:ns`: the suite TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8 (EPRI's
+    reference client); the curve is not stated in that source and is not given.
+  - Modbus/TCP Security by its role OID `1.3.6.1.4.1.50316.802.1`: TLS 1.2 or later with an RSA
+    key exchange suite required (R-39 of the Modbus specification).
+  - IEC 62351-3 by the mz-automation calls that build such a connection
+    (`IedServer_createWithTlsSupport`, `IedConnection_createWithTlsSupport`,
+    `CS104_Connection_createSecure`, `CS104_Slave_createSecure`): `profile_algorithms` is null;
+    the tables are in the paid standard.
+  - Not recognised: DNP3 Secure Authentication. No open-source implementation was found, and its
+    algorithms are in IEEE 1815-2012, which is withdrawn and paid.
+  - **Profile against algorithm** (row 793): a P-256 curve set within the 12 lines after a line
+    naming ISO 15118-20 (the name may be the author's comment), before a line naming ISO 15118-2,
+    is a row with `profile_mismatch: true`. A line naming both parts, or secp521r1/Ed448, anchors
+    nothing. It is a reading of nearby lines, not of the program's flow.
+- **SCL and DNP3 device profiles** (row 792): IEC 61850-6 SCL files (`.icd`, `.cid`, `.scd`,
+  `.iid`, `.ssd`, `.sed`, recognised by `<SCL`) and the DNP3 device profile XML
+  (`DNP3DeviceProfileDocument`) are read as configuration. In SCL (schema 2007B4) each
+  `GSEControl` and `SampledValueControl` is a row with its `securityEnable` (None, Signature,
+  SignatureAndEncryption); an absent attribute is the schema's default None and says
+  `default_applied`; None is `protection_off` -- the messages carry no IEC 62351-6 authentication
+  or encryption. `GOOSESecurity`, `SMVSecurity` and `McSecurity` are rows too. The device profile's
+  own security section is not interpreted (its schema was not read). A `.dnp` file that is not XML
+  (opendnp3's 93 fuzzing frames) stays unread and named.
+- **Minimum accepted RSA key size** (row 789): `basis: key_size_floor`, `key_size_floor` in bits
+  (0: no floor) and `weak_floor` below 2048. mbed TLS `rsa_min_bitlen`, libiec61850/lib60870
+  `minKeyLengthInBits = N` and `TLSConfiguration_setMinimumKeyLength`, wolfSSL
+  `SetMinRsaKey_Sz` and `WOLFSSL_MIN_RSA_BITS`, `java.security` `RSA keySize < N`, Go
+  `rsa1024min=0`, and the OpenSSL security level rows (level 1: 1024). A floor below 2048 set by a
+  literal also gives an RSA row of that size where the line has no RSA row, so the RSA finding says
+  that such keys are accepted. A floor read from a variable is not read.
+- **Insecure renegotiation** (row 790): `basis: insecure_renegotiation`. mbed TLS
+  `MBEDTLS_SSL_LEGACY_ALLOW_RENEGOTIATION`, OpenSSL `SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION` /
+  `SSL_OP_LEGACY_SERVER_CONNECT` (also Python, Node and Ruby constants) and `Options =
+  UnsafeLegacyRenegotiation` / `UnsafeLegacyServerConnect`, Apache `SSLInsecureRenegotiation on`,
+  GnuTLS `%UNSAFE_RENEGOTIATION`, JSSE `sun.security.ssl.allowUnsafeRenegotiation=true`, SCHANNEL
+  `AllowInsecureRenegoClients`/`Servers` = 1. Clearing the option, a `#define` and a comment give
+  nothing.
+- **Left out of the build** (row 788): `no-<alg>` on OpenSSL's Configure line, `-DOPENSSL_NO_<alg>`,
+  `#define OPENSSL_NO_<alg>`, `--disable-<alg>` and `--without-<alg>` are a removal (`ban`), not a
+  use. `#ifndef OPENSSL_NO_RSA` is a guard and stays as it was.
+- **Several values on one line** (row 794): a line naming several curves (an EC, ECDSA or ECDH
+  row) or several parameter sets of one post-quantum family is one row per curve or set; before,
+  the row took the first curve named, or none. RSA sizes are not split (the smallest is kept).
