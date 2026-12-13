@@ -8307,6 +8307,14 @@ _PARAMETER_SETS: dict[str, tuple[re.Pattern[str], Any]] = {
     # ... sntrup1277; OpenSSH's sntrup761x25519-sha512), release 3d.
     "NTRU": (re.compile(r"(?<![a-z])sntrup[-_]?(653|761|857|953|1013|1277)(?!\d)", re.I),
              lambda m: f"sntrup{m.group(1)}"),
+    # FrodoKEM: the size and the variant that generates the matrix A, `976-AES` -- the form the
+    # registry hybrids give their FrodoKEM half (row 548). liboqs's `FrodoKEM-976-AES` and
+    # `OQS_KEM_alg_frodokem_976_aes`, PQClean's `FRODOKEM976AES`, oqs-provider's `frodo976aes`.
+    # The ephemeral eFrodoKEM (liboqs `eFrodoKEM-1344-SHAKE`, `OQS_KEM_alg_efrodokem_1344_shake`)
+    # is a parameter set of its own in the FrodoKEM specification and carries its name.
+    "FrodoKEM": (re.compile(r"(?<![a-z])(e?)frodo(?:kem)?[-_]?(640|976|1344)[-_]?(aes|shake)"
+                            r"(?![a-z0-9])", re.I),
+                 lambda m: f"{'eFrodoKEM-' if m.group(1) else ''}{m.group(2)}-{m.group(3).upper()}"),
 }
 
 

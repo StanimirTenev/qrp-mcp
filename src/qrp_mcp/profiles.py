@@ -1059,9 +1059,12 @@ def source(profile: str) -> dict[str, str]:
 
 def parameter_set_name(item: dict[str, Any]) -> str:
     """`ML-KEM-768` from an occurrence's family and `parameter_set` (`768`, or a certificate's
-    `ML-DSA-65`)."""
+    `ML-DSA-65`). FrodoKEM's ephemeral sets carry their own name (`eFrodoKEM-1344-SHAKE`) and
+    come back as they are."""
     family, said = str(item.get("algorithm")), str(item["parameter_set"])
-    return said if said.startswith(f"{family}-") else f"{family}-{said}"
+    if said.startswith(f"{family}-") or (family == "FrodoKEM" and said.startswith("eFrodoKEM-")):
+        return said
+    return f"{family}-{said}"
 
 
 def standing(profile: str, family: str) -> dict[str, Any] | None:
