@@ -6,7 +6,7 @@ import re
 import time
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version as _pkg_version
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
@@ -965,7 +965,8 @@ def _tls_listeners(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
                 # Linked only where the written path is a file read: relative to the root or
                 # to this file's directory. An absolute path, or a file of the same name
                 # elsewhere, links nothing.
-                linked = sorted({c for c in (named, str(Path(rel).parent / named))
+                # Row 754: as posix, the form `read` holds, on Windows too.
+                linked = sorted({c for c in (named, str(PurePosixPath(rel).parent / named))
                                  if not named.startswith("/") and c in read})
                 same_name = sorted(f for f in read if f.rsplit("/", 1)[-1]
                                    == named.rsplit("/", 1)[-1] and f not in linked)
@@ -1119,11 +1120,11 @@ def _trust_stores(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
         # (`@raw/my_ca`) is the file res/raw/my_ca.* beside the configuration's res/xml/.
         android = suffix == "xml" and any("<network-security-config" in t for t in lines)
         if android:
-            res = str(Path(rel).parent.parent)
+            res = str(PurePosixPath(rel).parent.parent)     # row 754: posix, as `read` is
             for n, src in assets.android_trust_anchors(lines):
                 linked = sorted(f for f in read if src.startswith("@raw/")
-                                and str(Path(f).parent) == f"{res}/raw"
-                                and Path(f).stem == src[len("@raw/"):])
+                                and str(PurePosixPath(f).parent) == f"{res}/raw"
+                                and PurePosixPath(f).stem == src[len("@raw/"):])
                 places.append(_trust_place(rel, n, "certificates src (Android network security "
                                            "configuration)", src, read, anchors, linked))
         for n, line in enumerate(lines, 1):
@@ -1154,7 +1155,8 @@ def _trust_place(rel: str, n: int, setting: str, named: str | None, read: set[st
                  anchors: dict[str, list[dict[str, Any]]],
                  linked: list[str] | None = None) -> dict[str, Any]:
     if linked is None:
-        linked = sorted({c for c in (named, str(Path(rel).parent / named))
+        # Row 754: as posix, the form `read` holds, on Windows too.
+        linked = sorted({c for c in (named, str(PurePosixPath(rel).parent / named))
                          if named and not named.startswith("/") and c in read}) if named else []
     return {
         "path": rel, "line": n, "in_test_code": detectors.in_test_code(rel),

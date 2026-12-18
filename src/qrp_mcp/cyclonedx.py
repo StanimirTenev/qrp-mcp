@@ -415,6 +415,22 @@ def _flatten(value: Any, path: str = "") -> list[tuple[str, str]]:
     return [(path, str(value))]
 
 
+# Row 749: the corpus digest the CBOM carries, over the files with CRLF folded to LF.
+CONTENT_DIGEST_BASIS = (
+    "over the files read with CRLF folded to LF, so one tree checked out with CRLF (Windows) "
+    "and with LF gives one document; the digest over the raw bytes is in the scan result's "
+    "coverage.corpus.content_digest")
+
+
+def _cbom_corpus(coverage: dict[str, Any]) -> dict[str, Any]:
+    corpus = {**coverage["corpus"], "target": _target_name(coverage), "target_basis": TARGET_BASIS}
+    folded = corpus.pop("content_digest_crlf_as_lf", None)
+    if folded:
+        corpus["content_digest"] = folded
+        corpus["content_digest_basis"] = CONTENT_DIGEST_BASIS
+    return corpus
+
+
 def _target_name(coverage: dict[str, Any]) -> str:
     target = str(coverage["corpus"]["target"]).replace("\\", "/").rstrip("/")
     return target.rsplit("/", 1)[-1] or target
@@ -1761,8 +1777,7 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
             {"name": f"{NS}coverage:{name}", "value": value}
             for name, value in _flatten({
                 **coverage, "window": WINDOW_NOT_CARRIED,
-                "corpus": {**coverage["corpus"], "target": _target_name(coverage),
-                           "target_basis": TARGET_BASIS}})
+                "corpus": _cbom_corpus(coverage)})
         ] + [{"name": f"{NS}timestamp_basis", "value": timestamp_basis}] + (
             # The fingerprint of the normalised findings (row 178), as the scan result has it.
             [{"name": f"{NS}findings_fingerprint:sha256",

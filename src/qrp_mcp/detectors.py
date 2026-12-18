@@ -2871,6 +2871,12 @@ _LINK_STUB = ("a symbolic link in git (index mode 120000) checked out as a text 
               "its target, as git does with core.symlinks=false; counted as the link is")
 
 
+def _folded_part(part: str, raw: dict[str, str], folded: dict[str, str]) -> str:
+    """Row 749: a `path\0digest` part of the corpus digest with the CRLF-folded digest."""
+    rel, _, value = part.partition("\0")
+    return f"{rel}\0{folded[rel]}" if raw.get(rel) == value and rel in folded else part
+
+
 def _git_link_stubs(repo_path: Path) -> set[str]:
     """Paths under repo_path that git records as links and that are regular files here."""
     from .coverage import _run_git
@@ -10092,6 +10098,12 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         # and wherever it sits.
         "corpus_digest": "sha256:" + hashlib.sha256(
             "\n".join(sorted(content_parts)).encode("utf-8", "surrogatepass")).hexdigest(),
+        # Row 749: the same, with each file read taken by its digest with CRLF folded to LF
+        # (file_digests_lf, row 429): one tree checked out with CRLF on Windows and LF here.
+        # Equal to corpus_digest where no file read holds a CRLF.
+        "corpus_digest_crlf_as_lf": "sha256:" + hashlib.sha256("\n".join(sorted(
+            _folded_part(part, file_digests, file_digests_lf) for part in content_parts
+        )).encode("utf-8", "surrogatepass")).hexdigest(),
         # Files found under the path, excluding the vendored and build directories in
         # EXCLUDED_DIRS. present = scanned + unreadable + skipped, always.
         "files_present": files_present,

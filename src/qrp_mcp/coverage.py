@@ -400,8 +400,10 @@ def _run_git(where: Path, *args: str) -> subprocess.CompletedProcess:
     fsmonitor off regardless of what the repository's own config says.
     """
     command, env = _git_command(where, *args)
+    # Row 753: git writes paths as UTF-8 bytes; read with the locale's code page (cp1251 on a
+    # Bulgarian Windows) `връзка.pem` was another name, and its link was read as a certificate.
     return subprocess.run(command, capture_output=True, text=True, timeout=10, check=False,
-                          env=env)
+                          env=env, encoding="utf-8", errors="surrogateescape")
 
 
 def _start_git(where: Path, *args: str) -> subprocess.Popen | None:
@@ -409,7 +411,7 @@ def _start_git(where: Path, *args: str) -> subprocess.Popen | None:
     command, env = _git_command(where, *args)
     try:
         return subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, env=env)
+                                text=True, env=env, encoding="utf-8", errors="surrogateescape")
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -613,6 +615,10 @@ def build(
             # can check; it is not identity -- two subdirectories share a commit,
             # and an ignored file the scan reads leaves the tree reporting clean.
             "content_digest": scan_result.get("corpus_digest"),
+            # Row 749: the same over the files with CRLF folded to LF, the identity the CBOM
+            # carries, so one tree checked out on Windows and on Linux gives one CBOM.
+            **({"content_digest_crlf_as_lf": scan_result["corpus_digest_crlf_as_lf"]}
+               if scan_result.get("corpus_digest_crlf_as_lf") else {}),
         },
         "window": {
             "started_at": started_at,
