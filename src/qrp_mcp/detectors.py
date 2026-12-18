@@ -9454,7 +9454,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         ike_rows += wg_rows
         embedded_key_findings.extend({**k, "path": rel_path} for k in wg_keys)
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
-        embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
+        if ike.may_hold_ppk(lines):  # row 752
+            embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
         if path.suffix.lower() in (".json", ".yaml", ".yml") and re.search(rb"(?i)priv", raw):
             embedded_key_findings.extend({**k, "path": rel_path}
                                          for k in named_private_keys(
