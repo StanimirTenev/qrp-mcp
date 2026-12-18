@@ -306,3 +306,26 @@ def test_a_hash_named_only_by_an_identifier_is_counted_but_has_no_role(tmp_path)
     summary = result["summary"]
     assert summary["total_findings"] == len(result["findings"]), summary
     assert "MD5" not in summary["by_role"].get("undetermined", {}).get("families", []), summary["by_role"]
+
+
+@must_not_flip
+def test_a_shell_default_after_colon_dash_is_not_a_removal(tmp_path):
+    result = scan(tmp_path, {"k.sh": "#!/bin/sh\nssh-keygen -t ${T:-ed25519}\n"})
+    rows_ = [e for e in at(result, "k.sh", 2) if e.get("algorithm") == "Ed25519"]
+    assert rows_ and all(e["evidence_kind"] != "ban" for e in rows_), show(rows_)
+
+
+@must_not_flip
+def test_a_cipher_string_removal_after_colon_is_a_ban(tmp_path):
+    result = scan(tmp_path, {"tls.c": 'void f(SSL_CTX *c) { SSL_CTX_set_cipher_list(c, "HIGH:-ECDH"); }\n'})
+    ecdh = [e for e in at(result, "tls.c", 1) if e.get("algorithm") == "ECDH"]
+    assert all(e["evidence_kind"] == "ban" for e in ecdh), show(ecdh)
+
+
+def test_an_identifier_of_a_hash_alone_reads_no_quantum_vulnerable_detected(tmp_path):
+    # K26a, stated: a tree whose only finding is a hash named by an identifier now reads
+    # `no_quantum_vulnerable_detected` (35d667b counted nothing and read `unknown`).
+    result = scan(tmp_path, {"util.c": "#include <openssl/evp.h>\nint md5_digest_len = 16;\n"}, control=False)
+    summary = result["summary"]
+    held = summary.get("readiness_not_established") or {}
+    assert "no_quantum_vulnerable_detected" in (summary["pqc_readiness"], held.get("would_read")), summary

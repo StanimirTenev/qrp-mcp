@@ -4069,8 +4069,10 @@ def _is_banned_here(line: str, position: int, in_denial_block: bool = False,
     # Row 857: an OpenSSL cipher string in code, `SSL_CTX_set_cipher_list(c, "DEFAULT:!ECDH")`:
     # a `!` that opens a string or follows a `:` strikes the entry out, and a `-` after a `:`
     # removes it, whatever the call is named. In code `!` is negation, so only these two places.
+    # A shell default, `${T:-ed25519}`, is the value, not a removal.
     if start > 0 and (line[start:start + 1] == "!" and line[start - 1] in ":\"'"
-                      or line[start:start + 1] == "-" and line[start - 1] == ":"):
+                      or line[start:start + 1] == "-" and line[start - 1] == ":"
+                      and not re.search(r"\$\{\w*:$", line[:start])):
         return True
     if not _line_fact(1, line, _is_a_list_line):
         return False
