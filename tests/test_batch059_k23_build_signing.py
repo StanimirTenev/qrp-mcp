@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-from _batch059 import at, fails_until, must_not_flip, scan, show
+from _batch059 import at, must_not_flip, scan, show
 
 pytestmark = pytest.mark.batch059
 
@@ -41,7 +41,6 @@ def _names(items):
     return " ".join(f"{e.get('algorithm')} {e.get('key_algorithm')} {e.get('curve')}" for e in items)
 
 
-@fails_until("912")
 @pytest.mark.parametrize("path, line, family", [
     ("image-commands.mk", 2, "Ed25519"),
     ("sign.sh", 2, "Ed25519"),
@@ -65,7 +64,6 @@ def test_912_openssl_ecparam_stays_ec_p256(tmp_path):
         assert any(e.get("algorithm") == "EC" for e in found), show(found)
 
 
-@fails_until("737")
 def test_737_signing_in_regress_unittests_is_not_a_ci_pipeline(tmp_path):
     path = "regress/unittests/sshsig/mktestdata.sh"
     result = scan(tmp_path, {path: "#!/bin/sh\nssh-keygen -t rsa -C \"RSA test\" -N \"\" -f rsa -m PEM\n"

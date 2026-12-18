@@ -156,6 +156,9 @@ SIGNING_SCRIPT_EXTENSIONS = {".sh", ".bash", ".zsh", ".ksh", ".bat", ".cmd",
                              # sign/NET closure (zatv-a): a VB.NET project signs as a C# one does.
                              ".vbproj"}
 
+# Row 912: read for signing steps as a .mk file is.
+MAKEFILE_NAMES = {"Makefile", "makefile", "GNUmakefile"}
+
 # The same files that carry no extension at all.
 CONFIG_FILENAMES = {"sshd_config", "ssh_config", "ssl.conf", "krb5.conf",
                     # The JDK's own policy file: it names algorithms, and
@@ -708,6 +711,14 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("ECDSA", "ECDSA named by Apple CryptoKit", re.compile(r"\bP(?:256|384|521)\.Signing\b")),
     ("ECDH", "ECDH named by Apple CryptoKit", re.compile(r"\bP(?:256|384|521)\.KeyAgreement\b")),
     ("Ed25519", "Ed25519 named by Apple CryptoKit", re.compile(r"\bCurve25519\.Signing\b")),
+    # Row 912: OpenWrt's usign signs, verifies and makes keys with Ed25519 only (usign c4c72b1
+    # main.c usage `-V: verify`, `-S: sign`, `-G: generate a new keypair`; edsign_sign,
+    # edsign_verify), and ucert appends (`-A`) and issues (`-I`) through it (ucert.c usign_s,
+    # usign_v). The name of the algorithm is on none of these lines.
+    ("Ed25519", "Ed25519 by OpenWrt's usign, which signs, verifies and makes keys only with Ed25519",
+     re.compile(r"\busign\b[^|;&\n]*\s-[SGV](?=\s|$)")),
+    ("Ed25519", "Ed25519 by OpenWrt's ucert, which signs and verifies through usign (Ed25519)",
+     re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
     ("EC", "EC named by the Apple Security framework", re.compile(
         r"\bkSecAttrKeyType(?:ECSECPrimeRandom|EC)\b")),
     # Row 528 (audit #39): its RSA key type, which read as an identifier, "named but not used".
@@ -2168,6 +2179,15 @@ SIGNING_COMMAND_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("openssl_cert_sign", re.compile(
         r"\bopenssl\s+ca(?=\s|$)(?![^|;&\n]*\s-(?:revoke|status|updatedb)\b)")),
     ("openssl_cert_sign", re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-(?:x509|CA)(?:\s|=|$))")),
+    # Row 912, OpenWrt's build: usign(1) `-S` signs (Ed25519 only); ucert `-A` appends a usign
+    # signature to a certificate chain and `-I` issues one; fwtool `-S <file>: Append signature
+    # file to firmware image` (fwtool.c), the signature another step made; apk v3 `mkndx
+    # --sign KEY` / `--sign-key KEY` signs the package index with that key.
+    ("usign_sign", re.compile(r"\busign\b[^|;&\n]*\s-S(?=\s|$)")),
+    ("ucert_sign", re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
+    ("fwtool_sign", re.compile(r"\bfwtool\b[^|;&\n]*\s-S(?=\s)")),
+    # `,--sign` too: OpenWrt writes it inside `$(if $(CONFIG_SIGNED_PACKAGES),--sign KEY,)`.
+    ("apk_sign", re.compile(r"\bapk\s+(?:[^|;&\n]*[\s,])?--sign(?:-key)?(?=[\s=])")),
 ]
 
 # Row 479: encryption to a public key from a script -- the backups kept longest. The recipient
@@ -2240,7 +2260,8 @@ _TPM2_FAMILY = {"rsassa": "RSA", "rsapss": "RSA", "ecdsa": "ECDSA", "sm2": "SM2"
 _JAVA_PKCS11 = re.compile(r"\s-storetype\s+[\"']?PKCS11\b|\s-(?:providerName|addprovider)\s+[\"']?SunPKCS11"
                           r"|\s-providerClass\s+[\"']?sun\.security\.pkcs11\.SunPKCS11\b", re.I)
 _P11_MECHANISM = re.compile(r"\s(?:-m|--mechanism)(?:\s+|=)([A-Za-z0-9_-]+)")
-_WHOLE_VARIABLE = re.compile(r"^(?:\$\d+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|%[A-Za-z_]\w*%)$")
+# Row 912: and a make variable, `$(BUILD_KEY_APK_SEC)`.
+_WHOLE_VARIABLE = re.compile(r"^(?:\$\d+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|\$\([A-Za-z_]\w*\)|%[A-Za-z_]\w*%)$")
 
 # (algorithm, description, compiled regex) for key algorithms declared in IaC syntax
 # (Terraform tls_private_key/aws_kms_key resources, cert-manager Certificate manifests) --
@@ -7205,6 +7226,10 @@ _GPG_RECIPIENT_UID = re.compile(r"\s(?:-r|--recipient)(?:\s+|=)(\"[^\"]*\"|'[^']
 GPG_UID = "gpg user id "
 
 
+_OPENSSL_CURVE_NIST = {"prime256v1": "P-256", "secp256r1": "P-256", "secp384r1": "P-384",
+                       "secp521r1": "P-521"}
+
+
 def _generated_type(line: str) -> tuple[str, str, str] | None:
     """(path as written, what is generated, tool) for a key generation on this line."""
     k = _keytool_generation(line)
@@ -7240,7 +7265,10 @@ def _generated_type(line: str) -> tuple[str, str, str] | None:
         return m.group(1), f"RSA-{bits.group(1)}" if bits else "RSA", "openssl genrsa"
     m = _GEN_ECPARAM.search(line)
     if m:
-        return m.group(2), f"EC {m.group(1)}", "openssl ecparam -genkey"
+        # Row 912: the NIST name beside OpenSSL's (`EC prime256v1 (P-256)`).
+        nist = _OPENSSL_CURVE_NIST.get(m.group(1).lower())
+        return m.group(2), f"EC {m.group(1)}" + (f" ({nist})" if nist else ""), \
+            "openssl ecparam -genkey"
     m = _GEN_REQ_NEWKEY.search(line)
     if m:
         kind = m.group(1).lower()
@@ -7254,6 +7282,14 @@ def _generated_type(line: str) -> tuple[str, str, str] | None:
         return m.group(2), f"{what}-{bits.group(1)}" if bits and what == "RSA" else what, \
             "ssh-keygen -t"
     return None
+
+
+# Row 912: a whole named variable -- not `$1`, `$@` -- as _generated_keys keys it, per file.
+_NAMED_VARIABLE = re.compile(r"^(?:\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|\$\([A-Za-z_]\w*\))$")
+
+
+def _variable_key(path: str, written: str) -> str:
+    return f"{path}\0{written}"
 
 
 def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
@@ -7270,9 +7306,14 @@ def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
             continue
         written, what, tool = got
         written = written.strip("\"'")
+        said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
+        if _NAMED_VARIABLE.match(written):
+            # Row 912: a key written to a named variable (`-out $(BUILD_KEY_APK_SEC)`) is the
+            # key a step of the same file names by the same variable.
+            out.setdefault(_variable_key(place[0], written), said)
+            continue
         if not written or "$" in written or "{" in written:
             continue
-        said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
         if written.startswith(GPG_UID):
             out.setdefault(written, said)
             continue
@@ -7312,6 +7353,11 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
             values = [m.group(1) for m in _SSH_SIGN_KEY.finditer(step.get("excerpt", ""))]
         elif step.get("command_type") == "openssl_cert_sign":
             values = _cert_signing_key(step.get("excerpt", ""))
+        elif step.get("command_type") == "apk_sign":
+            # Row 912: apk's `--sign KEY` / `--sign-key KEY`, read in scan_ci_file.
+            values = [step.pop("_key_written")] if step.get("_key_written") else []
+        elif step.get("command_type") in _TOOL_FAMILY:
+            values = []
         written = next((v.strip("\"'") for v in values if not v.startswith("-")), "")
         found = None
         uri = _KEY_URI.match(written)
@@ -7360,7 +7406,65 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
                     and path in generated):
                 step["key_algorithm"] = generated[path]
                 step["key_algorithm_basis"] = "generated_in"
+            elif (generated and path and _NAMED_VARIABLE.match(path)
+                  and _variable_key(step["path"], path) in generated):
+                step["key_algorithm"] = generated[_variable_key(step["path"], path)]
+                step["key_algorithm_basis"] = "generated_in"
+            if step["command_type"] in _TOOL_FAMILY:
+                # Row 912: the tool signs with one algorithm only.
+                step["key_algorithm"] = _TOOL_FAMILY[step["command_type"]]
+                step["key_algorithm_basis"] = "the_tool"
         step["key_location"] = _key_location(step, written if uri else "")
+
+
+# Row 912: the families a tool signs with whatever its key (usign c4c72b1 main.c, edsign;
+# ucert.c signs and verifies through usign_s/usign_v).
+_TOOL_FAMILY = {"usign_sign": "Ed25519, the only algorithm usign signs with",
+                "ucert_sign": "Ed25519, through usign, the only algorithm it signs with"}
+_APK_SIGN_KEY = re.compile(
+    r"[\s,]--sign(?:-key)?(?:\s+|=)(\"[^\"\n]*\"|'[^'\n]*'|\$\([A-Za-z_]\w*\)|(?!-)[^\s;|&)]+)")
+# Row 912: the signature file a usign (`-x FILE`, else `<-m FILE>.sig`) or ucert (`-c FILE`) step
+# writes, which fwtool -S appends to an image.
+_USIGN_SIG_FILE = re.compile(r"\s-x\s+(\S+)")
+_USIGN_MESSAGE = re.compile(r"\s-m\s+(\S+)")
+_UCERT_CHAIN = re.compile(r"\s-c\s+(\S+)")
+_FWTOOL_SIG = re.compile(r"\s-S\s+(\S+)")
+
+
+_SIGNATURE_FILE_STEPS = ("usign_sign", "ucert_sign", "fwtool_sign")
+
+
+def _signature_file(kind: str, segment: str) -> str | None:
+    """The signature file a usign or ucert command writes, or the one fwtool -S appends."""
+    if kind == "usign_sign":
+        sig, msg = _USIGN_SIG_FILE.search(segment), _USIGN_MESSAGE.search(segment)
+        written = sig.group(1) if sig else (msg.group(1).strip("\"'") + ".sig" if msg else None)
+    else:
+        m = (_UCERT_CHAIN if kind == "ucert_sign" else _FWTOOL_SIG).search(segment)
+        written = m.group(1) if m else None
+    return written.strip("\"'") if written else None
+
+
+def _link_fwtool_signatures(ci_findings: list[dict[str, Any]]) -> None:
+    """Row 912: `fwtool -S FILE` appends the signature a usign or ucert step of the same file
+    wrote to FILE; the step's key is that signature's."""
+    made: dict[tuple[str, str], list[tuple[int, str]]] = {}
+    for step in ci_findings:
+        kind = step.get("command_type")
+        written = step.get("_signature_file")
+        if kind != "fwtool_sign" and written:
+            made.setdefault((step["path"], written), []).append((step["line"], (
+                f"Ed25519, the {kind.split('_')[0]} signature written at {step['path']}:{step['line']}")))
+    for step in ci_findings:
+        read = step.pop("_signature_file", None)
+        if step.get("command_type") != "fwtool_sign":
+            continue
+        # The nearest step at or before this one that wrote the file (one continued line holds
+        # all three in OpenWrt, so the same line counts).
+        before = [said for line, said in made.get((step["path"], read), []) if line <= step["line"]]
+        if before:
+            step["key_algorithm"] = before[-1]
+            step["key_algorithm_basis"] = "signature_file"
 
 
 _JARSIGNER_KEYSTORE = re.compile(r"\s-keystore\s+[\"']?([^\s\"';|&]+)")
@@ -7562,13 +7666,24 @@ def scan_ci_file(path: Path, rel_path: str,
             # not read on a comment line (#, REM, ::, <!--). The older tools are as they were.
             if command_type in _WINDOWS_SIGNING_TOOLS and _SCRIPT_COMMENT.match(line):
                 continue
-            if pattern.search(line):
+            match = pattern.search(line)
+            if match:
                 findings.append({
                     "path": rel_path,
                     "line": line_no,
                     "command_type": command_type,
                     "excerpt": line.strip()[:200],
                 })
+                if command_type == "apk_sign":
+                    # Row 912: the key, from the whole command (OpenWrt's is past the excerpt).
+                    key = _APK_SIGN_KEY.search(line[match.start():])
+                    if key:
+                        findings[-1]["_key_written"] = key.group(1)
+                if command_type in _SIGNATURE_FILE_STEPS:
+                    # Row 912: from the whole command, not the cut excerpt: in OpenWrt the
+                    # three steps are one continued line.
+                    findings[-1]["_signature_file"] = _signature_file(
+                        command_type, re.split(r"[|;&]", line[match.start():])[0])
                 # Row 382: signtool's file digest, `/fd SHA1`; and the other Windows tools'.
                 digest = (_SIGNING_DIGEST[command_type].search(line) if command_type in _SIGNING_DIGEST
                           else None)
@@ -9509,7 +9624,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                              if a.get("path") == rel_path}
             protocol_findings.extend(a for a in cnf_protocols
                                      if (a["line"], a["version"]) not in held_versions)
-        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS:
+        # Row 912: a Makefile signs as a .mk does (OpenWrt package/Makefile: usign, apk --sign).
+        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS or path.name in MAKEFILE_NAMES:
             ci_findings.extend(scan_ci_file(path, rel_path, lines))
         # HAProxy listeners and unverified backends (HAProxy, nginx): see
         # assets.scan_tls_listeners.
@@ -10050,6 +10166,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
     ci_findings[:] = [f for f in ci_findings if not f.get("_generation")]
     _link_signing_keys(ci_findings, key_files,
                        _generated_keys(generations + source_findings + ci_findings))
+    _link_fwtool_signatures(ci_findings)
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(

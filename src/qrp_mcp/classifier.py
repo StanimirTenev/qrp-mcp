@@ -1022,6 +1022,18 @@ def _certificate_algorithms(certificate: dict[str, Any]) -> tuple[str | None, st
     return sig, pub, key_size
 
 
+# Row 737: a signing step in a test script (OpenSSH regress/unittests/sshsig/mktestdata.sh) is
+# not in a CI pipeline; its source says so.
+TEST_SCRIPT_SOURCE = "repo_test_script"
+
+
+def _signing_source(item: dict[str, Any]) -> str:
+    from .detectors import is_ci_config_path   # detectors imports this module
+    if item.get("in_test_code") and not is_ci_config_path(str(item.get("path") or "")):
+        return TEST_SCRIPT_SOURCE
+    return "repo_ci_pipeline"
+
+
 def _signing_reason(item: dict[str, Any]) -> str:
     """Row 500: `binman sign -a sha256,rsa4096` names the key on the line. Row 724: a key
     generated in a file read (`ssh-keygen -t rsa -f rsa`, then `-Y sign -f rsa`) and a key file
@@ -1032,7 +1044,8 @@ def _signing_reason(item: dict[str, Any]) -> str:
              else "Signing command in a script detected")
     key_algorithm = str(item.get("key_algorithm") or "")
     signing_key = item.get("signing_key") or {}
-    if "named on the line" in key_algorithm or item.get("key_algorithm_basis") == "generated_in":
+    if "named on the line" in key_algorithm or item.get("key_algorithm_basis") in (
+            "generated_in", "the_tool", "signature_file"):
         return f"{where}; key {key_algorithm}."
     if signing_key.get("in_tree") and signing_key.get("algorithms"):
         return (f"{where}; key {signing_key.get('path')}, read in the tree: "
@@ -1143,7 +1156,7 @@ def extract_findings(request: FingerprintRequest) -> list[Finding]:
                 continue
             findings.append(
                 Finding(
-                    source="repo_ci_pipeline",
+                    source=_signing_source(item),
                     location=f"{item.get('path', '?')}:{item.get('line', '?')}",
                     raw_value=command_type,
                     algorithm_family="signing_command",
