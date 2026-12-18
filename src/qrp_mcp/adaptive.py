@@ -512,7 +512,14 @@ LEAD_RULES = {
     "strongswan_credential": ("a swanctl.conf `certs`, `cacerts`, `cacert` or `pubkeys` entry, "
                               "each of its list, followed where strongSwan reads it: swanctl/x509, "
                               "swanctl/x509ca or swanctl/pubkey beside swanctl.conf"),
+    "injected_implementation": ("an elliptic-curve implementation handed to a library at run "
+                                "time, bitcoinjs-lib's `initEccLib(eccLib)`: which library does "
+                                "the secp256k1 work is not known from the files read"),
 }
+# Row 784 (remainder): bitcoinjs-lib takes its secp256k1 implementation from the caller
+# (`initEccLib(ecc)`, README "Using Taproot"); the call is named, its definition is not.
+_INJECTED_ECC = re.compile(r"(?<![\w$.])(?:[\w$]+\.)?initEccLib\s*\(\s*([A-Za-z_$][\w$.]*)\s*[,)]")
+_FUNCTION_DEFINITION = re.compile(r"\bfunction\s+initEccLib\b")
 # Row 635: the JDK's master java.security: "An alternate java.security properties file may be
 # specified from the command line via the system property -Djava.security.properties=<URL>",
 # which appends to it; "-Djava.security.properties==<URL> (2 equals)" "completely overrides the
@@ -555,7 +562,8 @@ LEADS_MEANING = (
     "`templated` -- a path built from a variable, a template or a format field, joined to a "
     "directory of the run (filepath.Join, os.path.join), or written as "
     "a placeholder (/path/to/, a first segment in capitals), not resolved; "
-    "`read_at_run_time` -- an environment variable. Following never opens a new file: what "
+    "`read_at_run_time` -- an environment variable; `injected_at_run_time` -- an implementation "
+    "handed to a library by the caller (initEccLib). Following never opens a new file: what "
     "the scan found in a followed file is in the findings already. Certificate lines of a TLS "
     "server are in tls_listeners and tls_termination.authentication_not_read, trust stores "
     "in trust_stores, and cryptographic settings read at run time in `places` above: they are "
@@ -592,6 +600,42 @@ def fixed_setting(lead: dict[str, Any]) -> bool:
 _TEMPLATED = re.compile(r"[$%{}]|^~|^[A-Z][A-Z0-9_]{3,}/|(?:^|/)path/to/")
 
 
+def _glob_case(root: Path, pattern: str) -> bool:
+    """Row 755: whether `root.glob(pattern)` finds anything, read the way it reads on Linux on
+    every platform: component by component, `fnmatchcase` on each name (on Windows root.glob
+    ignores case, so a lead's status depended on the machine). A `*` stays inside its component;
+    `**` alone is this directory and every directory under it, not entering a link to one, as
+    pathlib's `**` (Python 3.12)."""
+    dirs = [root]
+    parts = [p for p in pattern.split("/") if p not in ("", ".")]
+    for i, part in enumerate(parts):
+        last = i == len(parts) - 1
+        found: list[Path] = []
+        for d in dirs:
+            if part == "**":
+                found.append(d)
+                for top, subdirs, _files in os.walk(d):
+                    found.extend(Path(top) / s for s in subdirs
+                                 if not os.path.islink(os.path.join(top, s)))
+                continue
+            try:
+                entries = list(os.scandir(d))
+            except OSError:
+                continue
+            for entry in entries:
+                if not fnmatch.fnmatchcase(entry.name, part):
+                    continue
+                try:
+                    if last or entry.is_dir():
+                        found.append(Path(entry.path))
+                except OSError:
+                    continue
+        if not found:
+            return False
+        dirs = found
+    return bool(parts)
+
+
 def _resolve(target: str, rel: str, read: set[str], root: Path,
              limit: int | None = 20) -> dict[str, Any]:
     """`limit` bounds the files a lead reports; None (scan.py's include link) gives them all."""
@@ -626,7 +670,8 @@ def _resolve(target: str, rel: str, read: set[str], root: Path,
         if glob and any("**" in part and part != "**" for part in pattern.split("/")):
             return {"status": "pattern_not_followed"}
         try:
-            if any(root.glob(pattern)) if glob else os.path.lexists(root / pattern):
+            # Row 755: a literal path too, by name and case, as root.glob reads it on Linux.
+            if _glob_case(root, pattern):
                 return {"status": "in_the_tree_not_read"}
         except Exception:  # noqa: BLE001 -- whatever pathlib refuses, the lead is not followed
             return {"status": "pattern_not_followed"}
@@ -730,6 +775,12 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
                     add("key_file_path", rel, n, _CODE_LOAD.search(raw).group(1), lit.group(1),
                         {"status": "templated"} if joined
                         else _resolve(lit.group(1), rel, read, root))
+            if code and "initEccLib" in raw and not _FUNCTION_DEFINITION.search(raw):  # row 784
+                for m in _INJECTED_ECC.finditer(raw):
+                    if m.group(1) in ("undefined", "null"):   # clears it, hands nothing in
+                        continue
+                    add("injected_implementation", rel, n, "initEccLib", m.group(1),
+                        {"status": "injected_at_run_time"})
             if "env" in raw or "ENV" in raw or "getenv" in raw.lower():
                 for m in _ENV_KEY_READ.finditer(raw):
                     variable = m.group(1) or m.group(2)

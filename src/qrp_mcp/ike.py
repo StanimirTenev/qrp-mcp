@@ -396,7 +396,17 @@ def _constraint_rows(number: int, line: str) -> list[dict[str, Any]]:
 # ppk<suffix>.secret: Value of the PPK. It may either be an ASCII string, a hex encoded string
 # if it has a 0x prefix or a Base64 encoded string if it has a 0s prefix." The secret is
 # committed key material, a shared secret, and its bytes are never quoted (no excerpt).
-_SWANCTL_TOKEN = re.compile(r"([\w.-]+)\s*\{|\}|(?<![\w.-])secret\s*=\s*(\"[^\"]*\"|[^\s}]+)")
+# Row 752: a section name starts where a run of name characters starts. Without the left
+# boundary a 68 293-character hex run with no `{` after it (bitcoinjs-lib test/fixtures/
+# block.json) was tried from every position, quadratically: 94 s for one file.
+_SWANCTL_TOKEN = re.compile(r"(?<![\w.-])([\w.-]+)\s*\{|\}|(?<![\w.-])secret\s*=\s*(\"[^\"]*\"|[^\s}]+)")
+
+
+def may_hold_ppk(lines: list[str]) -> bool:
+    """Row 752: a row needs a `secrets` section and a `ppk...` section inside it (ppk_secrets),
+    so a file without both words, in this case, cannot have one and is not read."""
+    return (any("secrets" in line for line in lines)
+            and any("ppk" in line for line in lines))
 
 
 def _secret_bits(value: str) -> int | None:

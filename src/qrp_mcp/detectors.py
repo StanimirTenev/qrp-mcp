@@ -132,7 +132,10 @@ CONFIG_EXTENSIONS = {".conf", ".cnf", ".ini", ".toml", ".properties", ".cfg",
 # as configuration and read by the algorithm rules only (see _read_one): U-Boot holds 11,500
 # of them, and the TLS, IKE and IaC readers of a configuration file found nothing in them.
 DEVICE_TREE_EXTENSIONS = {".its", ".dts", ".dtsi", ".dtso"}
-DEFCONFIG_NAME = re.compile(r"^[\w.-]+_defconfig$")
+# Row 913 (a): also the exact name `defconfig` (hostap's hostapd/defconfig, wpa_supplicant/defconfig)
+# and `.config`, the Kconfig output (`make menuconfig`, hostap's copy of its defconfig), with the
+# same `=y` / `=n` / `# CONFIG_X is not set` lines. Not every `*.config`: web.config is .NET's.
+DEFCONFIG_NAME = re.compile(r"^(?:[\w.-]+_)?defconfig$|^\.config$")
 
 # Row 507: key files of two formats. Chromium vboot's keys (U-Boot doc/chromium/files/devkeys/):
 # a .vbprivk is read from its DER; a .vbpubk or .keyblock (vboot's packed-key layout) is claimed
@@ -152,6 +155,9 @@ SIGNING_SCRIPT_EXTENSIONS = {".sh", ".bash", ".zsh", ".ksh", ".bat", ".cmd",
                              ".csproj", ".vcxproj", ".props", ".targets", ".mk",
                              # sign/NET closure (zatv-a): a VB.NET project signs as a C# one does.
                              ".vbproj"}
+
+# Row 912: read for signing steps as a .mk file is.
+MAKEFILE_NAMES = {"Makefile", "makefile", "GNUmakefile"}
 
 # The same files that carry no extension at all.
 CONFIG_FILENAMES = {"sshd_config", "ssh_config", "ssl.conf", "krb5.conf",
@@ -186,8 +192,9 @@ CONFIG_FILENAME_PATTERN = re.compile(
     # ESP-IDF's project configuration: sdkconfig, sdkconfig.defaults and
     # sdkconfig.defaults.TARGET_NAME (ESP-IDF build system guide; ZA-OPRAVYANE row 304).
     r"^sdkconfig(?:\.[\w.-]+)?$|"
-    # Row 498: a U-Boot or Linux board configuration, `configs/<board>_defconfig`.
-    r"^[\w.-]+_defconfig$|"
+    # Row 498: a U-Boot or Linux board configuration, `configs/<board>_defconfig`; row 913 (a):
+    # the exact name `defconfig` and the Kconfig output `.config` (DEFCONFIG_NAME).
+    r"^(?:[\w.-]+_)?defconfig$|^\.config$|"
     # An alternate java.security, as `-Djava.security.properties=<URL>` applies one
     # (`java.security.override`; ZA-OPRAVYANE row 222).
     r"^java\.security\.[\w.-]+$|"
@@ -704,6 +711,18 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("ECDSA", "ECDSA named by Apple CryptoKit", re.compile(r"\bP(?:256|384|521)\.Signing\b")),
     ("ECDH", "ECDH named by Apple CryptoKit", re.compile(r"\bP(?:256|384|521)\.KeyAgreement\b")),
     ("Ed25519", "Ed25519 named by Apple CryptoKit", re.compile(r"\bCurve25519\.Signing\b")),
+    # Row 912: OpenWrt's usign signs, verifies and makes keys with Ed25519 only (usign c4c72b1
+    # main.c usage `-V: verify`, `-S: sign`, `-G: generate a new keypair`; edsign_sign,
+    # edsign_verify), and ucert appends (`-A`) and issues (`-I`) through it (ucert.c usign_s,
+    # usign_v). The name of the algorithm is on none of these lines.
+    ("Ed25519", "Ed25519 by OpenWrt's usign, which signs, verifies and makes keys only with Ed25519",
+     re.compile(r"\busign\b[^|;&\n]*\s-[SGV](?=\s|$)")),
+    ("Ed25519", "Ed25519 by OpenWrt's ucert, which signs and verifies through usign (Ed25519)",
+     re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
+    # OpenBSD's signify the same: `#define PKALG "Ed"`, crypto_sign_ed25519 (signify.c 1.137;
+    # usage `-G` generate, `-S` sign, `-V` verify).
+    ("Ed25519", "Ed25519 by OpenBSD's signify, which signs, verifies and makes keys only with Ed25519",
+     re.compile(r"\bsignify(?:-openbsd)?\b[^|;&\n]*\s-[SGV][enqz]*(?=\s|$)")),
     ("EC", "EC named by the Apple Security framework", re.compile(
         r"\bkSecAttrKeyType(?:ECSECPrimeRandom|EC)\b")),
     # Row 528 (audit #39): its RSA key type, which read as an identifier, "named but not used".
@@ -2164,6 +2183,16 @@ SIGNING_COMMAND_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("openssl_cert_sign", re.compile(
         r"\bopenssl\s+ca(?=\s|$)(?![^|;&\n]*\s-(?:revoke|status|updatedb)\b)")),
     ("openssl_cert_sign", re.compile(r"\bopenssl\s+req\b(?=[^|;&\n]*\s-(?:x509|CA)(?:\s|=|$))")),
+    # Row 912, OpenWrt's build: usign(1) `-S` signs (Ed25519 only); ucert `-A` appends a usign
+    # signature to a certificate chain and `-I` issues one; fwtool `-S <file>: Append signature
+    # file to firmware image` (fwtool.c), the signature another step made; apk v3 `mkndx
+    # --sign KEY` / `--sign-key KEY` signs the package index with that key.
+    ("usign_sign", re.compile(r"\busign\b[^|;&\n]*\s-S(?=\s|$)")),
+    ("signify_sign", re.compile(r"\bsignify(?:-openbsd)?\b[^|;&\n]*\s-S[enz]*(?=\s|$)")),
+    ("ucert_sign", re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
+    ("fwtool_sign", re.compile(r"\bfwtool\b[^|;&\n]*\s-S(?=\s)")),
+    # `,--sign` too: OpenWrt writes it inside `$(if $(CONFIG_SIGNED_PACKAGES),--sign KEY,)`.
+    ("apk_sign", re.compile(r"\bapk\s+(?:[^|;&\n]*[\s,])?--sign(?:-key)?(?=[\s=])")),
 ]
 
 # Row 479: encryption to a public key from a script -- the backups kept longest. The recipient
@@ -2236,7 +2265,8 @@ _TPM2_FAMILY = {"rsassa": "RSA", "rsapss": "RSA", "ecdsa": "ECDSA", "sm2": "SM2"
 _JAVA_PKCS11 = re.compile(r"\s-storetype\s+[\"']?PKCS11\b|\s-(?:providerName|addprovider)\s+[\"']?SunPKCS11"
                           r"|\s-providerClass\s+[\"']?sun\.security\.pkcs11\.SunPKCS11\b", re.I)
 _P11_MECHANISM = re.compile(r"\s(?:-m|--mechanism)(?:\s+|=)([A-Za-z0-9_-]+)")
-_WHOLE_VARIABLE = re.compile(r"^(?:\$\d+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|%[A-Za-z_]\w*%)$")
+# Row 912: and a make variable, `$(BUILD_KEY_APK_SEC)`.
+_WHOLE_VARIABLE = re.compile(r"^(?:\$\d+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|\$\([A-Za-z_]\w*\)|%[A-Za-z_]\w*%)$")
 
 # (algorithm, description, compiled regex) for key algorithms declared in IaC syntax
 # (Terraform tls_private_key/aws_kms_key resources, cert-manager Certificate manifests) --
@@ -2865,6 +2895,12 @@ _OUTSIDE_ROOT = "outside the scanned directory"
 # same commit's coverage differed between operating systems (certbot: 48 such entries).
 _LINK_STUB = ("a symbolic link in git (index mode 120000) checked out as a text file holding "
               "its target, as git does with core.symlinks=false; counted as the link is")
+
+
+def _folded_part(part: str, raw: dict[str, str], folded: dict[str, str]) -> str:
+    """Row 749: a `path\0digest` part of the corpus digest with the CRLF-folded digest."""
+    rel, _, value = part.partition("\0")
+    return f"{rel}\0{folded[rel]}" if raw.get(rel) == value and rel in folded else part
 
 
 def _git_link_stubs(repo_path: Path) -> set[str]:
@@ -3904,21 +3940,94 @@ _REMOVE_DEFINE = re.compile(r"^\s*#\s*define\s+(\w*?(?<![A-Za-z0-9])REMOVE_\w+)"
 _BUILD_EXCLUSION = re.compile(r"(?:no-|--(?:disable|without)-|-DOPENSSL_NO_)[\w-]",
                               re.IGNORECASE)
 _NO_DEFINE = re.compile(r"^\s*#\s*define\s+(OPENSSL_NO_\w+)")
+# Rows 835, 852 (batch 0.59.0 K1): the same exclusion by any library's `*_NO_<ALG>` macro --
+# libxmlsec1's `#define XMLSEC_NO_MLDSA 1` and `add_definitions(-DXMLSEC_NO_MLDSA=1)`, wolfSSL's
+# `WOLFSSL_NO_*` -- defined to anything but 0 (`= 0` / `OFF` leaves it in), and a module named in
+# Botan's `--disable-modules=pkcs11,tls,x509,xmss` list. `#ifndef XMLSEC_NO_MLDSA` is a guard, not
+# this: preproc.py reads what it guards.
+_ANY_NO_DEFINE = re.compile(r"^\s*#\s*define\s+((?:[A-Za-z_]\w*_)?NO_\w+)(?:\s+(\S[^\n]*?))?\s*$")
+_ANY_NO_FLAG = re.compile(r"-D((?:[A-Za-z_]\w*_)?NO_\w+)(?:=([^\s\"',;)]*))?")
+_MODULE_LIST_EXCLUSION = re.compile(r"--(?:disable|without)-modules=[\w,.+-]*", re.IGNORECASE)
+_OFF_LITERAL = re.compile(r"^\(*\s*(?:0+[uUlL]*|OFF|FALSE|NO|N)\s*\)*$", re.IGNORECASE)
 
 
 def _excluded_from_build(code: str, position: int) -> bool:
     defined = _NO_DEFINE.match(code)
     if defined and defined.start(1) <= position < defined.end(1):
         return True
+    defined = _ANY_NO_DEFINE.match(code)
+    if (defined and defined.start(1) <= position < defined.end(1)
+            and not (defined.group(2) and _OFF_LITERAL.match(defined.group(2)))):
+        return True
+    if "NO_" in code:
+        for flag in _ANY_NO_FLAG.finditer(code):
+            if flag.start(1) <= position < flag.end(1):
+                return not (flag.group(2) and _OFF_LITERAL.match(flag.group(2)))
+    if "modules=" in code:
+        for listed in _MODULE_LIST_EXCLUSION.finditer(code):
+            if listed.start() <= position < listed.end():
+                return True
     start = position
     while start > 0 and code[start - 1] not in " \t\"'=,;([{":
         start -= 1
-    return bool(_BUILD_EXCLUSION.match(code, start))
+    if _BUILD_EXCLUSION.match(code, start):
+        return True
+    # Row 658: a crypto-policies subpolicy, `DEFAULT:NO-SHA1`: the `:` opens the module.
+    colon = code.rfind(":", start, position)
+    return colon >= 0 and bool(re.match(r"NO-[\w-]", code[colon + 1:]))
+
+
+# Batch 0.59.0 K1 (rows 910, 874, 902): a switch the line itself sets off.
+# * C: `#undef X` removes X; `#define X 0` sets a switch-shaped X off (a `_C` / `_ENABLED` /
+#   HAVE / WANT / USE / CONF / WITH / SUPPORT / ALG / CONFIG_ name: `#define CKK_RSA 0` is a
+#   constant, not a switch). ShorList's `switch_off` decoys SL-2114/2116 are the first shape.
+# * CMake: `-DX=OFF` (also `=0`/`NO`/`FALSE`, on any line: a shell script's cmake call),
+#   `set(X OFF …)`, `option(X "…" OFF)` and `option(X "…")` (CMake: "If no initial <value> is
+#   provided, boolean OFF is the default value"), `cmake_dependent_option(X "…" OFF …)`.
+# * A map entry whose value is false: `{"TLS_RSA_WITH_ARIA_128_GCM_SHA256": False}` (ShorList's
+#   14 `switch_off` decoys), Go `mldsa.MLDSA65().String(): false,` (row 703). Only the key.
+_C_SWITCH_OFF = re.compile(r"^\s*#\s*(?:undef\s+([A-Za-z_]\w*)|define\s+([A-Za-z_]\w*)\s+\(*\s*0+[uUlL]*\s*\)*)\s*$")
+_C_SWITCH_SHAPE = re.compile(r"^CONFIG_|(?:^|_)(?:C|ENABLED?|HAVE|WANT|USE|CONF|WITH|SUPPORT|ALG)(?:_|$)")
+_CMAKE_OFF = re.compile(
+    r"-D([A-Za-z_]\w*)(?::\w+)?=[\"']?(?:OFF|0|NO|FALSE)\b|"
+    r"\bset\s*\(\s*([A-Za-z_]\w*)\s+(?:OFF|FALSE|NO|0)\b|"
+    r"\boption\s*\(\s*([A-Za-z_]\w*)\s+\"[^\"]*\"\s*(?:(?:OFF|FALSE|NO|0)\s*)?\)|"
+    r"\bcmake_dependent_option\s*\(\s*([A-Za-z_]\w*)\s+\"[^\"]*\"\s+(?:OFF|FALSE|NO|0)\b",
+    re.IGNORECASE)
+_MAP_FALSE = re.compile(
+    r"(?:\"([^\"\n]*)\"|'([^'\n]*)'|([A-Za-z_][\w.()\[\]-]*))\s*:\s*(?:false|False|FALSE)\b(?!\s*[|&.(\w])")
+
+
+def _set_off_here(code: str, position: int) -> bool:
+    if "#" in code:
+        c = _C_SWITCH_OFF.match(code)
+        if c:
+            if c.group(1):
+                return c.start(1) <= position < c.end(1)
+            return (c.start(2) <= position < c.end(2)
+                    and bool(_C_SWITCH_SHAPE.search(c.group(2))))
+    low = code.lower()
+    if ("=" in code or "set" in low or "option" in low):
+        for m in _CMAKE_OFF.finditer(code):
+            g = next(i for i in range(1, 5) if m.group(i) is not None)
+            # A `-D` flag is one token; `set(` / `option(` is the statement, its doc string too.
+            if m.start(g) <= position < (m.end(g) if g == 1 else len(code)):
+                return True
+    if "alse" in code or "ALSE" in code:
+        for m in _MAP_FALSE.finditer(code):
+            g = next(i for i in range(1, 4) if m.group(i) is not None)
+            # A quoted key with its quotes: a rule may match from the quote (`"HPKE-2"`).
+            quote = 1 if g < 3 else 0
+            if m.start(g) - quote <= position < m.end(g) + quote:
+                return True
+    return False
 
 
 def _switched_off(code: str, position: int) -> bool:
     unset = _KCONFIG_NOT_SET.match(code)
     if unset and position < unset.end(1):
+        return True
+    if _set_off_here(code, position):
         return True
     m = _SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code)
     if not m or position >= m.end(1) or not (_SWITCH_NAME.search(m.group(1))
@@ -3983,13 +4092,21 @@ def _is_banned_here(line: str, position: int, in_denial_block: bool = False,
     # A TLS group setting is a list too: `Groups = DEFAULT:-X25519MLKEM768` removes the
     # hybrid. The same test the TLS group rule asks, so the two cannot disagree
     # (ZA-OPRAVYANE row 56).
-    if not _line_fact(1, line, _is_a_list_line):
-        return False
     start = position
     while start > 0 and line[start - 1] not in ",;:=([{ \t\"'":
         start -= 1
     # `if(!SSL_CTX_set1_curves_list(...))` negates a call's result; it strikes nothing out.
     if re.match(r"!\s*\w+\s*\(", line[start:]):
+        return False
+    # Row 857: an OpenSSL cipher string in code, `SSL_CTX_set_cipher_list(c, "DEFAULT:!ECDH")`:
+    # a `!` that opens a string or follows a `:` strikes the entry out, and a `-` after a `:`
+    # removes it, whatever the call is named. In code `!` is negation, so only these two places.
+    # A shell default, `${T:-ed25519}`, is the value, not a removal.
+    if start > 0 and (line[start:start + 1] == "!" and line[start - 1] in ":\"'"
+                      or line[start:start + 1] == "-" and line[start - 1] == ":"
+                      and not re.search(r"\$\{\w*:$", line[:start])):
+        return True
+    if not _line_fact(1, line, _is_a_list_line):
         return False
     return line[start:start + 1] in {"-", "!"}
 
@@ -4005,11 +4122,51 @@ def _ban_rule(line: str, in_denial: bool) -> str:
     code = line
     if in_denial or _has_denial_word(code):
         return "ban list"
-    if _SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code):
+    if (_SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code)
+            or _C_SWITCH_OFF.match(code) or _CMAKE_OFF.search(code) or _MAP_FALSE.search(code)):
         return "switch off"
     if _DISABLE_CMDLET.match(code) or _SSH_REMOVAL_LIST.match(code):
         return "removal list"
     return "ban list" if re.search(r"(?:^|[\s,;:=(\[{\"'])!\s*[A-Za-z0-9]", code) else "removal list"
+
+
+# Batch 0.59.0 K1 (rows 902, P2's swupdate `crypto/Kconfig:96`): a Kconfig `help` block is the
+# option's documentation -- "Falcon needs a larger stack" names nothing the build compiles. The
+# block runs from `help` (or `---help---`) to the first non-blank line indented less than its
+# first line (Linux Documentation/kbuild/kconfig-language.rst, "help text").
+_KCONFIG_HELP = re.compile(r"^\s*(?:help|---help---)\s*$")
+
+
+def kconfig_help_lines(lines: list[str]) -> set[int]:
+    """1-based numbers of the help-text lines of a Kconfig file."""
+    out: set[int] = set()
+    i = 0
+    while i < len(lines):
+        if not _KCONFIG_HELP.match(lines[i]):
+            i += 1
+            continue
+        i += 1
+        first: int | None = None
+        while i < len(lines):
+            text = lines[i].expandtabs(8)
+            if text.strip():
+                indent = len(text) - len(text.lstrip())
+                if first is None:
+                    first = indent
+                if indent < first or indent == 0:
+                    break
+            out.add(i + 1)
+            i += 1
+    return out
+
+
+def _kconfig_help_text(findings: list[dict[str, Any]], lines: list[str], rel_path: str) -> None:
+    if not rel_path.rsplit("/", 1)[-1].startswith("Kconfig") or not findings:
+        return
+    help_lines = kconfig_help_lines(lines)
+    for f in findings:
+        if f.get("line") in help_lines and f.get("evidence_kind") != "ban":
+            f["evidence_kind"] = "comment"
 
 
 def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
@@ -4916,6 +5073,7 @@ def scan_source_file(path: Path, rel_path: str,
     if by_identifier:
         findings = sorted(findings + by_identifier, key=lambda f: f["line"])
     _settle_names_defined_here(findings)
+    _kconfig_help_text(findings, lines, rel_path)  # batch 0.59.0 K1
     _name_not_a_use_rules(findings, lines, denial_lines)
     _contract_function_names(findings, lines, ext)
     findings = _sodium_signatures(findings, lines, rel_path)
@@ -7073,6 +7231,10 @@ _GPG_RECIPIENT_UID = re.compile(r"\s(?:-r|--recipient)(?:\s+|=)(\"[^\"]*\"|'[^']
 GPG_UID = "gpg user id "
 
 
+_OPENSSL_CURVE_NIST = {"prime256v1": "P-256", "secp256r1": "P-256", "secp384r1": "P-384",
+                       "secp521r1": "P-521"}
+
+
 def _generated_type(line: str) -> tuple[str, str, str] | None:
     """(path as written, what is generated, tool) for a key generation on this line."""
     k = _keytool_generation(line)
@@ -7108,7 +7270,10 @@ def _generated_type(line: str) -> tuple[str, str, str] | None:
         return m.group(1), f"RSA-{bits.group(1)}" if bits else "RSA", "openssl genrsa"
     m = _GEN_ECPARAM.search(line)
     if m:
-        return m.group(2), f"EC {m.group(1)}", "openssl ecparam -genkey"
+        # Row 912: the NIST name beside OpenSSL's (`EC prime256v1 (P-256)`).
+        nist = _OPENSSL_CURVE_NIST.get(m.group(1).lower())
+        return m.group(2), f"EC {m.group(1)}" + (f" ({nist})" if nist else ""), \
+            "openssl ecparam -genkey"
     m = _GEN_REQ_NEWKEY.search(line)
     if m:
         kind = m.group(1).lower()
@@ -7122,6 +7287,14 @@ def _generated_type(line: str) -> tuple[str, str, str] | None:
         return m.group(2), f"{what}-{bits.group(1)}" if bits and what == "RSA" else what, \
             "ssh-keygen -t"
     return None
+
+
+# Row 912: a whole named variable -- not `$1`, `$@` -- as _generated_keys keys it, per file.
+_NAMED_VARIABLE = re.compile(r"^(?:\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|\$\([A-Za-z_]\w*\))$")
+
+
+def _variable_key(path: str, written: str) -> str:
+    return f"{path}\0{written}"
 
 
 def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
@@ -7138,9 +7311,14 @@ def _generated_keys(rows: list[dict[str, Any]]) -> dict[str, str]:
             continue
         written, what, tool = got
         written = written.strip("\"'")
+        said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
+        if _NAMED_VARIABLE.match(written):
+            # Row 912: a key written to a named variable (`-out $(BUILD_KEY_APK_SEC)`) is the
+            # key a step of the same file names by the same variable.
+            out.setdefault(_variable_key(place[0], written), said)
+            continue
         if not written or "$" in written or "{" in written:
             continue
-        said = f"{what}, generated at {place[0]}:{place[1]} by `{tool}`"
         if written.startswith(GPG_UID):
             out.setdefault(written, said)
             continue
@@ -7180,6 +7358,11 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
             values = [m.group(1) for m in _SSH_SIGN_KEY.finditer(step.get("excerpt", ""))]
         elif step.get("command_type") == "openssl_cert_sign":
             values = _cert_signing_key(step.get("excerpt", ""))
+        elif step.get("command_type") == "apk_sign":
+            # Row 912: apk's `--sign KEY` / `--sign-key KEY`, read in scan_ci_file.
+            values = [step.pop("_key_written")] if step.get("_key_written") else []
+        elif step.get("command_type") in _TOOL_FAMILY:
+            values = []
         written = next((v.strip("\"'") for v in values if not v.startswith("-")), "")
         found = None
         uri = _KEY_URI.match(written)
@@ -7228,7 +7411,66 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
                     and path in generated):
                 step["key_algorithm"] = generated[path]
                 step["key_algorithm_basis"] = "generated_in"
+            elif (generated and path and _NAMED_VARIABLE.match(path)
+                  and _variable_key(step["path"], path) in generated):
+                step["key_algorithm"] = generated[_variable_key(step["path"], path)]
+                step["key_algorithm_basis"] = "generated_in"
+            if step["command_type"] in _TOOL_FAMILY:
+                # Row 912: the tool signs with one algorithm only.
+                step["key_algorithm"] = _TOOL_FAMILY[step["command_type"]]
+                step["key_algorithm_basis"] = "the_tool"
         step["key_location"] = _key_location(step, written if uri else "")
+
+
+# Row 912: the families a tool signs with whatever its key (usign c4c72b1 main.c, edsign;
+# ucert.c signs and verifies through usign_s/usign_v).
+_TOOL_FAMILY = {"usign_sign": "Ed25519, the only algorithm usign signs with",
+                "signify_sign": "Ed25519, the only algorithm signify signs with",
+                "ucert_sign": "Ed25519, through usign, the only algorithm it signs with"}
+_APK_SIGN_KEY = re.compile(
+    r"[\s,]--sign(?:-key)?(?:\s+|=)(\"[^\"\n]*\"|'[^'\n]*'|\$\([A-Za-z_]\w*\)|(?!-)[^\s;|&)]+)")
+# Row 912: the signature file a usign (`-x FILE`, else `<-m FILE>.sig`) or ucert (`-c FILE`) step
+# writes, which fwtool -S appends to an image.
+_USIGN_SIG_FILE = re.compile(r"\s-x\s+(\S+)")
+_USIGN_MESSAGE = re.compile(r"\s-m\s+(\S+)")
+_UCERT_CHAIN = re.compile(r"\s-c\s+(\S+)")
+_FWTOOL_SIG = re.compile(r"\s-S\s+(\S+)")
+
+
+_SIGNATURE_FILE_STEPS = ("usign_sign", "ucert_sign", "fwtool_sign")
+
+
+def _signature_file(kind: str, segment: str) -> str | None:
+    """The signature file a usign or ucert command writes, or the one fwtool -S appends."""
+    if kind == "usign_sign":
+        sig, msg = _USIGN_SIG_FILE.search(segment), _USIGN_MESSAGE.search(segment)
+        written = sig.group(1) if sig else (msg.group(1).strip("\"'") + ".sig" if msg else None)
+    else:
+        m = (_UCERT_CHAIN if kind == "ucert_sign" else _FWTOOL_SIG).search(segment)
+        written = m.group(1) if m else None
+    return written.strip("\"'") if written else None
+
+
+def _link_fwtool_signatures(ci_findings: list[dict[str, Any]]) -> None:
+    """Row 912: `fwtool -S FILE` appends the signature a usign or ucert step of the same file
+    wrote to FILE; the step's key is that signature's."""
+    made: dict[tuple[str, str], list[tuple[int, str]]] = {}
+    for step in ci_findings:
+        kind = step.get("command_type")
+        written = step.get("_signature_file")
+        if kind != "fwtool_sign" and written:
+            made.setdefault((step["path"], written), []).append((step["line"], (
+                f"Ed25519, the {kind.split('_')[0]} signature written at {step['path']}:{step['line']}")))
+    for step in ci_findings:
+        read = step.pop("_signature_file", None)
+        if step.get("command_type") != "fwtool_sign":
+            continue
+        # The nearest step at or before this one that wrote the file (one continued line holds
+        # all three in OpenWrt, so the same line counts).
+        before = [said for line, said in made.get((step["path"], read), []) if line <= step["line"]]
+        if before:
+            step["key_algorithm"] = before[-1]
+            step["key_algorithm_basis"] = "signature_file"
 
 
 _JARSIGNER_KEYSTORE = re.compile(r"\s-keystore\s+[\"']?([^\s\"';|&]+)")
@@ -7430,13 +7672,24 @@ def scan_ci_file(path: Path, rel_path: str,
             # not read on a comment line (#, REM, ::, <!--). The older tools are as they were.
             if command_type in _WINDOWS_SIGNING_TOOLS and _SCRIPT_COMMENT.match(line):
                 continue
-            if pattern.search(line):
+            match = pattern.search(line)
+            if match:
                 findings.append({
                     "path": rel_path,
                     "line": line_no,
                     "command_type": command_type,
                     "excerpt": line.strip()[:200],
                 })
+                if command_type == "apk_sign":
+                    # Row 912: the key, from the whole command (OpenWrt's is past the excerpt).
+                    key = _APK_SIGN_KEY.search(line[match.start():])
+                    if key:
+                        findings[-1]["_key_written"] = key.group(1)
+                if command_type in _SIGNATURE_FILE_STEPS:
+                    # Row 912: from the whole command, not the cut excerpt: in OpenWrt the
+                    # three steps are one continued line.
+                    findings[-1]["_signature_file"] = _signature_file(
+                        command_type, re.split(r"[|;&]", line[match.start():])[0])
                 # Row 382: signtool's file digest, `/fd SHA1`; and the other Windows tools'.
                 digest = (_SIGNING_DIGEST[command_type].search(line) if command_type in _SIGNING_DIGEST
                           else None)
@@ -9336,7 +9589,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         ike_rows += wg_rows
         embedded_key_findings.extend({**k, "path": rel_path} for k in wg_keys)
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
-        embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
+        if ike.may_hold_ppk(lines):  # row 752
+            embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
         if path.suffix.lower() in (".json", ".yaml", ".yml") and re.search(rb"(?i)priv", raw):
             embedded_key_findings.extend({**k, "path": rel_path}
                                          for k in named_private_keys(
@@ -9384,7 +9638,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                              if a.get("path") == rel_path}
             protocol_findings.extend(a for a in cnf_protocols
                                      if (a["line"], a["version"]) not in held_versions)
-        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS:
+        # Row 912: a Makefile signs as a .mk does (OpenWrt package/Makefile: usign, apk --sign).
+        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS or path.name in MAKEFILE_NAMES:
             ci_findings.extend(scan_ci_file(path, rel_path, lines))
         # HAProxy listeners and unverified backends (HAProxy, nginx): see
         # assets.scan_tls_listeners.
@@ -9925,6 +10180,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
     ci_findings[:] = [f for f in ci_findings if not f.get("_generation")]
     _link_signing_keys(ci_findings, key_files,
                        _generated_keys(generations + source_findings + ci_findings))
+    _link_fwtool_signatures(ci_findings)
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(
@@ -9973,6 +10229,12 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         # and wherever it sits.
         "corpus_digest": "sha256:" + hashlib.sha256(
             "\n".join(sorted(content_parts)).encode("utf-8", "surrogatepass")).hexdigest(),
+        # Row 749: the same, with each file read taken by its digest with CRLF folded to LF
+        # (file_digests_lf, row 429): one tree checked out with CRLF on Windows and LF here.
+        # Equal to corpus_digest where no file read holds a CRLF.
+        "corpus_digest_crlf_as_lf": "sha256:" + hashlib.sha256("\n".join(sorted(
+            _folded_part(part, file_digests, file_digests_lf) for part in content_parts
+        )).encode("utf-8", "surrogatepass")).hexdigest(),
         # Files found under the path, excluding the vendored and build directories in
         # EXCLUDED_DIRS. present = scanned + unreadable + skipped, always.
         "files_present": files_present,

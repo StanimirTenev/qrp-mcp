@@ -25,3 +25,9 @@ def _pqc_closure_material():
             # is 43): only the pqc/PKI cases fail, on their missing material, not every test.
             pass
     yield
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "batch059: batch 0.59.0 tests (kritichna-infrastruktura/partida, P1); "
+                   "run with `-m batch059`, add `--runxfail` to see why the open rows fail")
