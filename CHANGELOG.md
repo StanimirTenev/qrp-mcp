@@ -13,9 +13,9 @@ embedded, router and IoT trees (esp-idf, zephyr, swupdate, hostap, sdk-nrf, esp-
 OpenWrt, cryptoauthlib, obuspa, strongSwan), where 0.58.0 read post-quantum readiness off code
 that is switched off or only declared.
 
-Closed: rows 636, 658, 703 (the `MLDSA65: false` remainder), 737, 752, 753, 754, 755, 783,
-784 (the `initEccLib` remainder), 799, 835, 851, 852, 857, 874, 902, 910, 915. In part: 446 (see
-below), 627, 641, 749, 892, 912, 913 (a). Not done: 504, 765.
+Closed: rows 627, 636, 658, 703 (the `MLDSA65: false` remainder), 737, 752, 753, 754, 755, 783,
+784 (the `initEccLib` remainder), 799, 835, 851, 852, 857, 874, 902, 910 (hostap stays, with 892),
+915. In part: 446 (see below), 641, 749, 892, 912, 913 (a). Not done: 504, 765.
 
 ### Switched off, or only offered, is not a use (rows 910, 835, 851, 852, 857, 874, 892, 902, 915, 658, 703)
 
@@ -140,12 +140,15 @@ below), 627, 641, 749, 892, 912, 913 (a). Not done: 504, 765.
 - Tests: 9134 passed, 14 skipped, 12 xfailed, 531 xpassed on the release's code; the four tests
   that hold the plugin and the Action to the release on PyPI pass once they are pinned.
 - Corpus regression (185 public repositories, a model's labels): disagreement with the model is
-  unchanged in both splits (395/71 and 260/34). The whole output differs from 0.58.0 in 21
-  repositories, each by a named change of this list: the summary of rows 799 and 783 or a ban of
+  unchanged in both splits (395/71 and 260/34). Apart from the new fields (`build_state`/`build_gate`
+  on rows in 7 repositories, `by_role.undetermined` in 93 of 185, `readiness_by_role.roles_differ`
+  turning true in 10), the output differs from 0.58.0 in 21 repositories, each by a named change of
+  this list: the summary of rows 799 and 783 or a ban of
   rows 874/857/703 in 15; Makefile and test-script signing steps, a NIST curve name, `mbedtls_pk`
   and `initEccLib` in 7 (two repositories are in both); FrodoKEM parameter sets in one
   (oqs-provider). This is disagreement with a model, never recall or precision.
-- Trees: wolfSSL and hostap scan within 2 % of their time before this batch; bitcoinjs-lib in 4 s.
+- Time: the preprocessor pass costs wolfSSL 66 s -> 77 s (+17 %) and hostap 24 s -> 26 s (+10 %)
+  against 0.58.0; bitcoinjs-lib, which did not finish in 120 s, takes 4 s.
 
 ### Not in this release
 
