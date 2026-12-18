@@ -56,8 +56,13 @@ _PQC_OFF = {
 }
 
 
-@fails_until("910/835/851/852/874/892")
-@pytest.mark.parametrize("case", sorted(_PQC_OFF))
+# P2 (row 910, the preprocessor state) fixes the 910 cases; the others wait for P3.
+_FIXED_IN_P2 = {"910-undef", "910-define0", "910-if0", "910-ifdef", "910-r07"}
+
+
+@pytest.mark.parametrize("case", [
+    case if case in _FIXED_IN_P2 else pytest.param(case, marks=fails_until("835/851/852/874/892"))
+    for case in sorted(_PQC_OFF)])
 def test_k1_pqc_switched_off_or_only_declared_is_not_pqc_ready(tmp_path, case):
     result = scan(tmp_path, _PQC_OFF[case])
     summary = result["summary"]

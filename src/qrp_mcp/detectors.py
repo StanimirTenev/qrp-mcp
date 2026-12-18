@@ -132,7 +132,10 @@ CONFIG_EXTENSIONS = {".conf", ".cnf", ".ini", ".toml", ".properties", ".cfg",
 # as configuration and read by the algorithm rules only (see _read_one): U-Boot holds 11,500
 # of them, and the TLS, IKE and IaC readers of a configuration file found nothing in them.
 DEVICE_TREE_EXTENSIONS = {".its", ".dts", ".dtsi", ".dtso"}
-DEFCONFIG_NAME = re.compile(r"^[\w.-]+_defconfig$")
+# Row 913 (a): also the exact name `defconfig` (hostap's hostapd/defconfig, wpa_supplicant/defconfig)
+# and `.config`, the Kconfig output (`make menuconfig`, hostap's copy of its defconfig), with the
+# same `=y` / `=n` / `# CONFIG_X is not set` lines. Not every `*.config`: web.config is .NET's.
+DEFCONFIG_NAME = re.compile(r"^(?:[\w.-]+_)?defconfig$|^\.config$")
 
 # Row 507: key files of two formats. Chromium vboot's keys (U-Boot doc/chromium/files/devkeys/):
 # a .vbprivk is read from its DER; a .vbpubk or .keyblock (vboot's packed-key layout) is claimed
@@ -186,8 +189,9 @@ CONFIG_FILENAME_PATTERN = re.compile(
     # ESP-IDF's project configuration: sdkconfig, sdkconfig.defaults and
     # sdkconfig.defaults.TARGET_NAME (ESP-IDF build system guide; ZA-OPRAVYANE row 304).
     r"^sdkconfig(?:\.[\w.-]+)?$|"
-    # Row 498: a U-Boot or Linux board configuration, `configs/<board>_defconfig`.
-    r"^[\w.-]+_defconfig$|"
+    # Row 498: a U-Boot or Linux board configuration, `configs/<board>_defconfig`; row 913 (a):
+    # the exact name `defconfig` and the Kconfig output `.config` (DEFCONFIG_NAME).
+    r"^(?:[\w.-]+_)?defconfig$|^\.config$|"
     # An alternate java.security, as `-Djava.security.properties=<URL>` applies one
     # (`java.security.override`; ZA-OPRAVYANE row 222).
     r"^java\.security\.[\w.-]+$|"

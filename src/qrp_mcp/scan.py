@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
-               confidence, config, coverage, detectors, dnssec, ike, opcua, operations, profiles,
-               randomness, reached, remediation, suppression)
+               confidence, config, coverage, detectors, dnssec, ike, opcua, operations, preproc,
+               profiles, randomness, reached, remediation, suppression)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
 
@@ -103,6 +103,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     _mark_unread_sizes(scan_result)
     _read_order(scan_result)
     _mark_standalone_pqc(scan_result)
+    # Row 910: the preprocessor state of each row in a C or C++ file (preproc.py).
+    preproc.mark(repo_path, scan_result)
 
     # Detected algorithms are passed as explicit algorithms so each one is classified.
     # (The gateway's ingest contract routes them through package_metadata instead, which
@@ -150,6 +152,20 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     for family, said in _build_gates(repo_path, scan_result, response.findings).items():
         notes.setdefault(family, {})["not_enabled"] = said
         set_aside.add(family)
+    # Row 910: a post-quantum family none of whose rows is active in the preprocessor stays a
+    # finding, with its rows' states, and is not counted towards readiness. Every family with a
+    # row that is not active says how many of each.
+    for family, (counts, counted) in _build_states(scan_result, response.findings,
+                                                   detected_by_name).items():
+        notes.setdefault(family, {})["build_states"] = counts
+        if not counted:
+            notes[family]["not_built_by_default"] = (
+                f"{family} is named only on lines the C preprocessor leaves out or compiles only "
+                f"under a condition nothing in the tree sets ({counts['conditional']} conditional, "
+                f"{counts['off']} off: `#undef`, `#define … 0`, `#if 0`, `#ifdef X` with X unset): "
+                f"not counted towards post-quantum readiness. Each row says its `build_state` and "
+                f"`build_gate`.")
+            set_aside.add(family)
     # Row 182: the classical status of the smallest size read, with its source; row 185:
     # where ML-KEM stands in a configured order, or that it was seen in code only.
     sizes_read = scan_result.get("algorithm_key_sizes", {})
@@ -1354,6 +1370,36 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
         out["proof"] = {"families": sorted({f.algorithm_family for f in proof}),
                         "pqc_readiness": summarize(proof, set_aside, protected).pqc_readiness}
     out["role_not_determined"] = sorted(undetermined)
+    return out
+
+
+def _build_states(scan_result: dict[str, Any], findings: list[Any],
+                  detected_by_name: dict[str, str]
+                  ) -> dict[str, tuple[dict[str, int], bool]]:
+    """Row 910: by family, the count of its rows in each preprocessor state -- a row the pass did
+    not mark (not in a C or C++ file) is active -- and whether the family still counts: a
+    post-quantum family counts only with an active row. Only families with a row that is not
+    active."""
+    names: dict[str, set[str]] = {}
+    pqc: set[str] = set()
+    for f in findings:
+        names.setdefault(f.algorithm_family, set()).add(detected_by_name.get(f.raw_value, f.raw_value))
+        if f.classification in ("pqc_ready", "pqc_pre_standard"):
+            pqc.add(f.algorithm_family)
+    counts: dict[str, dict[str, int]] = {}
+    # The rows _in_use reads; named_but_not_used_lines holds copies of some of them, unmarked.
+    for name, items in _in_use(scan_result).items():
+        for item in items:
+            counts.setdefault(name, {preproc.ACTIVE: 0, preproc.CONDITIONAL: 0, preproc.OFF: 0})[
+                item.get("build_state", preproc.ACTIVE)] += 1
+    out: dict[str, tuple[dict[str, int], bool]] = {}
+    for family, of in names.items():
+        total = {preproc.ACTIVE: 0, preproc.CONDITIONAL: 0, preproc.OFF: 0}
+        for name in of:
+            for state, n in counts.get(name, {}).items():
+                total[state] += n
+        if total[preproc.CONDITIONAL] or total[preproc.OFF]:
+            out[family] = (total, family not in pqc or total[preproc.ACTIVE] > 0)
     return out
 
 
