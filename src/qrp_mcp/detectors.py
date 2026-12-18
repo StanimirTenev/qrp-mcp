@@ -719,6 +719,10 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
      re.compile(r"\busign\b[^|;&\n]*\s-[SGV](?=\s|$)")),
     ("Ed25519", "Ed25519 by OpenWrt's ucert, which signs and verifies through usign (Ed25519)",
      re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
+    # OpenBSD's signify the same: `#define PKALG "Ed"`, crypto_sign_ed25519 (signify.c 1.137;
+    # usage `-G` generate, `-S` sign, `-V` verify).
+    ("Ed25519", "Ed25519 by OpenBSD's signify, which signs, verifies and makes keys only with Ed25519",
+     re.compile(r"\bsignify(?:-openbsd)?\b[^|;&\n]*\s-[SGV][enqz]*(?=\s|$)")),
     ("EC", "EC named by the Apple Security framework", re.compile(
         r"\bkSecAttrKeyType(?:ECSECPrimeRandom|EC)\b")),
     # Row 528 (audit #39): its RSA key type, which read as an identifier, "named but not used".
@@ -2184,6 +2188,7 @@ SIGNING_COMMAND_PATTERNS: list[tuple[str, re.Pattern]] = [
     # file to firmware image` (fwtool.c), the signature another step made; apk v3 `mkndx
     # --sign KEY` / `--sign-key KEY` signs the package index with that key.
     ("usign_sign", re.compile(r"\busign\b[^|;&\n]*\s-S(?=\s|$)")),
+    ("signify_sign", re.compile(r"\bsignify(?:-openbsd)?\b[^|;&\n]*\s-S[enz]*(?=\s|$)")),
     ("ucert_sign", re.compile(r"\bucert\b[^|;&\n]*\s-[AI](?=\s|$)")),
     ("fwtool_sign", re.compile(r"\bfwtool\b[^|;&\n]*\s-S(?=\s)")),
     # `,--sign` too: OpenWrt writes it inside `$(if $(CONFIG_SIGNED_PACKAGES),--sign KEY,)`.
@@ -7420,6 +7425,7 @@ def _link_signing_keys(ci_findings: list[dict[str, Any]],
 # Row 912: the families a tool signs with whatever its key (usign c4c72b1 main.c, edsign;
 # ucert.c signs and verifies through usign_s/usign_v).
 _TOOL_FAMILY = {"usign_sign": "Ed25519, the only algorithm usign signs with",
+                "signify_sign": "Ed25519, the only algorithm signify signs with",
                 "ucert_sign": "Ed25519, through usign, the only algorithm it signs with"}
 _APK_SIGN_KEY = re.compile(
     r"[\s,]--sign(?:-key)?(?:\s+|=)(\"[^\"\n]*\"|'[^'\n]*'|\$\([A-Za-z_]\w*\)|(?!-)[^\s;|&)]+)")

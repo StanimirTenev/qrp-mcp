@@ -60,7 +60,9 @@ def test_641_esp_ds_no_size_from_the_enum_that_names_all_four(tmp_path):
 
 
 @pytest.mark.parametrize("named, family", [
-    ("kSSS_CipherType_EC_NIST_P", "ECDSA"), ("kSSS_CipherType_RSA", "RSA"), (None, PK_NOT_NAMED)])
+    ("kSSS_CipherType_EC_NIST_P", "ECDSA"), ("kSSS_CipherType_EC_BRAINPOOL", "ECDSA"),
+    ("kSSS_CipherType_EC_TWISTED_ED", "Ed25519"), ("kSSS_CipherType_EC_MONTGOMERY", PK_NOT_NAMED),
+    ("kSSS_CipherType_RSA", "RSA"), (None, PK_NOT_NAMED)])
 def test_641_sss_sign_takes_the_key_type_the_file_names(tmp_path, named, family):
     other = f"int t(void) {{ return {named}; }}\n" if named else ""
     rows = _one(tmp_path, "int f(void *c, uint8_t *d, uint8_t *s, size_t *l) "
@@ -97,3 +99,11 @@ def test_636_a_family_not_named_counts_as_no_family(tmp_path):
 def test_641_a_longer_name_a_member_or_a_comment_is_not_the_call(tmp_path, text):
     rows = _one(tmp_path, text)
     assert not [e for e in rows if e["algorithm"] == "ECDSA"], show(rows)
+
+
+def test_784r_clearing_the_library_is_not_a_lead(tmp_path):
+    result = scan(tmp_path, {"src/a.ts": "import { initEccLib } from 'bitcoinjs-lib';\n"
+                                         "initEccLib(undefined);\nexport function initEccLib(x) {}\n"})
+    leads = [i for i in result["chosen_outside_files"]["leads"]["items"]
+             if i["rule"] == "injected_implementation"]
+    assert leads == []

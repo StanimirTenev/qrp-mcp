@@ -670,7 +670,8 @@ def _resolve(target: str, rel: str, read: set[str], root: Path,
         if glob and any("**" in part and part != "**" for part in pattern.split("/")):
             return {"status": "pattern_not_followed"}
         try:
-            if _glob_case(root, pattern) if glob else os.path.lexists(root / pattern):
+            # Row 755: a literal path too, by name and case, as root.glob reads it on Linux.
+            if _glob_case(root, pattern):
                 return {"status": "in_the_tree_not_read"}
         except Exception:  # noqa: BLE001 -- whatever pathlib refuses, the lead is not followed
             return {"status": "pattern_not_followed"}
@@ -776,6 +777,8 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
                         else _resolve(lit.group(1), rel, read, root))
             if code and "initEccLib" in raw and not _FUNCTION_DEFINITION.search(raw):  # row 784
                 for m in _INJECTED_ECC.finditer(raw):
+                    if m.group(1) in ("undefined", "null"):   # clears it, hands nothing in
+                        continue
                     add("injected_implementation", rel, n, "initEccLib", m.group(1),
                         {"status": "injected_at_run_time"})
             if "env" in raw or "ENV" in raw or "getenv" in raw.lower():

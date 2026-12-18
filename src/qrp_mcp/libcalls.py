@@ -651,21 +651,21 @@ register(
 #   * STM32 HAL `HAL_PKA_ModExp`: modular exponentiation by the PKA, the RSA operation (И: the
 #     HAL header is not in the trees read here; ModExp also serves finite-field DH).
 #   * NXP SE05x Plug&Trust `sss_asymmetric_sign_digest` / `sss_asymmetric_verify_digest` (И: not
-#     in the trees read here): the family is the key's, `kSSS_CipherType_EC_NIST_P` or
-#     `kSSS_CipherType_RSA` in the same file; where the file names neither or both, the row
-#     says so instead of a family.
+#     in the trees read here): the family is the key's, `kSSS_CipherType_EC_NIST_P/NIST_K/
+#     BRAINPOOL` (ECDSA), `_EC_TWISTED_ED` (Ed25519) or `_RSA` in the same file; where the file
+#     names none or more than one, the row says so instead of a family.
 #   * Mbed TLS `mbedtls_pk_verify` / `mbedtls_pk_sign` (row 636; include/mbedtls/pk.h): the
 #     family is the pk context's, named in the same file (MBEDTLS_PK_RSA, mbedtls_pk_rsa(),
 #     MBEDTLS_PK_ECKEY/ECDSA, mbedtls_pk_ec()), or not named.
-# A call whose family the file does not name is a row of PK_NOT_NAMED: seen, not counted as any
-# family (the classifier reads it as `unknown`).
-PK_NOT_NAMED = "public-key signature, key family not named in the file"
+# A call whose family the file does not settle (it names none, or more than one) is a row of
+# PK_NOT_NAMED: seen, not counted as any family (the classifier reads it as `unknown`).
+PK_NOT_NAMED = "public-key signature, key family not settled by the file"
 _ATCAB = "Microchip cryptoauthlib"
 register(
     Lib("c", ("atcab_sign", "atcab_verify_extern"), "ECDSA", "P-256", _ATCAB,
         functions=("atcab_sign", "atcab_sign_ext", "atcab_verify_extern", "atcab_verify_extern_ext")),
     Lib("c", ("atcab_genkey",), "EC", "P-256", _ATCAB, functions=("atcab_genkey", "atcab_genkey_ext")),
-    Lib("c", ("atcab_ecdh",), "ECDH", "P-256", _ATCAB, functions=("atcab_ecdh", "atcab_ecdh_ext")),
+    Lib("c", ("atcab_ecdh",), "ECDH", "P-256", _ATCAB, functions=("atcab_ecdh",)),
     Lib("c", ("esp_ds_sign", "esp_ds_start_sign"), "RSA", None, "Espressif's Digital Signature peripheral",
         functions=("esp_ds_sign", "esp_ds_start_sign"),
         size_in_file=r"\bESP_DS_RSA_(1024|2048|3072|4096)\b(?!\s*=)"),
@@ -673,7 +673,11 @@ register(
         functions=("HAL_PKA_ModExp", "HAL_PKA_ModExp_IT")),
     Lib("c", ("sss_asymmetric_",), PK_NOT_NAMED, None, "NXP Plug&Trust (SE05x)",
         functions=("sss_asymmetric_sign_digest", "sss_asymmetric_verify_digest"),
-        family_in_file=((r"\bkSSS_CipherType_EC_", "ECDSA"), (r"\bkSSS_CipherType_RSA", "RSA"))),
+        # The Weierstrass curve types sign with ECDSA; EC_TWISTED_ED is EdDSA's, EC_MONTGOMERY
+        # agrees on keys only, so neither says ECDSA.
+        family_in_file=((r"\bkSSS_CipherType_EC_(?:NIST_P|NIST_K|BRAINPOOL)\b", "ECDSA"),
+                        (r"\bkSSS_CipherType_EC_TWISTED_ED\b", "Ed25519"),
+                        (r"\bkSSS_CipherType_RSA", "RSA"))),
     Lib("c", ("mbedtls_pk_verify", "mbedtls_pk_sign"), PK_NOT_NAMED, None, "Mbed TLS's pk layer",
         functions=("mbedtls_pk_verify", "mbedtls_pk_verify_ext", "mbedtls_pk_sign"),
         family_in_file=((r"\bMBEDTLS_PK_RSA\b|\bmbedtls_pk_rsa\s*\(", "RSA"),

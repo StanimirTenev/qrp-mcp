@@ -104,3 +104,20 @@ def test_912_openwrts_conditional_apk_sign_past_the_excerpt(tmp_path):
     steps = _steps(tmp_path, {"package/Makefile": mk})
     (step,) = [s for s in steps.values() if s["command_type"] == "apk_sign"]
     assert step["key_algorithm"].startswith("EC prime256v1 (P-256), generated at package/Makefile:2")
+
+
+@pytest.mark.parametrize("line, step", [
+    ("signify -S -s key.sec -m SHA256", True), ("signify -Sz -s k.sec -m f.tgz -x f.tgz.sig", True),
+    ("signify -G -n -p k.pub -s k.sec", False), ("signify -V -p k.pub -m SHA256", False)])
+def test_912_signify_is_ed25519(tmp_path, line, step):
+    result = scan(tmp_path, {"s.sh": f"#!/bin/sh\n{line}\n"})
+    assert [e["algorithm"] for e in result["evidence"]["source_code"] if e["path"] == "s.sh"] == ["Ed25519"]
+    steps = [e for e in result["evidence"]["ci_pipeline"] if e["path"] == "s.sh"]
+    assert bool(steps) == step
+    if step:
+        assert steps[0]["key_algorithm"].startswith("Ed25519")
+
+
+def test_912_signify_check_names_no_algorithm(tmp_path):
+    result = scan(tmp_path, {"s.sh": "#!/bin/sh\nsignify -C -p k.pub -x SHA256.sig\n"})
+    assert not [e for e in result["evidence"]["source_code"] if e["path"] == "s.sh"]

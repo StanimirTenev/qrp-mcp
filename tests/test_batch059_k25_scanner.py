@@ -171,6 +171,10 @@ def test_755_a_pattern_of_another_case_is_not_in_the_tree_whatever_glob_does(tmp
                     if fnmatch.fnmatch(p.relative_to(self).as_posix().lower(), pattern.lower()))
 
     monkeypatch.setattr(Path, "glob", windows_glob)
+    # And a literal path: os.path.lexists ignores case on Windows as root.glob does.
+    assert adaptive._resolve("TOP.CONF", "nginx.conf", set(), tmp_path)["status"] == "not_found"
+    assert adaptive._resolve("top.conf", "nginx.conf", set(), tmp_path)["status"] == \
+        "in_the_tree_not_read"
     assert adaptive._resolve("CONF.D/*.CONF", "nginx.conf", set(), tmp_path)["status"] == "not_found"
     assert adaptive._resolve("conf.d/*.conf", "nginx.conf", set(), tmp_path)["status"] == \
         "in_the_tree_not_read"
@@ -191,8 +195,9 @@ def test_755_the_same_files_as_root_glob_on_linux(tmp_path, pattern):
 # 749: one tree checked out with CRLF (Windows, `* text=auto`) and with LF gave two CBOMs, first
 # in `qrp:coverage:corpus:content_digest`, a digest over the raw bytes. Simulated by writing the
 # same files with CRLF and with LF, under one folder name, outside git. Only the content digest is
-# this row's: a cited file's own `hashes` stay over its raw bytes (sha256_crlf_as_lf beside them),
-# and the `.git` count and the folder name are not touched.
+# this row's: the CRLF file here is read and not cited. A cited file's own `hashes` stay over its
+# raw bytes (sha256_crlf_as_lf beside them) -- the second test pins that remainder -- and the
+# `.git` count and the folder name are not touched.
 def _tree_749(root, eol):
     root.mkdir(parents=True)
     (root / "app.py").write_text(
@@ -217,3 +222,24 @@ def test_749_a_crlf_and_an_lf_checkout_give_one_cbom(tmp_path, monkeypatch):
     assert raw[0] != raw[1] and folded[0] == folded[1]
     assert raw[0] == folded[0]           # an LF tree: the two digests are one
     assert docs[0] == docs[1]
+
+
+def test_749_a_cited_crlf_file_keeps_its_raw_hash_the_remainder(tmp_path, monkeypatch):
+    """Not closed by 749: a file an occurrence cites keeps `hashes` over its raw bytes, so a CRLF
+    and an LF copy of it still give two CBOMs, equal in content_digest and sha256_crlf_as_lf."""
+    import json
+
+    from qrp_mcp import cyclonedx
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1796860800")
+    files = []
+    for eol, where in (("\n", "lf"), ("\r\n", "crlf")):
+        root = _tree_749(tmp_path / where / "tree", "\n")
+        (root / "app.py").write_bytes((root / "app.py").read_text().replace("\n", eol).encode())
+        doc = cyclonedx.build(scan_directory(root))
+        props = {p["name"]: p["value"] for p in doc["properties"]}
+        cited = {c["name"]: c for c in doc["components"] if c.get("type") == "file"}
+        files.append((props["qrp:coverage:corpus:content_digest"], cited["app.py"]))
+    (digest_a, file_a), (digest_b, file_b) = files
+    assert digest_a == digest_b
+    assert file_a["hashes"] != file_b["hashes"]
+    assert json.dumps(file_a["properties"][-1]) == json.dumps(file_b["properties"][-1])
