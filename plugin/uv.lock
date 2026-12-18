@@ -575,7 +575,7 @@ wheels = [
 
 [[package]]
 name = "qrp-mcp"
-version = "0.58.0"
+version = "0.59.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -584,9 +584,9 @@ dependencies = [
     { name = "qrp-mcp-core", marker = "platform_python_implementation == 'CPython'" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/91/aa/65176b157e426b8a1ef67f4ec9498d507325ca21ce4d3b700732c6ce8ce7/qrp_mcp-0.58.0.tar.gz", hash = "sha256:cbb8fc30bdf89a810468b3c6c733766e466d344c0be93b1d3ead814c100105a1", size = 1774639, upload-time = "2026-12-12T08:26:22.73Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/9f/a21fc5a28fb27bab9004073a4b4f5461eacddc27d0f4ddd37c133ab9792f/qrp_mcp-0.59.0.tar.gz", hash = "sha256:d5ff8574087677795cb6bb68c79a512a19b8343c0f4d8ce85502c896b28b38c8", size = 1825104, upload-time = "2026-12-18T20:15:02.294Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d3/3b/b569651e8ebb3b619aed7fed5c7e8a7a2a3a6eaf7f918ca17601afd75281/qrp_mcp-0.58.0-py3-none-any.whl", hash = "sha256:5509904b576555c0886b4b579527ee9a95aaf54e1d5ac59619fe6fcff6f56e04", size = 745186, upload-time = "2026-12-12T08:26:20.978Z" },
+    { url = "https://files.pythonhosted.org/packages/48/d4/74937878f8067337c59f0b0aed674eb09c43c89032b65d475ba4d4457f03/qrp_mcp-0.59.0-py3-none-any.whl", hash = "sha256:10acd89fcd5186c04a0ec0d9d87b4dc3ebc22fb707656260259274d639370bae", size = 767967, upload-time = "2026-12-18T20:15:00.324Z" },
 ]
 
 [[package]]
@@ -607,14 +607,14 @@ wheels = [
 
 [[package]]
 name = "qrp-plugin"
-version = "0.58.0"
+version = "0.59.0"
 source = { virtual = "." }
 dependencies = [
     { name = "qrp-mcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "qrp-mcp", specifier = "==0.58.0" }]
+requires-dist = [{ name = "qrp-mcp", specifier = "==0.59.0" }]
 
 [[package]]
 name = "referencing"
