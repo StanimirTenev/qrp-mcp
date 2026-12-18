@@ -4,6 +4,160 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.59.0 (2026-12-18)
+
+The rows are from the fix list (ZA-OPRAVYANE 504-915, batch 1 of a plan for the open rows). Each
+was reproduced on 0.58.0 first and pinned by a test that fails there (the tests marked `batch059`;
+the controls -- what must not move -- pass on both). Most of the batch comes from scans of public
+embedded, router and IoT trees (esp-idf, zephyr, swupdate, hostap, sdk-nrf, esp-pqc, wolfSSL,
+OpenWrt, cryptoauthlib, obuspa, strongSwan), where 0.58.0 read post-quantum readiness off code
+that is switched off or only declared.
+
+Closed: rows 636, 658, 703 (the `MLDSA65: false` remainder), 737, 752, 753, 754, 755, 783,
+784 (the `initEccLib` remainder), 799, 835, 851, 852, 857, 874, 902, 910, 915. In part: 446 (see
+below), 627, 641, 749, 892, 912, 913 (a). Not done: 504, 765.
+
+### Switched off, or only offered, is not a use (rows 910, 835, 851, 852, 857, 874, 892, 902, 915, 658, 703)
+
+- **The C preprocessor state of a line** (row 910). Every line of a C or C++ file now has a
+  `build_state`: `off` (`#undef X`, `#define X 0`, under `#if 0`), `conditional` (under `#ifdef X`
+  or `defined(X)` where nothing in the tree sets X, or under a condition that is not computed) or
+  `active`; an inactive line also says which directive decided it (`build_gate`). "Set in the
+  tree" means an active `#define`, `-DX`, `#cmakedefine`, `AC_DEFINE`, a CMake option, a Kconfig
+  `default y`, or `CONFIG_X=y` in a `defconfig`, `.config`, `sdkconfig` or `prj.conf`. Kconfig
+  blocks (`default n`, no default, `depends on`) and CMake `if()` on one variable get the same
+  state. `#ifndef OPENSSL_NO_RSA`, `#if 1` and include guards stay active.
+- **A post-quantum family with no active line** stays a finding, with `build_states` and
+  `not_built_by_default`, and is set aside from `pqc_readiness` and `by_role`. On esp-idf the only
+  post-quantum family (HSS/LMS, both lines `#undef MBEDTLS_LMS_C`) made the tree `hybrid_partial`;
+  it is now `classical_only`. zephyr and swupdate move the same way.
+- **Available is not ready** (rows 892, 852, 851). An active post-quantum line that only offers the
+  algorithm says `offered`: a constant (`#define CKM_ML_DSA 0x...`, a Java/C#/Go/Python/TS
+  constant not used elsewhere in its file), a line at file scope in C (a prototype, an enum or
+  struct member, a table row, `ULONGDEF(...)`), a C function's header line, or a parameter set
+  that is not in the standard (`ML-KEM-9999`). A family whose every active line is offered keeps
+  its finding with `available_not_ready` and is set aside from readiness. A call in a function
+  body, a switch (`#define WOLFSSL_HAVE_MLKEM`, `PSA_WANT_ALG_ML_DSA 1`, sdkconfig `=y`) and a
+  configuration line stay a use. **Changed default (row 852, stenly's decision):** the PKCS#11
+  header's `CKM_*`/`CKA_*`/`CKP_*` defines are still findings (row 135), but no longer make a tree
+  post-quantum ready. On strongSwan HSS/LMS, XMSS and SLH-DSA came only from `pkcs11.h`; readiness
+  now rests on ML-KEM and ML-DSA, which strongSwan implements.
+- **A switch turned off is a ban** (`evidence_kind: ban`, rule `switch off`): `#undef X` and
+  `#define X 0` where X has a switch's shape; CMake `-DX=OFF`, `set(X OFF ...)`,
+  `option(X "..." OFF)`, `option(X "...")` and `cmake_dependent_option(X ... OFF ...)` (rows 874,
+  902); `#define X_NO_Y 1` and `-DX_NO_Y=1` beyond `OPENSSL_NO_` (row 835), and an `#ifndef X_NO_Y`
+  in the same file that defines it; Botan's `--disable-modules=`; a map entry set to false
+  (`{"TLS_RSA_WITH_...": False}`, Go `mldsa.MLDSA65().String(): false` -- row 703); `!X` and `:-X`
+  in a cipher string written in code (row 857, `"DEFAULT:!ECDH"`; a shell default `${T:-ed25519}`
+  is not one); `NO-SHA1` in a crypto-policies line (row 658). A Kconfig `help` text is a comment.
+- **`SSL_OP_NO_<version>`** (`ssl.OP_NO_<version>`) marks that version `banned` (row 915). On
+  obuspa `SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv2)` listed SSLv2 in `deprecated_protocols`; it
+  does not now. Clearing the option is not a ban.
+- **`broken_pqc_count`** counts a family that is not built by default or only offered as set aside,
+  so a switched-off CROSS no longer makes esp-pqc `broken_pqc_present`. This is the one place set
+  aside lowers a warning.
+
+### The summary counts the listed findings (rows 799, 783, 627, 446)
+
+- `summary.quantum_vulnerable_count`, `by_role` and `readiness_not_established` are computed from
+  the same `findings` as `total_findings` (row 799: a DSA finding marked quantum-vulnerable gave
+  `quantum_vulnerable_count: 0`). A classical public-key family read only from identifiers is now
+  counted as vulnerable and moves the headline; it is never counted as ready. A post-quantum family
+  read only from identifiers stays set aside (row 463).
+- **`by_role.undetermined`** and **`readiness_by_role.undetermined`** are a new part: RSA and EC
+  whose role was not read, and a public-key family read only from a name. Before, they were in no
+  part, so a tree whose only RSA had no role read `pqc_ready` for key establishment (rows 627,
+  446). Row 446 asked to count them in both parts; that was tried and turned a curve check of an
+  ECDSA key (row 703) and the classical half of an IKE hybrid (row 522) into key establishment, so
+  the part is its own. `role_not_determined` now names DSA, DH and ECDSA read only by name as well.
+  A hash or cipher named only by an identifier has no role.
+- Row 783's premise was not what happened: DH from a test fixture was in both the count and
+  `by_role` (classical test-only families are counted); the family outside the count was an EC
+  read only from identifiers. It is now counted and in `undetermined`.
+- **The headline moves towards reassurance in one case:** a tree whose only finding is a hash named
+  by an identifier (`int md5_digest_len`) read `unknown` and now reads
+  `no_quantum_vulnerable_detected`.
+
+### Signing at build time (rows 912, 737)
+
+- **OpenWrt's build signing** gave no row in the whole tree. Now `usign -S/-G/-V`, `ucert -A/-I`
+  and `signify -S/-G/-V` are Ed25519 rows and signing steps (`usign_sign`, `ucert_sign`,
+  `signify_sign`, `key_algorithm_basis: the_tool`); `fwtool -S` is a step that appends the
+  signature file the nearest earlier usign/ucert step wrote (`basis: signature_file`); `apk mkndx
+  --sign`/`--sign-key` is a step whose key is the one generated in the same file
+  (`EC prime256v1 (P-256)` from `openssl ecparam`). Makefiles (`Makefile`, `makefile`,
+  `GNUmakefile`) are read for steps as `.mk` files are. Sources were read for each tool; minisign
+  is not given Ed25519 (it signs with SLH-DSA unless `-E`), and RouterOS was not verified and is
+  not read.
+- **A signing step in a test script** outside a CI file says `source: repo_test_script`, not
+  `repo_ci_pipeline` (row 737).
+
+### Secure elements and C libraries without the algorithm's name (rows 641, 636, 784)
+
+- C calls are read in `libcalls` without an include: Microchip cryptoauthlib (`atcab_sign`,
+  `atcab_verify_extern`, `atcab_genkey` -> ECDSA/EC P-256, `atcab_ecdh` -> ECDH P-256), Espressif
+  `esp_ds_sign` (RSA; the size only where the file sets one `ESP_DS_RSA_N`), STM32
+  `HAL_PKA_ModExp` (RSA), and NXP SE05x `sss_asymmetric_sign/verify_digest` and Mbed TLS
+  `mbedtls_pk_verify`/`mbedtls_pk_sign` (row 636), whose family is the one the same file names.
+  Where the file names none or several, the row is "public-key signature, key family not settled
+  by the file", class `unknown`: one more in `total_findings`, not vulnerable, not moving
+  readiness; in the CBOM it is a component `crypto:unknown` with primitive `unknown`.
+- **An injected ECC library is a lead** (row 784's remainder): `initEccLib(x)` in code (not its
+  definition, not `initEccLib(undefined)`) is a `where_to_look` lead `injected_implementation`.
+  Every result's `chosen_outside_files.leads` now lists that rule.
+
+### The scanner itself (rows 752, 753, 754, 755, 749)
+
+- **Speed** (row 752): the swanctl tokenizer took quadratic time on a long run without `{`; one
+  84 KB JSON file in bitcoinjs-lib took 94 s. The section name now has a left boundary, and a file
+  is read for PPK secrets only if it holds both `secrets` and `ppk`. bitcoinjs-lib: 110 s -> 4 s,
+  the output the same.
+- **Windows** (rows 753, 754, 755): git's output is read as UTF-8 with `surrogateescape` (a linked
+  file with a non-ASCII name was read as a certificate under cp1251); linked TLS and trust-store
+  paths are joined as POSIX paths; a lead's path is matched by case on every platform.
+- **The CBOM's corpus digest** (row 749): `coverage.corpus` gains `content_digest_crlf_as_lf`, a
+  digest with CRLF folded to LF, beside the raw `content_digest`. In the CBOM
+  `qrp:coverage:corpus:content_digest` is now the folded one, with `content_digest_basis` saying
+  so. **Changed default** for whoever compares CBOM digests across versions. Not closed: the
+  `hashes` of a cited file with CRLF, the count of `.git` entries, the component's name from the
+  folder, and linked files -- one tree can still give two CBOMs on Linux and Windows.
+
+### defconfig and .config (row 913, part a)
+
+- `defconfig` (the exact name) and `.config` (Kconfig's output) are read as `*_defconfig` is;
+  hostap's two `defconfig` files were `type_not_claimed`. Other `*.config` names are not. Build output folders
+  and UCI files without an extension are not in this release.
+
+### FrodoKEM parameter sets (pull request #16, by draqsanuro369)
+
+- A FrodoKEM line records its parameter set as ML-KEM does: `"976-AES"`, `"1344-SHAKE"`,
+  `"eFrodoKEM-1344-SHAKE"` from liboqs strings, macros and functions, PQClean namespaces and
+  oqs-provider group names; two sets on one line are a row each. Merged on 13.12.2026; it is in
+  the Python scanner only, not in the qrpscan port.
+
+### Measured
+
+- Tests: 9134 passed, 14 skipped, 12 xfailed, 531 xpassed on the release's code; the four tests
+  that hold the plugin and the Action to the release on PyPI pass once they are pinned.
+- Corpus regression (185 public repositories, a model's labels): disagreement with the model is
+  unchanged in both splits (395/71 and 260/34). The whole output differs from 0.58.0 in 21
+  repositories, each by a named change of this list: the summary of rows 799 and 783 or a ban of
+  rows 874/857/703 in 15; Makefile and test-script signing steps, a NIST curve name, `mbedtls_pk`
+  and `initEccLib` in 7 (two repositories are in both); FrodoKEM parameter sets in one
+  (oqs-provider). This is disagreement with a model, never recall or precision.
+- Trees: wolfSSL and hostap scan within 2 % of their time before this batch; bitcoinjs-lib in 4 s.
+
+### Not in this release
+
+- Row 504 (U-Boot's libavb ML-DSA), row 765 (the role on the row) and row 505's `create_rsa_pair`.
+- hostap stays `hybrid_partial`: functions named `ml_kem` in function bodies, and the test
+  configurations that set `CONFIG_IEEE8021X_AUTH`, hold it (rows 892, 910; next batch).
+- Whether a cracen driver in sdk-nrf is compiled (CMake `target_sources` under `if()`) is not
+  modelled.
+- STM32 `HAL_PKA_ECDSASign`'s curve; RouterOS certificates; minisign `-E`.
+- Rows 926 (`HAL_PKA_ModExp` named RSA) and 927 (`ucert -A` given Ed25519) were found while
+  porting this batch and are open.
+
 ## 0.58.0 (2026-12-12)
 
 The rows are from the fix list (ZA-OPRAVYANE 736, 784, 788-795), each reproduced on 0.57.0 first and

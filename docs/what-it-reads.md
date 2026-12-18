@@ -219,7 +219,10 @@ SIKE read `no_quantum_vulnerable_detected` (raised by Larisa Ghazaryan). `pqc_pr
 and `broken_pqc_count` sit beside `pqc_ready_count`, and `list_algorithms` answers with the same
 classification a scan gives. From 0.35.0 `summary.by_role` gives the same value for key
 establishment and for signatures apart, with the families in each (`none_found` for a part with
-none). From 0.54.0 (unreleased) pairing-based cryptography is a part of its own, `by_role.proof`,
+none). From 0.59.0 a part `undetermined` holds RSA and EC whose role was not read and public-key
+families read only from a name; before, they were in no part, so a tree whose only RSA had no role
+read `pqc_ready` for key establishment (rows 627, 446). The summary is counted from the same
+`findings` as `total_findings` (row 799). From 0.54.0 (unreleased) pairing-based cryptography is a part of its own, `by_role.proof`,
 present only where one is found: the family `Pairing` -- zk-SNARKs (Groth16, PLONK through
 snarkjs or gnark), KZG commitments (c-kzg-4844, EIP-4844) and the EVM's curve and pairing
 precompiles (0x06-0x08 BN254, 0x0a KZG, 0x0b-0x11 BLS12-381, read on a `staticcall`'s address),
@@ -792,3 +795,33 @@ nor the exit code.
   `SECRET_KEY`, Flask `secret_key`, Rails `secret_key_base`, Laravel `APP_KEY` written literally.
   Each is an `embedded_keys` row with `key_material: "shared secret"`; a value from the
   environment, a template or under 16 characters is not.
+
+### Readings added in 0.59.0
+
+- **Preprocessor state** (row 910): each line of a C or C++ file has a `build_state` -- `off`
+  (`#undef X`, `#define X 0`, under `#if 0`), `conditional` (under `#ifdef X`/`defined(X)` where
+  nothing in the tree sets X, or a condition that is not computed) or `active` -- and an inactive
+  line its `build_gate`. A Kconfig block (`default y` active, `default n` off, no default or
+  `default y if ...` conditional, `depends on`/`visible if` lines conditional) and a CMake `if()`
+  on one variable get the same. "Set in the tree": an active `#define`, `#cmakedefine`, `-DX`,
+  `AC_DEFINE`, a CMake definition or option, `CONFIG_X=y` in a `*.config`, `*.conf`, `defconfig`
+  or `sdkconfig`, a Kconfig `default y`. `#ifndef OPENSSL_NO_RSA`, `#if 1` and include guards stay
+  active; `#ifndef X_NO_Y` is off where the same file defines `X_NO_Y`.
+- **Not built by default, only offered** (rows 892, 852, 851): a post-quantum family with no active
+  line, or whose every active line only offers it (`offered`: `constant`, `file_scope`,
+  `function_header`, `parameter_set_not_in_standard`), keeps its finding with
+  `not_built_by_default` or `available_not_ready` and is left out of `pqc_readiness` and
+  `by_role`. `broken_pqc_count` leaves such a family out too.
+- **Switched off** (rows 835, 857, 874, 902, 703, 658): `#undef X`/`#define X 0` for a switch,
+  CMake `-DX=OFF`, `set(X OFF)`, `option(X ... OFF)`, `option(X "...")`,
+  `cmake_dependent_option(X ... OFF ...)`, `#define X_NO_Y 1`/`-DX_NO_Y=1`, Botan
+  `--disable-modules=`, a map entry set to false, `!X`/`:-X` in a cipher string written in code,
+  crypto-policies `NO-<alg>` -- a ban, rule `switch off`. A Kconfig `help` text is a comment.
+- **`SSL_OP_NO_<version>`** (row 915): the version is `banned` and not in `deprecated_protocols`.
+- **Build signing** (rows 912, 737): `usign`, `ucert`, `signify` (Ed25519), `fwtool -S`, `apk mkndx
+  --sign`, in scripts, `.mk` files and Makefiles; a step in a test script is `repo_test_script`.
+- **C calls without the algorithm's name** (rows 641, 636): cryptoauthlib, `esp_ds_sign`, STM32
+  PKA, NXP SE05x, `mbedtls_pk_verify`/`_sign`; the family from what the same file names, else a
+  row "key family not settled by the file", class `unknown`. `initEccLib(x)` is a lead
+  `injected_implementation` (row 784).
+- **`defconfig` and `.config`** (row 913 a) are read as `*_defconfig`.

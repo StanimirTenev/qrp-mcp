@@ -67,7 +67,14 @@ part of it, and `metadata.component` is named by the directory's own name with t
 `qrp:coverage:corpus:target` is that name too, not the absolute path (row 487), and
 `qrp:coverage:corpus:target_basis` says where the path is: the scan result's
 `coverage.corpus.target`. Each evidence
-file carries `qrp:sha256_crlf_as_lf` beside its raw hash, the same for a CRLF and an LF checkout. The whole CBOM is
+file carries `qrp:sha256_crlf_as_lf` beside its raw hash, the same for a CRLF and an LF checkout. From 0.59.0
+`qrp:coverage:corpus:content_digest` is the corpus digest with CRLF folded to LF (the scan result's
+`coverage.corpus.content_digest_crlf_as_lf`), and `qrp:coverage:corpus:content_digest_basis` says so
+and where the raw one is (row 749); before, it was over the raw bytes, so a Windows checkout of the
+same commit gave another digest. The `hashes` of a cited file with CRLF, the `.git` count and the
+component's name are not folded: two machines can still give two documents. A row whose public-key
+family the file does not settle (Mbed TLS `mbedtls_pk_verify` in a file naming both RSA and EC) is
+the component `crypto:unknown` with primitive `unknown`. The whole CBOM is
 byte-identical across two runs over one unchanged tree: the timestamp is the tree's commit time
 (or `SOURCE_DATE_EPOCH`, or absent when neither exists), and the read window stays in the scan
 result's `coverage.window`, named in the CBOM rather than carried.
