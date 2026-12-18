@@ -9,8 +9,10 @@ Batch 0.59.0 K26a (rows 799, 783) changed the second half for classical families
 counted from the findings the result lists, and a classical family named only by identifiers is a
 quantum-vulnerable finding there (row 799: DSA in `src/dsa/dsa_utils.cpp` was a finding with
 `quantum_vulnerable: true` while `quantum_vulnerable_count` said 0 and the headline would have read
-`no_quantum_vulnerable_detected`). So it now moves the headline towards the vulnerable side, never
-towards readiness: a name over-reports a risk, never readiness. A post-quantum family named only
+`no_quantum_vulnerable_detected`). So it now moves the headline towards the vulnerable side; a
+post-quantum name never adds readiness. One move goes the other way: a tree whose only finding is a
+hash or cipher named by an identifier read `unknown` and now reads `no_quantum_vulnerable_detected`
+(tests/test_batch059_k1_p3.py). A post-quantum family named only
 by identifiers is still not counted (row 463).
 """
 
