@@ -298,3 +298,11 @@ def test_a_kconfig_dependency_naming_an_algorithm_does_not_build_it(tmp_path):
     dsa = _state(result, "Kconfig.psa", "ML-DSA")
     assert dsa and all(s == "conditional" for _, s, _ in dsa), dsa
     assert result["summary"]["pqc_ready_count"] == 0, result["summary"]
+
+
+def test_a_hash_named_only_by_an_identifier_is_counted_but_has_no_role(tmp_path):
+    # corpus: pimalaya/himalaya (MD5), armink/EasyLogger (SHA-224) at P3
+    result = scan(tmp_path, {"util.c": "#include <openssl/evp.h>\nint md5_digest_len = 16;\n"}, control=False)
+    summary = result["summary"]
+    assert summary["total_findings"] == len(result["findings"]), summary
+    assert "MD5" not in summary["by_role"].get("undetermined", {}).get("families", []), summary["by_role"]

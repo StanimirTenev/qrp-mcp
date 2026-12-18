@@ -1373,7 +1373,8 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
         # K26a: a family named only by identifiers is counted, but a name does not say the role
         # (row 703: `ecdhCurve` validating an ECDSA key is not key establishment).
         if f.algorithm_family in named_only:
-            undetermined.add(f.algorithm_family)
+            if kind in ("key_exchange", "signature", "public_key"):
+                undetermined.add(f.algorithm_family)
             continue
         if kind == "key_exchange":
             parts["key_establishment"].append(f)
