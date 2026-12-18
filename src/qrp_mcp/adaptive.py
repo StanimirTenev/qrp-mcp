@@ -512,7 +512,14 @@ LEAD_RULES = {
     "strongswan_credential": ("a swanctl.conf `certs`, `cacerts`, `cacert` or `pubkeys` entry, "
                               "each of its list, followed where strongSwan reads it: swanctl/x509, "
                               "swanctl/x509ca or swanctl/pubkey beside swanctl.conf"),
+    "injected_implementation": ("an elliptic-curve implementation handed to a library at run "
+                                "time, bitcoinjs-lib's `initEccLib(eccLib)`: which library does "
+                                "the secp256k1 work is not known from the files read"),
 }
+# Row 784 (remainder): bitcoinjs-lib takes its secp256k1 implementation from the caller
+# (`initEccLib(ecc)`, README "Using Taproot"); the call is named, its definition is not.
+_INJECTED_ECC = re.compile(r"(?<![\w$.])(?:[\w$]+\.)?initEccLib\s*\(\s*([A-Za-z_$][\w$.]*)\s*[,)]")
+_FUNCTION_DEFINITION = re.compile(r"\bfunction\s+initEccLib\b")
 # Row 635: the JDK's master java.security: "An alternate java.security properties file may be
 # specified from the command line via the system property -Djava.security.properties=<URL>",
 # which appends to it; "-Djava.security.properties==<URL> (2 equals)" "completely overrides the
@@ -555,7 +562,8 @@ LEADS_MEANING = (
     "`templated` -- a path built from a variable, a template or a format field, joined to a "
     "directory of the run (filepath.Join, os.path.join), or written as "
     "a placeholder (/path/to/, a first segment in capitals), not resolved; "
-    "`read_at_run_time` -- an environment variable. Following never opens a new file: what "
+    "`read_at_run_time` -- an environment variable; `injected_at_run_time` -- an implementation "
+    "handed to a library by the caller (initEccLib). Following never opens a new file: what "
     "the scan found in a followed file is in the findings already. Certificate lines of a TLS "
     "server are in tls_listeners and tls_termination.authentication_not_read, trust stores "
     "in trust_stores, and cryptographic settings read at run time in `places` above: they are "
@@ -766,6 +774,10 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
                     add("key_file_path", rel, n, _CODE_LOAD.search(raw).group(1), lit.group(1),
                         {"status": "templated"} if joined
                         else _resolve(lit.group(1), rel, read, root))
+            if code and "initEccLib" in raw and not _FUNCTION_DEFINITION.search(raw):  # row 784
+                for m in _INJECTED_ECC.finditer(raw):
+                    add("injected_implementation", rel, n, "initEccLib", m.group(1),
+                        {"status": "injected_at_run_time"})
             if "env" in raw or "ENV" in raw or "getenv" in raw.lower():
                 for m in _ENV_KEY_READ.finditer(raw):
                     variable = m.group(1) or m.group(2)

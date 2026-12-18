@@ -21,7 +21,7 @@ import json
 
 import pytest
 
-from _batch059 import at, fails_until, must_not_flip, scan, show
+from _batch059 import at, must_not_flip, scan, show
 
 pytestmark = pytest.mark.batch059
 
@@ -40,7 +40,6 @@ SE = ("r08/se_calls.c",
       "int e11(void) { return kSSS_CipherType_EC_NIST_P; }\n")
 
 
-@fails_until("641")
 @pytest.mark.parametrize("line, family", [
     (2, "ECDSA"),   # atcab_sign
     (4, "EC"),      # atcab_genkey (EC or ECDSA)
@@ -68,7 +67,6 @@ def test_641_the_calls_found_today_stay(tmp_path, line, family):
     assert any(e.get("algorithm") == family for e in at(result, SE[0], line)), show(at(result, SE[0], line))
 
 
-@fails_until("636")
 def test_636_mbedtls_pk_verify_of_firmware_gives_a_row(tmp_path):
     path = "boot/verify.c"
     result = scan(tmp_path, {path: "#include <mbedtls/pk.h>\n"
@@ -80,7 +78,6 @@ def test_636_mbedtls_pk_verify_of_firmware_gives_a_row(tmp_path):
     assert found, "636: mbedtls_pk_verify (firmware signature check) gives no row"
 
 
-@fails_until("784r")
 def test_784r_an_injected_ecc_library_is_named_in_where_to_look(tmp_path):
     path = "src/init.ts"
     result = scan(tmp_path, {path: "import * as bitcoin from 'bitcoinjs-lib';\n"

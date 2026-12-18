@@ -59,10 +59,18 @@ class Lib:
     # Sub-modules of the library that are another scheme (rows 735, 713: `secp.schnorr.sign`,
     # `k256::schnorr::SigningKey`): a path through one of them is not this entry's.
     skip_sub: tuple[str, ...] = ()
+    # C (rows 641, 636): the family named elsewhere in the same file, (regex, family): where
+    # exactly one family is named, the call's is that one; else `family` stands.
+    family_in_file: tuple[tuple[str, str], ...] = ()
+    # C (row 641): a key size the file sets, (regex, its group being the bits); read only where
+    # the file sets one size and no other.
+    size_in_file: str | None = None
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
-        ".tsx": "js", ".jsx": "js", ".mts": "js", ".cts": "js", ".go": "go", ".rs": "rs"}
+        ".tsx": "js", ".jsx": "js", ".mts": "js", ".cts": "js", ".go": "go", ".rs": "rs",
+        # Rows 641, 636: C and C++.
+        ".c": "c", ".h": "c", ".cc": "c", ".cpp": "c", ".cxx": "c", ".hpp": "c", ".hh": "c"}
 
 LIBRARIES: list[Lib] = []
 
@@ -188,7 +196,8 @@ def _skipped(lib: Lib, path: str) -> bool:
 
 # ---- calls -----------------------------------------------------------------------------------
 
-_COMMENT_START = {"py": ("#",), "js": ("//", "/*", "*"), "go": ("//", "/*", "*"), "rs": ("//", "/*", "*")}
+_COMMENT_START = {"py": ("#",), "js": ("//", "/*", "*"), "go": ("//", "/*", "*"), "rs": ("//", "/*", "*"),
+                  "c": ("//", "/*", "*")}
 _STRING = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`[^`]*`")
 
 
@@ -266,6 +275,15 @@ def _receivers(lib: Lib, lines: list[str], aliases: set[str], named: dict[str, s
         found |= more
 
 
+def _in_file(lib: Lib, text: str) -> tuple[str, int | None]:
+    """The family and key size of a C entry from the rest of its file (family_in_file,
+    size_in_file); the entry's own family and no size where the file does not settle them."""
+    named = {family for pattern, family in lib.family_in_file if re.search(pattern, text)}
+    family = named.pop() if len(named) == 1 else lib.family
+    sizes = set(re.findall(lib.size_in_file, text)) if lib.size_in_file else set()
+    return family, (int(sizes.pop()) if len(sizes) == 1 else None)
+
+
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
           in_test_code) -> list[dict[str, Any]]:
     lang = _EXT.get(ext)
@@ -276,7 +294,13 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     for lib in LIBRARIES:
         if lib.lang != lang or not any(m.split("::")[0] in text for m in lib.modules):
             continue
-        aliases, named, import_lines = _imports(lib, text)
+        if lang == "c":
+            # Rows 641, 636: a C function is one global name, reached through any header (an
+            # include is often in another header), and these names are the vendor's alone: the
+            # call is read without an include. `modules` holds the names, to skip a file fast.
+            aliases, named, import_lines = set(), {f: f for f in lib.functions}, []
+        else:
+            aliases, named, import_lines = _imports(lib, text)
         # A named import of the library's namespace (`const { ethers } = require("ethers")`).
         bases = {m.replace("::", "/").split("/")[-1].split(".")[-1] for m in lib.modules}
         aliases |= {b for b, o in named.items() if o in bases}
@@ -310,9 +334,10 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
         patterns = _call_patterns(lib, aliases, named, receivers)
         if not patterns and not import_lines:
             continue
+        family, key_size = _in_file(lib, text)
         here = {}
         for f in findings + added:
-            if f["algorithm"] == lib.family:
+            if f["algorithm"] == family:
                 here.setdefault(f["line"], f)
         for n, line in enumerate(lines, 1):
             stripped = line.lstrip()
@@ -341,15 +366,18 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                 if lib.curve and not held.get("curve"):
                     held["curve"] = lib.curve
                 continue
-            item = {"path": rel_path, "line": n, "algorithm": lib.family,
-                    "description": (f"{lib.family} usage ({lib.what}, which this file imports)"
+            item = {"path": rel_path, "line": n, "algorithm": family,
+                    "description": (f"{family} usage ({lib.what}, which this file imports)"
                                     if kind == "import" else
-                                    f"{lib.family} usage (a call into {lib.what}, which this file "
+                                    f"{family} usage (a call into {lib.what})" if lang == "c" else
+                                    f"{family} usage (a call into {lib.what}, which this file "
                                     f"imports)"),
                     "excerpt": line.strip()[:200], "evidence_kind": kind,
                     "in_test_code": in_test_code(rel_path)}
             if lib.curve:
                 item["curve"] = lib.curve
+            if key_size:
+                item["key_size"] = key_size
             added.append(item)
             here[n] = item
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
@@ -607,4 +635,47 @@ register(
         functions=("Init", "SetETHmode", "SignByte", "VerifyByte"),
         methods=("SetByCSPRNG", "GetPublicKey", "SignByte", "Sign", "VerifyByte", "Verify",
                  "FastAggregateVerify", "AggregateVerify", "Aggregate", "SignHash", "VerifyHash")),
+)
+
+
+# Rows 641, 636 (batch 0.59.0, K9): C APIs of secure elements and crypto accelerators that sign,
+# verify or make keys with no algorithm word in the name. From each vendor's own header, read in
+# its tree (only the function names are taken; nothing of the code):
+#   * Microchip cryptoauthlib d0b9a77 lib/atca_basic.h:154 atcab_genkey, :270 atcab_sign,
+#     :279 atcab_verify_extern (and their _ext twins beside them). The ATECC508A/608A sign,
+#     verify, make keys and agree on keys on NIST P-256 only (И: the device data sheets are not
+#     read here); atcab_ecdh is read as ECDH by the pattern table already and takes the curve.
+#   * Espressif esp-idf a2c3a03 components/esp_security/include/esp_ds.h:151 esp_ds_sign, an RSA
+#     signature by the Digital Signature peripheral; :61-64 `ESP_DS_RSA_1024 = (1024 / 32) - 1`
+#     ... 4096: the size, where the file sets one (the enum's own lines name all four).
+#   * STM32 HAL `HAL_PKA_ModExp`: modular exponentiation by the PKA, the RSA operation (И: the
+#     HAL header is not in the trees read here; ModExp also serves finite-field DH).
+#   * NXP SE05x Plug&Trust `sss_asymmetric_sign_digest` / `sss_asymmetric_verify_digest` (И: not
+#     in the trees read here): the family is the key's, `kSSS_CipherType_EC_NIST_P` or
+#     `kSSS_CipherType_RSA` in the same file; where the file names neither or both, the row
+#     says so instead of a family.
+#   * Mbed TLS `mbedtls_pk_verify` / `mbedtls_pk_sign` (row 636; include/mbedtls/pk.h): the
+#     family is the pk context's, named in the same file (MBEDTLS_PK_RSA, mbedtls_pk_rsa(),
+#     MBEDTLS_PK_ECKEY/ECDSA, mbedtls_pk_ec()), or not named.
+# A call whose family the file does not name is a row of PK_NOT_NAMED: seen, not counted as any
+# family (the classifier reads it as `unknown`).
+PK_NOT_NAMED = "public-key signature, key family not named in the file"
+_ATCAB = "Microchip cryptoauthlib"
+register(
+    Lib("c", ("atcab_sign", "atcab_verify_extern"), "ECDSA", "P-256", _ATCAB,
+        functions=("atcab_sign", "atcab_sign_ext", "atcab_verify_extern", "atcab_verify_extern_ext")),
+    Lib("c", ("atcab_genkey",), "EC", "P-256", _ATCAB, functions=("atcab_genkey", "atcab_genkey_ext")),
+    Lib("c", ("atcab_ecdh",), "ECDH", "P-256", _ATCAB, functions=("atcab_ecdh", "atcab_ecdh_ext")),
+    Lib("c", ("esp_ds_sign", "esp_ds_start_sign"), "RSA", None, "Espressif's Digital Signature peripheral",
+        functions=("esp_ds_sign", "esp_ds_start_sign"),
+        size_in_file=r"\bESP_DS_RSA_(1024|2048|3072|4096)\b(?!\s*=)"),
+    Lib("c", ("HAL_PKA_ModExp",), "RSA", None, "the STM32 PKA (HAL)",
+        functions=("HAL_PKA_ModExp", "HAL_PKA_ModExp_IT")),
+    Lib("c", ("sss_asymmetric_",), PK_NOT_NAMED, None, "NXP Plug&Trust (SE05x)",
+        functions=("sss_asymmetric_sign_digest", "sss_asymmetric_verify_digest"),
+        family_in_file=((r"\bkSSS_CipherType_EC_", "ECDSA"), (r"\bkSSS_CipherType_RSA", "RSA"))),
+    Lib("c", ("mbedtls_pk_verify", "mbedtls_pk_sign"), PK_NOT_NAMED, None, "Mbed TLS's pk layer",
+        functions=("mbedtls_pk_verify", "mbedtls_pk_verify_ext", "mbedtls_pk_sign"),
+        family_in_file=((r"\bMBEDTLS_PK_RSA\b|\bmbedtls_pk_rsa\s*\(", "RSA"),
+                        (r"\bMBEDTLS_PK_EC(?:KEY|DSA)\b|\bmbedtls_pk_ec\s*\(", "ECDSA"))),
 )
