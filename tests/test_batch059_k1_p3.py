@@ -279,3 +279,22 @@ def test_658_a_crypto_policies_no_subpolicy_is_a_ban(tmp_path):
     result = scan(tmp_path, {"crypto-policies/config": "DEFAULT:NO-SHA1\n"})
     sha1 = [e for e in at(result, "crypto-policies/config", 1) if e.get("algorithm") == "SHA1"]
     assert sha1 and all(e["evidence_kind"] == "ban" for e in sha1), show(sha1)
+
+
+def test_852_a_macro_declaring_a_pkcs11_type_in_a_header_is_offered(tmp_path):
+    # strongSwan src/libstrongswan/plugins/pkcs11/pkcs11.h:98/110/111
+    result = scan(tmp_path, {"pkcs11/pkcs11.h": "ULONGDEF(CK_SLH_DSA_PARAMETER_SET_TYPE);\n"
+                                                "ULONGDEF(CK_XMSS_PARAMETER_SET_TYPE);\n"})
+    offered = [e for e in rows(result) if e.get("path") == "pkcs11/pkcs11.h"]
+    assert offered and all(e.get("offered") == "file_scope" for e in offered), show(offered)
+    assert result["summary"]["pqc_ready_count"] == 0, result["summary"]
+
+
+def test_a_kconfig_dependency_naming_an_algorithm_does_not_build_it(tmp_path):
+    # sdk-nrf subsys/nrf_security/Kconfig.psa.nordic:31-46
+    result = scan(tmp_path, {"Kconfig.psa": "config PSA_HAS_ASYM_SIGN_SUPPORT\n\tbool\n\tdefault y\n"
+                                            "\tdepends on \\\n\t\tPSA_WANT_ALG_ECDSA || \\\n"
+                                            "\t\tPSA_WANT_ALG_ML_DSA\n"})
+    dsa = _state(result, "Kconfig.psa", "ML-DSA")
+    assert dsa and all(s == "conditional" for _, s, _ in dsa), dsa
+    assert result["summary"]["pqc_ready_count"] == 0, result["summary"]

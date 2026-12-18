@@ -503,8 +503,21 @@ def _kconfig_states(text: str, wanted: set[int], kconfig: set[str]) -> dict[int,
             state, gate = OFF, f"{n}: {lines[n - 1].strip()[:160]}"
         else:
             state, gate = CONDITIONAL, f"{first}: config {name} (no default: n unless set)"
+        # A `depends on` / `visible if` expression names the options this one needs; it builds
+        # none of them (sdk-nrf Kconfig.psa.nordic:31-46, `depends on … PSA_WANT_ALG_ML_DSA` of a
+        # promptless `default y` symbol).
+        dependency: set[int] = set()
+        k = first
+        while k <= last:
+            if re.match(r"^\s*(?:depends\s+on|visible\s+if)\b", lines[k - 1]):
+                start = k
+                while lines[k - 1].rstrip().endswith("\\") and k < last:
+                    k += 1
+                dependency.update(range(start, k + 1))
+                dep_gate = f"{start}: {lines[start - 1].strip()[:150]} (a dependency, not built by it)"
+            k += 1
         for n in here:
-            out[n] = (state, gate)
+            out[n] = (CONDITIONAL, dep_gate) if n in dependency else (state, gate)
     return out
 
 
@@ -702,6 +715,7 @@ _SCOPE_HEAD = re.compile(r"(?:\bextern\s*\"C\"|\bnamespace\b[^;{}]*|\b(?:class|s
 # setting, not this).
 _CONST_LANGUAGES = frozenset({".java", ".kt", ".kts", ".scala", ".cs", ".ts", ".js", ".mjs", ".go",
                               ".py", ".swift", ".rs", ".php", ".rb"})
+_HEADERS = frozenset({".h", ".hpp", ".hh", ".hxx"})
 _CALL_STATEMENT = re.compile(r"^\s*(?:[\w.\->\[\]*]+\s*=\s*)?(?:return\s+)?[A-Za-z_][\w.\->]*\s*\(")
 _PARAM_SET = re.compile(r"(?i)\bML-?(KEM|DSA)[-_]?(\d{2,})\b")
 _STANDARD_SETS = {"KEM": {"512", "768", "1024"}, "DSA": {"44", "65", "87"}}
@@ -811,7 +825,9 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                         body = _c_body_lines(text)[0]
                     # A statement that starts with a call or an assignment from one
                     # (`mike_keypair(pk, sk);`, a fixture's one line) is not a declaration.
-                    if n not in body and not _CALL_STATEMENT.match(line):
+                    # In a header no statement runs: `ULONGDEF(CK_SLH_DSA_PARAMETER_SET_TYPE);`
+                    # (strongSwan pkcs11.h) is a macro declaring a type.
+                    if n not in body and (suffix in _HEADERS or not _CALL_STATEMENT.match(line)):
                         shape = "file_scope"
                         # The line that opens a function's body names what it offers.
                         nxt = "\n".join(lines[n - 1:n + 2])
