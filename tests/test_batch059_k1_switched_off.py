@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from _batch059 import at, fails_until, must_not_flip, rows, scan, show
+from _batch059 import at, must_not_flip, rows, scan, show
 
 pytestmark = pytest.mark.batch059
 
@@ -56,13 +56,8 @@ _PQC_OFF = {
 }
 
 
-# P2 (row 910, the preprocessor state) fixes the 910 cases; the others wait for P3.
-_FIXED_IN_P2 = {"910-undef", "910-define0", "910-if0", "910-ifdef", "910-r07"}
-
-
-@pytest.mark.parametrize("case", [
-    case if case in _FIXED_IN_P2 else pytest.param(case, marks=fails_until("835/851/852/874/892"))
-    for case in sorted(_PQC_OFF)])
+# P2 (row 910, the preprocessor state) fixed the 910 cases; P3 the others (835, 851, 852, 874, 892).
+@pytest.mark.parametrize("case", sorted(_PQC_OFF))
 def test_k1_pqc_switched_off_or_only_declared_is_not_pqc_ready(tmp_path, case):
     result = scan(tmp_path, _PQC_OFF[case])
     summary = result["summary"]
@@ -72,7 +67,6 @@ def test_k1_pqc_switched_off_or_only_declared_is_not_pqc_ready(tmp_path, case):
         f"{summary['pqc_ready_count']}, readiness_by_role={summary['readiness_by_role']}; rows: {show(pqc)}")
 
 
-@fails_until("902")
 def test_902_a_pqc_option_set_off_in_cmake_is_not_broken_pqc_present(tmp_path):
     # esp-pqc components/liboqs/cmake/oqs_kconfig_options.cmake:153-158
     result = scan(tmp_path, {"cmake/oqs_options.cmake":
@@ -83,7 +77,6 @@ def test_902_a_pqc_option_set_off_in_cmake_is_not_broken_pqc_present(tmp_path):
         f"pqc_readiness={summary['pqc_readiness']}; rows: {show(at(result, 'cmake/oqs_options.cmake', 1))}")
 
 
-@fails_until("857")
 def test_857_an_excluded_group_in_a_cipher_string_is_not_a_use(tmp_path):
     # atak-civ streamingsocketmanagement.cpp:421
     result = scan(tmp_path, {"tls.c": 'void f(SSL_CTX *c) { SSL_CTX_set_cipher_list(c, "DEFAULT:!ECDH"); }\n'})
@@ -91,7 +84,6 @@ def test_857_an_excluded_group_in_a_cipher_string_is_not_a_use(tmp_path):
     assert not used, f"857: '!ECDH' in a cipher string read as a use: {show(used)}"
 
 
-@fails_until("915")
 def test_915_ssl_op_no_is_a_ban_not_a_configured_version(tmp_path):
     # dop/src/opt/opt.c:1-4 (the fixture's line 5, a max version TLS 1.0, would rightly keep TLSv1.0)
     result = scan(tmp_path, {"opt/opt.c":

@@ -160,12 +160,25 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         notes.setdefault(family, {})["build_states"] = counts
         if not counted:
             notes[family]["not_built_by_default"] = (
-                f"{family} is named only on lines the C preprocessor leaves out or compiles only "
-                f"under a condition nothing in the tree sets ({counts['conditional']} conditional, "
-                f"{counts['off']} off: `#undef`, `#define … 0`, `#if 0`, `#ifdef X` with X unset): "
-                f"not counted towards post-quantum readiness. Each row says its `build_state` and "
-                f"`build_gate`.")
+                f"{family} is named only on lines the build leaves out or builds only under a "
+                f"condition nothing in the tree sets ({counts['conditional']} conditional, "
+                f"{counts['off']} off: `#undef`, `#define … 0`, `#if 0`, `#ifdef X` with X unset, "
+                f"a Kconfig option with `default n` or no default, a CMake `if()` on such an "
+                f"option): not counted towards post-quantum readiness. Each row says its "
+                f"`build_state` and `build_gate`.")
             set_aside.add(family)
+    # Batch 0.59.0 K1 part 2 (rows 851, 852, 892): available is not ready. A post-quantum family
+    # whose every active row only offers it -- a constant, a C declaration at file scope or a
+    # function's header line, a parameter set the standard does not have -- stays a finding,
+    # says so, and is not counted towards readiness.
+    for family, shapes in _offered_only(repo_path, scan_result, response.findings,
+                                        detected_by_name, set_aside).items():
+        notes.setdefault(family, {})["available_not_ready"] = (
+            f"{family} is only offered on the active lines the scan read ("
+            + ", ".join(f"{n} {shape}" for shape, n in sorted(shapes.items()))
+            + "): available, not used, so not counted towards post-quantum readiness. Each such "
+              "row says `offered`.")
+        set_aside.add(family)
     # Row 182: the classical status of the smallest size read, with its source; row 185:
     # where ML-KEM stands in a configured order, or that it was seen in code only.
     sizes_read = scan_result.get("algorithm_key_sizes", {})
@@ -218,10 +231,23 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         if detected_by_name.get(f.raw_value) in verified_later:
             f.severity = "low"
             notes.setdefault(f.algorithm_family, {})["verified_after_only"] = True
-    counted = [f for f in response.findings
-               if detected_by_name.get(f.raw_value) not in by_name_only | verified_later]
-    summary = summarize(counted, set_aside, protected)
-    summary.by_role = _by_role(counted, roles, detected_by_name, set_aside, protected)
+    # Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary, by_role and the reason the
+    # headline is withheld are counted from the findings the result lists -- the same list as
+    # total_findings. A classical family named only by identifiers (row 799: DSA in
+    # src/dsa/dsa_utils.cpp) is a quantum-vulnerable finding and counts as one: a name over-reports
+    # a risk, never readiness. A post-quantum family named only so is set aside (row 463), and one
+    # read only before a verification keeps out of weak_count (row 594).
+    counted = list(response.findings)
+    for f in counted:
+        if (detected_by_name.get(f.raw_value) in by_name_only
+                and f.classification in ("pqc_ready", "pqc_pre_standard")):
+            set_aside.add(f.algorithm_family)
+    not_weak = {f.algorithm_family for f in counted
+                if detected_by_name.get(f.raw_value) in verified_later}
+    summary = summarize(counted, set_aside, protected, not_weak)
+    summary.by_role = _by_role(counted, roles, detected_by_name, set_aside, protected,
+                               {f.algorithm_family for f in counted
+                                if detected_by_name.get(f.raw_value) in by_name_only})
     fallbacks = {family: note["fallback_beside_hybrid"] for family, note in sorted(notes.items())
                  if note.get("fallback_beside_hybrid")}
     if fallbacks:
@@ -1146,7 +1172,7 @@ def _readiness_by_role(result: dict[str, Any]) -> None:
     two parts' values, so a reader of the headline alone sees when they differ."""
     summary = result["summary"]
     parts = {part: summary["by_role"][part]["pqc_readiness"]
-             for part in ("key_establishment", "signature", "vrf", "proof")
+             for part in ("key_establishment", "signature", "vrf", "proof", "undetermined")
              if part in summary["by_role"]}
     rebuilt: dict[str, Any] = {}
     for key, value in summary.items():
@@ -1325,7 +1351,7 @@ def _withhold_reassurance(summary: Any, block: dict[str, Any], scan_result: dict
 
 def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
              detected_by_name: dict[str, str], set_aside: set[str],
-             protected: set[str]) -> dict[str, Any]:
+             protected: set[str], named_only: set[str] = frozenset()) -> dict[str, Any]:
     """Readiness for key establishment and for signatures apart (ZA-OPRAVYANE row 100: nginx
     with X25519MLKEM768 and an ECDSA certificate read only `hybrid_partial`, which says
     nothing about which half is post-quantum).
@@ -1344,6 +1370,11 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
     proof = [f for f in findings if kinds.get(f.algorithm_family) == "proof"]
     for f in findings:
         kind = kinds.get(f.algorithm_family)
+        # K26a: a family named only by identifiers is counted, but a name does not say the role
+        # (row 703: `ecdhCurve` validating an ECDSA key is not key establishment).
+        if f.algorithm_family in named_only:
+            undetermined.add(f.algorithm_family)
+            continue
         if kind == "key_exchange":
             parts["key_establishment"].append(f)
         elif kind == "signature":
@@ -1369,6 +1400,14 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
     if proof:
         out["proof"] = {"families": sorted({f.algorithm_family for f in proof}),
                         "pqc_readiness": summarize(proof, set_aside, protected).pqc_readiness}
+    # Batch 0.59.0 K26a (rows 627, 446): RSA or EC whose role could not be read is counted as a
+    # part of its own, `undetermined`, with its readiness -- not dropped. It is not put into both
+    # parts (row 446's proposal): that would undo row 703 (EC point validation is not key
+    # establishment) and row 522 (a hybrid's classical half), PARTIDA §6 item 3.
+    if undetermined:
+        chosen = [f for f in findings if f.algorithm_family in undetermined]
+        out["undetermined"] = {"families": sorted(undetermined),
+                               "pqc_readiness": summarize(chosen, set_aside, protected).pqc_readiness}
     out["role_not_determined"] = sorted(undetermined)
     return out
 
@@ -1384,7 +1423,7 @@ def _build_states(scan_result: dict[str, Any], findings: list[Any],
     pqc: set[str] = set()
     for f in findings:
         names.setdefault(f.algorithm_family, set()).add(detected_by_name.get(f.raw_value, f.raw_value))
-        if f.classification in ("pqc_ready", "pqc_pre_standard"):
+        if _post_quantum(f):
             pqc.add(f.algorithm_family)
     counts: dict[str, dict[str, int]] = {}
     # The rows _in_use reads; named_but_not_used_lines holds copies of some of them, unmarked.
@@ -1400,6 +1439,39 @@ def _build_states(scan_result: dict[str, Any], findings: list[Any],
                 total[state] += n
         if total[preproc.CONDITIONAL] or total[preproc.OFF]:
             out[family] = (total, family not in pqc or total[preproc.ACTIVE] > 0)
+    return out
+
+
+def _post_quantum(f: Any) -> bool:
+    """A post-quantum finding: ready, pre-standard, or a scheme withdrawn, broken or eliminated
+    (step 6 of batch 0.59.0 P3: `broken_pqc_count` is set aside as pqc_ready is)."""
+    return (f.classification in ("pqc_ready", "pqc_pre_standard")
+            or (f.pqc_status in ("withdrawn", "broken", "eliminated") and bool(f.pqc_family)))
+
+
+def _offered_only(repo_path: Path, scan_result: dict[str, Any], findings: list[Any],
+                  detected_by_name: dict[str, str], set_aside: set[str]
+                  ) -> dict[str, dict[str, int]]:
+    """Post-quantum families not already set aside whose every active row is `offered`
+    (preproc.mark_offered), with the count of each shape."""
+    names: dict[str, set[str]] = {}
+    for f in findings:
+        if _post_quantum(f) and f.algorithm_family not in set_aside:
+            names.setdefault(f.algorithm_family, set()).add(
+                detected_by_name.get(f.raw_value, f.raw_value))
+    if not names:
+        return {}
+    preproc.mark_offered(repo_path, scan_result, set().union(*names.values()))
+    uses = _in_use(scan_result)
+    out: dict[str, dict[str, int]] = {}
+    for family, of in names.items():
+        active = [i for name in of for i in uses.get(name, [])
+                  if i.get("build_state", preproc.ACTIVE) == preproc.ACTIVE]
+        if active and all(i.get("offered") for i in active):
+            shapes: dict[str, int] = {}
+            for i in active:
+                shapes[i["offered"]] = shapes.get(i["offered"], 0) + 1
+            out[family] = shapes
     return out
 
 

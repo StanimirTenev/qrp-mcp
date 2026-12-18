@@ -181,6 +181,11 @@ def _eval(node: Any, sets: tuple[set[str], set[str]], negated: bool = False) -> 
         return (node[1] == 0) if negated else (node[1] != 0)
     if kind == "def":
         if negated:
+            # Row 835: a `*_NO_<ALG>` switch the tree defines unconditionally -- libxmlsec1's
+            # `#ifndef XMLSEC_NO_MLDSA` / `#define XMLSEC_NO_MLDSA 1`, a default, not an include
+            # guard -- leaves out what `#ifndef XMLSEC_NO_MLDSA` guards.
+            if len(sets) > 2 and node[1] in sets[2]:
+                return False
             return None if node[1] in sets[1] else True
         return True if node[1] in sets[0] else None
     if kind == "not":
@@ -276,6 +281,8 @@ _DEFINER_HINT = re.compile(r"-D|AC_DEFINE|cmakedefine|_definitions|option\s*\(|s
                            re.IGNORECASE)
 _DEFINER_HINT_B = re.compile(_DEFINER_HINT.pattern.encode(), re.IGNORECASE)
 _OFF_VALUE = re.compile(r"^(?:0+|OFF|FALSE|NO|N)$", re.IGNORECASE)
+# A switch whose name says it leaves something out (`XMLSEC_NO_MLDSA`, `OPENSSL_NO_RSA`).
+_NO_SWITCH = re.compile(r"(?:^|_)NO_")
 
 
 def _kconfig_sets(repo_path: Path, files: list[str]) -> set[str]:
@@ -310,18 +317,22 @@ def _kconfig_sets(repo_path: Path, files: list[str]) -> set[str]:
 
 
 def _tree_sets(repo_path: Path, files: list[str], wanted: set[str]
-               ) -> tuple[set[str], set[str]]:
-    """(set anywhere, set outside its own `#ifndef X`) for the names in `wanted`."""
+               ) -> tuple[set[str], set[str], dict[str, set[str]]]:
+    """(set anywhere, set outside its own `#ifndef X`, and the `*_NO_*` switches a C file defines
+    with no condition but their own `#ifndef X`, with the files that do) for the names in
+    `wanted`. Only that file's own guards are read as off by such a define: one example
+    configuration's `#define WOLFSSL_NO_ML_KEM` does not build the whole tree without ML-KEM."""
     kconfig = _kconfig_sets(repo_path, files)
     anywhere = {n for n in wanted if n in kconfig}
     outside = set(anywhere)
+    definite: dict[str, set[str]] = {}
     if not wanted - anywhere:
-        return anywhere, outside
+        return anywhere, outside, definite
     # Names are looked up in a set of the file's words: one alternation of hundreds of names
     # searched line by line cost wolfSSL 120 s.
     left = wanted - anywhere
     left_b = {n.encode() for n in left}
-    empty: tuple[set[str], set[str]] = (set(), set())
+    empty: tuple[set[str], set[str], set[str]] = (set(), set(), set())
     for rel in files:
         try:
             data = (repo_path / rel).read_bytes()
@@ -351,6 +362,9 @@ def _tree_sets(repo_path: Path, files: list[str], wanted: set[str]
                 anywhere.add(macro)
                 if not any(f[3] == ("not", ("def", macro)) for f in stack):
                     outside.add(macro)
+                if (_NO_SWITCH.search(macro) and _state(
+                        tuple(f for f in stack if f[3] != ("not", ("def", macro))), empty)[0] == ACTIVE):
+                    definite.setdefault(macro, set()).add(rel)
             continue
         make = bool(_MAKE_FILE.match(name))
         gates: list[str | None] = []
@@ -396,33 +410,221 @@ def _tree_sets(repo_path: Path, files: list[str], wanted: set[str]
                     continue
                 anywhere.add(macro)
                 outside.add(macro)
-    return anywhere, outside
+    return anywhere, outside, definite
+
+
+# -- Kconfig and CMake (batch 0.59.0 K1 part 2) ----------------------------------------------
+
+_KCONFIG_BLOCK = re.compile(r"^\s*(?:menu)?config\s+(\w+)\s*$")
+_KCONFIG_END = re.compile(r"^\s*(?:config|menuconfig|menu|endmenu|choice|endchoice|if|endif|source|"
+                          r"rsource|osource|orsource|comment|mainmenu)\b")
+_KCONFIG_TYPE = re.compile(r"^\s*(bool|tristate|int|hex|string|def_bool|def_tristate)\b\s*(.*)$")
+_KCONFIG_DEFAULT = re.compile(r"^\s*default\s+(\"[^\"]*\"|\S+)(?:\s+if\s+(.+?))?\s*$")
+
+
+def is_kconfig(path: str) -> bool:
+    return path.rsplit("/", 1)[-1].startswith("Kconfig")
+
+
+def is_cmake(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    return name == "CMakeLists.txt" or name.lower().endswith(".cmake")
+
+
+def _kconfig_value(value: str, condition: str | None, kconfig: set[str]) -> bool | None:
+    """A `default VALUE [if COND]` of a bool: True, False, or None (decided by a builder)."""
+    def symbol(word: str) -> bool | None:
+        word = word.strip()
+        if word in ("y", "m"):
+            return True
+        if word == "n":
+            return False
+        if re.fullmatch(r"!?\s*\w+", word):
+            name = word.lstrip("!").strip()
+            on = True if "CONFIG_" + name in kconfig else None
+            return (None if on else True) if word.startswith("!") else on
+        return None
+    value_on = symbol(value)
+    if not condition:
+        return value_on
+    cond = symbol(condition)
+    if value_on is False:
+        return False
+    if cond is True:
+        return value_on
+    return None
+
+
+def _kconfig_states(text: str, wanted: set[int], kconfig: set[str]) -> dict[int, tuple[str, str | None]]:
+    """For the lines in `wanted`, the state of the `config` block each sits in: `active` with an
+    unconditional `default y` (or the symbol set to y in a configuration in the tree, or a type
+    that is not bool), `off` with only `default n`, `conditional` otherwise -- no default (n, unless
+    a builder or a `select` turns it on) or `default y if …` that this pass cannot decide. A line
+    outside every `config` block keeps no state. `depends on` is not judged."""
+    lines = text.splitlines()
+    blocks: list[tuple[int, int, str]] = []
+    current: tuple[int, str] | None = None
+    for n, line in enumerate(lines, start=1):
+        m = _KCONFIG_BLOCK.match(line)
+        if m or (current and _KCONFIG_END.match(line)):
+            if current:
+                blocks.append((current[0], n - 1, current[1]))
+            current = (n, m.group(1)) if m else None
+    if current:
+        blocks.append((current[0], len(lines), current[1]))
+    out: dict[int, tuple[str, str | None]] = {}
+    for first, last, name in blocks:
+        here = [n for n in wanted if first <= n <= last]
+        if not here:
+            continue
+        kind, values = None, []
+        for n in range(first, last + 1):
+            line = lines[n - 1]
+            t = _KCONFIG_TYPE.match(line)
+            if t:
+                kind = t.group(1)
+                if kind.startswith("def_"):
+                    d = re.match(r"(\S+)(?:\s+if\s+(.+?))?\s*$", t.group(2))
+                    if d:
+                        values.append((n, _kconfig_value(d.group(1), d.group(2), kconfig)))
+                continue
+            d = _KCONFIG_DEFAULT.match(line)
+            if d:
+                values.append((n, _kconfig_value(d.group(1), d.group(2), kconfig)))
+        if kind not in (None, "bool", "tristate", "def_bool", "def_tristate"):
+            state, gate = ACTIVE, None
+        elif any(v is True for _, v in values) or "CONFIG_" + name in kconfig:
+            state, gate = ACTIVE, None
+        elif any(v is None for _, v in values):
+            n = next(n for n, v in values if v is None)
+            state, gate = CONDITIONAL, f"{n}: {lines[n - 1].strip()[:160]}"
+        elif values:
+            n = values[0][0]
+            state, gate = OFF, f"{n}: {lines[n - 1].strip()[:160]}"
+        else:
+            state, gate = CONDITIONAL, f"{first}: config {name} (no default: n unless set)"
+        for n in here:
+            out[n] = (state, gate)
+    return out
+
+
+_CMAKE_IF = re.compile(r"^\s*(if|elseif|else|endif)\s*\((.*)$", re.IGNORECASE)
+_CMAKE_TRUE = re.compile(r"^(?:ON|YES|TRUE|Y|[1-9]\d*)$", re.IGNORECASE)
+_CMAKE_FALSE = re.compile(r"^(?:OFF|NO|FALSE|N|0|IGNORE|NOTFOUND|\w*-NOTFOUND)?$", re.IGNORECASE)
+
+
+def _cmake_condition(cond: str, sets: set[str]) -> bool | None:
+    """`if(X)`, `if(NOT X)`, `if(${X})`, a constant: decided; anything else undecided."""
+    words = cond.split()
+    negate = bool(words) and words[0].upper() == "NOT"
+    if negate:
+        words = words[1:]
+    if len(words) != 1:
+        return None
+    word = words[0]
+    m = re.fullmatch(r"\$\{(\w+)\}|(\w+)", word)
+    if _CMAKE_TRUE.match(word):
+        value: bool | None = True
+    elif m is None:
+        return None
+    elif _CMAKE_FALSE.match(word) and m.group(2):
+        value = False
+    else:
+        value = True if (m.group(1) or m.group(2)) in sets else None
+    if value is None:
+        return None
+    return not value if negate else value
+
+
+def _cmake_states(text: str, wanted: set[int], sets: set[str]) -> dict[int, tuple[str, str | None]]:
+    """The state of each line in `wanted` under CMake's `if()` / `elseif()` / `else()`: off in a
+    branch decided false, conditional in one this pass cannot decide (`if(CONFIG_X)` with X set
+    nowhere in the tree: esp-pqc's CROSS, `default n`), active otherwise."""
+    lines = text.splitlines()
+    stack: list[tuple[int, str, list[bool | None], bool | None]] = []
+    out: dict[int, tuple[str, str | None]] = {}
+    n = 0
+    while n < len(lines):
+        line = lines[n]
+        m = _CMAKE_IF.match(line)
+        if m:
+            word, rest = m.group(1).lower(), m.group(2)
+            start = n
+            while rest.count("(") + 1 > rest.count(")") and n + 1 < len(lines):
+                n += 1
+                rest += " " + lines[n]
+            cond = rest.rsplit(")", 1)[0]
+            shown = " ".join(" ".join(lines[start:n + 1]).split())[:160]
+            if word == "if":
+                stack.append((start + 1, shown, [], _cmake_condition(cond, sets)))
+            elif stack and word == "elseif":
+                first, _s, earlier, current = stack[-1]
+                stack[-1] = (start + 1, shown, earlier + [current], _cmake_condition(cond, sets))
+            elif stack and word == "else":
+                first, _s, earlier, current = stack[-1]
+                stack[-1] = (start + 1, shown, earlier + [current], True)
+            elif stack and word == "endif":
+                stack.pop()
+            for k in range(start + 1, n + 2):
+                if k in wanted:
+                    out[k] = _cmake_state(stack if word != "endif" else stack)
+            n += 1
+            continue
+        if n + 1 in wanted:
+            out[n + 1] = _cmake_state(stack)
+        n += 1
+    return out
+
+
+def _cmake_state(stack: list[tuple[int, str, list[bool | None], bool | None]]
+                 ) -> tuple[str, str | None]:
+    unknown = None
+    for line, shown, earlier, current in stack:
+        values = [None if v is None else not v for v in earlier] + [current]
+        value = False if False in values else None if None in values else True
+        if value is False:
+            return OFF, f"{line}: {shown}"
+        if value is None and unknown is None:
+            unknown = f"{line}: {shown}"
+    return (CONDITIONAL, unknown) if unknown else (ACTIVE, None)
+
+
+_CMAKE_NAME = re.compile(r"\$\{(\w+)\}|\b([A-Za-z_]\w*)\b")
 
 
 # -- the pass --------------------------------------------------------------------------------
 
 def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
-    """Set `build_state` on every row in a C or C++ file that is neither a comment nor a ban,
-    and `build_gate` (the deciding directive, `line: text`) where the state is not active."""
+    """Set `build_state` on every row in a C or C++ file, a Kconfig file or a CMake file that is
+    neither a comment nor a ban, and `build_gate` (the deciding directive, `line: text`) where the
+    state is not active. A ban that switches the line's own macro off (`#undef X`, `#define X 0`)
+    is marked `off` too."""
     by_file: dict[str, list[dict[str, Any]]] = {}
+    other: dict[str, list[dict[str, Any]]] = {}
     for item in scan_result.get("source_code_findings") or []:
         path = str(item.get("path", ""))
-        if (item.get("evidence_kind") in ("comment", "ban") or not isinstance(item.get("line"), int)
-                or Path(path).suffix.lower() not in C_FAMILY):
+        if item.get("evidence_kind") == "comment" or not isinstance(item.get("line"), int):
             continue
-        by_file.setdefault(path, []).append(item)
-    if not by_file:
+        if Path(path).suffix.lower() in C_FAMILY:
+            by_file.setdefault(path, []).append(item)
+        elif item.get("evidence_kind") != "ban" and (is_kconfig(path) or is_cmake(path)):
+            other.setdefault(path, []).append(item)
+    if not by_file and not other:
         return
     seen: dict[str, dict[int, tuple[tuple, str | None]]] = {}
     wanted: set[str] = set()
-    for path, items in by_file.items():
+    texts: dict[str, str] = {}
+    for path, items in {**by_file, **other}.items():
         try:
-            text = (repo_path / path).read_bytes().decode("utf-8", "replace")
+            texts[path] = (repo_path / path).read_bytes().decode("utf-8", "replace")
         except OSError:
+            continue
+    for path, items in by_file.items():
+        if path not in texts:
             continue
         lines = {i["line"] for i in items}
         at: dict[int, tuple[tuple, str | None]] = {}
-        for first, last, word, rest, stack in _walk(text, lines):
+        for first, last, word, rest, stack in _walk(texts[path], lines):
             for n in range(first, last + 1):
                 if n in lines:
                     at[n] = (stack, f"{first}: #{word} {rest.strip()}"[:170]
@@ -432,15 +634,196 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
                             if c is not None:
                                 _names(c, wanted)
         seen[path] = at
+    cmake_words: set[str] = set()
+    for path in other:
+        if is_cmake(path) and path in texts:
+            for line in texts[path].splitlines():
+                m = _CMAKE_IF.match(line)
+                if m:
+                    cmake_words.update(a or b for a, b in _CMAKE_NAME.findall(m.group(2)))
     files = sorted(set(scan_result.get("files_read") or []) | set(scan_result.get("files_skipped") or []))
-    sets = _tree_sets(repo_path, files, wanted) if wanted else (set(), set())
+    want = wanted | cmake_words
+    sets = _tree_sets(repo_path, files, want) if want else (set(), set(), {})
     for path, items in by_file.items():
         at = seen.get(path, {})
+        here = (sets[0], sets[1], {n for n, where in sets[2].items() if path in where})
         for item in items:
             if item["line"] not in at:
                 continue
             stack, self_off = at[item["line"]]
-            state, gate = (OFF, self_off) if self_off else _state(stack, sets)
+            if item.get("evidence_kind") == "ban" and not self_off:
+                continue
+            state, gate = (OFF, self_off) if self_off else _state(stack, here)
             item["build_state"] = state
             if gate:
                 item["build_gate"] = gate
+    if not other:
+        return
+    kconfig = _kconfig_sets(repo_path, files)
+    for path, items in other.items():
+        if path not in texts:
+            continue
+        lines = {i["line"] for i in items}
+        states = (_kconfig_states(texts[path], lines, kconfig) if is_kconfig(path)
+                  else _cmake_states(texts[path], lines, sets[0] | kconfig))
+        for item in items:
+            if item["line"] in states:
+                state, gate = states[item["line"]]
+                item["build_state"] = state
+                if gate:
+                    item["build_gate"] = gate
+
+
+# -- offered, not used (batch 0.59.0 K1 part 2, rows 851, 852, 892) ---------------------------
+# "Available is not ready": a post-quantum name the tree offers -- a constant naming it, a C
+# function declared or defined for it at file scope, a parameter set the standard does not have
+# -- is not a use of it. Each such row says `offered` (the shape), and a family whose every
+# active row is offered is available, not ready (scan.py). What a line USES stays a use: a call
+# inside a function body, a build switch (`#define WOLFSSL_HAVE_MLKEM`, `#define PSA_WANT_… 1`,
+# Kconfig `default y`, sdkconfig `=y`), a configuration value.
+OFFERED_SHAPES = {
+    "constant": "a constant naming it (`#define CKM_ML_KEM 0x…`, `static final String X = …` "
+                "referenced nowhere else in its file)",
+    "file_scope": "a C declaration at file scope: a prototype, an enum or struct member, a forward "
+                  "declaration, a table entry, a function-like macro",
+    "function_header": "the header line of a C function definition (what it offers; its body says "
+                       "what it uses)",
+    "parameter_set_not_in_standard": "a parameter set FIPS 203/204 do not define (`ML-KEM-9999`)",
+}
+
+_STRINGS = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])\'')
+_DEFINE_VALUE = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)(\(?)(?:[ \t]+(.*?))?\s*$")
+_SWITCH_VALUE = re.compile(r"^\(*\s*1[uUlL]*\s*\)*$")
+_FUNC_HEAD = re.compile(r"\)\s*(?:const|noexcept|override|final|volatile|throw\s*\(\s*\)|&&?|\s)*"
+                        r"(?:->\s*[\w:<>*&\s]+)?$")
+_DATA_HEAD = re.compile(r"(?:=|\benum\b[^;{}]*|\[\s*\])\s*$")
+_SCOPE_HEAD = re.compile(r"(?:\bextern\s*\"C\"|\bnamespace\b[^;{}]*|\b(?:class|struct|union)\b[^;{}=()]*)$")
+# Languages whose constant definitions are read as offers (a Makefile or shell variable is a
+# setting, not this).
+_CONST_LANGUAGES = frozenset({".java", ".kt", ".kts", ".scala", ".cs", ".ts", ".js", ".mjs", ".go",
+                              ".py", ".swift", ".rs", ".php", ".rb"})
+_CALL_STATEMENT = re.compile(r"^\s*(?:[\w.\->\[\]*]+\s*=\s*)?(?:return\s+)?[A-Za-z_][\w.\->]*\s*\(")
+_PARAM_SET = re.compile(r"(?i)\bML-?(KEM|DSA)[-_]?(\d{2,})\b")
+_STANDARD_SETS = {"KEM": {"512", "768", "1024"}, "DSA": {"44", "65", "87"}}
+_CONST_DEF = re.compile(
+    r"^\s*(?:(?:public|private|protected|internal|static|final|const|readonly|export|override|"
+    r"sealed|let|val)\s+)+(?:[\w<>\[\],.?]+\s+)?([A-Z][A-Z0-9_]*)\s*[:=]\s*(?!=)"
+    r"|^([A-Z][A-Z0-9_]*)\s*=\s*[\"'A-Za-z_]")
+
+
+def _c_body_lines(text: str) -> tuple[set[int], dict[int, bool]]:
+    """(lines that start inside a C function body or open one with code after the `{`, the
+    directive lines with whether each is at file scope). Braces are counted on the first branch of
+    each `#if` only, with comments and string literals blanked."""
+    code = _STRINGS.sub(lambda m: " " * len(m.group(0)), _code(text))
+    body: set[int] = set()
+    directive_at_file: dict[int, bool] = {}
+    stack: list[str] = []
+    skip: list[bool] = []
+    head = ""
+    for n, line in enumerate(code.split("\n"), start=1):
+        in_func = "func" in stack
+        if in_func:
+            body.add(n)
+        d = re.match(r"^\s*#\s*(\w+)", line)
+        if d:
+            word = d.group(1)
+            if word in ("if", "ifdef", "ifndef"):
+                skip.append(False)
+            elif word in ("elif", "else", "elifdef", "elifndef") and skip:
+                skip[-1] = True
+            elif word == "endif" and skip:
+                skip.pop()
+            directive_at_file[n] = not stack
+            continue
+        if any(skip):
+            continue
+        for i, ch in enumerate(line):
+            if ch == "{":
+                h = head.strip()
+                if "func" in stack:
+                    kind = "func"
+                elif stack and stack[-1] == "data":
+                    kind = "data"
+                elif _SCOPE_HEAD.search(h):
+                    kind = "scope"
+                elif _DATA_HEAD.search(h):
+                    kind = "data"
+                elif _FUNC_HEAD.search(h):
+                    kind = "func"
+                else:
+                    kind = "data"
+                stack.append(kind)
+                head = ""
+                if kind == "func" and not in_func and line[i + 1:].strip().strip("}").strip():
+                    body.add(n)
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+                head = ""
+            elif ch == ";":
+                head = ""
+            else:
+                head += ch
+        head += " "
+        if len(head) > 2000:
+            head = head[-2000:]
+    return body, directive_at_file
+
+
+def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) -> None:
+    """Set `offered` on the active rows of these detector names whose line only offers the
+    algorithm (OFFERED_SHAPES)."""
+    by_file: dict[str, list[dict[str, Any]]] = {}
+    for item in scan_result.get("source_code_findings") or []:
+        if (item.get("algorithm") in names and isinstance(item.get("line"), int)
+                and item.get("evidence_kind") not in ("comment", "ban")
+                and item.get("build_state", ACTIVE) == ACTIVE):
+            by_file.setdefault(str(item.get("path", "")), []).append(item)
+    for path, items in by_file.items():
+        try:
+            text = (repo_path / path).read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        lines = text.split("\n")
+        suffix = Path(path).suffix.lower()
+        c_file = suffix in C_FAMILY
+        body: set[int] | None = None
+        for item in items:
+            n = item["line"]
+            if not 0 < n <= len(lines):
+                continue
+            line = lines[n - 1]
+            shape = None
+            sets = _PARAM_SET.findall(line)
+            if sets and all(num not in _STANDARD_SETS[kind.upper()] for kind, num in sets):
+                shape = "parameter_set_not_in_standard"
+            elif c_file:
+                d = _DEFINE_VALUE.match(_COMMENT.sub("", line))
+                if d:
+                    value = (d.group(3) or "").strip()
+                    if d.group(2):
+                        shape = "file_scope"
+                    elif value and not _SWITCH_VALUE.match(value):
+                        shape = "constant"
+                elif not line.lstrip().startswith("#"):
+                    if body is None:
+                        body = _c_body_lines(text)[0]
+                    # A statement that starts with a call or an assignment from one
+                    # (`mike_keypair(pk, sk);`, a fixture's one line) is not a declaration.
+                    if n not in body and not _CALL_STATEMENT.match(line):
+                        shape = "file_scope"
+                        # The line that opens a function's body names what it offers.
+                        nxt = "\n".join(lines[n - 1:n + 2])
+                        if re.search(r"\)\s*\{|\)\s*\n\s*\{", nxt) and not line.rstrip().endswith(";"):
+                            shape = "function_header"
+            elif suffix in _CONST_LANGUAGES:
+                m = _CONST_DEF.match(line)
+                if m and m.group(2) and suffix != ".py":
+                    m = None
+                if m:
+                    name = m.group(1) or m.group(2)
+                    if len(re.findall(r"\b" + re.escape(name) + r"\b", text)) == 1:
+                        shape = "constant"
+            if shape:
+                item["offered"] = shape

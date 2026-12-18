@@ -3908,21 +3908,94 @@ _REMOVE_DEFINE = re.compile(r"^\s*#\s*define\s+(\w*?(?<![A-Za-z0-9])REMOVE_\w+)"
 _BUILD_EXCLUSION = re.compile(r"(?:no-|--(?:disable|without)-|-DOPENSSL_NO_)[\w-]",
                               re.IGNORECASE)
 _NO_DEFINE = re.compile(r"^\s*#\s*define\s+(OPENSSL_NO_\w+)")
+# Rows 835, 852 (batch 0.59.0 K1): the same exclusion by any library's `*_NO_<ALG>` macro --
+# libxmlsec1's `#define XMLSEC_NO_MLDSA 1` and `add_definitions(-DXMLSEC_NO_MLDSA=1)`, wolfSSL's
+# `WOLFSSL_NO_*` -- defined to anything but 0 (`= 0` / `OFF` leaves it in), and a module named in
+# Botan's `--disable-modules=pkcs11,tls,x509,xmss` list. `#ifndef XMLSEC_NO_MLDSA` is a guard, not
+# this: preproc.py reads what it guards.
+_ANY_NO_DEFINE = re.compile(r"^\s*#\s*define\s+((?:[A-Za-z_]\w*_)?NO_\w+)(?:\s+(\S[^\n]*?))?\s*$")
+_ANY_NO_FLAG = re.compile(r"-D((?:[A-Za-z_]\w*_)?NO_\w+)(?:=([^\s\"',;)]*))?")
+_MODULE_LIST_EXCLUSION = re.compile(r"--(?:disable|without)-modules=[\w,.+-]*", re.IGNORECASE)
+_OFF_LITERAL = re.compile(r"^\(*\s*(?:0+[uUlL]*|OFF|FALSE|NO|N)\s*\)*$", re.IGNORECASE)
 
 
 def _excluded_from_build(code: str, position: int) -> bool:
     defined = _NO_DEFINE.match(code)
     if defined and defined.start(1) <= position < defined.end(1):
         return True
+    defined = _ANY_NO_DEFINE.match(code)
+    if (defined and defined.start(1) <= position < defined.end(1)
+            and not (defined.group(2) and _OFF_LITERAL.match(defined.group(2)))):
+        return True
+    if "NO_" in code:
+        for flag in _ANY_NO_FLAG.finditer(code):
+            if flag.start(1) <= position < flag.end(1):
+                return not (flag.group(2) and _OFF_LITERAL.match(flag.group(2)))
+    if "modules=" in code:
+        for listed in _MODULE_LIST_EXCLUSION.finditer(code):
+            if listed.start() <= position < listed.end():
+                return True
     start = position
     while start > 0 and code[start - 1] not in " \t\"'=,;([{":
         start -= 1
-    return bool(_BUILD_EXCLUSION.match(code, start))
+    if _BUILD_EXCLUSION.match(code, start):
+        return True
+    # Row 658: a crypto-policies subpolicy, `DEFAULT:NO-SHA1`: the `:` opens the module.
+    colon = code.rfind(":", start, position)
+    return colon >= 0 and bool(re.match(r"NO-[\w-]", code[colon + 1:]))
+
+
+# Batch 0.59.0 K1 (rows 910, 874, 902): a switch the line itself sets off.
+# * C: `#undef X` removes X; `#define X 0` sets a switch-shaped X off (a `_C` / `_ENABLED` /
+#   HAVE / WANT / USE / CONF / WITH / SUPPORT / ALG / CONFIG_ name: `#define CKK_RSA 0` is a
+#   constant, not a switch). ShorList's `switch_off` decoys SL-2114/2116 are the first shape.
+# * CMake: `-DX=OFF` (also `=0`/`NO`/`FALSE`, on any line: a shell script's cmake call),
+#   `set(X OFF …)`, `option(X "…" OFF)` and `option(X "…")` (CMake: "If no initial <value> is
+#   provided, boolean OFF is the default value"), `cmake_dependent_option(X "…" OFF …)`.
+# * A map entry whose value is false: `{"TLS_RSA_WITH_ARIA_128_GCM_SHA256": False}` (ShorList's
+#   14 `switch_off` decoys), Go `mldsa.MLDSA65().String(): false,` (row 703). Only the key.
+_C_SWITCH_OFF = re.compile(r"^\s*#\s*(?:undef\s+([A-Za-z_]\w*)|define\s+([A-Za-z_]\w*)\s+\(*\s*0+[uUlL]*\s*\)*)\s*$")
+_C_SWITCH_SHAPE = re.compile(r"^CONFIG_|(?:^|_)(?:C|ENABLED?|HAVE|WANT|USE|CONF|WITH|SUPPORT|ALG)(?:_|$)")
+_CMAKE_OFF = re.compile(
+    r"-D([A-Za-z_]\w*)(?::\w+)?=[\"']?(?:OFF|0|NO|FALSE)\b|"
+    r"\bset\s*\(\s*([A-Za-z_]\w*)\s+(?:OFF|FALSE|NO|0)\b|"
+    r"\boption\s*\(\s*([A-Za-z_]\w*)\s+\"[^\"]*\"\s*(?:(?:OFF|FALSE|NO|0)\s*)?\)|"
+    r"\bcmake_dependent_option\s*\(\s*([A-Za-z_]\w*)\s+\"[^\"]*\"\s+(?:OFF|FALSE|NO|0)\b",
+    re.IGNORECASE)
+_MAP_FALSE = re.compile(
+    r"(?:\"([^\"\n]*)\"|'([^'\n]*)'|([A-Za-z_][\w.()\[\]-]*))\s*:\s*(?:false|False|FALSE)\b(?!\s*[|&.(\w])")
+
+
+def _set_off_here(code: str, position: int) -> bool:
+    if "#" in code:
+        c = _C_SWITCH_OFF.match(code)
+        if c:
+            if c.group(1):
+                return c.start(1) <= position < c.end(1)
+            return (c.start(2) <= position < c.end(2)
+                    and bool(_C_SWITCH_SHAPE.search(c.group(2))))
+    low = code.lower()
+    if ("=" in code or "set" in low or "option" in low):
+        for m in _CMAKE_OFF.finditer(code):
+            g = next(i for i in range(1, 5) if m.group(i) is not None)
+            # A `-D` flag is one token; `set(` / `option(` is the statement, its doc string too.
+            if m.start(g) <= position < (m.end(g) if g == 1 else len(code)):
+                return True
+    if "alse" in code or "ALSE" in code:
+        for m in _MAP_FALSE.finditer(code):
+            g = next(i for i in range(1, 4) if m.group(i) is not None)
+            # A quoted key with its quotes: a rule may match from the quote (`"HPKE-2"`).
+            quote = 1 if g < 3 else 0
+            if m.start(g) - quote <= position < m.end(g) + quote:
+                return True
+    return False
 
 
 def _switched_off(code: str, position: int) -> bool:
     unset = _KCONFIG_NOT_SET.match(code)
     if unset and position < unset.end(1):
+        return True
+    if _set_off_here(code, position):
         return True
     m = _SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code)
     if not m or position >= m.end(1) or not (_SWITCH_NAME.search(m.group(1))
@@ -3987,13 +4060,19 @@ def _is_banned_here(line: str, position: int, in_denial_block: bool = False,
     # A TLS group setting is a list too: `Groups = DEFAULT:-X25519MLKEM768` removes the
     # hybrid. The same test the TLS group rule asks, so the two cannot disagree
     # (ZA-OPRAVYANE row 56).
-    if not _line_fact(1, line, _is_a_list_line):
-        return False
     start = position
     while start > 0 and line[start - 1] not in ",;:=([{ \t\"'":
         start -= 1
     # `if(!SSL_CTX_set1_curves_list(...))` negates a call's result; it strikes nothing out.
     if re.match(r"!\s*\w+\s*\(", line[start:]):
+        return False
+    # Row 857: an OpenSSL cipher string in code, `SSL_CTX_set_cipher_list(c, "DEFAULT:!ECDH")`:
+    # a `!` that opens a string or follows a `:` strikes the entry out, and a `-` after a `:`
+    # removes it, whatever the call is named. In code `!` is negation, so only these two places.
+    if start > 0 and (line[start:start + 1] == "!" and line[start - 1] in ":\"'"
+                      or line[start:start + 1] == "-" and line[start - 1] == ":"):
+        return True
+    if not _line_fact(1, line, _is_a_list_line):
         return False
     return line[start:start + 1] in {"-", "!"}
 
@@ -4009,11 +4088,51 @@ def _ban_rule(line: str, in_denial: bool) -> str:
     code = line
     if in_denial or _has_denial_word(code):
         return "ban list"
-    if _SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code):
+    if (_SWITCH_SET_OFF.match(code) or _SWITCH_ECHOED_OFF.match(code)
+            or _C_SWITCH_OFF.match(code) or _CMAKE_OFF.search(code) or _MAP_FALSE.search(code)):
         return "switch off"
     if _DISABLE_CMDLET.match(code) or _SSH_REMOVAL_LIST.match(code):
         return "removal list"
     return "ban list" if re.search(r"(?:^|[\s,;:=(\[{\"'])!\s*[A-Za-z0-9]", code) else "removal list"
+
+
+# Batch 0.59.0 K1 (rows 902, P2's swupdate `crypto/Kconfig:96`): a Kconfig `help` block is the
+# option's documentation -- "Falcon needs a larger stack" names nothing the build compiles. The
+# block runs from `help` (or `---help---`) to the first non-blank line indented less than its
+# first line (Linux Documentation/kbuild/kconfig-language.rst, "help text").
+_KCONFIG_HELP = re.compile(r"^\s*(?:help|---help---)\s*$")
+
+
+def kconfig_help_lines(lines: list[str]) -> set[int]:
+    """1-based numbers of the help-text lines of a Kconfig file."""
+    out: set[int] = set()
+    i = 0
+    while i < len(lines):
+        if not _KCONFIG_HELP.match(lines[i]):
+            i += 1
+            continue
+        i += 1
+        first: int | None = None
+        while i < len(lines):
+            text = lines[i].expandtabs(8)
+            if text.strip():
+                indent = len(text) - len(text.lstrip())
+                if first is None:
+                    first = indent
+                if indent < first or indent == 0:
+                    break
+            out.add(i + 1)
+            i += 1
+    return out
+
+
+def _kconfig_help_text(findings: list[dict[str, Any]], lines: list[str], rel_path: str) -> None:
+    if not rel_path.rsplit("/", 1)[-1].startswith("Kconfig") or not findings:
+        return
+    help_lines = kconfig_help_lines(lines)
+    for f in findings:
+        if f.get("line") in help_lines and f.get("evidence_kind") != "ban":
+            f["evidence_kind"] = "comment"
 
 
 def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
@@ -4920,6 +5039,7 @@ def scan_source_file(path: Path, rel_path: str,
     if by_identifier:
         findings = sorted(findings + by_identifier, key=lambda f: f["line"])
     _settle_names_defined_here(findings)
+    _kconfig_help_text(findings, lines, rel_path)  # batch 0.59.0 K1
     _name_not_a_use_rules(findings, lines, denial_lines)
     _contract_function_names(findings, lines, ext)
     findings = _sodium_signatures(findings, lines, rel_path)

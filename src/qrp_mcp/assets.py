@@ -1795,6 +1795,12 @@ def scan_protocols(line: str) -> list[dict[str, Any]]:
             # not a use -- the same rule this scanner applies to `!MD5` in a
             # cipher list, and certbot carries 27 lines that depend on it.
             banned = match.start() > 0 and line[match.start() - 1] in "-!"
+            # Row 915: OpenSSL's `SSL_OP_NO_SSLv2` / `SSL_OP_NO_TLSv1_1` (and Python's
+            # `ssl.OP_NO_TLSv1`) set in SSL_CTX_set_options switch the version off;
+            # SSL_CTX_clear_options takes the switch away again, so the version stays named.
+            if (not banned and line[:match.start()].endswith("OP_NO_")
+                    and "clear_options" not in line):
+                banned = True
             key = (name, banned)
             if key in seen:
                 continue

@@ -1189,10 +1189,17 @@ def extract_findings(request: FingerprintRequest) -> list[Finding]:
 
 def summarize(findings: list[Finding],
               set_aside: frozenset[str] | set[str] = frozenset(),
-              protected: set[str] | None = None) -> FingerprintSummary:
+              protected: set[str] | None = None,
+              not_weak: frozenset[str] | set[str] = frozenset()) -> FingerprintSummary:
     """`set_aside` names families whose findings stay in the list but are not counted
     towards what reassures: post-quantum or a mechanism the scan has shown does not hold
-    where it was found. Never towards what warns -- a vulnerable count is not lowered.
+    where it was found. Never towards what warns -- a vulnerable count is not lowered --
+    with one exception: a broken post-quantum scheme set aside because the tree does not build
+    or use it (batch 0.59.0 P3 step 6: esp-pqc's CROSS, `default n`) is not counted in
+    broken_pqc_count, as a set-aside ready scheme is not counted in pqc_ready_count.
+
+    `not_weak` names families kept out of weak_count (row 594: read only before a
+    verification).
 
     `protected` names the families a mechanism covers, where that is known. Then
     `mechanism_protected` needs every quantum-vulnerable family among them."""
@@ -1204,8 +1211,9 @@ def summarize(findings: list[Finding],
     # deprecated_weak alone also holds MD5; the post-quantum status is what tells a
     # broken post-quantum scheme from a broken hash.
     broken_pqc = sum(1 for f in findings if f.classification == "deprecated_weak"
-                     and f.pqc_status in _PQC_UNSAFE)
-    weak = sum(1 for f in findings if f.classification == "deprecated_weak" or f.weak_key)
+                     and f.pqc_status in _PQC_UNSAFE and f.algorithm_family not in set_aside)
+    weak = sum(1 for f in findings if (f.classification == "deprecated_weak" or f.weak_key)
+               and f.algorithm_family not in not_weak)
 
     highest = "info"
     for finding in findings:

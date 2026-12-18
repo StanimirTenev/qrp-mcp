@@ -3,8 +3,15 @@ component of a name, `generate_rsa_keys`, `RSAUtil`). On rel3e's mini hold-out 2
 it added were such names -- enum tests, imports of a helper -- and none was wrong enough to drop,
 none strong enough to decide anything (rel3-rules review, 26.10.2026).
 
-So they stay visible -- in the evidence at confidence `low`, and their family stays a finding --
-and they never move the headline: `pqc_readiness` and `by_role` read as they would without them.
+So they stay visible -- in the evidence at confidence `low`, and their family stays a finding.
+
+Batch 0.59.0 K26a (rows 799, 783) changed the second half for classical families: the summary is
+counted from the findings the result lists, and a classical family named only by identifiers is a
+quantum-vulnerable finding there (row 799: DSA in `src/dsa/dsa_utils.cpp` was a finding with
+`quantum_vulnerable: true` while `quantum_vulnerable_count` said 0 and the headline would have read
+`no_quantum_vulnerable_detected`). So it now moves the headline towards the vulnerable side, never
+towards readiness: a name over-reports a risk, never readiness. A post-quantum family named only
+by identifiers is still not counted (row 463).
 """
 
 import json
@@ -38,14 +45,23 @@ def _headline(result):
     return summary["pqc_readiness"], json.dumps(summary["by_role"], sort_keys=True)
 
 
+# Without the identifiers -> with them (K26a: the classical RSA they name is counted as vulnerable).
+_MOVES_TO = {"unknown": "classical_only", "pqc_ready": "hybrid_partial", "hybrid_partial": "hybrid_partial",
+             "classical_only": "classical_only"}
+
+
 @pytest.mark.parametrize("real", [{}, {"kem.py": ML_KEM}, {"sig.py": ECDSA_SIGN},
                                   {"kem.py": ML_KEM, "sig.py": ECDSA_SIGN}])
-def test_identifier_rows_do_not_move_the_headline(tmp_path, real):
+def test_identifier_rows_count_as_vulnerable_never_as_ready(tmp_path, real):
     with_ids = _scan(tmp_path / "a", {**real, **IDENTIFIERS})
     without = _scan(tmp_path / "b", {**real, **NEUTRAL})
     rows = [e for e in with_ids["evidence"]["source_code"] if e["algorithm"] == "RSA"]
     assert rows and all(e["evidence_kind"] == "identifier" for e in rows)
-    assert _headline(with_ids) == _headline(without)
+    a, b = with_ids["summary"], without["summary"]
+    assert a["pqc_ready_count"] == b["pqc_ready_count"]
+    assert a["quantum_vulnerable_count"] == b["quantum_vulnerable_count"] + 1
+    assert a["total_findings"] == len(with_ids["findings"])
+    assert a["pqc_readiness"] == _MOVES_TO[b["pqc_readiness"]], (a["pqc_readiness"], b["pqc_readiness"])
 
 
 def test_identifier_rows_stay_visible_at_low_confidence(tmp_path):
@@ -56,7 +72,8 @@ def test_identifier_rows_stay_visible_at_low_confidence(tmp_path):
     # The family is still a finding, and says why the summary does not count it.
     rsa = next(f for f in result["findings"] if f["algorithm_family"] == "RSA")
     assert rsa["identifier_only"] is True
-    assert result["summary"]["pqc_readiness"] == "pqc_ready"
+    # K26a: the RSA finding is counted, so ML-KEM beside it is hybrid, not ready.
+    assert result["summary"]["pqc_readiness"] == "hybrid_partial"
 
 
 def test_a_family_with_a_real_use_is_counted_and_its_identifiers_set_no_role(tmp_path):
