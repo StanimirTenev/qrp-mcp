@@ -797,6 +797,20 @@ nor the exit code.
   Each is an `embedded_keys` row with `key_material: "shared secret"`; a value from the
   environment, a template or under 16 characters is not.
 
+### Readings added in 0.59.2
+
+- **C integer literals** (row 974): the value of a `#define` that row 959 reads, and a literal in
+  `#if`, is read as C reads it -- octal (`0644`, `00`), hex, binary (`0b1`), any u/l suffix, in
+  parentheses. `08`, `0x`, an expression or another macro is "value not determined": the line stays
+  `conditional`. 0.59.1 stopped the whole scan (exit 2) on `#define MODE 0644`. A switch is off by a
+  decimal zero only (`#define X 0`); `#define CKK_RSA 0x00000000UL` is a code, not a switch.
+- **A file the preprocessor pass cannot read** keeps its rows without `build_state` and is named
+  under `build_state_not_read` (path and the class of the error); the other files go on.
+- **A default under its own `#ifndef`** (row 963): `#ifndef CONFIG_X / #define CONFIG_X 0 /
+  #endif` decides `#if CONFIG_X` only where nothing else in the tree sets `CONFIG_X` (an sdkconfig
+  `=y`, `add_compile_definitions(CONFIG_X=1)`, a `#define` in another file); there the line is
+  `conditional`.
+
 ### Readings added in 0.59.1
 
 Four forms found by the prior-art probe for the paper "Available is not ready" (rows 959-962):

@@ -11,7 +11,7 @@ authors:
 license: Apache-2.0
 repository-code: "https://github.com/StanimirTenev/qrp-mcp"
 url: "https://quantumreadiness.eu"
-version: 0.59.1
+version: 0.59.2
 preferred-citation:
   type: report
   title: >-

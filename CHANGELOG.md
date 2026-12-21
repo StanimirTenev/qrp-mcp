@@ -4,6 +4,47 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.59.2 (2026-12-21)
+
+**0.59.1 stopped the scan on octal numbers in `#define`; upgrade.** A C or C++ file with
+`#define MODE 0644` (an octal number, or a malformed one such as `08`) made `qrp-mcp scan` exit 2
+with `invalid literal for int() with base 0: '0644'` and no result, for the whole tree. 0.59.0 was
+not affected. Found the same day, while carrying 0.59.1 over to the other implementations, and
+reproduced on 0.59.1 as a failing test first (`tests/test_row_974_c_integer_literals.py`). Two rows
+only (ZA-OPRAVYANE 974, 963); everything else waits for batch 2.
+
+- **C integer literals are read as C reads them** (row 974). Row 959 (0.59.1) handed the value of a
+  `#define` to Python's `int(x, 0)`, which refuses a leading zero. The value of a `#define`, and a
+  literal in `#if`, is now read as octal (`0644`, `00`), hex, binary (`0b1`), with any u/l suffix,
+  in parentheses. Anything else -- `08`, `0x`, an expression, another macro -- is "value not
+  determined": the line stays `conditional`, and the scan goes on. A switch is still off only by a
+  decimal zero (`#define X 0`); a hex zero is a code (`#define CKK_RSA 0x00000000UL`) and stays what
+  it was.
+- **A file the preprocessor pass cannot read no longer ends the scan.** Its rows keep no
+  `build_state` and the file is named under `build_state_not_read` with the class of the error (not
+  its message, which may quote the file). The field is absent when every file was read.
+- **The same shape in other readers**, found by scanning the test tree with every number replaced
+  by `²` and by a 4,400-digit run: a key size that `str.isdigit()` accepts and `int()` refuses
+  (keytool `-keysize ²`, a Python `key_size=`), and a number past Python's 4,300-digit limit
+  (`setKeySize(…)`, `KeyPairGenerator.initialize(…)`, an IKE group), stopped the scan the same way,
+  in 0.59.0 too. Those reads now take a decimal of fewer than ten digits or nothing.
+- **A default under its own `#ifndef` decides only where the tree sets the name nowhere else**
+  (row 963, a defect of row 959 found after 0.59.1). `#ifndef CONFIG_X / #define CONFIG_X 0 /
+  #endif` then `#if CONFIG_X` was `off` even where the tree sets `CONFIG_X=y` in an sdkconfig,
+  `add_compile_definitions(CONFIG_X=1)`, or `#define CONFIG_X 1` in another file; it is now
+  `conditional` there. An unconditional `#define` decides as before.
+
+### Measured
+
+- Tests: 9224 passed, 14 skipped, 12 xfailed, 531 xpassed (0.59.1 with row 963: 9168 passed; +55
+  in the new file; 38 of its first 48 were red on 0.59.1 with row 963, the rest are controls). Each part of the fix was reverted once to see its
+  tests fail.
+- Corpus regression (185 public repositories, a model's labels): the output is the same as 0.59.1's
+  in all 185; disagreement with the model unchanged (395/71 and 260/34). This is disagreement with a
+  model, never recall or precision.
+- The 18 trees of the "Available is not ready" measurement: verdict, `readiness_by_role`, families
+  and every source row's `build_state` the same as 0.59.1. Row 963 moves no row in them.
+
 ## 0.59.1 (2026-12-21)
 
 Four rows (ZA-OPRAVYANE 959-962), released on their own ahead of batch 2 so that the measurement
