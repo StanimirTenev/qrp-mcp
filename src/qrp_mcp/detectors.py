@@ -3664,7 +3664,17 @@ _LOG_CALL = re.compile(
     r"\$\w*[Ll]og\w*\s*->\s*\w+\s*\(|"
     r"(?<![\w.])(?:println|eprintln|print|eprint|info|warn|error|debug|trace|panic)!\s*\(|"
     r"(?<![\w.])fmt\.(?:Print|Println|Printf|Fprint|Fprintln|Fprintf|Errorf)\s*\(|"
-    r"(?<![\w.])System\.(?:out|err)\.print\w*\s*\(|(?<![\w.])print\s*\(")
+    r"(?<![\w.])System\.(?:out|err)\.print\w*\s*\(|(?<![\w.])print\s*\(|"
+    # Row 962: C's and the embedded SDKs' loggers -- hostap's wpa_printf, ESP-IDF's ESP_LOGE,
+    # Zephyr's LOG_ERR, Linux's pr_err/dev_err, wolfSSL's WOLFSSL_MSG, strongSwan's DBG1 --
+    # and an error's message: `raise ValueError("...")`, `throw new Error("...")`, Go's
+    # errors.New and panic. sprintf/snprintf build a string that may be used: not here.
+    r"(?<![\w.>$])(?:printf|fprintf|vprintf|vfprintf|dprintf|printk|puts|fputs|perror|syslog|"
+    r"wpa_printf|wpa_msg\w*|wpa_dbg|ESP_(?:EARLY_|DRAM_)?LOG[EWIDV]|LOG_(?:ERR|WRN|INF|DBG)|"
+    r"pr_(?:emerg|alert|crit|err|warn|warning|notice|info|debug|devel|cont)|"
+    r"dev_(?:emerg|alert|crit|err|warn|notice|info|dbg)|WOLFSSL_MSG|WOLFSSL_ERROR_MSG|DBG[0-4]|"
+    r"errors\.New|panic)\s*\(|"
+    r"(?<![\w.])(?:raise|throw(?:\s+new)?)\s+[\w.]+\s*\(")
 _TEMPLATE_LITERAL = re.compile(r"`[^`]*`")
 
 
@@ -3883,7 +3893,7 @@ def _opens_a_denial_block(line: str) -> bool:
     """
     stripped = line.rstrip()
     return bool(stripped.endswith((":", "= [", "=[", "{", "(", "["))
-                and _DENIAL_WORDS.search(stripped)
+                and _has_denial_word(stripped)
                 and not _CONDITION_OPENER.match(stripped))
 
 
@@ -4061,7 +4071,19 @@ _LEGACY_LIST = re.compile(r"^\s*[\w.]*(?i:legacy)\w*\s*[:=]\s*[\[({]")
 
 
 def _has_denial_word(text: str) -> bool:
-    return bool(_DENIAL_WORDS.search(text))
+    """A denial word that governs the line. Row 962: one inside the text of a log or error
+    message (`wpa_printf(MSG_DEBUG, "Unsupported ML-KEM variant")`) or of a sentence in a string
+    describes a case; it bans nothing. A rejection test's expected message (`match='Unsupported
+    ...'`) still governs: the call beside it is attempted in order to fail."""
+    found = [m.start() for m in _DENIAL_WORDS.finditer(text)]
+    if not found:
+        return False
+    if '"' not in text and "'" not in text and "`" not in text:
+        return True
+    expected = _message_spans(text)
+    said = [span for span in _prose_spans(text) + _logged_spans(text)
+            if not _in_spans(span[0], expected)]
+    return any(not _in_spans(position, said) for position in found)
 
 
 def _is_a_list_line(line: str) -> bool:
