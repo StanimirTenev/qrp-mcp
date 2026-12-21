@@ -273,16 +273,18 @@ def _state(stack: tuple, sets: tuple[set[str], set[str]]) -> tuple[str, str | No
 # Row 959: `#define USE_LEGACY 0` then `#if USE_LEGACY` -- the same file fixes the value, and the
 # line under it is off (a `1` makes it active). The value counts where every `#define` of the name
 # in the file is a number, the numbers agree, none is under a condition other than the name's own
-# `#ifndef` (the file's default, as row 835 reads `#ifndef XMLSEC_NO_MLDSA`; a builder's `-DX=1` is
-# not in the files) and the file never `#undef`s it. Kept with the first such line: a `#if` above
-# the `#define` is not decided by it.
+# `#ifndef` (the file's default, as row 835 reads `#ifndef XMLSEC_NO_MLDSA`) and the file never
+# `#undef`s it. Kept with the first such line: a `#if` above the `#define` is not decided by it.
+# A default under its own `#ifndef` decides only where nothing else in the tree sets the name
+# (0.59.1 read `#ifndef CONFIG_X / #define CONFIG_X 0` as off beside `CONFIG_X=y` in an sdkconfig
+# or `add_compile_definitions(CONFIG_X=1)`); a builder's `-DX=1` outside the files is not seen.
 _INT_VALUE = re.compile(r"^\(*\s*(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\s*\)*$")
 
 
-def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[int, int]]:
-    """{name: (value, line of its first `#define`)} from the file's `#define`/`#undef` directives,
-    given as (line, word, rest, stack)."""
-    seen: dict[str, tuple[int, int] | None] = {}
+def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[int, int, bool]]:
+    """{name: (value, line of its first `#define`, whether a `#define` of it sits under its own
+    `#ifndef`)} from the file's `#define`/`#undef` directives, given as (line, word, rest, stack)."""
+    seen: dict[str, tuple[int, int, bool] | None] = {}
     empty: tuple[set[str], set[str], set[str]] = (set(), set(), set())
     for line, word, rest, stack in defines:
         parts = rest.strip().split(None, 1)
@@ -298,10 +300,13 @@ def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[
             seen[name] = None
             continue
         number = int(value.group(1), 0)
+        guarded = len(own) != len(stack)
         if name in seen and (seen[name] is None or seen[name][0] != number):
             seen[name] = None
         elif name not in seen:
-            seen[name] = (number, line)
+            seen[name] = (number, line, guarded)
+        elif guarded:
+            seen[name] = (seen[name][0], seen[name][1], True)
     return {name: fixed for name, fixed in seen.items() if fixed is not None}
 
 
@@ -672,7 +677,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
     if not by_file and not other:
         return
     seen: dict[str, dict[int, tuple[tuple, str | None]]] = {}
-    values: dict[str, dict[str, tuple[int, int]]] = {}
+    values: dict[str, dict[str, tuple[int, int, bool]]] = {}
     wanted: set[str] = set()
     texts: dict[str, str] = {}
     for path, items in {**by_file, **other}.items():
@@ -699,6 +704,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
                                 _names(c, wanted)
         seen[path] = at
         values[path] = _file_values(defines)
+        wanted.update(n for n, fixed in values[path].items() if fixed[2])
     cmake_words: set[str] = set()
     for path in other:
         if is_cmake(path) and path in texts:
@@ -712,7 +718,8 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
     for path, items in by_file.items():
         at = seen.get(path, {})
         here = (sets[0], sets[1], {n for n, where in sets[2].items() if path in where},
-                values.get(path, {}))
+                {n: fixed[:2] for n, fixed in values.get(path, {}).items()
+                 if not (fixed[2] and n in sets[1])})
         for item in items:
             if item["line"] not in at:
                 continue

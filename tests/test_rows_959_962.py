@@ -102,6 +102,25 @@ def test_959_the_default_under_its_own_ifndef_decides(tmp_path):
     assert _one(result, "f.c", 5, "MD5").get("build_state") == "off"
 
 
+@pytest.mark.parametrize("elsewhere", [
+    {"sdkconfig": "CONFIG_X=y\n"},
+    {"CMakeLists.txt": "add_compile_definitions(CONFIG_X=1)\n"},
+    {"other.h": "#define CONFIG_X 1\n"},
+])
+def test_959_a_default_the_tree_sets_elsewhere_does_not_decide(tmp_path, elsewhere):
+    # 0.59.1 read the default as off beside CONFIG_X=y: the value is not the file's to fix.
+    text = ("#ifndef CONFIG_X\n#define CONFIG_X 0\n#endif\n"
+            "#if CONFIG_X\nvoid f(void){ const EVP_MD *m = EVP_md5(); }\n#endif\n")
+    result = scan(tmp_path, {"f.c": text, **elsewhere})
+    assert _one(result, "f.c", 5, "MD5").get("build_state") != "off", elsewhere
+
+
+def test_959_an_unguarded_define_decides_whatever_the_tree_sets(tmp_path):
+    text = "#define CONFIG_X 0\n#if CONFIG_X\nvoid f(void){ const EVP_MD *m = EVP_md5(); }\n#endif\n"
+    result = scan(tmp_path, {"f.c": text, "sdkconfig": "CONFIG_X=y\n"})
+    assert _one(result, "f.c", 3, "MD5").get("build_state") == "off"
+
+
 def test_959_a_define_after_the_if_does_not_decide_it(tmp_path):
     text = ("#if USE_LEGACY\nvoid f(void){ const EVP_MD *m = EVP_md5(); }\n#endif\n"
             "#define USE_LEGACY 0\n")
