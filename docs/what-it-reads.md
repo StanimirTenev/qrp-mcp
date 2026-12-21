@@ -97,7 +97,8 @@ disagreement, not recall.
 **Cipher suites, decomposed** — `ECDHE-RSA-AES128-GCM-SHA256` is ECDH *and* RSA, and
 `DHE-DSS-…` and `DES-CBC3-SHA` name families that reading the suite as one word never sees.
 IANA `TLS_*` names are read the same way. A banned component is not a use: `!MD5` and `!3DES`
-in a cipher list are exclusions, and they are treated as such.
+in a cipher list are exclusions, and they are treated as such (from 0.59.1 each is a row with
+`evidence_kind: ban`, in code and in configuration, where before some were dropped unseen).
 
 **Protocols and dependencies, counted without inventing an algorithm** — a pinned TLS version
 (`MinVersion: tls.VersionTLS12`, `ssl_protocols`, `SslProtocols.Tls12`, `SSL3_VERSION`), an SSH
@@ -795,6 +796,33 @@ nor the exit code.
   `SECRET_KEY`, Flask `secret_key`, Rails `secret_key_base`, Laravel `APP_KEY` written literally.
   Each is an `embedded_keys` row with `key_material: "shared secret"`; a value from the
   environment, a template or under 16 characters is not.
+
+### Readings added in 0.59.1
+
+Four forms found by the prior-art probe for the paper "Available is not ready" (rows 959-962):
+
+- **`#if MACRO` decided by the file** (row 959): a bare name in `#if`/`#elif` is the value the
+  same file `#define`s for it -- `#define USE_LEGACY 0` makes the lines under `#if USE_LEGACY`
+  `off`, a `1` makes them `active`. Only where every `#define` of the name in the file is the same
+  number, outside any condition but the name's own `#ifndef` (the file's default; a builder's
+  `-DUSE_LEGACY=1` is not in the files), before the `#if`, and never `#undef`'d. Otherwise the line
+  stays `conditional`, as does `#if MACRO == 1`.
+- **A PKCS#11 constant's definition is an offer, for every family** (row 960): `#define
+  CKM_RSA_PKCS 0x00000001UL`, an enum member `CKK_EC = 3,`, a `const`/`static final` `CK?_` name
+  in Java, C#, Go, Rust or Python -- the row says `offered: constant`. Before, only a post-quantum
+  family's constant did. The finding stays; a classical family is not set aside by it (readiness
+  sets aside post-quantum families only, as before); the constant passed to a `C_*` call stays a use.
+- **A struck-out cipher-string entry is a ban of its family** (row 961): `"HIGH:!MD5:!RSA"` and
+  `"ALL:-RSA"`, in code and in configuration (`ssl_ciphers`, `SSLCipherSuite`), are rows with
+  `evidence_kind: ban` (`ban list`, `removal list` for `-X`). Before, RC4 and 3DES were bans and
+  MD5 and RSA were not read at all. A use on the same line stays a use (`!aRSA:ECDHE-RSA-…`).
+- **A negative word in a message bans nothing** (row 962): `wpa_printf(MSG_DEBUG, "Unsupported
+  ML-KEM variant")`, `ESP_LOGE(TAG, "Unsupported ECDSA curve")` were bans. The text of a log or
+  error message -- `printf`/`fprintf`/`printk`/`puts`/`syslog`, `wpa_printf`, `ESP_LOGx`, Zephyr's
+  `LOG_ERR`, `pr_err`/`dev_err`, `WOLFSSL_MSG`, strongSwan's `DBGn`, `raise X("...")`,
+  `throw new X("...")`, Go's `errors.New`/`panic` -- or a sentence in a string is read as text
+  (`comment`), and a denial word in it governs nothing. A rejection test's expected message
+  (`match='Unsupported ...'`) still does.
 
 ### Readings added in 0.59.0
 

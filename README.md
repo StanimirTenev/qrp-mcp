@@ -189,7 +189,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: StanimirTenev/qrp-mcp@v0.59.0
+      - uses: StanimirTenev/qrp-mcp@v0.59.1
         id: qrp
         with:
           path: "."               # default; SARIF locations are relative to it
@@ -362,7 +362,10 @@ switch turned off is a ban too (`#undef X`, `#define X 0`, CMake `-DX=OFF`/`set(
 `build_state` (`active`, `conditional`, `off`, also for Kconfig and CMake `if()`), and a post-quantum
 family that is not built by default, or only offered (a constant, a prototype, a PKCS#11 `CKM_*`
 define), stays a finding but does not make a tree post-quantum ready (`not_built_by_default`,
-`available_not_ready`). A call inside `with pytest.raises(...)` or `with self.assertRaises(...)` whose
+`available_not_ready`). From 0.59.1 a `#if MACRO` is decided by the value the same file `#define`s,
+a PKCS#11 `CK?_` constant's definition is `offered: constant` whatever the family, every `!X`/`-X`
+entry of a cipher string is a ban of its family, and a negative word in a log or error message
+(`wpa_printf(…, "Unsupported ML-KEM variant")`) bans nothing: the message is text. A call inside `with pytest.raises(...)` or `with self.assertRaises(...)` whose
 block names a key size (`key_size=1024`) is attempted in order to fail, and is not a use either; a
 block without one (`pytest.raises(InvalidSignature)` over a `verify`) is a use; a function defined inside a test whose
 docstring makes it a rejection test ("... is rejected.") still runs what it calls.

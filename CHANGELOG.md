@@ -4,6 +4,73 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.59.1 (2026-12-21)
+
+Four rows (ZA-OPRAVYANE 959-962), released on their own ahead of batch 2 so that the measurement
+for the paper "Available is not ready" runs on a released version with correct build-state counts.
+All four were found by the prior-art probe for that paper (a fixture of the forms, `forms.c` and
+`twins.c`, and three embedded trees, hostap, esp-idf and wolfSSL), each reproduced on 0.59.0 first
+as a test that fails there (`tests/test_rows_959_962.py`, 14 of 27 red on 0.59.0; the other 13 are
+controls that must not move and pass on both). Each fix was reverted once to see its tests fail.
+
+- **`#if MACRO` is decided by the value the same file `#define`s** (row 959). `#define USE_LEGACY
+  0` then `#if USE_LEGACY` was `conditional`; the lines under it are now `off` (a `1` makes them
+  `active`, `#if !USE_LEGACY` reads the same value). Only where every `#define` of the name in the
+  file is the same number, outside any condition but the name's own `#ifndef` (the file's
+  default, as row 835 reads `#ifndef XMLSEC_NO_MLDSA`), before the `#if`, and never `#undef`'d;
+  otherwise, and for a comparison (`#if X == 1`), the line stays `conditional`. **Not claimed:** a
+  builder's `-DUSE_LEGACY=1` overriding the file's default is not seen; nothing outside the file
+  is read for the value.
+- **A PKCS#11 constant's definition is an offer, for every family** (row 960). `#define
+  CKM_RSA_PKCS 0x00000001UL` was an active RSA declaration; only a post-quantum `CKM_ML_KEM` was
+  `offered: constant`. The definition of a `CK?_` constant -- a C `#define`, an enum member, a
+  `const`/`static final` in Java, C#, Go, Rust or Python -- now says `offered: constant` whatever
+  the family. The finding stays (row 135), the constant passed to `C_EncryptInit` stays a use, and
+  a classical family is not set aside by it: readiness sets aside post-quantum families only, as
+  in 0.59.0.
+- **A struck-out cipher-string entry is a ban of its family** (row 961). In `"HIGH:!MD5:!RC4:!3DES:!RSA"`
+  RC4 and 3DES were bans and MD5 and RSA were not read at all. Every `!X` and `-X` entry is now a row
+  with `evidence_kind: ban` (`ban list`, `removal list` for `-X`), in code and in configuration
+  (`ssl_ciphers`, `SSLCipherSuite`), where `!MD5` was dropped unseen. A use on the same line stays a
+  use (`!aRSA:ECDHE-RSA-AES128-GCM-SHA256` keeps RSA). **Changed:** `test_api_corpus`'s Apache line
+  now holds that the struck-out names are not uses; before, they were not rows at all.
+- **A negative word in a message bans nothing** (row 962). `wpa_printf(MSG_DEBUG, "OpenSSL:
+  Unsupported ML-KEM variant: %d")` (hostap `crypto_openssl.c:5862`), `ESP_LOGE(TAG, "Unsupported
+  ECDSA curve")` and `ESP_LOGW(TAG, "Not write disabled ECDSA curve mode")` (esp-idf
+  `psa_crypto_driver_esp_ecdsa.c:535`, `secure_boot.c:335`) were bans, and counted as "banned". A
+  denial word inside the text of a log or error message, or of a sentence in a string, now governs
+  nothing -- not its line and not the block a line opens; a rejection test's expected message
+  (`match='Unsupported ...'`) still does. The loggers whose strings are read as text (row 423) gain
+  C's and the embedded SDKs' -- `printf`/`fprintf`/`printk`/`puts`/`syslog`, `wpa_printf`,
+  `ESP_LOGx`, Zephyr's `LOG_ERR`, `pr_err`/`dev_err`, `WOLFSSL_MSG`, strongSwan's `DBGn` -- and an
+  error's message (`raise X("...")`, `throw new X("...")`, Go's `errors.New` and `panic`). **Changed
+  default:** an algorithm named in such a message is a `comment`, not a call: on hostap 22 lines
+  that were active calls are messages, on wolfSSL 33 (`WOLFSSL_MSG("wc_ecc_new_point_ex failed")`).
+  `sprintf`/`snprintf` build a string that may be used and are not among them.
+
+### Measured
+
+- Tests: 9165 passed, 14 skipped, 12 xfailed, 531 xpassed (0.59.0: 9138 passed; +27 the new file).
+- Corpus regression (185 public repositories, a model's labels): disagreement with the model is
+  unchanged in both splits (395/71 and 260/34). The output differs from 0.59.0 in 21 repositories,
+  each by a named change of this list: row 962 in 20 (log and error messages read as text, and
+  denial words in a sentence -- a Pester `It '... denied ...' {`, a JS `test('... must not ...')`,
+  ssh-audit's policy changelog -- no longer banning the block or line around them), row 960 in one
+  (Pkcs11Interop, 160 constants). Rows 959 and 961 move no repository of the corpus. This is
+  disagreement with a model, never recall or precision.
+- The 8 embedded trees of the 0.59.0 batch (esp-idf, zephyr, swupdate, esp-pqc, strongSwan, wolfSSL,
+  hostap, sdk-nrf): no headline verdict and no `pqc_ready`/`pre_standard`/`broken` count moves. What
+  moves is which lines are counted where: "ban list" lines esp-idf 31 -> 24, wolfSSL 49 -> 25,
+  hostap 7 -> 6, strongSwan 2 -> 0; `off` lines wolfSSL 360 -> 424, esp-pqc 18 -> 29; declared
+  (`offered` constant/file scope/function header) strongSwan 544 -> 732, wolfSSL 1933 -> 1964.
+- Time, one after another on an idle machine: strongSwan 24.8 s -> 23.6 s, wolfSSL 77.7 s -> 78.1 s,
+  hostap 26.9 s -> 26.8 s.
+
+### Not in this release
+
+- The same four rows in the Rust port (qrpscan, the shield), qrp-dora and the ShorList catalogue
+  follow in a separate step (ZADANIE-POPRAVKI-NAVSYAKADE). Batch 2 (rows 929-958) is not here.
+
 ## 0.59.0 (2026-12-18)
 
 The rows are from the fix list (ZA-OPRAVYANE 504-915, batch 1 of a plan for the open rows). Each
