@@ -512,6 +512,10 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # Row 554: the files read that import and call a Python module's cryptography.
     reached.annotate(repo_path, files_read, result["evidence"]["source_code"])
     result["dependencies_not_in_table"] = _declared_not_known(repo_path, files_read)
+    # Row 974: files whose preprocessor/Kconfig/CMake state could not be read (preproc.mark);
+    # their rows carry no build_state. Absent when every file was read.
+    if scan_result.get("build_state_not_read"):
+        result["build_state_not_read"] = scan_result["build_state_not_read"]
     # Rows 156, 176: where the algorithm is chosen outside the files read.
     places = scan_result.get("runtime_choices") or []
     result["chosen_outside_files"] = {

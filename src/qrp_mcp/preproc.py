@@ -37,7 +37,25 @@ C_FAMILY = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
 
 _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 _DIRECTIVE_M = re.compile(r"^[ \t]*#[ \t]*([a-z]+)\b((?:[^\n\\]|\\[^\n]|\\\n)*)", re.M)
-_ZERO = re.compile(r"^\(*\s*0+[uUlL]*\s*\)*$")
+# Row 974: a C integer literal as the compiler reads it -- `0x`/`0X` hex, `0b` binary, a leading
+# `0` octal (`0644`, `00`), decimal, any u/l suffix, in parentheses. Anything else (`08`, `0x`, an
+# expression, another macro, a run of thousands of digits) is None: the value is not determined,
+# and the scan goes on. 0.59.1 handed `0644` to int(x, 0) and stopped the whole scan (exit 2).
+_C_INT = re.compile(r"\(*\s*(?:0[xX]([0-9A-Fa-f]+)|0[bB]([01]+)|(0[0-7]*)|([1-9][0-9]*))[uUlL]*\s*\)*")
+
+
+def c_int(text: str) -> int | None:
+    """The value of a C integer literal, or None where `text` is not one."""
+    text = text.strip()
+    m = _C_INT.fullmatch(text) if len(text) <= 80 else None
+    if m is None:
+        return None
+    hexa, binary, octal, decimal = m.groups()
+    if hexa:
+        return int(hexa, 16)
+    if binary:
+        return int(binary, 2)
+    return int(octal, 8) if octal else int(decimal)
 _TOKEN = re.compile(r"\s*(?:(\d\w*)|([A-Za-z_]\w*)|(&&|\|\||==|!=|<=|>=|<<|>>|[!()<>+\-*/%&|^~?:,]))")
 
 
@@ -124,10 +142,8 @@ def _parse(expr: str) -> Any:
                 raise ValueError
             node = ("def", name)
         elif t[0].isdigit():
-            try:
-                node = ("num", int(t.rstrip("uUlL"), 0))
-            except ValueError:
-                node = ("unk",)
+            number = c_int(t)
+            node = ("unk",) if number is None else ("num", number)
         elif re.match(r"[A-Za-z_]\w*$", t):
             node = ("macro", t)
         else:
@@ -278,7 +294,6 @@ def _state(stack: tuple, sets: tuple[set[str], set[str]]) -> tuple[str, str | No
 # A default under its own `#ifndef` decides only where nothing else in the tree sets the name
 # (0.59.1 read `#ifndef CONFIG_X / #define CONFIG_X 0` as off beside `CONFIG_X=y` in an sdkconfig
 # or `add_compile_definitions(CONFIG_X=1)`); a builder's `-DX=1` outside the files is not seen.
-_INT_VALUE = re.compile(r"^\(*\s*(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\s*\)*$")
 
 
 def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[int, int, bool]]:
@@ -294,12 +309,11 @@ def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[
         if word == "undef":
             seen[name] = None
             continue
-        value = _INT_VALUE.match(parts[1].strip()) if len(parts) == 2 else None
+        number = c_int(parts[1]) if len(parts) == 2 else None
         own = tuple(f for f in stack if f[3] != ("not", ("def", name)))
-        if value is None or _state(own, empty)[0] != ACTIVE:
+        if number is None or _state(own, empty)[0] != ACTIVE:
             seen[name] = None
             continue
-        number = int(value.group(1), 0)
         guarded = len(own) != len(stack)
         if name in seen and (seen[name] is None or seen[name][0] != number):
             seen[name] = None
@@ -315,7 +329,7 @@ def _self_off(word: str, rest: str) -> bool:
         return True
     if word == "define":
         parts = rest.strip().split(None, 1)
-        return (len(parts) == 2 and "(" not in parts[0] and bool(_ZERO.match(parts[1].strip())))
+        return (len(parts) == 2 and "(" not in parts[0] and c_int(parts[1]) == 0)
     return False
 
 
@@ -685,26 +699,37 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
             texts[path] = (repo_path / path).read_bytes().decode("utf-8", "replace")
         except OSError:
             continue
+    # Row 974: a file this pass cannot read leaves its rows without a state (as before the pass
+    # existed) and is named with the class of the error, never its message (it may quote the
+    # file); the scan of every other file goes on.
+    not_read: list[dict[str, str]] = []
     for path, items in by_file.items():
         if path not in texts:
             continue
         lines = {i["line"] for i in items}
         at: dict[int, tuple[tuple, str | None]] = {}
         defines: list[tuple[int, str, str, tuple]] = []
-        for first, last, word, rest, stack in _walk(texts[path], lines):
-            if word in ("define", "undef"):
-                defines.append((first, word, rest, stack))
-            for n in range(first, last + 1):
-                if n in lines:
-                    at[n] = (stack, f"{first}: #{word} {rest.strip()}"[:170]
-                             if _self_off(word, rest) else None)
-                    for frame in stack:
-                        for c in (*frame[2], frame[3]):
-                            if c is not None:
-                                _names(c, wanted)
+        try:
+            for first, last, word, rest, stack in _walk(texts[path], lines):
+                if word in ("define", "undef"):
+                    defines.append((first, word, rest, stack))
+                for n in range(first, last + 1):
+                    if n in lines:
+                        at[n] = (stack, f"{first}: #{word} {rest.strip()}"[:170]
+                                 if _self_off(word, rest) else None)
+                        for frame in stack:
+                            for c in (*frame[2], frame[3]):
+                                if c is not None:
+                                    _names(c, wanted)
+            fixed_here = _file_values(defines)
+        except Exception as error:  # noqa: BLE001 -- one file must not end the scan
+            not_read.append({"path": path, "error": type(error).__name__})
+            continue
         seen[path] = at
-        values[path] = _file_values(defines)
+        values[path] = fixed_here
         wanted.update(n for n, fixed in values[path].items() if fixed[2])
+    if not_read:
+        scan_result["build_state_not_read"] = not_read
     cmake_words: set[str] = set()
     for path in other:
         if is_cmake(path) and path in texts:
@@ -737,8 +762,13 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
         if path not in texts:
             continue
         lines = {i["line"] for i in items}
-        states = (_kconfig_states(texts[path], lines, kconfig) if is_kconfig(path)
-                  else _cmake_states(texts[path], lines, sets[0] | kconfig))
+        try:
+            states = (_kconfig_states(texts[path], lines, kconfig) if is_kconfig(path)
+                      else _cmake_states(texts[path], lines, sets[0] | kconfig))
+        except Exception as error:  # noqa: BLE001 -- one file must not end the scan
+            not_read.append({"path": path, "error": type(error).__name__})
+            scan_result["build_state_not_read"] = not_read
+            continue
         for item in items:
             if item["line"] in states:
                 state, gate = states[item["line"]]

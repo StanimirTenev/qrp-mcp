@@ -1337,7 +1337,7 @@ def scan_openssl_cnf_keys(rel_path: str, lines: list[str]
         name, value = setting.group(1), setting.group(2).strip()
         base = {"path": rel_path, "line": number, "excerpt": text.strip()[:200],
                 "evidence_kind": "declaration"}
-        if name == "default_bits" and current == "req" and value.isdigit():
+        if name == "default_bits" and current == "req" and value.isdecimal() and len(value) < 10:
             rows.append({**base, "algorithm": "RSA", "key_size": int(value),
                          "description": "RSA key size `openssl req` uses when none is given "
                                         "(req(1) default_bits)"})
