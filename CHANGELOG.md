@@ -36,7 +36,8 @@ only (ZA-OPRAVYANE 974, 963); everything else waits for batch 2.
 
 ### Measured
 
-- Tests: 9224 passed, 14 skipped, 12 xfailed, 531 xpassed (0.59.1 with row 963: 9168 passed; +55
+- Tests: 9224 passed, 14 skipped, 12 xfailed, 531 xpassed (0.59.1 with row 963: 9169, one of them a timing test that failed under load and passed
+  alone; +55
   in the new file; 38 of its first 48 were red on 0.59.1 with row 963, the rest are controls). Each part of the fix was reverted once to see its
   tests fail.
 - Corpus regression (185 public repositories, a model's labels): the output is the same as 0.59.1's
