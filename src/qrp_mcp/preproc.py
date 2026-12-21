@@ -66,7 +66,9 @@ def _directives(text: str) -> list[tuple[int, int, str, str, str]]:
 
 
 # -- conditions ------------------------------------------------------------------------------
-# A node: ("num", int) | ("def", name) | ("unk",) | ("not", node) | ("and", a, b) | ("or", a, b)
+# A node: ("num", int) | ("def", name) | ("macro", name) | ("unk",) | ("not", node) | ("and", a, b)
+# | ("or", a, b). ("macro", name) is a bare name, `#if USE_LEGACY`: its value is the one the same
+# file gives it (row 959, `_file_values`), undecided otherwise.
 
 def _parse(expr: str) -> Any:
     tokens: list[str] = []
@@ -126,6 +128,8 @@ def _parse(expr: str) -> Any:
                 node = ("num", int(t.rstrip("uUlL"), 0))
             except ValueError:
                 node = ("unk",)
+        elif re.match(r"[A-Za-z_]\w*$", t):
+            node = ("macro", t)
         else:
             node = ("unk",)
         if peek() not in (None, "&&", "||", ")"):
@@ -172,13 +176,21 @@ def _or3(values: list[bool | None]) -> bool | None:
     return True if True in values else None if None in values else False
 
 
-def _eval(node: Any, sets: tuple[set[str], set[str]], negated: bool = False) -> bool | None:
+def _eval(node: Any, sets: tuple[set[str], set[str]], negated: bool = False,
+          at: int = 0) -> bool | None:
     """Three-valued: True, False, or None (not decided here). `sets` is (set anywhere, set
     outside its own `#ifndef X`). `defined(X)` is true where the tree sets X and undecided where
-    it does not; `!defined(X)` is true unless X is set outside its own guard, undecided then."""
+    it does not; `!defined(X)` is true unless X is set outside its own guard, undecided then.
+    A bare name is its value where the file fixes one before line `at` (row 959, the fourth
+    element of `sets`), undecided otherwise."""
     kind = node[0]
     if kind == "num":
         return (node[1] == 0) if negated else (node[1] != 0)
+    if kind == "macro":
+        fixed = sets[3].get(node[1]) if len(sets) > 3 else None
+        if fixed is None or fixed[1] >= at:
+            return None
+        return (fixed[0] == 0) if negated else (fixed[0] != 0)
     if kind == "def":
         if negated:
             # Row 835: a `*_NO_<ALG>` switch the tree defines unconditionally -- libxmlsec1's
@@ -189,9 +201,9 @@ def _eval(node: Any, sets: tuple[set[str], set[str]], negated: bool = False) -> 
             return None if node[1] in sets[1] else True
         return True if node[1] in sets[0] else None
     if kind == "not":
-        return _eval(node[1], sets, not negated)
+        return _eval(node[1], sets, not negated, at)
     if kind in ("and", "or"):
-        a, b = _eval(node[1], sets, negated), _eval(node[2], sets, negated)
+        a, b = _eval(node[1], sets, negated, at), _eval(node[2], sets, negated, at)
         return _and3([a, b]) if (kind == "and") != negated else _or3([a, b])
     return None
 
@@ -199,10 +211,10 @@ def _eval(node: Any, sets: tuple[set[str], set[str]], negated: bool = False) -> 
 # A frame: (line, directive text, earlier branches' conditions, this branch's condition or None
 # for #else). Immutable, so a snapshot of the stack is a tuple of frames.
 def _branch(frame: tuple, sets: tuple[set[str], set[str]]) -> bool | None:
-    _line, _text, earlier, current = frame
-    values = [_eval(c, sets, negated=True) for c in earlier]
+    line, _text, earlier, current = frame
+    values = [_eval(c, sets, negated=True, at=line) for c in earlier]
     if current is not None:
-        values.append(_eval(current, sets))
+        values.append(_eval(current, sets, at=line))
     return _and3(values)
 
 
@@ -256,6 +268,41 @@ def _state(stack: tuple, sets: tuple[set[str], set[str]]) -> tuple[str, str | No
         if value is None and unknown is None:
             unknown = f"{frame[0]}: {frame[1][:160]}"
     return (CONDITIONAL, unknown) if unknown else (ACTIVE, None)
+
+
+# Row 959: `#define USE_LEGACY 0` then `#if USE_LEGACY` -- the same file fixes the value, and the
+# line under it is off (a `1` makes it active). The value counts where every `#define` of the name
+# in the file is a number, the numbers agree, none is under a condition other than the name's own
+# `#ifndef` (the file's default, as row 835 reads `#ifndef XMLSEC_NO_MLDSA`; a builder's `-DX=1` is
+# not in the files) and the file never `#undef`s it. Kept with the first such line: a `#if` above
+# the `#define` is not decided by it.
+_INT_VALUE = re.compile(r"^\(*\s*(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\s*\)*$")
+
+
+def _file_values(defines: list[tuple[int, str, str, tuple]]) -> dict[str, tuple[int, int]]:
+    """{name: (value, line of its first `#define`)} from the file's `#define`/`#undef` directives,
+    given as (line, word, rest, stack)."""
+    seen: dict[str, tuple[int, int] | None] = {}
+    empty: tuple[set[str], set[str], set[str]] = (set(), set(), set())
+    for line, word, rest, stack in defines:
+        parts = rest.strip().split(None, 1)
+        if not parts or "(" in parts[0]:
+            continue
+        name = parts[0]
+        if word == "undef":
+            seen[name] = None
+            continue
+        value = _INT_VALUE.match(parts[1].strip()) if len(parts) == 2 else None
+        own = tuple(f for f in stack if f[3] != ("not", ("def", name)))
+        if value is None or _state(own, empty)[0] != ACTIVE:
+            seen[name] = None
+            continue
+        number = int(value.group(1), 0)
+        if name in seen and (seen[name] is None or seen[name][0] != number):
+            seen[name] = None
+        elif name not in seen:
+            seen[name] = (number, line)
+    return {name: fixed for name, fixed in seen.items() if fixed is not None}
 
 
 def _self_off(word: str, rest: str) -> bool:
@@ -625,6 +672,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
     if not by_file and not other:
         return
     seen: dict[str, dict[int, tuple[tuple, str | None]]] = {}
+    values: dict[str, dict[str, tuple[int, int]]] = {}
     wanted: set[str] = set()
     texts: dict[str, str] = {}
     for path, items in {**by_file, **other}.items():
@@ -637,7 +685,10 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
             continue
         lines = {i["line"] for i in items}
         at: dict[int, tuple[tuple, str | None]] = {}
+        defines: list[tuple[int, str, str, tuple]] = []
         for first, last, word, rest, stack in _walk(texts[path], lines):
+            if word in ("define", "undef"):
+                defines.append((first, word, rest, stack))
             for n in range(first, last + 1):
                 if n in lines:
                     at[n] = (stack, f"{first}: #{word} {rest.strip()}"[:170]
@@ -647,6 +698,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
                             if c is not None:
                                 _names(c, wanted)
         seen[path] = at
+        values[path] = _file_values(defines)
     cmake_words: set[str] = set()
     for path in other:
         if is_cmake(path) and path in texts:
@@ -659,7 +711,8 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
     sets = _tree_sets(repo_path, files, want) if want else (set(), set(), {})
     for path, items in by_file.items():
         at = seen.get(path, {})
-        here = (sets[0], sets[1], {n for n, where in sets[2].items() if path in where})
+        here = (sets[0], sets[1], {n for n, where in sets[2].items() if path in where},
+                values.get(path, {}))
         for item in items:
             if item["line"] not in at:
                 continue
@@ -842,4 +895,34 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                     if len(re.findall(r"\b" + re.escape(name) + r"\b", text)) == 1:
                         shape = "constant"
             if shape:
-                item["offered"] = shape
+                item.setdefault("offered", shape)
+
+
+# Row 960: a PKCS#11 constant's definition -- `#define CKM_RSA_PKCS 0x00000001UL`, `CKK_EC = 3,`,
+# `public static final long CKM_ECDSA = 0x1041L;`, `pub const CKM_RSA_PKCS: CK_MECHANISM_TYPE = 1;`,
+# `CKM_RSA_PKCS = 0x00000001` -- names a mechanism, key type, attribute or parameter set the API
+# offers; it uses none. Every family, not only a post-quantum one (rows 851/852 had only those):
+# the row says `offered: constant`, and what passes the constant to a C_* call stays a use.
+_PKCS11_CONST_DEF = re.compile(
+    r"^\s*(?:#\s*define\s+CK[A-Z]_\w+[ \t]+\S"
+    r"|(?:(?:public|private|protected|internal|static|final|const|readonly|export|pub|let|var|val)"
+    r"\s+)*(?:[\w<>\[\].]+\s+)?CK[A-Z]_\w+\s*(?::\s*[\w:<>]+\s*)?=(?!=)\s*\S)")
+
+
+def mark_pkcs11_constants(repo_path: Path, scan_result: dict[str, Any]) -> None:
+    """Set `offered: constant` on the active rows whose line defines a PKCS#11 constant."""
+    by_file: dict[str, list[dict[str, Any]]] = {}
+    for item in scan_result.get("source_code_findings") or []:
+        if (item.get("evidence_kind") not in ("comment", "ban") and not item.get("offered")
+                and item.get("build_state", ACTIVE) == ACTIVE and isinstance(item.get("line"), int)
+                and "CK" in str(item.get("excerpt") or "")):
+            by_file.setdefault(str(item.get("path", "")), []).append(item)
+    for path, items in by_file.items():
+        try:
+            lines = (repo_path / path).read_bytes().decode("utf-8", "replace").split("\n")
+        except OSError:
+            continue
+        for item in items:
+            n = item["line"]
+            if 0 < n <= len(lines) and _PKCS11_CONST_DEF.match(lines[n - 1]):
+                item["offered"] = "constant"
