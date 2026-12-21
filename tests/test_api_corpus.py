@@ -104,24 +104,27 @@ WILD_FALSE_POSITIVES = [
     ('vSeeds.emplace_back("seed.mainnet.achownodes.xyz."); '
      '// only supports x1, x5, x9, x408, x448, xc08', "X448"),
     # Certbot, Apache fixtures: an OpenSSL cipher string names what it BANS.
-    # Reporting these does not pad the answer, it inverts it.
+    # Reporting these as uses does not pad the answer, it inverts it. Since row 961 (0.59.1)
+    # they are rows with evidence_kind `ban`, which no count takes as a use.
     ('SSLCipherSuite "EECDH+aRSA+AESGCM EECDH !aNULL !eNULL !LOW !3DES !MD5 !EXP"', "DES"),
     ('SSLCipherSuite "EECDH+aRSA+AESGCM EECDH !aNULL !eNULL !LOW !3DES !MD5 !EXP"', "MD5"),
 ]
 
 
-def _scan_line(tmp_path, line, *, as_config=False):
+def _scan_line(tmp_path, line, *, as_config=False, uses_only=False):
     from qrp_mcp.detectors import scan_source_file
     f = tmp_path / ("t.conf" if as_config else "t.c")
     f.write_text(line + "\n", encoding="utf-8")
     found = scan_source_file(f, f.name, cipher_exclusions=as_config)
-    return {r["algorithm"] for r in found}
+    return {r["algorithm"] for r in found
+            if not uses_only or r.get("evidence_kind") not in ("ban", "comment")}
 
 
 @pytest.mark.parametrize("line,must_not_report", WILD_FALSE_POSITIVES)
 def test_lines_from_real_repositories_are_not_misread(tmp_path, line, must_not_report):
     as_config = "SSLCipherSuite" in line
-    assert must_not_report not in _scan_line(tmp_path, line, as_config=as_config), line
+    assert must_not_report not in _scan_line(tmp_path, line, as_config=as_config,
+                                             uses_only=True), line
 
 
 # "!" is a cipher exclusion in configuration and logical negation in C. Applying

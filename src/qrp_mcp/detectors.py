@@ -2626,9 +2626,14 @@ def _cipher_string_parts(line: str) -> list[tuple[str, int]]:
         return out
     for entry in _CIPHER_ENTRY.finditer(line):
         text = entry.group(0).lstrip("+")
-        if entry.group(0)[:1] in "!-" or "-" in text or not text:
+        # Row 961: an entry struck out with `!` or `-` names the families it bans; its position
+        # is the name's, after the mark, so the caller reads it as struck out (_struck_out).
+        at = entry.start()
+        if entry.group(0)[:1] in "!-":
+            text, at = entry.group(0)[1:], at + 1
+        if "-" in text or not text:
             continue
-        out += [(f, entry.start()) for f in _suite_families(text.split("+"))
+        out += [(f, at) for f in _suite_families(text.split("+"))
                 if f not in {"SHA1"}]   # a bare SHA selector picks MACs, not a cipher use
     return out
 
@@ -3322,6 +3327,20 @@ def _is_excluded(line: str, start: int) -> bool:
     while i >= 0 and line[i].isdigit():
         i -= 1
     return i >= 0 and line[i] == "!"
+
+
+def _struck_out(line: str, start: int) -> bool:
+    """Row 961: the cipher-string entry at `start` is struck out -- `!MD5`, or `-3DES` opening an
+    entry (`ALL:-RSA`). A shell default, `${T:-ed25519}`, is the value, not a removal."""
+    i = start - 1
+    while i >= 0 and line[i].isdigit():
+        i -= 1
+    if i < 0:
+        return False
+    if line[i] == "!":
+        return True
+    return (line[i] == "-" and (i == 0 or line[i - 1] in ":,; \t\"'")
+            and not re.search(r"\$\{\w*:$", line[:i]))
 
 
 # A long hexadecimal or base64 blob can spell an algorithm name by accident: a NIST
@@ -4710,15 +4729,15 @@ def scan_source_file(path: Path, rel_path: str,
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
             if not matches:
                 continue
-            if cipher_exclusions and all(_is_excluded(line, m.start()) for m in matches):
-                continue
             seen_on_line.add(algorithm)
             if algorithm in ("ECDSA", "ECDH"):
                 ec_rule_spans.extend((m.start(), m.end()) for m in matches)
             # Per match, not per line: a hardened configuration bans one algorithm
             # and enables another on the same line, and reading the whole line as a
             # ban would hide the live one.
-            banned = all(_is_banned_here(line, m.start(), in_denial, code) for m in matches)
+            # Row 961: in a configuration, `!MD5` in a cipher list bans MD5 (it was dropped).
+            banned = all((cipher_exclusions and _is_excluded(line, m.start()))
+                         or _is_banned_here(line, m.start(), in_denial, code) for m in matches)
             # Position decides, not the line. A match that sits inside a comment is
             # comment evidence even where the code around it is a call, and a match
             # in the code is not a comment merely because the line ends in one.
@@ -4912,10 +4931,13 @@ def scan_source_file(path: Path, rel_path: str,
             findings.append(item)
 
         # Suite names appear in configuration and in code alike: OpenSSL's headers
-        # define them as C constants. The `!` exclusion only means anything in a
-        # cipher list, and _is_excluded already requires it.
-        for family, pos in scan_cipher_suites(line):
-            if family in seen_on_line or _is_excluded(line, pos) or _in_blob(pos, blobs):
+        # define them as C constants. Row 961: an entry struck out with `!` or `-` bans its
+        # families (it was dropped); the uses on the line are taken first, so
+        # `!aRSA:ECDHE-RSA-AES128-GCM-SHA256` keeps its RSA use.
+        suites = [(family, pos, _struck_out(line, pos) or _is_banned_here(line, pos, in_denial))
+                  for family, pos in scan_cipher_suites(line)]
+        for family, pos, struck in sorted(suites, key=lambda suite: suite[2]):
+            if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
             findings.append({
@@ -4924,7 +4946,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "algorithm": family,
                 "description": f"{family} named in a cipher suite",
                 "excerpt": line.strip()[:200],
-                "evidence_kind": ("ban" if _is_banned_here(line, pos, in_denial) else
+                "evidence_kind": ("ban" if struck else
                                   "comment" if _in_spans(pos, spans) or _in_spans(pos, prose)
                                   else kind),
             })
