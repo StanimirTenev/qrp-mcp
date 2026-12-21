@@ -152,10 +152,13 @@ def test_974_odd_digits_elsewhere_do_not_stop_the_scan(tmp_path, name, text):
     assert _rsa_2048(_cli(tree, tmp_path / "out.json"), "okt.c")
 
 
-@pytest.mark.parametrize("zero", ["0", "00", "0x0", "0b0", "0UL"])
-def test_974_a_switch_defined_to_zero_in_any_spelling_is_off(tmp_path, zero):
-    # Row 910's `#define WOLF_CONF_KYBER 0`: the line switches its own macro off.
-    text = f"/* off by value */\n#define WOLF_CONF_KYBER {zero}\n"
+@pytest.mark.parametrize("value,state", [("0", "off"), ("00", "off"), ("0UL", "off"),
+                                         ("0x0", "active"), ("0b0", "active")])
+def test_974_a_switch_is_off_by_a_decimal_zero_only(tmp_path, value, state):
+    # Row 910's `#define WOLF_CONF_KYBER 0` switches its own macro off. A hex zero is a code --
+    # `#define CKK_RSA 0x00000000UL`, `#define LMS_SHA256 0x0000` -- and stays what it was
+    # (an earlier draft of 0.59.2 read it as off and moved 12 rows in four trees).
+    text = f"/* by value */\n#define WOLF_CONF_KYBER {value}\n"
     rows = [e for e in scan_directory(_tree(tmp_path, {"pp/cfg.h": text}))["evidence"]["source_code"]
             if e["line"] == 2]
-    assert rows and all(e.get("build_state") == "off" for e in rows), (zero, rows)
+    assert rows and all(e.get("build_state") == state for e in rows), (value, rows)

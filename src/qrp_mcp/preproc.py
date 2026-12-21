@@ -56,6 +56,9 @@ def c_int(text: str) -> int | None:
     if binary:
         return int(binary, 2)
     return int(octal, 8) if octal else int(decimal)
+# A switch set off by its value is a decimal zero (`#define X 0`, `00`, `0UL`); a hex zero is a code
+# (`#define CKK_RSA 0x00000000UL`), not a switch (row 974 kept it so).
+_ZERO = re.compile(r"^\(*\s*0+[uUlL]*\s*\)*$")
 _TOKEN = re.compile(r"\s*(?:(\d\w*)|([A-Za-z_]\w*)|(&&|\|\||==|!=|<=|>=|<<|>>|[!()<>+\-*/%&|^~?:,]))")
 
 
@@ -329,7 +332,7 @@ def _self_off(word: str, rest: str) -> bool:
         return True
     if word == "define":
         parts = rest.strip().split(None, 1)
-        return (len(parts) == 2 and "(" not in parts[0] and c_int(parts[1]) == 0)
+        return (len(parts) == 2 and "(" not in parts[0] and bool(_ZERO.match(parts[1].strip())))
     return False
 
 
