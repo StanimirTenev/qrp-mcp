@@ -143,7 +143,10 @@ def test_974_no_key_when_every_file_was_read(tmp_path):
      + "1" * 5000 + ");\n"),
     ("k.py", "from cryptography.hazmat.primitives.asymmetric import rsa\n"
      "k = rsa.generate_private_key(public_exponent=65537, key_size=" + "1" * 5000 + ")\n"),
-], ids=["superscript-digit", "5000-digits", "5000-digits-python"])
+    ("B.kt", 'val kpg = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")\n'
+     "kpg.initialize(\n    KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)\n"
+     "        .setKeySize(" + "1" * 5000 + ")\n        .build()\n)\n"),
+], ids=["superscript-digit", "5000-digits", "5000-digits-python", "5000-digits-keystore"])
 def test_974_odd_digits_elsewhere_do_not_stop_the_scan(tmp_path, name, text):
     tree = _tree(tmp_path / "tree", {name: text, "okt.c": _REPRO})
     assert _rsa_2048(_cli(tree, tmp_path / "out.json"), "okt.c")

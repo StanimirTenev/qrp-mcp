@@ -5749,7 +5749,7 @@ def _android_keystore_spec(findings: list[dict[str, Any]], lines: list[str]) -> 
     spec = "\n".join(lines[start:end + 1])
     uses = {_KEYSTORE_PURPOSE_USE[p] for p in _KEYSTORE_PURPOSE.findall(spec)}
     curves = {f"P-{next(g for g in m.groups() if g)}" for m in _NIST_CURVE.finditer(spec)}
-    sizes = {int(n) for n in _KEYSTORE_KEY_SIZE.findall(spec)}
+    sizes = {int(n) for n in _KEYSTORE_KEY_SIZE.findall(spec) if len(n) < 10}
     for f in findings:
         # The call may be split over lines, as in the developer documentation's examples.
         around = "\n".join(lines[max(f["line"] - 2, 0):f["line"] + 2])
