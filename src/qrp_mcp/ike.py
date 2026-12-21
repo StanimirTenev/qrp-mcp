@@ -287,7 +287,7 @@ def scan_groups(lines: list[str]) -> list[dict[str, Any]]:
             continue
         product, setting, match = found
         for m in re.finditer(r"\d+", match.group(1)):
-            group = IKE_GROUPS.get(int(m.group(0)))
+            group = IKE_GROUPS.get(int(m.group(0))) if len(m.group(0)) < 10 else None
             if group is None:
                 continue
             family, name, size, curve = group

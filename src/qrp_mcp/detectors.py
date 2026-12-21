@@ -2786,7 +2786,7 @@ def key_size_on_line(line: str, family: str = "RSA") -> int | None:
         if family == "RSA" and _digest_in_a_name(m, line):
             continue
         for group in m.groups():
-            if group and group.isdigit() and int(group) in registry._SIZES:
+            if group and group.isdecimal() and len(group) < 10 and int(group) in registry._SIZES:
                 return int(group)
     return None
 
@@ -5749,7 +5749,7 @@ def _android_keystore_spec(findings: list[dict[str, Any]], lines: list[str]) -> 
     spec = "\n".join(lines[start:end + 1])
     uses = {_KEYSTORE_PURPOSE_USE[p] for p in _KEYSTORE_PURPOSE.findall(spec)}
     curves = {f"P-{next(g for g in m.groups() if g)}" for m in _NIST_CURVE.finditer(spec)}
-    sizes = {int(n) for n in _KEYSTORE_KEY_SIZE.findall(spec)}
+    sizes = {int(n) for n in _KEYSTORE_KEY_SIZE.findall(spec) if len(n) < 10}
     for f in findings:
         # The call may be split over lines, as in the developer documentation's examples.
         around = "\n".join(lines[max(f["line"] - 2, 0):f["line"] + 2])
@@ -5991,8 +5991,8 @@ def _jca_initialised_later(findings: list[dict[str, Any]], lines: list[str]) -> 
             continue
         if constants is None:
             constants = size_constants(lines)
-        value = calls[0] if calls[0].isdigit() else str(constants.get(calls[0], ""))
-        if not value.isdigit():
+        value = calls[0] if calls[0].isdecimal() else str(constants.get(calls[0], ""))
+        if not value.isdecimal() or len(value) >= 10:
             continue
         size = int(value)
         if size in (_EC_FIELD_SIZES if f["algorithm"] == "EC" else registry._SIZES):
@@ -6028,7 +6028,7 @@ def _psa_key_bits(findings: list[dict[str, Any]], lines: list[str], rel_path: st
         if len(set_bits) != 1 or len(types.get(name, [])) != 1:
             continue
         (line_no, value), (type_line, family, ecc_family) = set_bits[0], types[name][0]
-        size = int(value) if value.isdigit() else constants.get(value)
+        size = int(value) if value.isdecimal() and len(value) < 10 else constants.get(value)
         if size not in (_EC_FIELD_SIZES if family == "EC" else registry._SIZES):
             continue
         if any(f["line"] == line_no and f.get("algorithm") == family for f in findings):
@@ -6239,11 +6239,11 @@ def _wolfcrypt_ecc_bytes(findings: list[dict[str, Any]], lines: list[str]) -> No
         if not m:
             continue
         value = m.group(1)
-        if not value.isdigit():
+        if not value.isdecimal():
             once = [a.group(1) for line in lines
                     for a in re.finditer(rf"(?<![\w.]){re.escape(value)}\s*=(?!=)\s*(\w+)", line)]
             value = once[0] if len(once) == 1 and not _changed_later(value, "\n".join(lines)) else ""
-        if value.isdigit() and int(value) in _ECC_BYTES:
+        if value.isdecimal() and len(value) < 10 and int(value) in _ECC_BYTES:
             f["key_size"] = _ECC_BYTES[int(value)]
 
 
@@ -6476,7 +6476,7 @@ def _gpg_key_generation(findings: list[dict[str, Any]], lines: list[str],
                 wanted.append(batch["row"])
         elif batch and batch["which"] == which and batch["row"]:
             row = batch["row"]
-            if field == "Length" and value.isdigit() and row[1] in ("RSA", "DSA"):
+            if field == "Length" and value.isdecimal() and len(value) < 10 and row[1] in ("RSA", "DSA"):
                 row[2] = int(value)
             elif field == "Curve" and value in _GPG_CURVES and row[1] in ("ECDSA", "ECDH", "EdDSA"):
                 family, row[2], row[3] = _GPG_CURVES[value]
@@ -6862,7 +6862,7 @@ def _python_key_generation(findings: list[dict[str, Any]], lines: list[str],
             size = curve = None
             if size_kw:
                 value = resolve(_py_argument(args, size_kw, size_pos))
-                if value and value.isdigit() and (int(value) in registry._SIZES
+                if value and value.isdecimal() and len(value) < 10 and (int(value) in registry._SIZES
                                                   or family in ("EC", "ECDSA")):
                     size = int(value)
             if curve_kw:
@@ -7246,12 +7246,12 @@ def _keytool_generation(line: str) -> tuple[str, int | None, str | None, str, st
         named = _KEYTOOL_CURVES.get(given.get("groupname", "").lower())
         if named:
             curve, size = named
-        elif given.get("keysize", "").isdigit():
+        elif given.get("keysize", "").isdecimal() and len(given["keysize"]) < 10:
             size = int(given["keysize"])
             curve = {256: "P-256", 384: "P-384", 521: "P-521"}.get(size)
         else:
             curve = "P-384"
-    elif given.get("keysize", "").isdigit() and size:
+    elif given.get("keysize", "").isdecimal() and len(given["keysize"]) < 10 and size:
         size = int(given["keysize"])
     return family, size, curve, given.get("keystore", ""), given.get("alias", "mykey")
 
@@ -7867,7 +7867,8 @@ def fabric_bccsp(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
         for j, d, key, value in block:
             if d == depth:
                 inside = key.upper() == provider
-            elif inside and key.lower() == "security" and value.strip("'\"").isdigit():
+            elif (inside and key.lower() == "security" and value.strip("'\"").isdecimal()
+                  and len(value) < 10):
                 security = int(value.strip("'\""))
         if security not in (256, 384):
             continue
