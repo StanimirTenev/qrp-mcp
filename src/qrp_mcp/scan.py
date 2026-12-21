@@ -167,6 +167,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                 f"option): not counted towards post-quantum readiness. Each row says its "
                 f"`build_state` and `build_gate`.")
             set_aside.add(family)
+    # Row 960: a PKCS#11 constant's definition offers its mechanism, whatever the family.
+    preproc.mark_pkcs11_constants(repo_path, scan_result)
     # Batch 0.59.0 K1 part 2 (rows 851, 852, 892): available is not ready. A post-quantum family
     # whose every active row only offers it -- a constant, a C declaration at file scope or a
     # function's header line, a parameter set the standard does not have -- stays a finding,

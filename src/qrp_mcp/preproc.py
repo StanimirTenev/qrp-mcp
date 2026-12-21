@@ -895,4 +895,34 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                     if len(re.findall(r"\b" + re.escape(name) + r"\b", text)) == 1:
                         shape = "constant"
             if shape:
-                item["offered"] = shape
+                item.setdefault("offered", shape)
+
+
+# Row 960: a PKCS#11 constant's definition -- `#define CKM_RSA_PKCS 0x00000001UL`, `CKK_EC = 3,`,
+# `public static final long CKM_ECDSA = 0x1041L;`, `pub const CKM_RSA_PKCS: CK_MECHANISM_TYPE = 1;`,
+# `CKM_RSA_PKCS = 0x00000001` -- names a mechanism, key type, attribute or parameter set the API
+# offers; it uses none. Every family, not only a post-quantum one (rows 851/852 had only those):
+# the row says `offered: constant`, and what passes the constant to a C_* call stays a use.
+_PKCS11_CONST_DEF = re.compile(
+    r"^\s*(?:#\s*define\s+CK[A-Z]_\w+[ \t]+\S"
+    r"|(?:(?:public|private|protected|internal|static|final|const|readonly|export|pub|let|var|val)"
+    r"\s+)*(?:[\w<>\[\].]+\s+)?CK[A-Z]_\w+\s*(?::\s*[\w:<>]+\s*)?=(?!=)\s*\S)")
+
+
+def mark_pkcs11_constants(repo_path: Path, scan_result: dict[str, Any]) -> None:
+    """Set `offered: constant` on the active rows whose line defines a PKCS#11 constant."""
+    by_file: dict[str, list[dict[str, Any]]] = {}
+    for item in scan_result.get("source_code_findings") or []:
+        if (item.get("evidence_kind") not in ("comment", "ban") and not item.get("offered")
+                and item.get("build_state", ACTIVE) == ACTIVE and isinstance(item.get("line"), int)
+                and "CK" in str(item.get("excerpt") or "")):
+            by_file.setdefault(str(item.get("path", "")), []).append(item)
+    for path, items in by_file.items():
+        try:
+            lines = (repo_path / path).read_bytes().decode("utf-8", "replace").split("\n")
+        except OSError:
+            continue
+        for item in items:
+            n = item["line"]
+            if 0 < n <= len(lines) and _PKCS11_CONST_DEF.match(lines[n - 1]):
+                item["offered"] = "constant"
