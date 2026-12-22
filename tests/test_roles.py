@@ -117,7 +117,7 @@ def test_the_role_survives_masking(tmp_path):
 def test_the_role_reaches_the_cbom(tmp_path):
     """Until 0.39.0 the role stayed out of the CBOM; a reader of only the CBOM then had to
     count RSA against both signatures and key establishment (ZA-OPRAVYANE row 184). Now one
-    value per occurrence, as `qrp:role`, and nowhere else in the document."""
+    value per occurrence, as `qrp:role`; elsewhere only the scan's summary (row 976)."""
     (tmp_path / "a.py").write_text("jwt.encode(p, k, algorithm='RS256')\n")
     r = subprocess.run([sys.executable, "-m", "qrp_mcp.server", "cbom", str(tmp_path)],
                        check=True, capture_output=True, text=True)
@@ -136,7 +136,8 @@ def test_the_role_reaches_the_cbom(tmp_path):
             for v in node:
                 walk(v)
     walk(json.loads(r.stdout))
-    assert [k for k in keys if "role" in k.lower()] == ["qrp:role"]
+    # Row 976 (0.60.0): the scan's by_role summary is in metadata.properties too, once.
+    assert sorted(k for k in keys if "role" in k.lower()) == ["qrp:role", "qrp:summary:by_role"]
     assert roles == ["signature"]
 
 
