@@ -5125,6 +5125,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _sodium_signatures(findings, lines, rel_path)
     findings = _nist_sign_api(findings, lines)
     _kyber_names_in_ml_kem_code(findings, lines, rel_path)
+    findings = _capi_provider_type_alone(findings, lines)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5685,6 +5686,28 @@ def _evm_precompiles(findings: list[dict[str, Any]], lines: list[str],
                           "excerpt": line.strip()[:200], "evidence_kind": "call",
                           "in_test_code": in_test_code(rel_path)})
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
+# Row 983: a CryptoAPI provider type (Microsoft Learn, "Cryptographic Provider Types") names the
+# family a CSP's key operations would use. `CryptAcquireContext(..., PROV_RSA_FULL,
+# CRYPT_VERIFYCONTEXT)` only to call CryptGenRandom (PQClean, MAYO-C, SQIsign randombytes) uses
+# no RSA; in a file with no key operation the provider type is not a use. Row 373's CryptGenKey
+# with CALG_* carries its own family.
+_CAPI_PROVIDER_TYPE = re.compile(
+    r"carried by the identifier PROV_(?:RSA_FULL|RSA_AES|RSA_SIG|RSA_SCHANNEL|DSS|DSS_DH|DH_SCHANNEL|"
+    r"EC_ECDSA_SIG|EC_ECNRA_SIG|EC_ECDSA_FULL|EC_ECNRA_FULL)$")
+_CAPI_KEY_OPERATION = re.compile(
+    r"\bCrypt(?:GenKey|ImportKey|ExportKey|GetUserKey|SignHash[AW]?|VerifySignature[AW]?|Encrypt|"
+    r"Decrypt)\b")
+
+
+def _capi_provider_type_alone(findings: list[dict[str, Any]],
+                              lines: list[str]) -> list[dict[str, Any]]:
+    if not any(_CAPI_PROVIDER_TYPE.search(f.get("description") or "") for f in findings):
+        return findings
+    if _CAPI_KEY_OPERATION.search("\n".join(lines)):
+        return findings
+    return [f for f in findings if not _CAPI_PROVIDER_TYPE.search(f.get("description") or "")]
 
 
 # Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,
