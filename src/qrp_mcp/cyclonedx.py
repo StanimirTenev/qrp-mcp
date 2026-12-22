@@ -514,7 +514,22 @@ def _occurrences(located: list[dict[str, Any]], family: str,
         }
         for item in located
         if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
+        and item.get("evidence_kind") != "comment"
     ]
+
+
+def _named_not_used(located: list[dict[str, Any]], family: str,
+                    family_of: dict[str, str]) -> list[dict[str, Any]]:
+    """Row 977: where the family is named and not used -- a comment, a sentence or log message in a
+    string, a key file's name in a string, another scanner's rule. Until 0.60.0 these were
+    occurrences tagged `[comment]`, and a consumer counting occurrences (BF-CBOM's normalizer)
+    counted each as a use. Kept here, named, outside `evidence.occurrences`."""
+    return [{"location": item["path"], "line": item["line"],
+             "rule": item.get("not_a_use_rule") or "comment",
+             "context": item.get("excerpt") or item.get("description", "")}
+            for item in located
+            if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
+            and item.get("evidence_kind") == "comment"]
 
 
 def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -1258,6 +1273,7 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
         occurrences = _occurrences([item for item in located if id(item) not in routed],
                                    family, family_of)
         children = _parameter_components(family, finding, by_parameter, family_by_ref)
+        named_only = _named_not_used(located, family, family_of)
         if children and not occurrences and family not in signed_unsized:
             # Every sighting names its parameter set, curve or size (release 3d, M4c): the
             # family's own component would be a sizeless asset with nothing in it. What it
@@ -1265,10 +1281,16 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
             carried = [p for p in component["properties"] if p["name"] in _CARRIED]
             for child in children:
                 child["properties"].extend(carried)
+            if named_only:
+                children[0]["properties"].append({"name": f"{NS}named_not_used",
+                                                  "value": json.dumps(named_only, ensure_ascii=False)})
             components.extend(children)
             continue
         if occurrences:
             component["evidence"] = {"occurrences": occurrences}
+        if named_only:
+            component["properties"].append({"name": f"{NS}named_not_used",
+                                            "value": json.dumps(named_only, ensure_ascii=False)})
         # ⚠️ NOT `scope` -- this function already binds that name to the coverage
         # block, and shadowing it made `scope["files_not_examined"]` read None.
         component_scope = _scope(located, family, family_of)

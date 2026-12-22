@@ -392,12 +392,13 @@ def test_an_occurrence_says_whether_its_evidence_is_a_comment(tmp_path):
         for occurrence in (component.get("evidence", {}) or {}).get("occurrences", []) or []
     ]
     assert occurrences, "the fixture must produce occurrences at all"
-    comment_lines = [o for o in occurrences if o["line"] == 4]
-    assert comment_lines, "the comment line is an occurrence of ECDSA"
-    for occurrence in comment_lines:
-        assert occurrence["additionalContext"].startswith("[comment]"), (
-            "an occurrence whose only evidence is a comment must say so in the "
-            f"document that leaves the machine, got: {occurrence['additionalContext']!r}")
+    # Row 977 (0.60.0, changed default): a comment is no longer an occurrence -- a consumer
+    # counting occurrences counted it as a use. It is named in `qrp:named_not_used`.
+    assert not [o for o in occurrences if o["line"] == 4], "a comment is not an occurrence"
+    named = [x for component in cbom["components"] for p in component.get("properties", [])
+             if p["name"] == "qrp:named_not_used" for x in json.loads(p["value"])]
+    assert any(x["line"] == 4 and x["rule"] == "comment" for x in named), (
+        "the comment must still be named in the document that leaves the machine")
     code_lines = [o for o in occurrences if o["line"] == 5]
     for occurrence in code_lines:
         assert not occurrence["additionalContext"].startswith("[comment]"), (

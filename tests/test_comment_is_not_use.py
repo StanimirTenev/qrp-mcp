@@ -34,10 +34,15 @@ def test_the_probe_comments_are_marked_and_not_counted(tmp_path):
     assert "ML-KEM" in result["detected_algorithms"]
     places = {(p["path"], p["line"]) for p in result["tls_termination"]["configured_in"]}
     assert ("haproxy.cfg", 2) not in places and ("nginx.conf", 1) not in places
-    contexts = [o["additionalContext"] for c in build(result)["components"]
-                for o in c.get("evidence", {}).get("occurrences", [])
-                if (o["location"], o["line"]) in {("haproxy.cfg", 2), ("nginx.conf", 1)}]
-    assert contexts and all(c.startswith("[comment]") for c in contexts)
+    # Row 977 (0.60.0): not an occurrence any more; named in `qrp:named_not_used`.
+    bom = build(result)
+    occurrences = {(o["location"], o["line"]) for c in bom["components"]
+                   for o in c.get("evidence", {}).get("occurrences", [])}
+    assert not occurrences & {("haproxy.cfg", 2), ("nginx.conf", 1)}
+    named = {(x["location"], x["line"], x["rule"]) for c in bom["components"]
+             for p in c.get("properties", []) if p["name"] == "qrp:named_not_used"
+             for x in __import__("json").loads(p["value"])}
+    assert ("haproxy.cfg", 2, "comment") in named
 
 
 def test_a_family_named_only_in_a_comment_is_not_detected(tmp_path):
