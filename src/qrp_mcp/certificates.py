@@ -380,13 +380,31 @@ _KEY_BODY_LINE = re.compile(rb"^[ \t]*[A-Za-z0-9+/]{16,}={0,2}[ \t\r]*$", re.M)
 KEY_BODY_MIN_CHARS = 100
 
 
+def _der_spans(head: bytes, size: int) -> bool:
+    "True when the DER SEQUENCE at the start of the file ends exactly where the file does."
+    if len(head) < 2:
+        return False
+    first = head[1]
+    if first < 0x80:
+        return 2 + first == size
+    count = first & 0x7F
+    if not 1 <= count <= 3 or len(head) < 2 + count:
+        return False
+    return 2 + count + int.from_bytes(head[2:2 + count], "big") == size
+
+
 def looks_like_key_file(path: Path) -> bool:
     """True when an unclaimed file begins with key material."""
     try:
-        if path.stat().st_size > KEY_PEEK_MAX_BYTES:
+        size = path.stat().st_size
+        if size > KEY_PEEK_MAX_BYTES:
             return False
         with path.open("rb") as fh:
             head = fh.read(4096)
+            # Row 775(a): a DER private key from the first byte (fw/blob.dat): exactly one
+            # SEQUENCE spanning the file, which parses as an unencrypted private key.
+            if head[:1] == b"\x30" and _der_spans(head, size):
+                return bool(_load_der_private_key(head + fh.read()).get("key_algorithm"))
     except OSError:
         return False
     if not _KEY_HEADER.search(head):
