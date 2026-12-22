@@ -1121,6 +1121,17 @@ def _resolve_refs(wanted: list[str], refs: set[str]) -> list[str]:
     return out
 
 
+def _summary_properties(summary: dict[str, Any]) -> list[dict[str, str]]:
+    out = [{"name": f"{NS}summary:pqc_readiness", "value": str(summary.get("pqc_readiness"))}]
+    if summary.get("by_role") is not None:
+        out.append({"name": f"{NS}summary:by_role",
+                    "value": json.dumps(summary["by_role"], ensure_ascii=False)})
+    if summary.get("readiness_not_established"):
+        out.append({"name": f"{NS}summary:readiness_not_established",
+                    "value": json.dumps(summary["readiness_not_established"], ensure_ascii=False)})
+    return out
+
+
 def build(scan_result: dict[str, Any]) -> dict[str, Any]:
     """A CycloneDX 1.6 document from one scan, with the coverage block inside it."""
     coverage = scan_result["coverage"]
@@ -1797,6 +1808,10 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
                 **({"version": (coverage["corpus"].get("pinned_at") or {})["commit"]}
                    if (coverage["corpus"].get("pinned_at") or {}).get("commit") else {}),
             },
+            # Row 976: the scan's headline and its roles, so a reader of the CBOM alone need not
+            # rebuild them from the per-algorithm classifications.
+            **({"properties": _summary_properties(scan_result["summary"])}
+               if scan_result.get("summary") else {}),
         },
         "components": components + evidence_files,
         **({"dependencies": hybrid_dependencies} if hybrid_dependencies else {}),
