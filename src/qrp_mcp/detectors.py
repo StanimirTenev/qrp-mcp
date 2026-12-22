@@ -3402,6 +3402,8 @@ _IMPORT_LINE = re.compile(
     r"^\s*(?:import\b|from\s+\S+\s+import\b|#\s*include\b|use\s+\S+;|require\s*\(|"
     r"using\s+\S+;|package\s+\S+;|\s*\"[\w./-]+\"\s*$)")
 _CALL_SHAPE = re.compile(r"\w\s*\(")
+_JS_FUNCTION_DEFINITION = re.compile(
+    r"(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:async\s+)?function\s*\*?\s*[\w$]+\s*[<(]")
 
 
 # Which comment markers a file actually uses. Applying all of them everywhere is
@@ -3792,6 +3794,9 @@ def _evidence_kind(line: str, inside_block_comment: bool, code: str | None = Non
         return "comment"
     if _IMPORT_LINE.match(line):
         return "import"
+    # Row 782: a JavaScript/TypeScript function's definition or declaration is not a call.
+    if _JS_FUNCTION_DEFINITION.match(stripped):
+        return "declaration"
     if _CALL_SHAPE.search(stripped):
         return "call"
     if "=" in stripped or ":" in stripped:
@@ -5202,6 +5207,11 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _des_names_shared_with_3des(findings, lines)
     _detection_rule_file(findings, lines, ext)
     _own_package_name(findings, lines, path.name)
+    if path.name.endswith((".d.ts", ".d.mts", ".d.cts")):
+        # Row 782: a declaration file holds no code that runs.
+        for f in findings:
+            if f.get("evidence_kind") == "call":
+                f["evidence_kind"] = "declaration"
     findings = _sage_elliptic_curve(findings, lines, ext)
     findings = _own_ec_names(findings)
     findings = _pq_operations(findings, lines, rel_path)
