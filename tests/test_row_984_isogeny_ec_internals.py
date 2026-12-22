@@ -83,7 +83,9 @@ def test_row_984_control_java_elliptic_curve_class(tmp_path):
 
 
 def test_row_984_own_ec_names_without_other_ec_are_not_ec(tmp_path):
-    text = ("/* SQIsign verification */\n#include \"ec.h\"\n"
+    # The shape of the-sqisign src/ec/ref/include/ec.h: the SQIsign namespace header is crypto in
+    # the file, so without the rule the identifiers would count.
+    text = ("/* SQIsign verification */\n#include <sqisign_namespace.h>\n#include \"ec.h\"\n"
             "void f(ec_curve_t *E, ec_point_t *P) {\n    ec_curve_t E2;\n"
             "    ec_copy_point(P, P);\n    ec_curve_normalize_A(E);\n}\n")
     for name, value in {"verify.c": text}.items():
@@ -99,3 +101,11 @@ def test_row_984_control_own_ec_names_beside_an_openssl_call_stay(tmp_path):
             "    ec_key_helper(k);\n}\n")
     (tmp_path / "e.c").write_text(text)
     assert [e for e in scan_directory(tmp_path)["evidence"]["source_code"] if e["algorithm"] == "EC"]
+
+
+def test_row_984_control_pyca_elliptic_curve_in_python_stays(tmp_path):
+    # certbot-ci certbot_tests/assertions.py: pyca's class in a type annotation.
+    text = ("from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurve\n\n"
+            "def assert_elliptic_key(key_path: str, curve: type[EllipticCurve]) -> None:\n    pass\n")
+    rows = _ec_uses(tmp_path, {"assertions.py": text})
+    assert any(e["line"] == 3 for e in rows)

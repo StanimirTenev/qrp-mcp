@@ -5861,7 +5861,9 @@ _SAGE_EXT = frozenset({".py", ".sage", ".pyx", ".ipynb"})
 
 def _sage_elliptic_curve(findings: list[dict[str, Any]], lines: list[str],
                          ext: str) -> list[dict[str, Any]]:
-    if ext not in _SAGE_EXT:
+    # pyca's class is EllipticCurve too (`curve: type[EllipticCurve]`, certbot-ci): a file that
+    # imports from cryptography keeps it.
+    if ext not in _SAGE_EXT or "cryptography" in "\n".join(lines):
         return findings
     return [f for f in findings if not (
         f["description"] == _JAVA_EC_CLASS and 0 < f["line"] <= len(lines)
