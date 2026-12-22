@@ -1130,6 +1130,17 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
     located = list(scan_result["evidence"]["source_code"]) + list(scan_result["evidence"]["iac"])
     by_family = {f["algorithm_family"]: f for f in scan_result["findings"]
                  if f["algorithm_family"] not in _NOT_ALGORITHMS}
+    # Row 981: an EC row on a line where ECDSA or ECDH is used (`ecdsa.GenerateKey(elliptic.P256(),
+    # ...)`) is that key's curve, already on the ECDSA/ECDH component; as a component of its own it
+    # counted one key twice. The scan result keeps both rows.
+    keyed_lines = {(i.get("path"), i.get("line")) for i in located
+                   if i.get("algorithm") in ("ECDSA", "ECDH")
+                   and i.get("evidence_kind") not in ("comment", "ban", "identifier")}
+    ec_before = any(i.get("algorithm") == "EC" for i in located)
+    located = [i for i in located if not (i.get("algorithm") == "EC"
+                                          and (i.get("path"), i.get("line")) in keyed_lines)]
+    if ec_before and "EC" in by_family and not any(i.get("algorithm") == "EC" for i in located):
+        del by_family["EC"]
     # Measured on the line and, until 0.17.0, dropped on the way out: the document
     # named the family and said nothing about the modulus.
     observed_sizes: dict[str, list[int]] = scan_result.get("algorithm_key_sizes_observed", {})
