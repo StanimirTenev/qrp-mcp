@@ -5123,6 +5123,7 @@ def scan_source_file(path: Path, rel_path: str,
     _name_not_a_use_rules(findings, lines, denial_lines)
     _contract_function_names(findings, lines, ext)
     findings = _sodium_signatures(findings, lines, rel_path)
+    findings = _nist_sign_api(findings, lines)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5223,6 +5224,29 @@ def _sodium_signatures(findings: list[dict[str, Any]], lines: list[str],
              if n not in have and _SODIUM_SIGN_CALL.search(line.split("//", 1)[0])
              and not line.lstrip().startswith(("/*", "*"))]
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
+# Row 982: the bare libsodium names the Ed25519 rule reads are also the NIST/SUPERCOP signature
+# API's (PQClean's SPHINCS+ defines `crypto_sign_seed_keypair` in sign.c and nistapi.h). A file
+# that defines, declares or #defines one of them implements a signature API itself, which a
+# libsodium caller never does; in that file the bare names are not Ed25519.
+_BARE_SODIUM_SIGN = (r"crypto_sign_(?:detached|verify_detached|seed_keypair|init|update|"
+                     r"final_create|final_verify|state|statebytes)\b")
+_BARE_SODIUM_SIGN_RE = re.compile(r"(?<![\w.])" + _BARE_SODIUM_SIGN)
+_DEFINES_BARE_SODIUM_SIGN = re.compile(
+    r"^\s*(?:#\s*define\s+" + _BARE_SODIUM_SIGN + r"|(?:(?:static|extern|inline|const|unsigned|"
+    r"signed|struct)\s+)*(?!(?:return|else|case|goto|sizeof)\b)[A-Za-z_]\w*(?:[ \t]*\*+[ \t]*|"
+    r"[ \t]+|[ \t]*\*?[ \t]*\n)" + _BARE_SODIUM_SIGN + r"\s*\()", re.MULTILINE)
+_ED25519_RULE = next(p for fam, desc, p in ALGORITHM_PATTERNS if desc == "Ed25519 usage")
+
+
+def _nist_sign_api(findings: list[dict[str, Any]], lines: list[str]) -> list[dict[str, Any]]:
+    if not any(f["algorithm"] == "Ed25519" for f in findings):
+        return findings
+    if not _DEFINES_BARE_SODIUM_SIGN.search("\n".join(lines)):
+        return findings
+    return [f for f in findings if f["algorithm"] != "Ed25519" or not 0 < f["line"] <= len(lines)
+            or _ED25519_RULE.search(_BARE_SODIUM_SIGN_RE.sub(" ", lines[f["line"] - 1]))]
 
 
 # Row 535: the calls of a VRF library, read only in a file that imports it, under the name it is
