@@ -3704,6 +3704,21 @@ def _logged_spans(code: str) -> list[tuple[int, int]]:
     return out
 
 
+# Row 978: a string that is only the path of a key or certificate file names the family in the
+# file's name; the code neither builds nor loads that key by the name (`String certPath =
+# "config/certs/ca_ecdsa.pem";`, BF-CBOM's cert-path decoy). Source code only: a TLS or build
+# setting that loads the file (rows 491, 501) is a configuration.
+_KEY_FILE_PATH = re.compile(r"[\w.~/\\:+-]+\.(?:pem|crt|cer|der|key|p12|pfx|jks|pub|csr|p8|pk8)",
+                            re.IGNORECASE)
+FILE_NAME_IN_A_STRING = "file_name_in_a_string"
+
+
+def _key_file_path_spans(code: str) -> list[tuple[int, int]]:
+    "String literals on this line that are only a key or certificate file's path."
+    return [(m.start(), m.end()) for m in _STRING_LITERAL.finditer(code)
+            if _KEY_FILE_PATH.fullmatch(m.group(0)[1:-1])]
+
+
 def _prose_spans(code: str) -> list[tuple[int, int]]:
     "String literals on this line whose text is a sentence."
     spans: list[tuple[int, int]] = []
@@ -4217,7 +4232,8 @@ def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
     for f in findings:
         kind = f.get("evidence_kind")
         if kind in ("comment", "identifier"):
-            f["not_a_use_rule"] = kind
+            if f.get("not_a_use_rule") != FILE_NAME_IN_A_STRING:
+                f["not_a_use_rule"] = kind
         elif kind == "ban" and 0 < f.get("line", 0) <= len(lines):
             f["not_a_use_rule"] = _ban_rule(lines[f["line"] - 1], f["line"] in denial_lines)
 
@@ -4717,6 +4733,8 @@ def scan_source_file(path: Path, rel_path: str,
         prose = ((_prose_spans(code) + (_message_spans(code) if ext in _DOCSTRING_EXT else [])
                   + _logged_spans(code))
                  if ('"' in code or "'" in code or "`" in code) else [])
+        key_paths = (_key_file_path_spans(code)
+                     if ext in SOURCE_EXTENSIONS and ('"' in code or "'" in code) else [])
         # The finding a row 136-143 pattern made, with where it matched (see components below).
         by_pattern: dict[str, tuple[dict[str, Any], list[tuple[int, int]]]] = {}
         experimental: list[tuple[int, int]] = []
@@ -4767,9 +4785,12 @@ def scan_source_file(path: Path, rel_path: str,
             # in the code is not a comment merely because the line ends in one.
             in_comment = all(_in_spans(m.start(), spans) or _in_spans(m.start(), prose)
                              for m in matches)
+            in_a_path = bool(key_paths) and not in_comment and all(
+                _in_spans(m.start(), spans) or _in_spans(m.start(), prose)
+                or _in_spans(m.start(), key_paths) for m in matches)
             if banned:
                 evidence = "ban"
-            elif in_comment:
+            elif in_comment or in_a_path:
                 evidence = "comment"
             elif (description == SHA1_COMPOUND_NAME
                   and all(_names_an_assigned_variable(searched, m) for m in matches)):
@@ -4802,6 +4823,8 @@ def scan_source_file(path: Path, rel_path: str,
             }
             if named_here_only:
                 item["_kind_if_used"] = evidence
+            if in_a_path and not banned:
+                item["not_a_use_rule"] = FILE_NAME_IN_A_STRING
             size = key_size_on_line(line, algorithm) if algorithm in ("RSA", "DSA", "DH") else None
             if size:
                 item["key_size"] = size
