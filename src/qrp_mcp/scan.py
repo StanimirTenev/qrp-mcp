@@ -54,6 +54,20 @@ def _now() -> str:
 DISCOVER = object()
 
 
+def _row_key_size_status(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Row 776(1): each row with a key size of a sized family says its own status, and `weak_key`
+    where it is below the minimum; the family's finding merges every size it saw."""
+    for row in rows:
+        size = row.get("key_size")
+        if isinstance(size, int) and row.get("algorithm") in SIZED_FAMILIES:
+            status = classical_status(row["algorithm"], size)
+            if status:
+                row["key_size_status"] = status["status"]
+                if status["status"] in ("disallowed", "broken_in_public"):
+                    row["weak_key"] = True
+    return rows
+
+
 def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                    profile: str = "nist", *, settings: Any = DISCOVER,
                    baseline: str | Path | None = None,
@@ -423,7 +437,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         "replacement_profile": profile,
         "summary": summary.model_dump(),
         "evidence": {
-            "source_code": scan_result["source_code_findings"],
+            "source_code": _row_key_size_status(scan_result["source_code_findings"]),
             "ci_pipeline": scan_result["ci_pipeline_findings"],
             "iac": scan_result["iac_findings"],
             "embedded_keys": scan_result["embedded_key_findings"],
