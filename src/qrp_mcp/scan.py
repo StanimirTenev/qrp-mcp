@@ -564,6 +564,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     _unowned(result)
     result["layer_disagreements"] = _layer_disagreements(result)
     result["findings_fingerprint"] = findings_fingerprint(result)
+    _build_output(result, repo_path)  # row 780; after the fingerprint, which it does not move
     # What this version was tested against, operation by operation (data/operations); after the
     # fingerprint and outside findings and evidence, so it can move neither.
     result["operation_closure"] = operations.closure_section()
@@ -749,6 +750,59 @@ def _declared_not_known(root: Path, files_read: list[str]) -> dict[str, Any]:
                         "they carry cryptography -- a provider's SDK doing TLS or signing "
                         "inside -- is not determined"),
             "count": len(packages), "packages": packages}
+
+
+_TS_OUT_DIR = re.compile(r'"outDir"\s*:\s*"([^"]+)"')
+_TS_ROOT_DIR = re.compile(r'"rootDir"\s*:\s*"([^"]+)"')
+_TSCONFIG = re.compile(r"(?:^|/)tsconfig[\w.-]*\.json$")
+
+
+def _build_output(result: dict[str, Any], repo_path: Path) -> None:
+    """Row 780: the compiled copies of TypeScript sources. A tsconfig*.json whose directory sets
+    `rootDir` (in it or a sibling it extends) names its `outDir` as build output; each row under it
+    says so (`in_build_output`), beside `in_test_code`. Nothing is removed or recounted."""
+    by_dir: dict[str, list[tuple[str, str]]] = {}
+    roots: set[str] = set()
+    for rel in result.get("files_read") or []:
+        if not _TSCONFIG.search(rel):
+            continue
+        try:
+            text = (repo_path / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        base = str(PurePosixPath(rel).parent)
+        if _TS_ROOT_DIR.search(text):
+            roots.add(base)
+        for m in _TS_OUT_DIR.finditer(text):
+            out = PurePosixPath(base, m.group(1)).as_posix()
+            parts: list[str] = []
+            for part in out.split("/"):
+                if part in ("", "."):
+                    continue
+                if part == "..":
+                    if parts:
+                        parts.pop()
+                    continue
+                parts.append(part)
+            if parts:
+                by_dir.setdefault(base, []).append(("/".join(parts), rel))
+    dirs = sorted({(d, rel) for base, outs in by_dir.items() if base in roots for d, rel in outs})
+    if not dirs:
+        return
+    result["build_output"] = {
+        "meaning": ("directories a tsconfig*.json compiles its rootDir into (outDir): the rows "
+                    "under them are copies of the sources, marked in_build_output; nothing is "
+                    "removed or recounted"),
+        "directories": [{"path": d, "set_in": rel} for d, rel in dirs]}
+    for items in result["evidence"].values():
+        for item in items if isinstance(items, list) else []:
+            path = item.get("path") if isinstance(item, dict) else None
+            if not isinstance(path, str):
+                continue
+            for d, rel in dirs:
+                if path.startswith(d + "/"):
+                    item["in_build_output"] = rel
+                    break
 
 
 def _unowned(result: dict[str, Any]) -> None:

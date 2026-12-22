@@ -740,6 +740,8 @@ def _context(item: dict[str, Any]) -> str:
         tags.append(f"[{item['evidence_kind']}]")
     if item.get("in_test_code"):
         tags.append("[test]")
+    if item.get("in_build_output"):  # row 780
+        tags.append("[build output]")
     # The code's own statement that this digest is not a security use (row 147): kept in
     # the inventory, and said where the occurrence is, as the scan result says it.
     if item.get("role") == "non_security_use":
