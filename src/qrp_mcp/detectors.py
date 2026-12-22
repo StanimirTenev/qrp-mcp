@@ -547,7 +547,9 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"Crypto(?:dome)?\.PublicKey\s+import\s+[^\n#]*\bECC\b|Crypto(?:dome)?\.PublicKey\.ECC\b|"
         r"\bECC\.(?:generate|import_key|construct)\b|"
         r"KeyPairGenerator\.getInstance\(\s*[\"']EC[\"']|openssl\s+ecparam|"
-        r"\bEC_KEY_new\w*|\bEC_KEY_generate_key\b|\bEC_GROUP_new\w*|\bEVP_PKEY_EC\b|\bEC_POINT_\w+|"
+        # OpenSSL spells its C API in capitals (row 984): under IGNORECASE `EC_POINT_\w+` read
+        # SQIsign's isogeny arithmetic (`ec_point_t`, `ec_dbl`) as classical EC.
+        r"(?-i:\bEC_KEY_new\w*|\bEC_KEY_generate_key\b|\bEC_GROUP_new\w*|\bEVP_PKEY_EC\b|\bEC_POINT_\w+)|"
         r"OpenSSL::PKey::EC\b|\bgenerateKeyPair(?:Sync)?\(\s*[\"']ec[\"']|"
         r"\bx509\.(?:Parse|Marshal)ECPrivateKey\b|"
         # Go names its NIST curves in crypto/elliptic; the curve is the algorithm.
