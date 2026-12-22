@@ -24,10 +24,12 @@ HEAD = "from cryptography.hazmat.primitives.asymmetric import ec, rsa, padding\n
 
 
 @pytest.mark.parametrize("line, family, expected", [
+    # Row 981 (0.60.0): an EC row on a line that uses ECDSA or ECDH is that key, already on the
+    # ECDSA/ECDH component; no EC component is written for it, and the key's component says it.
     ("sig = key.sign(data, ec.ECDSA(hashes.SHA256()))  # EC key\n"
-     "k = ec.EllipticCurvePrivateKey.sign(key, data, ec.ECDSA(h))\n", "EC", "signature"),
+     "k = ec.EllipticCurvePrivateKey.sign(key, data, ec.ECDSA(h))\n", "ECDSA", "signature"),
     ("s = key.exchange(ec.ECDH(), peer)  # EC\n"
-     "t = ec.EllipticCurvePrivateKey.exchange(key, ec.ECDH(), peer)\n", "EC", "key-agree"),
+     "t = ec.EllipticCurvePrivateKey.exchange(key, ec.ECDH(), peer)\n", "ECDH", "key-agree"),
     ("pub = ec.EllipticCurvePublicKey.from_encoded_point(curve, data)\n", "EC", "unknown"),
     ("sig = key.sign(data, padding.PSS(mgf=padding.MGF1(h), salt_length=32), h)  # RSA\n",
      "RSA", "signature"),
@@ -40,6 +42,8 @@ def test_primitive_by_role(tmp_path, line, family, expected):
     got = _primitives(tmp_path, HEAD + line)
     names = [n for n in got if n == family or n.startswith(f"{family}-")]
     assert names, got
+    if family in ("ECDSA", "ECDH"):
+        assert not [n for n in got if n == "EC" or n.startswith("EC-")], got
     roles = {e.get("role") for e in scan_directory(tmp_path)["evidence"]["source_code"]
              if e["algorithm"] == family}
     assert {got[n] for n in names} == {expected}, (roles, got)
