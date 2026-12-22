@@ -930,6 +930,44 @@ def _ecosystem_of(path: Path) -> str | None:
             or _suffix_ecosystem(path))
 
 
+# Row 779: what a pom.xml, a Gradle build or a package.json asks for, by (package, line). A
+# literal version is `==` (so the row's `version`); a property or a range stays a request.
+_POM_VERSION = re.compile(r"<version>\s*([^<\s]+)\s*</version>")
+_GRADLE_COORDINATE = re.compile(r"""['"][\w.-]+:([\w.-]+):([^'"@:\s]+)""")
+_NPM_DEPENDENCY = re.compile(r'^\s*"((?:@[^/"]+/)?[^"]+)"\s*:\s*"([^"]*)"')
+_LITERAL_VERSION = re.compile(r"\d[\w.+-]*")
+
+
+def _as_request(value: str) -> str:
+    return f"=={value}" if _LITERAL_VERSION.fullmatch(value) else value
+
+
+def _manifest_requests(name: str, lines: list[str]) -> dict[tuple[str, int], str]:
+    out: dict[tuple[str, int], str] = {}
+    if name == "pom.xml":
+        for number, text in enumerate(lines, 1):
+            artifact = _MAVEN_ARTIFACT.search(text)
+            if not artifact:
+                continue
+            for later in lines[number - 1:number + 6]:
+                version = _POM_VERSION.search(later)
+                if version:
+                    out[(artifact.group(1), number)] = _as_request(version.group(1))
+                    break
+                if "</dependency>" in later or "</plugin>" in later or "</parent>" in later:
+                    break
+    elif name in ("build.gradle", "build.gradle.kts"):
+        for number, text in enumerate(lines, 1):
+            for m in _GRADLE_COORDINATE.finditer(text):
+                out[(m.group(1), number)] = _as_request(m.group(2))
+    elif name == "package.json":
+        for number, text in enumerate(lines, 1):
+            m = _NPM_DEPENDENCY.match(text)
+            if m and m.group(2):
+                out[(m.group(1), number)] = _as_request(m.group(2))
+    return out
+
+
 def scan_manifest(path: Path, rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
     """Dependencies that carry classical cryptography, as declared assets."""
     ecosystem = _ecosystem_of(path)
@@ -952,7 +990,8 @@ def scan_manifest(path: Path, rel_path: str, lines: list[str]) -> list[dict[str,
         named = [(package, number, _requirement_request(lines[number - 1]))
                  for package, number in _names_from_manifest(ecosystem, path.name, lines)]
     else:
-        named = [(package, number, None) for package, number
+        requests = _manifest_requests(path.name, lines)
+        named = [(package, number, requests.get((package, number))) for package, number
                  in _names_from_manifest(ecosystem, path.name, lines)]
     # The one version a manifest pins (ZA-OPRAVYANE row 165): requirements.txt and go.mod by
     # pinned_versions, and a pyproject/Pipfile request that is a single `==` (below).
@@ -1013,7 +1052,8 @@ _JS_IMPORT = re.compile(r"""(?:\brequire\s*\(\s*|\bfrom\s+|^\s*import\s+)['"]((?
 _JS_SUFFIXES = (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts")
 # Manifests that state what was asked for; a lockfile lists every transitive package, which
 # is not a list of what the project chose.
-_REQUESTED_MANIFESTS = {"requirements.txt", "pyproject.toml", "Pipfile", "package.json"}
+_REQUESTED_MANIFESTS = {"requirements.txt", "pyproject.toml", "Pipfile", "package.json",
+                        "pom.xml", "build.gradle", "build.gradle.kts"}  # Maven, Gradle: row 779
 
 
 def _py_module(package: str) -> str:
@@ -1074,6 +1114,17 @@ def declared_not_known(path: Path, lines: list[str]) -> list[tuple[str, int]]:
         named = [(p, n) for p, n, _ in _pep_requests(path.name, lines)]
     else:
         named = _names_from_manifest(ecosystem or "", path.name, lines)
+    if path.name == "pom.xml":
+        # The project's own artifactId and its plugins are not dependencies (row 779).
+        inside, lines_in = False, set()
+        for number, text in enumerate(lines, 1):
+            if "<dependency>" in text:
+                inside = True
+            if inside:
+                lines_in.add(number)
+            if "</dependency>" in text:
+                inside = False
+        named = [(p, n) for p, n in named if n in lines_in]
     return [(p, n) for p, n in named
             if p not in table and p.lower() not in table and p.lower() != "python"]
 

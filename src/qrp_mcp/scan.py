@@ -743,8 +743,9 @@ def _declared_not_known(root: Path, files_read: list[str]) -> dict[str, Any]:
             continue
         packages += [{"path": rel, "line": n, "package": p}
                      for p, n in assets.declared_not_known(Path(rel), lines)]
-    return {"meaning": ("packages declared in requirements.txt, pyproject.toml, Pipfile or "
-                        "package.json that this scan's library table does not hold: whether "
+    return {"meaning": ("packages declared in requirements.txt, pyproject.toml, Pipfile, "
+                        "package.json, pom.xml or build.gradle(.kts) that this scan's library "
+                        "table does not hold: whether "
                         "they carry cryptography -- a provider's SDK doing TLS or signing "
                         "inside -- is not determined"),
             "count": len(packages), "packages": packages}
