@@ -4278,7 +4278,8 @@ def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
     for f in findings:
         kind = f.get("evidence_kind")
         if kind in ("comment", "identifier"):
-            if f.get("not_a_use_rule") not in (FILE_NAME_IN_A_STRING, DETECTION_RULE):
+            if f.get("not_a_use_rule") not in (FILE_NAME_IN_A_STRING, DETECTION_RULE,
+                                               OWN_PACKAGE_NAME):
                 f["not_a_use_rule"] = kind
         elif kind == "ban" and 0 < f.get("line", 0) <= len(lines):
             f["not_a_use_rule"] = _ban_rule(lines[f["line"] - 1], f["line"] in denial_lines)
@@ -5200,6 +5201,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _capi_provider_type_alone(findings, lines)
     findings = _des_names_shared_with_3des(findings, lines)
     _detection_rule_file(findings, lines, ext)
+    _own_package_name(findings, lines, path.name)
     findings = _sage_elliptic_curve(findings, lines, ext)
     findings = _own_ec_names(findings)
     findings = _pq_operations(findings, lines, rel_path)
@@ -5869,6 +5871,36 @@ def _own_ec_names(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
            and f.get("evidence_kind") not in ("identifier", "comment", "ban") for f in findings):
         return findings
     return [f for f in findings if not (f["algorithm"] == "EC" and _OWN_EC_NAME.match(f["description"]))]
+
+
+# Row 781: a package's own manifest names the package itself -- its `name`, its repository,
+# homepage or bugs URL, a dependency on itself (`"bitcoinjs-lib": "."`). That is not a use of what
+# the name carries (bitcoinjs-lib -> secp256k1); a dependent declaring it still is.
+_OWN_MANIFESTS = frozenset({"package.json", "package-lock.json", "typedoc.json", "jsr.json",
+                            "bower.json"})
+_MANIFEST_NAME = re.compile(r'^\s*"name"\s*:\s*"([^"]+)"')
+_SELF_LINK = re.compile(r'^\s*"([^"]+)"\s*:\s*"(?:\.|\./|file:\.?/?|link:\.?/?|workspace:\*?)"\s*,?\s*$')
+_OWN_URL_KEYS = re.compile(r'^\s*"(?:url|homepage|bugs|repository)"\s*:')
+OWN_PACKAGE_NAME = "own_package_name"
+
+
+def _own_package_name(findings: list[dict[str, Any]], lines: list[str], name: str) -> None:
+    if name not in _OWN_MANIFESTS or not findings:
+        return
+    own = next((m.group(1) for m in map(_MANIFEST_NAME.match, lines[:40]) if m), None)
+    if not own:
+        return
+    for f in findings:
+        if f.get("evidence_kind") in ("comment", "ban") or not 0 < f["line"] <= len(lines):
+            continue
+        line = lines[f["line"] - 1]
+        if own not in line:
+            continue
+        self_link = _SELF_LINK.match(line)
+        if (_MANIFEST_NAME.match(line) or _OWN_URL_KEYS.match(line)
+                or (self_link and self_link.group(1) == own)):
+            f["evidence_kind"] = "comment"
+            f["not_a_use_rule"] = OWN_PACKAGE_NAME
 
 
 # Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,
