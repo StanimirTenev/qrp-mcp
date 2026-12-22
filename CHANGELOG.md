@@ -104,7 +104,31 @@ word "broken" for NIST-eliminated schemes; a decision, with row 776(2)); the bat
 
 ### Measured
 
-MEASURED_PLACEHOLDER
+- Tests: 9387 passed, 14 skipped, 12 xfailed, 531 xpassed on the code of this release, run in three
+  disjoint parts; the four tests that hold the plugin and the Action to the version on PyPI pass after
+  the pin commit (0.59.2: 9224). The new tests were red on 0.59.2 (the controls in them pass on both);
+  each fix was then taken out and its tests seen to fail, and put back.
+- Five existing tests were changed with a changed default, said in each: the `[comment]` occurrence
+  (`test_comment_is_not_use`, `test_cyclonedx`), the operation of a not-a-use row
+  (`test_row_494_kem_operations`), the EC component on an ECDSA/ECDH line
+  (`test_cbom_primitive_follows_the_role`), and `qrp:summary:by_role` beside `qrp:role` (`test_roles`).
+- The eight academic repositories, 0.59.2 -> 0.60.0 (`scan --level full`): PQClean signature role
+  Ed25519+Falcon+ML-DSA+SLH-DSA -> Falcon+ML-DSA+SLH-DSA, 1,726 rows Kyber -> ML-KEM, no RSA; pqm4 563
+  rows Kyber -> ML-KEM; the-sqisign signature EC+SQIsign -> SQIsign, 230 EC rows gone; MAYO-C no RSA;
+  ciphersift 4,553 -> 2,172 rows counted as uses (its rule files); BF-CBOM 1,149 -> 1,108; CamBench
+  392 -> 385; Crypto-API-Rules unchanged (0). The three PQ libraries' readiness is now
+  `not_established` (it would read `pqc_pre_standard`; not all files were read), where it was
+  `hybrid_*`.
+- BF-CBOM's micro exam, scored by BF-CBOM's own normalizer and ground truth: Java 8, Python 7, Go 8 of
+  14 call sites, as in 0.59.2 (the misses are symmetric algorithms, out of scope); decoys hit 2 -> 0 in
+  each language (log-message, cert-path).
+- OpenSSH (7fe3b24) and certbot (56ee049), as in README "Measured": files read 742/873 and 850/1,250,
+  findings 78 and 41, weak 55 and 28 -- the same as 0.59.2; the coverage figures cited do not move.
+  OpenSSH's regress tests have 30 rows whose kind changes (a key file's name in a string), no row
+  added or removed.
+- Corpus regression (185 public repositories, a model's labels): disagreement with the model the same
+  as 0.59.2 in both splits (395/71 and 260/34). This is disagreement with a model, never recall or
+  precision.
 
 ## 0.59.2 (2026-12-21)
 
