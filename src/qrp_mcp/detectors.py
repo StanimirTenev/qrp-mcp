@@ -5126,6 +5126,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _nist_sign_api(findings, lines)
     _kyber_names_in_ml_kem_code(findings, lines, rel_path)
     findings = _capi_provider_type_alone(findings, lines)
+    findings = _des_names_shared_with_3des(findings, lines)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5708,6 +5709,29 @@ def _capi_provider_type_alone(findings: list[dict[str, Any]],
     if _CAPI_KEY_OPERATION.search("\n".join(lines)):
         return findings
     return [f for f in findings if not _CAPI_PROVIDER_TYPE.search(f.get("description") or "")]
+
+
+# Row 980: Go's crypto/des holds DES and triple DES, and `des.BlockSize` / `des.KeySizeError` are
+# the package's, as is its import path; so is RustCrypto des's WeakKeyError (Des and the Tdes* ciphers). In a file that
+# constructs triple DES and never single DES, those shared names are not DES.
+_DES_SHARED_NAME = re.compile(r"\bdes\.(?:BlockSize|KeySizeError)\b|\bdes::WeakKeyError\b|crypto/des\b|"
+                              r"(?<![\w:])WeakKeyError\b")
+_TRIPLE_DES_BUILT = re.compile(r"\bdes\.NewTripleDESCipher\b|\bTdes(?:Ede|Eee)[23]\b")
+_SINGLE_DES_BUILT = re.compile(r"\bdes\.NewCipher\b|\bdes::Des\b|(?<![\w:])Des::new")
+
+
+def _des_names_shared_with_3des(findings: list[dict[str, Any]],
+                                lines: list[str]) -> list[dict[str, Any]]:
+    if not any(f["algorithm"] == "DES" for f in findings):
+        return findings
+    text = "\n".join(lines)
+    if not _TRIPLE_DES_BUILT.search(text) or _SINGLE_DES_BUILT.search(text):
+        return findings
+    rules = [p for fam, desc, p in ALGORITHM_PATTERNS if fam == "DES"]
+    return [f for f in findings if not (
+        f["algorithm"] == "DES" and f.get("evidence_kind") != "identifier"
+        and 0 < f["line"] <= len(lines) and _DES_SHARED_NAME.search(lines[f["line"] - 1])
+        and not any(r.search(_DES_SHARED_NAME.sub(" ", lines[f["line"] - 1])) for r in rules))]
 
 
 # Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,
