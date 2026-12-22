@@ -5124,6 +5124,7 @@ def scan_source_file(path: Path, rel_path: str,
     _contract_function_names(findings, lines, ext)
     findings = _sodium_signatures(findings, lines, rel_path)
     findings = _nist_sign_api(findings, lines)
+    _kyber_names_in_ml_kem_code(findings, lines, rel_path)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5684,6 +5685,29 @@ def _evm_precompiles(findings: list[dict[str, Any]], lines: list[str],
                           "excerpt": line.strip()[:200], "evidence_kind": "call",
                           "in_test_code": in_test_code(rel_path)})
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
+# Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,
+# KYBER_SYMBYTES; PQClean crypto_kem/ml-kem-768). A bare Kyber name in a file under an ml-kem
+# directory, or in PQClean's ML-KEM namespace, is ML-KEM under its old name. A round-3 Kyber
+# identifier (pqcrystals_kyber, PQCLEAN_KYBER, OQS_KEM_alg_kyber, the draft TLS groups) has its own
+# description and stays Kyber (row 8).
+_ML_KEM_DIRECTORY = re.compile(r"(?:^|/)ml[-_]?kem[^/]*/", re.IGNORECASE)
+_ML_KEM_NAMESPACE = re.compile(r"\bPQCLEAN_MLKEM\d")
+KYBER_NAME_IN_ML_KEM = ("ML-KEM under its round-3 name Kyber (ML-KEM code, by its directory or "
+                        "namespace)")
+
+
+def _kyber_names_in_ml_kem_code(findings: list[dict[str, Any]], lines: list[str],
+                                rel_path: str) -> None:
+    if not any(f["algorithm"] == "Kyber" and f["description"] == KYBER_BY_NAME_ONLY for f in findings):
+        return
+    if not (_ML_KEM_DIRECTORY.search(rel_path) or _ML_KEM_NAMESPACE.search("\n".join(lines))):
+        return
+    for f in findings:
+        if f["algorithm"] == "Kyber" and f["description"] == KYBER_BY_NAME_ONLY:
+            f["algorithm"] = "ML-KEM"
+            f["description"] = KYBER_NAME_IN_ML_KEM
 
 
 def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
