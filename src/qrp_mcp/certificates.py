@@ -380,17 +380,19 @@ _KEY_BODY_LINE = re.compile(rb"^[ \t]*[A-Za-z0-9+/]{16,}={0,2}[ \t\r]*$", re.M)
 KEY_BODY_MIN_CHARS = 100
 
 
-def _der_spans(head: bytes, size: int) -> bool:
-    "True when the DER SEQUENCE at the start of the file ends exactly where the file does."
-    if len(head) < 2:
-        return False
+def leading_der_length(head: bytes, size: int) -> int | None:
+    "The length of the DER SEQUENCE the file starts with, where it fits in the file."
+    if len(head) < 2 or head[:1] != b"\x30":
+        return None
     first = head[1]
     if first < 0x80:
-        return 2 + first == size
-    count = first & 0x7F
-    if not 1 <= count <= 3 or len(head) < 2 + count:
-        return False
-    return 2 + count + int.from_bytes(head[2:2 + count], "big") == size
+        total = 2 + first
+    else:
+        count = first & 0x7F
+        if not 1 <= count <= 3 or len(head) < 2 + count:
+            return None
+        total = 2 + count + int.from_bytes(head[2:2 + count], "big")
+    return total if total <= size else None
 
 
 def looks_like_key_file(path: Path) -> bool:
@@ -401,10 +403,12 @@ def looks_like_key_file(path: Path) -> bool:
             return False
         with path.open("rb") as fh:
             head = fh.read(4096)
-            # Row 775(a): a DER private key from the first byte (fw/blob.dat): exactly one
-            # SEQUENCE spanning the file, which parses as an unencrypted private key.
-            if head[:1] == b"\x30" and _der_spans(head, size):
-                return bool(_load_der_private_key(head + fh.read()).get("key_algorithm"))
+            # Row 775(a): a DER private key from the first byte (fw/blob.dat, a key and then
+            # other bytes): the SEQUENCE it starts with parses as an unencrypted private key.
+            length = leading_der_length(head, size)
+            if length:
+                body = (head + fh.read())[:length]
+                return bool(_load_der_private_key(body).get("key_algorithm"))
     except OSError:
         return False
     if not _KEY_HEADER.search(head):
@@ -1119,6 +1123,10 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                 break
             else:
                 der_key = _load_der_private_key(raw)
+                if not der_key and suffix not in _CERTIFICATE_SUFFIXES:
+                    # Row 775(a): a key the file starts with, other bytes after it.
+                    length = leading_der_length(raw, len(raw))
+                    der_key = _load_der_private_key(raw[:length]) if length else {}
                 if der_key:
                     keys[1] = der_key
                 elif _iter_oids(raw) & _PKCS12_MARKERS:
