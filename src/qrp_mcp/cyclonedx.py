@@ -526,7 +526,8 @@ def _named_not_used(located: list[dict[str, Any]], family: str,
     counted each as a use. Kept here, named, outside `evidence.occurrences`."""
     return [{"location": item["path"], "line": item["line"],
              "rule": item.get("not_a_use_rule") or "comment",
-             "context": item.get("excerpt") or item.get("description", "")}
+             "context": item.get("excerpt") or item.get("description", ""),
+             **({"operation": item["operation"]} if item.get("operation") else {})}
             for item in located
             if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
             and item.get("evidence_kind") == "comment"]

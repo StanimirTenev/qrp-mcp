@@ -98,6 +98,11 @@ def test_operations_reach_the_mcp_tool_sarif_and_the_cbom(tree, tmp_path):
                 assert len(ops) == len(c["evidence"]["occurrences"])
                 for o, op in zip(c["evidence"]["occurrences"], ops):
                     said[(o["location"], o.get("line"))] = op
+            # Row 977 (0.60.0): a row the scan does not count as a use (here the family is named
+            # only in a comment) is in qrp:named_not_used, with its operation, not an occurrence.
+            for x in json.loads(props.get("qrp:named_not_used", "[]")):
+                if x.get("operation"):
+                    said[(x["location"], x["line"])] = x["operation"]
         assert said[("fw/provision.c", 6)] == "keygen"
         assert said[("fw/provision.c", 9)] == "decapsulate"
 

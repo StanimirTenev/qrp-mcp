@@ -1951,7 +1951,10 @@ _TLS_GROUP_SETTING = re.compile(
     # Caddy's `tls` block: `curves x25519 secp256r1`, the names alone on the line
     # (caddyserver.com/docs/caddyfile/directives/tls; ZA-OPRAVYANE row 111).
     # Each of Caddy's names holds a digit, so `curves P-256 are fine` stays prose.
-    r"^\s*curves(?=(?:\s+[a-z][a-z0-9]*\d[a-z0-9]*)+\s*$)",
+    r"^\s*curves(?=(?:\s+[a-z][a-z0-9]*\d[a-z0-9]*)+\s*$)|"
+    # Postfix (postconf(5), read 22.12.2026; row 773): `tls_eecdh_auto_curves` (and from 3.10
+    # KEMs) and `tls_ffdhe_auto_groups`.
+    r"^\s*tls_(?:eecdh_auto_curves|ffdhe_auto_groups)\s*=",
     re.IGNORECASE)
 
 # `curves X25519:P-256` as a keyword of an HAProxy `bind` or `server` line. The word on

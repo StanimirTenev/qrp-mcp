@@ -71,6 +71,9 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     # blocks, so it is not put here: its directives are not read). tlsgroups:
     # `tls-groups`/`ecdh-curve` (row 680); ciphers: `tls-cipher` (row 676), not catalogued.
     "OpenVPN": ("ciphers", "tlsgroups"),
+    # Row 773 (0.60.0): Postfix by main.cf/master.cf and a postfix/ directory; tlsgroups:
+    # tls_eecdh_auto_curves, tls_ffdhe_auto_groups; protover: smtpd_tls_protocols (row 772).
+    "Postfix": ("protover", "tlsgroups"),
 }
 
 _CODE_SUFFIXES = {
@@ -117,6 +120,7 @@ _CONFIG_NAMES = {
     "Dockerfile": "CI", "Containerfile": "CI", "Jenkinsfile": "CI", ".gitlab-ci.yml": "CI",
     "azure-pipelines.yml": "CI",
     "Kconfig": "embed",
+    "main.cf": "Postfix", "master.cf": "Postfix",
     "Chart.yaml": "IaC", "kustomization.yaml": "IaC", "kustomization.yml": "IaC",
 }
 _CONFIG_SUFFIXES = {".cnf": "C", ".ovpn": "IPsec", ".reg": "NET", ".tf": "IaC", ".tfvars": "IaC",
@@ -127,7 +131,8 @@ _DNSSEC_RECORD = re.compile(r"\bIN\s+(?:DNSKEY|RRSIG|DS|NSEC3?|NSEC3PARAM|CDS|CD
 _CONFIG_DIRS = {"nginx": "nginx", "haproxy": "nginx", "caddy": "nginx", "apache2": "Apache",
                 "httpd": "Apache", "sshd_config.d": "SSH", "ssh_config.d": "SSH",
                 "swanctl": "IPsec", "strongswan": "IPsec", "ipsec.d": "IPsec",
-                "wireguard": "IPsec", ".github/workflows": "CI", ".circleci": "CI"}
+                "wireguard": "IPsec", ".github/workflows": "CI", ".circleci": "CI",
+                "postfix": "Postfix"}
 _CONFIG_PATTERNS = (
     (re.compile(r"^(?:Dockerfile|Containerfile)[-.][\w.-]+$"
                 r"|^[\w.-]+\.(?:Dockerfile|Containerfile)$"), "CI"),
