@@ -3719,6 +3719,50 @@ def _key_file_path_spans(code: str) -> list[tuple[int, int]]:
             if _KEY_FILE_PATH.fullmatch(m.group(0)[1:-1])]
 
 
+# Row 985: a YAML scalar that is prose -- a block scalar's text (`notes: >`) or a plain value that
+# reads as a sentence -- names and does not use, as a sentence in a string literal does; never under
+# a key that holds a script (`run: |` in a CI file is code).
+_YAML_PROSE_KEY = re.compile(r"^(\s*)(?:-\s+)?([\w.-]+)\s*:(?:\s+|$)")
+_YAML_BLOCK_OPENER = re.compile(r"^[>|][-+]?\d*\s*(?:#.*)?$")
+_YAML_SCRIPT_KEYS = frozenset({"run", "script", "scripts", "command", "commands", "cmd", "args",
+                               "entrypoint", "before_script", "after_script", "shell", "exec",
+                               "steps", "inline", "code", "source", "template", "body"})
+
+
+def _is_prose(text: str) -> bool:
+    words = text.split()
+    lower = [w.strip(".,;:()") for w in words]
+    lower = [w for w in lower if w.isalpha() and w.islower()]
+    return len(words) >= 3 and len(lower) >= 2 and bool(_PROSE_WORDS & set(lower))
+
+
+def _yaml_prose(lines: list[str]) -> dict[int, tuple[int, int]]:
+    "Line index -> the span of its prose, for the YAML lines whose value is prose."
+    out: dict[int, tuple[int, int]] = {}
+    block_indent: int | None = None
+    block_is_text = False
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip())
+        if block_indent is not None:
+            if not stripped or indent > block_indent:
+                if block_is_text and stripped and _is_prose(stripped):
+                    out[index] = (indent, len(line))
+                continue
+            block_indent = None
+        key = _YAML_PROSE_KEY.match(line)
+        if not key:
+            continue
+        value = line[key.end():]
+        if _YAML_BLOCK_OPENER.match(value.strip()):
+            block_indent = len(key.group(1))
+            block_is_text = key.group(2).lower() not in _YAML_SCRIPT_KEYS
+        elif (key.group(2).lower() not in _YAML_SCRIPT_KEYS and value.strip()
+              and value.strip()[0] not in "[{&*!|>" and _is_prose(value.split(" #")[0])):
+            out[index] = (key.end(), len(line))
+    return out
+
+
 def _prose_spans(code: str) -> list[tuple[int, int]]:
     "String literals on this line whose text is a sentence."
     spans: list[tuple[int, int]] = []
@@ -4232,7 +4276,7 @@ def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
     for f in findings:
         kind = f.get("evidence_kind")
         if kind in ("comment", "identifier"):
-            if f.get("not_a_use_rule") != FILE_NAME_IN_A_STRING:
+            if f.get("not_a_use_rule") not in (FILE_NAME_IN_A_STRING, DETECTION_RULE):
                 f["not_a_use_rule"] = kind
         elif kind == "ban" and 0 < f.get("line", 0) <= len(lines):
             f["not_a_use_rule"] = _ban_rule(lines[f["line"] - 1], f["line"] in denial_lines)
@@ -4634,6 +4678,7 @@ def scan_source_file(path: Path, rel_path: str,
     rejection_tests = (docstring_tests | _rejection_blocks(lines)
                        if ext in _DOCSTRING_EXT else set())
     defined: list[frozenset[str]] = []  # row 463: the file's defined names, read on first need
+    yaml_prose = _yaml_prose(lines) if ext in (".yaml", ".yml") else {}
     denial_lines: set[int] = set()      # row 473: lines a denial block or rejection test governs
     # The lines visited: with a gate, those it marked and those a comment, docstring or Go
     # raw string opens or closes on, and the rejection tests' `def` lines; the others change
@@ -4733,6 +4778,8 @@ def scan_source_file(path: Path, rel_path: str,
         prose = ((_prose_spans(code) + (_message_spans(code) if ext in _DOCSTRING_EXT else [])
                   + _logged_spans(code))
                  if ('"' in code or "'" in code or "`" in code) else [])
+        if line_no - 1 in yaml_prose:
+            prose = prose + [yaml_prose[line_no - 1]]
         key_paths = (_key_file_path_spans(code)
                      if ext in SOURCE_EXTENSIONS and ('"' in code or "'" in code) else [])
         # The finding a row 136-143 pattern made, with where it matched (see components below).
@@ -5150,6 +5197,7 @@ def scan_source_file(path: Path, rel_path: str,
     _kyber_names_in_ml_kem_code(findings, lines, rel_path)
     findings = _capi_provider_type_alone(findings, lines)
     findings = _des_names_shared_with_3des(findings, lines)
+    _detection_rule_file(findings, lines, ext)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5755,6 +5803,37 @@ def _des_names_shared_with_3des(findings: list[dict[str, Any]],
         f["algorithm"] == "DES" and f.get("evidence_kind") != "identifier"
         and 0 < f["line"] <= len(lines) and _DES_SHARED_NAME.search(lines[f["line"] - 1])
         and not any(r.search(_DES_SHARED_NAME.sub(" ", lines[f["line"] - 1])) for r in rules))]
+
+
+# Rows 985 and 778: another scanner's detection rules (Semgrep `pattern*:`, a `match:` list of
+# `call:`/`ref:` entries as ciphersift writes them, gitleaks/trufflehog `[[rules]]` + `regex`,
+# `stopwords`, `keywords`) name every algorithm they look for and use none. Decided by the file's
+# shape, never by its directory: a TLS setting under rules/ is still a setting.
+_RULE_FILE_SHAPES = {
+    ".yaml": ((r"^\s*(?:-\s+)?id\s*:", r"^\s*(?:-\s+)?pattern(?:s|-either|-inside|-not|-not-inside|"
+               r"-regex|-sources|-sinks)?\s*:"),
+              (r"^match\s*:\s*$", r"^\s*-\s*(?:call|ref|import|new|api)\s*:"),
+              (r"^detectors\s*:", r"^\s*(?:regex|keywords)\s*:")),
+    ".toml": ((r"^\[\[rules\]\]", r"^\s*regex\s*="),
+              (r"^\[(?:rules\.)?allowlists?\]", r"^\s*stopwords\s*=")),
+}
+_RULE_FILE_SHAPES[".yml"] = _RULE_FILE_SHAPES[".yaml"]
+_RULE_FILE_RES = {ext: [tuple(re.compile(p, re.MULTILINE) for p in shape) for shape in shapes]
+                  for ext, shapes in _RULE_FILE_SHAPES.items()}
+DETECTION_RULE = "detection_rule"
+
+
+def _detection_rule_file(findings: list[dict[str, Any]], lines: list[str], ext: str) -> None:
+    shapes = _RULE_FILE_RES.get(ext)
+    if not shapes or not any(f.get("evidence_kind") not in ("comment", "ban") for f in findings):
+        return
+    text = "\n".join(lines)
+    if not any(all(p.search(text) for p in shape) for shape in shapes):
+        return
+    for f in findings:
+        if f.get("evidence_kind") not in ("comment", "ban"):
+            f["evidence_kind"] = "comment"
+            f["not_a_use_rule"] = DETECTION_RULE
 
 
 # Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,
