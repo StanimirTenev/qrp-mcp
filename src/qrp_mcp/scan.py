@@ -565,6 +565,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     result["layer_disagreements"] = _layer_disagreements(result)
     result["findings_fingerprint"] = findings_fingerprint(result)
     _build_output(result, repo_path)  # row 780; after the fingerprint, which it does not move
+    _tls13_off(result)                # row 772; the same
     # What this version was tested against, operation by operation (data/operations); after the
     # fingerprint and outside findings and evidence, so it can move neither.
     result["operation_closure"] = operations.closure_section()
@@ -750,6 +751,42 @@ def _declared_not_known(root: Path, files_read: list[str]) -> dict[str, Any]:
                         "they carry cryptography -- a provider's SDK doing TLS or signing "
                         "inside -- is not determined"),
             "count": len(packages), "packages": packages}
+
+
+# Row 772: where TLS 1.3 is off, no post-quantum hybrid group can be negotiated. The hybrid groups
+# are defined for TLS 1.3 (draft-ietf-tls-ecdhe-mlkem-05, abstract; draft-ietf-tls-hybrid-design-16
+# section 1.4; read 22.12.2026); neither forbids TLS 1.2 in words, and that is not said either.
+# Off: TLS 1.3 struck out on the line (`!TLSv1.3`, `-TLSv1.3`), or a setting that lists the enabled
+# versions -- nginx ssl_protocols, Apache SSLProtocol without `all`, HAProxy ssl-max-ver -- without it.
+_ENABLED_LIST_SETTING = re.compile(
+    r"(?:^|\s)(?:\w*ssl_protocols|SSL(?:Proxy)?Protocol(?![^#\n]*\ball\b)|ssl-max-ver|max-ver)\s",
+    re.IGNORECASE)
+TLS13_OFF = ("TLS 1.3 is not enabled here. The post-quantum hybrid groups (X25519MLKEM768 and the "
+             "others) are defined for TLS 1.3 (draft-ietf-tls-ecdhe-mlkem-05), so none can be "
+             "negotiated on what this setting governs.")
+
+
+def _tls13_off(result: dict[str, Any]) -> None:
+    by_line: dict[tuple[str, int], list[dict[str, Any]]] = {}
+    for row in result["evidence"].get("protocols") or []:
+        version = row.get("version")
+        if row.get("protocol") == "tls" and isinstance(version, str) and isinstance(row.get("line"), int):
+            by_line.setdefault((row["path"], row["line"]), []).append(row)
+    places = []
+    for (path, line), rows in sorted(by_line.items()):
+        banned = any(r.get("banned") and r["version"] == "TLSv1.3" for r in rows)
+        enabled = {r["version"] for r in rows if not r.get("banned")}
+        listed = bool(enabled) and "TLSv1.3" not in enabled and bool(
+            _ENABLED_LIST_SETTING.search(" " + str(rows[0].get("excerpt") or "")))
+        if not (banned or listed):
+            continue
+        for r in rows:
+            r["post_quantum_key_exchange"] = "not_negotiable"
+            r["post_quantum_key_exchange_basis"] = TLS13_OFF
+        places.append({"path": path, "line": line,
+                       "how": "TLS 1.3 struck out" if banned else "TLS 1.3 not among the versions set"})
+    if places:
+        result["summary"]["tls13_off"] = places
 
 
 _TS_OUT_DIR = re.compile(r'"outDir"\s*:\s*"([^"]+)"')
