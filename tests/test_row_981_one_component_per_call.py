@@ -56,3 +56,22 @@ def test_row_981_control_ec_alone_stays(tmp_path):
             "k = ec.generate_private_key(ec.SECP256R1())\n")
     _, bom = _cbom(tmp_path, "a.py", text)
     assert any(n.startswith("EC") and not n.startswith(("ECDSA", "ECDH")) for n in _by_line(bom).get(2, set()))
+
+
+def test_row_981_control_a_certificates_key_and_signature_stay_two(tmp_path):
+    # tests/test_key_length_in_cbom.py: a self-signed P-384 certificate is EC-P-384 (its key) and
+    # ECDSA-P-384 (its signature); both are assets of the certificate, not one key counted twice.
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+    key = ec.generate_private_key(ec.SECP384R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "t")])
+    now = datetime.datetime(2026, 1, 1)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(1).not_valid_before(now).not_valid_after(now + datetime.timedelta(days=1))
+            .sign(key, hashes.SHA384()))
+    (tmp_path / "ec.crt").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    names = {c["name"] for c in build(scan_directory(tmp_path))["components"]}
+    assert {"EC-P-384", "ECDSA-P-384"} <= names

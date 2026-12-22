@@ -49,12 +49,13 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
+from pathlib import PurePosixPath
 from typing import Any
 
 from . import baseline as baseline_mod, confidence, oids, remediation
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import TLS_SETTING_NOTE
-from .detectors import PQ_OPERATION_FAMILIES, in_test_code
+from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
 from .classifier import known_algorithms
 
 SPEC_VERSION = "1.6"
@@ -1147,11 +1148,15 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
     # Row 981: an EC row on a line where ECDSA or ECDH is used (`ecdsa.GenerateKey(elliptic.P256(),
     # ...)`) is that key's curve, already on the ECDSA/ECDH component; as a component of its own it
     # counted one key twice. The scan result keeps both rows.
+    # Code only: a certificate's subject key (EC) and its signature (ECDSA) are two assets.
+    def _code(i: dict[str, Any]) -> bool:
+        return (not i.get("certificate")
+                and PurePosixPath(str(i.get("path") or "")).suffix.lower() in SOURCE_EXTENSIONS)
     keyed_lines = {(i.get("path"), i.get("line")) for i in located
-                   if i.get("algorithm") in ("ECDSA", "ECDH")
+                   if i.get("algorithm") in ("ECDSA", "ECDH") and _code(i)
                    and i.get("evidence_kind") not in ("comment", "ban", "identifier")}
     ec_before = any(i.get("algorithm") == "EC" for i in located)
-    located = [i for i in located if not (i.get("algorithm") == "EC"
+    located = [i for i in located if not (i.get("algorithm") == "EC" and _code(i)
                                           and (i.get("path"), i.get("line")) in keyed_lines)]
     if ec_before and "EC" in by_family and not any(i.get("algorithm") == "EC" for i in located):
         del by_family["EC"]
