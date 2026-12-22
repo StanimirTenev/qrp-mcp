@@ -549,7 +549,9 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"KeyPairGenerator\.getInstance\(\s*[\"']EC[\"']|openssl\s+ecparam|"
         # OpenSSL spells its C API in capitals (row 984): under IGNORECASE `EC_POINT_\w+` read
         # SQIsign's isogeny arithmetic (`ec_point_t`, `ec_dbl`) as classical EC.
-        r"(?-i:\bEC_KEY_new\w*|\bEC_KEY_generate_key\b|\bEC_GROUP_new\w*|\bEVP_PKEY_EC\b|\bEC_POINT_\w+)|"
+        # Its EC_POINT_ functions are lower-case after the prefix (EC_POINT_mul); a constant such
+        # as SQIsign's `EC_POINT_ENCODED_BYTES` is not one.
+        r"(?-i:\bEC_KEY_new\w*|\bEC_KEY_generate_key\b|\bEC_GROUP_new\w*|\bEVP_PKEY_EC\b|\bEC_POINT_[a-z]\w*)|"
         r"OpenSSL::PKey::EC\b|\bgenerateKeyPair(?:Sync)?\(\s*[\"']ec[\"']|"
         r"\bx509\.(?:Parse|Marshal)ECPrivateKey\b|"
         # Go names its NIST curves in crypto/elliptic; the curve is the algorithm.
@@ -5198,6 +5200,8 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _capi_provider_type_alone(findings, lines)
     findings = _des_names_shared_with_3des(findings, lines)
     _detection_rule_file(findings, lines, ext)
+    findings = _sage_elliptic_curve(findings, lines, ext)
+    findings = _own_ec_names(findings)
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
@@ -5834,6 +5838,37 @@ def _detection_rule_file(findings: list[dict[str, Any]], lines: list[str], ext: 
         if f.get("evidence_kind") not in ("comment", "ban"):
             f["evidence_kind"] = "comment"
             f["not_a_use_rule"] = DETECTION_RULE
+
+
+# Row 984: in Python, `EllipticCurve(Fp2, [1, 0])` is SageMath's constructor (curve arithmetic,
+# as in SQIsign's precomputation scripts), not the Java class java.security.spec.EllipticCurve this
+# rule names; pyca's `ec.EllipticCurve` has its own rule.
+_JAVA_EC_CLASS = "EC named by a Java/Bouncy Castle class"
+_SAGE_EXT = frozenset({".py", ".sage", ".pyx", ".ipynb"})
+
+
+def _sage_elliptic_curve(findings: list[dict[str, Any]], lines: list[str],
+                         ext: str) -> list[dict[str, Any]]:
+    if ext not in _SAGE_EXT:
+        return findings
+    return [f for f in findings if not (
+        f["description"] == _JAVA_EC_CLASS and 0 < f["line"] <= len(lines)
+        and not re.search(r"\bECKey(?:PairGenerator)?\b", lines[f["line"] - 1]))]
+
+
+# Row 984: a lower-case `ec_` name (`ec_curve_t`, `ec_copy_point`; SQIsign's isogeny arithmetic) is
+# a project's own curve code. It carries EC only in a file that uses EC by some other evidence (an
+# OpenSSL call beside OpenSSL's internal `ec_key_*` helpers); otherwise it is not EC at all.
+_OWN_EC_NAME = re.compile(r"^EC carried by the identifier ec_")
+
+
+def _own_ec_names(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not any(f["algorithm"] == "EC" and _OWN_EC_NAME.match(f["description"]) for f in findings):
+        return findings
+    if any(f["algorithm"] in ("EC", "ECDSA", "ECDH") and not _OWN_EC_NAME.match(f["description"])
+           and f.get("evidence_kind") not in ("identifier", "comment", "ban") for f in findings):
+        return findings
+    return [f for f in findings if not (f["algorithm"] == "EC" and _OWN_EC_NAME.match(f["description"]))]
 
 
 # Row 987: ML-KEM code keeps the reference implementation's internal names (`#define KYBER_N 256`,

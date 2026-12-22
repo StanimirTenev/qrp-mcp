@@ -53,6 +53,7 @@ def test_row_984_sqisign_ec_h_is_not_classical_ec(tmp_path):
     "g = ec_group_new(m);",
     "g = ec_group_new_by_curve_name(n);",
     "int t = evp_pkey_ec;",
+    "#define EC_POINT_ENCODED_BYTES 82",
 ])
 def test_row_984_lower_case_is_not_openssl(tmp_path, line):
     assert _ec_uses(tmp_path, {"f.c": f"void f(void) {{\n    {line}\n}}\n"}) == []
@@ -68,3 +69,33 @@ def test_row_984_lower_case_is_not_openssl(tmp_path, line):
 def test_row_984_control_openssl_names_still_read(tmp_path, line):
     text = f"#include <openssl/ec.h>\nvoid f(void) {{\n    {line}\n}}\n"
     assert _ec_uses(tmp_path, {"f.c": text}), line
+
+
+def test_row_984_sage_elliptic_curve_in_python_is_not_the_java_class(tmp_path):
+    assert _ec_uses(tmp_path, {"scripts/precomp/torsion_basis.py":
+                               "from sage.all import *\nE = EllipticCurve(Fp2, [1, 0])\n"}) == []
+
+
+def test_row_984_control_java_elliptic_curve_class(tmp_path):
+    text = ("import java.security.spec.EllipticCurve;\nclass A {\n"
+            "    EllipticCurve c = new EllipticCurve(field, a, b);\n}\n")
+    assert _ec_uses(tmp_path, {"A.java": text})
+
+
+def test_row_984_own_ec_names_without_other_ec_are_not_ec(tmp_path):
+    text = ("/* SQIsign verification */\n#include \"ec.h\"\n"
+            "void f(ec_curve_t *E, ec_point_t *P) {\n    ec_curve_t E2;\n"
+            "    ec_copy_point(P, P);\n    ec_curve_normalize_A(E);\n}\n")
+    for name, value in {"verify.c": text}.items():
+        (tmp_path / name).write_text(value)
+    result = scan_directory(tmp_path)
+    assert [e for e in result["evidence"]["source_code"] if e["algorithm"] == "EC"] == []
+    assert result["summary"]["by_role"].get("undetermined", {}).get("families", []) == []
+
+
+def test_row_984_control_own_ec_names_beside_an_openssl_call_stay(tmp_path):
+    text = ("#include <openssl/ec.h>\nint ec_key_helper(EC_KEY *k);\n"
+            "void f(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp384r1);\n"
+            "    ec_key_helper(k);\n}\n")
+    (tmp_path / "e.c").write_text(text)
+    assert [e for e in scan_directory(tmp_path)["evidence"]["source_code"] if e["algorithm"] == "EC"]
