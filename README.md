@@ -189,7 +189,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: StanimirTenev/qrp-mcp@v0.59.2
+      - uses: StanimirTenev/qrp-mcp@v0.60.0
         id: qrp
         with:
           path: "."               # default; SARIF locations are relative to it
@@ -367,7 +367,15 @@ a PKCS#11 `CK?_` constant's definition is `offered: constant` whatever the famil
 entry of a cipher string is a ban of its family, and a negative word in a log or error message
 (`wpa_printf(…, "Unsupported ML-KEM variant")`) bans nothing: the message is text. From 0.59.2 the value of a `#define` or a literal in `#if` is read as C reads it (octal `0644`, hex, binary,
 u/l suffixes); anything else is "not determined" and never stops the scan, and a default under its own `#ifndef` decides only
-where the tree sets the name nowhere else (0.59.1 stopped the whole scan on an octal number in a `#define`). A call inside `with pytest.raises(...)` or `with self.assertRaises(...)` whose
+where the tree sets the name nowhere else (0.59.1 stopped the whole scan on an octal number in a `#define`).
+From 0.60.0 a name that is not a use is no longer an occurrence in the CBOM: a comment, a sentence or
+log message in a string, a key file's name in a string (`"certs/ca_ecdsa.pem"`), another scanner's
+detection rules (Semgrep, gitleaks, a `match:` list of `call:` entries), prose in a YAML value, a
+package's own name in its own package.json -- each is named in the component's `qrp:named_not_used`
+instead; and the CBOM's metadata carries the scan's `pqc_readiness` and `by_role`. Post-quantum
+reference code reads as what it is: PQClean's SPHINCS+ `crypto_sign_seed_keypair` is not libsodium's
+Ed25519, `KYBER_*` names in ML-KEM code are ML-KEM, SQIsign's `ec_point_t` is not classical EC, and
+`CryptAcquireContext(…, PROV_RSA_FULL, …)` for random bytes only is not RSA. A call inside `with pytest.raises(...)` or `with self.assertRaises(...)` whose
 block names a key size (`key_size=1024`) is attempted in order to fail, and is not a use either; a
 block without one (`pytest.raises(InvalidSignature)` over a `verify`) is a use; a function defined inside a test whose
 docstring makes it a rejection test ("... is rejected.") still runs what it calls.

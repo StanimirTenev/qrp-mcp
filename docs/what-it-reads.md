@@ -797,6 +797,50 @@ nor the exit code.
   Each is an `embedded_keys` row with `key_material: "shared secret"`; a value from the
   environment, a template or under 16 characters is not.
 
+### Readings added in 0.60.0
+
+- **Names that are not uses** (rows 977, 978, 985, 778, 781): a string that is only a key or
+  certificate file's path (`"config/certs/ca_ecdsa.pem"`, `.pem .crt .cer .der .key .p12 .pfx .jks
+  .pub .csr .p8 .pk8`, source code only) is `not_a_use_rule: file_name_in_a_string`; a YAML line
+  whose value is prose (a block scalar's text, a plain value that reads as a sentence; not under
+  `run`, `script` and the like) is a comment; a YAML or TOML file shaped as another scanner's rules
+  (Semgrep `pattern*:`, a `match:` list of `call:`/`ref:`/`import:`, gitleaks/trufflehog `[[rules]]`
+  with `regex`, `stopwords`, `keywords`) is `detection_rule`; a package's own name in its own
+  package.json, package-lock.json, typedoc.json, jsr.json or bower.json (`name`, repository URL, a
+  self-link `"x": "."`) is `own_package_name`. In the CBOM none of these is an occurrence: they are
+  in the component's `qrp:named_not_used` (location, line, rule, context, operation).
+- **Post-quantum reference code** (rows 982, 987, 984, 983): a file that defines, declares or
+  `#define`s one of libsodium's bare `crypto_sign_*` names implements the NIST/SUPERCOP API, and
+  there those names are not Ed25519; a bare `KYBER_*` name under an `ml-kem`/`mlkem` directory or
+  in PQClean's ML-KEM namespace is ML-KEM; OpenSSL's EC names are read in capitals only
+  (`EC_POINT_mul`, not `ec_point_t` or `EC_POINT_ENCODED_BYTES`), SageMath's `EllipticCurve(...)` in
+  a Python file that does not import pyca is not the Java class, and a project's own lower-case
+  `ec_*` names count as EC only beside other EC evidence; a CryptoAPI provider type
+  (`PROV_RSA_FULL`, ...) in a file with no key operation (CryptGenKey, CryptImportKey,
+  CryptSignHash, CryptEncrypt, ...) is not a use.
+- **Go's crypto/des** (row 980): the import, `des.BlockSize`, `des.KeySizeError` (and RustCrypto's
+  `WeakKeyError`) are the package's; in a file that builds triple DES only they are not single DES.
+- **Definitions are not calls** (row 782): a JavaScript/TypeScript `function x(...)` and any line of
+  a `.d.ts` are `declaration`.
+- **One key, one CBOM component** (row 981): an EC row on a line that uses ECDSA or ECDH is that
+  key's curve; the CBOM writes no EC component for it (the scan keeps the row).
+- **The CBOM's headline** (row 976): `metadata.properties` has `qrp:summary:pqc_readiness`,
+  `qrp:summary:by_role` and, where set, `qrp:summary:readiness_not_established`.
+- **Each sized row's status** (row 776): a row with a key size of RSA, DSA, DH or EC carries
+  `key_size_status` and, below the minimum, `weak_key: true`.
+- **Declared versions** (row 779): a pom.xml `<version>`, a Gradle `group:name:version` and an exact
+  package.json version are `version`; a property or a range stays `requested`. pom.xml and Gradle
+  packages outside the table are in `dependencies_not_in_table`.
+- **A DER private key in an unclaimed file** (row 775(a)): a file of at most 64 KiB that starts with
+  a DER private key (PKCS#8 or traditional, unencrypted) is read as that key.
+- **Compiled copies** (row 780): rows under the `outDir` of a tsconfig*.json that sets `rootDir`
+  carry `in_build_output` (CBOM: `[build output]`); `build_output` names the directories.
+- **Postfix** (row 773): `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` are group settings
+  (postconf(5)); main.cf and master.cf are the ecosystem Postfix.
+- **TLS 1.3 off** (row 772): a protocol row whose line strikes TLS 1.3 out, or sets the versions
+  without it (nginx `ssl_protocols`, Apache `SSLProtocol` without `all`, HAProxy `ssl-max-ver`),
+  says `post_quantum_key_exchange: not_negotiable`; `summary.tls13_off` names the places.
+
 ### Readings added in 0.59.2
 
 - **C integer literals** (row 974): the value of a `#define` that row 959 reads, and a literal in

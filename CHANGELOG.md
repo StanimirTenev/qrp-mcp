@@ -4,6 +4,108 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.60.0 (2026-12-22)
+
+The rows are from the fix list (ZA-OPRAVYANE 976-987, from a LinkedIn reply and from scans of eight
+public academic repositories -- BF-CBOM, ciphersift, PQClean, pqm4, MAYO-C, the-sqisign, CamBench,
+Crypto-API-Rules -- and the open "apply" rows 772-782). Each was reproduced on 0.59.2 first and is
+pinned by a test named `test_row_NNN_*` that fails there; each fix was then taken out (by reverting
+its code, or for the detection rows by removing the one call or pattern) and its tests seen to fail.
+
+### Changed defaults
+
+- **A name that is not a use is no longer a CBOM occurrence** (row 977). A comment, a sentence or a
+  log message in a string (`System.out.println("RSA and ECDSA keys are rotated nightly")`) was in
+  the component's `evidence.occurrences`, told apart only by `[comment]` at the front of
+  `additionalContext`; a consumer that counts occurrences -- BF-CBOM's normalizer does, one record per
+  occurrence -- counted it as a use (its log-message decoy, in all three languages). It is now in the
+  component's `qrp:named_not_used` (location, line, rule, context, operation). The scan result is not
+  changed by this; `[identifier]` occurrences (row 470) stay occurrences.
+- **One key, one component** (row 981, CBOM only). `ecdsa.GenerateKey(elliptic.P256(), ...)` was two
+  components on the same line, `EC-P-256` and `ECDSA-P-256`. An EC row on a line that uses ECDSA or
+  ECDH is that key's curve; no EC component is written for it. The scan keeps both rows.
+
+### Post-quantum reference code read as classical (rows 982, 987, 984, 983)
+
+- **SPHINCS+'s NIST API is not libsodium** (row 982). PQClean's `crypto_sign_seed_keypair` (sign.c,
+  nistapi.h; 120 rows) was Ed25519, call/high, and a library of post-quantum schemes came out
+  `signature: hybrid_partial`. A file that defines, declares or `#define`s one of the bare
+  `crypto_sign_*` names libsodium shares with the NIST/SUPERCOP API implements it, and there those
+  names are not Ed25519. A caller (with sodium.h), PHP's and PyNaCl's spellings, and
+  `crypto_sign_ed25519_*` are as before.
+- **`KYBER_*` names in ML-KEM code are ML-KEM** (row 987). PQClean's and pqm4's ML-KEM keep the
+  reference code's `#define KYBER_N 256`; about 2,300 rows (PQClean) and 563 (pqm4) were the
+  superseded family Kyber. A bare Kyber name under an `ml-kem`/`mlkem` directory or in PQClean's
+  ML-KEM namespace is ML-KEM; a round-3 Kyber identifier (row 8) stays Kyber anywhere.
+- **SQIsign's curve arithmetic is not classical EC** (row 984). OpenSSL's EC names sat under
+  IGNORECASE, so `ec_point_t` read as `EC_POINT_`; `EC_POINT_ENCODED_BYTES` read as a function;
+  SageMath's `EllipticCurve(Fp2, ...)` read as the Java class; and SQIsign's own `ec_curve_t`,
+  `ec_copy_point` carried EC. OpenSSL's names are read in capitals, `EC_POINT_` functions only,
+  `EllipticCurve` in Python only beside a pyca import, and a lower-case `ec_*` name only beside
+  other EC evidence. On the-sqisign 230 EC rows go and the signature role is SQIsign alone.
+- **A CryptoAPI provider type for random bytes is not RSA** (row 983). `CryptAcquireContext(&ctx,
+  NULL, NULL, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)` before `CryptGenRandom` (PQClean, MAYO-C,
+  SQIsign) gave RSA. In a file with no key operation (CryptGenKey, CryptImportKey, CryptExportKey,
+  CryptGetUserKey, CryptSignHash, CryptVerifySignature, CryptEncrypt, CryptDecrypt) a provider type
+  (Microsoft Learn, "Cryptographic Provider Types") is not a use.
+
+### Named, not used (rows 978, 985, 778, 781, 782)
+
+- **A key file's name in a string** (row 978): `String certPath = "config/certs/ca_ecdsa.pem";` (the
+  file is not there) was ECDSA, declaration, medium -- BF-CBOM's cert-path decoy. In source code a
+  string that is only such a path is `not_a_use_rule: file_name_in_a_string`. A TLS or build setting
+  that loads the file (rows 491, 501) is a configuration and keeps its finding. On OpenSSH's
+  regress tests 30 rows such as `sshkey_load_public(test_data_file("ecdsa_1.pub"), ...)` change
+  kind the same way; the families stay, from the key files themselves.
+- **Prose in YAML and other scanners' rules** (rows 985, 778): a `notes: >` text naming
+  "ECDSA-secp521r1 ... DESede" was ECDSA/EC/3DES, call/high, with the key size 521 from the text; a
+  gitleaks stop word `"ecdsa",` was ECDSA use; ciphersift's rule files gave 2,381 uses. A YAML value
+  that is prose is a comment (not under `run`, `script` and the like), and a YAML/TOML file shaped
+  as detection rules (Semgrep, a `match:` list of `call:`/`ref:`, gitleaks/trufflehog) is
+  `detection_rule`. Not changed: dictionaries of names that are not detection rules (BF-CBOM
+  analysis/data, its adapters' `dictionary:`), code snippets kept in YAML (BF-CBOM mutation/catalog),
+  and ciphersift's dependency rules (`- package:` lists, 184 rows) -- telling a catalogue of names
+  from a configuration needs a decision.
+- **A package's own name** (row 781): package.json `"name": "bitcoinjs-lib"`, its repository URL, the
+  self-link `"bitcoinjs-lib": "."` and typedoc.json's name were secp256k1 use, high. They are
+  `own_package_name`; a dependent declaring the package is as before.
+- **Definitions are not calls** (row 782): `export declare function initEccLib(eccLib:
+  TinySecp256k1Interface ...)` in a `.d.ts`, and a JS/TS `function x(...)`, are `declaration`. An
+  error's text (`throw new Error(...)`) was already a message from 0.59.1 (row 962).
+
+### Smaller rows
+
+- **Go 3DES is not DES** (row 980): `crypto/des`'s import, `des.BlockSize` and `des.KeySizeError`
+  (and RustCrypto's `WeakKeyError`) are not single DES in a file that builds triple DES only.
+- **The CBOM carries the headline** (row 976; Motohiro Suzuki): `qrp:summary:pqc_readiness`,
+  `qrp:summary:by_role` and `qrp:summary:readiness_not_established` in `metadata.properties`.
+- **Each sized row says its own status** (row 776(1)): `key_size_status`, and `weak_key: true` below
+  the minimum (RSA-1024 on one line, RSA-3072 on the next). `evidence.weak_keys` keeps its meaning (a
+  key recoverable from its public key). The severity scale (776(2)) is a decision and is not changed.
+- **Declared versions** (row 779 (1), (2)): Maven `<version>`, Gradle `g:a:v` and an exact npm version
+  are `version`; `${prop}` and `^9.0.2` stay `requested`. pom.xml and Gradle packages outside the table
+  (jPOS) are in `dependencies_not_in_table`. (3), PKCS#11 settings as `key_location: hsm`, is not done.
+- **A DER private key at the start of an unclaimed file** (row 775(a)): `fw/blob.dat` (RSA-1024, then
+  other bytes) was `type_not_claimed`; it is read as the key. A key in the middle of a firmware image
+  (775(b)) is a decision.
+- **Compiled TypeScript copies** (row 780): rows under a tsconfig `outDir` (with `rootDir`) carry
+  `in_build_output`, tagged `[build output]` in the CBOM. Nothing is removed or recounted.
+- **Postfix** (row 773): `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` (postconf(5), read
+  22.12.2026) are group settings, so `X25519 prime256v1` is "offered alone"; main.cf is Postfix.
+- **TLS 1.3 off** (row 772): a protocol row whose line strikes TLS 1.3 out or sets the versions
+  without it says `post_quantum_key_exchange: not_negotiable`; `summary.tls13_off` names the places.
+  The hybrid groups are defined for TLS 1.3 (draft-ietf-tls-ecdhe-mlkem-05; draft-ietf-tls-hybrid-design-16
+  section 1.4); neither forbids TLS 1.2 in words. `pqc_readiness` is not changed by it (row 626).
+
+### Not in this release
+
+Rows 979 (symmetric cryptography is out of scope by design; a flag for it is a decision) and 986 (the
+word "broken" for NIST-eliminated schemes; a decision, with row 776(2)); the batch-2 rows 920-958.
+
+### Measured
+
+MEASURED_PLACEHOLDER
+
 ## 0.59.2 (2026-12-21)
 
 **0.59.1 stopped the scan on octal numbers in `#define`; upgrade.** A C or C++ file with
