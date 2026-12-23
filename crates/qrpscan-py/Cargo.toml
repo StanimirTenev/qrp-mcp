@@ -1,0 +1,26 @@
+[package]
+name = "qrpscan-py"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "qrpscan as a Python extension module: scan_repo(path) -> dict, qrp-mcp 0.57.0's scan result"
+
+# Its own workspace, like qrpscan.
+[workspace]
+
+[lib]
+name = "qrpscan"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Renamed here: this crate's own library is the Python module `qrpscan`.
+qrpscan_core = { package = "qrpscan", path = "../qrpscan" }
+serde_json = { version = "1", features = ["preserve_order"] }
+# extension-module: no link to libpython at build time (the interpreter provides it);
+# generate-import-lib: the import library for the gnu toolchain is made at build time,
+# so no Python development files beyond the interpreter are needed.
+pyo3 = { version = "0.28", features = ["extension-module", "abi3-py310", "generate-import-lib"] }
+
+[profile.release]
+strip = true

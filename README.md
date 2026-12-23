@@ -659,6 +659,13 @@ entities.
 
 It also does not tell you that you are about to be hacked. It tells you what you are using.
 
+## The Rust core
+
+`crates/qrpscan` is a Rust port of the repository scan and the CBOM (not the MCP server, closure
+or control tools), ported conformance-first from the Python source in this repository (the qrp-mcp version it follows is `PORT_OF` in `crates/qrpscan/src/lib.rs`);
+`crates/qrpscan-py` is its Python extension (`qrpscan.scan_repo(path)`). See
+[crates/qrpscan/README.md](crates/qrpscan/README.md).
+
 ## License
 
 Apache-2.0.

@@ -1,0 +1,75 @@
+//! qrpscan: qrp-mcp's quantum-readiness scanner, ported to Rust conformance-first.
+//!
+//! Reference: qrp-mcp (Apache-2.0), the version in `PORT_OF`. The rule tables were exported
+//! from qrp-mcp 0.57.0 by `tools/export_rules.py` (their file names say so) and the rows of
+//! later versions ported by hand; the logic around them is ported by hand, function by function.
+
+/// The one place for the qrp-mcp version this port follows (ZA-OPRAVYANE row 10, §5): the
+/// coverage block's `port_of`, the Python module's `PORT_OF` and the tools built on this crate read it here.
+pub const PORT_OF: &str = "qrp-mcp 0.60.0";
+pub mod adaptive;
+pub mod assets;
+pub mod aws_tls;
+pub mod ban;
+pub mod cbom;
+pub mod cfgreaders;
+pub mod certificates;
+pub mod ci;
+pub mod claim;
+pub mod classifier;
+pub mod deps;
+pub mod der;
+pub mod ec;
+pub mod energy;
+pub mod framework_keys;
+pub mod openpgp;
+pub mod oids;
+pub mod opcua;
+pub mod outside;
+pub mod pki;
+pub mod plist;
+pub mod snk;
+pub mod preproc;
+pub mod post;
+pub mod components;
+pub mod configpass;
+pub mod configrows;
+pub mod coverage;
+pub mod detect;
+pub mod indirection;
+pub mod jose;
+pub mod tlsclients;
+pub mod tlsnames;
+pub mod tlsplaces;
+mod tests2c;
+mod tests0591;
+mod tests060;
+mod parity060;
+mod parity060r3;
+mod parity060r4;
+mod parity061;
+pub mod keygen;
+pub mod libcalls;
+pub mod libsupport;
+pub mod listeners;
+pub mod names;
+pub mod namedkeys;
+pub mod pyast;
+pub mod pyre;
+pub mod randomness;
+pub mod reached;
+pub mod registry;
+pub mod remediation;
+pub mod rows060;
+pub mod passes060;
+pub mod rules;
+pub mod scan;
+pub mod signkeys;
+pub mod sizes;
+pub mod srcpasses;
+pub mod step6;
+pub mod suites;
+pub mod tail;
+pub mod text;
+pub mod tlspolicy;
+pub mod walk;

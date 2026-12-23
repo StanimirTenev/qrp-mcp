@@ -1,0 +1,162 @@
+//! `detectors.key_size_on_line`: the RSA, DSA or DH key size a line names (only sizes a modulus
+//! can have, registry._SIZES), and the rule loop's curve tables (DNSSEC_CURVES, PAIRING_CURVES).
+
+use crate::certificates::pki_tables;
+use fancy_regex::Regex;
+use serde_json::Value;
+use std::sync::OnceLock;
+
+fn t() -> &'static Value {
+    &pki_tables()["sizes"]
+}
+
+struct P {
+    key_size: Regex,
+    generic: Regex,
+    modp: Regex,
+    dh_named: Regex,
+    cryptgenkey_hex: Regex,
+    dkim: Regex,
+    joins: regex::Regex,
+}
+
+fn p() -> &'static P {
+    static S: OnceLock<P> = OnceLock::new();
+    S.get_or_init(|| {
+        let c = |k: &str| crate::pyre::compile(t()[k]["pattern"].as_str().unwrap(), t()[k]["flags"].as_str().unwrap()).unwrap();
+        P {
+            key_size: c("key_size"),
+            generic: c("key_size_generic"),
+            modp: c("modp_group"),
+            dh_named: c("dh_named_group"),
+            cryptgenkey_hex: c("cryptgenkey_hex"),
+            dkim: c("dkim_key"),
+            joins: regex::Regex::new(r#"["']\s+["']"#).unwrap(),
+        }
+    })
+}
+
+/// `n in registry._SIZES`.
+pub fn is_size(n: i64) -> bool {
+    allowed(n)
+}
+
+fn allowed(n: i64) -> bool {
+    t()["sizes"].as_array().unwrap().iter().any(|v| v.as_i64() == Some(n))
+}
+
+/// `key_size_on_line`
+pub fn key_size_on_line(line: &str, family: &str) -> Option<i64> {
+    let p = p();
+    let lower = line.to_lowercase();
+    if family == "DH" && lower.contains("modp") {
+        let offered: Vec<i64> = p
+            .modp
+            .captures_iter(line)
+            .filter_map(Result::ok)
+            .filter_map(|c| c.get(1).and_then(|m| m.as_str().parse().ok()))
+            .filter(|n| allowed(*n))
+            .collect();
+        if let Some(m) = offered.iter().min() {
+            return Some(*m);
+        }
+    }
+    if family == "DH" {
+        let named: Vec<i64> = p
+            .dh_named
+            .captures_iter(line)
+            .filter_map(Result::ok)
+            .filter_map(|c| (1..c.len()).find_map(|i| c.get(i)).and_then(|m| m.as_str().parse().ok()))
+            .collect();
+        if let Some(m) = named.iter().min() {
+            return Some(*m);
+        }
+    }
+    if family == "RSA" && line.to_uppercase().contains("DKIM1") {
+        let joined = p.joins.replace_all(line, "").into_owned();
+        if let Ok(Some(c)) = p.dkim.captures(joined.as_str()) {
+            let body = c.get(1).unwrap().as_str();
+            let padded = format!("{body}{}", "=".repeat((4 - body.len() % 4) % 4));
+            if let Some(der) = crate::der::b64decode(&padded) {
+                if let Some(info) = crate::pki::load_der_public_key(&der) {
+                    if info.algorithm == "RSA" {
+                        if let Some(bits) = info.size.filter(|b| *b > 0) {
+                            return Some(bits as i64);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if family == "RSA" && line.contains("CryptGenKey") {
+        if let Ok(Some(c)) = p.cryptgenkey_hex.captures(line) {
+            let n = i64::from_str_radix(c.get(1).unwrap().as_str(), 16).unwrap_or(0);
+            if allowed(n) {
+                return Some(n);
+            }
+        }
+    }
+    // Every alternative of both patterns ends in a `\d{3,5}` group: a line without three
+    // digits in a row (char::is_numeric holds every Unicode decimal digit) matches neither.
+    if !three_digits(line) {
+        return None;
+    }
+    let re = if family == "RSA" { &p.key_size } else { &p.generic };
+    for c in re.captures_iter(line).filter_map(Result::ok) {
+        if family == "RSA" && digest_in_a_name(&c, line) {
+            continue;
+        }
+        for i in 1..c.len() {
+            if let Some(m) = c.get(i) {
+                let s = m.as_str();
+                if !s.is_empty() && s.chars().all(|ch| ch.is_ascii_digit()) {
+                    if let Ok(n) = s.parse::<i64>() {
+                        if allowed(n) {
+                            return Some(n);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn three_digits(line: &str) -> bool {
+    let mut run = 0;
+    for ch in line.chars() {
+        run = if ch.is_numeric() { run + 1 } else { 0 };
+        if run == 3 {
+            return true;
+        }
+    }
+    false
+}
+
+/// `_digest_in_a_name`
+fn digest_in_a_name(c: &fancy_regex::Captures<'_, str>, line: &str) -> bool {
+    let number = c.name("named").or_else(|| c.name("named2")).map(|m| m.as_str());
+    let Some(number) = number else { return false };
+    let digest = t()["digest_lengths"].as_array().unwrap().iter().any(|v| v.as_str() == Some(number));
+    if !digest || c.name("sep").map(|m| m.as_str()) == Some(":") {
+        return false;
+    }
+    let start = c.get(0).unwrap().start();
+    let before = line[..start].chars().next_back();
+    before == Some('_') || before.is_some_and(|b| b.is_alphanumeric()) || line.to_lowercase().contains("sha")
+}
+
+/// The curve and size a DNSSEC (or MCUboot) rule's description names.
+pub fn dnssec_curve(description: &str) -> Option<(String, i64)> {
+    let e = t()["dnssec_curves"].get(description)?;
+    Some((e[0].as_str()?.to_string(), e[1].as_i64()?))
+}
+
+pub fn pairing_curve(description: &str) -> Option<String> {
+    t()["pairing_curves"].get(description).and_then(Value::as_str).map(str::to_string)
+}
+
+/// Build this module's tables now (they are otherwise built on first use).
+pub fn warm() {
+    let _ = p();
+}

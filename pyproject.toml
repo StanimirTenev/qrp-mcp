@@ -45,9 +45,10 @@ qrp-mcp = "qrp_mcp.server:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/qrp_mcp"]
 
-# The README's video and its cover stay in the repository, not in the PyPI artifacts.
+# The README's video and its cover, and the Rust crates (crates/, built and released on their
+# own), stay in the repository, not in the PyPI artifacts of qrp-mcp.
 [tool.hatch.build.targets.sdist]
-exclude = ["docs/media"]
+exclude = ["docs/media", "crates"]
 
 # The commit a build is made from, as qrp_mcp/_build_info.py (hatch_build.py).
 [tool.hatch.build.hooks.custom]

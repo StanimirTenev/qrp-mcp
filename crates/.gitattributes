@@ -1,0 +1,3 @@
+# Byte for byte on every OS: the tests read fixtures with include_str!/include_bytes!, and the
+# reference outputs were made from LF files (Windows runners check out with autocrlf).
+* -text

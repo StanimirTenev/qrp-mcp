@@ -1,0 +1,4678 @@
+{
+ "qrp_mcp_version": "0.58.0",
+ "oids": {
+  "1.2.840.113549.1.1.1": {
+   "families": [
+    "RSA"
+   ],
+   "name": "rsaEncryption"
+  },
+  "1.2.840.113549.1.1.2": {
+   "families": [
+    "RSA"
+   ],
+   "name": "md2WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.3": {
+   "families": [
+    "RSA"
+   ],
+   "name": "md4WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.4": {
+   "families": [
+    "RSA",
+    "MD5"
+   ],
+   "name": "md5WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.5": {
+   "families": [
+    "RSA",
+    "SHA1"
+   ],
+   "name": "sha1WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.7": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-RSAES-OAEP"
+  },
+  "1.2.840.113549.1.1.10": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-RSASSA-PSS"
+  },
+  "1.2.840.113549.1.1.11": {
+   "families": [
+    "RSA"
+   ],
+   "name": "sha256WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.12": {
+   "families": [
+    "RSA"
+   ],
+   "name": "sha384WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.13": {
+   "families": [
+    "RSA"
+   ],
+   "name": "sha512WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.14": {
+   "families": [
+    "RSA",
+    "SHA224"
+   ],
+   "name": "sha224WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.15": {
+   "families": [
+    "RSA"
+   ],
+   "name": "sha512-224WithRSAEncryption"
+  },
+  "1.2.840.113549.1.1.16": {
+   "families": [
+    "RSA"
+   ],
+   "name": "sha512-256WithRSAEncryption"
+  },
+  "1.2.840.113549.2.5": {
+   "families": [
+    "MD5"
+   ],
+   "name": "md5"
+  },
+  "1.3.14.3.2.26": {
+   "families": [
+    "SHA1"
+   ],
+   "name": "sha1"
+  },
+  "1.2.840.113549.2.7": {
+   "families": [
+    "SHA1"
+   ],
+   "name": "hmacWithSHA1"
+  },
+  "1.2.840.10040.4.1": {
+   "families": [
+    "DSA"
+   ],
+   "name": "id-dsa"
+  },
+  "1.2.840.10040.4.3": {
+   "families": [
+    "DSA",
+    "SHA1"
+   ],
+   "name": "id-dsa-with-sha1"
+  },
+  "2.16.840.1.101.3.4.3.1": {
+   "families": [
+    "DSA",
+    "SHA224"
+   ],
+   "name": "dsa-with-sha224"
+  },
+  "2.16.840.1.101.3.4.3.2": {
+   "families": [
+    "DSA"
+   ],
+   "name": "dsa-with-sha256"
+  },
+  "1.2.840.10046.2.1": {
+   "families": [
+    "DH"
+   ],
+   "name": "dhpublicnumber"
+  },
+  "1.2.840.10045.2.1": {
+   "families": [
+    "EC"
+   ],
+   "name": "id-ecPublicKey"
+  },
+  "1.2.840.10045.3.1.7": {
+   "families": [
+    "EC"
+   ],
+   "name": "secp256r1"
+  },
+  "1.3.132.0.34": {
+   "families": [
+    "EC"
+   ],
+   "name": "secp384r1"
+  },
+  "1.3.132.0.35": {
+   "families": [
+    "EC"
+   ],
+   "name": "secp521r1"
+  },
+  "1.2.840.10045.4.1": {
+   "families": [
+    "ECDSA",
+    "SHA1"
+   ],
+   "name": "ecdsa-with-SHA1"
+  },
+  "1.2.840.10045.4.3.1": {
+   "families": [
+    "ECDSA",
+    "SHA224"
+   ],
+   "name": "ecdsa-with-SHA224"
+  },
+  "1.2.840.10045.4.3.2": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "ecdsa-with-SHA256"
+  },
+  "1.2.840.10045.4.3.3": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "ecdsa-with-SHA384"
+  },
+  "1.2.840.10045.4.3.4": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "ecdsa-with-SHA512"
+  },
+  "1.3.101.110": {
+   "families": [
+    "X25519"
+   ],
+   "name": "id-X25519"
+  },
+  "1.3.101.111": {
+   "families": [
+    "X448"
+   ],
+   "name": "id-X448"
+  },
+  "1.3.101.112": {
+   "families": [
+    "Ed25519"
+   ],
+   "name": "id-Ed25519"
+  },
+  "1.3.101.113": {
+   "families": [
+    "Ed448"
+   ],
+   "name": "id-Ed448"
+  },
+  "1.3.14.3.2.7": {
+   "families": [
+    "DES"
+   ],
+   "name": "desCBC"
+  },
+  "1.2.840.113549.3.7": {
+   "families": [
+    "3DES"
+   ],
+   "name": "des-ede3-cbc"
+  },
+  "1.2.840.113549.1.5.3": {
+   "families": [
+    "MD5",
+    "DES"
+   ],
+   "name": "pbeWithMD5AndDES-CBC"
+  },
+  "1.2.840.113549.1.5.10": {
+   "families": [
+    "SHA1",
+    "DES"
+   ],
+   "name": "pbeWithSHA1AndDES-CBC"
+  },
+  "1.2.840.113549.1.12.1.1": {
+   "families": [
+    "SHA1",
+    "RC4"
+   ],
+   "name": "pbeWithSHAAnd128BitRC4"
+  },
+  "1.2.840.113549.1.12.1.2": {
+   "families": [
+    "SHA1",
+    "RC4"
+   ],
+   "name": "pbeWithSHAAnd40BitRC4"
+  },
+  "1.2.840.113549.1.12.1.3": {
+   "families": [
+    "SHA1",
+    "3DES"
+   ],
+   "name": "pbeWithSHAAnd3-KeyTripleDES-CBC"
+  },
+  "1.2.840.113549.1.12.1.4": {
+   "families": [
+    "SHA1",
+    "3DES"
+   ],
+   "name": "pbeWithSHAAnd2-KeyTripleDES-CBC"
+  },
+  "1.2.840.113549.1.9.16.3.5": {
+   "families": [
+    "DH"
+   ],
+   "name": "id-alg-ESDH"
+  },
+  "1.2.840.113549.1.9.16.3.6": {
+   "families": [
+    "3DES"
+   ],
+   "name": "id-alg-CMS3DESwrap"
+  },
+  "1.3.6.1.5.5.7.6.37": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA44-RSA2048-PSS-SHA256"
+  },
+  "1.3.6.1.5.5.7.6.38": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA44-RSA2048-PKCS15-SHA256"
+  },
+  "1.3.6.1.5.5.7.6.39": {
+   "families": [
+    "ML-DSA",
+    "Ed25519"
+   ],
+   "name": "id-MLDSA44-Ed25519-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.40": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA44-ECDSA-P256-SHA256"
+  },
+  "1.3.6.1.5.5.7.6.41": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA65-RSA3072-PSS-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.42": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA65-RSA3072-PKCS15-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.43": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA65-RSA4096-PSS-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.44": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA65-RSA4096-PKCS15-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.45": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA65-ECDSA-P256-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.46": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA65-ECDSA-P384-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.47": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA65-ECDSA-brainpoolP256r1-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.48": {
+   "families": [
+    "ML-DSA",
+    "Ed25519"
+   ],
+   "name": "id-MLDSA65-Ed25519-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.49": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA87-ECDSA-P384-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.50": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA87-ECDSA-brainpoolP384r1-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.51": {
+   "families": [
+    "ML-DSA",
+    "Ed448"
+   ],
+   "name": "id-MLDSA87-Ed448-SHAKE256"
+  },
+  "1.3.6.1.5.5.7.6.52": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA87-RSA3072-PSS-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.53": {
+   "families": [
+    "ML-DSA",
+    "RSA"
+   ],
+   "name": "id-MLDSA87-RSA4096-PSS-SHA512"
+  },
+  "1.3.6.1.5.5.7.6.54": {
+   "families": [
+    "ML-DSA",
+    "ECDSA"
+   ],
+   "name": "id-MLDSA87-ECDSA-P521-SHA512"
+  },
+  "2.16.840.1.101.3.4.3.17": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-ml-dsa-44"
+  },
+  "2.16.840.1.101.3.4.3.18": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-ml-dsa-65"
+  },
+  "2.16.840.1.101.3.4.3.19": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-ml-dsa-87"
+  },
+  "2.16.840.1.101.3.4.3.32": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-hash-ml-dsa-44-with-sha512"
+  },
+  "2.16.840.1.101.3.4.3.33": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-hash-ml-dsa-65-with-sha512"
+  },
+  "2.16.840.1.101.3.4.3.34": {
+   "families": [
+    "ML-DSA"
+   ],
+   "name": "id-hash-ml-dsa-87-with-sha512"
+  },
+  "2.16.840.1.101.3.4.3.20": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-128s"
+  },
+  "2.16.840.1.101.3.4.3.21": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-128f"
+  },
+  "2.16.840.1.101.3.4.3.22": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-192s"
+  },
+  "2.16.840.1.101.3.4.3.23": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-192f"
+  },
+  "2.16.840.1.101.3.4.3.24": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-256s"
+  },
+  "2.16.840.1.101.3.4.3.25": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-sha2-256f"
+  },
+  "2.16.840.1.101.3.4.3.26": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-128s"
+  },
+  "2.16.840.1.101.3.4.3.27": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-128f"
+  },
+  "2.16.840.1.101.3.4.3.28": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-192s"
+  },
+  "2.16.840.1.101.3.4.3.29": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-192f"
+  },
+  "2.16.840.1.101.3.4.3.30": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-256s"
+  },
+  "2.16.840.1.101.3.4.3.31": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-slh-dsa-shake-256f"
+  },
+  "2.16.840.1.101.3.4.3.35": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.36": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.37": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.38": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.39": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.40": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.41": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.42": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.43": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.44": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.45": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.3.46": {
+   "families": [
+    "SLH-DSA"
+   ],
+   "name": "id-hash-slh-dsa"
+  },
+  "2.16.840.1.101.3.4.4.1": {
+   "families": [
+    "ML-KEM"
+   ],
+   "name": "id-alg-ml-kem-512"
+  },
+  "2.16.840.1.101.3.4.4.2": {
+   "families": [
+    "ML-KEM"
+   ],
+   "name": "id-alg-ml-kem-768"
+  },
+  "2.16.840.1.101.3.4.4.3": {
+   "families": [
+    "ML-KEM"
+   ],
+   "name": "id-alg-ml-kem-1024"
+  },
+  "2.16.840.1.101.3.4.3.3": {
+   "families": [
+    "DSA"
+   ],
+   "name": "dsa-with-sha384"
+  },
+  "2.16.840.1.101.3.4.3.4": {
+   "families": [
+    "DSA"
+   ],
+   "name": "dsa-with-sha512"
+  },
+  "2.16.840.1.101.3.4.3.5": {
+   "families": [
+    "DSA"
+   ],
+   "name": "id-dsa-with-sha3-224"
+  },
+  "2.16.840.1.101.3.4.3.6": {
+   "families": [
+    "DSA"
+   ],
+   "name": "id-dsa-with-sha3-256"
+  },
+  "2.16.840.1.101.3.4.3.7": {
+   "families": [
+    "DSA"
+   ],
+   "name": "id-dsa-with-sha3-384"
+  },
+  "2.16.840.1.101.3.4.3.8": {
+   "families": [
+    "DSA"
+   ],
+   "name": "id-dsa-with-sha3-512"
+  },
+  "2.16.840.1.101.3.4.3.9": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "id-ecdsa-with-sha3-224"
+  },
+  "2.16.840.1.101.3.4.3.10": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "id-ecdsa-with-sha3-256"
+  },
+  "2.16.840.1.101.3.4.3.11": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "id-ecdsa-with-sha3-384"
+  },
+  "2.16.840.1.101.3.4.3.12": {
+   "families": [
+    "ECDSA"
+   ],
+   "name": "id-ecdsa-with-sha3-512"
+  },
+  "2.16.840.1.101.3.4.3.13": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-rsassa-pkcs1-v1_5-with-sha3-224"
+  },
+  "2.16.840.1.101.3.4.3.14": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-rsassa-pkcs1-v1_5-with-sha3-256"
+  },
+  "2.16.840.1.101.3.4.3.15": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-rsassa-pkcs1-v1_5-with-sha3-384"
+  },
+  "2.16.840.1.101.3.4.3.16": {
+   "families": [
+    "RSA"
+   ],
+   "name": "id-rsassa-pkcs1-v1_5-with-sha3-512"
+  }
+ },
+ "oid_families": [
+  [
+   "2.16.840.1.101.3.4.3.17",
+   "ML-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.18",
+   "ML-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.19",
+   "ML-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.20",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.21",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.22",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.23",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.24",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.25",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.26",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.27",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.28",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.29",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.30",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.31",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.35",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.36",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.37",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.38",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.39",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.40",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.41",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.42",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.43",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.44",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.45",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.3.46",
+   "SLH-DSA",
+   "pqc_ready",
+   "signature"
+  ],
+  [
+   "2.16.840.1.101.3.4.4.1",
+   "ML-KEM",
+   "pqc_ready",
+   "key_exchange"
+  ],
+  [
+   "2.16.840.1.101.3.4.4.2",
+   "ML-KEM",
+   "pqc_ready",
+   "key_exchange"
+  ],
+  [
+   "2.16.840.1.101.3.4.4.3",
+   "ML-KEM",
+   "pqc_ready",
+   "key_exchange"
+  ],
+  [
+   "1.2.840.113549.1.1",
+   "RSA",
+   "classical_vulnerable",
+   "public_key"
+  ],
+  [
+   "1.2.840.113549.1.3.1",
+   "DH",
+   "classical_vulnerable",
+   "key_exchange"
+  ],
+  [
+   "1.2.840.10046.2.1",
+   "DH",
+   "classical_vulnerable",
+   "key_exchange"
+  ],
+  [
+   "1.2.840.10045.4",
+   "ECDSA",
+   "classical_vulnerable",
+   "signature"
+  ],
+  [
+   "1.2.840.10045.2.1",
+   "EC",
+   "classical_vulnerable",
+   "public_key"
+  ],
+  [
+   "1.2.840.10045.3",
+   "EC",
+   "classical_vulnerable",
+   "public_key"
+  ],
+  [
+   "1.2.840.10040.4",
+   "DSA",
+   "classical_vulnerable",
+   "signature"
+  ],
+  [
+   "1.3.101.110",
+   "X25519",
+   "classical_vulnerable",
+   "key_exchange"
+  ],
+  [
+   "1.3.101.111",
+   "X448",
+   "classical_vulnerable",
+   "key_exchange"
+  ],
+  [
+   "1.3.101.112",
+   "Ed25519",
+   "classical_vulnerable",
+   "signature"
+  ],
+  [
+   "1.3.101.113",
+   "Ed448",
+   "classical_vulnerable",
+   "signature"
+  ],
+  [
+   "1.3.132.0",
+   "EC",
+   "classical_vulnerable",
+   "public_key"
+  ],
+  [
+   "1.3.36.3.3.2.8",
+   "EC",
+   "classical_vulnerable",
+   "public_key"
+  ]
+ ],
+ "composite_ml_dsa": {
+  "1.3.6.1.5.5.7.6.37": {
+   "name": "id-MLDSA44-RSA2048-PSS-SHA256",
+   "halves": [
+    [
+     "ML-DSA",
+     "44"
+    ],
+    [
+     "RSA",
+     "2048"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.38": {
+   "name": "id-MLDSA44-RSA2048-PKCS15-SHA256",
+   "halves": [
+    [
+     "ML-DSA",
+     "44"
+    ],
+    [
+     "RSA",
+     "2048"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.39": {
+   "name": "id-MLDSA44-Ed25519-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "44"
+    ],
+    [
+     "Ed25519",
+     null
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.40": {
+   "name": "id-MLDSA44-ECDSA-P256-SHA256",
+   "halves": [
+    [
+     "ML-DSA",
+     "44"
+    ],
+    [
+     "ECDSA",
+     "P-256"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.41": {
+   "name": "id-MLDSA65-RSA3072-PSS-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "RSA",
+     "3072"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.42": {
+   "name": "id-MLDSA65-RSA3072-PKCS15-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "RSA",
+     "3072"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.43": {
+   "name": "id-MLDSA65-RSA4096-PSS-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "RSA",
+     "4096"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.44": {
+   "name": "id-MLDSA65-RSA4096-PKCS15-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "RSA",
+     "4096"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.45": {
+   "name": "id-MLDSA65-ECDSA-P256-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "ECDSA",
+     "P-256"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.46": {
+   "name": "id-MLDSA65-ECDSA-P384-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "ECDSA",
+     "P-384"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.47": {
+   "name": "id-MLDSA65-ECDSA-brainpoolP256r1-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "ECDSA",
+     "brainpoolP256r1"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.48": {
+   "name": "id-MLDSA65-Ed25519-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    [
+     "Ed25519",
+     null
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.49": {
+   "name": "id-MLDSA87-ECDSA-P384-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "ECDSA",
+     "P-384"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.50": {
+   "name": "id-MLDSA87-ECDSA-brainpoolP384r1-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "ECDSA",
+     "brainpoolP384r1"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.51": {
+   "name": "id-MLDSA87-Ed448-SHAKE256",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "Ed448",
+     null
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.52": {
+   "name": "id-MLDSA87-RSA3072-PSS-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "RSA",
+     "3072"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.53": {
+   "name": "id-MLDSA87-RSA4096-PSS-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "RSA",
+     "4096"
+    ]
+   ]
+  },
+  "1.3.6.1.5.5.7.6.54": {
+   "name": "id-MLDSA87-ECDSA-P521-SHA512",
+   "halves": [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    [
+     "ECDSA",
+     "P-521"
+    ]
+   ]
+  }
+ },
+ "pqc_oid": [
+  [
+   [
+    "ML-KEM",
+    "512"
+   ],
+   "2.16.840.1.101.3.4.4.1"
+  ],
+  [
+   [
+    "ML-KEM",
+    "768"
+   ],
+   "2.16.840.1.101.3.4.4.2"
+  ],
+  [
+   [
+    "ML-KEM",
+    "1024"
+   ],
+   "2.16.840.1.101.3.4.4.3"
+  ],
+  [
+   [
+    "ML-DSA",
+    "44"
+   ],
+   "2.16.840.1.101.3.4.3.17"
+  ],
+  [
+   [
+    "ML-DSA",
+    "65"
+   ],
+   "2.16.840.1.101.3.4.3.18"
+  ],
+  [
+   [
+    "ML-DSA",
+    "87"
+   ],
+   "2.16.840.1.101.3.4.3.19"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-128s"
+   ],
+   "2.16.840.1.101.3.4.3.20"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-128f"
+   ],
+   "2.16.840.1.101.3.4.3.21"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-192s"
+   ],
+   "2.16.840.1.101.3.4.3.22"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-192f"
+   ],
+   "2.16.840.1.101.3.4.3.23"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-256s"
+   ],
+   "2.16.840.1.101.3.4.3.24"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHA2-256f"
+   ],
+   "2.16.840.1.101.3.4.3.25"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-128s"
+   ],
+   "2.16.840.1.101.3.4.3.26"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-128f"
+   ],
+   "2.16.840.1.101.3.4.3.27"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-192s"
+   ],
+   "2.16.840.1.101.3.4.3.28"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-192f"
+   ],
+   "2.16.840.1.101.3.4.3.29"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-256s"
+   ],
+   "2.16.840.1.101.3.4.3.30"
+  ],
+  [
+   [
+    "SLH-DSA",
+    "SHAKE-256f"
+   ],
+   "2.16.840.1.101.3.4.3.31"
+  ]
+ ],
+ "cryptography_oid_names": {
+  "0.9.2342.19200300.100.1.1": "userID",
+  "2.5.4.3": "commonName",
+  "2.5.4.44": "generationQualifier",
+  "1.2.643.2.2.3": "GOST R 34.11-94 with GOST R 34.10-2001",
+  "1.3.14.3.2.26": "sha1",
+  "1.2.643.100.3": "SNILS",
+  "2.5.29.17": "subjectAltName",
+  "1.2.840.10045.4.3.4": "ecdsa-with-SHA512",
+  "1.3.6.1.4.1.311.20.2.2": "msSmartcardLogin",
+  "1.2.643.7.1.1.3.3": "GOST R 34.10-2012 with GOST R 34.11-2012 (512 bit)",
+  "1.3.6.1.4.1.37476.3.2.1.99.7.256": "sha3_256",
+  "2.16.840.1.101.3.4.2.4": "sha224",
+  "1.2.840.10040.4.1": "dsaEncryption",
+  "2.5.4.16": "postalAddress",
+  "2.5.29.20": "cRLNumber",
+  "1.3.6.1.4.1.11129.2.4.2": "signedCertificateTimestampList",
+  "2.5.4.17": "postalCode",
+  "2.5.4.10": "organizationName",
+  "1.2.840.113549.1.9.2": "unstructuredName",
+  "1.3.6.1.5.5.7.3.9": "OCSPSigning",
+  "1.2.840.113549.1.9.1": "emailAddress",
+  "2.16.840.1.101.3.4.3.17": "ML-DSA-44",
+  "2.5.29.29": "certificateIssuer",
+  "2.16.840.1.101.3.4.2.7": "sha3_224",
+  "1.2.840.10045.2.1": "id-ecPublicKey",
+  "1.2.840.10045.4.3.1": "ecdsa-with-SHA224",
+  "2.16.840.1.101.3.4.2.8": "sha3_256",
+  "1.3.6.1.5.5.7.2.1": "id-qt-cps",
+  "2.5.4.45": "x500UniqueIdentifier",
+  "2.5.4.46": "dnQualifier",
+  "2.5.29.36": "policyConstraints",
+  "1.3.36.8.3.3": "Admissions",
+  "2.5.29.35": "authorityKeyIdentifier",
+  "1.2.643.7.1.1.3.2": "GOST R 34.10-2012 with GOST R 34.11-2012 (256 bit)",
+  "2.16.840.1.101.3.4.2.2": "sha384",
+  "2.5.29.19": "basicConstraints",
+  "1.2.840.10045.4.1": "ecdsa-with-SHA1",
+  "1.3.6.1.5.5.7.3.4": "emailProtection",
+  "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+  "2.5.4.6": "countryName",
+  "1.3.6.1.5.5.7.48.5": "caRepository",
+  "1.3.6.1.5.5.7.1.24": "TLSFeature",
+  "1.3.6.1.4.1.311.60.2.1.2": "jurisdictionStateOrProvinceName",
+  "2.16.840.1.101.3.4.3.2": "dsa-with-sha256",
+  "1.3.6.1.5.5.7.48.1": "OCSP",
+  "2.16.840.1.101.3.4.2.9": "sha3_384",
+  "2.5.4.12": "title",
+  "2.5.4.9": "streetAddress",
+  "2.5.29.28": "issuingDistributionPoint",
+  "2.5.4.15": "businessCategory",
+  "1.2.840.113549.1.1.14": "sha224WithRSAEncryption",
+  "2.5.29.24": "invalidityDate",
+  "1.3.6.1.5.5.7.48.1.5": "OCSPNoCheck",
+  "1.2.840.113549.1.9.7": "challengePassword",
+  "2.5.4.5": "serialNumber",
+  "1.3.6.1.5.5.7.3.8": "timeStamping",
+  "1.3.6.1.5.5.7.1.11": "subjectInfoAccess",
+  "2.5.29.14": "subjectKeyIdentifier",
+  "1.3.6.1.4.1.311.21.7": "msCertificateTemplate",
+  "1.3.6.1.5.2.3.5": "pkInitKDC",
+  "1.3.6.1.5.5.7.1.1": "authorityInfoAccess",
+  "1.3.6.1.5.5.7.48.1.2": "OCSPNonce",
+  "1.3.6.1.5.5.7.3.3": "codeSigning",
+  "2.5.4.65": "pseudonym",
+  "2.16.840.1.101.3.4.3.19": "ML-DSA-87",
+  "1.3.6.1.4.1.11129.2.4.3": "ctPoison",
+  "1.2.840.113549.1.1.5": "sha1WithRSAEncryption",
+  "2.16.840.1.101.3.4.3.1": "dsa-with-sha224",
+  "2.5.29.46": "freshestCRL",
+  "1.2.643.3.131.1.1": "INN",
+  "1.2.840.113549.1.1.4": "md5WithRSAEncryption",
+  "2.5.4.42": "givenName",
+  "2.5.29.27": "deltaCRLIndicator",
+  "2.5.4.11": "organizationalUnitName",
+  "2.16.840.1.101.3.4.2.3": "sha512",
+  "1.2.840.10045.4.3.3": "ecdsa-with-SHA384",
+  "1.3.101.110": "X25519",
+  "2.5.29.32": "certificatePolicies",
+  "2.5.29.9": "subjectDirectoryAttributes",
+  "1.3.101.113": "ed448",
+  "1.2.643.100.1": "OGRN",
+  "1.3.6.1.5.5.7.48.2": "caIssuers",
+  "1.2.840.113549.1.1.11": "sha256WithRSAEncryption",
+  "1.3.6.1.4.1.311.60.2.1.1": "jurisdictionLocalityName",
+  "1.3.6.1.4.1.37476.3.2.1.99.7.384": "sha3_384",
+  "2.5.29.15": "keyUsage",
+  "1.2.840.113549.1.1.13": "sha512WithRSAEncryption",
+  "2.5.29.18": "issuerAltName",
+  "1.3.101.111": "X448",
+  "1.3.6.1.5.5.7.2.2": "id-qt-unotice",
+  "2.5.4.4": "surname",
+  "1.3.101.112": "ed25519",
+  "2.5.29.37": "extendedKeyUsage",
+  "2.5.29.21": "cRLReason",
+  "2.5.4.7": "localityName",
+  "2.5.29.54": "inhibitAnyPolicy",
+  "2.5.29.33": "policyMappings",
+  "2.5.29.31": "cRLDistributionPoints",
+  "1.2.840.113549.1.1.1": "rsaEncryption",
+  "1.2.840.113549.1.1.10": "rsassaPss",
+  "2.16.840.1.101.3.4.2.1": "sha256",
+  "2.16.840.1.101.3.4.2.10": "sha3_512",
+  "2.5.4.8": "stateOrProvinceName",
+  "1.2.840.113549.1.1.12": "sha384WithRSAEncryption",
+  "1.3.6.1.5.5.7.3.2": "clientAuth",
+  "1.2.840.10040.4.3": "dsa-with-sha1",
+  "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
+  "1.3.6.1.4.1.311.60.2.1.3": "jurisdictionCountryName",
+  "1.3.6.1.4.1.11129.2.4.5": "signedCertificateTimestampList",
+  "0.9.2342.19200300.100.1.25": "domainComponent",
+  "2.5.29.30": "nameConstraints",
+  "1.3.6.1.4.1.37476.3.2.1.99.7.512": "sha3_512",
+  "2.5.29.16": "privateKeyUsagePeriod",
+  "1.3.6.1.5.5.7.3.1": "serverAuth",
+  "1.3.6.1.4.1.37476.3.2.1.99.7.224": "sha3_224"
+ },
+ "label_algorithms": {
+  "RSA PRIVATE KEY": "RSA",
+  "RSA PUBLIC KEY": "RSA",
+  "DSA PRIVATE KEY": "DSA",
+  "DSA PARAMETERS": "DSA",
+  "EC PRIVATE KEY": "EC",
+  "EC PARAMETERS": "EC",
+  "DH PARAMETERS": "DH",
+  "X9.42 DH PARAMETERS": "DH"
+ },
+ "ssh_key_types": {
+  "ssh-rsa": "RSA",
+  "ssh-dss": "DSA",
+  "ssh-ed25519": "Ed25519",
+  "sk-ssh-ed25519@openssh.com": "Ed25519",
+  "ecdsa-sha2-nistp256": "ECDSA",
+  "ecdsa-sha2-nistp384": "ECDSA",
+  "ecdsa-sha2-nistp521": "ECDSA",
+  "sk-ecdsa-sha2-nistp256@openssh.com": "ECDSA",
+  "sk-ecdsa-sha2-nistp384@openssh.com": "ECDSA",
+  "ssh-mldsa87-p384": "ML-DSA-87-ECDSA-P384",
+  "ssh-mldsa44": "ML-DSA",
+  "ssh-mldsa65": "ML-DSA",
+  "ssh-mldsa44-ed25519": "ML-DSA-44-Ed25519",
+  "ssh-mldsa44@openssh.com": "ML-DSA",
+  "ssh-mldsa65@openssh.com": "ML-DSA",
+  "ssh-mldsa44-ed25519@openssh.com": "ML-DSA-44-Ed25519 experimental",
+  "sntrup761x25519-sha512": "NTRU",
+  "sntrup761x25519-sha512@openssh.com": "NTRU",
+  "mlkem768x25519-sha256": "ML-KEM"
+ },
+ "openssh_key_types": {
+  "ssh-ed25519": [
+   "Ed25519",
+   256,
+   null
+  ],
+  "sk-ssh-ed25519@openssh.com": [
+   "Ed25519",
+   256,
+   null
+  ],
+  "ssh-ed448": [
+   "Ed448",
+   456,
+   null
+  ],
+  "ssh-dss": [
+   "DSA",
+   null,
+   null
+  ],
+  "ecdsa-sha2-nistp256": [
+   "EC",
+   256,
+   "P-256"
+  ],
+  "ecdsa-sha2-nistp384": [
+   "EC",
+   384,
+   "P-384"
+  ],
+  "ecdsa-sha2-nistp521": [
+   "EC",
+   521,
+   "P-521"
+  ],
+  "sk-ecdsa-sha2-nistp256@openssh.com": [
+   "EC",
+   256,
+   "P-256"
+  ],
+  "ssh-rsa": [
+   "RSA",
+   null,
+   null
+  ],
+  "sk-ecdsa-sha2-nistp384@openssh.com": [
+   "EC",
+   384,
+   "P-384"
+  ],
+  "ssh-mldsa87-p384": [
+   "ML-DSA-87-ECDSA-P384",
+   null,
+   null
+  ],
+  "ssh-mldsa44-ed25519": [
+   "ML-DSA-44-Ed25519",
+   null,
+   null
+  ]
+ },
+ "pkcs12_pbe": {
+  "1.2.840.113549.1.12.1.1": [
+   "RC4",
+   "pbeWithSHAAnd128BitRC4"
+  ],
+  "1.2.840.113549.1.12.1.2": [
+   "RC4",
+   "pbeWithSHAAnd40BitRC4"
+  ],
+  "1.2.840.113549.1.12.1.3": [
+   "3DES",
+   "pbeWithSHAAnd3-KeyTripleDES-CBC"
+  ],
+  "1.2.840.113549.1.12.1.4": [
+   "3DES",
+   "pbeWithSHAAnd2-KeyTripleDES-CBC"
+  ],
+  "1.2.840.113549.1.12.1.5": [
+   "RC2",
+   "pbeWithSHAAnd128BitRC2-CBC"
+  ],
+  "1.2.840.113549.1.12.1.6": [
+   "RC2",
+   "pbeWithSHAAnd40BitRC2-CBC"
+  ]
+ },
+ "pkcs12_key_bags": [
+  "1.2.840.113549.1.12.10.1.1",
+  "1.2.840.113549.1.12.10.1.2"
+ ],
+ "pkcs12_markers": [
+  "1.2.840.113549.1.12.1.1",
+  "1.2.840.113549.1.12.1.2",
+  "1.2.840.113549.1.12.1.3",
+  "1.2.840.113549.1.12.1.4",
+  "1.2.840.113549.1.12.1.5",
+  "1.2.840.113549.1.12.1.6",
+  "1.2.840.113549.1.12.10.1.1",
+  "1.2.840.113549.1.12.10.1.2",
+  "1.2.840.113549.1.12.10.1.3"
+ ],
+ "openpgp": {
+  "algorithms": {
+   "1": "RSA",
+   "2": "RSA",
+   "3": "RSA",
+   "16": "ElGamal",
+   "17": "DSA",
+   "18": "ECDH",
+   "19": "ECDSA",
+   "22": "EdDSA",
+   "25": "X25519",
+   "26": "X448",
+   "27": "Ed25519",
+   "28": "Ed448"
+  },
+  "hashes": {
+   "1": "MD5",
+   "2": "SHA1",
+   "3": "RIPEMD-160",
+   "8": "SHA2-256",
+   "9": "SHA2-384",
+   "10": "SHA2-512",
+   "11": "SHA2-224",
+   "12": "SHA3-256",
+   "14": "SHA3-512"
+  },
+  "curves": {
+   "2a8648ce3d030107": [
+    "P-256",
+    256
+   ],
+   "2b81040022": [
+    "P-384",
+    384
+   ],
+   "2b81040023": [
+    "P-521",
+    521
+   ],
+   "2b2403030208010107": [
+    "brainpoolP256r1",
+    256
+   ],
+   "2b240303020801010b": [
+    "brainpoolP384r1",
+    384
+   ],
+   "2b240303020801010d": [
+    "brainpoolP512r1",
+    512
+   ],
+   "2b06010401da470f01": [
+    "Ed25519",
+    null
+   ],
+   "2b060104019755010501": [
+    "Curve25519",
+    null
+   ]
+  }
+ },
+ "indirection": {
+  "vocabulary": [
+   "3DES",
+   "AIMER",
+   "ARCFOUR",
+   "BIKE",
+   "CMCE",
+   "DDSA",
+   "DES",
+   "DES-CBC",
+   "DES-EDE3",
+   "DES-EDE3-CBC",
+   "DESEDE",
+   "DH",
+   "DHKEM",
+   "DHU",
+   "DHX",
+   "DIFFIEHELLMAN",
+   "DSA",
+   "EC",
+   "ECDH",
+   "ECDSA",
+   "ED25519",
+   "ED448",
+   "EDDSA",
+   "ELGAMAL",
+   "FALCON",
+   "FALCON-1024",
+   "FALCON-512",
+   "HAETAE",
+   "HQC",
+   "HSS",
+   "LMS",
+   "MAYO",
+   "MD2",
+   "MD4",
+   "MD5",
+   "ML-DSA",
+   "ML-DSA-44",
+   "ML-DSA-65",
+   "ML-DSA-87",
+   "ML-KEM",
+   "ML-KEM-1024",
+   "ML-KEM-512",
+   "ML-KEM-768",
+   "NTRULPRIME",
+   "NTRUPLUS",
+   "OAEP",
+   "PSS",
+   "RAWDSA",
+   "RC2",
+   "RC2WRAP",
+   "RC4",
+   "RSA",
+   "RSA-KTS-KEM-KWS",
+   "RSA-PSS",
+   "RSAPSS",
+   "RSASSA-PSS",
+   "SHA",
+   "SHA-1",
+   "SHA1",
+   "SLH-DSA",
+   "SM2",
+   "SMAUG-T",
+   "SMAUGT",
+   "SNTRUPRIME",
+   "TDEA",
+   "TDEAWRAP",
+   "TRIPLEDES",
+   "UOV",
+   "X25519",
+   "X448",
+   "XDH",
+   "XMSS"
+  ],
+  "value_family": {
+   "MD5": "MD5",
+   "MD2": "MD2",
+   "MD4": "MD4",
+   "SHA1": "SHA1",
+   "SHA-1": "SHA1",
+   "SHA": "SHA1",
+   "DES": "DES",
+   "DESEDE": "3DES",
+   "TRIPLEDES": "3DES",
+   "3DES": "3DES",
+   "RC4": "RC4",
+   "ARCFOUR": "RC4",
+   "RC2": "RC2",
+   "RSA": "RSA",
+   "DSA": "DSA",
+   "DH": "DH",
+   "DIFFIEHELLMAN": "DH",
+   "EC": "EC",
+   "ECDSA": "ECDSA",
+   "ECDH": "ECDH"
+  }
+ },
+ "roles": {
+  "role_families": [
+   "RSA",
+   "EC"
+  ],
+  "operation_families": [
+   "RSA",
+   "EC",
+   "ECDSA",
+   "EdDSA",
+   "Ed25519",
+   "Ed448",
+   "DSA"
+  ],
+  "pq_signature_families": [
+   "AIMer",
+   "CROSS",
+   "Dilithium round 3",
+   "FAEST",
+   "Falcon",
+   "Generalized XMSS",
+   "HAETAE",
+   "HAWK",
+   "HSS/LMS",
+   "MAYO",
+   "ML-DSA",
+   "ML-DSA-44-Ed25519 experimental",
+   "MQOM",
+   "QR-UOV",
+   "Rainbow",
+   "SDitH",
+   "SLH-DSA",
+   "SNOVA",
+   "SPHINCS+ round 3",
+   "SQIsign",
+   "UOV",
+   "XMSS"
+  ],
+  "signature": {
+   "pattern": "(?<![a-z])sign(?!al)|(?<![a-z])verif|signature|rsassa|(?<![a-z])pss(?![a-z])|sha\\d*with(rsa|ecdsa)|rsa-sha2|ssh-rsa|ecdsa|(?<![a-z0-9])[rpe]s(256|384|512)(?![0-9])|(?<![a-z])(ecdhe|dhe|edh|ecdh|dh)[-_]rsa(?![a-z])|(?<![a-z])arsa(?![a-z])|rsa_fixed_e?c?dh|op_type_sig|public_decrypt|private_encrypt|1\\.2\\.840\\.113549\\.1\\.1\\.(5|10|11|12|13|14)(?![0-9])",
+   "flags": ""
+  },
+  "key_establishment": {
+   "pattern": "oaep|rsaes|rsa1_5|(?<![a-z])(?:(?<!private_)en|(?<!public_)de)crypt|(?<![a-z])kex|(?<![a-z])encr(?![a-z])|(?<!fixed_)ecdh(?!e?[-_](rsa|ecdsa))|op_type_crypt|(?<![a-z])rsa[-_]psk|(?<![a-z_])groups\\s*[=:(]|groups_list|tls_group|[+-]group-|selected_group|have_group_|(?<![a-z_])group\\(\\s*(secp|x25519|x448|ffdhe|brainpool|p-?\\d)|(?<![a-z])-groups(?![a-z])|(?<![a-z_])group::|group\\.(supported|negotiated)|kem_group|groupinformation|kx_?group|->group\\[|(?<![a-z_])groups\\[|namedgroup|supported_groups|negotiated_curve|kex_params|(?<![a-z])derive|key.?(agreement|exchange|transport)|tls_rsa_with|(?<![a-z])krsa(?![a-z])|1\\.2\\.840\\.113549\\.1\\.1\\.7(?![0-9])|cipher\\.getinstance\\(\\s*[\\\"']rsa[/\\\"']|(?<![a-z0-9_-])(aes\\d*|camellia\\d*|des-cbc3|rc4|seed|idea)-(gcm-)?(sha|md5)",
+   "flags": ""
+  },
+  "ike_proposal_line": {
+   "pattern": "^\\s*(?:[\\w.-]+\\s*\\{\\s*)*(?:(?:esp_|ah_)?proposals|ike|esp|ah|phase2alg)\\s*=\\s*[^#\\n]*(?<![A-Za-z0-9])(?:ecp\\d{3}(?:bp)?|modp\\d{3,4}|curve(?:25519|448)|x(?:25519|448)|dh\\d{1,2})(?![A-Za-z0-9])",
+   "flags": "i"
+  },
+  "generic_rsa": {
+   "pattern": "evp_pkey_rsa(?![_a-z])",
+   "flags": ""
+  },
+  "cipher_list": {
+   "pattern": "[a-z0-9]+-[a-z0-9-]+:[a-z0-9]+-",
+   "flags": ""
+  },
+  "operation": {
+   "pattern": "\\.(?:init)?(sign|verify|encrypt|decrypt)(?:PSS|PKCS1v15|ASN1|OAEP)?\\(",
+   "flags": "i"
+  },
+  "excerpt_limit": 200,
+  "either_name": "signature or padding name"
+ },
+ "classifier": {
+  "public_key_families": [
+   [
+    "PPK",
+    "PPK (RFC 8784)",
+    "quantum_resistant_mechanism",
+    "key_exchange"
+   ],
+   [
+    "MLKEM",
+    "ML-KEM",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "KYBER",
+    "Kyber",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "MLDSA",
+    "ML-DSA",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "MLDSA44ED25519EXPERIMENTAL",
+    "ML-DSA-44-Ed25519 experimental",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "DILITHIUM",
+    "ML-DSA",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "DILITHIUMROUND3",
+    "Dilithium round 3",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SPHINCSROUND3",
+    "SPHINCS+ round 3",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "GENERALIZEDXMSS",
+    "Generalized XMSS",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SLHDSA",
+    "SLH-DSA",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SPHINCS",
+    "SLH-DSA",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "FALCON",
+    "Falcon",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "FRODO",
+    "FrodoKEM",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "CLASSICMCELIECE",
+    "Classic McEliece",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "MCELIECE",
+    "Classic McEliece",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "SNTRUP",
+    "NTRU",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "NTRU",
+    "NTRU",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "BIKE",
+    "BIKE",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "HQC",
+    "HQC",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "XMSS",
+    "XMSS",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "HSS",
+    "HSS/LMS",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "LMS",
+    "HSS/LMS",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "FNDSA",
+    "Falcon",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "FAEST",
+    "FAEST",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SQISIGN",
+    "SQIsign",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "QRUOV",
+    "QR-UOV",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SNOVA",
+    "SNOVA",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SDITH",
+    "SDitH",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "MQOM",
+    "MQOM",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "MAYO",
+    "MAYO",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "UOV",
+    "UOV",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "CROSS",
+    "CROSS",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SIKE",
+    "SIKE",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "RAINBOW",
+    "Rainbow",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "HAWK",
+    "HAWK",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "MIKE",
+    "MIKE",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "CSIDH",
+    "CSIDH/CTIDH",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "CTIDH",
+    "CSIDH/CTIDH",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "HAETAE",
+    "HAETAE",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "AIMER",
+    "AIMer",
+    "pqc_ready",
+    "signature"
+   ],
+   [
+    "SMAUGT",
+    "SMAUG-T",
+    "pqc_ready",
+    "key_exchange"
+   ],
+   [
+    "MTC",
+    "MTC",
+    "unknown",
+    "signature"
+   ],
+   [
+    "ECDSA",
+    "ECDSA",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "EDDSA",
+    "EdDSA",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "ED25519",
+    "Ed25519",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "ED448",
+    "Ed448",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "X25519",
+    "X25519",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "CURVE25519",
+    "X25519",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "X448",
+    "X448",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "ECDH",
+    "ECDH",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "ECPUBLICKEY",
+    "EC",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "RSASSA",
+    "RSA",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "RSAPSS",
+    "RSA",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "RSA",
+    "RSA",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "DSA",
+    "DSA",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "SCHNORR",
+    "Schnorr",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "BLS",
+    "BLS",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "GOSTR3410",
+    "GOST R 34.10",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "GOST3410",
+    "GOST R 34.10",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "SM2",
+    "SM2",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "XEDDSA",
+    "XEdDSA",
+    "classical_vulnerable",
+    "signature"
+   ],
+   [
+    "X3DH",
+    "X3DH",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "ECVRF",
+    "ECVRF",
+    "classical_vulnerable",
+    "vrf"
+   ],
+   [
+    "PAIRING",
+    "Pairing",
+    "classical_vulnerable",
+    "proof"
+   ],
+   [
+    "ELGAMAL",
+    "ElGamal",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "DIFFIEHELLMAN",
+    "DH",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "DHE",
+    "DH",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "DH",
+    "DH",
+    "classical_vulnerable",
+    "key_exchange"
+   ],
+   [
+    "SECP",
+    "EC",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "BRAINPOOL",
+    "EC",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "PRIME256V1",
+    "EC",
+    "classical_vulnerable",
+    "public_key"
+   ],
+   [
+    "EC",
+    "EC",
+    "classical_vulnerable",
+    "public_key"
+   ]
+  ],
+  "pqc_schemes": {
+   "ML-KEM": [
+    "structured lattice",
+    "standardised"
+   ],
+   "Kyber": [
+    "structured lattice",
+    "superseded"
+   ],
+   "ML-DSA-44-Ed25519 experimental": [
+    "structured lattice",
+    "superseded"
+   ],
+   "Dilithium round 3": [
+    "structured lattice",
+    "superseded"
+   ],
+   "SPHINCS+ round 3": [
+    "hash-based",
+    "superseded"
+   ],
+   "Generalized XMSS": [
+    "hash-based",
+    "research"
+   ],
+   "ML-DSA": [
+    "structured lattice",
+    "standardised"
+   ],
+   "SLH-DSA": [
+    "hash-based",
+    "standardised"
+   ],
+   "XMSS": [
+    "hash-based",
+    "standardised"
+   ],
+   "Falcon": [
+    "structured lattice",
+    "selected"
+   ],
+   "HQC": [
+    "code-based",
+    "selected"
+   ],
+   "Classic McEliece": [
+    "code-based",
+    "candidate"
+   ],
+   "BIKE": [
+    "code-based",
+    "candidate"
+   ],
+   "FrodoKEM": [
+    "unstructured lattice",
+    "candidate"
+   ],
+   "NTRU": [
+    "structured lattice",
+    "candidate"
+   ],
+   "HAWK": [
+    "structured lattice",
+    "withdrawn"
+   ],
+   "SIKE": [
+    "isogeny-based",
+    "broken"
+   ],
+   "Rainbow": [
+    "multivariate",
+    "broken"
+   ],
+   "HSS/LMS": [
+    "hash-based",
+    "standardised"
+   ],
+   "SQIsign": [
+    "isogeny-based",
+    "candidate"
+   ],
+   "FAEST": [
+    "symmetric-based",
+    "candidate"
+   ],
+   "SDitH": [
+    "code-based",
+    "candidate"
+   ],
+   "MQOM": [
+    "multivariate",
+    "candidate"
+   ],
+   "MAYO": [
+    "multivariate",
+    "candidate"
+   ],
+   "UOV": [
+    "multivariate",
+    "candidate"
+   ],
+   "QR-UOV": [
+    "multivariate",
+    "candidate"
+   ],
+   "SNOVA": [
+    "multivariate",
+    "candidate"
+   ],
+   "CROSS": [
+    "code-based",
+    "eliminated"
+   ],
+   "MIKE": [
+    "isogeny-based",
+    "research"
+   ],
+   "CSIDH/CTIDH": [
+    "isogeny-based",
+    "research"
+   ],
+   "HAETAE": [
+    "structured lattice",
+    "candidate"
+   ],
+   "SMAUG-T": [
+    "structured lattice",
+    "candidate"
+   ],
+   "AIMer": [
+    "symmetric-based",
+    "candidate"
+   ]
+  },
+  "pqc_unsafe": [
+   "withdrawn",
+   "broken",
+   "eliminated"
+  ],
+  "broken_note": {
+   "Rainbow": " Ward Beullens, \"Breaking Rainbow Takes a Weekend on a Laptop\" (Cryptology ePrint Archive 2022/214): the secret key of a Rainbow public key for the SL 1 parameters of the second-round submission recovered after on average 53 hours on a laptop."
+  },
+  "pre_standard_note": {
+   "Kyber": " Named as Kyber, not as ML-KEM: round-3 Kyber uses a different Fujisaki-Okamoto variant from FIPS 203 ML-KEM (FIPS 203, Appendix C) and the two do not interoperate. Whether this code was updated to FIPS 203 under the old name is not visible from the name; the standard is ML-KEM.",
+   "Dilithium round 3": " Named as round-3 CRYSTALS-Dilithium (Bouncy Castle's crystals.dilithium classes), not as FIPS 204 ML-DSA: FIPS 204 Appendix D documents the differences from Dilithium 3.1, and Bouncy Castle calls these the pre-standardisation round-3 algorithms. The standard is ML-DSA.",
+   "Generalized XMSS": " Generalized XMSS (leanSig / hash-sig): XMSS-like hash-based signatures built from incomparable encodings (ePrint 2025/055), instantiated with Poseidon or SHA3. A research scheme in no standardisation process; not RFC 8391 / SP 800-208 XMSS.",
+   "SPHINCS+ round 3": " Named as round-3 SPHINCS+ (liboqs's sphincs ids, the NIST Round 3 submission v3.1; Bouncy Castle's sphincsplus classes; pyspx, bindings for the SPHINCS+ submission), not as FIPS 205 SLH-DSA, which differs from it. liboqs removed SPHINCS+ in 0.16.0. The standard is SLH-DSA.",
+   "ML-DSA-44-Ed25519 experimental": " A composite of ML-DSA-44 and Ed25519 in the encoding OpenSSH 10.4 shipped as an experiment, with the @openssh.com suffix. OpenSSH 10.6 enabled the scheme without the suffix, and its release notes say keys generated with the experimental support must be regenerated and/or removed. Whether a given server still accepts this key is not visible from the file.",
+   "MIKE": " MIKE (Module Isogeny Key Exchange) is a non-interactive key exchange published in October 2026 and in no standardisation process: NIST's covered KEMs only and there is no IETF draft. Its authors ask for cryptanalysis and expect parameters may change. The SIKE break does not carry over: MIKE publishes no torsion-point images.",
+   "CSIDH/CTIDH": " CSIDH-512 (and CTIDH-511/512) is below its claimed NIST level 1 against quantum attack (Peikert, EUROCRYPT 2020; Bonnetain-Schrottenloher, EUROCRYPT 2020); later work takes 2048-4096-bit primes for level 1. That is a quantum cost estimate, not a classical break, and the SIKE attack does not apply to CSIDH (Maino et al., EUROCRYPT 2023)."
+  },
+  "structured_lattice_noted": [
+   "ML-DSA",
+   "ML-KEM"
+  ],
+  "structured_lattice_note": " A quantum algorithm for module lattices published by Anthropic on 30.11.2026 does not reach the standardised parameters: CIRG, \"even (say) 2^1000 quantum operations would be far below its cost for the smallest parameter sets (ML-KEM-512 and ML-DSA-44)\"; Anthropic: it does \"lower our long-term confidence in structured lattices\". CIRG recommends choosing \"the highest security level each application can support\" and \"hybrids that combine schemes based on different mathematical foundations\".",
+  "weak_tokens": [
+   [
+    "MD5",
+    "MD5 is cryptographically broken"
+   ],
+   [
+    "SHA1",
+    "SHA-1 is deprecated and collision-prone"
+   ],
+   [
+    "RC4",
+    "RC4 is insecure"
+   ],
+   [
+    "TRIPLEDES",
+    "3DES is deprecated"
+   ],
+   [
+    "3DES",
+    "3DES is deprecated"
+   ],
+   [
+    "DES",
+    "DES is broken"
+   ],
+   [
+    "RC2",
+    "RC2 is obsolete; PKCS#12's 40-bit RC2 has an export-grade key"
+   ],
+   [
+    "MD4",
+    "MD4 is broken (RFC 6150)"
+   ],
+   [
+    "MD2",
+    "MD2 is broken (RFC 6149)"
+   ],
+   [
+    "JWTUNVERIFIED",
+    "JWT-unverified: a JSON Web Token accepted or made with no signature (alg \"none\"), with verification switched off, or decoded without verification. Where nothing verifies it anyone can forge one; a decode that a verification follows says so on its row (verified_after). Not a quantum risk: there is no signature to break"
+   ]
+  ],
+  "weak_family": {
+   "JWTUNVERIFIED": "JWT-unverified"
+  },
+  "symmetric_tokens": [
+   [
+    "CHACHA",
+    "ChaCha20"
+   ],
+   [
+    "AESECB",
+    "AES-ECB"
+   ],
+   [
+    "AES",
+    "AES"
+   ]
+  ],
+  "hash_tokens": [
+   [
+    "SHA512",
+    "SHA-512"
+   ],
+   [
+    "SHA384",
+    "SHA-384"
+   ],
+   [
+    "SHA256",
+    "SHA-256"
+   ],
+   [
+    "SHA224",
+    "SHA-224"
+   ],
+   [
+    "SHA3224",
+    "SHA3-224"
+   ],
+   [
+    "SHA3",
+    "SHA-3"
+   ]
+  ],
+  "draft_notes": {
+   "SHA-224": " NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes 224-bit hashes as deprecated through 2030 and disallowed thereafter.",
+   "SHA3-224": " NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes 224-bit hashes as deprecated through 2030 and disallowed thereafter.",
+   "AES-ECB": " ECB encrypts equal blocks to equal ciphertext; NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes disallowing ECB for encrypting secret data (legacy decryption allowed)."
+  },
+  "wordlike_suffix": {
+   "FALCON": "[-_]?(512|1024)",
+   "BIKE": "[-_]?L[135]",
+   "FRODO": "KEM|[-_]?(640|976|1344)",
+   "HAWK": "[-_]?(256|512|1024)",
+   "MAYO": "[-_]?[1235]",
+   "CROSS": "[-_]?R[-_]?SDP",
+   "MIKE": "(?!)",
+   "MTC": "(?!)",
+   "AIMER": "[-_]?(128|192|256)",
+   "EC": "(?![Bb])"
+  },
+  "severity_rank": {
+   "info": 0,
+   "low": 1,
+   "medium": 2,
+   "high": 3,
+   "critical": 4
+  },
+  "min_bits": {
+   "RSA": 2048,
+   "DSA": 2048,
+   "DH": 2048,
+   "EC": 224,
+   "ECDSA": 224,
+   "ECDH": 224
+  },
+  "broken_in_public_bits": {
+   "RSA": 795,
+   "DSA": 795,
+   "DH": 795
+  },
+  "record": "ePrint 2020/697 (Boudot et al., CRYPTO 2020): a 795-bit RSA modulus factored and a 795-bit prime-field discrete logarithm computed, in public",
+  "tables": {
+   "RSA": "Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed)",
+   "DSA": "Table 2 (signature generation: (L, N) other than (2048, 224), (2048, 256), (3072, 256) disallowed; verification: legacy use down to L = 512)",
+   "DH": "Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed)",
+   "EC": "Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed)",
+   "ECDSA": "Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed)",
+   "ECDH": "Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed)"
+  },
+  "sp800_131a": "NIST SP 800-131A Rev. 2 (March 2019)"
+ },
+ "tags": {
+  "parameter_sets": {
+   "ML-KEM": {
+    "pattern": "(?<![a-z])ml[-_]?kem[-_]?(512|768|1024)(?!\\d)|\\b(?:GenerateKey|(?:New)?(?:En|De)capsulationKey)(768|1024)\\b",
+    "flags": "i"
+   },
+   "ML-DSA": {
+    "pattern": "(?<![a-z])ml[-_]?dsa[-_]?(44|65|87)(?!\\d)",
+    "flags": "i"
+   },
+   "SLH-DSA": {
+    "pattern": "(?<![a-z])slh[-_]?dsa[-_]?(?:pure[-_]?|(?:sha2|sha3|shake)(?:[-_]?\\d{3}){1,2}[-_]?prehash[-_]?)?(sha2|shake)[-_]?(128|192|256)([sf])(?![a-z0-9])",
+    "flags": "i"
+   },
+   "NTRU": {
+    "pattern": "(?<![a-z])sntrup[-_]?(653|761|857|953|1013|1277)(?!\\d)",
+    "flags": "i"
+   },
+   "FrodoKEM": {
+    "pattern": "(?<![a-z])(e?)frodo(?:kem)?[-_]?(640|976|1344)[-_]?(aes|shake)(?![a-z0-9])",
+    "flags": "i"
+   }
+  },
+  "nist_curve": {
+   "pattern": "(?<![A-Za-z0-9])(?:secp(256|384|521)r1|prime(256)v1|(?:nist)?[_-]?p-?(256|384|521))(?![0-9]|[Kk]1)|(?<![A-Za-z])ecp(256|384|521)(?![0-9]|bp)|(?:(?<=mlkem768)|(?<=mlkem1024))nistp(256|384|521)(?![0-9])",
+   "flags": "i"
+  },
+  "nist_curve_oid": {
+   "pattern": "(?<![\\d.])(1\\.2\\.840\\.10045\\.3\\.1\\.7|1\\.3\\.132\\.0\\.34|1\\.3\\.132\\.0\\.35)(?![\\d.])",
+   "flags": ""
+  },
+  "curve_of_oid": {
+   "1.2.840.10045.3.1.7": "P-256",
+   "1.3.132.0.34": "P-384",
+   "1.3.132.0.35": "P-521"
+  },
+  "secp256k1": {
+   "pattern": "(?<![A-Za-z0-9])secp256k1(?![0-9])|\\bECC_SECG_P256K1\\b",
+   "flags": "i"
+  },
+  "secp256k1_only": {
+   "pattern": "\\bbtcec\\b|bitcoinjs-lib|\\bECPair\\b|\\becrecover\\s*\\(|\\bethers\\b|\\beth_(?:keys|account)\\b|(?<![A-Za-z0-9])(?:eth_sign\\w*|personal_sign)(?![A-Za-z0-9])|signTypedData",
+   "flags": ""
+  },
+  "secp256k1_rule": "secp256k1 (ECDSA) usage",
+  "brainpool": {
+   "pattern": "(?<![A-Za-z0-9])brainpoolP(160|192|224|256|320|384|512)([rt])1(?![0-9])",
+   "flags": "i"
+  },
+  "curve_size": {
+   "P-256": 256,
+   "P-384": 384,
+   "P-521": 521,
+   "secp256k1": 256
+  },
+  "ecdsa_size_name": {
+   "pattern": "(?<![A-Za-z0-9])ecdsa(256|384|521)(?![0-9])",
+   "flags": "i"
+  },
+  "dotnet_ec_size": {
+   "pattern": "\\b(?:ECDsaCng|ECDsaOpenSsl|ECDiffieHellmanCng)\\(\\s*(256|384|521)\\s*\\)",
+   "flags": ""
+  },
+  "acme_key_type": "named as the key type of the certificates an ACME client requests",
+  "acme_value": {
+   "pattern": "(?i)(?:keytype[\\\"']?\\s*[:=]\\s*[\\\"']?|--key-type[= ]+[\\\"']?)(ec|p|rsa)(\\d{3,4})\\b|rsa-key-size\\s*[= ]\\s*(\\d{4})\\b",
+   "flags": "i"
+  },
+  "ike_keyword": {
+   "pattern": "(?<![A-Za-z0-9])(modp1024s160|modp2048s224|modp2048s256|curve25519|modp1024|modp1536|modp2048|modp3072|modp4096|modp6144|modp8192|ecp224bp|ecp256bp|ecp384bp|ecp512bp|curve448|modp768|ecp192|ecp224|ecp256|ecp384|ecp521|x25519|x448)(?![A-Za-z0-9])",
+   "flags": "i"
+  },
+  "strongswan_groups": {
+   "modp768": 1,
+   "modp1024": 2,
+   "modp1536": 5,
+   "modp2048": 14,
+   "modp3072": 15,
+   "modp4096": 16,
+   "modp6144": 17,
+   "modp8192": 18,
+   "modp1024s160": 22,
+   "modp2048s224": 23,
+   "modp2048s256": 24,
+   "ecp192": 25,
+   "ecp224": 26,
+   "ecp256": 19,
+   "ecp384": 20,
+   "ecp521": 21,
+   "ecp224bp": 27,
+   "ecp256bp": 28,
+   "ecp384bp": 29,
+   "ecp512bp": 30,
+   "curve25519": 31,
+   "x25519": 31,
+   "curve448": 32,
+   "x448": 32
+  },
+  "ike_groups": {
+   "1": [
+    "DH",
+    "768-bit MODP Group",
+    768,
+    null
+   ],
+   "2": [
+    "DH",
+    "1024-bit MODP Group",
+    1024,
+    null
+   ],
+   "5": [
+    "DH",
+    "1536-bit MODP Group",
+    1536,
+    null
+   ],
+   "14": [
+    "DH",
+    "2048-bit MODP Group",
+    2048,
+    null
+   ],
+   "15": [
+    "DH",
+    "3072-bit MODP Group",
+    3072,
+    null
+   ],
+   "16": [
+    "DH",
+    "4096-bit MODP Group",
+    4096,
+    null
+   ],
+   "17": [
+    "DH",
+    "6144-bit MODP Group",
+    6144,
+    null
+   ],
+   "18": [
+    "DH",
+    "8192-bit MODP Group",
+    8192,
+    null
+   ],
+   "19": [
+    "ECDH",
+    "256-bit random ECP group",
+    256,
+    "P-256"
+   ],
+   "20": [
+    "ECDH",
+    "384-bit random ECP group",
+    384,
+    "P-384"
+   ],
+   "21": [
+    "ECDH",
+    "521-bit random ECP group",
+    521,
+    "P-521"
+   ],
+   "22": [
+    "DH",
+    "1024-bit MODP Group with 160-bit Prime Order Subgroup",
+    1024,
+    null
+   ],
+   "23": [
+    "DH",
+    "2048-bit MODP Group with 224-bit Prime Order Subgroup",
+    2048,
+    null
+   ],
+   "24": [
+    "DH",
+    "2048-bit MODP Group with 256-bit Prime Order Subgroup",
+    2048,
+    null
+   ],
+   "25": [
+    "ECDH",
+    "192-bit Random ECP Group",
+    192,
+    "P-192"
+   ],
+   "26": [
+    "ECDH",
+    "224-bit Random ECP Group",
+    224,
+    "P-224"
+   ],
+   "27": [
+    "ECDH",
+    "brainpoolP224r1",
+    224,
+    "brainpoolP224r1"
+   ],
+   "28": [
+    "ECDH",
+    "brainpoolP256r1",
+    256,
+    "brainpoolP256r1"
+   ],
+   "29": [
+    "ECDH",
+    "brainpoolP384r1",
+    384,
+    "brainpoolP384r1"
+   ],
+   "30": [
+    "ECDH",
+    "brainpoolP512r1",
+    512,
+    "brainpoolP512r1"
+   ],
+   "31": [
+    "X25519",
+    "Curve25519",
+    null,
+    null
+   ],
+   "32": [
+    "X448",
+    "Curve448",
+    null,
+    null
+   ]
+  }
+ },
+ "sizes": {
+  "key_size": {
+   "pattern": "key_size\\s*=\\s*(\\d{3,5})|(?<![A-Za-z])bits\\s*=\\s*(\\d{3,5})|(?<![A-Za-z])rsa(?P<sep>[:\\-_])(?P<named>\\d{3,5})(?![0-9])|\\bRSA_(?P<named2>\\d{3,5})\\b|(?<![A-Za-z])rsa_(?:len|bits|size)\\s*=\\s*(\\d{3,5})\\b|[\\\"'](?i:rsa)(\\d{3,5})[\\\"']|(?<![A-Za-z0-9])sha(?:1|256|384|512),rsa(\\d{3,5})(?![0-9])|GenerateKey\\([^)]*?(\\d{3,5})\\s*\\)|(?<![\\w\\\\])RSA::createKey\\(\\s*(\\d{3,5})\\s*\\)|\\bRSA_generate_key\\(\\s*(\\d{3,5})\\s*,|\\bRSA_generate_key(?:_ex)?\\(\\s*[^,]*,\\s*(\\d{3,5})|\\bRSAKey\\.generate\\(\\s*(?:bits\\s*=\\s*)?(\\d{3,5})\\b|[\\\"']algo[\\\"']\\s*:\\s*[\\\"']rsa[\\\"']\\s*,\\s*[\\\"']size[\\\"']\\s*:\\s*(\\d{3,5})\\b|[\\\"']size[\\\"']\\s*:\\s*(\\d{3,5})\\s*,\\s*[\\\"']algo[\\\"']\\s*:\\s*[\\\"']rsa[\\\"']|\\bkSecAttrKeySizeInBits(?:\\s+as\\s+String)?\\s*:\\s*(\\d{3,5})\\b|\\bgenrsa\\b[^\\n]*?(\\d{3,5})|EVP_PKEY_Q_keygen\\((?:[^)]|\\(size_t\\))*?(\\d{3,5})\\s*\\)|\\balgorithm\\s+rsa\\w*\\s+(\\d{3,5})\\b|\\bdnssec-keygen\\b[^\\n]*?\\s-b\\s+(\\d{3,5})\\b|\\brsa[-_]key[-_]size[\\\"'\\]]*\\s*[=:,]?\\s*[\\\"']?(\\d{3,5})|(?:\\.|\\b)initialize\\(\\s*(\\d{3,5})\\b|\\bRSA\\.(?:new|generate)\\(\\s*(\\d{3,5})\\b|\\bRsa::generate\\(\\s*(\\d{3,5})\\b|\\bRsaPrivateKey::new\\([^,]*,\\s*(\\d{3,5})\\b|\\bwc_MakeRsaKey\\([^,]*,\\s*(\\d{3,5})\\b|\\bEVP_RSA_gen\\(\\s*(\\d{3,5})\\b|set_rsa_keygen_bits\\([^,]*,\\s*(\\d{3,5})\\b|RSAKeyGenParameterSpec\\(\\s*(\\d{3,5})\\b|\\bRSA_generate_multi_prime_key\\(\\s*[^,]*,\\s*(\\d{3,5})\\b|\\bmbedtls_rsa_gen_key\\([^,]*,[^,]*,[^,]*,\\s*(\\d{3,5})\\b|\\bRSAKeyGenerationParameters\\([^,]*,[^,]*,\\s*(\\d{3,5})\\b|\\bgenerate_keypair\\(\\s*KeyType\\.RSA\\s*,\\s*(\\d{3,5})\\b|\\bRSA\\.Create\\(\\s*(\\d{3,5})\\s*\\)|\\b(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)\\(\\s*(\\d{3,5})\\s*[,)]|\\bNew-SelfSignedCertificate\\b[^\\n]*?\\s-KeyLength\\s+(\\d{3,5})\\b|\\bCryptGenKey\\s*\\([^,]*,[^,]*,\\s*\\(?\\s*(\\d{3,5})\\s*<<\\s*16\\b|\\bRSA(\\d{3,5})BIT_KEY\\b|\\bmodulusLength\\s*:\\s*(\\d{3,5})\\b|[\\\"']private_key_bits[\\\"']\\s*=>\\s*(\\d{3,5})\\b",
+   "flags": "i"
+  },
+  "key_size_generic": {
+   "pattern": "key_size\\s*=\\s*(\\d{3,5})|(?<![A-Za-z])bits\\s*=\\s*(\\d{3,5})|(?:\\.|\\b)initialize\\(\\s*(\\d{3,5})\\b|\\b(?:DSA|DH)\\.(?:new|generate)\\(\\s*(\\d{3,5})\\b|\\bcreateDiffieHellman\\(\\s*(\\d{3,5})\\b|set_dsa_paramgen_bits\\([^,]*,\\s*(\\d{3,5})\\b|set_dh_paramgen_prime_len\\([^,]*,\\s*(\\d{3,5})\\b|\\bDSA\\.Create\\(\\s*(\\d{3,5})\\s*\\)|\\b(?:DSACryptoServiceProvider|DSACng)\\(\\s*(\\d{3,5})\\s*[,)]|\\bCryptGenKey\\s*\\([^,]*,\\s*CALG_DH_(?:EPHEM|SF)\\s*,\\s*\\(?\\s*(\\d{3,5})\\s*<<\\s*16\\b|\\b(?:DSA|DH)_generate_parameters_ex\\(\\s*[^,]*,\\s*(\\d{3,5})\\b|\\b(?:wc_MakeDsaParameters|wc_DhGenerateParams)\\(\\s*[^,]*,\\s*(\\d{3,5})\\b|\\b(?:DH|DSA)GenParameterSpec\\(\\s*(\\d{3,5})\\b|\\bmodulusLength\\s*:\\s*(\\d{3,5})\\b|[\\\"']private_key_bits[\\\"']\\s*=>\\s*(\\d{3,5})\\b",
+   "flags": "i"
+  },
+  "modp_group": {
+   "pattern": "(?<![A-Za-z])modp(\\d{3,5})(?![0-9])",
+   "flags": "i"
+  },
+  "dh_named_group": {
+   "pattern": "\\bDH_get_(1024|2048)_(?:160|224|256)\\b|(?<![A-Za-z0-9])ffdhe(2048|3072|4096|6144|8192)(?![0-9])|(?<![A-Za-z0-9])modp_(1536|2048|3072|4096|6144|8192)\\b|_MODP_(1536|2048|3072|4096|6144|8192)_",
+   "flags": "i"
+  },
+  "cryptgenkey_hex": {
+   "pattern": "\\bCryptGenKey\\s*\\([^,]*,[^,]*,\\s*0x([0-9A-Fa-f]{1,4})0000\\b",
+   "flags": ""
+  },
+  "dkim_key": {
+   "pattern": "\\bp=([A-Za-z0-9+/]{40,}={0,2})",
+   "flags": "i"
+  },
+  "sizes": [
+   512,
+   768,
+   1024,
+   1536,
+   2048,
+   3072,
+   4096,
+   6144,
+   7680,
+   8192,
+   15360,
+   16384
+  ],
+  "digest_lengths": [
+   "256",
+   "384",
+   "512"
+  ],
+  "dnssec_curves": {
+   "ECDSA P-256 named by a DNSSEC algorithm (13, ECDSAP256SHA256)": [
+    "P-256",
+    256
+   ],
+   "ECDSA P-384 named by a DNSSEC algorithm (14, ECDSAP384SHA384)": [
+    "P-384",
+    384
+   ],
+   "ECDSA P-256 named by MCUboot (SIGN_EC256, a root-ec-p256 signing key)": [
+    "P-256",
+    256
+   ],
+   "ECDSA P-384 named by MCUboot (SIGN_EC384)": [
+    "P-384",
+    384
+   ],
+   "ECDH P-256 named by MCUboot (ENC_EC256, ECIES-P256 key encryption)": [
+    "P-256",
+    256
+   ]
+  },
+  "pairing_curves": {
+   "Pairing: the pairing-friendly curve BN254 (alt_bn128)": "BN254",
+   "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)": "BLS12-381"
+  }
+ },
+ "protocols": {
+  "tls_version": {
+   "pattern": "(?<![A-Za-z0-9])(?:TLSv1(?:[._-](\\d))?|SSLv(2|3)|tls\\.VersionTLS(1[0-3])|SslProtocols\\.Tls(1[123])?|SecurityProtocolType(?:\\.|\\]::)(?:(Ssl3)|Tls(1[123])?)|SslVersion::(?:(SSL3)|TLS1(?:_([0-3]))?)|version::TLS1([23])|MBEDTLS_SSL_VERSION_TLS1_([23])|PROTOCOL_TLSv1(?:_(\\d))?|TLS1_(\\d)_VERSION|TLS_?v?1\\.(\\d)|tls1\\.(\\d)|TLSV1_([0-3])|VersionTLS(1[0-3])|tlsv1-([0-3])|tls1-([0-3]))(?![A-Za-z0-9])",
+   "flags": ""
+  },
+  "tls_context": {
+   "pattern": "min_?version|max_?version|MinVersion|MaxVersion|ssl_protocols|(?:minimum|maximum)_version\\s*=|TLSVersion\\.|enabled-protocols|SSL(?:Proxy)?Protocol|set_ciphers|SslProtocols|protocol_version|SecurityProtocolType|set(?:Enabled)?Protocols\\s*\\(|jdk\\.tls\\.(?:client|server)\\.protocols|ssl_version\\s*=|_proto_version\\s*\\(|protocol_versions\\s*\\(|mbedtls_ssl_conf_(?:min|max)_tls_version|PROTOCOL_TLS|SSL_CTX_set_|supported_protocols|versions\\s*[:=]|ServerOptions|SSLContext|tls\\.Config|rustls|sslVersion|ssl-(?:min|max)-ver|ssl-default-(?:bind|server)-options|^\\s*protocols\\s+tls1\\.[0-3]|ssl-protocols|(?:min|max)ProtocolVersion|ssl_(?:min|max)_protocol|ssl\\.enabled\\.?protocols|ssl\\.(?:quorum\\.)?protocol\\s*=|^\\s*tls_version\\s*=|^\\s*set\\s+[\\w-]*ssl-versions\\s|^\\s*set\\s+ssl-(?:min|max)-proto-ver|(?:^\\s*|-o\\s+)(?:smtpd?|lmtp)_tls_(?:mandatory_)?protocols\\s*=",
+   "flags": "i"
+  },
+  "ssh_protocol": {
+   "pattern": "^\\s*Protocol\\s+(1|2|1,2|2,1)\\s*$|(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms)(?![A-Za-z])|^\\s*(?:Ciphers|MACs)\\s+\\S",
+   "flags": ""
+  },
+  "ssh_key_line": {
+   "pattern": "(?:^|[\\s\\\"'`(\\[{,=:])(?:ssh-(?:rsa|dss|ed25519|mldsa\\w*)|ecdsa-sha2-nistp\\d+|sk-\\S+)(?:-cert-v01@openssh\\.com)?(?:@openssh\\.com)?\\s+[A-Za-z0-9+/]{20,}",
+   "flags": ""
+  },
+  "version_macro": {
+   "pattern": "(?<![A-Za-z0-9_])(SSL[23]|TLS1(?:_[0-3])?)_VERSION(?![A-Za-z0-9_])",
+   "flags": ""
+  },
+  "deprecated_tls": [
+   "SSLv2",
+   "SSLv3",
+   "TLSv1.0",
+   "TLSv1.1"
+  ],
+  "method_function": {
+   "pattern": "(?<![A-Za-z0-9_])(?:wolf)?(SSLv3|TLSv1(?:_[123])?)_(?:client_|server_)?method(?![A-Za-z0-9_])",
+   "flags": ""
+  },
+  "ssl_protocol_all": {
+   "pattern": "^\\s*SSLProtocol\\s+(?:.*\\s)?\\+?all(?:\\s|$)",
+   "flags": "i"
+  },
+  "all_versions": [
+   "SSLv3",
+   "TLSv1.0",
+   "TLSv1.1",
+   "TLSv1.2",
+   "TLSv1.3"
+  ],
+  "bare_tls_version_setting": {
+   "pattern": "^\\s*(?:tls_(?:min|max)_version\\s*=\\s*[\\\"']?(?:1\\.|tls1)([0-3])[\\\"']?|tls-version-(?:min|max)\\s+1\\.([0-3])(?:\\s+or-highest)?)\\s*(?:#.*)?$",
+   "flags": ""
+  },
+  "protocol_words": [
+   "_version",
+   "tls",
+   "sslv",
+   "protocol",
+   "ssh-",
+   "ecdsa-sha2-",
+   "sk-",
+   "algorithms",
+   "pubkeyaccepted",
+   "ciphers",
+   "macs"
+  ],
+  "host_pattern_start": {
+   "pattern": "\\*[^\\s/*]",
+   "flags": ""
+  },
+  "comment_start": [
+   "#",
+   ";",
+   "//",
+   "--",
+   "/*",
+   "*"
+  ],
+  "seclevel_setting": {
+   "pattern": "@SECLEVEL\\s*=\\s*([0-5])(?!\\d)|\\bSSL(?:_CTX)?_set_security_level\\s*\\(\\s*[\\w>.-]+\\s*,\\s*([0-5])\\s*\\)",
+   "flags": ""
+  },
+  "seclevel_says": {
+   "0": "Everything is permitted",
+   "1": "a minimum of 80 bits of security: RSA, DSA and DH keys shorter than 1024 bits and ECC keys shorter than 160 bits are prohibited",
+   "2": "112 bits of security: RSA, DSA and DH keys shorter than 2048 bits and ECC keys shorter than 224 bits are prohibited",
+   "3": "128 bits of security: RSA, DSA and DH keys shorter than 3072 bits and ECC keys shorter than 256 bits are prohibited",
+   "4": "192 bits of security: RSA, DSA and DH keys shorter than 7680 bits and ECC keys shorter than 384 bits are prohibited",
+   "5": "256 bits of security: RSA, DSA and DH keys shorter than 15360 bits and ECC keys shorter than 512 bits are prohibited"
+  }
+ },
+ "kex": {
+  "static_rsa": {
+   "pattern": "(?<![A-Za-z0-9_-])(CAMELLIA128\\-GCM\\-SHA256|CAMELLIA256\\-GCM\\-SHA384|ARIA128\\-CBC\\-SHA256|ARIA128\\-GCM\\-SHA256|ARIA256\\-CBC\\-SHA384|ARIA256\\-GCM\\-SHA384|CAMELLIA128\\-SHA256|CAMELLIA256\\-SHA256|AES128\\-GCM\\-SHA256|AES256\\-GCM\\-SHA384|CAMELLIA128\\-SHA|CAMELLIA256\\-SHA|EXP\\-DES\\-CBC\\-SHA|EXP\\-RC2\\-CBC\\-MD5|AES128\\-SHA256|AES256\\-SHA256|DES\\-CBC3\\-SHA|IDEA\\-CBC\\-SHA|AES128\\-CCM8|AES256\\-CCM8|NULL\\-SHA256|SM4\\-CCM\\-SM3|SM4\\-GCM\\-SM3|DES\\-CBC\\-SHA|EXP\\-RC4\\-MD5|AES128\\-CCM|AES128\\-SHA|AES256\\-CCM|AES256\\-SHA|NULL\\-MD5|NULL\\-SHA|SEED\\-SHA|RC4\\-MD5|RC4\\-SHA|kRSA|RSA|TLS_RSA_WITH_[A-Z0-9_]+)(?![A-Za-z0-9_-])",
+   "flags": ""
+  },
+  "other_kex": [
+   "ADH",
+   "AECDH",
+   "DH",
+   "DHE",
+   "DHEPSK",
+   "ECDH",
+   "ECDHE",
+   "ECDHEPSK",
+   "EDH",
+   "EECDH",
+   "KDHE",
+   "KEDH",
+   "KEECDH",
+   "KPSK",
+   "KSRP",
+   "PSK",
+   "RSAPSK",
+   "SRP"
+  ],
+  "classical_groups": {
+   "x25519": "X25519",
+   "x448": "X448",
+   "p256": "ECDH",
+   "p384": "ECDH",
+   "p521": "ECDH",
+   "curvep256": "ECDH",
+   "curvep384": "ECDH",
+   "curvep521": "ECDH",
+   "secp256r1": "ECDH",
+   "secp384r1": "ECDH",
+   "secp521r1": "ECDH",
+   "prime256v1": "ECDH",
+   "brainpoolp256r1": "ECDH",
+   "brainpoolp384r1": "ECDH",
+   "brainpoolp512r1": "ECDH",
+   "brainpoolp256r1tls13": "ECDH",
+   "brainpoolp384r1tls13": "ECDH",
+   "brainpoolp512r1tls13": "ECDH",
+   "ffdhe2048": "DH",
+   "ffdhe3072": "DH",
+   "ffdhe4096": "DH",
+   "ffdhe6144": "DH",
+   "ffdhe8192": "DH",
+   "sect163k1": "ECDH",
+   "sect163r1": "ECDH",
+   "sect163r2": "ECDH",
+   "sect193r1": "ECDH",
+   "sect193r2": "ECDH",
+   "sect233k1": "ECDH",
+   "sect233r1": "ECDH",
+   "sect239k1": "ECDH",
+   "sect283k1": "ECDH",
+   "sect283r1": "ECDH",
+   "sect409k1": "ECDH",
+   "sect409r1": "ECDH",
+   "sect571k1": "ECDH",
+   "sect571r1": "ECDH",
+   "secp160k1": "ECDH",
+   "secp160r1": "ECDH",
+   "secp160r2": "ECDH",
+   "secp192k1": "ECDH",
+   "secp192r1": "ECDH",
+   "secp224k1": "ECDH",
+   "secp224r1": "ECDH",
+   "secp256k1": "ECDH",
+   "gc256a": "GOST R 34.10",
+   "gc256b": "GOST R 34.10",
+   "gc256c": "GOST R 34.10",
+   "gc256d": "GOST R 34.10",
+   "gc512a": "GOST R 34.10",
+   "gc512b": "GOST R 34.10",
+   "gc512c": "GOST R 34.10",
+   "curvesm2": "SM2"
+  },
+  "group_token": {
+   "pattern": "[A-Za-z][A-Za-z0-9_-]*",
+   "flags": ""
+  },
+  "group_constant": {
+   "pattern": "(?<![A-Za-z0-9_])(?:MBEDTLS_SSL_IANA_TLS_GROUP_|WOLFSSL_ECC_|SSL_GROUP_|kx_group::)([A-Z][A-Z0-9_]*)(?![A-Za-z0-9_])",
+   "flags": ""
+  },
+  "constant_definition": {
+   "pattern": "^\\s*#\\s*define\\b|^\\s*[A-Z][A-Z0-9_]*\\s*=\\s*(?:0x)?\\d",
+   "flags": ""
+  },
+  "tls_group_setting": {
+   "pattern": "ssl_ecdh_curve|set_ecdh_curve|ecdhCurve(?![A-Za-z0-9_])|ecdh_curves|(?:(?:proxy_|grpc_|uwsgi_)?ssl_conf_command|SSLOpenSSLConfCmd)\\s+(?:groups|curves)|^\\s*(?:groups|curves)\\s*=|CurvePreferences|namedGroups|set1_(?:groups|curves)|supported_groups|ssl-default-(?:bind|server)-curves|ssl-ecdh-curve\\s*:|^\\s*ssl_curve_list\\s*=|^\\s*(?:--)?(?:tls-groups|ecdh-curve)[ \\t]+|^\\s*curves(?=(?:\\s+[a-z][a-z0-9]*\\d[a-z0-9]*)+\\s*$)|^\\s*tls_(?:eecdh_auto_curves|ffdhe_auto_groups)\\s*=",
+   "flags": "i"
+  },
+  "haproxy_line": {
+   "pattern": "^\\s*(?:bind|server|default-server)\\s",
+   "flags": ""
+  },
+  "haproxy_curves": {
+   "pattern": "(?<=\\s)curves(?=\\s)",
+   "flags": ""
+  },
+  "classical_ssh_kex": {
+   "curve25519-sha256": "X25519",
+   "curve25519-sha256@libssh.org": "X25519",
+   "ecdh-sha2-nistp256": "ECDH",
+   "ecdh-sha2-nistp384": "ECDH",
+   "ecdh-sha2-nistp521": "ECDH",
+   "diffie-hellman-group1-sha1": "DH",
+   "diffie-hellman-group14-sha1": "DH",
+   "diffie-hellman-group14-sha256": "DH",
+   "diffie-hellman-group16-sha512": "DH",
+   "diffie-hellman-group18-sha512": "DH",
+   "diffie-hellman-group-exchange-sha1": "DH",
+   "diffie-hellman-group-exchange-sha256": "DH"
+  },
+  "ssh_kex_setting": {
+   "pattern": "\\bKexAlgorithms\\b\\s*(?:=\\s*|\\s+)([^\\s\\\"']+)",
+   "flags": "i"
+  }
+ },
+ "ci": {
+  "signing": [
+   [
+    "gpg_sign",
+    {
+     "pattern": "\\bgpg2?\\b[^|;&\\n]*?\\s(?:--detach-sign|--sign|--clear-?sign|-[aequvz]*[sb][aequvzsb]*)(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_sign",
+    {
+     "pattern": "\\bopenssl\\s+(dgst|smime|cms|sha(?:1|224|256|384|512)|sha3-\\d{3}|sha512-2(?:24|56)|md5|sm3|ripemd160|blake2[bs]\\d+)\\b.*-sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "cosign_sign",
+    {
+     "pattern": "\\bcosign\\s+sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "signtool_sign",
+    {
+     "pattern": "\\bsigntool(?:\\.exe)?\\\"?\\s+sign\\b",
+     "flags": "i"
+    }
+   ],
+   [
+    "jarsigner",
+    {
+     "pattern": "\\bjarsigner\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "codesign",
+    {
+     "pattern": "(?:^|[\\s;&|(/\\\"'])codesign\\s+-",
+     "flags": ""
+    }
+   ],
+   [
+    "sbsign",
+    {
+     "pattern": "\\bsbsign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "pesign",
+    {
+     "pattern": "\\bpesign\\b.*\\s(?:-s|--sign)(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "kmodsign",
+    {
+     "pattern": "\\bkmodsign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "evmctl_sign",
+    {
+     "pattern": "\\bevmctl\\b.*\\s(?:ima_sign|sign_hash|sign)(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "kernel_sign_file",
+    {
+     "pattern": "(?:^|[\\s/])sign-file\\s+(?:-\\w+\\s+)*\\w+\\s+\\S+\\s+\\S+",
+     "flags": ""
+    }
+   ],
+   [
+    "mkimage_sign",
+    {
+     "pattern": "\\bmkimage\\b[^|;&\\n]*\\s(?:-[kKG]|--key-(?:dir|file|dest))(?=[\\s=]|$)|\\bmkimage\\b[^|;&\\n]*\\s-G\\S",
+     "flags": ""
+    }
+   ],
+   [
+    "binman_sign",
+    {
+     "pattern": "\\bbinman\\s+sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "imgtool_sign",
+    {
+     "pattern": "\\bimgtool(?:\\.py)?\\s+sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "tpm2_sign",
+    {
+     "pattern": "\\btpm2_sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "pkcs11_tool_sign",
+    {
+     "pattern": "\\bpkcs11-tool\\b[^|;&\\n]*\\s(?:--sign|-s)(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_sign",
+    {
+     "pattern": "\\bopenssl\\s+pkeyutl\\b[^|;&\\n]*\\s-sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "set_authenticodesignature",
+    {
+     "pattern": "\\bSet-AuthenticodeSignature\\b",
+     "flags": "i"
+    }
+   ],
+   [
+    "mage_sign",
+    {
+     "pattern": "\\bmage(?:\\.exe)?\\\"?\\s+(?:[^|;&\\n]*\\s)?-Sign\\b",
+     "flags": "i"
+    }
+   ],
+   [
+    "nuget_sign",
+    {
+     "pattern": "\\b(?:dotnet\\s+)?nuget(?:\\.exe)?\\s+sign\\b",
+     "flags": "i"
+    }
+   ],
+   [
+    "sn_sign",
+    {
+     "pattern": "(?:^|[\\s&\\\"'(])sn(?:\\.exe)?\\\"?\\s+-Ra?(?=\\s)",
+     "flags": ""
+    }
+   ],
+   [
+    "strong_name_sign",
+    {
+     "pattern": "<SignAssembly\\b[^>]*>\\s*true\\s*</SignAssembly>",
+     "flags": "i"
+    }
+   ],
+   [
+    "notation_sign",
+    {
+     "pattern": "\\bnotation\\s+sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "minisign_sign",
+    {
+     "pattern": "\\bminisign\\b[^|;&\\n]*?\\s-[A-Za-z]*S[A-Za-z]*(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "ssh_keygen_sign",
+    {
+     "pattern": "\\bssh-keygen\\b[^|;&\\n]*\\s-Y\\s+sign\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "sigstore_action",
+    {
+     "pattern": "\\buses:\\s*[\\\"']?(?:sigstore/gh-action-sigstore-python|actions/attest(?:-build-provenance)?)@",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_cert_sign",
+    {
+     "pattern": "\\bopenssl\\s+x509\\b(?=[^|;&\\n]*\\s-(?:key|signkey|CA|CAkey)(?:\\s|=))",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_cert_sign",
+    {
+     "pattern": "\\bopenssl\\s+ca(?=\\s|$)(?![^|;&\\n]*\\s-(?:revoke|status|updatedb)\\b)",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_cert_sign",
+    {
+     "pattern": "\\bopenssl\\s+req\\b(?=[^|;&\\n]*\\s-(?:x509|CA)(?:\\s|=|$))",
+     "flags": ""
+    }
+   ],
+   [
+    "usign_sign",
+    {
+     "pattern": "\\busign\\b[^|;&\\n]*\\s-S(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "signify_sign",
+    {
+     "pattern": "\\bsignify(?:-openbsd)?\\b[^|;&\\n]*\\s-S[enz]*(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "ucert_sign",
+    {
+     "pattern": "\\bucert\\b[^|;&\\n]*\\s-[AI](?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "fwtool_sign",
+    {
+     "pattern": "\\bfwtool\\b[^|;&\\n]*\\s-S(?=\\s)",
+     "flags": ""
+    }
+   ],
+   [
+    "apk_sign",
+    {
+     "pattern": "\\bapk\\s+(?:[^|;&\\n]*[\\s,])?--sign(?:-key)?(?=[\\s=])",
+     "flags": ""
+    }
+   ]
+  ],
+  "encryption": [
+   [
+    "gpg_encrypt",
+    {
+     "pattern": "\\bgpg2?\\b[^|;&\\n]*?\\s(?:--encrypt|-[asuvzrb]*e[asuvzrb]*)(?=\\s|$)",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_smime_encrypt",
+    {
+     "pattern": "\\bopenssl\\s+(?:smime|cms)\\b[^|;&\\n]*\\s-encrypt\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "openssl_pkeyutl_encrypt",
+    {
+     "pattern": "\\bopenssl\\s+pkeyutl\\b[^|;&\\n]*\\s-encrypt\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "age_encrypt",
+    {
+     "pattern": "(?:^|[\\s|;&(])age\\s+(?:[^|;&\\n]*\\s)?(?:-r|--recipient|-R|--recipients-file)(?=[\\s=])",
+     "flags": ""
+    }
+   ]
+  ],
+  "windows_tools": [
+   "mage_sign",
+   "nuget_sign",
+   "set_authenticodesignature",
+   "sn_sign",
+   "strong_name_sign"
+  ],
+  "script_comment": {
+   "pattern": "^\\s*(?:#|::|@?rem\\b|<!--)",
+   "flags": "i"
+  },
+  "signing_digest": {
+   "signtool_sign": {
+    "pattern": "\\s/fd\\s+\\\"?([A-Za-z0-9-]+)",
+    "flags": ""
+   },
+   "set_authenticodesignature": {
+    "pattern": "\\s-HashAlgorithm\\s+[\\\"']?([A-Za-z0-9-]+)",
+    "flags": "i"
+   },
+   "mage_sign": {
+    "pattern": "\\s-(?:a|Algorithm)\\s+(sha1|sha256)RSA\\b",
+    "flags": "i"
+   },
+   "nuget_sign": {
+    "pattern": "\\s(?:-HashAlgorithm|--hash-algorithm)\\s+[\\\"']?([A-Za-z0-9-]+)",
+    "flags": "i"
+   }
+  },
+  "strong_name_modes": [
+   [
+    "delay_sign",
+    {
+     "pattern": "<DelaySign\\b[^>]*>\\s*true\\s*</DelaySign>",
+     "flags": "i"
+    }
+   ],
+   [
+    "public_sign",
+    {
+     "pattern": "<PublicSign\\b[^>]*>\\s*true\\s*</PublicSign>",
+     "flags": "i"
+    }
+   ]
+  ],
+  "signing_script_extensions": [
+   ".bash",
+   ".bat",
+   ".cmd",
+   ".csproj",
+   ".ksh",
+   ".mk",
+   ".props",
+   ".ps1",
+   ".psm1",
+   ".sh",
+   ".targets",
+   ".vbproj",
+   ".vcxproj",
+   ".zsh"
+  ],
+  "public_key_encryption": "public-key encryption to a key not in these files"
+ },
+ "cbom": {
+  "primitive_by_kind": {
+   "signature": "signature",
+   "key_exchange": "key-agree",
+   "public_key": "pke"
+  },
+  "kem_families": [
+   "BIKE",
+   "Classic McEliece",
+   "FrodoKEM",
+   "HQC",
+   "Kyber",
+   "ML-KEM",
+   "NTRU",
+   "SIKE",
+   "SMAUG-T"
+  ],
+  "primitive_by_family": {
+   "ECVRF": "other",
+   "Pairing": "other",
+   "MD5": "hash",
+   "SHA1": "hash",
+   "DES": "block-cipher",
+   "3DES": "block-cipher",
+   "RC4": "stream-cipher",
+   "RC2": "block-cipher",
+   "MD2": "hash",
+   "MD4": "hash",
+   "SHA-224": "hash",
+   "SHA3-224": "hash",
+   "AES-ECB": "block-cipher",
+   "PPK (RFC 8784)": "other",
+   "MTC": "other"
+  },
+  "oid_by_family": {
+   "RSA": "1.2.840.113549.1.1.1",
+   "DSA": "1.2.840.10040.4.1",
+   "DH": "1.2.840.10046.2.1",
+   "EC": "1.2.840.10045.2.1",
+   "X25519": "1.3.101.110",
+   "X448": "1.3.101.111",
+   "Ed25519": "1.3.101.112",
+   "Ed448": "1.3.101.113",
+   "MD5": "1.2.840.113549.2.5",
+   "SHA1": "1.3.14.3.2.26"
+  },
+  "pqc_category": [
+   [
+    [
+     "ML-KEM",
+     "512"
+    ],
+    1
+   ],
+   [
+    [
+     "ML-KEM",
+     "768"
+    ],
+    3
+   ],
+   [
+    [
+     "ML-KEM",
+     "1024"
+    ],
+    5
+   ],
+   [
+    [
+     "ML-DSA",
+     "44"
+    ],
+    2
+   ],
+   [
+    [
+     "ML-DSA",
+     "65"
+    ],
+    3
+   ],
+   [
+    [
+     "ML-DSA",
+     "87"
+    ],
+    5
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-128s"
+    ],
+    1
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-128f"
+    ],
+    1
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-192s"
+    ],
+    3
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-192f"
+    ],
+    3
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-256s"
+    ],
+    5
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHA2-256f"
+    ],
+    5
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-128s"
+    ],
+    1
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-128f"
+    ],
+    1
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-192s"
+    ],
+    3
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-192f"
+    ],
+    3
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-256s"
+    ],
+    5
+   ],
+   [
+    [
+     "SLH-DSA",
+     "SHAKE-256f"
+    ],
+    5
+   ]
+  ],
+  "shor_broken": [
+   "BLS",
+   "DH",
+   "DSA",
+   "EC",
+   "ECDH",
+   "ECDSA",
+   "ECVRF",
+   "Ed25519",
+   "Ed448",
+   "EdDSA",
+   "ElGamal",
+   "GOST R 34.10",
+   "Pairing",
+   "RSA",
+   "SM2",
+   "Schnorr",
+   "X25519",
+   "X3DH",
+   "X448",
+   "XEdDSA"
+  ],
+  "ifc_ffc_strength": {
+   "1024": 80,
+   "2048": 112,
+   "3072": 128,
+   "7680": 192,
+   "15360": 256
+  },
+  "ifc_ffc": [
+   "DH",
+   "DSA",
+   "ElGamal",
+   "RSA"
+  ],
+  "ecc": [
+   "EC",
+   "ECDH",
+   "ECDSA"
+  ],
+  "ecc_strength": [
+   [
+    512,
+    256
+   ],
+   [
+    384,
+    192
+   ],
+   [
+    256,
+    128
+   ],
+   [
+    224,
+    112
+   ],
+   [
+    160,
+    80
+   ]
+  ],
+  "fixed_strength": {
+   "X25519": 128,
+   "Ed25519": 128,
+   "X448": 224,
+   "Ed448": 224,
+   "SHA-224": 112,
+   "SHA3-224": 112
+  },
+  "fixed_curve": {
+   "X25519": "Curve25519",
+   "X448": "Curve448",
+   "Ed25519": "Ed25519",
+   "Ed448": "Ed448"
+  },
+  "fixed_size": {
+   "MD2": 128,
+   "MD4": 128,
+   "MD5": 128,
+   "SHA1": 160,
+   "SHA-224": 224,
+   "SHA3-224": 224,
+   "DES": 56,
+   "X25519": 256,
+   "X448": 448,
+   "Ed25519": 256,
+   "Ed448": 456
+  },
+  "group_size": {
+   "pattern": "(?i)^(?:(?:secp|prime|nistp|p-?)(192|224|256|384|521)(?:r1|v1)?|brainpoolp(256|384|512)r1(?:tls13)?|ffdhe(2048|3072|4096|6144|8192)|ecdh-sha2-nistp(256|384|521)|(x25519|curve25519(?:-sha256(?:@libssh\\.org)?)?)|(x448|curve448(?:-sha512)?)|diffie-hellman-group(1|14|15|16|17|18)-sha(?:1|256|512))$",
+   "flags": "i"
+  },
+  "ssh_modp": {
+   "1": 1024,
+   "14": 2048,
+   "15": 3072,
+   "16": 4096,
+   "17": 6144,
+   "18": 8192
+  },
+  "functions_by_primitive": {
+   "signature": [
+    "keygen",
+    "sign",
+    "verify"
+   ],
+   "kem": [
+    "keygen",
+    "encapsulate",
+    "decapsulate"
+   ],
+   "key-agree": [
+    "keygen",
+    "keyderive"
+   ],
+   "hash": [
+    "digest"
+   ],
+   "block-cipher": [
+    "encrypt",
+    "decrypt"
+   ],
+   "stream-cipher": [
+    "encrypt",
+    "decrypt"
+   ]
+  },
+  "functions_by_family": {
+   "RSA": [
+    "keygen",
+    "encrypt",
+    "decrypt",
+    "sign",
+    "verify"
+   ],
+   "ElGamal": [
+    "keygen",
+    "encrypt",
+    "decrypt"
+   ]
+  },
+  "protocol_fields": [
+   "security_policy",
+   "policy_status",
+   "policy",
+   "allows_versions",
+   "post_quantum",
+   "default_applied",
+   "product",
+   "fragmentation",
+   "fragmentation_default",
+   "udp_setting",
+   "udp_size",
+   "included_by",
+   "listener",
+   "library_defaults",
+   "peer_verification",
+   "pinning",
+   "pins",
+   "pin_digest",
+   "pin_expiration",
+   "verification_setting",
+   "dnssec_algorithm",
+   "dnssec_mnemonic",
+   "recipient_family",
+   "hndl",
+   "key_exchange",
+   "policy_known",
+   "setting",
+   "tls_disabled",
+   "weak_crypto_allowed",
+   "channel",
+   "channel_type",
+   "tls_not_established",
+   "default_setting",
+   "default_value",
+   "firmware",
+   "defaults_documented_for",
+   "defaults_applied",
+   "defaults_not_evaluated",
+   "key_size_floor",
+   "weak_floor",
+   "insecure_renegotiation",
+   "profile",
+   "profile_algorithms",
+   "profile_source",
+   "profile_basis",
+   "security_suite",
+   "security_profile",
+   "security_enable",
+   "protection_off",
+   "profile_mismatch",
+   "profile_named_at"
+  ],
+  "cdx_protocols": [
+   "ike",
+   "ipsec",
+   "ssh",
+   "sstp",
+   "tls",
+   "wpa"
+  ],
+  "provider_validation": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed",
+  "window_not_carried": "not carried in the CBOM: the read time differs on every run and would make two documents of one unchanged tree differ; it is in the scan result's coverage.window",
+  "target_basis": "the scanned folder's own name; its absolute path is not carried in the CBOM (it names the machine and differs between two places that hold one tree); it is in the scan result's coverage.corpus.target",
+  "carried": [
+   "qrp:build_states",
+   "qrp:classification_if_used",
+   "qrp:fallback_beside_hybrid",
+   "qrp:identifier_only",
+   "qrp:named_without_a_call",
+   "qrp:not_built_by_default",
+   "qrp:not_enabled",
+   "qrp:not_negotiable_by",
+   "qrp:provider_configuration",
+   "qrp:provider_pins",
+   "qrp:provider_validation",
+   "qrp:providers",
+   "qrp:standalone_pqc",
+   "qrp:verified_after_only"
+  ],
+  "curve_bits": {
+   "p-192": 192,
+   "secp192r1": 192,
+   "prime192v1": 192,
+   "p-224": 224,
+   "secp224r1": 224,
+   "p-256": 256,
+   "secp256r1": 256,
+   "prime256v1": 256,
+   "secp256k1": 256,
+   "brainpoolp256r1": 256,
+   "p-384": 384,
+   "secp384r1": 384,
+   "brainpoolp384r1": 384,
+   "p-521": 521,
+   "secp521r1": 521,
+   "brainpoolp512r1": 512
+  },
+  "tls_hybrids": [
+   "MLKEM1024X448",
+   "MLKEM512X25519",
+   "SecP256r1Kyber768Draft00",
+   "SecP256r1MLKEM512",
+   "SecP256r1MLKEM768",
+   "SecP384r1MLKEM1024",
+   "X25519Kyber768Draft00",
+   "X25519MLKEM768",
+   "curveSM2MLKEM768"
+  ],
+  "not_algorithms": [
+   "private_key",
+   "public_key_encryption",
+   "signing_command"
+  ],
+  "composites": {
+   "id-MLDSA44-RSA2048-PSS-SHA256": [
+    "1.3.6.1.5.5.7.6.37",
+    "SHA256"
+   ],
+   "id-MLDSA44-RSA2048-PKCS15-SHA256": [
+    "1.3.6.1.5.5.7.6.38",
+    "SHA256"
+   ],
+   "id-MLDSA44-Ed25519-SHA512": [
+    "1.3.6.1.5.5.7.6.39",
+    "SHA512"
+   ],
+   "id-MLDSA44-ECDSA-P256-SHA256": [
+    "1.3.6.1.5.5.7.6.40",
+    "SHA256"
+   ],
+   "id-MLDSA65-RSA3072-PSS-SHA512": [
+    "1.3.6.1.5.5.7.6.41",
+    "SHA512"
+   ],
+   "id-MLDSA65-RSA3072-PKCS15-SHA512": [
+    "1.3.6.1.5.5.7.6.42",
+    "SHA512"
+   ],
+   "id-MLDSA65-RSA4096-PSS-SHA512": [
+    "1.3.6.1.5.5.7.6.43",
+    "SHA512"
+   ],
+   "id-MLDSA65-RSA4096-PKCS15-SHA512": [
+    "1.3.6.1.5.5.7.6.44",
+    "SHA512"
+   ],
+   "id-MLDSA65-ECDSA-P256-SHA512": [
+    "1.3.6.1.5.5.7.6.45",
+    "SHA512"
+   ],
+   "id-MLDSA65-ECDSA-P384-SHA512": [
+    "1.3.6.1.5.5.7.6.46",
+    "SHA512"
+   ],
+   "id-MLDSA65-ECDSA-brainpoolP256r1-SHA512": [
+    "1.3.6.1.5.5.7.6.47",
+    "SHA512"
+   ],
+   "id-MLDSA65-Ed25519-SHA512": [
+    "1.3.6.1.5.5.7.6.48",
+    "SHA512"
+   ],
+   "id-MLDSA87-ECDSA-P384-SHA512": [
+    "1.3.6.1.5.5.7.6.49",
+    "SHA512"
+   ],
+   "id-MLDSA87-ECDSA-brainpoolP384r1-SHA512": [
+    "1.3.6.1.5.5.7.6.50",
+    "SHA512"
+   ],
+   "id-MLDSA87-Ed448-SHAKE256": [
+    "1.3.6.1.5.5.7.6.51",
+    "SHAKE256/64"
+   ],
+   "id-MLDSA87-RSA3072-PSS-SHA512": [
+    "1.3.6.1.5.5.7.6.52",
+    "SHA512"
+   ],
+   "id-MLDSA87-RSA4096-PSS-SHA512": [
+    "1.3.6.1.5.5.7.6.53",
+    "SHA512"
+   ],
+   "id-MLDSA87-ECDSA-P521-SHA512": [
+    "1.3.6.1.5.5.7.6.54",
+    "SHA512"
+   ]
+  },
+  "tls_setting_note": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+  "pq_operation_families": [
+   "AIMer",
+   "BIKE",
+   "CROSS",
+   "CSIDH/CTIDH",
+   "Classic McEliece",
+   "Dilithium round 3",
+   "FAEST",
+   "Falcon",
+   "FrodoKEM",
+   "Generalized XMSS",
+   "HAETAE",
+   "HAWK",
+   "HQC",
+   "HSS/LMS",
+   "Kyber",
+   "MAYO",
+   "MIKE",
+   "ML-DSA",
+   "ML-DSA-44-Ed25519 experimental",
+   "ML-KEM",
+   "MQOM",
+   "NTRU",
+   "QR-UOV",
+   "Rainbow",
+   "SDitH",
+   "SIKE",
+   "SLH-DSA",
+   "SMAUG-T",
+   "SNOVA",
+   "SPHINCS+ round 3",
+   "SQIsign",
+   "UOV",
+   "XMSS"
+  ],
+  "spec_version": "1.6"
+ },
+ "coverage_text": {
+  "axes": {
+   "reached": "whether the instrument opened the file; measurable by the instrument about itself, and confessed when it fails",
+   "answered": "whether what was present was found; NOT measurable by the instrument about itself, because a silent rule and an absent algorithm produce the same output. Only a control licenses a figure on this axis"
+  },
+  "out_of_scope_by_design": {
+   "what": [
+    "symmetric ciphers (AES, ChaCha20) and their key sizes",
+    "hashes and MACs for integrity (SHA-2, SHA-3, HMAC); MD5, SHA-1, DES, 3DES and RC4 are named where found, as broken or deprecated",
+    "key derivation (PBKDF2, scrypt, Argon2, HKDF) and where a key was derived from",
+    "random number generation as a finding (SecureRandom, DRBG, os.urandom, secrets, math/rand, a remote entropy service): the generators the code calls are listed in `randomness` as context, not findings (rows 531, 539), and the entropy behind them, the quality of a seed and the statistical quality of output are not read (randomness.not_read); os.urandom(n), secrets.token_bytes(n) and get_random_bytes(n) are read for one thing more, the size of a symmetric key an RSA key wraps",
+    "properties of the implementation: constant time, zeroization of secrets, side channels and the generated code a compiler makes from the source; a call to zeroize() or an inlining attribute is not read as one, and a build profile (opt-level, target) is not reported"
+   ],
+   "meaning": "not read: this instrument reports the public-key cryptography a cryptographically relevant quantum computer would break. A file that holds only these is read and gives no row; that is the scope, not a finding of absence",
+   "mandates": "four --mandate documents date symmetric or hash algorithms (cnsa-2.0, au-ism, ca-cccs, nist-ir-8547); their block says symmetric: not_established"
+  },
+  "control_absent": {
+   "none_held": "no corpus with independently established contents exists for this instrument; nothing here claims the second axis",
+   "not_run": "a control exists and was not run in this window",
+   "stale": "the control was last run against a different instrument, so it does not license figures produced by this one"
+  },
+  "not_run": {
+   "ran": false,
+   "name": "robustness on known patterns",
+   "feeds": "nothing: claims.control.held and the CBOM's compositions[].aggregate are not read from this block",
+   "how": "qrp-mcp control PATH --seed N, or qrp-mcp scan PATH --control-seed N"
+  },
+  "pin_absent": {
+   "no_checkout": "installed rather than checked out; no commit exists to name, and the version is the only identifier available",
+   "not_a_repository": "a source tree not under version control; a commit could exist and does not",
+   "vcs_unavailable": "git could not be run here; a pin may exist and was not reachable from this run",
+   "not_tracked": "inside a repository that does not track this directory (ignored or untracked); the repository's commit does not describe it"
+  },
+  "disarmed": [
+   "core.fsmonitor=false",
+   "core.untrackedCache=false",
+   "core.hooksPath=nul",
+   "log.showSignature=false",
+   "protocol.allow=never",
+   "safe.bareRepository=explicit"
+  ],
+  "repo_program_keys": "^(filter\\..*\\.(clean|smudge|process)|diff\\..*\\.(textconv|command)|diff\\.external|core\\.fsmonitor|core\\.hookspath)$",
+  "repo_scopes": [
+   "local",
+   "worktree"
+  ],
+  "reasons": {
+   "type_not_claimed": "the tool does not claim this file type; a declared boundary, not a failure",
+   "unreadable": "opened and could not be read; attempted and failed",
+   "symlink_not_followed": "a symbolic link, not followed: its target is chosen by the scanned tree rather than by the caller",
+   "report_document": "a report about cryptography -- a CycloneDX document, a SARIF log, a qrp-mcp result or baseline -- recognised by its content and not matched: what a tool wrote about some code is not that code (ZA-OPRAVYANE row 144)",
+   "claimed_but_not_decoded": "a claimed file type that was read and gave up no algorithm: encrypted content, or a structure this tool does not parse",
+   "material_not_parsed": "read, and a certificate, key or bundle in it did not parse; each such block is named with its line and reason, and what the rest of the file gave is reported",
+   "excluded_by_config": "excluded by the owner's configuration file; present and not read"
+  },
+  "supplier_declaration": "a CycloneDX document another tool wrote: a supplier's declaration about its product, not a measurement of this code. It belongs in a report as a declaration (in a DORA report, an `--ingest` step), named as declared by the supplier",
+  "link_stub": "a symbolic link in git (index mode 120000) checked out as a text file holding its target, as git does with core.symlinks=false; counted as the link is",
+  "excluded_paths_listed": 50
+ },
+ "remediation": {
+  "by_family": {
+   "X25519": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "X448": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "ECDH": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "DH": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "X3DH": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "ECDSA": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "EdDSA": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "Ed25519": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "Ed448": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "DSA": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "GOST R 34.10": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "XEdDSA": {
+    "options": [
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "ECVRF": {
+    "options": [],
+    "note": "No replacement is named: the standards this tool cites define post-quantum key establishment and signatures, not a verifiable random function, and a signature scheme does not give a VRF's unique, verifiable output. This is a protocol choice. (Design judgement, not a statement of the standards.)",
+    "standards": []
+   },
+   "Pairing": {
+    "options": [],
+    "note": "No replacement is named: the standards this tool cites define post-quantum key establishment and signatures, not a proof system or a polynomial commitment. Post-quantum alternatives exist in research and in production (hash-based proof systems such as STARKs with FRI; lattice-based commitments), and moving to one changes the circuit, the verifier and the trusted setup. This is a protocol choice. (Design judgement, not a statement of the standards.)",
+    "standards": []
+   },
+   "RSA": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "The scan does not tell whether this key is used to establish keys or to sign; the replacement depends on that. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "EC": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "The scan does not tell whether this key is used to establish keys or to sign; the replacement depends on that. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "SM2": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "The scan does not tell whether this key is used to establish keys or to sign; the replacement depends on that. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "ElGamal": {
+    "options": [
+     {
+      "use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)",
+      "for": "key establishment",
+      "standards": [
+       "FIPS 203",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+      "for": "signatures",
+      "standards": [
+       "FIPS 204",
+       "FIPS 205",
+       "NIST IR 8547"
+      ]
+     },
+     {
+      "use": "LMS/HSS or XMSS",
+      "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+      "standards": [
+       "SP 800-208"
+      ]
+     }
+    ],
+    "note": "The scan does not tell whether this key is used to establish keys or to sign; the replacement depends on that. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+   },
+   "BLS": {
+    "options": [],
+    "note": "No approved drop-in replacement: BLS signatures are chosen for aggregation, which none of the approved post-quantum signatures offers. ML-DSA or SLH-DSA replace the signature, not the property; this is a protocol redesign. (Design judgement, not a statement of the standards.)",
+    "standards": [
+     "FIPS 204",
+     "FIPS 205"
+    ]
+   },
+   "Schnorr": {
+    "options": [],
+    "note": "No approved drop-in replacement: Schnorr signatures are usually chosen for aggregation or threshold schemes, which none of the approved post-quantum signatures offers as such. ML-DSA or SLH-DSA replace the signature, not the property; this is a protocol redesign. (Design judgement, not a statement of the standards.)",
+    "standards": [
+     "FIPS 204",
+     "FIPS 205"
+    ]
+   }
+  },
+  "weak": {
+   "MD5": {
+    "use": "SHA-256 or SHA-3-256 (SHA-384/512 for higher strength)",
+    "standards": [
+     "RFC 6151",
+     "NIST IR 8547"
+    ],
+    "note": "RFC 6151: not acceptable where collision resistance is required; HMAC-MD5 is less urgent but should go too."
+   },
+   "SHA1": {
+    "use": "SHA-256 or SHA-3-256",
+    "standards": [
+     "SP 800-131A r2",
+     "NIST IR 8547"
+    ],
+    "note": "Disallowed for signature generation; verification allowed for legacy use."
+   },
+   "RC4": {
+    "use": "AES-GCM (or ChaCha20-Poly1305 where the protocol offers it)",
+    "standards": [
+     "RFC 7465",
+     "NIST IR 8547"
+    ],
+    "note": "TLS must not negotiate RC4."
+   },
+   "DES": {
+    "use": "AES (AES-256 for long-lived data)",
+    "standards": [
+     "FIPS 46-3",
+     "NIST IR 8547"
+    ],
+    "note": "The DES standard was withdrawn in 2005."
+   },
+   "3DES": {
+    "use": "AES (AES-256 for long-lived data)",
+    "standards": [
+     "SP 800-131A r2",
+     "NIST IR 8547"
+    ],
+    "note": "Three-key TDEA encryption is disallowed after 2023; decryption for legacy use only."
+   },
+   "TRIPLEDES": {
+    "use": "AES (AES-256 for long-lived data)",
+    "standards": [
+     "SP 800-131A r2",
+     "NIST IR 8547"
+    ],
+    "note": "Three-key TDEA encryption is disallowed after 2023; decryption for legacy use only."
+   }
+  },
+  "unstandardised_pqc": {
+   "use": "a standardised scheme: ML-KEM for key establishment, ML-DSA or SLH-DSA for signatures",
+   "standards": [
+    "FIPS 203",
+    "FIPS 204",
+    "FIPS 205"
+   ],
+   "note": "This post-quantum scheme is not a NIST standard and is reported as unsafe; do not count it as quantum-resistant."
+  },
+  "hybrid": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2).",
+  "weak_rsa": "Two steps. Now: at least 2048 bits (SP 800-131A r2 disallows len(n) < 2048 for signature generation). Then: a post-quantum replacement, below.",
+  "sources": {
+   "FIPS 203": [
+    "ML-KEM, final, 13 August 2024",
+    "https://csrc.nist.gov/pubs/fips/203/final"
+   ],
+   "FIPS 204": [
+    "ML-DSA, final, 13 August 2024",
+    "https://csrc.nist.gov/pubs/fips/204/final"
+   ],
+   "FIPS 205": [
+    "SLH-DSA, final, 13 August 2024",
+    "https://csrc.nist.gov/pubs/fips/205/final"
+   ],
+   "SP 800-208": [
+    "LMS/HSS and XMSS/XMSS^MT, final",
+    "https://csrc.nist.gov/pubs/sp/800/208/final"
+   ],
+   "NIST IR 8547": [
+    "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+    "https://doi.org/10.6028/NIST.IR.8547"
+   ],
+   "SP 800-131A r2": [
+    "Transitioning the Use of Cryptographic Algorithms and Key Lengths, final: RSA len(n) < 2048 disallowed for signature generation; three-key TDEA encryption disallowed after 2023; SHA-1 disallowed for signature generation",
+    "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
+   ],
+   "RFC 6151": [
+    "MD5 is no longer acceptable where collision resistance is required",
+    "https://www.rfc-editor.org/rfc/rfc6151"
+   ],
+   "RFC 7465": [
+    "Prohibiting RC4 Cipher Suites in TLS",
+    "https://www.rfc-editor.org/rfc/rfc7465"
+   ],
+   "FIPS 46-3": [
+    "Data Encryption Standard, withdrawn 19 May 2005",
+    "https://csrc.nist.gov/pubs/fips/46-3/final"
+   ]
+  }
+ },
+ "providers": {
+  "patterns": [
+   [
+    "@noble/post-quantum",
+    {
+     "pattern": "@noble/post-quantum",
+     "flags": ""
+    }
+   ],
+   [
+    "Go standard library",
+    {
+     "pattern": "[\\\"'`]crypto/(?:mlkem|internal/fips140/mlkem)[\\\"'`]",
+     "flags": ""
+    }
+   ],
+   [
+    "Cloudflare CIRCL",
+    {
+     "pattern": "github\\.com/cloudflare/circl/(?:kem|sign|dh|pke)/",
+     "flags": ""
+    }
+   ],
+   [
+    "liboqs",
+    {
+     "pattern": "\\bOQS_(?:KEM|SIG)_|\\boqs\\s*(?:\\.|::)\\s*(?:KeyEncapsulation|Signature|kem|sig)\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "pqcrypto",
+    {
+     "pattern": "\\bpqcrypto(?:\\.(?:kem|sign)\\b|[-_](?:kyber|mlkem|dilithium|mldsa|falcon|sphincsplus|hqc|classicmceliece|frodo))",
+     "flags": "i"
+    }
+   ],
+   [
+    "PQClean",
+    {
+     "pattern": "\\bPQCLEAN_[A-Z0-9]+_",
+     "flags": ""
+    }
+   ],
+   [
+    "pq-crystals reference",
+    {
+     "pattern": "\\bpqcrystals_(?:kyber|dilithium)",
+     "flags": ""
+    }
+   ],
+   [
+    "Bouncy Castle",
+    {
+     "pattern": "\\b[Oo]rg\\.[Bb]ouncy[Cc]astle\\.|getInstance\\([^)\\n]*,\\s*\\\"BC(?:PQC)?\\\"\\s*\\)",
+     "flags": ""
+    }
+   ],
+   [
+    "BoringSSL",
+    {
+     "pattern": "\\b(?:MLKEM(?:768|1024)|MLDSA(?:44|65|87)|KYBER)_(?:generate_key|encap|decap|public_from_private|parse_public_key|marshal_public_key|private_key_from_seed|sign|verify)\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "OpenSSL 3",
+    {
+     "pattern": "\\bEVP_PKEY_Q_keygen\\b|\\bEVP_PKEY_CTX_new_from_name\\b|\\bEVP_(?:KEM|SIGNATURE|KEYMGMT)_fetch\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "pyca/cryptography",
+    {
+     "pattern": "\\b(?:from|import)\\s+cryptography\\.hazmat\\b",
+     "flags": ""
+    }
+   ],
+   [
+    "RustCrypto",
+    {
+     "pattern": "(?<![\\w:])(?:ml_kem|ml_dsa|slh_dsa)::",
+     "flags": ""
+    }
+   ],
+   [
+    "libcrux",
+    {
+     "pattern": "\\blibcrux_ml_(?:kem|dsa)(?:::|_)",
+     "flags": ""
+    }
+   ]
+  ],
+  "group": {
+   "ECDSA": "EC",
+   "ECDH": "EC",
+   "EdDSA": "Ed25519",
+   "Ed448": "Ed25519"
+  }
+ },
+ "tls_termination": {
+  "statement": "These files configure TLS. This scan reads files, not connections. The key exchange a connection negotiates is settled where TLS terminates -- this server, or a proxy, load balancer or CDN in front of it -- together with the client, and a terminator outside the files read can negotiate a different group from the one configured here, in either direction. A post-quantum group seen on the wire does not show that these files changed; a classical group configured here does not show that the wire is classical. The same holds for authentication: a Merkle Tree Certificate is issued by the CA and verified by the browser, often served from an edge, and an origin whose files name an ECDSA key can be served with one -- its own key is still ECDSA, and reported as such.",
+  "setting_note": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+  "comment_start": [
+   "#",
+   ";",
+   "//",
+   "--",
+   "/*",
+   "*"
+  ]
+ },
+ "identifiers": {
+  "switch_name": {
+   "pattern": "^CONFIG_|(?:^|[_.-])(?:use|enable|enabled|with|allow|allowed|support|supported|have)(?:[_.-]|$)",
+   "flags": "i"
+  },
+  "switch_name_camel": {
+   "pattern": "(?:^(?:use|enable|with|allow|support|have)|(?<=[a-z0-9])(?:Use|Enable|Enabled|With|Allow|Allowed|Support|Supported|Have))(?![a-z])",
+   "flags": ""
+  },
+  "assigned_after_name": {
+   "pattern": "\\s*(?::\\s*[\\w&<>\\[\\]()', ]+?)?\\s*=(?![=>~])",
+   "flags": ""
+  },
+  "string_literal": {
+   "pattern": "\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'",
+   "flags": ""
+  },
+  "defines": {
+   "pattern": "\\b(?:def|class|function|func|fn|struct|enum|trait|interface|type|record|object|let|const|var|val)\\s+(?:mut\\s+)?(?:\\([^)\\n]*\\)\\s*)?([A-Za-z_$][\\w$]*)|\\b(?:self|this)\\s*(?:\\.|->)\\s*([A-Za-z_$][\\w$]*)\\s*(?::[^=\\n]*)?=(?![=>~])|\\b(?!(?:return|throw|new|case|else|yield|await|goto|typeof|delete|in|of|not|and|or|is|print|echo|import|package|using|from|raise|assert|del|with|as)\\b)[A-Za-z_][\\w.]*(?:<[^<>\\n]*>)?(?:\\[\\])*\\s+\\**([A-Za-z_]\\w*)\\s*(?:\\[[^\\]\\n]*\\]\\s*)?(?:;|=(?![=>~]))|\\b(?!(?:return|throw|new|case|else|yield|await|goto|typeof|delete|in|of|not|and|or|is|print|echo|import|package|using|from|raise|assert|del|with|as)\\b)[A-Za-z_][\\w.]*(?:<[^<>\\n]*>)?(?:\\[\\])*\\s+\\**([A-Za-z_]\\w*)\\s*\\([^;\\n]*\\)\\s*(?:throws\\s+[\\w.,\\s]+)?\\{",
+   "flags": "m"
+  },
+  "assigned_names": {
+   "pattern": "^\\s*((?:[A-Za-z_$][\\w$]*\\s*,\\s*)*[A-Za-z_$][\\w$]*)\\s*(?::[^=\\n]*)?(?::=|=(?![=>~]))",
+   "flags": "m"
+  },
+  "declared_before": "[\\w\\s.<>\\[\\],?]*",
+  "assignment_follows": "\\s*=(?!=)",
+  "sha1_compound_name": "SHA-1 named in a compound name",
+  "pqc_names": [
+   "AIMer",
+   "BIKE",
+   "CSIDH/CTIDH",
+   "Classic McEliece",
+   "Dilithium round 3",
+   "FAEST",
+   "Falcon",
+   "FrodoKEM",
+   "Generalized XMSS",
+   "HAETAE",
+   "HQC",
+   "HSS/LMS",
+   "Kyber",
+   "MAYO",
+   "MIKE",
+   "ML-DSA",
+   "ML-DSA-44-Ed25519 experimental",
+   "ML-KEM",
+   "MQOM",
+   "NTRU",
+   "QR-UOV",
+   "SDitH",
+   "SLH-DSA",
+   "SMAUG-T",
+   "SNOVA",
+   "SPHINCS+ round 3",
+   "SQIsign",
+   "UOV",
+   "XMSS"
+  ]
+ },
+ "join_imports": {
+  "py_import": {
+   "pattern": "^\\s*(?:from\\s+([A-Za-z_][\\w]*)[\\w.]*\\s+import\\b|import\\s+([A-Za-z_][\\w.]*(?:\\s*,\\s*[A-Za-z_][\\w.]*)*))",
+   "flags": ""
+  },
+  "js_import": {
+   "pattern": "(?:\\brequire\\s*\\(\\s*|\\bfrom\\s+|^\\s*import\\s+)['\"]((?:@[^/'\"]+/)?[^/'\"]+)",
+   "flags": ""
+  },
+  "js_suffixes": [
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".ts",
+   ".tsx",
+   ".jsx",
+   ".mts",
+   ".cts"
+  ],
+  "py_import_names": {
+   "pycryptodome": "Crypto",
+   "pycryptodomex": "Cryptodome",
+   "pyopenssl": "OpenSSL",
+   "pyjwt": "jwt",
+   "python-jose": "jose",
+   "pynacl": "nacl",
+   "tink": "tink"
+  }
+ },
+ "ban": {
+  "denial_words": {
+   "pattern": "(?<![A-Za-z])(?i:disabled|disallow(?:ed)?|banned|blocked|blocklist|blacklist|forbidden|prohibited|denied|deny|reject(?:ed)?|excluded|unsupported|not[-_ ]?allowed|must[-_ ]?not|no[-_ ]?longer|removed)(?![a-z])",
+   "flags": ""
+  },
+  "algorithm_list_line": {
+   "pattern": "(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms|Ciphers|MACs|SSLCipherSuite|SSLProtocol|ssl_ciphers|ssl_protocols|cipher[-_]?(?:list|suites?)|\\w*[Aa]lgorithms)\\s*[:=]?\\s",
+   "flags": "i"
+  },
+  "condition_opener": {
+   "pattern": "^\\s*\\}?\\s*(?:if|else|elif|elsif|catch|except|rescue|try|finally|switch|case|when|while|for|unless)\\b",
+   "flags": ""
+  },
+  "rejection_test": {
+   "pattern": "\\b(?:pytest\\.raises|assertRaises(?:Regex)?|assertThrows)\\s*\\(",
+   "flags": ""
+  },
+  "test_def": {
+   "pattern": "^\\s*(?:async\\s+)?def\\s+test\\w*\\s*\\(.*:\\s*(?:#.*)?$",
+   "flags": ""
+  },
+  "docstring_open": {
+   "pattern": "^\\s*[rRuU]?(\\\"\\\"\\\"|\\'\\'\\')",
+   "flags": ""
+  },
+  "nested_def": {
+   "pattern": "^(\\s*)(?:async\\s+)?def\\s+\\w+\\s*\\(",
+   "flags": ""
+  },
+  "rejection_with": {
+   "pattern": "^\\s*(?:async\\s+)?with\\s.*\\b(?:pytest\\.raises|assertRaises(?:Regex)?)\\s*\\(.*:\\s*(?:#.*)?$",
+   "flags": ""
+  },
+  "switch_set_off": {
+   "pattern": "^\\s*(?:export\\s+)?(?:(?:pub(?:\\([\\w:]+\\))?|const|let|var|val|static|final|private|public|protected|internal|readonly|mut)\\s+)*(?:(?:boolean|bool|int)\\s+)?\\$?([A-Za-z_][\\w.-]*)\\s*(?::\\s*(?:bool|boolean|int|u8|u32|i32|number)\\s*=|[:=])\\s*[\\\"']?(false|no|off|disabled|n|0)[\\\"']?\\s*[,;]?\\s*$",
+   "flags": "i"
+  },
+  "switch_echoed_off": {
+   "pattern": "^\\s*(?:echo|printf)\\s+(?:-\\w+\\s+)?[\\\"']?([A-Za-z_][\\w.-]*)\\s*=\\s*(false|no|off|disabled|n)[\\\"']?\\s*(?:>>?\\s*\\S+)?\\s*;?\\s*$",
+   "flags": "i"
+  },
+  "disable_cmdlet": {
+   "pattern": "^\\s*Disable-Tls(?:CipherSuite|EccCurve)\\b",
+   "flags": "i"
+  },
+  "ssh_removal_list": {
+   "pattern": "^\\s*(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAccepted(?:Algorithms|KeyTypes)|HostbasedAccepted(?:Algorithms|KeyTypes)|CASignatureAlgorithms|Ciphers|MACs)(?:\\s*=\\s*|\\s+)\\\"?-",
+   "flags": "i"
+  },
+  "kconfig_not_set": {
+   "pattern": "^\\s*#\\s*(CONFIG_\\w+)\\s+is not set\\s*$",
+   "flags": ""
+  },
+  "remove_define": {
+   "pattern": "^\\s*#\\s*define\\s+(\\w*?(?<![A-Za-z0-9])REMOVE_\\w+)",
+   "flags": ""
+  },
+  "negated_call": "!\\s*\\w+\\s*\\(",
+  "entry_stops": ",;:=([{ \t\"'"
+ }
+}

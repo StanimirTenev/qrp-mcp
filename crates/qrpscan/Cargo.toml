@@ -1,0 +1,44 @@
+[package]
+name = "qrpscan"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Finds the cryptography a quantum computer would break in a source tree: the Rust core of qrp-mcp (scan result and CycloneDX CBOM)"
+rust-version = "1.89"
+repository = "https://github.com/StanimirTenev/qrp-mcp"
+homepage = "https://quantumreadiness.eu/qrp-mcp/"
+readme = "README.md"
+keywords = ["cryptography", "post-quantum", "pqc", "cbom", "scanner"]
+categories = ["cryptography", "command-line-utilities", "development-tools"]
+# The parity records and the Python export tools stay in the repository, not in the crate.
+exclude = ["conformance/", "tools/"]
+
+# Its own workspace: building this crate does not touch any other package's lock file.
+[workspace]
+
+[lib]
+name = "qrpscan"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qrpscan"
+path = "src/main.rs"
+
+[dependencies]
+fancy-regex = "0.21"
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
+memchr = "2"
+aho-corasick = "1"
+num-bigint = "0.4"
+num-traits = "0.2"
+num-integer = "0.1"
+sha2 = "0.10"
+sha1 = "0.10"
+# Certificate self-signatures cryptography 50 verifies and the hand-written ones here do not
+# (established libraries, not our own crypto). Pinned, no default features.
+ml-dsa = { version = "=0.1.3", default-features = false }
+ed25519-dalek = { version = "=3.0.0", default-features = false }
+
+[profile.release]
+strip = true

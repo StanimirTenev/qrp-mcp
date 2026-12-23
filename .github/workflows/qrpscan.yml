@@ -1,0 +1,121 @@
+# qrpscan (crates/qrpscan), the Rust core of qrp-mcp, and its Python extension (crates/qrpscan-py).
+#
+# test: cargo test on Linux, Windows and macOS on every push and pull request that touches crates/.
+# wheels: by hand only (Actions -> qrpscan -> Run workflow), modelled on core-wheels.yml: abi3
+# (pyo3 feature abi3-py310), one wheel per platform for CPython 3.10 and later, plus the sdist.
+# Nothing is published from here: crates.io and PyPI are separate, later steps.
+name: qrpscan
+
+on:
+  push:
+    paths: ["crates/**", ".github/workflows/qrpscan.yml"]
+  pull_request:
+    paths: ["crates/**", ".github/workflows/qrpscan.yml"]
+  workflow_dispatch:
+    inputs:
+      wheels:
+        description: "Also build the Python wheels and the sdist"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: cargo test ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-14]
+    steps:
+      - uses: actions/checkout@v4
+      - name: qrpscan
+        working-directory: crates/qrpscan
+        run: cargo test --release --locked
+      - name: The crate packages (what crates.io would get)
+        if: runner.os == 'Linux'
+        working-directory: crates/qrpscan
+        run: cargo package --locked --allow-dirty --no-verify --list
+      # check, not build: a pyo3 extension-module cdylib does not link on macOS without the
+      # link arguments maturin adds (the wheels job builds it for real).
+      - name: qrpscan-py compiles
+        working-directory: crates/qrpscan-py
+        run: cargo check --release --locked
+
+  wheels:
+    if: ${{ inputs.wheels }}
+    needs: test
+    name: wheel ${{ matrix.os }} ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64 }
+          - { os: ubuntu-latest, target: aarch64 }
+          - { os: macos-14, target: x86_64 }
+          - { os: macos-14, target: aarch64 }
+          - { os: windows-latest, target: x64 }
+          - { os: windows-11-arm, target: aarch64 }
+          - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2, tag: -musl }
+          - { os: ubuntu-latest, target: aarch64, manylinux: musllinux_1_2, tag: -musl }
+          - { os: windows-latest, target: x86, pyarch: x86 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.pyarch }}
+      - name: Build
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'auto' }}
+          args: --release --out dist --manifest-path crates/qrpscan-py/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrpscan-wheel-${{ matrix.os }}-${{ matrix.target }}${{ matrix.tag }}
+          path: dist/*.whl
+
+  sdist:
+    if: ${{ inputs.wheels }}
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist --manifest-path crates/qrpscan-py/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrpscan-sdist
+          path: dist/*.tar.gz
+
+  # The wheel loads on a runner and scans a tree.
+  wheel-smoke:
+    needs: wheels
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, artifact: qrpscan-wheel-ubuntu-latest-x86_64, python: "3.10" }
+          - { os: ubuntu-latest, artifact: qrpscan-wheel-ubuntu-latest-x86_64, python: "3.13" }
+          - { os: macos-14, artifact: qrpscan-wheel-macos-14-aarch64, python: "3.12" }
+          - { os: windows-latest, artifact: qrpscan-wheel-windows-latest-x64, python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+      - shell: bash
+        run: |
+          python -m pip install --no-index --find-links dist qrpscan
+          python -c "import qrpscan; d = qrpscan.scan_repo('crates/qrpscan/conformance/fixture-tls'); assert d['detected_algorithms'], d.keys(); print(d['detected_algorithms'])"

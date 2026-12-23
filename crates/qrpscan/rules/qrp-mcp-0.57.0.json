@@ -1,0 +1,5997 @@
+{
+ "qrp_mcp_version": "0.60.0",
+ "patterns": [
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named as the key type of the certificates an ACME client requests",
+   "pattern": "(?<![A-Za-z])(?i:keytype)[\\\"']?\\s*[:=]\\s*[\\\"']?EC(?:256|384)\\b|--key-type[= ]+[\\\"']?ec(?:256|384)\\b|(?:--|^\\s*)key-type\\s*[= ]\\s*[\\\"']?ecdsa\\b|(?:--|^\\s*)elliptic-curve\\s*[= ]\\s*[\\\"']?secp(?:256|384|521)r1\\b",
+   "flags": "m",
+   "bytes": false,
+   "literals": [
+    "elliptic-curve",
+    "key-type",
+    "keytype"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named as the key type of the certificates an ACME client requests",
+   "pattern": "(?<![A-Za-z])(?i:keytype)[\\\"']?\\s*[:=]\\s*[\\\"']?RSA(?:2048|4096|8192)\\b|--key-type[= ]+[\\\"']?rsa(?:2048|3072|4096|8192)\\b|(?:--|^\\s*)key-type\\s*[= ]\\s*[\\\"']?rsa\\b|(?:--|^\\s*)rsa-key-size\\s*[= ]\\s*\\d{4}\\b",
+   "flags": "m",
+   "bytes": false,
+   "literals": [
+    "key-type",
+    "keytype",
+    "rsa-key-size"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 named by a DKIM key record (k=ed25519)",
+   "pattern": "\\bv=DKIM1\\b(?![^\\n]*\\bp=\\s*[;\\\"'])[^\\n]*?\\bk=ed25519\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "k=ed25519"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a DKIM key record (k=rsa, or no k=)",
+   "pattern": "\\bv=DKIM1\\b(?![^\\n]*\\bk=ed25519)(?![^\\n]*\\bp=\\s*[;\\\"'])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "v=dkim1"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named as a DKIM signing algorithm",
+   "pattern": "^\\s*(?:SignatureAlgorithm\\s+|sign_algorithm\\s*[=:]\\s*[\\\"']?|dkim[\\w.-]*algorithm\\s*[=:]\\s*[\\\"']?)rsa-sha(?:1|256)\\b",
+   "flags": "im",
+   "bytes": false,
+   "literals": [
+    "rsa-sha"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 named as a DKIM signing algorithm",
+   "pattern": "^\\s*(?:SignatureAlgorithm\\s+|sign_algorithm\\s*[=:]\\s*[\\\"']?|dkim[\\w.-]*algorithm\\s*[=:]\\s*[\\\"']?)ed25519-sha256\\b",
+   "flags": "im",
+   "bytes": false,
+   "literals": [
+    "ed25519-sha256"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA usage",
+   "pattern": "Crypto\\.PublicKey\\.RSA|Crypto\\.PublicKey\\s+import\\s+RSA|hazmat\\.primitives\\.asymmetric\\.rsa|crypto/rsa|asymmetric\\s+import\\s+[^\\n#]*\\brsa\\b|\\brsa\\.generate_private_key\\b|\\brsa\\.(?:GenerateKey|GenerateMultiPrimeKey|EncryptOAEP|DecryptOAEP|EncryptPKCS1v15|DecryptPKCS1v15|SignPSS|VerifyPSS|SignPKCS1v15|VerifyPKCS1v15)\\b|\\bx509\\.(?:Parse|Marshal)PKCS1(?:Private|Public)Key\\b|OpenSSL::PKey::RSA\\b|\\w*withRSA(?:andMGF1)?\\b|Cipher\\.getInstance\\(\\s*[\\\"']RSA[/\\\"']|\\bgenerateKeyPair(?:Sync)?\\(\\s*[\\\"']rsa(?:-pss)?[\\\"']|\\bcrypto\\.(?:publicEncrypt|privateDecrypt|privateEncrypt|publicDecrypt)\\b|\\bforge\\.pki\\.rsa\\b|\\bpki\\.rsa\\.|\\bcreate(?:Sign|Verify)\\(\\s*[\\\"']RSA[-\\w]*[\\\"']|\\bRsaPrivateKey\\b|\\bRsaPublicKey\\b|\\bJWKRSA\\b|\\bComparableRSAKey\\b|\\bRSA_WITH_(?:MD5|SHA)\\w*|Crypto(?:dome)?\\.(?:Signature|Cipher)\\s+import\\s+[^\\n#]*\\b(?:pkcs1_15|pss|PKCS1_OAEP|PKCS1_v1_5)\\b|Crypto(?:dome)?\\.(?:Signature\\.(?:pkcs1_15|pss)|Cipher\\.PKCS1_OAEP|(?:Signature|Cipher)\\.PKCS1_v1_5)\\b|\\bpkcs1_15\\.new\\b|\\bPKCS1_OAEP\\.new\\b|\\brsa\\.newkeys\\b|\\bCKM_RSA_\\w+|(?<![A-Za-z])ssh-rsa(?![A-Za-z])|(?<![A-Za-z])rsa-sha2-(?:256|512)(?![0-9])|(?<![A-Za-z])rsa[-_](?:1024|2048|3072|4096|7680|8192|15360)(?![0-9])|\\bRSA_(?:1024|2048|3072|4096|8192)\\b|\\bRSA\\]?(?:::|\\.)Create\\s*\\(|\\bRSA_(?:get|set)[01]_\\w+|\\bEVP_PKEY_get[01]_RSA\\b|KeyPairGenerator\\.getInstance\\(\\s*[\\\"']RSA[\\\"']|openssl\\s+genrsa|-newkey\\s+rsa|\\bRSA_new\\b|\\bRSA_generate_key\\w*|\\bRSA_public_encrypt\\b|\\bRSA_private_decrypt\\b|\\bRSA_private_encrypt\\b|\\bRSA_public_decrypt\\b|\\bRSA_padding_add_none\\b|\\bRSA_NO_PADDING\\b|\\bRSA_(?:sign|verify)(?:_ASN1_OCTET_STRING)?\\b|\\bRSA_verify_PKCS1_PSS(?:_mgf1)?\\b|\\bRSA_padding_(?:add|check)_(?:PKCS1_PSS(?:_mgf1)?|PKCS1_type_1|X931)\\b|\\bRSA_PKCS1_PSS_PADDING\\b|\\bEVP_PKEY_RSA\\b|\\bEVP_RSA_gen\\b|\\bPEM_read_\\w*RSA\\w*|\\bd2i_RSA\\w*|\\bEVP_PKEY_CTX_set_rsa_\\w+|\\bRSA_size\\s*\\(|[<\\\"]openssl/rsa\\.h[>\\\"]|[<\\\"]u-boot/rsa\\.h[>\\\"]|(?<![A-Za-z0-9])sha(?:1|256|384|512),rsa(?:1024|2048|3072|4096)(?![0-9])|^\\s*CONFIG_(?:SPL_|TPL_|VPL_)?RSA=y\\s*$|\\bRSACryptoServiceProvider\\b|\\bRSACng\\b|\\bRSAOpenSsl\\b|\\bRSA\\.Create\\b|\\bRSACertificateExtensions\\b|\\bGetRSAPublicKey\\b|\\bGetRSAPrivateKey\\b|\\bCngAlgorithm\\.Rsa\\b|\\bCryptGenKey\\s*\\([^,]*,\\s*CALG_RSA_(?:KEYX|SIGN)\\b|-KeyAlgorithm\\s+[\\\"']?RSA|^\\s*KeyAlgorithm\\s*=\\s*[\\\"']RSA[\\\"']",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "-newkey",
+    "asymmetric",
+    "cipher.getinstance(",
+    "config_",
+    "create",
+    "cryptgenkey",
+    "crypto",
+    "evp_pkey_get",
+    "generatekeypair",
+    "keyalgorithm",
+    "keypairgenerator.getinstance(",
+    "openssl",
+    "pem_read_",
+    "pkcs1_15.new",
+    "pkcs1_oaep.new",
+    "pkcs1p",
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA usage",
+   "pattern": "Crypto\\.PublicKey\\s+import\\s+DSA|hazmat\\.primitives\\.asymmetric\\.dsa|crypto/dsa|asymmetric\\s+import\\s+[^\\n#]*\\bdsa\\b|\\bdsa\\.generate_private_key\\b|(?<![A-Za-z_-])dsa\\.(?:GenerateKey|GenerateParameters|Sign|Verify)\\b|OpenSSL::PKey::DSA\\b|\\w*withDSA\\b|\\bDsa::generate\\b|\\bDSA\\.generate\\b|\\bCKM_DSA_\\w+|KeyPairGenerator\\.getInstance\\(\\s*[\\\"']DSA[\\\"']|openssl\\s+dsaparam|\\bDSA_new\\b|\\bDSA_generate_key\\w*|\\bEVP_PKEY_DSA\\b|\\bgenerateKeyPair(?:Sync)?\\(\\s*[\\\"']dsa[\\\"']|\\bDSSKey\\b|\\bDSA_(?:do_)?(?:sign|verify)\\b|[<\\\"]openssl/dsa\\.h[>\\\"]|\\bDSACryptoServiceProvider\\b|\\bDSACng\\b|\\bDSA\\.Create\\b|\\bDSA\\]::Create\\b|(?<![A-Za-z])ssh-dss(?![A-Za-z])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "asymmetric",
+    "crypto.publickey",
+    "crypto/dsa",
+    "dsa.",
+    "dsa::generate",
+    "dsa]::create",
+    "dsa_",
+    "dsacng",
+    "dsacryptoserviceprovider",
+    "dsaparam",
+    "dsskey",
+    "evp_pkey_dsa",
+    "generatekeypair",
+    "keypairgenerator.getinstance(",
+    "openssl::pkey::dsa",
+    "ssh-dss",
+    "withdsa"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA P-256 named by a DNSSEC algorithm (13, ECDSAP256SHA256)",
+   "pattern": "(?<![A-Za-z0-9])ECDSAP256SHA256(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecdsap256sha256"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA P-384 named by a DNSSEC algorithm (14, ECDSAP384SHA384)",
+   "pattern": "(?<![A-Za-z0-9])ECDSAP384SHA384(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecdsap384sha384"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA P-256 named by MCUboot (SIGN_EC256, a root-ec-p256 signing key)",
+   "pattern": "(?<![A-Za-z0-9])SIGN(?:ATURE_TYPE)?_EC256(?![A-Za-z0-9])|(?<![A-Za-z0-9])SIGN(?:ATURE)?_KEY_FILE\\s*[=:]\\s*[\\\"']?[\\w./-]*(?<![A-Za-z0-9])ec-p256(?![0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "_ec256",
+    "_key_file"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA P-384 named by MCUboot (SIGN_EC384)",
+   "pattern": "(?<![A-Za-z0-9])SIGN_EC384(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sign_ec384"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH P-256 named by MCUboot (ENC_EC256, ECIES-P256 key encryption)",
+   "pattern": "(?<![A-Za-z0-9])ENC(?:RYPT)?_?EC256(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ec256"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named in a signature-algorithm pair (RSA+SHA...)",
+   "pattern": "(?<![A-Za-z0-9])RSA(?:-PSS)?\\+SHA(?:1|224|256|384|512)(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "+sha"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named in a signature-algorithm pair (DSA+SHA...)",
+   "pattern": "(?<![A-Za-z0-9])DSA\\+SHA(?:1|224|256|384|512)(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa+sha"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named in a signature-algorithm pair (...+SHA1)",
+   "pattern": "(?<![A-Za-z0-9])(?:RSA|RSA-PSS|DSA|ECDSA)\\+SHA1(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "+sha1"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a DNSSEC algorithm (1, 5, 7, 8 or 10)",
+   "pattern": "(?<![A-Za-z0-9])(?:RSAMD5|RSASHA1(?:-NSEC3-SHA1)?|RSASHA256|RSASHA512|rsamd5|rsasha1(?:-nsec3-sha1)?|rsasha256|rsasha512)(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsamd5",
+    "rsasha1",
+    "rsasha256",
+    "rsasha512"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a DNSSEC algorithm (6, DSA-NSEC3-SHA1)",
+   "pattern": "(?<![A-Za-z0-9])DSA-NSEC3-SHA1(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dsa-nsec3-sha1"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA usage",
+   "pattern": "crypto/ecdsa|(?<![A-Za-z])ECDSA|\\bECDSA_do_sign\\b|\\bECDSA_sign\\b|\\bECDSA_verify\\b|\\bECDSA_SIG_\\w+|\\w*withECDSA\\b|\\bECDsaCng\\b|\\bECDsaOpenSsl\\b|\\bECDsa\\.Create\\b|\\bECDsaCertificateExtensions\\b|\\bGetECDsaPublicKey\\b|\\bGetECDsaPrivateKey\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecdsa"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "Elliptic curve usage",
+   "pattern": "hazmat\\.primitives\\.asymmetric\\.ec\\b|crypto/elliptic|asymmetric\\s+import\\s+[^\\n#]*\\bec\\b|\\bec\\.(?:generate_private_key|derive_private_key|SECP\\w+|SECT\\w+)\\b|\\bp(?:224|256|384|521)::|@noble/curves/(?:nist|p256|p384|p521)\\b|\\bimport\\s*\\{[^}]*\\bp(?:256|384|521)\\b[^}]*\\}\\s*from\\s*[\\\"']@noble/curves|Crypto(?:dome)?\\.PublicKey\\s+import\\s+[^\\n#]*\\bECC\\b|Crypto(?:dome)?\\.PublicKey\\.ECC\\b|\\bECC\\.(?:generate|import_key|construct)\\b|KeyPairGenerator\\.getInstance\\(\\s*[\\\"']EC[\\\"']|openssl\\s+ecparam|(?-i:\\bEC_KEY_new\\w*|\\bEC_KEY_generate_key\\b|\\bEC_GROUP_new\\w*|\\bEVP_PKEY_EC\\b|\\bEC_POINT_[a-z]\\w*)|OpenSSL::PKey::EC\\b|\\bgenerateKeyPair(?:Sync)?\\(\\s*[\\\"']ec[\\\"']|\\bx509\\.(?:Parse|Marshal)ECPrivateKey\\b|\\belliptic\\.P(?:224|256|384|521)\\b|\\becdh\\.P(?:256|384|521)\\b|\\bECCurve\\.|\\bECParameters\\b|(?<![A-Za-z])ecp(?:192|224|256|384|521)(?![0-9])|(?<![A-Za-z])(?:prime(?:192|256)v1|secp(?:192|224|256|384|521)r1)(?![0-9])|(?<![A-Za-z])nistp(?:256|384|521)(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    ".publickey",
+    "224",
+    "256",
+    "384",
+    "521",
+    "@noble/curves",
+    "asymmetric",
+    "c_group_new",
+    "c_key_generate_key",
+    "c_key_new",
+    "c_point_",
+    "crypto/elliptic",
+    "ec.",
+    "ecc.",
+    "eccurve.",
+    "ecdh.p",
+    "ecp",
+    "elliptic.p",
+    "generatekeypair",
+    "keypairgenerator.getinstance(",
+    "nistp",
+    "openssl",
+    "prime",
+    "vp_pkey_ec"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "Diffie-Hellman usage",
+   "pattern": "hazmat\\.primitives\\.asymmetric\\.dh\\b|crypto/dh\\b|(?<!EC)Diffie[- ]?Hellman|asymmetric\\s+import\\s+[^\\n#]*\\bdh\\b|\\bdh\\.generate_parameters\\b|\\bDH_new\\b|\\bDH_generate_key\\b|\\bEVP_PKEY_DH\\b|\\bgenerateKeyPair(?:Sync)?\\(\\s*[\\\"']dh[\\\"']|\\bDH_compute_key(?:_padded)?\\b|\\bNID_ffdhe\\d+\\b|\\bNID_modp_\\d{4}\\b|[<\\\"]openssl/dh\\.h[>\\\"]|\\bdh\\.compute_key\\b|\\bDh::generate_params\\b|\\bDh::from_params\\b|OpenSSL::PKey::DH\\b|\\bDHBasicAgreement\\b|\\bDHKeyPairGenerator\\b|\\bDHParametersGenerator\\b|(?<![A-Za-z])modp(?:768|1024|1536|2048|3072|4096|6144|8192)(?![0-9])|\\bCryptGenKey\\s*\\([^,]*,\\s*CALG_DH_(?:EPHEM|SF)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "asymmetric",
+    "cryptgenkey",
+    "crypto/dh",
+    "dh.compute_key",
+    "dh.generate_parameters",
+    "dh::from_params",
+    "dh::generate_params",
+    "dh_compute_key",
+    "dh_generate_key",
+    "dh_new",
+    "dhbasicagreement",
+    "dhkeypairgenerator",
+    "dhparametersgenerator",
+    "evp_pkey_dh",
+    "generatekeypair",
+    "hellman",
+    "modp",
+    "nid_ffdhe",
+    "openssl/dh.h",
+    "openssl::pkey::dh"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 usage",
+   "pattern": "hashlib\\.md5|crypto/md5|MessageDigest\\.getInstance\\(\\s*[\\\"']MD5[\\\"']|createHash\\(\\s*[\\\"']md5[\\\"']|openssl\\s+dgst\\s+-md5|\\bMD5_Init\\b|\\bMD5_Update\\b|\\bEVP_md5\\b|\\bMD5CryptoServiceProvider\\b|\\bMD5\\.Create\\b|\\bMD5\\]::Create\\b|\\bMD5Cng\\b|hashes\\.MD5\\s*\\(|hashlib\\.new\\(\\s*[\\\"']md5[\\\"']|\\bMD5(?:Init|Update|Final|Transform)\\b|<md5\\.h>|\\bmd5\\.(?:New|Sum)\\b|\\bMD5\\(|[<\\\"]openssl/md5\\.h[>\\\"]|\\bMD5\\.HashData(?:Async)?\\b|\\bHashAlgorithmName\\.MD5\\b|\\b[Mm]d5::|Crypto(?:dome)?\\.Hash\\s+import\\s+[^\\n#]*\\bMD5\\b|Crypto(?:dome)?\\.Hash\\.MD5\\b|\\bMD5\\.new\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "createhash(",
+    "crypto",
+    "d5::",
+    "hashlib.new(",
+    "md5",
+    "messagedigest.getinstance(",
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 usage",
+   "pattern": "hashlib\\.sha1|crypto/sha1|MessageDigest\\.getInstance\\(\\s*[\\\"']SHA-?1[\\\"']|createHash\\(\\s*[\\\"']sha1[\\\"']|openssl\\s+dgst\\s+-sha1|\\bSHA1_Init\\b|\\bSHA1_Update\\b|\\bEVP_sha1\\b|\\bSHA1CryptoServiceProvider\\b|\\bSHA1Managed\\b|\\bSHA1\\.Create\\b|hashes\\.SHA1\\s*\\(|hashlib\\.new\\(\\s*[\\\"']sha-?1[\\\"']|\\bSHA1(?:Init|Update|Final|Transform)\\b|<sha1\\.h>|\\bsha1\\.(?:New|Sum)\\b|\\bSHA1\\(|\\bSHA1\\.HashData(?:Async)?\\b|\\bHashAlgorithmName\\.SHA1\\b|\\b[Ss]ha1::|Crypto(?:dome)?\\.Hash\\s+import\\s+[^\\n#]*\\bSHA1?\\b|Crypto(?:dome)?\\.Hash\\.SHA1?\\b|\\bSHA1\\.new\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    ".hash.sha",
+    "createhash(",
+    "crypto",
+    "ha1::",
+    "hashlib.new(",
+    "messagedigest.getinstance(",
+    "openssl",
+    "sha1"
+   ]
+  },
+  {
+   "algorithm": "SHA224",
+   "description": "SHA-224 usage",
+   "pattern": "hashes\\.SHA224\\s*\\(|hashlib\\.sha224\\b|hashlib\\.new\\(\\s*[\\\"']sha224[\\\"']|MessageDigest\\.getInstance\\(\\s*[\\\"']SHA-?224[\\\"']|createHash\\(\\s*[\\\"']sha224[\\\"']|\\bEVP_sha224\\b|\\bsha256\\.(?:New224|Sum224)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "createhash(",
+    "evp_sha224",
+    "hashes.sha224",
+    "hashlib.new(",
+    "hashlib.sha224",
+    "messagedigest.getinstance(",
+    "sha256."
+   ]
+  },
+  {
+   "algorithm": "SHA3-224",
+   "description": "SHA3-224 usage",
+   "pattern": "hashes\\.SHA3_224\\s*\\(|hashlib\\.sha3_224\\b|hashlib\\.new\\(\\s*[\\\"']sha3[-_]224[\\\"']|MessageDigest\\.getInstance\\(\\s*[\\\"']SHA3-224[\\\"']|createHash\\(\\s*[\\\"']sha3-224[\\\"']|\\bEVP_sha3_224\\b|\\bsha3\\.(?:New224|Sum224)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "createhash(",
+    "evp_sha3_224",
+    "hashes.sha3_224",
+    "hashlib.new(",
+    "hashlib.sha3_224",
+    "messagedigest.getinstance(",
+    "sha3."
+   ]
+  },
+  {
+   "algorithm": "AES-ECB",
+   "description": "AES in ECB mode",
+   "pattern": "algorithms\\.AES\\w*\\([^\\n]*modes\\.ECB\\s*\\(|getInstance\\(\\s*[\\\"']AES(?:_\\d+)?/ECB|\\bAES\\.MODE_ECB\\b|[\\\"']aes-?(?:128|192|256)-ecb[\\\"']|\\bEVP_aes_(?:128|192|256)_ecb\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "-ecb",
+    "aes.mode_ecb",
+    "algorithms.aes",
+    "evp_aes_",
+    "getinstance("
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 usage",
+   "pattern": "crypto/rc4|(?<!\\d[-.])\\bRC4\\b|\\bARC4\\b|\\bRC4_set_key\\b|\\bEVP_rc4\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "rc4"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a library API",
+   "pattern": "\\bRSA(?:Public|Private|PrivateCrt)?KeySpec\\b|\\bRSAKey(?:Provider)?\\b|\\bAlgorithm\\.RSA(?:256|384|512)\\b|[\\\"'](?:RSASSA-PKCS1-v1_5|RSASSA-PSS|RSA-PSS)[\\\"']|\\bmbedtls_rsa_\\w+|\\bMBEDTLS_PK_RSA\\w*|\\bMBEDTLS_RSA_\\w+|\\bOPENSSL_KEYTYPE_RSA\\b|\\bTPM_ALG_RSA\\w*|\\bKeyType\\.RSA\\b|\\*?\\brsa\\.(?:PublicKey|PrivateKey)\\b|\\bParseRSA(?:Private|Public)KeyFromPEM\\b|\\bRSA(?:Signature|Encryption)Padding\\.\\w+|\\bRsaKeyPair\\b|\\bRSA_PKCS1_\\w+|\\bRSA_PSS_\\w+|\\bkty[\\\"']?\\s*(?::|==|!=|=)\\s*[\\\"']RSA[\\\"']|[\\\"']kty[\\\"']\\)\\s*(?:==|!=)\\s*[\\\"']RSA[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "keyfrompem",
+    "keyspec",
+    "kty",
+    "padding.",
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a JCA type",
+   "pattern": "\\bEC(?:GenParameterSpec|ParameterSpec|PublicKeySpec|PrivateKeySpec|PublicKey|PrivateKey|Point)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "parameterspec",
+    "point",
+    "privatekey",
+    "publickey"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a library API",
+   "pattern": "\\bDSA(?:Public|Private)Key(?:Spec)?\\b|\\bDSAParams\\b|\\bDsa(?:KeyPair|Parameters)Generator\\b|\\bOPENSSL_KEYTYPE_DSA\\b|\\bx509\\.DSAWithSHA\\d+\\b|\\bKeyType\\.DSA\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsap",
+    "generator",
+    "keytype.dsa",
+    "openssl_keytype_dsa",
+    "x509.dsawithsha"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a TPM 2.0 API",
+   "pattern": "\\bTPM2_ALG(?:_ID)?[._](?:RSA|RSASSA|RSAPSS|RSAES)\\b|\\btpm2_\\w+\\b[^\\n]*\\s(?:-G\\s*|--key-algorithm[=\\s]\\s*)rsa\\d*\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "tpm2_"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a TPM 2.0 API",
+   "pattern": "\\bTPM2_ALG(?:_ID)?[._]ECC\\b|\\bTPM2_ECC(?:_CURVE)?[._](?:NIST|BN)_P\\d+\\b|\\btpm2_\\w+\\b[^\\n]*\\s(?:-G\\s*|--key-algorithm[=\\s]\\s*)ecc(?:\\d+|_nist_p\\d+)?\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "tpm2_"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by Apple CryptoKit",
+   "pattern": "\\bP(?:256|384|521)\\.Signing\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".signing"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by Apple CryptoKit",
+   "pattern": "\\bP(?:256|384|521)\\.KeyAgreement\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".keyagreement"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 named by Apple CryptoKit",
+   "pattern": "\\bCurve25519\\.Signing\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "curve25519.signing"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 by OpenWrt's usign, which signs, verifies and makes keys only with Ed25519",
+   "pattern": "\\busign\\b[^|;&\\n]*\\s-[SGV](?=\\s|$)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "usign"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 by OpenWrt's ucert, which signs and verifies through usign (Ed25519)",
+   "pattern": "\\bucert\\b[^|;&\\n]*\\s-[AI](?=\\s|$)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ucert"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 by OpenBSD's signify, which signs, verifies and makes keys only with Ed25519",
+   "pattern": "\\bsignify(?:-openbsd)?\\b[^|;&\\n]*\\s-[SGV][enqz]*(?=\\s|$)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "signify"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by the Apple Security framework",
+   "pattern": "\\bkSecAttrKeyType(?:ECSECPrimeRandom|EC)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ksecattrkeytypeec"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by the Apple Security framework",
+   "pattern": "\\bkSecAttrKeyTypeRSA\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ksecattrkeytypersa"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by Android KeyProperties",
+   "pattern": "\\bKeyProperties\\.KEY_ALGORITHM_EC\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "keyproperties.key_algorithm_ec"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by Android KeyProperties",
+   "pattern": "\\bKeyProperties\\.KEY_ALGORITHM_RSA\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "keyproperties.key_algorithm_rsa"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by the wolfCrypt API",
+   "pattern": "\\bwc_\\w*Rsa\\w*|\\bWC_RSA_\\w+|\\bRsaKey\\b|[<\\\"]wolfssl/wolfcrypt/rsa\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsakey",
+    "wc_",
+    "wolfssl/wolfcrypt/rsa.h"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by the wolfCrypt API",
+   "pattern": "\\bwc_ecc_(?:sign|verify)\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_ecc_"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by the wolfCrypt API",
+   "pattern": "\\bwc_ecc_shared_secret\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_ecc_shared_secret"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by the wolfCrypt API",
+   "pattern": "\\bwc_ecc_\\w+|\\bwc_Ecc\\w+|\\becc_key\\b|[<\\\"]wolfssl/wolfcrypt/ecc\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ecc_key",
+    "wc_ecc",
+    "wolfssl/wolfcrypt/ecc.h"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by the wolfCrypt API",
+   "pattern": "\\bwc_(?:Dh|InitDhKey|FreeDhKey)\\w*|\\bDhKey\\b|[<\\\"]wolfssl/wolfcrypt/dh\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dhkey",
+    "wc_",
+    "wolfssl/wolfcrypt/dh.h"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by the wolfCrypt API",
+   "pattern": "\\bwc_(?:InitMd5|Md5)\\w*|[<\\\"]wolfssl/wolfcrypt/md5\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_",
+    "wolfssl/wolfcrypt/md5.h"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named by the wolfCrypt API",
+   "pattern": "\\bwc_(?:InitSha(?:_ex)?|Sha(?:Copy|Final(?:Raw)?|Free|GetFlags|GetHash|SetFlags|SizeSet|Transform|Update|Hash))\\b|[<\\\"]wolfssl/wolfcrypt/sha\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_",
+    "wolfssl/wolfcrypt/sha.h"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by the wolfCrypt API",
+   "pattern": "\\bwc_Des3_\\w+|[<\\\"]wolfssl/wolfcrypt/des3\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_des3_",
+    "wolfssl/wolfcrypt/des3.h"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by the wolfCrypt API",
+   "pattern": "\\bwc_Des_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wc_des_"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a key-type or scheme constant (KEY_RSA, SIGN_RSA_*, ...)",
+   "pattern": "\\bKEY_RSA\\b|\\bSIGN_RSA_\\w+|\\bENCRYPT_RSA_\\w+|\\b(?:gmp|openssl|botan|wolfssl)_rsa_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "_rsa_",
+    "key_rsa"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by an IKE MODP group constant (strongSwan)",
+   "pattern": "\\bMODP_(?:\\d+_(?:BIT|\\d+)|CUSTOM)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "modp_"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_dhm_\\w+|\\bMBEDTLS_DHM_\\w+|\\bPSA_ALG_FFDH\\b|\\bPSA_KEY_TYPE_DH_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_dhm_",
+    "psa_alg_ffdh",
+    "psa_key_type_dh_"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by the PSA Crypto API",
+   "pattern": "\\bPSA_KEY_TYPE_RSA_\\w+|\\bPSA_ALG_RSA_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "psa_"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by phpseclib",
+   "pattern": "\\bphpseclib\\d?\\\\+Crypt\\\\+RSA\\b|(?<![\\w\\\\])RSA::createKey\\s*\\(",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "phpseclib",
+    "rsa::createkey"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by phpseclib",
+   "pattern": "\\bphpseclib\\d?\\\\+Crypt\\\\+DSA\\b|(?<![\\w\\\\])DSA::createKey\\s*\\(",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa::createkey",
+    "phpseclib"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by phpseclib",
+   "pattern": "\\bphpseclib\\d?\\\\+Crypt\\\\+DH\\b|(?<![\\w\\\\])DH::createKey\\s*\\(",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dh::createkey",
+    "phpseclib"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by phpseclib",
+   "pattern": "\\bphpseclib\\d?\\\\+Crypt\\\\+EC\\b|(?<![\\w\\\\])EC::createKey\\s*\\((?!\\s*['\\\"](?:Ed|Curve|X)(?:25519|448))",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ec::createkey",
+    "phpseclib"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_ecp_\\w+|\\bMBEDTLS_ECP_DP_\\w+|\\bPSA_KEY_TYPE_ECC_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_ecp_",
+    "psa_key_type_ecc_"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC J-PAKE (RFC 8236), a password-authenticated key exchange over an elliptic curve",
+   "pattern": "\\bmbedtls_ecjpake_\\w+|(?<![A-Za-z0-9])MBEDTLS_(?:KEY_EXCHANGE_)?ECJPAKE\\w*|\\bTLS[-_]ECJPAKE[-_]WITH\\w*|(?<![A-Za-z0-9])EC[-_]?JPAKE\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "jpake",
+    "mbedtls_"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_md5\\w*|\\bMBEDTLS_MD_MD5\\b|\\bPSA_ALG_MD5\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_md5",
+    "mbedtls_md_md5",
+    "psa_alg_md5"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_sha1\\w*|\\bMBEDTLS_MD_SHA1\\b|\\bPSA_ALG_SHA_1\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_md_sha1",
+    "mbedtls_sha1",
+    "psa_alg_sha_1"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_des3_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_des3_"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by the Mbed TLS API",
+   "pattern": "\\bmbedtls_des_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls_des_"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by the Bouncy Castle API",
+   "pattern": "\\bRSA(?:Blinded)?Engine\\b|\\bRSAKeyPairGenerator\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by the Bouncy Castle API",
+   "pattern": "\\bDESEngine\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "desengine"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by the Bouncy Castle API",
+   "pattern": "\\bRC4Engine\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rc4engine"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by the Bouncy Castle API",
+   "pattern": "\\bMD5Digest\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "md5digest"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named by the Bouncy Castle API",
+   "pattern": "\\bSHA1Digest\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sha1digest"
+   ]
+  },
+  {
+   "algorithm": "Falcon",
+   "description": "Falcon named by the Bouncy Castle API",
+   "pattern": "\\bFalcon(?:Signer|KeyPairGenerator)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "falcon"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named as a JOSE/JWT algorithm",
+   "pattern": "[\\\"'](?:RS|PS)(?:256|384|512)[\\\"']|\\bSigningMethod(?:RS|PS)(?:256|384|512)\\b|\\bAlgorithm::(?:RS|PS)(?:256|384|512)\\b|(?<![A-Za-z0-9_])(?:RS|PS)(?:256|384|512)(?![0-9A-Za-z_])|[\\\"']?RSA-OAEP(?:-(?:256|384|512))?[\\\"']?|[\\\"']RSA1_5[\\\"']|\\bSignatureAlgorithm\\.(?:rs|ps)(?:256|384|512)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "256",
+    "384",
+    "512",
+    "algorithm::",
+    "rsa-oaep",
+    "rsa1_5",
+    "signaturealgorithm.",
+    "signingmethod"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA key size named as a setting",
+   "pattern": "\\brsa[_-]?(?:key[_-]?(?:size|bits|length)|modulus[_-]?(?:size|bits|length))\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named as a JOSE/JWT algorithm",
+   "pattern": "[\\\"']ES(?:256|384|512)K?[\\\"']|\\bSigningMethodES(?:256|384|512)\\b|\\bAlgorithm::ES(?:256|384|512)\\b|(?<![A-Za-z0-9_])ES(?:256|384|512)K?(?![0-9A-Za-z_])|\\bSignatureAlgorithm\\.es(?:256|384|512)(?:_k)?\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "256",
+    "384",
+    "512",
+    "algorithm::es",
+    "signaturealgorithm.es",
+    "signingmethodes"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES (triple DES) usage",
+   "pattern": "3DES|DES[-_]?EDE3?|TripleDES|EVP_des_ede3\\w*|\\bDES_ecb3_encrypt\\b|Crypto(?:dome)?\\.Cipher\\s+import\\s+[^\\n#]*\\bDES3\\b|Crypto(?:dome)?\\.Cipher\\.DES3\\b|\\bDES3\\.new\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    ".cipher",
+    "des"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES usage",
+   "pattern": "crypto/des\\b|\\bDES_set_key\\w*|\\bDES_ecb_encrypt\\b|\\bEVP_des_(?!ede)\\w+|\\bDESCryptoServiceProvider\\b|\\bdes\\.NewCipher\\b|\\bDES\\.Create\\b|\\bDES\\]::Create\\b|Crypto(?:dome)?\\.Cipher\\s+import\\s+[^\\n#]*\\bDES\\b|Crypto(?:dome)?\\.Cipher\\.DES\\b|\\bcreate(?:Cipheriv|Decipheriv|Cipher|Decipher)\\(\\s*[\\\"']des(?:-(?:cbc|ecb|cfb|cfb1|cfb8|ofb))?[\\\"']",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    ".cipher",
+    "create",
+    "crypto/des",
+    "des.newcipher",
+    "des_ecb_encrypt",
+    "des_set_key",
+    "descryptoserviceprovider",
+    "evp_des_"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "secp256k1 (ECDSA) usage",
+   "pattern": "(?<!createECDH\\(.)secp256k1|\\bbtcec\\b|bitcoinjs-lib|\\bECPair\\b|\\becrecover\\s*\\(|ECDSA\\.recover|\\beth_(?:keys|account)\\b|(?<![A-Za-z0-9])(?:eth_sign\\w*|personal_sign)(?![A-Za-z0-9])|signTypedData",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bitcoinjs-lib",
+    "btcec",
+    "ecdsa.recover",
+    "ecpair",
+    "ecrecover",
+    "eth_",
+    "personal_sign",
+    "secp256k1",
+    "signtypeddata"
+   ]
+  },
+  {
+   "algorithm": "PPK",
+   "description": "RFC 8784 postquantum preshared key",
+   "pattern": "(?<![A-Za-z])ppk_(?:id|required|secret|dynamic)(?![A-Za-z])|@ppk(?![A-Za-z])|(?<![A-Za-z])ppk[ \\t]+(?:manual|dynamic)(?![A-Za-z])|RFC[ \\t-]?8784",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "8784",
+    "ppk"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "X25519 key agreement usage",
+   "pattern": "(?<![A-Za-z])(?<!\\b0)x25519|(?<![A-Za-z])curve25519(?!\\.Signing\\b)|\\b(?:sodium_)?crypto_box_(?:keypair|seed_keypair|easy|open_easy|detached|open_detached|beforenm|afternm|easy_afternm|open_easy_afternm|detached_afternm|open_detached_afternm|open_afternm|seal|seal_open|open)\\b|\\bcrypto_box\\s*\\(|\\b(?:sodium_)?crypto_kx_\\w+|\\b(?:sodium_)?crypto_scalarmult(?:_base)?\\b|\\bnacl\\.public\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "crypto_box",
+    "crypto_kx_",
+    "crypto_scalarmult",
+    "curve25519",
+    "nacl.public",
+    "x25519"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 key agreement usage",
+   "pattern": "(?<![A-Za-z])X448(?![0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "x448"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 key agreement usage",
+   "pattern": "(?<=[._/-])x448(?![0-9])|(?<![A-Za-z])x448(?=[._]|::)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "x448"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 key agreement usage",
+   "pattern": "\\bX448(?:Agreement|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "x448"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH key agreement usage",
+   "pattern": "(?<![A-Za-z])ECDHE?(?![A-Za-z])|\\bECDH_compute_key\\b|\\bEVP_PKEY_ECDH\\b|\\bec\\.ECDH\\b|(?<![A-Za-z])ecdh-sha2-nistp(?:256|384|521)|Crypto(?:dome)?\\.Protocol\\.DH\\b|Crypto(?:dome)?\\.Protocol\\s+import\\s+[^\\n#]*\\bDH\\b|\\bECDiffieHellman(?:Cng|OpenSsl)?\\b|\\btls\\.CurveP(?:256|384|521)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    ".protocol",
+    "ecdh",
+    "ecdiffiehellman",
+    "tls.curvep"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH half of an oqs-provider hybrid key exchange",
+   "pattern": "(?<![A-Za-z0-9])b?p(?:256|384|512|521)_(?=e?frodo|bikel|hqc|mlkem|kyber)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "256",
+    "384",
+    "512",
+    "521"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA half of an oqs-provider composite signature",
+   "pattern": "(?<![A-Za-z0-9])p(?:256|384|521)_(?=mldsa|falcon|mayo|snova|mqom|OV_|sphincs|slhdsa)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "256",
+    "384",
+    "521"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA half of an oqs-provider composite signature",
+   "pattern": "(?<![A-Za-z0-9])rsa(?:2048|3072)_(?=mldsa|falcon|sphincs|slhdsa)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 half of an ML-DSA composite",
+   "pattern": "(?<![A-Za-z0-9])ssh-mldsa\\d+-ed25519(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ssh-mldsa"
+   ]
+  },
+  {
+   "algorithm": "Ed448",
+   "description": "Ed448 usage",
+   "pattern": "(?<![A-Za-z])Ed448(?![0-9])|asymmetric\\s+import\\s+[^\\n#]*\\bed448\\b|\\bNID_ED448\\b|\\bEVP_PKEY_ED448\\b|\\bEd448(?:Signer|KeyPairGenerator)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "asymmetric",
+    "ed448"
+   ]
+  },
+  {
+   "algorithm": "EdDSA",
+   "description": "EdDSA usage",
+   "pattern": "(?<![A-Za-z])EdDSA(?![A-Za-z])|KeyPairGenerator\\.getInstance\\(\\s*[\\\"']EdDSA[\\\"']",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "eddsa",
+    "keypairgenerator.getinstance("
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 usage",
+   "pattern": "(?<![A-Za-z])ed25519|\\bPureEd25519\\b|tweetnacl|\\bnacl\\.sign\\b|@solana/web3\\.js|solana_program::|sodium_crypto_sign|\\bEd25519(?:Signer|KeyPairGenerator)\\b|\\bcrypto_sign_(?:detached|verify_detached|seed_keypair|init|update|final_create|final_verify|state|statebytes)\\b|\\bnacl\\.signing\\b|\\bnacl\\.bindings\\.crypto_sign_(?:seed_)?keypair\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "@solana/web3.js",
+    "crypto_sign_",
+    "ed25519",
+    "nacl.sign",
+    "sodium_crypto_sign",
+    "solana_program::",
+    "tweetnacl"
+   ]
+  },
+  {
+   "algorithm": "Schnorr",
+   "description": "Schnorr signature usage",
+   "pattern": "\\bschnorr\\b|\\bbip340\\b|\\btaproot\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bip340",
+    "schnorr",
+    "taproot"
+   ]
+  },
+  {
+   "algorithm": "BLS",
+   "description": "BLS signature usage",
+   "pattern": "bls12[-_]?381|\\bblst\\b|@chainsafe/bls|\\bbls_sig\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "@chainsafe/bls",
+    "bls12",
+    "bls_sig",
+    "blst"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BN254 (alt_bn128)",
+   "pattern": "(?<![A-Za-z0-9])(?:alt_)?bn(?:254|128)(?![0-9])|\\bbuildBn128\\s*\\(",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "128",
+    "254"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)",
+   "pattern": "(?<![A-Za-z0-9])c-?kzg(?:-4844)?(?![A-Za-z0-9])|\\brust_eth_kzg\\b|\\b(?:blob_to_kzg_commitment|compute_blob_kzg_proof|verify_blob_kzg_proof(?:_batch)?|compute_kzg_proof|verify_kzg_proof|compute_cells_and_kzg_proofs|verify_cell_kzg_proof_batch|blobToKzgCommitment|computeBlobKzgProof|verifyBlobKzgProof(?:Batch)?|computeKzgProof|verifyKzgProof|computeCellsAndKzgProofs|verifyCellKzgProofBatch)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "kzg"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: Groth16 zk-SNARK (pairing-based by construction)",
+   "pattern": "(?<![A-Za-z])groth16(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "groth16"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: snarkjs (Groth16, PLONK and FFLONK over pairing curves)",
+   "pattern": "(?<![A-Za-z0-9])snarkjs(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "snarkjs"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: a KZG polynomial commitment (pairing-checked)",
+   "pattern": "(?<![A-Za-z])kzg(?![a-z])|(?<![A-Z])(?:Kzg|KZG)(?![a-z])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "zg"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: gnark's PLONK backend",
+   "pattern": "gnark/backend/plonk\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "gnark/backend/plonk"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 in HMAC (a MAC, or the PRF of a key derivation); a quantum computer does not break it",
+   "pattern": "(?:pbkdf2?[-_]?(?:with)?|pbe(?:with)?)?(?:hmac(?:pbe)?|prf)[-_/]?sha-?1(?:[-_]?96)?(?![0-9])(?!_?(?-i:[a-z]))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sha"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 in HMAC (a MAC, or the PRF of a key derivation); a quantum computer does not break it",
+   "pattern": "(?:hmac|prf)[-_/]?md5(?:[-_]?96)?(?![0-9])(?!_?(?-i:[a-z]))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "md5"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES as a MAC (CBC-MAC, ISO 9797); a quantum computer does not break it",
+   "pattern": "(?<![A-Za-z0-9])DES(?:C?MAC(?:64)?|64|(?:WITH)?ISO9797\\w*)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "des"
+   ]
+  },
+  {
+   "algorithm": "GOST R 34.10",
+   "description": "GOST R 34.10 usage",
+   "pattern": "(?:(?<![A-Za-z])|(?<=with))(?:EC)?GOST[-_ ]?R?[-_ ]?34\\.?10|(?<![A-Za-z0-9])ECVKO|\\bgost20(?:01|12)(?:_(?:256|512))?\\b|\\bGNUTLS_(?:PK_GOST_(?:01|12_256|12_512)|SIGN_GOST_(?:94|256|512))\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecvko",
+    "gnutls_",
+    "gost"
+   ]
+  },
+  {
+   "algorithm": "XEdDSA",
+   "description": "XEdDSA usage (PKCS#11 CKM_XEDDSA)",
+   "pattern": "\\bCKM_XEDDSA\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ckm_xeddsa"
+   ]
+  },
+  {
+   "algorithm": "X3DH",
+   "description": "X3DH usage (PKCS#11 CKM_X3DH_INITIALIZE / CKM_X3DH_RESPOND)",
+   "pattern": "\\bCKM_X3DH_(?:INITIALIZE|RESPOND)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ckm_x3dh_"
+   ]
+  },
+  {
+   "algorithm": "ECVRF",
+   "description": "ECVRF usage (RFC 9381 verifiable random function)",
+   "pattern": "[\\\"`]github\\.com/(?:yahoo/coname/vrf|ProtonMail/go-ecvrf/ecvrf|google/keytransparency/core/crypto/vrf/p256)[\\\"`]|\\becvrf\\.(?:GenerateKey|NewPrivateKey|NewPublicKey|PrivateKey|PublicKey)\\b|\\bECVRF-(?:P256-SHA256-(?:TAI|SSWU)|EDWARDS25519-SHA512-(?:TAI|ELL2))\\b|\\bvrf::openssl\\b|\\bECVRF::from_suite\\b|\\bCipherSuite::(?:P256|K163|SECP256K1)_SHA256_TAI\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ciphersuite::",
+    "ecvrf-",
+    "ecvrf.",
+    "ecvrf::from_suite",
+    "github.com/",
+    "vrf::openssl"
+   ]
+  },
+  {
+   "algorithm": "SM2",
+   "description": "SM2 usage",
+   "pattern": "\\bSM2(?:Engine|Signer|KeyPairGenerator|KeyExchange|ParameterSpec|WITH|with)|(?:WITH|With|with)SM2\\b|\\bcurveSM2\\b|\\bEVP_PKEY_SM2\\b|\\bsm2p256v1\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sm2",
+    "with"
+   ]
+  },
+  {
+   "algorithm": "ElGamal",
+   "description": "ElGamal usage",
+   "pattern": "\\bElGamal\\w*|\\bELGAMAL\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "lgamal"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 usage",
+   "pattern": "\\bRC2(?:Engine|WrapEngine|ParameterSpec|CryptoServiceProvider)\\b|\\bRC2\\.Create\\b|\\bRC2\\]::Create\\b|\\bEVP_rc2\\w*|\\bRC2_(?:set_key|ecb_encrypt|encrypt|decrypt|cbc_encrypt|cfb64_encrypt|ofb64_encrypt)\\b|[<\\\"]openssl/rc2\\.h[>\\\"]|\\balgorithms\\.RC2\\b|\\bARC2\\.(?:new|MODE_\\w+)\\b|Crypto(?:dome)?\\.Cipher\\s+import\\s+[^\\n#]*\\bARC2\\b|Crypto(?:dome)?\\.Cipher\\.ARC2\\b|\\brc2::|\\bforge\\.rc2\\b|(?i:[\\\"']rc2-(?:40-|64-|128-)?(?:cbc|ecb|cfb|ofb)[\\\"'])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".cipher",
+    "rc2"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 usage",
+   "pattern": "\\bMD4(?:Digest|_Init|_Update|_Final|Init|Update|Final)\\b|\\bEVP_md4\\b|\\bmd4::|hashlib\\.new\\(\\s*[\\\"']md4[\\\"']|Crypto(?:dome)?\\.Hash(?:\\s+import\\s+[^\\n#]*\\b|\\.)MD4\\b|\\bMD4\\.new\\b|[<\\\"]openssl/md4\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto",
+    "hashlib.new(",
+    "md4"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 usage",
+   "pattern": "\\bMD2(?:Digest|_Init|_Update|_Final|Init|Update|Final)\\b|\\bEVP_md2\\b|\\bmd2::|Crypto(?:dome)?\\.Hash(?:\\s+import\\s+[^\\n#]*\\b|\\.)MD2\\b|\\bMD2\\.new\\b|[<\\\"]openssl/md2\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto",
+    "md2"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named as TDEA",
+   "pattern": "(?<![A-Za-z0-9])TDEA(?:WRAP)?(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "tdea"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named as ARCFOUR",
+   "pattern": "(?<![A-Za-z0-9])arcfour(?:128|256)?(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "arcfour"
+   ]
+  },
+  {
+   "algorithm": "HAETAE",
+   "description": "HAETAE usage (KpqC)",
+   "pattern": "(?<![A-Za-z])haetae",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "haetae"
+   ]
+  },
+  {
+   "algorithm": "SMAUG-T",
+   "description": "SMAUG-T usage (KpqC)",
+   "pattern": "(?<![A-Za-z])(?i:smaug[-_]?t)(?![a-z])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "smaug"
+   ]
+  },
+  {
+   "algorithm": "AIMer",
+   "description": "AIMer usage (KpqC)",
+   "pattern": "(?<![A-Za-z])AIM(?:er|ER)(?=[-_]?(?:128|192|256)|[A-Z])|(?i:(?<![A-Za-z])aimer[-_]?(?:128|192|256)[fs]?)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "aim"
+   ]
+  },
+  {
+   "algorithm": "BIKE",
+   "description": "BIKE usage",
+   "pattern": "(?<![A-Za-z])BIKE(?:128|192|256)(?![0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bike"
+   ]
+  },
+  {
+   "algorithm": "HQC",
+   "description": "HQC named by a Bouncy Castle class",
+   "pattern": "\\b(?:HQC)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hqc"
+   ]
+  },
+  {
+   "algorithm": "UOV",
+   "description": "UOV named by a Bouncy Castle class",
+   "pattern": "\\b(?:UOV)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "uov"
+   ]
+  },
+  {
+   "algorithm": "Classic McEliece",
+   "description": "Classic McEliece named by a Bouncy Castle class",
+   "pattern": "\\b(?:CMCE)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cmce"
+   ]
+  },
+  {
+   "algorithm": "Falcon",
+   "description": "Falcon named by a Bouncy Castle class",
+   "pattern": "\\b(?:Falcon)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "falcon"
+   ]
+  },
+  {
+   "algorithm": "NTRU",
+   "description": "NTRU named by a Bouncy Castle class",
+   "pattern": "\\b(?:NTRU|NTRUPlus|NTRULPRime|SNTRUPrime)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ntru"
+   ]
+  },
+  {
+   "algorithm": "HAETAE",
+   "description": "HAETAE named by a Bouncy Castle class",
+   "pattern": "\\b(?:HAETAE)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "haetae"
+   ]
+  },
+  {
+   "algorithm": "AIMer",
+   "description": "AIMer named by a Bouncy Castle class",
+   "pattern": "\\b(?:AIMer)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "aimer"
+   ]
+  },
+  {
+   "algorithm": "SMAUG-T",
+   "description": "SMAUG-T named by a Bouncy Castle class",
+   "pattern": "\\b(?:SmaugT)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "smaugt"
+   ]
+  },
+  {
+   "algorithm": "MAYO",
+   "description": "MAYO named by a Bouncy Castle class",
+   "pattern": "\\b(?:Mayo)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mayo"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "HSS/LMS named by a Bouncy Castle class",
+   "pattern": "\\b(?:LMS|HSS)(?:KEMExtractor|KEMGenerator|KeyGenerationParameters|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Signer)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hss",
+    "lms"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "HSS/LMS named by a Bouncy Castle class",
+   "pattern": "\\bLM(?:Ots|Sig)Parameters\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "parameters"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a library header",
+   "pattern": "[<\\\"](?:openssl/rsaerr|mbedtls/rsa)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/rsa",
+    "openssl/rsaerr"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a library header",
+   "pattern": "[<\\\"](?:openssl/dsaerr|wolfssl/wolfcrypt/dsa)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl/dsaerr",
+    "wolfssl/wolfcrypt/dsa"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a library header",
+   "pattern": "[<\\\"](?:openssl/dherr|mbedtls/dhm)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/dhm",
+    "openssl/dherr"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a library header",
+   "pattern": "[<\\\"](?:openssl/ec(?:_key)?|mbedtls/ec(?:p|jpake)|wolfssl/wolfcrypt/(?:eccsi|sakke))\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/ec",
+    "openssl/ec",
+    "wolfssl/wolfcrypt/"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by a library header",
+   "pattern": "[<\\\"](?:openssl/des|mbedtls/des)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/des",
+    "openssl/des"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by a library header",
+   "pattern": "[<\\\"](?:mbedtls/md5)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/md5.h"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named by a library header",
+   "pattern": "[<\\\"](?:mbedtls/sha1)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/sha1.h"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by a library header",
+   "pattern": "[<\\\"](?:wolfssl/wolfcrypt/md4)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wolfssl/wolfcrypt/md4.h"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named by a library header",
+   "pattern": "[<\\\"](?:wolfssl/wolfcrypt/md2)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wolfssl/wolfcrypt/md2.h"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by a library header",
+   "pattern": "[<\\\"](?:wolfssl/wolfcrypt/rc2)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wolfssl/wolfcrypt/rc2.h"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named by a library header",
+   "pattern": "[<\\\"](?:wolfssl/wolfcrypt/curve448)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wolfssl/wolfcrypt/curve448.h"
+   ]
+  },
+  {
+   "algorithm": "SM2",
+   "description": "SM2 named by a library header",
+   "pattern": "[<\\\"](?:wolfssl/wolfcrypt/sm2)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wolfssl/wolfcrypt/sm2.h"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "HSS/LMS named by a library header",
+   "pattern": "[<\\\"](?:mbedtls/lms|wolfssl/wolfcrypt/wc_lms|oqs/sig_stfl_lms(?:_wrap)?)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mbedtls/lms",
+    "oqs/sig_stfl_lms",
+    "wolfssl/wolfcrypt/wc_lms"
+   ]
+  },
+  {
+   "algorithm": "BIKE",
+   "description": "BIKE named by a library header",
+   "pattern": "[<\\\"](?:oqs/kem_bike)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs/kem_bike.h"
+   ]
+  },
+  {
+   "algorithm": "HQC",
+   "description": "HQC named by a library header",
+   "pattern": "[<\\\"](?:oqs/kem_hqc)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs/kem_hqc.h"
+   ]
+  },
+  {
+   "algorithm": "Falcon",
+   "description": "Falcon named by a library header",
+   "pattern": "[<\\\"](?:oqs/sig_falcon)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs/sig_falcon.h"
+   ]
+  },
+  {
+   "algorithm": "MAYO",
+   "description": "MAYO named by a library header",
+   "pattern": "[<\\\"](?:oqs/sig_mayo)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs/sig_mayo.h"
+   ]
+  },
+  {
+   "algorithm": "UOV",
+   "description": "UOV named by a library header",
+   "pattern": "[<\\\"](?:oqs/sig_uov)\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs/sig_uov.h"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:RSA_METHOD|RSA_OAEP_PARAMS|RSA_PSS_PARAMS|rsa_st|rsa_meth_st|rsa_(?:pss|oaep)_params_st|RSA(?:Private|Public)KeyStr|RsaPadding|RsaNb|sp_rsa_ctx|gnutls_rsa_params_t)\\b|(?<![\\w.>])(?:const\\s+)?RSA\\s*\\*+\\s*(?:const\\s+)?[A-Za-z_]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "_params_st",
+    "keystr",
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:DSA_SIG|DSA_SIG_st|DSA_METHOD|dsa_st|DSA(?:Private|Public)KeyStr|DsaKey|WOLFSSL_DSA)\\b|(?<![\\w.>])(?:const\\s+)?DSA\\s*\\*+\\s*(?:const\\s+)?[A-Za-z_]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa",
+    "keystr"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:DH_METHOD|dh_st|DHParams(?:Str)?|DH(?:Private|Public)Key(?:Str)?|SECKEYDHParams|DhParams|DhNb|WOLFSSL_DH|sp_dh_ctx|gnutls_dh_params_t|psa_dh_family_t)\\b|(?<![\\w.>])(?:const\\s+)?DH\\s*\\*+\\s*(?:const\\s+)?[A-Za-z_]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dh"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:EC_(?:KEY|GROUP|POINT|METHOD|KEY_METHOD)|ec_key_st|WOLFSSL_EC_(?:KEY|GROUP|POINT|METHOD|BUILTIN_CURVE)|ecc_point|ecc_set_type|ecc_curve_id|ecc_oid_t|ECParams(?:Str)?|ECFieldID(?:Str)?|EC(?:Private|Public)KeyStr|psa_ecc_family_t|mbedtls_ecjpake_context)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ec_",
+    "ecc_curve_id",
+    "ecc_oid_t",
+    "ecc_point",
+    "ecc_set_type",
+    "ecfieldid",
+    "ecparams",
+    "keystr",
+    "mbedtls_ecjpake_context",
+    "psa_ecc_family_t"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:(?:const_)?DES_cblock|DES_key_schedule|DES_ks|DES_LONG|DESContext(?:Str)?)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "des_cblock",
+    "des_key_schedule",
+    "des_ks",
+    "des_long",
+    "descontext"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:MD5_CTX|MD5Context(?:Str)?|MD5state_st|md5_state_st)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "md5_ctx",
+    "md5_state_st",
+    "md5context",
+    "md5state_st"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:MD4_CTX|MD4state_st|md4_state_st|wc_Md4)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "md4_ctx",
+    "md4_state_st",
+    "md4state_st",
+    "wc_md4"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:MD2_CTX|MD2_INT|MD2Context(?:Str)?|MD2state_st|wc_Md2)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "md2_ctx",
+    "md2_int",
+    "md2context",
+    "md2state_st",
+    "wc_md2"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:SHA_CTX|SHA1Context(?:Str)?|wc_Sha)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sha1context",
+    "sha_ctx",
+    "wc_sha"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:RC4_KEY|rc4_key_st|RC4Context(?:Str)?)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rc4_key",
+    "rc4context"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:RC2_KEY|RC2_INT|rc2_key_st|RC2Context(?:Str)?|wc_Rc2)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rc2_int",
+    "rc2_key",
+    "rc2context",
+    "wc_rc2"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:curve448_key)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "curve448_key"
+   ]
+  },
+  {
+   "algorithm": "Falcon",
+   "description": "Falcon named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:falcon_key)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "falcon_key"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "HSS/LMS named by a C type",
+   "pattern": "(?<!dh\\.)(?<!dsa\\.)(?<!rsa\\.)(?<!ec\\.)\\b(?:LmsKey|LmsParams|HssPrivKey|wc_Lms(?:Parm|Rc|State)|oqs_lms_\\w+)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hssprivkey",
+    "lmskey",
+    "lmsparams",
+    "oqs_lms_",
+    "wc_lms"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a Java/Bouncy Castle class",
+   "pattern": "\\bDSA(?:Signer|DigestSigner|KeyPairGenerator|ParametersGenerator|Key|GenParameterSpec|ParameterSpec)\\b|\\bPlainDSAEncoding\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a pyca/cryptography class",
+   "pattern": "\\bdsa\\.DSA\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa.dsa"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by a Bouncy Castle class",
+   "pattern": "\\bECDH(?:Basic|Raw|C)Agreement\\b|\\bECDHCUnifiedAgreement\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ecdh"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a Java/Bouncy Castle class",
+   "pattern": "\\bECKey(?:PairGenerator)?\\b|(?<!\\bec\\.)\\bEllipticCurve\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "eckey",
+    "ellipticcurve"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a pyca/cryptography class",
+   "pattern": "\\bec\\.(?:EllipticCurve\\w*|Brainpool\\w+)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ec."
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a Java/Bouncy Castle class",
+   "pattern": "\\bRSA(?:KeyGenParameterSpec|PrivateCrtKey|MultiPrimePrivateCrtKey(?:Spec)?|OtherPrimeInfo|DigestSigner|BlindingEngine|BlindingFactorGenerator|BlindSignature(?:Client|Server)|KEMExtractor|KEMGenerator|KeyEncapsulation)\\b|\\b(?:ISO9796d2(?:PSS)?|PSS|X931)Signer\\b|\\b(?:ISO9796d1|OAEP|PKCS1)Encoding\\b|\\b(?:PSS|OAEP)ParameterSpec\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "encoding",
+    "parameterspec",
+    "rsa",
+    "signer"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a pyca/cryptography class",
+   "pattern": "\\brsa\\.RSA\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa.rsa"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a node-forge function",
+   "pattern": "\\bforge\\.pki\\.(?:wrap|encrypt|decrypt)RsaPrivateKey\\b|\\bpublicKeyToRSAPublicKey(?:Pem)?\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "publickeytorsapublickey",
+    "rsaprivatekey"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a Java class",
+   "pattern": "\\bDH(?:Key|GenParameterSpec|ParameterSpec|PrivateKeySpec|PublicKeySpec)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "key",
+    "parameterspec"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a pyca/cryptography class",
+   "pattern": "\\bdh\\.DH\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dh.dh"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by a Java/Bouncy Castle class",
+   "pattern": "\\bDES(?:KeyGenerator|KeySpec)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "deskey"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by node-forge",
+   "pattern": "\\bforge\\.des\\.",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "forge.des."
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by the RustCrypto des crate",
+   "pattern": "\\bdes::Tdes\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "des::tdes"
+   ]
+  },
+  {
+   "algorithm": "EdDSA",
+   "description": "EdDSA named by a JCA type",
+   "pattern": "\\bEdEC(?:Key|PrivateKey|PublicKey|Point|PrivateKeySpec|PublicKeySpec)\\b|\\bEdDSAParameterSpec\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsaparameterspec",
+    "key",
+    "point"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "XDH named by a JCA type (X25519, or X448)",
+   "pattern": "\\bXEC(?:Key|PrivateKey|PublicKey|PrivateKeySpec|PublicKeySpec)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xec"
+   ]
+  },
+  {
+   "algorithm": "BLS",
+   "description": "BLS named by a Bouncy Castle class",
+   "pattern": "\\bBLS(?:Signer|KeyPairGenerator)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bls"
+   ]
+  },
+  {
+   "algorithm": "Schnorr",
+   "description": "Schnorr named by a Bouncy Castle class",
+   "pattern": "\\bBIP340Signer\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bip340signer"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a JCA/Bouncy Castle signature or padding name",
+   "pattern": "\\w*with(?:RSAEncryption|RSASSA[-_]PSS|RSA/?PSS|RSA/X9\\.31|RSA/ISO9796-2)\\b|(?-i:(?<![A-Za-z0-9_])RAWRSA(?:SSA-PSS|PSS)?(?![A-Za-z0-9_]))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "rawrsa",
+    "withrsa"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a pyca/cryptography padding class",
+   "pattern": "\\bpadding\\.(?:PSS|OAEP|PKCS1v15)\\b|\\bPKCS1v15\\s*\\(",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "padding.",
+    "pkcs1v15"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named as <digest>/RSA",
+   "pattern": "(?<![A-Za-z0-9])(?:MD[245]|SHA[-0-9()]*|RIPEMD\\d+|RMD\\d+)/RSA(?![A-Za-z])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "/rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a JCA/Bouncy Castle signature name",
+   "pattern": "\\w*withDSAinP1363Format\\b|(?<![A-Za-z0-9])DSAwithSHA|(?<![A-Za-z0-9])(?:SHA[-0-9()]*|RIPEMD\\d+)/DSA(?![A-Za-z])|(?-i:(?<![A-Za-z0-9_])(?:RAW|DET)DSA(?![A-Za-z0-9_]))|\\w*with(?:DET|D)DSA\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dsa",
+    "withd"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by a JCA/Bouncy Castle signature name",
+   "pattern": "\\w*withECDSAinP1363Format\\b|(?:\\w*with|(?<![A-Za-z0-9]))(?:DETECDSA|ECDDSA)\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "detecdsa",
+    "ecddsa",
+    "withecdsainp1363format"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC signature named as ECNR or ECCSI",
+   "pattern": "(?:\\w*with|(?<![A-Za-z0-9]))ECNR(?:Signer)?\\b|\\bECCSI\\w*",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "eccsi",
+    "ecnr"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named as ECIES, ECMQV or a cofactor/unified ECDH variant",
+   "pattern": "(?<![A-Za-z])ECIES\\w*|(?<![A-Za-z])EC(?:C?DH[CU]?|MQV)(?:with\\w*?C?KDF)?(?![A-Za-z])|\\bECDHC(?:Basic|Raw|Staged|Unified)Agreement\\b|\\bECMQV(?:Basic|Raw)Agreement\\b|(?<![A-Za-z])MQVwith\\w*?KDF\\b|\\bhpke\\.(?:New)?DHKEM\\w*",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "agreement",
+    "ec",
+    "hpke.",
+    "mqvwith"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a KDF agreement, DHIES or a Bouncy Castle class",
+   "pattern": "(?i:(?<![A-Za-z])DHU?with\\w*?C?KDF\\b|(?<![A-Za-z])DHIES\\w*)|\\bDH(?:Agreement|UnifiedAgreement|StandardGroups|BasicKeyPairGenerator)\\b|\\bMQVBasicAgreement\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "agreement",
+    "basickeypairgenerator",
+    "dhies",
+    "standardgroups",
+    "with"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "XDH named by a Bouncy Castle agreement (X25519, or X448)",
+   "pattern": "\\bXDH(?:Basic|Unified)Agreement\\b|(?<![A-Za-z])XDHwith\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "agreement",
+    "xdhwith"
+   ]
+  },
+  {
+   "algorithm": "ElGamal",
+   "description": "ElGamal named by Go's openpgp packages",
+   "pattern": "\\belgamal\\.\\w+|\\w+ElGamal\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "elgamal"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA key in a Libgcrypt S-expression",
+   "pattern": "\\((?:genkey|public-key|private-key)\\s*\\(\\s*rsa(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA key in a Libgcrypt S-expression",
+   "pattern": "\\((?:genkey|public-key|private-key)\\s*\\(\\s*dsa(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa"
+   ]
+  },
+  {
+   "algorithm": "ElGamal",
+   "description": "ElGamal key in a Libgcrypt S-expression",
+   "pattern": "\\((?:genkey|public-key|private-key)\\s*\\(\\s*elg(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "elg"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC key in a Libgcrypt S-expression",
+   "pattern": "\\((?:genkey|public-key|private-key)\\s*\\(\\s*ecc(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ecc"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named in a signature or PBE name",
+   "pattern": "(?<![A-Za-z0-9])MD5(?=with|/|and)|PBEWITHMD5AND",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "md5"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named in a signature or PBE name",
+   "pattern": "(?<![A-Za-z0-9])MD2(?=with|/|and)|PBEWITHMD2AND",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "md2"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named in a signature or PBE name",
+   "pattern": "(?<![A-Za-z0-9])MD4(?=with|/|and)|PBEWITHMD4AND",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "md4"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named in a PBE name",
+   "pattern": "PBEWITHSHA(?:-?1)?AND",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "pbewithsha"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named in a PBE name",
+   "pattern": "PBEWITH\\w*?AND\\d*(?:BIT)?RC2",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "pbewith"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named in a PBE name",
+   "pattern": "PBEWITH\\w*?AND\\d*(?:BIT)?RC4",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "pbewith"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named in a PBE name",
+   "pattern": "PBEWITH\\w*?ANDDES[23]KEY",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "pbewith"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named in a PBE name",
+   "pattern": "PBEWITH(?:MD2|MD5|SHA-?1?)ANDDES(?:-CBC)?(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "pbewith"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a package, enum or constant",
+   "pattern": "(?<![A-Za-z_-])dsa\\.(?:Parameters|PublicKey|PrivateKey|ParameterSizes|ErrInvalidPublicKey|L\\d{4}N\\d{3})\\b|\\bdsa::(?:OID|Signature|SigningKey|VerifyingKey|Components|KeySize|BoxedUint)\\b|\\bx509\\.DSA\\b|\\bssh\\.(?:Insecure)?(?:KeyAlgo|CertAlgo|CertSigAlgo|SigAlgo)DSA\\w*|\\bpacket\\.(?:PubKeyAlgo|New)DSA\\w*|\\bSignatureAlgorithm::DSA\\b|\\bCngAlgorithmGroup\\.Dsa\\b|\\bDSA(?:OpenSsl|Parameters|Signature(?:De)?[Ff]ormatter|CertificateExtensions)\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?DSA\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cryptoconfig.",
+    "dsa",
+    "packet.",
+    "ssh."
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a package, enum or constant",
+   "pattern": "\\belliptic\\.(?:GenerateKey|Marshal|MarshalCompressed|Unmarshal|UnmarshalCompressed|Curve|CurveParams)\\b|\\belliptic_curve::|\\bk256::|\\bCngKeyBlobFormat\\.Ecc\\w+|\\bECCurve\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cngkeyblobformat.ecc",
+    "eccurve",
+    "elliptic.",
+    "elliptic_curve::",
+    "k256::"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a package, enum or constant",
+   "pattern": "\\brsa\\.(?:EncryptOAEPWithOptions|PSSOptions|PSSSaltLength\\w+|DecryptPKCS1v15SessionKey|PKCS1v15DecryptOptions|OAEPOptions|PrecomputedValues|CRTValue|ErrMessageTooLong|ErrDecryption|ErrVerification|encrypt|decrypt|sign|verify|find_signature_hash|compute_hash|sign_hash)\\b|\\brsa::|\\bx509\\.RSA\\b|\\bssh\\.(?:Insecure)?(?:KeyAlgo|CertAlgo|CertSigAlgo|SigAlgo)RSA\\w*|\\bagent\\.SignatureFlagRsa\\w*|\\bpacket\\.(?:PubKeyAlgo|New)RSA\\w*|\\bSignatureAlgorithm::RSA\\b|\\bOAEP_SHA\\d+_MGF1SHA\\d+\\b|\\bCngAlgorithmGroup\\.Rsa\\b|\\bRSA(?:Encryption|Signature)Padding(?:Mode\\.\\w+)?\\b|\\bRSAParameters\\b|\\bRSA(?:OAEP|PKCS1)(?:KeyExchange|Signature)(?:De)?[Ff]ormatter\\b|\\bPKCS1MaskGenerationMethod\\b|\\bExchangeAlgorithmType\\.Rsa\\w+|\\bRSA\\.(?:generate|import_key|importKey|construct)\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?RSA\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "agent.signatureflagrsa",
+    "cngalgorithmgroup.rsa",
+    "cryptoconfig.",
+    "exchangealgorithmtype.rsa",
+    "oaep_sha",
+    "ormatter",
+    "packet.",
+    "padding",
+    "pkcs1maskgenerationmethod",
+    "rsa.",
+    "rsa::",
+    "rsaparameters",
+    "signaturealgorithm::rsa",
+    "ssh.",
+    "x509.rsa"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by a Go ssh or openpgp constant",
+   "pattern": "\\bssh\\.(?:KeyAlgo|CertAlgo)(?:SK)?ECDSA\\w*|\\bpacket\\.(?:PubKeyAlgo|New)ECDSA\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ecdsa",
+    "packet."
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by a package, enum or constant",
+   "pattern": "\\bssh\\.KeyExchangeECDH\\w*|\\bpacket\\.PubKeyAlgoECDH\\b|\\bECDiffieHellman\\w+|\\bDH\\.key_agreement\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dh.key_agreement",
+    "ecdiffiehellman",
+    "packet.pubkeyalgoecdh",
+    "ssh.keyexchangeecdh"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by a package, enum or constant",
+   "pattern": "\\bssh\\.(?:Insecure)?KeyExchangeDH\\w*|\\bNamedGroup::FFDHE\\d+\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "keyexchangedh",
+    "namedgroup::ffdhe"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "X25519 named by a Go ssh constant",
+   "pattern": "\\bssh\\.KeyExchangeCurve25519\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ssh.keyexchangecurve25519"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named as a pycryptodome curve",
+   "pattern": "\\bECC\\.generate\\([^)\\n]*curve\\s*=\\s*[\\\"'][Cc]urve448[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ecc.generate("
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 named by a Go ssh constant",
+   "pattern": "\\bssh\\.(?:KeyAlgo|CertAlgo)(?:SK)?ED25519\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ed25519"
+   ]
+  },
+  {
+   "algorithm": "ML-DSA",
+   "description": "ML-DSA named by a Go ssh constant",
+   "pattern": "\\bssh\\.(?:KeyAlgo|CertAlgo)MLDSA\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mldsa"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by a package, enum or constant",
+   "pattern": "\\bssh\\.InsecureCipherRC4\\w*|\\b(?:CipherAlgorithmType|CngAlgorithm)\\.Rc4\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".rc4",
+    "ssh.insecurecipherrc4"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by a package, enum or constant",
+   "pattern": "\\bcrypto\\.MD5(?:SHA1)?\\b|\\bmd5\\.(?:Size|BlockSize)\\b|\\bssh\\.FingerprintLegacyMD5\\b|\\bHashAlgorithm::MD5\\b|\\bCngAlgorithm\\.MD5\\b|\\bHashAlgorithmType\\.Md5\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?MD5(?:Cng|Managed|CryptoServiceProvider)?\\\"|xmldsig-more#(?:rsa-)?md5\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cngalgorithm.md5",
+    "crypto.md5",
+    "cryptoconfig.",
+    "hashalgorithm::md5",
+    "hashalgorithmtype.md5",
+    "md5.",
+    "ssh.fingerprintlegacymd5",
+    "xmldsig-more#"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named by a package, enum or constant",
+   "pattern": "\\bcrypto\\.(?:MD5)?SHA1\\b|\\bsha1\\.(?:Size|BlockSize)\\b|\\bHashAlgorithm::SHA1\\b|\\b(?:HKDF_)?SHA1_(?:FOR_LEGACY_USE_ONLY|OUTPUT_LEN)\\b|\\bCngAlgorithm\\.Sha1\\b|\\b(?:HashAlgorithmType|X509SubjectKeyIdentifierHashAlgorithm)\\.(?:Sha1|ShortSha1|CapiSha1)\\b|\\bSHA\\.new\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?SHA1?(?:Cng|Managed|CryptoServiceProvider)?\\\"|xmldsig#(?:rsa-|dsa-|hmac-)?sha1\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cngalgorithm.sha1",
+    "crypto.",
+    "cryptoconfig.",
+    "hashalgorithm::sha1",
+    "hashalgorithmtype",
+    "sha.new",
+    "sha1.",
+    "sha1_",
+    "x509subjectkeyidentifierhashalgorithm",
+    "xmldsig#"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by a package or constant",
+   "pattern": "\\bcrypto\\.MD4\\b|\\bmd4\\.(?:New|Size|BlockSize|Sum)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto.md4",
+    "md4."
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by a package, enum or constant",
+   "pattern": "\\bdes\\.(?:BlockSize|KeySizeError)\\b|\\bdes::(?:Des|WeakKeyError)\\b|\\bDES_(?:FOR_LEGACY_USE_ONLY|KEY_LEN|CBC_IV_LEN)\\b|\\bCipherAlgorithmType\\.Des\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?DES\\\"|xmlenc#des-cbc\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cipheralgorithmtype.des",
+    "cryptoconfig.",
+    "des.",
+    "des::",
+    "des_",
+    "xmlenc#des-cbc"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by a package, enum or constant",
+   "pattern": "\\bTDES_FOR_LEGACY_USE_ONLY\\b|\\bCipherAlgorithmType\\.TripleDes\\b|CryptoConfig\\.\\w+\\(\\s*\\\"Triple ?DES\\\"|xmlenc#tripledes-cbc\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cipheralgorithmtype.tripledes",
+    "cryptoconfig.",
+    "tdes_for_legacy_use_only",
+    "xmlenc#tripledes-cbc"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by a package, enum or constant",
+   "pattern": "\\bCipherAlgorithmType\\.Rc2\\b|CryptoConfig\\.\\w+\\(\\s*\\\"(?:System\\.Security\\.Cryptography\\.)?RC2(?:CryptoServiceProvider)?\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "cipheralgorithmtype.rc2",
+    "cryptoconfig."
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a TLS SignatureScheme, SSH or JOSE/COSE name",
+   "pattern": "(?<![A-Za-z0-9_])rsa_(?:pss_(?:rsae|pss)_sha(?:256|384|512)|pkcs1_(?:sha1|sha224|sha256|sha384|sha512|md5)(?:_legacy)?)(?![A-Za-z0-9_])|\\btls\\.(?:PKCS1|PSS)WithSHA\\d+\\b|(?<![A-Za-z0-9-])(?:rsa(?:1024|2048)-sha(?:1|256)|(?:spki|pgp)-sign-rsa|x509v3-rsa2048-sha256)(?![A-Za-z0-9-])|(?<![A-Za-z])RSAES-OAEP\\b|[\\\"']alg[\\\"']\\s*:\\s*[\\\"']RS1[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "-sha",
+    "-sign-rsa",
+    "alg",
+    "rsa_p",
+    "rsaes-oaep",
+    "withsha"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by an SSH host key type or a BIND algorithm",
+   "pattern": "(?<![A-Za-z0-9-])(?:spki|pgp)-sign-dss(?![A-Za-z0-9-])|\\balgorithm\\s+[\\\"']?dsa[\\\"']?\\s*;",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "-sign-dss",
+    "algorithm"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by an SSH GSS key exchange or a BIND algorithm",
+   "pattern": "(?<![A-Za-z0-9-])gss-(?:group\\d+|gex)-sha\\d+-|\\balgorithm\\s+[\\\"']?dh[\\\"']?\\s*;",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "algorithm",
+    "gss-g"
+   ]
+  },
+  {
+   "algorithm": "SM2",
+   "description": "SM2 named by a TLS SignatureScheme or DNSSEC mnemonic",
+   "pattern": "(?<![A-Za-z0-9])(?:sm2sig_sm3|sm2sm3)(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sm2s"
+   ]
+  },
+  {
+   "algorithm": "GOST R 34.10",
+   "description": "GOST R 34.10 named by a DNSSEC mnemonic",
+   "pattern": "(?<![A-Za-z0-9-])ecc-gost(?:12)?(?![A-Za-z0-9-])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecc-gost"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named as an SSH cipher",
+   "pattern": "(?<![A-Za-z0-9])des-cbc(?:@ssh\\.com)?(?![A-Za-z0-9-])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "des-cbc"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named as an SSH MAC",
+   "pattern": "(?<![A-Za-z0-9-])hmac-md5(?:-96)?(?:-etm@openssh\\.com)?(?![A-Za-z0-9-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hmac-md5"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named in a strongSwan proposal",
+   "pattern": "\\b(?:proposals|ike|esp|ah)\\s*=\\s*[^#\\n]*?(?<![A-Za-z0-9_])(?:des)(?=[-,!\\s]|$)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "des"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named in a strongSwan proposal",
+   "pattern": "\\b(?:proposals|ike|esp|ah)\\s*=\\s*[^#\\n]*?(?<![A-Za-z0-9_])(?:sha1?|sha1_160)(?=[-,!\\s]|$)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sha"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named in a strongSwan proposal",
+   "pattern": "\\b(?:proposals|ike|esp|ah)\\s*=\\s*[^#\\n]*?(?<![A-Za-z0-9_])(?:md5(?:_128)?)(?=[-,!\\s]|$)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "md5"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a strongSwan brainpool group",
+   "pattern": "(?<![A-Za-z])ecp(?:224|256|384|512)bp(?![0-9A-Za-z])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ecp"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named as a JOSE algorithm (RS1, HS1)",
+   "pattern": "[\\\"']alg[\\\"']\\s*:\\s*[\\\"'][RH]S1[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "alg"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named as a fully specified JOSE/COSE algorithm (ESP*, ESB*)",
+   "pattern": "[\\\"'](?:ESP(?:256|384|512)|ESB(?:256|320|384|512))[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "256",
+    "320",
+    "384",
+    "512"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named as a JOSE HPKE algorithm (P-256, P-384, P-521)",
+   "pattern": "[\\\"']HPKE-[0127](?:-KE)?[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hpke-"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "X25519 named as a JOSE HPKE algorithm",
+   "pattern": "[\\\"']HPKE-[34](?:-KE)?[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hpke-"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named as a JOSE HPKE algorithm",
+   "pattern": "[\\\"']HPKE-[56](?:-KE)?[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "hpke-"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a JWK or COSE key's crv or kty",
+   "pattern": "[\\\"']crv[\\\"']\\s*:\\s*[\\\"'](?:P-(?:256|384|521)|brainpoolP\\d{3}r1|secp256k1)[\\\"']|[\\\"']kty[\\\"']\\s*:\\s*[\\\"']EC2?[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crv",
+    "kty"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named by Node's key generation",
+   "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*[\\\"']x448[\\\"']",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "generatekeypair"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named as curve448",
+   "pattern": "(?<![A-Za-z])curve448(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "curve448"
+   ]
+  },
+  {
+   "algorithm": "ML-DSA",
+   "description": "ML-DSA named by a composite or hash-then-sign name",
+   "pattern": "(?<=[Ww][Ii][Tt][Hh])ML-?DSA|\\bHashMLDSASigner\\b|\\bCompositeMLDsa\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa"
+   ]
+  },
+  {
+   "algorithm": "SLH-DSA",
+   "description": "SLH-DSA named by a hash-then-sign name",
+   "pattern": "(?<=[Ww][Ii][Tt][Hh])(?:SLH-?DSA|SPHINCS)|\\bHashSLHDSASigner\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa",
+    "phincs"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA half of an ML-DSA composite",
+   "pattern": "(?i:MLDsa\\d+WithECDsa)|(?<![A-Za-z0-9])ssh-mldsa\\d+-(?:nist)?p(?:256|384|521)(?![0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ssh-mldsa",
+    "withecdsa"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 half of an ML-DSA composite",
+   "pattern": "(?i:MLDsa\\d+WithEd25519)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "withed25519"
+   ]
+  },
+  {
+   "algorithm": "Ed448",
+   "description": "Ed448 half of an ML-DSA composite",
+   "pattern": "(?i:MLDsa\\d+WithEd448)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "withed448"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA half of an ML-DSA composite",
+   "pattern": "(?i:MLDsa\\d+WithRSA)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "withrsa"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH half of an ML-KEM hybrid (NIST curve)",
+   "pattern": "(?i:(?<![A-Za-z])MLKEM(?:768|1024)[-_]?P(?:256|384|521))(?![0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "mlkem"
+   ]
+  },
+  {
+   "algorithm": "ML-KEM",
+   "description": "ML-KEM half of a Go ssh hybrid key exchange",
+   "pattern": "\\bssh\\.KeyExchangeMLKEM\\w*",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ssh.keyexchangemlkem"
+   ]
+  },
+  {
+   "algorithm": "SM2",
+   "description": "SM2 half of the curveSM2MLKEM768 hybrid",
+   "pattern": "\\bcurveSM2MLKEM\\d+\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "curvesm2mlkem"
+   ]
+  },
+  {
+   "algorithm": "ML-KEM",
+   "description": "X-Wing hybrid KEM (ML-KEM-768 + X25519), Bouncy Castle class",
+   "pattern": "\\bXWing(?:KeyGenerationParameters|KeyPairGenerator|KeyParameters|PrivateKeyParameters|PublicKeyParameters|KEMExtractor|KEMGenerator)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xwing"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "X-Wing hybrid KEM (ML-KEM-768 + X25519), Bouncy Castle class",
+   "pattern": "\\bXWing(?:KeyGenerationParameters|KeyPairGenerator|KeyParameters|PrivateKeyParameters|PublicKeyParameters|KEMExtractor|KEMGenerator)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xwing"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named in a compound name",
+   "pattern": "(?:(?<=[_./=-])|(?<=[Ww][Ii][Tt][Hh])|(?<=[Aa][Nn][Dd])|(?<=[Hh][Mm][Aa][Cc])|(?<=[Mm][Dd]5)|(?<=[Mm][Gg][Ff]1))(?i:sha[-_]?1)(?:(?![0-9a-z])|(?=with|and|kdf|ckdf))|(?<![A-Za-z0-9])(?i:sha[-_]?1)(?=[_(-]|[A-Z]|with|and|kdf|ckdf)|(?<=[\\\"'])(?i:sha-?1)(?=[\\\"'])|(?<=[a-z])Sha1(?![0-9a-z])|(?<=[0-9])SHA1(?![0-9a-z])|(?<![A-Za-z0-9])SHA(?=(?:with|WITH|With)(?:RSA|DSA|ECDSA)|/(?:RSA|DSA|ECDSA)\\b)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sha"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named as a quoted string",
+   "pattern": "(?<=[\\\"'])(?i:md5)(?=[\\\"'])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "md5"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:RSA|RSA_SIGN)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:DSA)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:DH)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:ECDSA|ECDSA_P256|ECDSA_P384|ECDSA_P521)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:ECDH|ECDH_P256|ECDH_P384|ECDH_P521)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:MD5)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:MD4)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:MD2)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:SHA1)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:3DES|3DES_112)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:DES|DESX)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:RC4)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by its CNG algorithm identifier string",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*(?:L|u|TEXT\\(\\s*|_T\\(\\s*)?\\\"(?:RC2)\\\"",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by its CNG algorithm identifier macro",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*BCRYPT_RSA(?:_SIGN)?_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by its CNG algorithm identifier macro",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*BCRYPT_DSA(?:_SIGN)?_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by its CNG algorithm identifier macro",
+   "pattern": "\\bBCryptOpenAlgorithmProvider\\s*\\([^,]*,\\s*BCRYPT_DH(?:_SIGN)?_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcryptopenalgorithmprovider"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:RSA|RSA_SIGN)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:DSA)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_dsa_algorithm"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:DH)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_dh_algorithm"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:ECDSA|ECDSA_P256|ECDSA_P384|ECDSA_P521)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_ecdsa"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:ECDH|ECDH_P256|ECDH_P384|ECDH_P521)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_ecdh"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:MD5)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_md5_algorithm"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:MD4)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_md4_algorithm"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:MD2)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_md2_algorithm"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:SHA1)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_sha1_algorithm"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:3DES|3DES_112)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_3des"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:DES|DESX)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_des"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:RC4)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_rc4_algorithm"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by its CNG algorithm identifier macro (bcrypt.h)",
+   "pattern": "\\bBCRYPT_(?:RC2)_ALGORITHM\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "bcrypt_rc2_algorithm"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:RSA_KEYX|RSA_SIGN)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_rsa_"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:DSS_SIGN)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_dss_sign"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:DH_SF|DH_EPHEM)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_dh_"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:ECDSA)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_ecdsa"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:ECDH|ECDH_EPHEM)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_ecdh"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:MD5)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_md5"
+   ]
+  },
+  {
+   "algorithm": "MD4",
+   "description": "MD4 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:MD4)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_md4"
+   ]
+  },
+  {
+   "algorithm": "MD2",
+   "description": "MD2 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:MD2)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_md2"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:SHA1|SHA)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_sha"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:3DES|3DES_112)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_3des"
+   ]
+  },
+  {
+   "algorithm": "DES",
+   "description": "DES named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:DES)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_des"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:RC4)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_rc4"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 named by its CryptoAPI ALG_ID",
+   "pattern": "\\bCALG_(?:RC2)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "calg_rc2"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA1 named as the digest of a Windows signing or hashing tool",
+   "pattern": "\\bNew-SelfSignedCertificate\\b[^\\n]*\\s-HashAlgorithm\\s+[\\\"']?sha-?1\\b|\\bsigntool(?:\\.exe)?\\\"?\\s+sign\\b[^\\n]*\\s/[ft]d\\s+\\\"?sha-?1\\b|\\bSet-AuthenticodeSignature\\b[^\\n]*\\s-HashAlgorithm\\s+[\\\"']?sha-?1\\b|\\bmage(?:\\.exe)?\\b[^\\n]*\\s-(?:a|Algorithm)\\s+sha-?1RSA\\b|\\bcertutil(?:\\.exe)?\\s+-hashfile\\s+\\S+\\s+sha-?1\\b|\\bmakecert(?:\\.exe)?\\b[^\\n]*\\s-a\\s+sha-?1\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "-hashfile",
+    "mage",
+    "makecert",
+    "new-selfsignedcertificate",
+    "set-authenticodesignature",
+    "signtool"
+   ]
+  },
+  {
+   "algorithm": "MD5",
+   "description": "MD5 named as the digest of a Windows signing or hashing tool",
+   "pattern": "\\bNew-SelfSignedCertificate\\b[^\\n]*\\s-HashAlgorithm\\s+[\\\"']?md5\\b|\\bsigntool(?:\\.exe)?\\\"?\\s+sign\\b[^\\n]*\\s/[ft]d\\s+\\\"?md5\\b|\\bSet-AuthenticodeSignature\\b[^\\n]*\\s-HashAlgorithm\\s+[\\\"']?md5\\b|\\bmage(?:\\.exe)?\\b[^\\n]*\\s-(?:a|Algorithm)\\s+md5RSA\\b|\\bcertutil(?:\\.exe)?\\s+-hashfile\\s+\\S+\\s+md5\\b|\\bmakecert(?:\\.exe)?\\b[^\\n]*\\s-a\\s+md5\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "-hashfile",
+    "makecert",
+    "md5rsa",
+    "new-selfsignedcertificate",
+    "set-authenticodesignature",
+    "signtool"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by the XML-DSig signature method of SignedXml",
+   "pattern": "\\bXmlDsigRSASHA(?:1|256|384|512)Url\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xmldsigrsasha"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by the XML-DSig signature method of SignedXml",
+   "pattern": "\\bXmlDsigDSAUrl\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xmldsigdsaurl"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 named by the XML-DSig signature or digest method of SignedXml",
+   "pattern": "\\bXmlDsig(?:RSASHA1|DSA|SHA1)Url\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "xmldsig"
+   ]
+  },
+  {
+   "algorithm": "SHA1",
+   "description": "SHA-1 as the default hash of Rfc2898DeriveBytes (no HashAlgorithmName given)",
+   "pattern": "\\bnew\\s+Rfc2898DeriveBytes\\s*\\((?!.*HashAlgorithmName)(?=.*\\)\\s*;)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rfc2898derivebytes"
+   ]
+  },
+  {
+   "algorithm": "AES-ECB",
+   "description": "AES in ECB mode (.NET CipherMode.ECB or EncryptEcb)",
+   "pattern": "\\b\\w*aes\\w*\\.Mode\\s*=\\s*CipherMode\\.ECB\\b|\\b\\w*aes\\w*\\.(?:En|De)cryptEcb\\s*\\(",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ciphermode.ecb",
+    "cryptecb"
+   ]
+  },
+  {
+   "algorithm": "X448",
+   "description": "X448 named in a camel-case name",
+   "pattern": "(?<=[a-z])X448(?=[A-Z_])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "x448"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 named in a camel-case name or libsodium's batch signature",
+   "pattern": "(?<=[a-z])Ed25519(?=[A-Z_])|\\bcrypto_sign_edwards25519sha512batch\\w*|[<\\\"]sodium/crypto_sign_edwards25519sha512batch\\.h[>\\\"]",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto_sign_edwards25519sha512batch",
+    "ed25519"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "HSS/LMS named by the wolfSSL, liboqs or Mbed TLS API",
+   "pattern": "\\bWC_LMS_PARM_\\w+|\\bOQS_LMS_ID_\\w+|\\bmbedtls_lms_\\w+|\\bMBEDTLS_LMS_\\w+|\\b(?:MBEDTLS_)?LMOTS_(?:SHA256|SHAKE)_N\\d+_W\\d+\\b|\\bMBEDTLS_LMOTS_\\w+",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "lmots_sha",
+    "mbedtls_lmots_",
+    "mbedtls_lms_",
+    "oqs_lms_id_",
+    "wc_lms_parm_"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by an SSH key file name (ssh_host_rsa_key, id_rsa)",
+   "pattern": "(?<![A-Za-z0-9])(?:ssh_host_|id_)rsa(?:_key)?(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by an SSH key file name (ssh_host_dsa_key, id_dsa)",
+   "pattern": "(?<![A-Za-z0-9])(?:ssh_host_|id_)dsa(?:_key)?(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named as the key type of a generation task (type: RSA, ssh-keygen -t rsa)",
+   "pattern": "^\\s*(?:-\\s+)?type:\\s*[\\\"']?(?i:rsa)[\\\"']?\\s*(?:#.*)?$|\\bssh-keygen\\b[^\\n]*?\\s-t\\s*[\\\"']?(?i:rsa)(?![A-Za-z0-9-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ssh-keygen",
+    "type:"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named as the key type of a generation task (type: DSA, ssh-keygen -t dsa)",
+   "pattern": "^\\s*(?:-\\s+)?type:\\s*[\\\"']?(?i:dsa)[\\\"']?\\s*(?:#.*)?$|\\bssh-keygen\\b[^\\n]*?\\s-t\\s*[\\\"']?(?i:dsa)(?![A-Za-z0-9-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "ssh-keygen",
+    "type:"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named as the key type of a generation task (type: ECC)",
+   "pattern": "^\\s*(?:-\\s+)?type:\\s*[\\\"']?ECC[\\\"']?\\s*(?:#.*)?$",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "type:"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH parameters configured (ssl_dhparam, ssl_dh, default-dh-param, DHParameters)",
+   "pattern": "^\\s*ssl_dhparam\\s+[\\\"']?[^\\s;\\\"']+|^\\s*ssl_dh\\s*=\\s*<|\\btune\\.ssl\\.default-dh-param\\s+\\d+|\\bsmtpd?_tls_dh(?:512|1024)_param_file\\s*=|\\bSSLOpenSSLConfCmd\\s+DHParameters\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "_param_file",
+    "ssl_dh",
+    "sslopensslconfcmd",
+    "tune.ssl.default-dh-param"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by an sshd option (RSAAuthentication, RequiredRSASize)",
+   "pattern": "\\b(?:Rhosts)?RSAAuthentication\\b|\\bRequiredRSASize\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "requiredrsasize",
+    "rsaauthentication"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a type or enum variant (RsaKeypair, RSAKeys, Algorithm::Rsa)",
+   "pattern": "\\bRsa[A-Z0-9]\\w*|\\bRSA[A-Z][a-z]\\w*|::Rsa\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a type or enum variant (DsaKeypair, KeypairData::Dsa)",
+   "pattern": "\\b(?:Dsa|DSA)(?:Key[Pp]air|PrivateKey|PublicKey|Signature(?!Format\\b)|SigningKey|VerifyingKey|Params|Parameters|Components|Authentication)\\w*|::Dsa\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "::dsa",
+    "authentication",
+    "components",
+    "key",
+    "parameters",
+    "params",
+    "signature"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by a Rust name, module or feature (rsa_to_pkcs8, mod rsa)",
+   "pattern": "(?<![A-Za-z0-9])rsa(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "rsa"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by a Rust name, module or feature (decode_dsa, mod dsa)",
+   "pattern": "(?<![A-Za-z0-9])(?<!ml_)(?<!slh_)(?<!fn_)(?<!ml-)(?<!slh-)(?<!fn-)(?<!ecc_)dsa(?![A-Za-z0-9])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dsa"
+   ]
+  },
+  {
+   "algorithm": "ML-KEM",
+   "description": "ML-KEM usage",
+   "pattern": "(?<![A-Za-z])ml[-_]?kem",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "kem"
+   ]
+  },
+  {
+   "algorithm": "ML-KEM",
+   "description": "X-Wing hybrid KEM (ML-KEM-768 + X25519)",
+   "pattern": "crypto_kem_xwing\\w*|kem/xwing\\b|\\bxwing\\.(?:Scheme|GenerateKeyPair|DeriveKeyPair|NewKeyFromSeed|Encapsulate\\w*|Decapsulate)\\b|(?i:x-?wing[-_ ]?kem)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wing"
+   ]
+  },
+  {
+   "algorithm": "X25519",
+   "description": "X-Wing hybrid KEM (ML-KEM-768 + X25519)",
+   "pattern": "crypto_kem_xwing\\w*|kem/xwing\\b|\\bxwing\\.(?:Scheme|GenerateKeyPair|DeriveKeyPair|NewKeyFromSeed|Encapsulate\\w*|Decapsulate)\\b|(?i:x-?wing[-_ ]?kem)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "wing"
+   ]
+  },
+  {
+   "algorithm": "Kyber",
+   "description": "Kyber usage (a Kyber identifier, not FIPS 203 ML-KEM)",
+   "pattern": "pqcrystals[-_]?kyber|crypto_kem_(?:keypair_|enc_|dec_)?kyber|PQCLEAN_KYBER|pqcrypto[-_.](?:kem\\.)?kyber|pqcrypto\\.kem\\s+import\\s+kyber|(?<![A-Za-z])(?:x25519|x448|p256|p384|p521|secp\\d+r1)[-_]?kyber|kyber\\d*[-_]?draft|OQS_KEM_(?:alg_)?kyber|circl/kem/kyber|(?<![A-Za-z])pqc_kyber",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "crypto_kem_",
+    "kyber",
+    "oqs_kem_",
+    "pqcrypto",
+    "pqcrystals"
+   ]
+  },
+  {
+   "algorithm": "Kyber",
+   "description": "Kyber named without an identifier (round-3 Kyber, or an old name for ML-KEM)",
+   "pattern": "(?<![A-Za-z])kyber(?![A-Za-z])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "kyber"
+   ]
+  },
+  {
+   "algorithm": "ML-DSA-44-Ed25519 experimental",
+   "description": "OpenSSH 10.4 experimental ML-DSA-44-Ed25519 key type (@openssh.com), not the one 10.6 enabled",
+   "pattern": "(?<![A-Za-z])ssh-mldsa44-ed25519@openssh\\.com",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ssh-mldsa44-ed25519@openssh.com"
+   ]
+  },
+  {
+   "algorithm": "Dilithium round 3",
+   "description": "round-3 CRYSTALS-Dilithium by a Bouncy Castle class or package (crystals.dilithium), not FIPS 204 ML-DSA",
+   "pattern": "\\bcrystals\\.dilithium\\b|\\bDilithium(?:KeyPairGenerator|Signer|KeyGenerationParameters|PrivateKeyParameters|PublicKeyParameters|Parameters)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "dilithium"
+   ]
+  },
+  {
+   "algorithm": "ML-DSA",
+   "description": "ML-DSA (Dilithium) usage",
+   "pattern": "(?<![A-Za-z])ml[-_]?dsa(?:(?![0-9])|(?=44|65|87))|(?<![A-Za-z])(?:ed)?dilithium|pqcrystals[-_]?dilithium",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dilithium",
+    "dsa",
+    "pqcrystals"
+   ]
+  },
+  {
+   "algorithm": "Ed25519",
+   "description": "Ed25519 half of the Ed25519-Dilithium2 hybrid (CIRCL eddilithium2)",
+   "pattern": "(?<![A-Za-z])eddilithium2(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "eddilithium2"
+   ]
+  },
+  {
+   "algorithm": "Ed448",
+   "description": "Ed448 half of the Ed448-Dilithium3 hybrid (CIRCL eddilithium3)",
+   "pattern": "(?<![A-Za-z])eddilithium3(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "eddilithium3"
+   ]
+  },
+  {
+   "algorithm": "SPHINCS+ round 3",
+   "description": "round-3 SPHINCS+ by a liboqs or Bouncy Castle name, not FIPS 205 SLH-DSA",
+   "pattern": "\\bOQS_SIG_alg_sphincs_\\w+|\\bcrypto\\.sphincsplus\\b|(?<![\\w.])pyspx(?:\\.\\w+)?\\b|\\bSPHINCSPlus(?:Signer|KeyPairGenerator|KeyGenerationParameters|PrivateKeyParameters|PublicKeyParameters)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "oqs_sig_alg_sphincs_",
+    "pyspx",
+    "sphincsplus"
+   ]
+  },
+  {
+   "algorithm": "SLH-DSA",
+   "description": "SLH-DSA (SPHINCS+) usage",
+   "pattern": "(?<![A-Za-z])slh[-_]?dsa|(?<![A-Za-z])sphincs",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "slh",
+    "sphincs"
+   ]
+  },
+  {
+   "algorithm": "Falcon",
+   "description": "Falcon (FN-DSA) usage",
+   "pattern": "(?<![A-Za-z])falcon[-_]?(?:padded[-_]?)?(512|1024)|(?<![A-Za-z])fn[-_]?dsa|\\bwc_falcon_\\w+|[<\\\"]wolfssl/wolfcrypt/falcon\\.h[>\\\"]",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dsa",
+    "falcon"
+   ]
+  },
+  {
+   "algorithm": "Classic McEliece",
+   "description": "Classic McEliece usage",
+   "pattern": "(?<![A-Za-z])classic[-_ ]?mceliece|(?<![A-Za-z])mceliece",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mceliece"
+   ]
+  },
+  {
+   "algorithm": "NTRU",
+   "description": "NTRU usage",
+   "pattern": "(?<![A-Za-z])ntru(?:hps|hrss|prime|lpr|plus|[-_\\d]|(?![A-Za-z]))|(?<![A-Za-z])sntrup(?:\\d+|rime)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ntru"
+   ]
+  },
+  {
+   "algorithm": "BIKE",
+   "description": "BIKE usage",
+   "pattern": "(?<![A-Za-z])bike[-_]?l[135]",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bike"
+   ]
+  },
+  {
+   "algorithm": "HQC",
+   "description": "HQC usage",
+   "pattern": "(?<![A-Za-z])hqc[-_]?(?:128|192|256|[135])(?![0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "hqc"
+   ]
+  },
+  {
+   "algorithm": "Generalized XMSS",
+   "description": "Generalized XMSS (leanSig / hash-sig, ePrint 2025/055), not RFC 8391 / SP 800-208 XMSS",
+   "pattern": "(?<![A-Za-z])generalized_xmss\\b|(?<![A-Za-z0-9_:])(?:leansig|hashsig)::",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "generalized_xmss",
+    "hashsig",
+    "leansig"
+   ]
+  },
+  {
+   "algorithm": "XMSS",
+   "description": "XMSS usage",
+   "pattern": "(?<![A-Za-z])xmss|(?<=with)xmss",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "xmss"
+   ]
+  },
+  {
+   "algorithm": "HSS/LMS",
+   "description": "LMS/HSS stateful signature usage",
+   "pattern": "(?<![A-Za-z])lms[-_]?sha(?=\\d|ke)|(?<![A-Za-z])hss[-_/]?lms|(?<![A-Za-z])lms[-_]?(sha256|shake)|(?<![A-Za-z])hsslms|lms_sha256_m\\d+_h\\d+|\\bwc_LmsKey_\\w+|\\bhss_(?:validate_signature\\w*|generate_private_key|generate_signature|load_private_key|generate_working_key|load_working_key|reserve_signature|set_autoreserve|sign_inc|validate_inc|init_extra_info)\\b|\\b(?:LMS|HSS)Signer\\b",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "hss",
+    "lms",
+    "signer"
+   ]
+  },
+  {
+   "algorithm": "FAEST",
+   "description": "FAEST usage",
+   "pattern": "(?<![A-Za-z])faest",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "faest"
+   ]
+  },
+  {
+   "algorithm": "SQIsign",
+   "description": "SQIsign usage",
+   "pattern": "(?<![A-Za-z])sqisign",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sqisign"
+   ]
+  },
+  {
+   "algorithm": "SNOVA",
+   "description": "SNOVA usage",
+   "pattern": "(?<![A-Za-z])snova",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "snova"
+   ]
+  },
+  {
+   "algorithm": "SDitH",
+   "description": "SDitH usage",
+   "pattern": "(?<![A-Za-z])sdith",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sdith"
+   ]
+  },
+  {
+   "algorithm": "MQOM",
+   "description": "MQOM usage",
+   "pattern": "(?<![A-Za-z])mqom",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mqom"
+   ]
+  },
+  {
+   "algorithm": "QR-UOV",
+   "description": "QR-UOV usage",
+   "pattern": "(?<![A-Za-z])qr[-_]?uov",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "uov"
+   ]
+  },
+  {
+   "algorithm": "UOV",
+   "description": "UOV usage",
+   "pattern": "(?<![A-Za-z])uov[-_]?(i|ip|iii|v|s|pkc)|(?<![A-Za-z])uov[-_]ov[-_]|(?-i:(?<![A-Za-z0-9])OV_(?:Is|Ip|III|V)(?:_pkc(?:_skc)?)?(?![A-Za-z0-9]))|(?-i:(?<=[\\\"'])OV-(?:Is|Ip|III|V)(?:-pkc(?:-skc)?)?(?=[\\\"']))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ov-",
+    "ov_",
+    "uov"
+   ]
+  },
+  {
+   "algorithm": "MAYO",
+   "description": "MAYO usage",
+   "pattern": "(?<![A-Za-z])mayo[-_]?[1235]",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mayo"
+   ]
+  },
+  {
+   "algorithm": "CROSS",
+   "description": "CROSS usage (dropped by NIST)",
+   "pattern": "(?<![A-Za-z])cross[-_]?r?[-_]?sdp",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "cross"
+   ]
+  },
+  {
+   "algorithm": "FrodoKEM",
+   "description": "FrodoKEM usage",
+   "pattern": "(?<![A-Za-z])e?frodokem|(?<![A-Za-z])e?frodo[-_]?(640|976|1344)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "frodo"
+   ]
+  },
+  {
+   "algorithm": "SIKE",
+   "description": "SIKE usage (broken)",
+   "pattern": "(?<![A-Za-z])sikep?\\d{3}|(?<![A-Za-z])sike[-_]",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "sike"
+   ]
+  },
+  {
+   "algorithm": "SIKE",
+   "description": "SIKE usage (broken)",
+   "pattern": "(?<![A-Za-z])SIKE(?![A-Za-z])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "sike"
+   ]
+  },
+  {
+   "algorithm": "Rainbow",
+   "description": "Rainbow usage (broken)",
+   "pattern": "(?<![A-Za-z])rainbow[-_]?(?:i{1,3}|v|1|3|5)[-_]?(?:classic|circumzenithal|compressed)(?![A-Za-z])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "rainbow"
+   ]
+  },
+  {
+   "algorithm": "HAWK",
+   "description": "HAWK usage (withdrawn)",
+   "pattern": "(?<![A-Za-z])hawk[-_]?(256|512|1024)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "hawk"
+   ]
+  },
+  {
+   "algorithm": "MIKE",
+   "description": "MIKE usage (isogeny NIKE, research)",
+   "pattern": "(?<![A-Za-z0-9_])mike_(?:keypair|exchange)\\s*\\(|(?<![A-Za-z0-9_])MIKE_(?:BUILD_TYPE|PRIME_CHOICE|VARIANT|API|NAMESPACE)\\b|(?<![A-Za-z0-9])p(?:308_633|474_593|628_317|374_117|566_77|758_41)(?![0-9])|(?<![A-Za-z0-9_])mike_rs(?![A-Za-z0-9_])|\\bMike(?:PublicKey|PrivateKey|Parameters|Constants)\\b|from\\s+mike\\.mike\\s+import\\b|(?i:tensor-mike/mike_(?:c|rs|py))",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "308_633",
+    "374_117",
+    "474_593",
+    "566_77",
+    "628_317",
+    "758_41",
+    "mike"
+   ]
+  },
+  {
+   "algorithm": "CSIDH/CTIDH",
+   "description": "CSIDH/CTIDH usage (isogeny NIKE, research)",
+   "pattern": "(?<![A-Za-z])d?csidh|(?<![A-Za-z])(?:d|high)?ctidh|(?<![A-Za-z])secsidh",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "csidh",
+    "ctidh"
+   ]
+  },
+  {
+   "algorithm": "MTC",
+   "description": "Merkle Tree Certificate identifier (issuer or verifier code)",
+   "pattern": "(?<![\\d.])1\\.3\\.6\\.1\\.5\\.5\\.7\\.(?:6\\.67|1\\.38|25\\.3)(?![\\d])|(?<![\\d.])1\\.3\\.6\\.1\\.4\\.1\\.44363\\.47(?:\\.[0-5])?(?![\\d])|\\b1,\\s*3,\\s*6,\\s*1,\\s*4,\\s*1,\\s*44363,\\s*47(?:,\\s*\\d)?\\b|\\b1L?,\\s*3L?,\\s*6L?,\\s*1L?,\\s*5L?,\\s*5L?,\\s*7L?,\\s*(?:6L?,\\s*67|1L?,\\s*38|25L?,\\s*3)L?\\b|\\b(?:id[-_]alg[-_]mtcProof|id[-_]pe[-_]mtcCertificationAuthority(?:[-_]SHA256)?|alg[-_]mtcProof[-_]draft|pe[-_]mtcCertificationAuthority[-_]draft|MTCProof|MTCLogEntry|TBSCertificateLogEntry|MerkleTreeCertEntry)\\b|\\b(?:X509_V_FLAG_USE_MTC_DRAFT_PLANTS_\\d+|NID_(?:alg_mtcProof|pe_mtcCertificationAuthority)_draft|MTCAnchor|kVerifyMTCs|VerifyMTCs|verify-mtcs)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "1.3.6.1.4.1.44363.47",
+    "1.3.6.1.5.5.7.",
+    "25",
+    "38",
+    "44363,",
+    "67",
+    "_draft",
+    "merkletreecertentry",
+    "mtcanchor",
+    "mtccertificationauthority",
+    "mtclogentry",
+    "mtcproof",
+    "tbscertificatelogentry",
+    "verify-mtcs",
+    "verifymtcs"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "EC key agreement: the TLS curve list set by OpenSSL's curves API",
+   "pattern": "\\bSSL(?:_CTX)?_set1_curves(?:_list)?\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "_set1_curves"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by an RFC 7919 FFDHE group",
+   "pattern": "(?<![A-Za-z0-9_])ffdhe(?:2048|3072|4096|6144|8192)(?![A-Za-z0-9])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "ffdhe"
+   ]
+  },
+  {
+   "algorithm": "RSA",
+   "description": "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)",
+   "pattern": "(?i:(?:xmldsig(?:11|-more)?|xmlenc(?:11)?)#(?:[a-z0-9]+-)?rsa(?![a-z])|xmldsig#RSAKeyValue)|\\bSIG_RSA_\\w+|\\bSignatureMethod\\.(?:SHA\\d+_)?RSA\\w*|\\bTransformRsa\\w*|\\bxmlsec\\.Transform\\.RSA_\\w+|\\bcrypto\\.TYPE_RSA\\b|[\\\"'](?i:rsa)(?:1024|2048|3072|4096|8192)[\\\"']|[\\\"']RSA_(?:SIGN_(?:PSS|PKCS1|RAW_PKCS1)|DECRYPT_OAEP)_(?:2048|3072|4096)\\w*[\\\"']|\\bEncryptionAlgorithmSpec\\.RSAES_OAEP_SHA_(?:1|256)\\b|[\\\"']RSAES_OAEP_SHA_(?:1|256)[\\\"']|\\bSigningAlgorithmSpec\\.RSASSA_(?:PSS|PKCS1_V1_5)_SHA_(?:256|384|512)\\b|[\\\"']RSASSA_(?:PSS|PKCS1_V1_5)_SHA_(?:256|384|512)[\\\"']|\\bCryptoKeyVersionAlgorithm\\.RSA_(?:SIGN_(?:PSS|PKCS1|RAW_PKCS1)|DECRYPT_OAEP)_(?:2048|3072|4096)\\w*|(?i:\\b(?:key_?algo|algo)[\\\"']?\\s*[:=]\\s*[\\\"']rsa[\\\"'])|\\bAlg(?:RS|PS)(?:1|256|384|512)\\b|(?i:^\\s*algo\\s*:\\s*rsa\\s*(?:#.*)?$)",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "alg",
+    "rsa",
+    "signaturemethod.",
+    "xml"
+   ]
+  },
+  {
+   "algorithm": "DSA",
+   "description": "DSA named by an XML-DSig URI or a library constant (release 3e)",
+   "pattern": "(?i:xmldsig(?:11)?#dsa-|xmldsig#DSAKeyValue)|\\bSIG_DSA_\\w+|\\bSignatureMethod\\.DSA_\\w+|\\bTransformDsa\\w*|\\bcrypto\\.TYPE_DSA\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto.type_dsa",
+    "sig_dsa_",
+    "signaturemethod.dsa_",
+    "transformdsa",
+    "xmldsig"
+   ]
+  },
+  {
+   "algorithm": "ECDSA",
+   "description": "ECDSA named by an XML-DSig URI, a key spec or a library constant (release 3e)",
+   "pattern": "(?i:xmldsig(?:11|-more)?#ecdsa-)|\\bSIG_ECDSA_\\w+|\\bSignatureMethod\\.ECDSA_\\w+|\\bTransformEcdsa\\w*|[\\\"']EC_SIGN_(?:P256|P384|SECP256K1)_SHA\\d+[\\\"']|\\bECC_SECG_P256K1\\b|\\bCryptoKeyVersionAlgorithm\\.EC_SIGN_(?:P256|P384|SECP256K1)_SHA\\d+\\b|(?i:\\b(?:key_?algo|algo)[\\\"']?\\s*[:=]\\s*[\\\"']ecdsa[\\\"'])|\\bAlgES(?:256K?|384|512)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "alges",
+    "ec_sign_",
+    "ecc_secg_p256k1",
+    "ecdsa",
+    "xmldsig"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC named by a key spec or a library constant (release 3e)",
+   "pattern": "\\bECC_NIST_P(?:256|384|521)\\b|\\bEC_(?:prime256v1|secp384r1|secp521r1)\\b|[\\\"'](?i:ECC(?:PRIME256V1|SECP(?:224|256|384|521)R1))[\\\"']|\\bcrypto\\.TYPE_EC\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "crypto.type_ec",
+    "ec_",
+    "ecc"
+   ]
+  },
+  {
+   "algorithm": "ECDH",
+   "description": "ECDH named by an XML-Enc URI, an SSH message or a TLS call (release 3e)",
+   "pattern": "(?i:xmlenc11#ECDH-ES)|\\.set_tmp_ecdh\\s*\\(|\\b(?:SSH_MSG_)?KEX_?ECDH_(?:INIT|REPLY)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".set_tmp_ecdh",
+    "ecdh_",
+    "xmlenc11#ecdh-es"
+   ]
+  },
+  {
+   "algorithm": "DH",
+   "description": "DH named by an XML-Enc URI, an SSH message or a DH-parameter call (release 3e)",
+   "pattern": "(?i:xmlenc(?:11)?#dh(?:-es)?(?![\\w-])|xmlenc#DHKeyValue)|\\.load_dh_params\\s*\\(|\\.load_tmp_dh\\s*\\(|\\bcrypto\\.TYPE_DH\\b|(?<![\\w$.-])dhparam\\s*:|\\b(?:SSH_MSG_)?KEXDH_(?:INIT|REPLY)\\b|\\b(?:SSH_MSG_)?KEX_DH_GEX_(?:REQUEST(?:_OLD)?|GROUP|INIT|REPLY)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    ".load_dh_params",
+    ".load_tmp_dh",
+    "crypto.type_dh",
+    "dhparam",
+    "kex_dh_gex_",
+    "kexdh_",
+    "xmlenc"
+   ]
+  },
+  {
+   "algorithm": "EdDSA",
+   "description": "EdDSA named by an XML-DSig URI or a COSE constant (release 3e)",
+   "pattern": "(?i:xmldsig-more#eddsa-ed(?:25519|448))|\\bAlgEd(?:DSA|25519|448)\\b",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "alged",
+    "xmldsig-more#eddsa-ed"
+   ]
+  }
+ ],
+ "libraries": [
+  {
+   "lang": "py",
+   "modules": [
+    "py_ecc.optimized_bn128",
+    "py_ecc.bn128"
+   ],
+   "family": "Pairing",
+   "curve": "BN254",
+   "what": "py_ecc's alt_bn128 pairing",
+   "classes": [],
+   "functions": [
+    "pairing",
+    "final_exponentiate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "py_ecc.optimized_bls12_381",
+    "py_ecc.bls12_381"
+   ],
+   "family": "Pairing",
+   "curve": "BLS12-381",
+   "what": "py_ecc's BLS12-381 pairing",
+   "classes": [],
+   "functions": [
+    "pairing",
+    "final_exponentiate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/consensys/gnark/backend/plonk"
+   ],
+   "family": "Pairing",
+   "curve": null,
+   "what": "gnark's PLONK backend",
+   "classes": [],
+   "functions": [
+    "Setup",
+    "Prove",
+    "Verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/ethereum/go-ethereum/crypto"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "go-ethereum's crypto",
+   "classes": [],
+   "functions": [
+    "CompressPubkey",
+    "DecompressPubkey",
+    "Ecrecover",
+    "FromECDSA",
+    "FromECDSAPub",
+    "GenerateKey",
+    "HexToECDSA",
+    "LoadECDSA",
+    "PubkeyToAddress",
+    "S256",
+    "SaveECDSA",
+    "Sign",
+    "SigToPub",
+    "ToECDSA",
+    "ToECDSAUnsafe",
+    "UnmarshalPubkey",
+    "ValidateSignatureValues",
+    "VerifySignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "ethers"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "ethers",
+   "classes": [
+    "Wallet",
+    "HDNodeWallet",
+    "BaseWallet",
+    "SigningKey",
+    "HDNodeVoidWallet"
+   ],
+   "functions": [
+    "verifyMessage",
+    "verifyTypedData",
+    "recoverAddress",
+    "computeAddress",
+    "recoverPublicKey",
+    "computePublicKey"
+   ],
+   "methods": [
+    "signMessage",
+    "signMessageSync",
+    "signTransaction",
+    "signTypedData",
+    "_signTypedData",
+    "authorize",
+    "authorizeSync",
+    "derivePath",
+    "deriveChild",
+    "sign",
+    "signDigest"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "ethers"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "ethers",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "computeSharedSecret"
+   ],
+   "binds": [
+    "Wallet",
+    "HDNodeWallet",
+    "BaseWallet",
+    "SigningKey",
+    "HDNodeVoidWallet"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "viem"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "viem",
+   "classes": [],
+   "functions": [
+    "generatePrivateKey",
+    "privateKeyToAccount",
+    "mnemonicToAccount",
+    "hdKeyToAccount",
+    "privateKeyToAddress",
+    "verifyMessage",
+    "verifyTypedData",
+    "verifyHash",
+    "recoverAddress",
+    "recoverMessageAddress",
+    "recoverPublicKey",
+    "recoverTypedDataAddress",
+    "signMessage",
+    "signTypedData",
+    "sign"
+   ],
+   "methods": [
+    "signMessage",
+    "signTypedData",
+    "signTransaction",
+    "sign",
+    "signAuthorization"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "web3",
+    "web3-eth-accounts"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "web3.js",
+   "classes": [],
+   "functions": [
+    "create",
+    "privateKeyToAccount",
+    "sign",
+    "signTransaction",
+    "recover",
+    "recoverTransaction",
+    "privateKeyToAddress",
+    "privateKeyToPublicKey"
+   ],
+   "methods": [
+    "create",
+    "privateKeyToAccount",
+    "sign",
+    "signTransaction",
+    "recover",
+    "recoverTransaction",
+    "privateKeyToAddress",
+    "privateKeyToPublicKey"
+   ],
+   "binds": [
+    "Web3"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "web3"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "web3.py",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "create",
+    "sign_transaction",
+    "sign_message",
+    "from_key",
+    "recover_message",
+    "recover_transaction",
+    "unsafe_sign_hash",
+    "sign_typed_data"
+   ],
+   "binds": [
+    "Web3"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "eth_account"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "eth_account",
+   "classes": [
+    "Account"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_message",
+    "sign_transaction",
+    "sign_typed_data",
+    "unsafe_sign_hash",
+    "sign_authorization"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "eth_keys"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "eth_keys",
+   "classes": [
+    "keys",
+    "KeyAPI"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_msg",
+    "sign_msg_hash",
+    "verify_msg",
+    "verify_msg_hash",
+    "recover_from_msg",
+    "recover_from_msg_hash",
+    "ecdsa_sign",
+    "ecdsa_verify",
+    "ecdsa_recover"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "alloy_signer_local",
+    "alloy_signer",
+    "alloy::signers"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "alloy",
+   "classes": [
+    "PrivateKeySigner",
+    "LocalSigner",
+    "MnemonicBuilder"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_message",
+    "sign_message_sync",
+    "sign_hash",
+    "sign_hash_sync",
+    "sign_typed_data",
+    "sign_typed_data_sync",
+    "sign_transaction",
+    "sign_transaction_sync",
+    "recover_address_from_msg",
+    "recover_address_from_prehash"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ethers_signers",
+    "ethers::signers"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "ethers-rs",
+   "classes": [
+    "LocalWallet",
+    "Wallet",
+    "MnemonicBuilder"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_message",
+    "sign_transaction",
+    "sign_typed_data",
+    "sign_hash",
+    "verify",
+    "recover"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "tiny-secp256k1",
+    "@bitcoinerlab/secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "tiny-secp256k1",
+   "classes": [],
+   "functions": [
+    "sign",
+    "signRecoverable",
+    "verify",
+    "recover",
+    "pointFromScalar",
+    "pointAdd",
+    "pointAddScalar",
+    "pointCompress",
+    "pointMultiply",
+    "privateAdd",
+    "privateSub",
+    "privateNegate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "tiny-secp256k1",
+    "@bitcoinerlab/secp256k1"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "tiny-secp256k1",
+   "classes": [],
+   "functions": [
+    "signSchnorr",
+    "verifySchnorr",
+    "xOnlyPointAddTweak",
+    "xOnlyPointFromScalar",
+    "xOnlyPointFromPoint"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "bip32"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "bip32",
+   "classes": [
+    "BIP32Factory"
+   ],
+   "functions": [],
+   "methods": [
+    "fromSeed",
+    "fromBase58",
+    "fromPrivateKey",
+    "fromPublicKey",
+    "derivePath",
+    "derive",
+    "deriveHardened",
+    "sign",
+    "verify"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "bip32",
+    "ecpair"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "bip32",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "signSchnorr",
+    "verifySchnorr",
+    "tweak"
+   ],
+   "binds": [
+    "BIP32Factory",
+    "ECPairFactory"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "ecpair"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "ecpair",
+   "classes": [
+    "ECPairFactory"
+   ],
+   "functions": [],
+   "methods": [
+    "makeRandom",
+    "fromWIF",
+    "fromPrivateKey",
+    "fromPublicKey",
+    "sign",
+    "verify"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "bitcoinjs-lib"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "bitcoinjs-lib",
+   "classes": [
+    "Psbt"
+   ],
+   "functions": [],
+   "methods": [
+    "signInput",
+    "signAllInputs",
+    "signInputHD",
+    "signAllInputsHD",
+    "signInputAsync",
+    "signAllInputsAsync",
+    "validateSignaturesOfInput",
+    "validateSignaturesOfAllInputs"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "bitcoinjs-lib"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "bitcoinjs-lib",
+   "classes": [],
+   "functions": [
+    "p2tr"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "rust-secp256k1",
+   "classes": [
+    "Secp256k1",
+    "SecretKey",
+    "PublicKey",
+    "Keypair"
+   ],
+   "functions": [],
+   "methods": [
+    "generate_keypair",
+    "sign_ecdsa",
+    "verify_ecdsa",
+    "sign_ecdsa_recoverable",
+    "recover_ecdsa",
+    "sign_ecdsa_low_r",
+    "sign_ecdsa_with_noncedata"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "rust-secp256k1",
+   "classes": [
+    "XOnlyPublicKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_schnorr",
+    "verify_schnorr",
+    "sign_schnorr_no_aux_rand",
+    "sign_schnorr_with_aux_rand",
+    "x_only_public_key"
+   ],
+   "binds": [
+    "Secp256k1",
+    "Keypair"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "secp256k1::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "rust-secp256k1's ecdh",
+   "classes": [
+    "SharedSecret"
+   ],
+   "functions": [
+    "shared_secret_point"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "bitcoin.wallet",
+    "bitcoin.signmessage",
+    "bitcoin.core.key"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "python-bitcoinlib",
+   "classes": [
+    "CBitcoinSecret",
+    "CKey",
+    "CECKey"
+   ],
+   "functions": [
+    "SignMessage",
+    "VerifyMessage"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "coincurve"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "coincurve",
+   "classes": [
+    "PrivateKey",
+    "PublicKey"
+   ],
+   "functions": [
+    "verify_signature"
+   ],
+   "methods": [
+    "sign",
+    "sign_recoverable",
+    "verify",
+    "from_signature_and_message"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "coincurve"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "coincurve",
+   "classes": [
+    "PublicKeyXOnly"
+   ],
+   "functions": [],
+   "methods": [
+    "sign_schnorr"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "coincurve"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "coincurve",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "ecdh"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "secp256k1-py",
+   "classes": [
+    "PrivateKey",
+    "PublicKey"
+   ],
+   "functions": [],
+   "methods": [
+    "ecdsa_sign",
+    "ecdsa_sign_recoverable",
+    "ecdsa_verify",
+    "ecdsa_recover"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "secp256k1-py",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "schnorr_sign",
+    "schnorr_verify"
+   ],
+   "binds": [
+    "PrivateKey",
+    "PublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "secp256k1-py",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "ecdh"
+   ],
+   "binds": [
+    "PrivateKey",
+    "PublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "@noble/secp256k1",
+   "classes": [],
+   "functions": [
+    "keygen",
+    "keygenAsync",
+    "getPublicKey",
+    "sign",
+    "signAsync",
+    "verify",
+    "verifyAsync",
+    "recoverPublicKey",
+    "recoverPublicKeyAsync",
+    "randomSecretKey",
+    "randomPrivateKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": [
+    "schnorr"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/secp256k1"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "@noble/secp256k1",
+   "classes": [
+    "schnorr"
+   ],
+   "functions": [],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/secp256k1"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "@noble/secp256k1",
+   "classes": [],
+   "functions": [
+    "getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "k256"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "k256",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey",
+    "SecretKey",
+    "PublicKey",
+    "RecoveryId"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify",
+    "sign_prehash",
+    "verify_prehash",
+    "sign_recoverable",
+    "recover_from_digest",
+    "recover_from_prehash"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": [
+    "schnorr",
+    "ecdh"
+   ]
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/btcsuite/btcd/btcec/v2",
+    "github.com/btcsuite/btcd/btcec"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "btcec",
+   "classes": [],
+   "functions": [
+    "NewPrivateKey",
+    "PrivKeyFromBytes",
+    "PrivKeyFromScalar",
+    "ParsePubKey",
+    "NewPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {
+    "github.com/btcsuite/btcd/btcec/v2": "btcec"
+   },
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/btcsuite/btcd/btcec/v2",
+    "github.com/btcsuite/btcd/btcec"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "btcec",
+   "classes": [],
+   "functions": [
+    "GenerateSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {
+    "github.com/btcsuite/btcd/btcec/v2": "btcec"
+   },
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/btcsuite/btcd/btcec/v2/ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "btcec's ecdsa",
+   "classes": [],
+   "functions": [
+    "Sign",
+    "SignCompact",
+    "RecoverCompact",
+    "ParseSignature",
+    "ParseDERSignature",
+    "NewSignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/btcsuite/btcd/btcec/v2/schnorr"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "btcec's schnorr",
+   "classes": [],
+   "functions": [
+    "Sign",
+    "ParseSignature",
+    "ParsePubKey",
+    "SerializePubKey",
+    "NewSignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@solana/keys",
+    "@solana/kit",
+    "@solana/signers"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "the Solana kit",
+   "classes": [],
+   "functions": [
+    "generateKeyPair",
+    "createKeyPairFromBytes",
+    "createKeyPairFromPrivateKeyBytes",
+    "generateKeyPairSigner",
+    "createKeyPairSignerFromBytes",
+    "createKeyPairSignerFromPrivateKeyBytes",
+    "createSignerFromKeyPair",
+    "signBytes",
+    "verifySignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@solana/web3.js"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "@solana/web3.js",
+   "classes": [
+    "Keypair"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "partialSign"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "solana_sdk",
+    "solana_keypair",
+    "solana_signer",
+    "solana_signature"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "the Solana SDK",
+   "classes": [
+    "Keypair"
+   ],
+   "functions": [
+    "read_keypair_file"
+   ],
+   "methods": [
+    "sign_message",
+    "try_sign_message"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cometbft/cometbft/crypto/ed25519",
+    "github.com/tendermint/tendermint/crypto/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "CometBFT's ed25519",
+   "classes": [],
+   "functions": [
+    "GenPrivKey",
+    "GenPrivKeyFromSecret"
+   ],
+   "methods": [
+    "Sign",
+    "VerifySignature"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cometbft/cometbft/crypto/secp256k1",
+    "github.com/tendermint/tendermint/crypto/secp256k1",
+    "github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "CometBFT's secp256k1",
+   "classes": [],
+   "functions": [
+    "GenPrivKey",
+    "GenPrivKeyFromSecret"
+   ],
+   "methods": [
+    "Sign",
+    "VerifySignature"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@cosmjs/proto-signing",
+    "@cosmjs/amino"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "cosmjs",
+   "classes": [
+    "DirectSecp256k1HdWallet",
+    "DirectSecp256k1Wallet",
+    "Secp256k1HdWallet",
+    "Secp256k1Wallet"
+   ],
+   "functions": [],
+   "methods": [
+    "signDirect",
+    "signAmino"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/bnb-chain/tss-lib/ecdsa/keygen",
+    "github.com/bnb-chain/tss-lib/ecdsa/signing",
+    "github.com/bnb-chain/tss-lib/ecdsa/resharing",
+    "github.com/bnb-chain/tss-lib/v2/ecdsa/keygen",
+    "github.com/bnb-chain/tss-lib/v2/ecdsa/signing",
+    "github.com/bnb-chain/tss-lib/v2/ecdsa/resharing"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "tss-lib (threshold ECDSA)",
+   "classes": [],
+   "functions": [
+    "NewLocalParty",
+    "GeneratePreParams"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "blst::min_pk",
+    "blst::min_sig",
+    "blst"
+   ],
+   "family": "BLS",
+   "curve": "BLS12-381",
+   "what": "blst",
+   "classes": [
+    "SecretKey",
+    "PublicKey",
+    "Signature",
+    "AggregateSignature",
+    "AggregatePublicKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sk_to_pk",
+    "sign",
+    "verify",
+    "aggregate_verify",
+    "fast_aggregate_verify",
+    "aggregate",
+    "key_gen"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "py_ecc.bls"
+   ],
+   "family": "BLS",
+   "curve": "BLS12-381",
+   "what": "py_ecc.bls",
+   "classes": [
+    "G2Basic",
+    "G2MessageAugmentation",
+    "G2ProofOfPossession"
+   ],
+   "functions": [],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves/bls12-381",
+    "@noble/curves/bls12-381.js"
+   ],
+   "family": "BLS",
+   "curve": "BLS12-381",
+   "what": "noble-curves bls12-381",
+   "classes": [
+    "bls12_381"
+   ],
+   "functions": [],
+   "methods": [
+    "getPublicKey",
+    "sign",
+    "verify",
+    "aggregatePublicKeys",
+    "aggregateSignatures",
+    "verifyBatch"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "frost_secp256k1",
+    "frost_secp256k1_tr"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "FROST",
+   "classes": [],
+   "functions": [
+    "generate_with_dealer",
+    "split",
+    "part1",
+    "part2",
+    "part3",
+    "commit",
+    "sign",
+    "aggregate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "frost_p256",
+    "frost_ristretto255",
+    "frost_ed448"
+   ],
+   "family": "Schnorr",
+   "curve": null,
+   "what": "FROST",
+   "classes": [],
+   "functions": [
+    "generate_with_dealer",
+    "split",
+    "part1",
+    "part2",
+    "part3",
+    "commit",
+    "sign",
+    "aggregate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "frost_ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "FROST",
+   "classes": [],
+   "functions": [
+    "generate_with_dealer",
+    "split",
+    "part1",
+    "part2",
+    "part3",
+    "commit",
+    "sign",
+    "aggregate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/algorand/falcon"
+   ],
+   "family": "Falcon",
+   "curve": null,
+   "what": "Algorand's falcon",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "GenerateKeyCompressed"
+   ],
+   "methods": [
+    "SignCompressed",
+    "ConvertToCT",
+    "Verify",
+    "VerifyCTSignature"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/algorand/go-algorand/crypto"
+   ],
+   "family": "Falcon",
+   "curve": null,
+   "what": "go-algorand's crypto",
+   "classes": [],
+   "functions": [
+    "GenerateFalconSigner",
+    "NewFalconSigner"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "slh_dsa"
+   ],
+   "family": "SLH-DSA",
+   "curve": null,
+   "what": "RustCrypto slh-dsa",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "try_sign",
+    "sign",
+    "verifying_key",
+    "verify",
+    "try_sign_with_context",
+    "sign_with_context",
+    "try_verify_with_context"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/supranational/blst/bindings/go"
+   ],
+   "family": "BLS",
+   "curve": "BLS12-381",
+   "what": "blst",
+   "classes": [],
+   "functions": [
+    "KeyGen",
+    "KeyGenV3",
+    "KeyGenV45",
+    "KeyGenV5",
+    "DeriveMasterEip2333"
+   ],
+   "methods": [
+    "From",
+    "Sign",
+    "Verify",
+    "AggregateVerify",
+    "FastAggregateVerify",
+    "Aggregate",
+    "VerifyCompressed"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {
+    "github.com/supranational/blst/bindings/go": "blst"
+   },
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/herumi/bls-eth-go-binary/bls",
+    "github.com/herumi/bls-go-binary/bls"
+   ],
+   "family": "BLS",
+   "curve": "BLS12-381",
+   "what": "herumi bls",
+   "classes": [],
+   "functions": [
+    "Init",
+    "SetETHmode",
+    "SignByte",
+    "VerifyByte"
+   ],
+   "methods": [
+    "SetByCSPRNG",
+    "GetPublicKey",
+    "SignByte",
+    "Sign",
+    "VerifyByte",
+    "Verify",
+    "FastAggregateVerify",
+    "AggregateVerify",
+    "Aggregate",
+    "SignHash",
+    "VerifyHash"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "atcab_sign",
+    "atcab_verify_extern"
+   ],
+   "family": "ECDSA",
+   "curve": "P-256",
+   "what": "Microchip cryptoauthlib",
+   "classes": [],
+   "functions": [
+    "atcab_sign",
+    "atcab_sign_ext",
+    "atcab_verify_extern",
+    "atcab_verify_extern_ext"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "atcab_genkey"
+   ],
+   "family": "EC",
+   "curve": "P-256",
+   "what": "Microchip cryptoauthlib",
+   "classes": [],
+   "functions": [
+    "atcab_genkey",
+    "atcab_genkey_ext"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "atcab_ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-256",
+   "what": "Microchip cryptoauthlib",
+   "classes": [],
+   "functions": [
+    "atcab_ecdh"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "esp_ds_sign",
+    "esp_ds_start_sign"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "Espressif's Digital Signature peripheral",
+   "classes": [],
+   "functions": [
+    "esp_ds_sign",
+    "esp_ds_start_sign"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": [],
+   "size_in_file": "\\bESP_DS_RSA_(1024|2048|3072|4096)\\b(?!\\s*=)"
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "HAL_PKA_ModExp"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "the STM32 PKA (HAL)",
+   "classes": [],
+   "functions": [
+    "HAL_PKA_ModExp",
+    "HAL_PKA_ModExp_IT"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "sss_asymmetric_"
+   ],
+   "family": "public-key signature, key family not settled by the file",
+   "curve": null,
+   "what": "NXP Plug&Trust (SE05x)",
+   "classes": [],
+   "functions": [
+    "sss_asymmetric_sign_digest",
+    "sss_asymmetric_verify_digest"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": [],
+   "family_in_file": [
+    [
+     "\\bkSSS_CipherType_EC_(?:NIST_P|NIST_K|BRAINPOOL)\\b",
+     "ECDSA"
+    ],
+    [
+     "\\bkSSS_CipherType_EC_TWISTED_ED\\b",
+     "Ed25519"
+    ],
+    [
+     "\\bkSSS_CipherType_RSA",
+     "RSA"
+    ]
+   ]
+  },
+  {
+   "lang": "c",
+   "modules": [
+    "mbedtls_pk_verify",
+    "mbedtls_pk_sign"
+   ],
+   "family": "public-key signature, key family not settled by the file",
+   "curve": null,
+   "what": "Mbed TLS's pk layer",
+   "classes": [],
+   "functions": [
+    "mbedtls_pk_verify",
+    "mbedtls_pk_verify_ext",
+    "mbedtls_pk_sign"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": [],
+   "family_in_file": [
+    [
+     "\\bMBEDTLS_PK_RSA\\b|\\bmbedtls_pk_rsa\\s*\\(",
+     "RSA"
+    ],
+    [
+     "\\bMBEDTLS_PK_EC(?:KEY|DSA)\\b|\\bmbedtls_pk_ec\\s*\\(",
+     "ECDSA"
+    ]
+   ]
+  }
+ ],
+ "jca": {
+  "call": {
+   "pattern": "\\b(?:KeyFactory|KeyAgreement|KeyPairGenerator|Signature|Cipher|MessageDigest|KeyGenerator|SecretKeyFactory|AlgorithmParameters|AlgorithmParameterGenerator|KEM)\\.getInstance\\(\\s*[\\\"']([A-Za-z0-9][A-Za-z0-9._\\-]*)[\\\"'/]",
+   "flags": "",
+   "bytes": false
+  },
+  "name_family": {
+   "RSA": "RSA",
+   "RSASSA-PSS": "RSA",
+   "EC": "EC",
+   "ECDSA": "ECDSA",
+   "ECDH": "ECDH",
+   "DH": "DH",
+   "DIFFIEHELLMAN": "DH",
+   "DSA": "DSA",
+   "XDH": "X25519",
+   "X25519": "X25519",
+   "X448": "X448",
+   "EDDSA": "EdDSA",
+   "ED25519": "Ed25519",
+   "ED448": "Ed448",
+   "DES": "DES",
+   "DESEDE": "3DES",
+   "TRIPLEDES": "3DES",
+   "ARCFOUR": "RC4",
+   "RC4": "RC4",
+   "SHA": "SHA1",
+   "SHA-1": "SHA1",
+   "SHA1": "SHA1",
+   "MD5": "MD5",
+   "FALCON": "Falcon",
+   "FALCON-512": "Falcon",
+   "FALCON-1024": "Falcon",
+   "SM2": "SM2",
+   "ELGAMAL": "ElGamal",
+   "RC2": "RC2",
+   "RC2WRAP": "RC2",
+   "TDEA": "3DES",
+   "TDEAWRAP": "3DES",
+   "MD2": "MD2",
+   "MD4": "MD4",
+   "LMS": "HSS/LMS",
+   "HSS": "HSS/LMS",
+   "BIKE": "BIKE",
+   "HAETAE": "HAETAE",
+   "SMAUGT": "SMAUG-T",
+   "SMAUG-T": "SMAUG-T",
+   "AIMER": "AIMer",
+   "NTRULPRIME": "NTRU",
+   "SNTRUPRIME": "NTRU",
+   "NTRUPLUS": "NTRU",
+   "HQC": "HQC",
+   "UOV": "UOV",
+   "MAYO": "MAYO",
+   "CMCE": "Classic McEliece",
+   "OAEP": "RSA",
+   "PSS": "RSA",
+   "RSAPSS": "RSA",
+   "RSA-KTS-KEM-KWS": "RSA",
+   "DDSA": "DSA",
+   "DHKEM": "ECDH",
+   "DHU": "DH",
+   "RAWDSA": "DSA"
+  }
+ },
+ "pem_labels": {
+  "DH PARAMETERS": "DH",
+  "DSA PARAMETERS": "DSA",
+  "DSA PRIVATE KEY": "DSA",
+  "DSA PUBLIC KEY": "DSA",
+  "EC PARAMETERS": "EC",
+  "EC PRIVATE KEY": "EC",
+  "ECDSA PUBLIC KEY": "ECDSA",
+  "RSA PRIVATE KEY": "RSA",
+  "RSA PUBLIC KEY": "RSA",
+  "X9.42 DH PARAMETERS": "DH"
+ },
+ "claim": {
+  "excluded_dirs": [
+   ".git",
+   ".mypy_cache",
+   ".pytest_cache",
+   ".ruff_cache",
+   ".tox",
+   ".venv",
+   "__pycache__",
+   "build",
+   "dist",
+   "node_modules",
+   "target",
+   "vendor",
+   "venv"
+  ],
+  "source_extensions": [
+   ".bash",
+   ".bat",
+   ".c",
+   ".cairo",
+   ".cc",
+   ".circom",
+   ".cjs",
+   ".cmake",
+   ".cmd",
+   ".cpp",
+   ".cs",
+   ".cts",
+   ".cxx",
+   ".fs",
+   ".fsx",
+   ".go",
+   ".groovy",
+   ".h",
+   ".hh",
+   ".hpp",
+   ".in",
+   ".inc",
+   ".java",
+   ".js",
+   ".jsx",
+   ".ksh",
+   ".kt",
+   ".kts",
+   ".mjs",
+   ".move",
+   ".mts",
+   ".php",
+   ".pl",
+   ".pm",
+   ".ps1",
+   ".psd1",
+   ".psm1",
+   ".py",
+   ".rb",
+   ".rs",
+   ".sc",
+   ".scala",
+   ".sh",
+   ".sol",
+   ".swift",
+   ".t",
+   ".ts",
+   ".tsx",
+   ".vb",
+   ".vy",
+   ".zsh"
+  ],
+  "config_extensions": [
+   ".cfg",
+   ".cnf",
+   ".conf",
+   ".dts",
+   ".dtsi",
+   ".dtso",
+   ".gotmpl",
+   ".hcl",
+   ".inf",
+   ".ini",
+   ".its",
+   ".json",
+   ".mk",
+   ".mqsc",
+   ".properties",
+   ".props",
+   ".reg",
+   ".targets",
+   ".toml",
+   ".tpl",
+   ".vcxproj",
+   ".wxs",
+   ".zone"
+  ],
+  "config_filenames": [
+   "CMakeLists.txt",
+   "Caddyfile",
+   "Containerfile",
+   "Dockerfile",
+   "GNUmakefile",
+   "Kconfig",
+   "Makefile",
+   "authorized_keys",
+   "go.work",
+   "java.policy",
+   "java.security",
+   "known_hosts",
+   "krb5.conf",
+   "main.cf",
+   "makefile",
+   "master.cf",
+   "openid-configuration",
+   "ssh_config",
+   "sshd_config",
+   "ssl.conf"
+  ],
+  "config_filename_pattern": {
+   "pattern": "^(?:Dockerfile|Containerfile|Kconfig)[-.][\\w.-]+$|^[\\w.-]+\\.(?:Dockerfile|Containerfile)$|^sdkconfig(?:\\.[\\w.-]+)?$|^(?:[\\w.-]+_)?defconfig$|^\\.config$|^java\\.security\\.[\\w.-]+$|^(?!.*\\.(?i:[0-9]|adoc|bash|bat|bz2|c|cairo|cc|cfg|circom|cjs|cmake|cmd|cnf|conf|cpp|cs|cts|cxx|dts|dtsi|dtso|fs|fsx|go|gotmpl|groovy|gz|h|hcl|hh|hpp|htm|html|in|inc|inf|ini|its|java|js|json|jsx|ksh|kt|kts|markdown|md|mjs|mk|move|mqsc|mts|pdf|php|pl|pm|pod|properties|props|ps1|psd1|psm1|py|rb|reg|rs|rst|sc|scala|sh|sol|swift|t|targets|toml|tpl|ts|tsx|txt|vb|vcxproj|vy|wxs|xz|zip|zone|zsh)$)(?:sshd|ssh)_config[-_.][\\w.-]+$|^[\\w.-]+\\.(?:sshd|ssh)_config$",
+   "flags": "",
+   "bytes": false
+  },
+  "config_directories": [
+   "mods-available",
+   "mods-enabled",
+   "sites-available",
+   "sites-enabled"
+  ],
+  "dotenv_name": {
+   "pattern": "^\\.env(?:\\.[\\w.-]+)?$",
+   "flags": "",
+   "bytes": false
+  },
+  "dotnet_config_name": {
+   "pattern": "^(?:web|app|machine|applicationhost)(?:\\.[\\w-]+)?\\.config$",
+   "flags": "i",
+   "bytes": false
+  },
+  "crypto_policies_dir": "crypto-policies",
+  "iac_extensions": [
+   ".tf",
+   ".tfvars"
+  ],
+  "certificate_extensions": [
+   ".cer",
+   ".cert",
+   ".crl",
+   ".crt",
+   ".csr",
+   ".der",
+   ".jks",
+   ".key",
+   ".keystore",
+   ".p12",
+   ".p7b",
+   ".p7c",
+   ".pem",
+   ".pfx",
+   ".pub"
+  ],
+  "manifest_filenames": [
+   "Cargo.lock",
+   "Cargo.toml",
+   "Gemfile",
+   "Gemfile.lock",
+   "Pipfile",
+   "Pipfile.lock",
+   "build.gradle",
+   "build.gradle.kts",
+   "composer.json",
+   "composer.lock",
+   "go.mod",
+   "package-lock.json",
+   "package.json",
+   "pnpm-lock.yaml",
+   "poetry.lock",
+   "pom.xml",
+   "pyproject.toml",
+   "requirements.txt",
+   "setup.cfg",
+   "setup.py",
+   "yarn.lock"
+  ],
+  "nuget_filenames": [
+   "Directory.Packages.props",
+   "packages.config"
+  ],
+  "nuget_suffixes": [
+   ".csproj",
+   ".fsproj",
+   ".vbproj"
+  ],
+  "resolved_names": [
+   "Package.resolved"
+  ],
+  "suffix_ecosystems": [
+   ".gemspec",
+   ".gradle",
+   ".podspec"
+  ],
+  "project_lock": {
+   "pattern": "^packages(?:\\.[^/\\\\]+)?\\.lock\\.json$",
+   "flags": "",
+   "bytes": false
+  },
+  "lockfiles": [
+   "Cargo.lock",
+   "Gemfile.lock",
+   "Pipfile.lock",
+   "composer.lock",
+   "package-lock.json",
+   "pnpm-lock.yaml",
+   "poetry.lock",
+   "yarn.lock"
+  ],
+  "openpgp_key_extensions": [
+   ".asc",
+   ".gpg",
+   ".pgp"
+  ],
+  "vboot_key_extensions": [
+   ".keyblock",
+   ".vbprivk",
+   ".vbpubk"
+  ],
+  "byte_array_key_name": {
+   "pattern": "^[\\w.-]+-rs\\.txt$",
+   "flags": "",
+   "bytes": false
+  },
+  "defconfig_name": {
+   "pattern": "^(?:[\\w.-]+_)?defconfig$|^\\.config$",
+   "flags": "",
+   "bytes": false
+  },
+  "device_tree_extensions": [
+   ".dts",
+   ".dtsi",
+   ".dtso",
+   ".its"
+  ],
+  "template_suffixes": [
+   ".j2",
+   ".jinja2",
+   ".jinja"
+  ],
+  "template_documents": [
+   ".adoc",
+   ".htm",
+   ".html",
+   ".md",
+   ".rst",
+   ".txt"
+  ],
+  "ci_config_filenames": [
+   ".gitlab-ci.yml",
+   "Jenkinsfile",
+   "azure-pipelines.yml"
+  ],
+  "codeowners_locations": [
+   ".github/CODEOWNERS",
+   "CODEOWNERS",
+   "docs/CODEOWNERS",
+   ".gitlab/CODEOWNERS"
+  ],
+  "config_filename": ".qrp.toml",
+  "sniff_extensions": [
+   ".json5",
+   ".xml"
+  ],
+  "opcua_marker": "opcfoundation.org/UA/SecurityPolicy#",
+  "android_nsc_marker": "<network-security-config",
+  "zone_file_name": {
+   "pattern": "^dsset-[\\w.-]+$|^db\\.[\\w.-]+$",
+   "flags": "",
+   "bytes": false
+  },
+  "dnssec_key_file_name": {
+   "pattern": "^K[\\w.-]*\\+\\d{3}\\+\\d{5}\\.(?:key|private)$",
+   "flags": "",
+   "bytes": false
+  },
+  "zone_file_start": {
+   "pattern": "^\\s*(?:\\$ORIGIN|\\$TTL|\\S+\\s+(?:\\d+\\s+)?IN\\s+SOA\\s)",
+   "flags": "m",
+   "bytes": true
+  },
+  "key_peek_max_bytes": 65536,
+  "key_header": {
+   "pattern": "-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|^---- BEGIN SSH2 ENCRYPTED PRIVATE KEY ----",
+   "flags": "m",
+   "bytes": true
+  },
+  "key_body_line": {
+   "pattern": "^[ \\t]*[A-Za-z0-9+/]{16,}={0,2}[ \\t\\r]*$",
+   "flags": "m",
+   "bytes": true
+  },
+  "key_body_min_chars": 100,
+  "test_dirs": [
+   "fixtures",
+   "regress",
+   "regression",
+   "spec",
+   "specs",
+   "test",
+   "testdata",
+   "testing",
+   "tests",
+   "unittest",
+   "unittests"
+  ],
+  "test_file": {
+   "pattern": "^(?:test_|conftest$)|(?:_test|\\.test|Test|Tests|_spec|\\.spec)$|(?:^|[_-])test[_-]?vectors?$|TestVectors?$",
+   "flags": "",
+   "bytes": false
+  },
+  "test_path_rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors)"
+ }
+}

@@ -1,0 +1,740 @@
+{
+ "qrp_mcp_version": "0.57.0",
+ "dependency_families": {
+  "npm": {
+   "node-forge": [
+    "RSA"
+   ],
+   "elliptic": [
+    "ECDSA",
+    "ECDH",
+    "EdDSA"
+   ],
+   "jsrsasign": [
+    "RSA",
+    "ECDSA",
+    "DSA"
+   ],
+   "node-rsa": [
+    "RSA"
+   ],
+   "ursa": [
+    "RSA"
+   ],
+   "sshpk": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "DSA"
+   ],
+   "jsonwebtoken": [
+    "RSA",
+    "ECDSA"
+   ],
+   "jose": [
+    "RSA",
+    "ECDH",
+    "ECDSA",
+    "EdDSA"
+   ],
+   "jws": [
+    "RSA",
+    "ECDSA"
+   ],
+   "eccrypto": [
+    "ECIES",
+    "ECDH",
+    "ECDSA"
+   ],
+   "secp256k1": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "tweetnacl": [
+    "X25519",
+    "EdDSA"
+   ],
+   "ed25519": [
+    "EdDSA"
+   ],
+   "@noble/curves": [
+    "ECDSA",
+    "ECDH",
+    "EdDSA",
+    "X25519"
+   ],
+   "@noble/secp256k1": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "@noble/ed25519": [
+    "EdDSA",
+    "X25519"
+   ],
+   "paseto": [
+    "EdDSA",
+    "RSA"
+   ],
+   "bcrypto": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "EdDSA",
+    "DSA"
+   ],
+   "ecpair": [
+    "ECDSA"
+   ],
+   "keypair": [
+    "RSA"
+   ],
+   "ethers": [
+    "ECDSA"
+   ],
+   "web3": [
+    "ECDSA"
+   ],
+   "bitcoinjs-lib": [
+    "ECDSA"
+   ],
+   "tiny-secp256k1": [
+    "ECDSA",
+    "Schnorr"
+   ],
+   "bip32": [
+    "ECDSA"
+   ],
+   "ethereumjs-util": [
+    "ECDSA"
+   ],
+   "openpgp": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "EdDSA"
+   ],
+   "node-jose": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "jwa": [
+    "RSA",
+    "ECDSA"
+   ],
+   "jwk-to-pem": [
+    "RSA",
+    "ECDSA"
+   ],
+   "fast-jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "ssh2": [
+    "RSA",
+    "ECDSA",
+    "EdDSA"
+   ],
+   "@peculiar/x509": [
+    "RSA",
+    "ECDSA"
+   ],
+   "pkijs": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "http-signature": [
+    "RSA",
+    "ECDSA"
+   ],
+   "libsodium-wrappers": [
+    "EdDSA",
+    "X25519"
+   ],
+   "ecdsa-sig-formatter": [
+    "ECDSA"
+   ],
+   "crypto-js": [
+    "MD5",
+    "SHA1",
+    "DES",
+    "3DES",
+    "RC4"
+   ]
+  },
+  "pypi": {
+   "pycryptodome": [
+    "RSA",
+    "ECDSA",
+    "DSA"
+   ],
+   "pycrypto": [
+    "RSA",
+    "DSA"
+   ],
+   "jwcrypto": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "authlib": [
+    "RSA",
+    "ECDSA"
+   ],
+   "pycryptodomex": [
+    "RSA",
+    "ECDSA",
+    "DSA"
+   ],
+   "rsa": [
+    "RSA"
+   ],
+   "ecdsa": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "cryptography": [
+    "RSA",
+    "ECDH",
+    "ECDSA",
+    "DSA"
+   ],
+   "pyjwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "python-jose": [
+    "RSA",
+    "ECDSA"
+   ],
+   "paramiko": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "DSA"
+   ],
+   "pyopenssl": [
+    "RSA",
+    "ECDSA"
+   ],
+   "pynacl": [
+    "X25519",
+    "EdDSA"
+   ],
+   "tink": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECIES"
+   ],
+   "coincurve": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "secp256k1": [
+    "ECDSA",
+    "ECDH"
+   ]
+  },
+  "go": {
+   "golang.org/x/crypto": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECDH"
+   ],
+   "github.com/golang-jwt/jwt/v5": [
+    "RSA",
+    "ECDSA"
+   ],
+   "github.com/golang-jwt/jwt/v4": [
+    "RSA",
+    "ECDSA"
+   ],
+   "github.com/go-jose/go-jose/v4": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "github.com/cloudflare/circl": [
+    "ECDH",
+    "EdDSA"
+   ],
+   "github.com/decred/dcrd/dcrec/secp256k1/v4": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "github.com/btcsuite/btcd/btcec/v2": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "github.com/tink-crypto/tink-go/v2": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECIES"
+   ],
+   "github.com/google/tink/go": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECIES"
+   ]
+  },
+  "cargo": {
+   "rsa": [
+    "RSA"
+   ],
+   "ring": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECDH"
+   ],
+   "openssl": [
+    "RSA",
+    "ECDSA"
+   ],
+   "p256": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "p384": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "k256": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "secp256k1": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "ed25519-dalek": [
+    "EdDSA"
+   ],
+   "x25519-dalek": [
+    "X25519"
+   ]
+  },
+  "maven": {
+   "bcprov-jdk18on": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA"
+   ],
+   "bcprov-jdk15on": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA"
+   ],
+   "bcpkix-jdk18on": [
+    "RSA",
+    "ECDSA"
+   ],
+   "java-jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "nimbus-jose-jwt": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "jjwt-api": [
+    "RSA",
+    "ECDSA"
+   ],
+   "tink": [
+    "RSA",
+    "ECDSA",
+    "EdDSA",
+    "ECIES"
+   ]
+  },
+  "rubygems": {
+   "jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "net-ssh": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "rbnacl": [
+    "X25519",
+    "EdDSA"
+   ],
+   "ed25519": [
+    "EdDSA"
+   ]
+  },
+  "cocoapods": {
+   "JOSESwift": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ]
+  },
+  "swiftpm": {
+   "joseswift": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ]
+  },
+  "nuget": {
+   "BouncyCastle.Cryptography": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA"
+   ],
+   "Portable.BouncyCastle": [
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA"
+   ],
+   "System.IdentityModel.Tokens.Jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "Microsoft.IdentityModel.Tokens": [
+    "RSA",
+    "ECDSA"
+   ]
+  },
+  "composer": {
+   "phpseclib/phpseclib": [
+    "RSA",
+    "DSA",
+    "ECDSA",
+    "DH"
+   ],
+   "paragonie/sodium_compat": [
+    "X25519",
+    "EdDSA"
+   ],
+   "paragonie/halite": [
+    "X25519",
+    "EdDSA"
+   ],
+   "paragonie/paseto": [
+    "EdDSA",
+    "RSA"
+   ],
+   "firebase/php-jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "lcobucci/jwt": [
+    "RSA",
+    "ECDSA"
+   ],
+   "web-token/jwt-framework": [
+    "RSA",
+    "ECDSA",
+    "ECDH"
+   ],
+   "mdanter/ecc": [
+    "ECDSA",
+    "ECDH"
+   ],
+   "simplito/elliptic-php": [
+    "ECDSA",
+    "ECDH"
+   ]
+  }
+ },
+ "manifest_filenames": {
+  "package.json": "npm",
+  "requirements.txt": "pypi",
+  "pyproject.toml": "pypi",
+  "Pipfile": "pypi",
+  "setup.cfg": "pypi",
+  "setup.py": "pypi",
+  "go.mod": "go",
+  "Cargo.toml": "cargo",
+  "pom.xml": "maven",
+  "build.gradle": "maven",
+  "build.gradle.kts": "maven",
+  "Gemfile": "rubygems",
+  "composer.json": "composer",
+  "package-lock.json": "npm",
+  "yarn.lock": "npm",
+  "pnpm-lock.yaml": "npm",
+  "Cargo.lock": "cargo",
+  "Gemfile.lock": "rubygems",
+  "composer.lock": "composer",
+  "Pipfile.lock": "pypi",
+  "poetry.lock": "pypi"
+ },
+ "nuget_suffixes": [
+  ".csproj",
+  ".vbproj",
+  ".fsproj"
+ ],
+ "suffix_ecosystems": {
+  ".gradle": "maven",
+  ".gemspec": "rubygems",
+  ".podspec": "cocoapods"
+ },
+ "resolved_names": {
+  "Package.resolved": "swiftpm"
+ },
+ "nuget_filenames": [
+  "Directory.Packages.props",
+  "packages.config"
+ ],
+ "lockfiles": [
+  "Cargo.lock",
+  "Gemfile.lock",
+  "Pipfile.lock",
+  "composer.lock",
+  "package-lock.json",
+  "pnpm-lock.yaml",
+  "poetry.lock",
+  "yarn.lock"
+ ],
+ "setup_names": [
+  "extras_require",
+  "install_requires"
+ ],
+ "py_keywords": [
+  "and",
+  "as",
+  "assert",
+  "async",
+  "await",
+  "break",
+  "class",
+  "continue",
+  "def",
+  "del",
+  "elif",
+  "else",
+  "except",
+  "finally",
+  "for",
+  "from",
+  "global",
+  "if",
+  "import",
+  "in",
+  "is",
+  "lambda",
+  "nonlocal",
+  "not",
+  "or",
+  "pass",
+  "raise",
+  "return",
+  "try",
+  "while",
+  "with",
+  "yield"
+ ],
+ "setup_keeps": [
+  "(",
+  ")",
+  "+",
+  ",",
+  ":",
+  "[",
+  "]",
+  "{",
+  "}"
+ ],
+ "os_ecosystem": {
+  "apt-get": "deb",
+  "apt": "deb",
+  "apk": "apk",
+  "dnf": "rpm",
+  "yum": "rpm",
+  "microdnf": "rpm"
+ },
+ "os_crypto_packages": [
+  {
+   "pattern": "(?:openssl|openssl-libs|openssl-dev(?:el)?|libssl[\\d.]*(?:-dev)?|libcrypto[\\d.]*)",
+   "flags": "",
+   "families": [
+    "RSA",
+    "ECDSA"
+   ]
+  },
+  {
+   "pattern": "(?:gnutls|gnutls-utils|libgnutls[\\w.-]*)",
+   "flags": "",
+   "families": [
+    "RSA",
+    "ECDSA"
+   ]
+  },
+  {
+   "pattern": "(?:nss|libnss3(?:-dev)?)",
+   "flags": "",
+   "families": [
+    "RSA",
+    "ECDSA"
+   ]
+  },
+  {
+   "pattern": "(?:libsodium[\\w.-]*)",
+   "flags": "",
+   "families": [
+    "EdDSA",
+    "X25519"
+   ]
+  }
+ ],
+ "regexes": {
+  "gemspec_dep": {
+   "pattern": "^\\s*\\w+\\.add_(?:runtime_|development_)?dependency\\s*\\(?\\s*['\"]([^'\"]+)['\"]",
+   "flags": ""
+  },
+  "podspec_dep": {
+   "pattern": "^\\s*\\w+(?:\\.(?:ios|osx|macos|tvos|watchos|visionos))?\\.dependency\\s*\\(?\\s*['\"]([^'\"/]+)",
+   "flags": ""
+  },
+  "go_require": {
+   "pattern": "^\\s*(?:require\\s+)?([a-z0-9][\\w./-]*\\.[a-z]{2,}/[\\w./-]+)\\s+v\\d",
+   "flags": ""
+  },
+  "py_requirement": {
+   "pattern": "^\\s*([A-Za-z0-9][A-Za-z0-9._-]*)\\s*(?:\\[[^\\]]*\\])?\\s*(?:[=<>!~]|$|;)",
+   "flags": ""
+  },
+  "cargo_dep": {
+   "pattern": "^\\s*([A-Za-z0-9][\\w-]*)\\s*=\\s*[{\"\\d]",
+   "flags": ""
+  },
+  "maven_artifact": {
+   "pattern": "<artifactId>\\s*([^<\\s]+)\\s*</artifactId>",
+   "flags": ""
+  },
+  "gradle_dep": {
+   "pattern": "['\"][\\w.-]+:([\\w.-]+):",
+   "flags": ""
+  },
+  "gem": {
+   "pattern": "^\\s*gem\\s+['\"]([^'\"]+)['\"]",
+   "flags": ""
+  },
+  "nuget_package": {
+   "pattern": "<(?:PackageReference|PackageVersion|package)\\s[^>]*?(?:Include|id)\\s*=\\s*[\"']([^\"']+)[\"']",
+   "flags": ""
+  },
+  "lock_npm_path": {
+   "pattern": "^\\s*\"node_modules/((?:@[^/\"]+/)?[^/\"]+)\"\\s*:",
+   "flags": ""
+  },
+  "lock_yarn": {
+   "pattern": "^\"?((?:@[^/@\"]+/)?[^@\"\\s][^@\"]*)@[^\"\\s]+\"?\\s*:\\s*$",
+   "flags": ""
+  },
+  "lock_toml_name": {
+   "pattern": "^\\s*name\\s*=\\s*\"([^\"]+)\"",
+   "flags": ""
+  },
+  "lock_gem": {
+   "pattern": "^\\s{4}([A-Za-z0-9._-]+)\\s*\\(",
+   "flags": ""
+  },
+  "lock_pnpm": {
+   "pattern": "^\\s+/?((?:@[^/@\\s]+/)?[^/@\\s]+)[@/]\\d[^\\s:]*:\\s*$",
+   "flags": ""
+  },
+  "project_lock": {
+   "pattern": "^packages(?:\\.[^/\\\\]+)?\\.lock\\.json$",
+   "flags": ""
+  },
+  "go_sum_line": {
+   "pattern": "^\\s*(\\S+)\\s+(v\\S+?)(/go\\.mod)?\\s+h\\d+:\\S+\\s*$",
+   "flags": ""
+  },
+  "go_vendor_module": {
+   "pattern": "^#\\s+(\\S+)\\s+(v\\S+)(?:\\s|$)",
+   "flags": ""
+  },
+  "go_mod_directive": {
+   "pattern": "^\\s*(require|replace|exclude|retract|godebug|tool|ignore)\\b\\s*(\\()?",
+   "flags": ""
+  },
+  "go_replace": {
+   "pattern": "^\\s*(?:replace\\s+)?([^\\s=]+)(?:\\s+(v\\S+))?\\s*=>\\s*(\\S+(?:\\s+v\\S+)?)",
+   "flags": ""
+  },
+  "toml_table": {
+   "pattern": "^\\s*\\[\\[?\\s*([^\\]]+?)\\s*\\]\\]?\\s*(?:#.*)?$",
+   "flags": ""
+  },
+  "toml_array_key": {
+   "pattern": "^\\s*([A-Za-z0-9_.\\\"'-]+)\\s*=\\s*\\[",
+   "flags": ""
+  },
+  "toml_key_value": {
+   "pattern": "^\\s*[\"']?([A-Za-z0-9][A-Za-z0-9._-]*)[\"']?\\s*=\\s*(.+?)\\s*$",
+   "flags": ""
+  },
+  "toml_string": {
+   "pattern": "\"((?:[^\"\\\\]|\\\\.)*)\"|\\'([^\\']*)\\'",
+   "flags": ""
+  },
+  "pep508": {
+   "pattern": "^\\s*([A-Za-z0-9][A-Za-z0-9._-]*)\\s*(?:\\[[^\\]]*\\])?\\s*([^;]*)",
+   "flags": ""
+  },
+  "inline_version": {
+   "pattern": "\\bversion\\s*=\\s*[\"']([^\"']*)[\"']",
+   "flags": ""
+  },
+  "key_value_tables": {
+   "pattern": "^(?:tool\\.poetry\\.(?:dev-)?dependencies|tool\\.poetry\\.group\\.[^.]+\\.dependencies|packages|dev-packages)$",
+   "flags": ""
+  },
+  "cfg_section": {
+   "pattern": "^\\s*\\[([^\\]]+)\\]\\s*$",
+   "flags": ""
+  },
+  "cfg_key": {
+   "pattern": "^([A-Za-z0-9_.-]+)\\s*=\\s*(.*)$",
+   "flags": ""
+  },
+  "py_token": {
+   "pattern": "[ \\t\\f]*(?:(?P<c>#[^\\r\\n]*)|(?P<s>(?P<p>[rRbBuUfF]{1,2})?(?:'''(?:[^'\\\\]|\\\\[\\s\\S]|\\\\\\Z|'(?!''))*(?:'''|\\Z)|\"\"\"(?:[^\"\\\\]|\\\\[\\s\\S]|\\\\\\Z|\"(?!\"\"))*(?:\"\"\"|\\Z)|'(?:[^'\\\\\\r\\n]|\\\\[\\s\\S]|\\\\\\Z)*(?:'|(?=[\\r\\n])|\\Z)|\"(?:[^\"\\\\\\r\\n]|\\\\[\\s\\S]|\\\\\\Z)*(?:\"|(?=[\\r\\n])|\\Z)))|(?P<n>\\w+)|(?P<l>\\r?\\n|\\r)|\\\\\\r?\\n|(?P<o>\\*\\*=?|//=?|>>=?|<<=?|:=|->|[-+*/%@&|^<>!=]=|[^\\s\\w])|\\s|\\Z)",
+   "flags": ""
+  },
+  "py_pin": {
+   "pattern": "^\\s*([A-Za-z0-9][A-Za-z0-9._-]*)\\s*(?:\\[[^\\]]*\\])?\\s*===?\\s*([A-Za-z0-9][A-Za-z0-9.+!_-]*)\\s*(?:[;#]|--|$)",
+   "flags": ""
+  },
+  "go_pin": {
+   "pattern": "^\\s*(?:require\\s+)?([a-z0-9][\\w./-]*\\.[a-z]{2,}/[\\w./-]+)\\s+(v[\\w.+-]+)",
+   "flags": ""
+  },
+  "exact_request": {
+   "pattern": "^===?\\s*([A-Za-z0-9][A-Za-z0-9.+!_-]*)\\s*$",
+   "flags": ""
+  },
+  "os_install": {
+   "pattern": "\\b(?:(apt-get|apt)\\s+(?:-\\S+\\s+)*install|(apk)\\s+(?:-\\S+\\s+)*add|(dnf|yum|microdnf)\\s+(?:-\\S+\\s+)*install)\\b(?P<rest>[^&;|]*)",
+   "flags": ""
+  }
+ },
+ "inline": {
+  "requirement_split": {
+   "pattern": "\\s--|\\s#",
+   "flags": ""
+  },
+  "shell_split": {
+   "pattern": "&&|;|\\|",
+   "flags": ""
+  }
+ }
+}
