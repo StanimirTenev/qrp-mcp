@@ -168,7 +168,7 @@ def scan_repo(
     call) and removes what nobody asked for. Pass `level="full"` when the line
     itself is the thing being examined.
     """
-    return _at_level(scan_directory(path, profile=profile), level)
+    return _at_level(scan_directory(path, profile=profile, rust=True), level)
 
 
 @mcp.tool(annotations=_READ_ONLY)
@@ -233,7 +233,7 @@ def export_cbom(
     An auditor needs the algorithm, the file and the line; the contents of the line
     are not part of the claim being made.
     """
-    return cyclonedx.build(_at_level(scan_directory(path), level))
+    return cyclonedx.build(_at_level(scan_directory(path, rust=True), level))
 
 
 @mcp.tool(annotations=_READ_ONLY)
@@ -651,10 +651,15 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # tree. Excluding the same path every run keeps two runs comparable. The same
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
+    # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
+    # the path, --out, --level and --no-config keeps the whole run in Python.
+    defaults = vars(p.parse_args([a.path]))
+    rust = all(v == defaults[k] for k, v in vars(a).items()
+               if k not in ("path", "out", "level", "no_config"))
     try:
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,
-                                use_baseline=write_baseline is None)
+                                use_baseline=write_baseline is None, rust=rust)
     except ValueError as err:
         p.error(str(err))
     if a.control_seed is not None:

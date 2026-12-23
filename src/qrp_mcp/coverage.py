@@ -471,6 +471,45 @@ def _tool_pin() -> dict[str, Any]:
     return {"pinned": True, "commit": commit, "dirty": bool(dirty.stdout.strip())}
 
 
+def instrument(
+    *,
+    tool_version: str | None,
+    ruleset: dict[str, int],
+    claimed_types: dict[str, list[str]],
+    excluded_dirs: list[str],
+    tool_name: str = "qrp-mcp",
+    installed_distribution: dict[str, Any] | None = None,
+    engine: str = "python",
+) -> dict[str, Any]:
+    """What did the reading: the `instrument` part of the block.
+
+    `engine` says which code ran the scan: "python", or "qrpscan <version>" where the Rust
+    core did (engine.py). The rules, and so everything else in this block, are the same either
+    way; closure and compare_coverage do not read it.
+    """
+    pin = _tool_pin()
+    return {
+        "tool": tool_name,
+        "version": tool_version,
+        "revision": _revision(pin),
+        # The version alone does not pin the emitter; the code can change
+        # without it. From an installed wheel, the commit it was built from
+        # (basis: built_from) where its build recorded one, else no_checkout.
+        "source_commit": pin,
+        "ruleset": ruleset,
+        "claimed_types": claimed_types,
+        # Declared because it filters the denominator before anything is counted.
+        # A filter that shapes the number and is not stated is the defect this
+        # block exists to refuse.
+        "excluded_dirs": sorted(excluded_dirs),
+        # Only where the installed metadata disagrees with the running code
+        # (ZA-OPRAVYANE row 148); `version` above is always the running code's.
+        **({"installed_distribution": installed_distribution}
+           if installed_distribution else {}),
+        "engine": engine,
+    }
+
+
 def build(
     *,
     repo_path: Path,
@@ -585,28 +624,11 @@ def build(
     hiding_dirs = [e for e in linked_dirs if not e.get("points_into_tree")]
 
     excluded = scan_result.get("files_excluded_by_dir", {})
-    pin = _tool_pin()
 
     return {
-        "instrument": {
-            "tool": tool_name,
-            "version": tool_version,
-            "revision": _revision(pin),
-            # The version alone does not pin the emitter; the code can change
-            # without it. From an installed wheel, the commit it was built from
-            # (basis: built_from) where its build recorded one, else no_checkout.
-            "source_commit": pin,
-            "ruleset": ruleset,
-            "claimed_types": claimed_types,
-            # Declared because it filters the denominator before anything is counted.
-            # A filter that shapes the number and is not stated is the defect this
-            # block exists to refuse.
-            "excluded_dirs": sorted(excluded_dirs),
-            # Only where the installed metadata disagrees with the running code
-            # (ZA-OPRAVYANE row 148); `version` above is always the running code's.
-            **({"installed_distribution": installed_distribution}
-               if installed_distribution else {}),
-        },
+        "instrument": instrument(tool_version=tool_version, tool_name=tool_name, ruleset=ruleset,
+                                 claimed_types=claimed_types, excluded_dirs=excluded_dirs,
+                                 installed_distribution=installed_distribution),
         "corpus": {
             "target": str(repo_path),
             # Started before the reading where the caller did (start_git_pin).

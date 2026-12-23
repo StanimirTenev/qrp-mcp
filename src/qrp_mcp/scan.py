@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
-               confidence, config, coverage, detectors, dnssec, ike, opcua, operations, preproc,
+               confidence, config, coverage, detectors, dnssec, engine, ike, opcua, operations, preproc,
                profiles, randomness, reached, remediation, suppression)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
@@ -69,10 +69,86 @@ def _row_key_size_status(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return rows
 
 
+def _instrument_inputs() -> dict[str, Any]:
+    """What coverage.instrument is built from: this version and the rules it carries. One
+    place, so the block says the same whichever engine read the tree (engine.py)."""
+    return dict(
+        tool_version=_version(),
+        installed_distribution=_installed_distribution(),
+        ruleset={
+            "algorithm_patterns": len(detectors.ALGORITHM_PATTERNS),
+            "iac_algorithm_patterns": len(detectors.IAC_ALGORITHM_PATTERNS),
+            "signing_command_patterns": len(detectors.SIGNING_COMMAND_PATTERNS),
+            # Rules that are not line patterns and were missing from this count: the
+            # object identifiers resolved inside certificates and the PEM labels that
+            # name an algorithm on their own.
+            "certificate_oid_names": len(_OID_FAMILIES),
+            "pem_labels": len(certificates._LABEL_ALGORITHMS),
+            "cipher_suite_components": len(detectors._SUITE_COMPONENT),
+            "openssl3_fetch_names": len(detectors._FETCH_NAME_FAMILY),
+            "jca_names": len(detectors._JCA_NAME_FAMILY),
+            "tls_group_names": len(assets.CLASSICAL_GROUPS),
+            # Names that stand for several algorithms at once, each from its own table.
+            "opcua_security_policies": len(opcua.POLICIES),
+            "aws_tls_policies": len(aws_tls.POLICIES),
+            "ike_fragmentation_products": len(ike.PRODUCTS),
+            "dnssec_algorithm_numbers": len(dnssec.ALGORITHMS),
+        },
+        claimed_types={
+            "source": sorted(detectors.SOURCE_EXTENSIONS),
+            "iac": sorted(detectors.IAC_EXTENSIONS),
+            "config": sorted(detectors.CONFIG_EXTENSIONS),
+            "config_filenames": sorted(detectors.CONFIG_FILENAMES),
+            "config_filename_pattern": [detectors.CONFIG_FILENAME_PATTERN.pattern,
+                                        detectors.DOTNET_CONFIG_NAME.pattern,
+                                        dnssec.ZONE_FILE_NAME.pattern,
+                                        dnssec.KEY_FILE_NAME.pattern],
+            # A `.db` is read only when it starts like a DNS zone file (row 340).
+            "config_when_a_zone_file": [".db"],
+            "config_extensionless_in_directories": sorted(detectors.CONFIG_DIRECTORIES),
+            # Row 634: under a crypto-policies directory only.
+            "config_crypto_policies": ["crypto-policies/config", "crypto-policies/**/*.pol",
+                                       "crypto-policies/**/*.pmod",
+                                       "crypto-policies/back-ends/*.config",
+                                       "crypto-policies/local.d/*.config"],
+            # Read for owners only (ZA-OPRAVYANE row 94), never matched for algorithms.
+            "codeowners": list(detectors.CODEOWNERS_LOCATIONS),
+            "ci_filenames": sorted(detectors.CI_CONFIG_FILENAMES),
+            # Read as bytes rather than lines, and missing from this list while the
+            # scan was reporting findings from them.
+            "certificate": sorted(certificates.CERTIFICATE_EXTENSIONS | {".snk"}
+                                  | detectors.openpgp.KEY_EXTENSIONS
+                                  | detectors.VBOOT_KEY_EXTENSIONS),
+            # Row 507: a public key written as a byte array (MCUboot's `*_pub_key-rs.txt`).
+            "key_byte_array_filename_pattern": [detectors.BYTE_ARRAY_KEY_NAME.pattern],
+            "openpgp_key_filenames": ["KEYS"],
+            # Apple property lists, XML or binary (row 306).
+            "plist": [".plist"],
+            # Read only when the file names an OPC UA SecurityPolicy URI; otherwise
+            # counted under type_not_claimed like any other unclaimed file.
+            "config_when_naming_opcua_security_policy": sorted(opcua.SNIFF_EXTENSIONS),
+            # Read by the scan and missing here until a CAP-1 examiner counted 44 such
+            # files in certbot as examined outside the declared types (13.10.2026).
+            "yaml": [".yaml", ".yml"],
+            "manifest": sorted(set(assets._NUGET_SUFFIXES) | set(assets._SUFFIX_ECOSYSTEMS)
+                               | {".gradle.kts"}),
+            "manifest_filenames": sorted(set(assets.MANIFEST_FILENAMES) | assets._NUGET_FILENAMES
+                                         | set(assets._RESOLVED_NAMES)),
+            # Read as the file they render (kragg-3); a template rendering documentation
+            # (detectors.TEMPLATE_DOCUMENTS: .md, .rst, ...) is not claimed.
+            "jinja_template": list(detectors.TEMPLATE_SUFFIXES),
+            # A file no type claims is still read when its first bytes are a key.
+            "any_type_beginning_with_key_material": ["*"],
+        },
+        excluded_dirs=[detectors.VENDOR_RULE if d == "vendor" else d
+                       for d in detectors.EXCLUDED_DIRS],
+    )
+
+
 def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                    profile: str = "nist", *, settings: Any = DISCOVER,
                    baseline: str | Path | None = None,
-                   use_baseline: bool = True) -> dict[str, Any]:
+                   use_baseline: bool = True, rust: bool = False) -> dict[str, Any]:
     """Scan a directory for classical crypto usage and classify what was found.
 
     Everything runs locally: no network calls, no data leaves the machine.
@@ -82,6 +158,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     excludes and baseline apply here; profile and level are the caller's to read.
     `baseline` names a baseline file (the config's when not given); `use_baseline=False`
     applies none, for the run that writes a fresh one.
+    `rust=True` lets the Rust core read the tree where it implements the run (engine.py); the
+    result is the same, and `coverage.instrument.engine` says which engine ran.
     """
     if profile not in profiles.names():
         raise ValueError(f"unknown profile {profile!r}; known: {', '.join(profiles.names())}")
@@ -99,6 +177,10 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     left_out = [*left_out, *([settings["file"]] if settings else []),
                 *([Path(values["baseline"])] if values.get("baseline") else []),
                 *([Path(baseline)] if baseline else [])]
+    if rust:
+        result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
+        if result is not None:
+            return result
 
     # The checkout's commit and state, asked now: its `git status` runs beside the reading
     # instead of after it (release 3c).
@@ -289,76 +371,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         started_at=started_at,
         finished_at=finished_at,
         seconds=seconds,
-        tool_version=_version(),
-        installed_distribution=_installed_distribution(),
         corpus_pin=corpus_pin,
-        ruleset={
-            "algorithm_patterns": len(detectors.ALGORITHM_PATTERNS),
-            "iac_algorithm_patterns": len(detectors.IAC_ALGORITHM_PATTERNS),
-            "signing_command_patterns": len(detectors.SIGNING_COMMAND_PATTERNS),
-            # Rules that are not line patterns and were missing from this count: the
-            # object identifiers resolved inside certificates and the PEM labels that
-            # name an algorithm on their own.
-            "certificate_oid_names": len(_OID_FAMILIES),
-            "pem_labels": len(certificates._LABEL_ALGORITHMS),
-            "cipher_suite_components": len(detectors._SUITE_COMPONENT),
-            "openssl3_fetch_names": len(detectors._FETCH_NAME_FAMILY),
-            "jca_names": len(detectors._JCA_NAME_FAMILY),
-            "tls_group_names": len(assets.CLASSICAL_GROUPS),
-            # Names that stand for several algorithms at once, each from its own table.
-            "opcua_security_policies": len(opcua.POLICIES),
-            "aws_tls_policies": len(aws_tls.POLICIES),
-            "ike_fragmentation_products": len(ike.PRODUCTS),
-            "dnssec_algorithm_numbers": len(dnssec.ALGORITHMS),
-        },
-        claimed_types={
-            "source": sorted(detectors.SOURCE_EXTENSIONS),
-            "iac": sorted(detectors.IAC_EXTENSIONS),
-            "config": sorted(detectors.CONFIG_EXTENSIONS),
-            "config_filenames": sorted(detectors.CONFIG_FILENAMES),
-            "config_filename_pattern": [detectors.CONFIG_FILENAME_PATTERN.pattern,
-                                        detectors.DOTNET_CONFIG_NAME.pattern,
-                                        dnssec.ZONE_FILE_NAME.pattern,
-                                        dnssec.KEY_FILE_NAME.pattern],
-            # A `.db` is read only when it starts like a DNS zone file (row 340).
-            "config_when_a_zone_file": [".db"],
-            "config_extensionless_in_directories": sorted(detectors.CONFIG_DIRECTORIES),
-            # Row 634: under a crypto-policies directory only.
-            "config_crypto_policies": ["crypto-policies/config", "crypto-policies/**/*.pol",
-                                       "crypto-policies/**/*.pmod",
-                                       "crypto-policies/back-ends/*.config",
-                                       "crypto-policies/local.d/*.config"],
-            # Read for owners only (ZA-OPRAVYANE row 94), never matched for algorithms.
-            "codeowners": list(detectors.CODEOWNERS_LOCATIONS),
-            "ci_filenames": sorted(detectors.CI_CONFIG_FILENAMES),
-            # Read as bytes rather than lines, and missing from this list while the
-            # scan was reporting findings from them.
-            "certificate": sorted(certificates.CERTIFICATE_EXTENSIONS | {".snk"}
-                                  | detectors.openpgp.KEY_EXTENSIONS
-                                  | detectors.VBOOT_KEY_EXTENSIONS),
-            # Row 507: a public key written as a byte array (MCUboot's `*_pub_key-rs.txt`).
-            "key_byte_array_filename_pattern": [detectors.BYTE_ARRAY_KEY_NAME.pattern],
-            "openpgp_key_filenames": ["KEYS"],
-            # Apple property lists, XML or binary (row 306).
-            "plist": [".plist"],
-            # Read only when the file names an OPC UA SecurityPolicy URI; otherwise
-            # counted under type_not_claimed like any other unclaimed file.
-            "config_when_naming_opcua_security_policy": sorted(opcua.SNIFF_EXTENSIONS),
-            # Read by the scan and missing here until a CAP-1 examiner counted 44 such
-            # files in certbot as examined outside the declared types (13.10.2026).
-            "yaml": [".yaml", ".yml"],
-            "manifest": sorted(set(assets._NUGET_SUFFIXES) | set(assets._SUFFIX_ECOSYSTEMS)
-                               | {".gradle.kts"}),
-            "manifest_filenames": sorted(set(assets.MANIFEST_FILENAMES) | assets._NUGET_FILENAMES
-                                         | set(assets._RESOLVED_NAMES)),
-            # Read as the file they render (kragg-3); a template rendering documentation
-            # (detectors.TEMPLATE_DOCUMENTS: .md, .rst, ...) is not claimed.
-            "jinja_template": list(detectors.TEMPLATE_SUFFIXES),
-            # A file no type claims is still read when its first bytes are a key.
-            "any_type_beginning_with_key_material": ["*"],
-        },
-        excluded_dirs=[detectors.VENDOR_RULE if d == "vendor" else d
-                       for d in detectors.EXCLUDED_DIRS],
+        **_instrument_inputs(),
     )
 
     _withhold_reassurance(summary, coverage_block, scan_result, response.findings)

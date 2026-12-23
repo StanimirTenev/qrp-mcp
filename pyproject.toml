@@ -34,6 +34,12 @@ dependencies = ["mcp>=2.0.0", "pydantic>=2.0", 'tomli; python_version < "3.11"',
                 'qrp-mcp-core==0.2.0; platform_python_implementation == "CPython" and sys_platform == "darwin" and (platform_machine == "x86_64" or platform_machine == "arm64")',
                 'qrp-mcp-core==0.2.0; platform_python_implementation == "CPython" and sys_platform == "win32" and (platform_machine == "AMD64" or platform_machine == "ARM64")']
 
+# The Rust core (crates/qrpscan-py, PyPI `qrpscan`), pinned to the version built with this
+# release. Optional: installed, it reads the tree for a plain scan and CBOM (engine.py) and the
+# output is the same; without it, or for any option it does not implement, the Python scan runs.
+[project.optional-dependencies]
+rust = ["qrpscan==0.61.0"]
+
 [project.urls]
 Homepage = "https://quantumreadiness.eu/qrp-mcp/"
 Repository = "https://github.com/StanimirTenev/qrp-mcp"
@@ -58,6 +64,7 @@ path = "hatch_build.py"
 # toolchain builds it). pip and the built wheel's metadata ignore this table.
 [tool.uv.sources]
 qrp-mcp-core = { path = "core" }
+qrpscan = { path = "crates/qrpscan-py" }
 
 [dependency-groups]
 # jsonschema is a test dependency only. The emitted CBOM is validated against the

@@ -653,7 +653,7 @@ wheels = [
 
 [[package]]
 name = "qrp-mcp"
-version = "0.52.0"
+version = "0.60.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -661,6 +661,11 @@ dependencies = [
     { name = "pydantic" },
     { name = "qrp-mcp-core", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_machine == 'ARM64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
+]
+
+[package.optional-dependencies]
+rust = [
+    { name = "qrpscan" },
 ]
 
 [package.dev-dependencies]
@@ -678,8 +683,10 @@ requires-dist = [
     { name = "qrp-mcp-core", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin')", directory = "core" },
     { name = "qrp-mcp-core", marker = "(platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux')", directory = "core" },
     { name = "qrp-mcp-core", marker = "(platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_machine == 'ARM64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')", directory = "core" },
+    { name = "qrpscan", marker = "extra == 'rust'", directory = "crates/qrpscan-py" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
+provides-extras = ["rust"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -692,6 +699,11 @@ dev = [
 name = "qrp-mcp-core"
 version = "0.2.0"
 source = { directory = "core" }
+
+[[package]]
+name = "qrpscan"
+version = "0.61.0"
+source = { directory = "crates/qrpscan-py" }
 
 [[package]]
 name = "referencing"
