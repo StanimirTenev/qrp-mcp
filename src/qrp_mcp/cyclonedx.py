@@ -876,6 +876,14 @@ def _certificate_components(located: list[dict[str, Any]],
                  "value": " ".join(str(key[k]) for k in ("algorithm", "size", "curve",
                                                          "parameter_set") if key.get(k))},
                 {"name": f"{NS}selfSigned", "value": "true" if cert["self_signed"] else "false"},
+                # Row 989: basicConstraints, three states (absent says nothing).
+                {"name": f"{NS}isCA", "value": {True: "true", False: "false"}.get(
+                    cert.get("is_ca"), "not stated: " + {
+                        "no_basic_constraints": "no basicConstraints",
+                        "extensions_unreadable": "the extensions did not parse"}.get(
+                        str(cert.get("is_ca_not_stated")), "not read"))},
+                *([{"name": f"{NS}pathLenConstraint", "value": str(cert["path_length"])}]
+                  if cert.get("path_length") is not None else []),
                 {"name": f"{NS}encoding",
                  "value": ", ".join(sorted({r["certificate"]["format"] for r in rows}))},
             ],

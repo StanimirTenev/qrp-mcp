@@ -672,6 +672,25 @@ def _self_signed(cert: Any) -> tuple[bool, bool | None]:
     return True, True
 
 
+def _basic_constraints(cert: Any) -> dict[str, Any]:
+    """Row 989: whether the certificate is a CA, from basicConstraints (RFC 5280 4.2.1.9): `is_ca`
+    True or False with `path_length` where one is set; None with `is_ca_not_stated` where the
+    extension is absent (a v1 certificate says nothing) or the extensions do not parse."""
+    from cryptography import x509
+    try:
+        extensions = cert.extensions
+    except Exception:  # noqa: BLE001 -- the same extension twice, a malformed one
+        return {"is_ca": None, "is_ca_not_stated": "extensions_unreadable"}
+    try:
+        value = extensions.get_extension_for_class(x509.BasicConstraints).value
+    except x509.ExtensionNotFound:
+        return {"is_ca": None, "is_ca_not_stated": "no_basic_constraints"}
+    out: dict[str, Any] = {"is_ca": bool(value.ca)}
+    if value.ca and value.path_length is not None:
+        out["path_length"] = value.path_length
+    return out
+
+
 def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any], list[str]]:
     """What one certificate says, and the families its key and signature name."""
     import hashlib
@@ -712,6 +731,7 @@ def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any
         "self_signed": self_signed,
         "self_signature_verified": checked,
         **({"self_signature_not_checked": not_checked} if not_checked else {}),
+        **_basic_constraints(cert),
         "public_key": public_key,
         "signature_algorithm": signature,
     }, families
