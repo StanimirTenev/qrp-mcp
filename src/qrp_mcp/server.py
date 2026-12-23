@@ -370,6 +370,8 @@ def _strip_excerpts(result: dict[str, Any]) -> dict[str, Any]:
             for item in items:
                 if isinstance(item, dict):
                     item.pop("excerpt", None)
+                    if item.get("build_gate"):  # row 991: the directive's text, its line kept
+                        item["build_gate"] = str(item["build_gate"]).split(":", 1)[0] + ":"
     return result
 
 
@@ -413,6 +415,10 @@ def _mask_excerpts(result: dict[str, Any]) -> dict[str, Any]:
                 if isinstance(item, dict) and item.get("excerpt"):
                     item["excerpt"] = _mask_excerpt(
                         str(item["excerpt"]), str(item.get("algorithm") or ""))
+                if isinstance(item, dict) and item.get("build_gate"):
+                    # Row 991: `line: directive` -- the line kept, the directive masked as a line.
+                    line, _, text = str(item["build_gate"]).partition(": ")
+                    item["build_gate"] = f"{line}: {_mask_excerpt(text, '')}"
     return result
 
 

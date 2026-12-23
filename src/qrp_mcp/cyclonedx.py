@@ -590,6 +590,8 @@ def _confidence_properties(components: list[dict[str, Any]], scan_result: dict[s
     # Row 495: the key an RSA key wraps on this line.
     wraps_at: dict[tuple[str, int], dict[str, Any]] = {}
     orders_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
+    # Row 991: the preprocessor state of a row and its deciding directive (row 910).
+    states_at: dict[tuple[str, int], list[tuple[str, str, Any]]] = {}
     for items in scan_result["evidence"].values():
         for item in items:
             if isinstance(item, dict) and "line" in item:
@@ -606,6 +608,9 @@ def _confidence_properties(components: list[dict[str, Any]], scan_result: dict[s
                     curve_basis_at[(item["path"], item["line"])] = item["curve_basis"]
                 if isinstance(item.get("wraps"), dict) and family_of.get(name, name) == "RSA":
                     wraps_at[(item["path"], item["line"])] = item["wraps"]
+                if item.get("build_state"):
+                    states_at.setdefault((item["path"], item["line"]), []).append(
+                        (family_of.get(name, name), item["build_state"], item.get("build_gate")))
                 if item.get("order"):
                     orders_at.setdefault((item["path"], item["line"]), []).append(
                         (family_of.get(name, name), _order_text(item["order"])))
@@ -662,6 +667,19 @@ def _confidence_properties(components: list[dict[str, Any]], scan_result: dict[s
             component["properties"].append({"name": f"{NS}curve_basis", "value": json.dumps(
                 [curve_basis_at.get((o["location"], o.get("line")), "read from the file")
                  for o in occurrences])})
+        # Row 991: one state per occurrence, its own family's row first, where any is not
+        # active; "not evaluated" for a row in no file the preprocessor pass reads.
+        states, gates = [], []
+        for o in occurrences:
+            said = states_at.get((o["location"], o.get("line")), [])
+            mine = [s for s in said if s[0] == own] or said
+            states.append(mine[0][1] if mine else "not evaluated")
+            gates.append(mine[0][2] if mine else None)
+        if any(s not in ("active", "not evaluated") for s in states):
+            component["properties"].append({"name": f"{NS}build_state", "value": json.dumps(states)})
+            if any(gates):
+                component["properties"].append({"name": f"{NS}build_gate",
+                                                "value": json.dumps(gates, ensure_ascii=False)})
         if own == "ML-KEM":
             orders = []
             for o in occurrences:
@@ -900,6 +918,7 @@ def _certificate_components(located: list[dict[str, Any]],
 # What a family's own component says that its parameter-set components do not (release 3d).
 _CARRIED = {f"{NS}{k}" for k in ("providers", "provider_validation", "provider_pins",
                                  "provider_configuration", "not_negotiable_by", "not_enabled",
+                                 "build_states", "not_built_by_default",
                                  "fallback_beside_hybrid", "standalone_pqc", "identifier_only",
                                  "verified_after_only", "classification_if_used",
                                  "named_without_a_call")}
@@ -1257,6 +1276,13 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
         if finding.get("not_enabled"):
             component["properties"].append({"name": f"{NS}not_enabled",
                                             "value": finding["not_enabled"]["basis"]})
+        # Row 991: the family's rows by preprocessor state (row 910), and why it is not counted.
+        if finding.get("build_states"):
+            component["properties"].append({"name": f"{NS}build_states",
+                                            "value": json.dumps(finding["build_states"])})
+        if finding.get("not_built_by_default"):
+            component["properties"].append({"name": f"{NS}not_built_by_default",
+                                            "value": finding["not_built_by_default"]})
         # Row 463: every use is a name this file defines (`mlkem_key`, `kyber_exchange`) or
         # another identifier row: the summary does not count it, and the component says so.
         if finding.get("identifier_only"):
