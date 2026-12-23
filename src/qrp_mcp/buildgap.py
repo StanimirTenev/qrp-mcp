@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from . import pathname
 
 MEANING = (
     "a source scan set beside the tables a build's toolchain wrote: robustness on known "
@@ -274,7 +275,7 @@ def _deps_json(path: Path) -> dict[str, dict[str, Any]]:
             if name in out and isinstance(entry, dict):
                 for dll in [*(entry.get("runtime") or {}), *(entry.get("runtimeTargets") or {})]:
                     if dll.lower().endswith(".dll"):
-                        out[name]["assemblies"].add(Path(dll).stem)
+                        out[name]["assemblies"].add(pathname.stem(dll))
     return out
 
 
@@ -408,9 +409,9 @@ def build_gap(scan: dict[str, Any], build_dir: Path, go: str | None = None) -> d
                 record = None
                 reason = str(why)
             else:
-                assemblies.setdefault(record["assembly"] or path.stem, {
+                assemblies.setdefault(record["assembly"] or pathname.stem(path), {
                     "path": rel, "families": {}, "crypto_types": 0})
-                merged = assemblies[record["assembly"] or path.stem]
+                merged = assemblies[record["assembly"] or pathname.stem(path)]
                 for family, evidence in record["families"].items():
                     merged["families"].setdefault(family, evidence)
                 merged["crypto_types"] += record["crypto_types"]

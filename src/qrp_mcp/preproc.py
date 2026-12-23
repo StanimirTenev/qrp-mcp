@@ -30,6 +30,7 @@ import functools
 import re
 from pathlib import Path
 from typing import Any
+from . import pathname
 
 ACTIVE, CONDITIONAL, OFF = "active", "conditional", "off"
 
@@ -687,7 +688,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
         path = str(item.get("path", ""))
         if item.get("evidence_kind") == "comment" or not isinstance(item.get("line"), int):
             continue
-        if Path(path).suffix.lower() in C_FAMILY:
+        if pathname.suffix(path).lower() in C_FAMILY:
             by_file.setdefault(path, []).append(item)
         elif item.get("evidence_kind") != "ban" and (is_kconfig(path) or is_cmake(path)):
             other.setdefault(path, []).append(item)
@@ -893,7 +894,7 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
         except OSError:
             continue
         lines = text.split("\n")
-        suffix = Path(path).suffix.lower()
+        suffix = pathname.suffix(path).lower()
         c_file = suffix in C_FAMILY
         body: set[int] | None = None
         for item in items:

@@ -14,6 +14,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
+from . import pathname
 
 
 def _version() -> str:
@@ -678,7 +679,7 @@ def _upstream_verification_across_includes(scan_result: dict[str, Any], root: Pa
     children: dict[str, list[list[str]]] = {}
     resolved: dict[tuple[str, str], list[str]] = {}
     for rel in sorted(read):
-        if Path(rel).suffix.lower() not in adaptive._INCLUDE_SUFFIXES:
+        if pathname.suffix(rel).lower() not in adaptive._INCLUDE_SUFFIXES:
             continue
         try:
             text = (root / rel).read_text(encoding="utf-8", errors="replace")
@@ -1133,7 +1134,7 @@ CLIENT_GROUPS_MEANING = (
 def _tls_client_groups(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
     places = []
     for rel in result.get("files_read") or []:
-        suffix = Path(rel).suffix.lower()
+        suffix = pathname.suffix(rel).lower()
         try:
             text = (root / rel).read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -1236,7 +1237,7 @@ def _trust_stores(result: dict[str, Any], root: Path) -> dict[str, Any] | None:
             for n, src in assets.android_trust_anchors(lines):
                 linked = sorted(f for f in read if src.startswith("@raw/")
                                 and str(PurePosixPath(f).parent) == f"{res}/raw"
-                                and PurePosixPath(f).stem == src[len("@raw/"):])
+                                and pathname.stem(f) == src[len("@raw/"):])
                 places.append(_trust_place(rel, n, "certificates src (Android network security "
                                            "configuration)", src, read, anchors, linked))
         for n, line in enumerate(lines, 1):

@@ -27,10 +27,11 @@ from __future__ import annotations
 
 import bisect
 import re
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 from . import detectors
+from . import pathname
 
 MEANING = (
     "the random number generators the code calls, one row per generator API on a line, each in one "
@@ -523,7 +524,7 @@ def _rows(result: dict[str, Any], root: Path, texts: dict[str, tuple[str, str]],
     word in their name that no row covers."""
     rows: list[tuple[dict[str, Any], tuple[int, str]]] = []
     for rel in result.get("files_read") or []:
-        eco = _ECOSYSTEM.get(PurePosixPath(rel).suffix.lower())
+        eco = _ECOSYSTEM.get(pathname.suffix(rel).lower())
         if not eco:
             continue
         text = _read(root, rel)

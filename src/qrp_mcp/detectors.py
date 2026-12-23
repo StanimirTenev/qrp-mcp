@@ -41,6 +41,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
 from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source,
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
+from . import pathname
 
 SOURCE_EXTENSIONS = {
     ".py", ".go", ".js", ".ts", ".java", ".rb", ".php", ".c", ".cpp", ".cs", ".sh",
@@ -3112,7 +3113,7 @@ CRYPTO_POLICIES_DIR = "crypto-policies"
 def is_crypto_policies_file(path: Path) -> bool:
     if CRYPTO_POLICIES_DIR not in path.parts[:-1]:
         return False
-    suffix = path.suffix.lower()
+    suffix = pathname.suffix(path).lower()
     return ((path.name == "config" and path.parent.name == CRYPTO_POLICIES_DIR)
             or suffix in (".pol", ".pmod")
             or (suffix == ".config" and path.parent.name in ("back-ends", "local.d")))
@@ -3138,11 +3139,11 @@ def crypto_policy_name(lines: list[str]) -> list[dict[str, Any]]:
 
 def is_config_file(path: Path) -> bool:
     """A configuration file, by extension or by one of the extensionless names."""
-    return (path.suffix.lower() in CONFIG_EXTENSIONS or path.name in CONFIG_FILENAMES
+    return (pathname.suffix(path).lower() in CONFIG_EXTENSIONS or path.name in CONFIG_FILENAMES
             or is_crypto_policies_file(path)
             or bool(DOTENV_NAME.match(path.name))
             or bool(CONFIG_FILENAME_PATTERN.match(path.name))
-            or (not path.suffix and path.parent.name in CONFIG_DIRECTORIES)
+            or (not pathname.suffix(path) and path.parent.name in CONFIG_DIRECTORIES)
             or bool(DOTNET_CONFIG_NAME.match(path.name)))
 
 
@@ -3301,9 +3302,9 @@ def _read_lines(path: Path) -> list[str] | None:
 
 
 def is_iac_file(path: Path, repo_path: Path, lines: list[str] | None = None) -> bool:
-    if path.suffix.lower() in IAC_EXTENSIONS:
+    if pathname.suffix(path).lower() in IAC_EXTENSIONS:
         return True
-    if path.suffix.lower() in {".yaml", ".yml"}:
+    if pathname.suffix(path).lower() in {".yaml", ".yml"}:
         # Content-sniff for a Kubernetes manifest shape rather than trusting the extension
         # alone -- most .yaml files in a repo are not IaC.
         lines = (_read_lines(path) or []) if lines is None else lines
@@ -4666,7 +4667,7 @@ def scan_source_file(path: Path, rel_path: str,
                      hot: Any = _ALL_LINES_UNKNOWN) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     lines = (_read_lines(path) or []) if lines is None else lines
-    ext = path.suffix.lower()
+    ext = pathname.suffix(path).lower()
     if hot is _ALL_LINES_UNKNOWN:
         hot = hot_lines(lines, ext)
     read, patterns, allowed = (None, None, None) if hot is None else hot[:3]
@@ -8606,7 +8607,7 @@ def _cfn_resources_of_type(lines: list[str]) -> set[str]:
 
 
 def certificate_references(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
-    suffix = Path(rel_path).suffix.lower()
+    suffix = pathname.suffix(rel_path).lower()
     terraform = suffix in (".tf", ".tf.json")
     template = suffix in (".yaml", ".yml", ".json", ".template")
     cdk = suffix in (".ts", ".js", ".mjs", ".py")
@@ -9479,7 +9480,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # same scanner over a tree of Go and over a tree of Ruby reports different
     # numbers with nothing in the scanner changing. Size makes a figure
     # reproducible; composition is what makes it interpretable.
-    kind = path.suffix.lower() or "(no extension)"
+    kind = pathname.suffix(path).lower() or "(no extension)"
     present_kinds[kind] = present_kinds.get(kind, 0) + 1
     rel_path = display_path(_relative_posix(path, repo_path))
     if config_excludes and _excluded_by_config(rel_path, config_excludes):
@@ -9501,15 +9502,15 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # does not claim these, and the lower-casing in the report concealed the
     # case-sensitivity in the match.
     claimed = (is_ci or rel_path in CODEOWNERS_LOCATIONS
-               or path.suffix.lower() in IAC_EXTENSIONS
-               or path.suffix.lower() in SOURCE_EXTENSIONS
-               or path.suffix.lower() in {".yaml", ".yml"} or is_config_file(path)
+               or pathname.suffix(path).lower() in IAC_EXTENSIONS
+               or pathname.suffix(path).lower() in SOURCE_EXTENSIONS
+               or pathname.suffix(path).lower() in {".yaml", ".yml"} or is_config_file(path)
                or is_certificate_file(path) or is_manifest(path)
-               or path.suffix.lower() == ".snk" or path.suffix.lower() in openpgp.KEY_EXTENSIONS
-               or path.name == "KEYS" or path.suffix.lower() == ".plist"
-               or path.suffix.lower() in VBOOT_KEY_EXTENSIONS
+               or pathname.suffix(path).lower() == ".snk" or pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS
+               or path.name == "KEYS" or pathname.suffix(path).lower() == ".plist"
+               or pathname.suffix(path).lower() in VBOOT_KEY_EXTENSIONS
                or bool(BYTE_ARRAY_KEY_NAME.match(path.name)))
-    if template and not claimed and path.suffix.lower() not in TEMPLATE_DOCUMENTS:
+    if template and not claimed and pathname.suffix(path).lower() not in TEMPLATE_DOCUMENTS:
         # Rendered to a name no type claims (`realm.provider.j2`): configuration, as
         # what Ansible and Salt render almost always is. Documentation stays unclaimed.
         claimed = True
@@ -9518,18 +9519,18 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # theirs, and every other XML stays the declared boundary it was. Read once,
     # here, and the same bytes are used below.
     sniffed = None
-    if not claimed and path.suffix.lower() in opcua.SNIFF_EXTENSIONS:
+    if not claimed and pathname.suffix(path).lower() in opcua.SNIFF_EXTENSIONS:
         sniffed = _read_file(real, repo_path)
         # Row 556: an Android network security configuration too, by its root element.
         claimed = sniffed is not None and (opcua.SNIFF_MARKER in sniffed[0] or (
-            path.suffix.lower() == ".xml" and ANDROID_NSC_MARKER in sniffed[0]) or (
+            pathname.suffix(path).lower() == ".xml" and ANDROID_NSC_MARKER in sniffed[0]) or (
             # Row 792: a DNP3 device profile (IEEE 1815 Device Profile XML).
-            path.suffix.lower() == ".xml" and energy.DNP3_PROFILE_MARKER in sniffed[0][:4096]))
+            pathname.suffix(path).lower() == ".xml" and energy.DNP3_PROFILE_MARKER in sniffed[0][:4096]))
     # Row 792: IEC 61850-6 SCL files, by their root element; a file of the same extension
     # that is not SCL stays the declared boundary.
-    if not claimed and path.suffix.lower() in energy.SCL_EXTENSIONS:
+    if not claimed and pathname.suffix(path).lower() in energy.SCL_EXTENSIONS:
         sniffed = _read_file(real, repo_path)
-        claimed = sniffed is not None and energy.is_scl(path.suffix.lower(), sniffed[0][:4096])
+        claimed = sniffed is not None and energy.is_scl(pathname.suffix(path).lower(), sniffed[0][:4096])
         if not claimed:
             sniffed = None
     # BIND's `db.<zone>`, `dsset-<zone>.` and a `<zone>.db` that starts like a zone file
@@ -9537,21 +9538,21 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     if not claimed and (dnssec.ZONE_FILE_NAME.match(path.name)
                         or dnssec.KEY_FILE_NAME.match(path.name)):
         claimed = True
-    if not claimed and path.suffix.lower() == ".db":
+    if not claimed and pathname.suffix(path).lower() == ".db":
         sniffed = _read_file(real, repo_path)
         claimed = sniffed is not None and bool(dnssec.ZONE_FILE_START.match(sniffed[0][:4096]))
         if not claimed:
             sniffed = None
     # A `.sarif` is opened only to be named as the report it is (row 144); one that is
     # not a SARIF log stays the declared boundary.
-    if not claimed and path.suffix.lower() == ".sarif":
+    if not claimed and pathname.suffix(path).lower() == ".sarif":
         sniffed = _read_file(real, repo_path)
         claimed = sniffed is not None and report_document(sniffed[0]) is not None
     # Only a file no declared type claims is peeked at for key material; a .py or
     # a .tf that happens to contain a PEM block stays source and infrastructure.
     peeked_key = False if claimed else looks_like_key_file(real)
     if not (claimed or peeked_key):
-        kind = real.suffix.lower() or "(no extension)"
+        kind = pathname.suffix(real).lower() or "(no extension)"
         skipped_kinds[kind] = skipped_kinds.get(kind, 0) + 1
         skipped_files.append(rel_path)
         # Not read, so not hashed: its size is what is known about it without
@@ -9592,7 +9593,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             declarations.append(rel_path)
         return
     files_read.append(rel_path)
-    terraform = path.suffix.lower() in (".tf", ".tfvars")
+    terraform = pathname.suffix(path).lower() in (".tf", ".tfvars")
     if b"alias/" in raw or (terraform and b"aws_kms_key" in raw):
         kms_refs.extend(kms_references(rel_path, lines, terraform))
     if any(b in raw for b in _RUNTIME_BYTES):
@@ -9616,7 +9617,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         found, lines = suppression.read_markers(rel_path, lines)
         markers.extend(found)
 
-    hot = hot_lines(lines, path.suffix.lower())
+    hot = hot_lines(lines, pathname.suffix(path).lower())
     # The rules below are gated by linegate's words and parts, never by the algorithm
     # patterns' literals, so the lines in hot.patterns are not theirs to read.
     for number, text_line in (enumerate(lines, 1) if hot is None else
@@ -9673,7 +9674,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                 asset.update(path=rel_path, line=number, excerpt=text_line.strip()[:200])
                 protocol_findings.append(asset)
     # One suite or curve per line under its key, in a YAML list (rows 339, 343).
-    if path.suffix.lower() in (".yaml", ".yml"):
+    if pathname.suffix(path).lower() in (".yaml", ".yml"):
         for number, virtual in yaml_list_settings(lines):
             for item in scan_static_rsa_kex(virtual):
                 item.update(path=rel_path, line=number, in_test_code=in_test_code(rel_path))
@@ -9689,7 +9690,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             hybrid_places.extend((rel_path, number, g) for g in scan_hybrid_groups(virtual))
     # A load-balancer listener that serves HTTPS or TLS and names no policy gets
     # the provider's: said as a default, with the reason, on the resource.
-    for number in aws_tls.listeners_without_policy(path.suffix.lower(), lines):
+    for number in aws_tls.listeners_without_policy(pathname.suffix(path).lower(), lines):
         excerpt = lines[number - 1].strip()[:200]
         for family in aws_tls.families(aws_tls.DEFAULT_POLICY):
             iac_findings.append({
@@ -9701,7 +9702,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             })
         protocol_findings.append({**aws_tls.asset(aws_tls.DEFAULT_POLICY, default=True),
                                   "path": rel_path, "line": number, "excerpt": excerpt})
-    if path.suffix.lower() in {".yaml", ".yml"}:
+    if pathname.suffix(path).lower() in {".yaml", ".yml"}:
         pinned_images.extend(image_pins(rel_path, lines))
     elif re.match(r"(?:Dockerfile|Containerfile)(?:[-.].*)?$|.*\.(?:Dockerfile|Containerfile)$",
                   path.name):
@@ -9713,10 +9714,10 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             item["in_test_code"] = in_test_code(rel_path)
         source_findings.extend(at_rest_findings)
         protocol_findings.extend(at_rest_assets)
-    if path.suffix.lower() == ".properties":
+    if pathname.suffix(path).lower() == ".properties":
         for key, value, number, _ in property_assignments(lines):
             property_values.setdefault(key, []).append((value, rel_path, number))
-    elif path.suffix.lower() in SOURCE_EXTENSIONS and b"getProperty" in raw:
+    elif pathname.suffix(path).lower() in SOURCE_EXTENSIONS and b"getProperty" in raw:
         property_reads.extend(getproperty_reads(rel_path, lines))
     if is_manifest(path):
         dependency_findings.extend(scan_manifest(path, rel_path, lines))
@@ -9734,7 +9735,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # source made `ecdsa-sig-formatter` an "ECDSA usage" beside the dependencies row
         # that already says "declared, not observed" (ZA-OPRAVYANE row 88).
         files_scanned["config"] += 1
-    elif path.suffix.lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS":
+    elif pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS":
         # OpenPGP keys, armored or binary, read from their packets (openpgp.py; row 337).
         files_scanned["certificate"] += 1
         algo_findings, key_findings = openpgp.scan(rel_path, raw)
@@ -9745,7 +9746,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         key_files[rel_path] = sorted({f["algorithm"] for f in algo_findings})
         if not algo_findings:
             undecoded.append(rel_path)
-    elif path.suffix.lower() == ".plist":
+    elif pathname.suffix(path).lower() == ".plist":
         # Apple property lists, XML or binary (plist.py; row 306).
         files_scanned["config"] += 1
         found = plist.scan(rel_path, raw, lines if raw[:8] != b"bplist00" else [])
@@ -9757,7 +9758,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             source_findings.extend(found["source"])
             embedded_key_findings.extend(found["keys"])
             protocol_findings.extend(found["protocols"])
-    elif path.suffix.lower() == ".snk":
+    elif pathname.suffix(path).lower() == ".snk":
         # A .NET strong-name key, read from its bytes (snk.py; row 311).
         files_scanned["certificate"] += 1
         algo_findings, key_findings = snk.scan(rel_path, raw)
@@ -9768,9 +9769,9 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         key_files[rel_path] = sorted({f["algorithm"] for f in algo_findings})
         if not algo_findings:
             undecoded.append(rel_path)
-    elif path.suffix.lower() in VBOOT_KEY_EXTENSIONS or BYTE_ARRAY_KEY_NAME.match(path.name):
+    elif pathname.suffix(path).lower() in VBOOT_KEY_EXTENSIONS or BYTE_ARRAY_KEY_NAME.match(path.name):
         files_scanned["certificate"] += 1
-        public = path.suffix.lower() != ".vbprivk"
+        public = pathname.suffix(path).lower() != ".vbprivk"
         private = None if public else vboot_private_key(raw)
         found = (byte_array_public_keys(raw) if BYTE_ARRAY_KEY_NAME.match(path.name)
                  else [(private, 1)] if private else [])
@@ -9808,7 +9809,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         if is_undecoded(algo_findings, key_findings):
             undecoded.append(rel_path)
         material_problems.extend(unparsed_material(path, rel_path, raw))
-    elif path.suffix.lower() in DEVICE_TREE_EXTENSIONS or DEFCONFIG_NAME.match(path.name):
+    elif pathname.suffix(path).lower() in DEVICE_TREE_EXTENSIONS or DEFCONFIG_NAME.match(path.name):
         # Row 498: a FIT image source, a device tree or a defconfig, by the algorithm rules.
         # Not by an identifier's EC or DSA: over U-Boot's defconfigs all 25 such rows were
         # error-correcting memory (CONFIG_DDR_ECC, CONFIG_SPL_NAND_ECC) or the switch layer
@@ -9835,7 +9836,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         iac_findings.extend(algo_findings)
         _embedded_pem(path, rel_path, raw, source_findings, key_findings, material_problems)
         embedded_key_findings.extend(key_findings)
-    elif path.suffix.lower() in SOURCE_EXTENSIONS:
+    elif pathname.suffix(path).lower() in SOURCE_EXTENSIONS:
         files_scanned["source"] += 1
         found = scan_source_file(path, rel_path, lines, hot=hot)
         _kms_key_location(lines, found)
@@ -9847,7 +9848,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)
-        if b"0x30" in raw and path.suffix.lower() in _C_FAMILY:
+        if b"0x30" in raw and pathname.suffix(path).lower() in _C_FAMILY:
             embedded_key_findings.extend(
                 {"path": rel_path, "line": line_no, "type": "private key as a C byte array",
                  "description": "private key material written as a C byte array, its DER "
@@ -9856,7 +9857,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # A release script signs the same way a pipeline does, and the pipeline
         # often only calls it (ZA-OPRAVYANE row 34).
         # Row 383: a PowerShell script too.
-        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS | {".ps1", ".psm1"}:
+        if pathname.suffix(path).lower() in SIGNING_SCRIPT_EXTENSIONS | {".ps1", ".psm1"}:
             ci_findings.extend(scan_ci_file(path, rel_path, lines))
     else:
         # Configuration: the extensions above, and any YAML that is not a
@@ -9873,7 +9874,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # The size and use beside the algorithm in its block, as in IaC: Fabric CA's
         # `keyrequest`, cfssl's `"key": {"algo", "size"}` (fix list, Fabric CA keyrequest).
         _beside_in_block(src, lines)
-        if path.suffix.lower() in (".yaml", ".yml"):
+        if pathname.suffix(path).lower() in (".yaml", ".yml"):
             src.extend(fabric_bccsp(rel_path, lines))
             for asset in switches.helm_tls_disable(lines):
                 asset["path"] = rel_path
@@ -9891,7 +9892,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # the setting), so they replace it rather than sit beside it.
         ike_rows = (ike.scan_groups(lines) + ike.scan_auth(lines) + ike.scan_libreswan(lines)
                     + config_values.scan(path.name, lines))
-        if dnssec.KEY_FILE_NAME.match(path.name) and path.suffix == ".private":
+        if dnssec.KEY_FILE_NAME.match(path.name) and pathname.suffix(path) == ".private":
             private_rows = dnssec.private_key_file(lines)
             ike_rows += private_rows
             embedded_key_findings.extend(
@@ -9900,11 +9901,11 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                  "key_algorithm": row["algorithm"],
                  **({"key_size": row["key_size"]} if "key_size" in row else {})}
                 for row in private_rows)
-        if path.suffix.lower() == ".xml" and ANDROID_NSC_MARKER in raw:
+        if pathname.suffix(path).lower() == ".xml" and ANDROID_NSC_MARKER in raw:
             for asset in android_pins(lines):  # row 556
                 asset["path"] = rel_path
                 protocol_findings.append(asset)
-        if path.suffix.lower() == ".mqsc":
+        if pathname.suffix(path).lower() == ".mqsc":
             for asset in mqsc.scan(lines):
                 asset["path"] = rel_path
                 protocol_findings.append(asset)
@@ -9914,10 +9915,10 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
         if ike.may_hold_ppk(lines):  # row 752
             embedded_key_findings.extend({**k, "path": rel_path} for k in ike.ppk_secrets(lines))
-        if path.suffix.lower() in (".json", ".yaml", ".yml") and re.search(rb"(?i)priv", raw):
+        if pathname.suffix(path).lower() in (".json", ".yaml", ".yml") and re.search(rb"(?i)priv", raw):
             embedded_key_findings.extend({**k, "path": rel_path}
                                          for k in named_private_keys(
-                                             lines, path.suffix.lower() == ".json"))  # row 550
+                                             lines, pathname.suffix(path).lower() == ".json"))  # row 550
         for item in src:
             if item["algorithm"] == "RSA" and item.get("key_size") in (None, "undetermined"):
                 bits = dnssec.rsa_dnskey_bits(lines[item["line"] - 1])
@@ -9948,7 +9949,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         for asset in ike.scan(path.name, lines, post_quantum):
             asset["path"] = rel_path
             protocol_findings.append(asset)
-        if path.suffix.lower() == ".cnf":
+        if pathname.suffix(path).lower() == ".cnf":
             fips_findings.extend(scan_openssl_fips(rel_path, lines))
             # Row 464: every line, not behind the line gate (`default_bits` names no family).
             cnf_rows, cnf_protocols = scan_openssl_cnf_keys(rel_path, lines)
@@ -9962,7 +9963,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
             protocol_findings.extend(a for a in cnf_protocols
                                      if (a["line"], a["version"]) not in held_versions)
         # Row 912: a Makefile signs as a .mk does (OpenWrt package/Makefile: usign, apk --sign).
-        if path.suffix.lower() in SIGNING_SCRIPT_EXTENSIONS or path.name in MAKEFILE_NAMES:
+        if pathname.suffix(path).lower() in SIGNING_SCRIPT_EXTENSIONS or path.name in MAKEFILE_NAMES:
             ci_findings.extend(scan_ci_file(path, rel_path, lines))
         # HAProxy listeners and unverified backends (HAProxy, nginx): see
         # assets.scan_tls_listeners.
@@ -9998,7 +9999,7 @@ def _policies_and_profiles(path: Path, rel_path: str, raw: bytes, lines: list[st
         found, keys = energy.scan(rel_path, raw, lines)
         protocols += found
         sources += keys
-    if energy.is_scl(path.suffix.lower(), raw[:4096]):
+    if energy.is_scl(pathname.suffix(path).lower(), raw[:4096]):
         protocols += energy.scan_scl(lines)
     if not (protocols or sources):
         return

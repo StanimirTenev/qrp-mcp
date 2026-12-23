@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import detectors
+from . import pathname
 
 _PY_ALIAS = re.compile(r"^\s*(?:from\s+[\w.]+\s+)?import\s+(.+)$")
 _PY_AS = re.compile(r"([\w.]+)\s+as\s+(\w+)")
@@ -154,7 +155,7 @@ def _constants(path: Path, lines: list[str], ext: str, root: Path
             for cls, name in _JAVA_CONST_USE.findall(text):
                 if cls not in classes:
                     classes[cls] = (_read(here / f"{cls}.java", root)
-                                    if cls != path.stem else None)
+                                    if cls != pathname.stem(path) else None)
                 other = classes[cls]
                 if other is None:
                     continue
@@ -260,7 +261,7 @@ def _fold(text: str) -> str:
 def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, Any]],
             root: Path, scan: Callable[..., list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """The rows reached only through an alias, a folded literal or another file's constant."""
-    ext = path.suffix.lower()
+    ext = pathname.suffix(path).lower()
     named: dict[int, set[str]] = {}
     for f in found:
         if f.get("evidence_kind") not in ("comment", "ban"):

@@ -24,6 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import assets, confidence, detectors, operations
+from . import pathname
 
 # --- 1. by ecosystem ----------------------------------------------------------------------------
 
@@ -199,7 +200,7 @@ def _config_ecosystem(rel: str) -> str | None:
     name = parts[-1]
     if name in _CONFIG_NAMES:
         return _CONFIG_NAMES[name]
-    suffix = Path(name).suffix.lower()
+    suffix = pathname.suffix(name).lower()
     if suffix in _CONFIG_SUFFIXES:
         return _CONFIG_SUFFIXES[suffix]
     for pattern, eco in _CONFIG_PATTERNS:
@@ -230,7 +231,7 @@ def _ecosystems(result: dict[str, Any], root: Path) -> dict[str, Any]:
     key_files = {i["path"] for i in result["evidence"].get("embedded_keys") or []}
     for rel in files_read:
         name = rel.rsplit("/", 1)[-1]
-        suffix = Path(name).suffix.lower()
+        suffix = pathname.suffix(name).lower()
         if suffix in _SUFFIX_TO_CODE:
             add(_SUFFIX_TO_CODE[suffix], "code_suffix", rel)
         package = assets._ecosystem_of(Path(rel)) if assets.is_manifest(Path(rel)) else None
@@ -266,7 +267,7 @@ def _ecosystems(result: dict[str, Any], root: Path) -> dict[str, Any]:
             if (isinstance(row, dict) and row.get("evidence_kind") not in {"comment", "ban"}
                     and not row.get("in_test_code")
                     and row.get("algorithm") in _FOUND_ONLY.values()):
-                eco = _SUFFIX_TO_CODE.get(PurePosixPath(str(row.get("path", ""))).suffix.lower())
+                eco = _SUFFIX_TO_CODE.get(pathname.suffix(str(row.get("path", ""))).lower())
                 if eco:
                     found.setdefault(eco, set()).add(row["algorithm"])
     present = []
@@ -355,7 +356,7 @@ def _families_in_code(result: dict[str, Any]) -> dict[str, set[str]]:
     for item in result["evidence"].get("source_code") or []:
         if item.get("evidence_kind") in _NOT_A_CALL_SITE or not item.get("algorithm"):
             continue
-        eco = _SUFFIX_TO_CODE.get(Path(item["path"]).suffix.lower())
+        eco = _SUFFIX_TO_CODE.get(pathname.suffix(item["path"]).lower())
         if eco:
             seen.setdefault(eco, set()).add(item["algorithm"])
     return seen
@@ -411,7 +412,7 @@ def _angles(result: dict[str, Any], root: Path, leads: list[dict[str, Any]]) -> 
                  if assets.is_manifest(Path(r)) and not assets.is_lockfile(Path(r))}
     declared = {(d["ecosystem"], d["package"].lower())
                 for d in result["evidence"].get("dependencies") or []}
-    modules = {Path(r).stem for r in files_read if r.endswith(".py")} | {
+    modules = {pathname.stem(r) for r in files_read if r.endswith(".py")} | {
         p for r in files_read if r.endswith("/__init__.py") for p in [r.split("/")[-2]]}
     wanted: dict[str, dict[str, str]] = {"pypi": {}, "npm": {}}
     if "Py" in manifests:
@@ -546,7 +547,7 @@ def _swanctl_dir(rel: str) -> str | None:
     path = PurePosixPath(rel)
     if path.name == "swanctl.conf":
         return str(path.parent)
-    if path.suffix == ".conf" and path.parent.name == "conf.d" and \
+    if pathname.suffix(path) == ".conf" and path.parent.name == "conf.d" and \
             path.parent.parent.name in ("swanctl", "strongswan"):
         return str(path.parent.parent)
     return None
@@ -710,7 +711,7 @@ def _leads(result: dict[str, Any], root: Path) -> dict[str, Any]:
 
     for rel in files_read:
         name = rel.rsplit("/", 1)[-1]
-        suffix = Path(name).suffix.lower()
+        suffix = pathname.suffix(name).lower()
         code = suffix in _SUFFIX_TO_CODE
         config = confidence._is_config(rel) and not assets.is_manifest(Path(rel))
         if not code and not config:

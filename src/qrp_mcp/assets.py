@@ -33,6 +33,7 @@ import re
 import warnings
 from pathlib import Path
 from typing import Any
+from . import pathname
 
 # ecosystem -> package name -> the classical families it implements
 DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
@@ -910,13 +911,13 @@ def os_packages(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
 def _suffix_ecosystem(path: Path) -> str | None:
     if path.name.endswith(".gradle.kts"):
         return "maven"
-    return _SUFFIX_ECOSYSTEMS.get(path.suffix)
+    return _SUFFIX_ECOSYSTEMS.get(pathname.suffix(path))
 
 
 def is_manifest(path: Path) -> bool:
     return (path.name in MANIFEST_FILENAMES or _lock_kind(path) is not None
             or path.name in _NUGET_FILENAMES
-            or path.suffix in _NUGET_SUFFIXES
+            or pathname.suffix(path) in _NUGET_SUFFIXES
             or path.name in _RESOLVED_NAMES or _suffix_ecosystem(path) is not None)
 
 
@@ -924,7 +925,7 @@ def _ecosystem_of(path: Path) -> str | None:
     kind = _lock_kind(path)
     if kind is not None:
         return "go" if kind in ("go.sum", "modules.txt") else "nuget"
-    if path.name in _NUGET_FILENAMES or path.suffix in _NUGET_SUFFIXES:
+    if path.name in _NUGET_FILENAMES or pathname.suffix(path) in _NUGET_SUFFIXES:
         return "nuget"
     return (MANIFEST_FILENAMES.get(path.name) or _RESOLVED_NAMES.get(path.name)
             or _suffix_ecosystem(path))

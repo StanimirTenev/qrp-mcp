@@ -49,7 +49,6 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from pathlib import PurePosixPath
 from typing import Any
 
 from . import baseline as baseline_mod, confidence, oids, remediation
@@ -57,6 +56,7 @@ from .classifier import SIZED_FAMILIES, classical_status
 from .assets import TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
 from .classifier import known_algorithms
+from . import pathname
 
 SPEC_VERSION = "1.6"
 
@@ -1151,7 +1151,7 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
     # Code only: a certificate's subject key (EC) and its signature (ECDSA) are two assets.
     def _code(i: dict[str, Any]) -> bool:
         return (not i.get("certificate")
-                and PurePosixPath(str(i.get("path") or "")).suffix.lower() in SOURCE_EXTENSIONS)
+                and pathname.suffix(str(i.get("path") or "")).lower() in SOURCE_EXTENSIONS)
     keyed_lines = {(i.get("path"), i.get("line")) for i in located
                    if i.get("algorithm") in ("ECDSA", "ECDH") and _code(i)
                    and i.get("evidence_kind") not in ("comment", "ban", "identifier")}

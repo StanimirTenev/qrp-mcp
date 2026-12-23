@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from . import pathname
 
 # Bumped when a template, a decoy or a scoring rule changes, so a figure is never compared
 # with one produced by a different harness under the same name.
@@ -419,7 +420,7 @@ def language_files(root: Path) -> dict[str, list[Path]]:
         dirnames[:] = sorted(d for d in dirnames if d not in skip)
         for f in sorted(filenames):
             p = Path(dirpath) / f
-            lang = ext_to_lang.get(p.suffix)
+            lang = ext_to_lang.get(pathname.suffix(p))
             if lang is None or p.is_symlink():
                 continue
             if f.endswith(".d.ts") or p.stat().st_size > 400_000:

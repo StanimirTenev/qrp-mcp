@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from .oids import COMPOSITE_ML_DSA
+from . import pathname
 
 # The extensions the material is kept under. .key and .pub are included because a
 # deployment writes them far more often than it writes .pem.
@@ -444,7 +445,7 @@ _SHA1_OID = "1.3.14.3.2.26"
 
 
 def is_certificate_file(path: Path) -> bool:
-    return path.suffix.lower() in CERTIFICATE_EXTENSIONS
+    return pathname.suffix(path).lower() in CERTIFICATE_EXTENSIONS
 
 
 def _read_bytes_once(path: Path) -> bytes | None:
