@@ -27,7 +27,7 @@ use crate::text::{is_py_space, py_lstrip, py_rstrip, py_strip, splitlines};
 
 pub type Row = Map<String, Value>;
 
-const RULES: &str = include_str!("../rules/qrp-mcp-0.57.0-deps.json");
+const RULES: &str = include_str!("../rules/deps.json");
 
 // ---------------------------------------------------------------------------------------------
 // Patterns
@@ -184,7 +184,7 @@ fn rx_of(v: &Value) -> Rx {
 fn data() -> &'static Data {
     static DATA: OnceLock<Data> = OnceLock::new();
     DATA.get_or_init(|| {
-        let j: Value = serde_json::from_str(RULES).expect("qrp-mcp-0.57.0-deps.json");
+        let j: Value = serde_json::from_str(RULES).expect("deps.json");
         // setup.py is lexed by hand (py_token_at); it implements this pattern and no other.
         assert_eq!(j["regexes"]["py_token"]["pattern"], PY_TOKEN_PORTED, "_PY_TOKEN changed");
         let families = j["dependency_families"]

@@ -1,7 +1,7 @@
 //! `registry.py` of qrp-mcp 0.57.0, its first part: algorithm names from the IANA SSH, TLS,
 //! JOSE and COSE registries and OpenSSH / OpenSSL (`_names`, `_glob`), and the OpenSSL and
 //! ssh-keygen command lines (`_commands`), each with the key size, curve or parameter set the
-//! name implies. `rules/qrp-mcp-0.57.0-registry_names.json` is qrp-mcp's own
+//! name implies. `rules/registry_names.json` is qrp-mcp's own
 //! `data/registry_names.json`, copied unchanged. The PEM-label part is `suites::pem_labels`.
 
 use fancy_regex::Regex;
@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const DATA: &str = include_str!("../rules/qrp-mcp-0.57.0-registry_names.json");
+const DATA: &str = include_str!("../rules/registry_names.json");
 
 struct Table {
     data: Value,

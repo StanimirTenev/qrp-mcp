@@ -1,8 +1,9 @@
 //! qrpscan: qrp-mcp's quantum-readiness scanner, ported to Rust conformance-first.
 //!
 //! Reference: qrp-mcp (Apache-2.0), the version in `PORT_OF`. The rule tables were exported
-//! from qrp-mcp 0.57.0 by `tools/export_rules.py` (their file names say so) and the rows of
-//! later versions ported by hand; the logic around them is ported by hand, function by function.
+//! from qrp-mcp by the scripts in `tools/` (the version each was exported from is its
+//! `qrp_mcp_version` field, where it has one) and the rows of later versions ported by hand;
+//! the logic around them is ported by hand, function by function.
 
 /// The one place for the qrp-mcp version this port follows (ZA-OPRAVYANE row 10, §5): the
 /// coverage block's `port_of`, the Python module's `PORT_OF` and the tools built on this crate read it here.

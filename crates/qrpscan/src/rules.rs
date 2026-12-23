@@ -1,8 +1,9 @@
-//! The rule tables exported from qrp-mcp 0.57.0 (tools/export_rules.py).
+//! The rule tables exported from qrp-mcp (tools/export_rules.py; the version is the table's
+//! `qrp_mcp_version` field).
 use serde_json::Value;
 use std::sync::OnceLock;
 
-pub const RULES_JSON: &str = include_str!("../rules/qrp-mcp-0.57.0.json");
+pub const RULES_JSON: &str = include_str!("../rules/rules.json");
 
 pub fn tables() -> &'static Value {
     static T: OnceLock<Value> = OnceLock::new();

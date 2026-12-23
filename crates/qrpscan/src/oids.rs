@@ -1,18 +1,18 @@
 //! `oids.py` of qrp-mcp 0.58.0 (rows 132-135, 477): an algorithm OID written as a number in
 //! code, dotted or comma-separated inside braces. Only the well-known OIDs of the exported
-//! table (`rules/qrp-mcp-0.58.0-oids.json`, tools/export_oids.py); any other is left alone.
+//! table (`rules/oids.json`, tools/export_oids.py); any other is left alone.
 
 use fancy_regex::Regex;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const OIDS_JSON: &str = include_str!("../rules/qrp-mcp-0.58.0-oids.json");
+const OIDS_JSON: &str = include_str!("../rules/oids.json");
 
 fn table() -> &'static HashMap<String, (Vec<String>, String)> {
     static T: OnceLock<HashMap<String, (Vec<String>, String)>> = OnceLock::new();
     T.get_or_init(|| {
-        let j: Value = serde_json::from_str(OIDS_JSON).expect("qrp-mcp-0.58.0-oids.json");
+        let j: Value = serde_json::from_str(OIDS_JSON).expect("oids.json");
         j["oids"].as_array().unwrap().iter().map(|e| {
             let fams = e[1].as_array().unwrap().iter().map(|f| f.as_str().unwrap().to_string()).collect();
             (e[0].as_str().unwrap().to_string(), (fams, e[2].as_str().unwrap().to_string()))

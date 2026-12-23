@@ -11,7 +11,7 @@ use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::OnceLock;
 
-pub const PKI_JSON: &str = include_str!("../rules/qrp-mcp-0.57.0-pki.json");
+pub const PKI_JSON: &str = include_str!("../rules/pki.json");
 
 pub fn pki_tables() -> &'static Value {
     static T: OnceLock<Value> = OnceLock::new();

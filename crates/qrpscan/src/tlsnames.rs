@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
-pub const TABLES_2C: &str = include_str!("../rules/qrp-mcp-0.57.0-2c.json");
+pub const TABLES_2C: &str = include_str!("../rules/2c.json");
 
 /// The tables of phase 2c (tools/export_2c.py).
 pub fn t2c() -> &'static Value {

@@ -2,7 +2,7 @@ r"""Export the tables qrp-mcp 0.57.0's dependency readers use (data, not code):
 `assets.scan_manifest`, `assets.pinned_versions` and `assets.os_packages`.
 
 Run with the reference venv:
-    venv-0570\Scripts\python.exe -I export_deps.py ..\rules\qrp-mcp-0.57.0-deps.json
+    venv-0570\Scripts\python.exe -I export_deps.py ..\rules\deps.json
 Every pattern is written as {"pattern", "flags"}, flags a subset of "ims"; a verbose (re.X)
 or ASCII pattern is refused, since the Rust side translates only plain Python syntax."""
 import inspect
