@@ -1,13 +1,41 @@
-# qrpscan (crates/qrpscan), the Rust core of qrp-mcp, and its Python extension (crates/qrpscan-py).
+# qrpscan (crates/qrpscan), the Rust core of qrp-mcp, its Python extension (crates/qrpscan-py),
+# and the release of both.
 #
 # test: cargo test on Linux, Windows and macOS on every push and pull request that touches crates/.
-# wheels: by hand only (Actions -> qrpscan -> Run workflow), modelled on core-wheels.yml: abi3
-# (pyo3 feature abi3-py310), one wheel per platform for CPython 3.10 and later, plus the sdist.
-# Nothing is published from here: crates.io and PyPI are separate, later steps.
+# wheels: abi3 (pyo3 feature abi3-py310), one wheel per platform for CPython 3.10 and later, plus
+#   the sdist. By hand (Actions -> qrpscan -> Run workflow, "wheels"), and on every version tag.
+#   Wheels are built here only: a wheel built on a workstation carries its build path in the SBOM
+#   maturin puts inside it.
+#
+# Release, on a tag vX.Y.Z only (the publish jobs check github.ref themselves, so a manual run on
+# a branch never publishes):
+#   versions        the tag equals every version in the tree, and nothing is marked private
+#   qrp-mcp-dist    qrp-mcp sdist + wheel (hatchling), from this checkout
+#   smoke           both wheels installed on Linux/macOS/Windows: the Rust core is the engine that
+#                   ran, the Python engine still answers QRP_ENGINE=python, tests/test_engine.py
+#   pypi-qrpscan    qrpscan wheels + sdist to PyPI       } trusted publishing (OIDC) from the
+#   pypi-qrp-mcp    qrp-mcp after qrpscan (it pins it)   } environment `pypi`; no token stored
+#   crates-io       qrpscan to crates.io -- OFF until the repository variable QRP_CRATES_IO is "on"
+#   windows-exe     qrpscan.exe, release build
+#   sign            the exe signed with Artifact Signing -- OFF until QRP_SIGNING is "on"
+#   release         a DRAFT GitHub Release with the wheels, the sdists, the signed exe (only when
+#                   signed) and SHA256SUMS.txt; the notes and the publishing stay by hand
+#
+# PyPI ties trusted publishing to this file name: the publisher for `qrpscan` is configured for
+# owner StanimirTenev, repository qrp-mcp, workflow qrpscan.yml, environment pypi. So the upload
+# jobs live here, not in a reusable workflow. qrp-mcp needs the same publisher on its own project.
+#
+# Not done here: the MCP Registry entry (mcp-publisher with the domain key, by hand) and the
+# plugin/Action pins (a commit after the PyPI upload).
 name: qrpscan
 
 on:
   push:
+    # Branch pushes run only when crates/ or this file change. Path filters are not evaluated for
+    # tag pushes, so every v* tag runs the release. `branches` must stay: with only `tags` defined,
+    # branch pushes would not run at all.
+    branches: ["**"]
+    tags: ["v*"]
     paths: ["crates/**", ".github/workflows/qrpscan.yml"]
   pull_request:
     paths: ["crates/**", ".github/workflows/qrpscan.yml"]
@@ -21,6 +49,9 @@ on:
 permissions:
   contents: read
 
+env:
+  IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+
 jobs:
   test:
     name: cargo test ${{ matrix.os }}
@@ -30,7 +61,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-14]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: qrpscan
         working-directory: crates/qrpscan
         run: cargo test --release --locked
@@ -44,8 +75,45 @@ jobs:
         working-directory: crates/qrpscan-py
         run: cargo check --release --locked
 
+  versions:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is the version everywhere
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, sys, tomllib
+          v = os.environ["TAG"].removeprefix("v")
+          def toml(p): return tomllib.load(open(p, "rb"))
+          init = re.search(r'__version__ = "([^"]+)"', open("src/qrp_mcp/__init__.py").read())[1]
+          server = json.load(open("server.json"))
+          found = {
+              "pyproject.toml": toml("pyproject.toml")["project"]["version"],
+              "src/qrp_mcp/__init__.py": init,
+              "server.json version": server["version"],
+              "server.json packages[0].version": server["packages"][0]["version"],
+              "crates/qrpscan/Cargo.toml": toml("crates/qrpscan/Cargo.toml")["package"]["version"],
+              "crates/qrpscan-py/Cargo.toml": toml("crates/qrpscan-py/Cargo.toml")["package"]["version"],
+              "crates/qrpscan-py/pyproject.toml": toml("crates/qrpscan-py/pyproject.toml")["project"]["version"],
+              "pyproject.toml extra rust": next(
+                  d.split("==")[1] for d in toml("pyproject.toml")["project"]["optional-dependencies"]["rust"]
+                  if d.startswith("qrpscan==")),
+          }
+          bad = {k: x for k, x in found.items() if x != v}
+          for k, x in found.items():
+              print(f"{'ok ' if x == v else 'BAD'} {k}: {x}")
+          # PyPI refuses a file with this classifier; said here, before anything is built.
+          private = "Private :: Do Not Upload" in toml("crates/qrpscan-py/pyproject.toml")["project"].get("classifiers", [])
+          if private:
+              print("BAD crates/qrpscan-py/pyproject.toml still says Private :: Do Not Upload")
+          sys.exit(1 if bad or private else 0)
+          EOF
+
   wheels:
-    if: ${{ inputs.wheels }}
+    if: inputs.wheels || startsWith(github.ref, 'refs/tags/v')
     needs: test
     name: wheel ${{ matrix.os }} ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
@@ -63,33 +131,33 @@ jobs:
           - { os: ubuntu-latest, target: aarch64, manylinux: musllinux_1_2, tag: -musl }
           - { os: windows-latest, target: x86, pyarch: x86 }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           architecture: ${{ matrix.pyarch }}
       - name: Build
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
-          args: --release --out dist --manifest-path crates/qrpscan-py/Cargo.toml
-      - uses: actions/upload-artifact@v4
+          args: --release --locked --out dist --manifest-path crates/qrpscan-py/Cargo.toml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qrpscan-wheel-${{ matrix.os }}-${{ matrix.target }}${{ matrix.tag }}
           path: dist/*.whl
 
   sdist:
-    if: ${{ inputs.wheels }}
+    if: inputs.wheels || startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: PyO3/maturin-action@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: sdist
           args: --out dist --manifest-path crates/qrpscan-py/Cargo.toml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qrpscan-sdist
           path: dist/*.tar.gz
@@ -107,11 +175,11 @@ jobs:
           - { os: macos-14, artifact: qrpscan-wheel-macos-14-aarch64, python: "3.12" }
           - { os: windows-latest, artifact: qrpscan-wheel-windows-latest-x64, python: "3.12" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.artifact }}
           path: dist
@@ -119,3 +187,230 @@ jobs:
         run: |
           python -m pip install --no-index --find-links dist qrpscan
           python -c "import qrpscan; d = qrpscan.scan_repo('crates/qrpscan/conformance/fixture-tls'); assert d['detected_algorithms'], d.keys(); print(d['detected_algorithms'])"
+
+  qrp-mcp-dist:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: versions
+    runs-on: ubuntu-latest
+    steps:
+      # hatch_build.py records the commit the build is made from; a fresh checkout has no
+      # untracked files, so the sdist carries only what git tracks (minus docs/media, crates).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build && python -m build --sdist --wheel --outdir dist-qrp-mcp
+      - name: The sdist is the small one (crates/ and the media stay out)
+        run: |
+          ls -l dist-qrp-mcp
+          size=$(stat -c %s dist-qrp-mcp/*.tar.gz); test "$size" -lt 5000000
+          ! tar -tzf dist-qrp-mcp/*.tar.gz | grep -q '/crates/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qrp-mcp-dist
+          path: dist-qrp-mcp/*
+
+  # Both built wheels together, as a user gets them: the Rust core must be the engine that ran
+  # (a qrpscan ported from another release than this qrp-mcp would silently fall back), and the
+  # Python engine must still answer.
+  smoke:
+    needs: [wheels, qrp-mcp-dist]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, artifact: qrpscan-wheel-ubuntu-latest-x86_64, python: "3.10" }
+          - { os: macos-14, artifact: qrpscan-wheel-macos-14-aarch64, python: "3.12" }
+          - { os: windows-latest, artifact: qrpscan-wheel-windows-latest-x64, python: "3.13" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qrp-mcp-dist
+          path: dist
+      - name: Install both wheels
+        shell: bash
+        run: |
+          python -m pip install --no-index --find-links dist qrpscan
+          python -m pip install --find-links dist "qrp-mcp[rust]==${GITHUB_REF_NAME#v}" pytest jsonschema
+      - name: The Rust core ran; QRP_ENGINE=python still runs Python
+        shell: bash
+        run: |
+          mkdir -p out
+          qrp-mcp scan crates/qrpscan/conformance/fixture-tls --out out/rs.json
+          QRP_ENGINE=python qrp-mcp scan crates/qrpscan/conformance/fixture-tls --out out/py.json
+          python - <<'EOF'
+          import json
+          rs, py = (json.load(open(f"out/{n}.json"))["coverage"]["instrument"]["engine"] for n in ("rs", "py"))
+          print("engines:", rs, "/", py)
+          assert rs.startswith("qrpscan "), rs
+          assert py == "python", py
+          EOF
+      # From the repository's tests, against the installed packages (not src/).
+      - name: Both engines give the same documents
+        shell: bash
+        run: |
+          mkdir -p ../t && cp -r tests ../t/ && cd ../t
+          ln -s "$GITHUB_WORKSPACE/crates" crates 2>/dev/null || cp -r "$GITHUB_WORKSPACE/crates" crates
+          python -m pytest tests/test_engine.py -q -p no:warnings -rs
+
+  pypi-qrpscan:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [versions, wheels, sdist, wheel-smoke, smoke]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: qrpscan-*
+          path: dist-qrpscan
+          merge-multiple: true
+      - run: ls -l dist-qrpscan
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-qrpscan
+
+  # After qrpscan: qrp-mcp[rust] pins qrpscan==<this version>, which must already be on PyPI.
+  pypi-qrp-mcp:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: pypi-qrpscan
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qrp-mcp-dist
+          path: dist-qrp-mcp
+      - run: ls -l dist-qrp-mcp
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-qrp-mcp
+
+  # OFF. crates.io does not allow the FIRST publish of a crate through trusted publishing: it is
+  # done once by hand (`cargo login` with a token, `cargo publish` in crates/qrpscan). After it,
+  # crates.io -> qrpscan -> Settings -> Trusted Publishing -> GitHub: StanimirTenev / qrp-mcp /
+  # qrpscan.yml; then set the repository variable QRP_CRATES_IO to "on" and delete the token.
+  crates-io:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.QRP_CRATES_IO == 'on'
+    needs: [versions, test, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - name: cargo publish
+        working-directory: crates/qrpscan
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked
+
+  windows-exe:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        shell: pwsh
+        run: |
+          Push-Location crates/qrpscan; cargo build --release --locked; Pop-Location
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item crates/qrpscan/target/release/qrpscan.exe out/
+          Copy-Item crates/qrpscan/LICENSE, crates/qrpscan/LICENSE-THIRD-PARTY out/
+          Get-ChildItem out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qrpscan-windows-unsigned
+          path: out/
+          retention-days: 7
+
+  # OFF until the Azure app registration elkan-signing-github has a federated credential for this
+  # repository (GitHub Actions, organization/user StanimirTenev, repository qrp-mcp, entity
+  # Environment, name `signing`; subject
+  # repo:StanimirTenev@116621601/qrp-mcp@1330646744:environment:signing), the environment
+  # `signing` here holds the variables AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID and
+  # allows only v* tags, and the repository variable QRP_SIGNING is "on". Modelled on the
+  # private shield's podpis.yml (same account, profile and action versions).
+  sign:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.QRP_SIGNING == 'on'
+    needs: windows-exe
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: signing
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qrpscan-windows-unsigned
+          path: out
+      - name: Azure login (OIDC)
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://neu.codesigning.azure.net/
+          signing-account-name: elkan-signing
+          certificate-profile-name: elkan-public
+          files-folder: ${{ github.workspace }}\out
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem out\*.exe) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            "$($f.Name): $($s.Status) | $($s.SignerCertificate.Subject) | timestamp: $($s.TimeStamperCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { $bad++ }
+          }
+          if ($bad) { exit 1 }
+          Compress-Archive -Path out\* -DestinationPath "qrpscan-${{ github.ref_name }}-windows-x64.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qrpscan-windows-signed
+          path: qrpscan-*-windows-x64.zip
+
+  # A draft: the notes (CHANGELOG) and the moment it is published stay with a person. Runs when
+  # PyPI has both packages, with or without the signed exe (sign and crates-io may be skipped).
+  release:
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.pypi-qrp-mcp.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    needs: [pypi-qrp-mcp, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{qrpscan-wheel-*,qrpscan-sdist,qrp-mcp-dist,qrpscan-windows-signed}"
+          path: assets
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "qrp-mcp ${TAG#v}" --notes "Draft: notes from CHANGELOG.md to be added." *
