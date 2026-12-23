@@ -4,7 +4,8 @@ The Rust core of [qrp-mcp](https://github.com/StanimirTenev/qrp-mcp): it reads a
 and lists the cryptography a quantum computer would break (RSA, ECDSA, DH and the other
 classical public-key algorithms), with what the scan could not read. Offline and read-only.
 
-It is a conformance-first port of qrp-mcp's Python scanner: the output has qrp-mcp's key
+It is a Rust port of the repository scan and the CBOM (not the MCP server, closure or control
+tools), ported conformance-first from qrp-mcp's Python scanner: the output has qrp-mcp's key
 names, and the qrp-mcp version it follows is `PORT_OF` in `src/lib.rs`.
 
 ```
@@ -26,4 +27,7 @@ PYTHONPATH=src python3 crates/qrpscan/tools/export_rules.py /tmp/rules.json
 
 ## Licence
 
-Apache-2.0, as qrp-mcp.
+Apache-2.0, as qrp-mcp. The crates it is built from and their licences are listed in
+`LICENSE-THIRD-PARTY`, with the full text of the BSD-3-Clause and MIT-only ones
+(ed25519-dalek, curve25519-dalek, subtle and others): a binary distribution of qrpscan carries
+that file beside `LICENSE`. `tools/third_party.py` regenerates it from `Cargo.lock`.
