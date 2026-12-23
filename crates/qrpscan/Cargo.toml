@@ -1,6 +1,6 @@
 [package]
 name = "qrpscan"
-version = "0.1.0"
+version = "0.61.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Finds the cryptography a quantum computer would break in a source tree: the Rust core of qrp-mcp (scan result and CycloneDX CBOM)"
