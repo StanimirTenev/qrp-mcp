@@ -7,7 +7,7 @@
 
 /// The one place for the qrp-mcp version this port follows (ZA-OPRAVYANE row 10, §5): the
 /// coverage block's `port_of`, the Python module's `PORT_OF` and the tools built on this crate read it here.
-pub const PORT_OF: &str = "qrp-mcp 0.60.0";
+pub const PORT_OF: &str = "qrp-mcp 0.61.0";
 pub mod adaptive;
 pub mod assets;
 pub mod aws_tls;
