@@ -107,3 +107,29 @@ def test_a_self_signature_not_checked_says_why(tmp_path):
     assert said == {"composite.pem": (None, "composite_signature"),
                     "slh.pem": (None, "algorithm_not_verifiable_here"),
                     "mldsa.pem": (True, None)}
+
+
+@pytest.mark.parametrize("shape", ["yaml", "trailing"])
+def test_an_indented_pem_key_is_named_too(tmp_path, monkeypatch, shape):
+    """The advisor's check after the first round: a block indented in a YAML scalar or with
+    trailing spaces went to the library first (`family_not_named` on 50.0.1, ML-KEM-768 on 45.0.4)."""
+    pem = material()["MLKEM768_PKCS8_SEED_PEM"].decode()
+    if shape == "yaml":
+        (tmp_path / "k8s.yaml").write_text("data:\n  key: |\n" + "".join(f"    {l}\n" for l in pem.splitlines()))
+    else:
+        (tmp_path / "k8s.yaml").write_text("".join(f"{l}  \n" for l in pem.splitlines()))
+    keys = _keys(scan_directory(tmp_path), "k8s.yaml")
+    assert [(k.get("key_algorithm"), k.get("parameter_set")) for k in keys] == [("ML-KEM", "ML-KEM-768")]
+
+
+def test_the_reason_reaches_the_cbom(tmp_path):
+    from qrp_mcp.cyclonedx import build
+    m = material()
+    (tmp_path / "composite.pem").write_bytes(m["CERT_COMPOSITE_45_PEM"])
+    (tmp_path / "mldsa.pem").write_bytes(m["CERT_MLDSA65_PEM"])
+    said = {}
+    for c in build(scan_directory(tmp_path))["components"]:
+        if c.get("cryptoProperties", {}).get("assetType") == "certificate":
+            props = {p["name"]: p["value"] for p in c["properties"]}
+            said[props["qrp:selfSigned"], props.get("qrp:selfSignatureNotChecked")] = True
+    assert set(said) == {("true", "composite_signature"), ("true", None)}

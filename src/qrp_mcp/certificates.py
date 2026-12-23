@@ -923,7 +923,9 @@ def _pqc_key_fields(der: bytes, public: bool) -> dict[str, Any] | None:
 
 
 def _pem_der(pem: bytes) -> bytes:
-    body = b"".join(line for line in pem.splitlines() if line and not line.startswith(b"-----"))
+    # Each line stripped: a block indented in a YAML scalar or with trailing spaces is the same key.
+    lines = [line.strip() for line in pem.splitlines()]
+    body = b"".join(line for line in lines if line and not line.startswith(b"-----"))
     try:
         return base64.b64decode(body, validate=True)
     except Exception:  # noqa: BLE001 -- not base64: the library is asked, as before

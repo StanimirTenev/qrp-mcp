@@ -11,8 +11,8 @@ issued intermediate certificates that may follow this certificate in a valid cer
 Three states, not two: CA:TRUE, CA:FALSE, and no basicConstraints at all (a v1 certificate, or a
 v3 one without the extension), which says nothing. A certificate whose extensions do not parse
 (the same extension twice) says so. In the scan's certificate record (`is_ca`, `path_length`,
-`is_ca_not_stated`) and in the CBOM (`qrp:isCA`, `qrp:pathLenConstraint`). No distrust dates for
-P-256 CAs: the programmes' own announcements were not read (row 989).
+`is_ca_not_stated`) and in the CBOM (`qrp:isCA`, `qrp:pathLenConstraint`). No trust-programme dates
+are attached: the programmes' own announcements were not read (row 989).
 """
 import datetime
 import json

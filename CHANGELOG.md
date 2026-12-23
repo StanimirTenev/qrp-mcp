@@ -31,7 +31,10 @@ each fix was then taken out and its tests seen to fail.
   expandedKey and `both` forms of RFC 9881 and 9935), and a field of no standard size is
   `body_not_a_key`. The structure is read, nothing is verified. A self-signature still needs the
   algorithm to be checked; where it is not, `self_signature_not_checked` says why
-  (`composite_signature`, `algorithm_not_verifiable_here`) instead of a bare `null`. Not changed:
+  (`composite_signature`, `algorithm_not_verifiable_here`) instead of a bare `null`, in the scan
+  and in the CBOM (`qrp:selfSignatureNotChecked`). A PEM block indented in a YAML scalar or with
+  trailing spaces is read the same way. Measured after: 45.0.4 against 50.0.1 differs on 4 trees,
+  in the self-signature check only. Not changed:
   the `cryptography>=43.0` requirement.
 
 ### Rows
@@ -39,8 +42,8 @@ each fix was then taken out and its tests seen to fail.
 - **A certificate says whether it is a CA** (row 989). `is_ca` (true, false, or null with
   `is_ca_not_stated`: `no_basic_constraints`, `extensions_unreadable`) and `path_length` in the
   certificate record; `qrp:isCA` and `qrp:pathLenConstraint` in the CBOM. Three states: a
-  certificate without basicConstraints says nothing. No dates of the browsers' and Apple's
-  distrust of P-256 CAs are added: their announcements were not read.
+  certificate without basicConstraints says nothing. No trust-programme dates are attached: the
+  programmes' own announcements were not read.
 - **The preprocessor state reaches the CBOM** (row 991). `qrp:build_state` (one per occurrence;
   "not evaluated" where the row is in no file the pass reads) and `qrp:build_gate` where an
   occurrence is not active, and the family's `qrp:build_states` counts and
@@ -55,7 +58,9 @@ each fix was then taken out and its tests seen to fail.
   DNSSEC records) refused a line that starts with a comment marker but had no docstring state:
   this suite's own docstring (`Ruby's `ctx.ciphers =`. OpenSSL: "TLS_RSA_WITH_AES_128_CBC_SHA
   AES128-SHA"`) gave a static RSA key exchange row. Lines that begin inside a docstring or a block
-  comment are refused too; a value's triple-quoted string is still configuration.
+  comment are refused too, by the walk the source rows already use: a triple-quoted string opened
+  on its assignment line (`CONF = """`) is still configuration, one whose `"""` stands alone on
+  its line reads as documentation, as it did for the source rows.
 - **`ecdhCurve` is a TLS group setting as a whole word.** `iso20_ecdhCurveType_X448 = 1`, an enum
   member in EVerest's ISO 15118-20 headers, carried a TLS-place note and lost its ECDH row.
 - **No `confidence_basis: "None"`.** IaC key rows and the RFC 8784 `ppk =` row have no evidence

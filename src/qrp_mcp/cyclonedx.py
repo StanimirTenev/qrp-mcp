@@ -894,6 +894,9 @@ def _certificate_components(located: list[dict[str, Any]],
                  "value": " ".join(str(key[k]) for k in ("algorithm", "size", "curve",
                                                          "parameter_set") if key.get(k))},
                 {"name": f"{NS}selfSigned", "value": "true" if cert["self_signed"] else "false"},
+                # Batch 0.61.0: why a self-signature was not checked (the library may lack it).
+                *([{"name": f"{NS}selfSignatureNotChecked", "value": cert["self_signature_not_checked"]}]
+                  if cert.get("self_signature_not_checked") else []),
                 # Row 989: basicConstraints, three states (absent says nothing).
                 {"name": f"{NS}isCA", "value": {True: "true", False: "false"}.get(
                     cert.get("is_ca"), "not stated: " + {
