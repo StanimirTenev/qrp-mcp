@@ -34,8 +34,15 @@ each fix was then taken out and its tests seen to fail.
   (`composite_signature`, `algorithm_not_verifiable_here`) instead of a bare `null`, in the scan
   and in the CBOM (`qrp:selfSignatureNotChecked`). A PEM block indented in a YAML scalar or with
   trailing spaces is read the same way. Measured after: 45.0.4 against 50.0.1 differs on 4 trees,
-  in the self-signature check only. Not changed:
-  the `cryptography>=43.0` requirement.
+  in the self-signature check only.
+- **`cryptography>=49.0`** (was `>=43.0`). Measured on 0.61.0 over the same 7281 trees against
+  the reference 50.0.1: 50.0.0 and 49.0.0 give the same output on every tree; 48.0.1 and 47.0.0
+  differ on 4, each an ML-DSA certificate whose self-signature they cannot check
+  (`self_signature_not_checked: algorithm_not_verifiable_here` where 50.0.1 says `true`).
+  cryptography's changelog for 49.0.0: "Added support for signing and verifying X.509
+  certificates, certificate signing requests, and certificate revocation lists with ML-DSA keys".
+  The same release removed cryptography's support for Intel macOS and 32-bit Windows (no wheels
+  there since): on those, installing qrp-mcp 0.61.0 means building cryptography from source.
 
 ### Rows
 
