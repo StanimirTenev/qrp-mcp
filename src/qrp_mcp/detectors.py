@@ -3591,6 +3591,30 @@ def _comment_spans(line: str, ext: str, inside_block: bool) -> tuple[list[tuple[
     return spans, False
 
 
+def _lines_in_prose(lines: list[str], ext: str) -> set[int]:
+    """Batch 0.61.0: the numbers of the lines that begin inside a docstring or a block comment,
+    by the same walk the source rows use (`_comment_spans`, `_docstring_spans`; a value's
+    triple-quoted string stays code). The per-line setting rules of `_read_one` refuse a line
+    that starts with a comment marker; a docstring line or a block-comment line without a `*`
+    is the same prose and was read as the setting it quotes."""
+    doc, slash = ext in _DOCSTRING_EXT, ext in _SLASH_COMMENT_EXT
+    out: set[int] = set()
+    if not (doc or slash):
+        return out
+    inside_block, inside_doc = False, ""
+    for number, line in enumerate(lines, 1):
+        spans: list[tuple[int, int]] = []
+        if slash and (inside_block or "/*" in line):
+            found, inside_block = _comment_spans(line, ext, inside_block)
+            spans += found
+        if doc and (inside_doc or '"""' in line or "'''" in line):
+            found, inside_doc = _docstring_spans(line, inside_doc)
+            spans += found
+        if spans and line.strip() and _in_spans(len(line) - len(line.lstrip()), spans):
+            out.add(number)
+    return out
+
+
 def _in_spans(position: int, spans: list[tuple[int, int]]) -> bool:
     return any(start <= position < end for start, end in spans)
 
@@ -9618,11 +9642,21 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         markers.extend(found)
 
     hot = hot_lines(lines, pathname.suffix(path).lower())
+    # Batch 0.61.0: lines in a docstring or a block comment set nothing, as a `#` line does not.
+    prose = _lines_in_prose(lines, pathname.suffix(path).lower()) if hot is None or hot.lines else set()
     # The rules below are gated by linegate's words and parts, never by the algorithm
     # patterns' literals, so the lines in hot.patterns are not theirs to read.
     for number, text_line in (enumerate(lines, 1) if hot is None else
                               ((i + 1, lines[i]) for i in sorted(hot.lines))):
         hop = upstream_hop(text_line)  # row 159
+        if number in prose:
+            # Only the rules that read what a line names, not what it sets.
+            hybrid_names.extend((rel_path, number, n) for n in scan_hybrid_names(text_line))
+            for oid, arc in oids.not_known(text_line):
+                oids_not_known.append({"path": rel_path, "line": number, "oid": oid, "arc": arc,
+                                       "statement": oids.NOT_KNOWN,
+                                       "in_test_code": in_test_code(rel_path)})
+            continue
         for asset in scan_protocols(text_line) + scan_security_level(text_line):
             if hop:
                 asset.update(hop)
