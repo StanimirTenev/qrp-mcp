@@ -4,6 +4,64 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.61.0 (unreleased)
+
+A batch agreed on 23.12.2026: the output should be a function of the tree, not of the interpreter
+or the `cryptography` that run qrp-mcp; two rows from LinkedIn (989, 991); four suspects found by
+the Rust port (qrpscan) while it matched 0.60.0 line for line. Each change was reproduced first and
+is pinned by a test that fails without it (`test_batch061_*`, `test_row_989_*`, `test_row_991_*`);
+each fix was then taken out and its tests seen to fail.
+
+### Not a function of the tree (batch items 1 and 2)
+
+- **A file's suffix by qrp-mcp's own rule.** `pathlib.PurePath.suffix` changed in Python 3.14
+  (`dsset-example.com.` has the suffix `.` there and none in 3.12; `..x` none there and `.x` in
+  3.12), so the coverage of a tree with such a name differed by interpreter. Measured on 0.60.0
+  over the 7281 trees the Rust port's harness takes from this suite: Python 3.14 against 3.12, one
+  tree differed (that one). Every suffix and stem now goes through `qrp_mcp.pathname`, which keeps
+  3.12's rule on every interpreter; a test refuses a new `.suffix`/`.stem` in the source.
+- **Post-quantum keys and certificate names do not follow the installed `cryptography`.** Over the
+  same trees, `cryptography` 51.0.1 gave the output of the reference 50.0.1 on every tree and
+  45.0.4 another on 16, all ML-DSA: the key unread (`body_not_a_key`), the signature named
+  `id-ml-dsa-87` for `ML-DSA-87`, the self-signature unchecked. And 50.0.1 itself read an ML-KEM-512
+  key as `body_not_a_key` and ML-KEM-768/1024 as `family_not_named`, because it loads only those
+  two. Now: a certificate's signature name comes from a copy of 50.0.1's table
+  (`data/oid_names.json`); an ML-KEM, ML-DSA or SLH-DSA key in a SubjectPublicKeyInfo or PKCS#8 is
+  named by its AlgorithmIdentifier and the size of its key field (FIPS 203, 204, 205; the seed,
+  expandedKey and `both` forms of RFC 9881 and 9935), and a field of no standard size is
+  `body_not_a_key`. The structure is read, nothing is verified. A self-signature still needs the
+  algorithm to be checked; where it is not, `self_signature_not_checked` says why
+  (`composite_signature`, `algorithm_not_verifiable_here`) instead of a bare `null`. Not changed:
+  the `cryptography>=43.0` requirement.
+
+### Rows
+
+- **A certificate says whether it is a CA** (row 989). `is_ca` (true, false, or null with
+  `is_ca_not_stated`: `no_basic_constraints`, `extensions_unreadable`) and `path_length` in the
+  certificate record; `qrp:isCA` and `qrp:pathLenConstraint` in the CBOM. Three states: a
+  certificate without basicConstraints says nothing. No dates of the browsers' and Apple's
+  distrust of P-256 CAs are added: their announcements were not read.
+- **The preprocessor state reaches the CBOM** (row 991). `qrp:build_state` (one per occurrence;
+  "not evaluated" where the row is in no file the pass reads) and `qrp:build_gate` where an
+  occurrence is not active, and the family's `qrp:build_states` counts and
+  `qrp:not_built_by_default`. Found on the way: `build_gate` quotes the directive, and the masked
+  and trimmed levels left it as written in the scan result; it is now masked as an excerpt (its
+  line kept) and, trimmed, reduced to the line number.
+
+### Suspects from the Rust port
+
+- **A docstring or a block comment sets nothing.** The per-line setting rules (protocols, TLS
+  groups, static RSA, cipher suites, SSH key exchange, IKE proposals, policy names, switches,
+  DNSSEC records) refused a line that starts with a comment marker but had no docstring state:
+  this suite's own docstring (`Ruby's `ctx.ciphers =`. OpenSSL: "TLS_RSA_WITH_AES_128_CBC_SHA
+  AES128-SHA"`) gave a static RSA key exchange row. Lines that begin inside a docstring or a block
+  comment are refused too; a value's triple-quoted string is still configuration.
+- **`ecdhCurve` is a TLS group setting as a whole word.** `iso20_ecdhCurveType_X448 = 1`, an enum
+  member in EVerest's ISO 15118-20 headers, carried a TLS-place note and lost its ECDH row.
+- **No `confidence_basis: "None"`.** IaC key rows and the RFC 8784 `ppk =` row have no evidence
+  kind and printed its absence; they now say how the row was found is not recorded (level
+  unchanged).
+
 ## 0.60.0 (2026-12-22)
 
 The rows are from the fix list (ZA-OPRAVYANE 976-987, from a LinkedIn reply and from scans of eight
