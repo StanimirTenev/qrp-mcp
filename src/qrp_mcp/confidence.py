@@ -108,7 +108,9 @@ def assess(category: str, item: dict[str, Any]) -> tuple[str, str]:
     elif kind in ("declaration", "reference", "default"):
         level, basis = "medium", f"{kind} in code"
     else:
-        level, basis = "medium", str(kind)
+        # Batch 0.61.0: a row made without an evidence_kind (IaC key rows, the `ppk =` row)
+        # read "None" here, the text of the missing value.
+        level, basis = "medium", str(kind) if kind else "how the row was found is not recorded"
     description = str(item.get("description", ""))
     if _FALLBACK in description:
         return "low", f"{basis}; the fallback of a property lookup no properties file sets"
