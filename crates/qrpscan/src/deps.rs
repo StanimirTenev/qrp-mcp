@@ -1435,7 +1435,7 @@ mod tests {
     #[test]
     fn every_exported_pattern_compiles() {
         let j: Value = serde_json::from_str(RULES).unwrap();
-        assert_eq!(j["qrp_mcp_version"], "0.57.0");
+        assert_eq!(j["qrp_mcp_version"], "0.61.0");
         let d = data();
         assert_eq!(d.re.len(), j["regexes"].as_object().unwrap().len());
         assert_eq!(d.os_crypto_packages.len(), 4);
