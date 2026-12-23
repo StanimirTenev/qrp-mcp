@@ -67,6 +67,23 @@ each fix was then taken out and its tests seen to fail.
   kind and printed its absence; they now say how the row was found is not recorded (level
   unchanged).
 
+### The Rust core, optional
+
+- **`qrp-mcp[rust]`** installs `qrpscan` 0.61.0, the Rust port of the repository scan and the
+  CBOM (`crates/qrpscan`; its Python module is `crates/qrpscan-py`). Installed, it reads the tree
+  for `scan_repo` and `export_cbom` and for `qrp-mcp scan` / `qrp-mcp cbom` with no option but the
+  path, `--out`, `--level` and `--no-config`; the level and the CBOM are applied in Python, as to
+  the Python result. Everything else runs the Python scan: a profile other than nist, a
+  `.qrp.toml`, a baseline, an output file inside the tree, a `qrpscan` ported from another
+  release (its `PORT_OF` is not this version), and the control, closure, build-gap and
+  mandate-check commands. `QRP_ENGINE=python` forces the Python scan. Without the extra, the
+  Python scan runs as before.
+- **The engine is named in the output, for the Python scan too.** `coverage.instrument.engine`
+  is `"python"` or `"qrpscan 0.61.0"`; in the CBOM it is the property
+  `qrp:coverage:instrument:engine`. A 0.61.0 result without the extra therefore has one key more
+  than a 0.60.0 one. The rest of the instrument block is qrp-mcp's own whichever engine ran;
+  closure and compare_coverage do not read the new key.
+
 ## 0.60.0 (2026-12-22)
 
 The rows are from the fix list (ZA-OPRAVYANE 976-987, from a LinkedIn reply and from scans of eight

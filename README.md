@@ -666,6 +666,13 @@ or control tools), ported conformance-first from the Python source in this repos
 `crates/qrpscan-py` is its Python extension (`qrpscan.scan_repo(path)`). See
 [crates/qrpscan/README.md](crates/qrpscan/README.md).
 
+Installed with `pip install "qrp-mcp[rust]"`, the Rust core reads the tree for a plain scan or
+CBOM: `scan_repo` and `export_cbom`, and `qrp-mcp scan` / `cbom` with no option but `--out`,
+`--level` or `--no-config`. A profile other than nist, a `.qrp.toml`, a baseline, any other
+option, or a `qrpscan` built for another qrp-mcp version runs the Python scan, as does an install
+without the extra. `coverage.instrument.engine` (in the CBOM, `qrp:coverage:instrument:engine`)
+says which one ran: `"python"` or `"qrpscan 0.61.0"`. `QRP_ENGINE=python` forces the Python scan.
+
 ## License
 
 Apache-2.0.
