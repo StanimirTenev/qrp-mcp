@@ -569,12 +569,22 @@ def _cn(name: Any) -> str | None:
         return None
 
 
+_OID_NAMES: dict[str, str] = {}
+
+
 def _oid_name(oid: Any) -> str:
     dotted = oid.dotted_string
     if dotted in COMPOSITE_SIGNATURES:
         return COMPOSITE_SIGNATURES[dotted][0]
-    name = getattr(oid, "_name", "") or ""
-    if name and name != "Unknown OID":
+    # Batch 0.61.0: the name `cryptography` 50.0.1 gives the identifier, from qrp-mcp's own copy
+    # of its table (data/oid_names.json), not `oid._name`, which follows the installed version.
+    if not _OID_NAMES:
+        import json
+        from pathlib import Path
+        _OID_NAMES.update(json.loads((Path(__file__).with_name("data") / "oid_names.json")
+                                     .read_text(encoding="utf-8"))["names"])
+    name = _OID_NAMES.get(dotted)
+    if name:
         return name
     from .oids import OIDS
     return OIDS[dotted][1] if dotted in OIDS else dotted
@@ -669,6 +679,12 @@ def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any
     public_key, key_families = _public_key(cert)
     signature, signature_families = _signature(cert)
     self_signed, checked = _self_signed(cert)
+    # Batch 0.61.0: why a self-signature was not checked. Checking it needs the algorithm, which
+    # the installed `cryptography` may lack (45.0.4 has no ML-DSA): said, not left to a None.
+    not_checked = None
+    if self_signed and checked is None:
+        not_checked = ("composite_signature" if signature["oid"] in COMPOSITE_SIGNATURES
+                       else "algorithm_not_verifiable_here")
     now, basis = _as_of()
     try:
         subject, issuer = cert.subject.rfc4514_string(), cert.issuer.rfc4514_string()
@@ -695,6 +711,7 @@ def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any
         "expired_basis": basis,
         "self_signed": self_signed,
         "self_signature_verified": checked,
+        **({"self_signature_not_checked": not_checked} if not_checked else {}),
         "public_key": public_key,
         "signature_algorithm": signature,
     }, families
@@ -818,9 +835,87 @@ def _key_fields(info: dict[str, Any]) -> dict[str, Any]:
 
 _PUBLIC_KEY_LABELS = {"PUBLIC KEY", "RSA PUBLIC KEY"}
 
+# Batch 0.61.0: a post-quantum key is named by its AlgorithmIdentifier and the size of its key
+# field, not by the installed `cryptography`. cryptography 50.0.1 loads ML-DSA and ML-KEM-768/1024
+# in seed form only, not ML-KEM-512, the expandedKey or `both` forms or SLH-DSA, and 45.0.4 none
+# of them: the same file gave a named key, `family_not_named` or `body_not_a_key` by the version.
+# Sizes: FIPS 203 (ek 384k+32, dk 768k+96), FIPS 204 (pk, sk), FIPS 205 (pk 2n, sk 4n); the forms
+# of RFC 9881 and RFC 9935 section 6 (seed [0], expandedKey, both) and RFC 9909 (an OCTET STRING).
+_PQC_KEY_SIZES = {
+    ("ML-KEM", "512"): (800, 64, 1632), ("ML-KEM", "768"): (1184, 64, 2400),
+    ("ML-KEM", "1024"): (1568, 64, 3168), ("ML-DSA", "44"): (1312, 32, 2560),
+    ("ML-DSA", "65"): (1952, 32, 4032), ("ML-DSA", "87"): (2592, 32, 4896)}
+
+
+def _der_element(blob: bytes, i: int, tag: int) -> tuple[int, int] | None:
+    """(start of contents, end) of the element at i with tag `tag`, inside the blob."""
+    head = _der_header(blob, i, tag)
+    if head is None or head[1] + head[0] > len(blob):
+        return None
+    return head[1], head[1] + head[0]
+
+
+def _pqc_key_fields(der: bytes, public: bool) -> dict[str, Any] | None:
+    """The fields of an ML-KEM, ML-DSA or SLH-DSA key in a SubjectPublicKeyInfo (public) or an
+    unencrypted PKCS#8 PrivateKeyInfo, read from the structure alone; `body_not_a_key` when the
+    identifier is one of theirs and the key field has no size the standard gives; None for
+    every other key, which the library reads."""
+    outer = _der_element(der, 0, 0x30)
+    if outer is None:
+        return None
+    at = outer[0]
+    if not public:
+        version = _der_element(der, at, 0x02)
+        if version is None:
+            return None
+        at = version[1]
+    alg = _der_element(der, at, 0x30)
+    oid = _der_element(der, alg[0], 0x06) if alg else None
+    if oid is None:
+        return None
+    said = pqc_set(_decode_oid(der[oid[0]:oid[1]]))
+    if said is None:
+        return None
+    family, level = said
+    field = _der_element(der, alg[1], 0x03 if public else 0x04)
+    if field is None:
+        return {"key_unread": "body_not_a_key"}
+    body = der[field[0]:field[1]]
+    if family == "SLH-DSA":
+        n = {"128": 16, "192": 24, "256": 32}[level.split("-")[1][:3]]
+        ok = len(body) == 1 + 2 * n and body[0] == 0 if public else len(body) == 4 * n
+    elif public:
+        ok = len(body) == 1 + _PQC_KEY_SIZES[said][0] and body[0] == 0
+    else:
+        seed, expanded = _PQC_KEY_SIZES[said][1:]
+        seed_only = _der_element(body, 0, 0x80)
+        alone = _der_element(body, 0, 0x04)
+        both = _der_element(body, 0, 0x30)
+        inner = _der_element(body, both[0], 0x04) if both else None
+        rest = _der_element(body, inner[1], 0x04) if inner else None
+        ok = ((seed_only is not None and seed_only == (2, len(body)) and len(body) == 2 + seed)
+              or (alone is not None and alone[1] == len(body) and alone[1] - alone[0] == expanded)
+              or (rest is not None and both[1] == len(body) and rest[1] == both[1]
+                  and inner[1] - inner[0] == seed and rest[1] - rest[0] == expanded))
+    if not ok:
+        return {"key_unread": "body_not_a_key"}
+    return {"key_algorithm": family, "parameter_set": f"{family}-{level}"}
+
+
+def _pem_der(pem: bytes) -> bytes:
+    body = b"".join(line for line in pem.splitlines() if line and not line.startswith(b"-----"))
+    try:
+        return base64.b64decode(body, validate=True)
+    except Exception:  # noqa: BLE001 -- not base64: the library is asked, as before
+        return b""
+
 
 def _load_public_key(pem: bytes) -> dict[str, Any]:
     from cryptography.hazmat.primitives import serialization
+    if pem.startswith(b"-----BEGIN PUBLIC KEY-----"):
+        pqc = _pqc_key_fields(_pem_der(pem), public=True)
+        if pqc is not None:
+            return pqc if "key_algorithm" in pqc else {}
     try:
         return _key_fields(_key_info(serialization.load_pem_public_key(pem)))
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
@@ -829,6 +924,10 @@ def _load_public_key(pem: bytes) -> dict[str, Any]:
 
 def _load_private_key(pem: bytes) -> dict[str, Any]:
     from cryptography.hazmat.primitives import serialization
+    if pem.startswith(b"-----BEGIN PRIVATE KEY-----"):
+        pqc = _pqc_key_fields(_pem_der(pem), public=False)
+        if pqc is not None:
+            return pqc
     try:
         key = serialization.load_pem_private_key(pem, None)
     except TypeError:
@@ -842,6 +941,9 @@ def _load_der_private_key(raw: bytes) -> dict[str, Any]:
     """A private key in DER (openssl pkey -outform DER: PKCS#8 or the traditional form), read
     as its PEM is. Nothing for anything else, a password-protected key included."""
     from cryptography.hazmat.primitives import serialization
+    pqc = _pqc_key_fields(raw, public=False)
+    if pqc is not None:
+        return pqc if "key_algorithm" in pqc else {}
     try:
         return _key_fields(_key_info(serialization.load_der_private_key(raw, None)))
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
