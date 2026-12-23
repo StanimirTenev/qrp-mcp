@@ -37,9 +37,11 @@ def test_the_signature_name_does_not_follow_the_installed_table(tmp_path, monkey
     from cryptography.hazmat import _oid
     (tmp_path / "c.pem").write_bytes(material()["CERT_MLDSA65_PEM"])
     before = scan_directory(tmp_path)
-    # cryptography 45.0.4's table: no ML-DSA names.
-    monkeypatch.setattr(_oid, "_OID_NAMES", {o: n for o, n in _oid._OID_NAMES.items()
-                                             if not o.dotted_string.startswith(NIST_SIG)})
+    # cryptography 45.0.4's table: no ML-DSA names. In place: the library holds this dict.
+    for o in [o for o in _oid._OID_NAMES if o.dotted_string.startswith(NIST_SIG)]:
+        monkeypatch.delitem(_oid._OID_NAMES, o)
+    from cryptography import x509
+    assert x509.ObjectIdentifier(NIST_SIG + "18")._name == "Unknown OID"
     after = scan_directory(tmp_path)
     names = [[r["certificate"]["signature_algorithm"]["name"]
               for r in x["evidence"]["source_code"] if r.get("certificate")] for x in (before, after)]
