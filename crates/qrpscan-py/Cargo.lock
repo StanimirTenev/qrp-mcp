@@ -565,7 +565,7 @@ dependencies = [
 
 [[package]]
 name = "qrpscan"
-version = "0.61.0"
+version = "0.61.1"
 dependencies = [
  "aho-corasick",
  "ed25519-dalek",
@@ -584,7 +584,7 @@ dependencies = [
 
 [[package]]
 name = "qrpscan-py"
-version = "0.61.0"
+version = "0.61.1"
 dependencies = [
  "pyo3",
  "qrpscan",

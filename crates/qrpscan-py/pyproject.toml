@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "qrpscan"
-version = "0.61.0"
+version = "0.61.1"
 description = "The Rust core of qrp-mcp as a Python module: scan_repo(path) -> dict, the scan result qrp-mcp gives for a source tree"
 license = "Apache-2.0"
 requires-python = ">=3.10"
