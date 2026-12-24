@@ -2,6 +2,8 @@
 
 <!-- mcp-name: eu.quantumreadiness/qrp-mcp -->
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-stanimirtenev-qrp-mcp-e3ebdb31/badge.svg)](https://www.tensorblock.co/mcp/servers/github-stanimirtenev-qrp-mcp-e3ebdb31)
+
 [![StanimirTenev/qrp-mcp MCP server](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp/badges/score.svg)](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp)
 
 **Offline post-quantum scanner for code: CycloneDX CBOM, RNG calls next to keys, what it did not read.**
