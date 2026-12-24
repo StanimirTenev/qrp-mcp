@@ -249,7 +249,7 @@ jobs:
           QRP_ENGINE=python qrp-mcp scan crates/qrpscan/conformance/fixture-tls --out out/py.json
           python - <<'EOF'
           import json
-          rs, py = (json.load(open(f"out/{n}.json"))["coverage"]["instrument"]["engine"] for n in ("rs", "py"))
+          rs, py = (json.load(open(f"out/{n}.json", encoding="utf-8"))["coverage"]["instrument"]["engine"] for n in ("rs", "py"))
           print("engines:", rs, "/", py)
           assert rs.startswith("qrpscan "), rs
           assert py == "python", py
