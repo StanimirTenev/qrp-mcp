@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## 0.61.1 (unreleased)
+## 0.61.1 (2026-12-24)
 
 Two defects of the Rust core (qrpscan 0.61.0) found the day 0.61.0 was released. Python's results
 do not change. Each is pinned by a fixture in `crates/qrpscan/tests/fixtures/` that the Rust tests
