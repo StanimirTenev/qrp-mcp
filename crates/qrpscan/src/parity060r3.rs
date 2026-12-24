@@ -850,6 +850,7 @@ ssl.hostnameVerification=false
 
     // pytest-dirs snapshot 0911ce34b482c221
     #[test]
+    #[cfg_attr(windows, ignore = "POSIX snapshot: on Windows qrp-mcp orders paths case-folded (WindowsPath), so `Server.*` sorts after `client.go`")]
     fn opcua_python_policies() {
         let files: &[(&str, &str)] = &[
             (r#"Server.java"#, r#".setSecurityPolicy(SecurityPolicy.Basic256Sha256)
@@ -871,6 +872,7 @@ await client.set_security_string("Basic256,Sign,c.der,k.pem")
 
     // pytest-dirs snapshot 4fcbb25f15fd5c57
     #[test]
+    #[cfg_attr(windows, ignore = "POSIX snapshot: on Windows qrp-mcp orders paths case-folded (WindowsPath), so `Server.*` sorts after `client.go`")]
     fn opcua_policy_xml() {
         let files: &[(&str, &str)] = &[
             (r#"Server.Config.xml"#, r#"<SecurityPolicyUri>http://opcfoundation.org/UA/SecurityPolicy#Basic256</SecurityPolicyUri>

@@ -2540,6 +2540,7 @@ gpmzbnkihWODEqNDPu8c5gFymKEJWFUegi5Yu0+efhc4sIXt/I0=
 
     // pytest-dirs snapshot 74e30b6cad3ee4f5 (tests of qrp-mcp batch-0.61.0)
     #[test]
+    #[cfg_attr(windows, ignore = "POSIX snapshot: a Windows file name cannot end in a dot, so `dsset-example.com.` is written as `dsset-example.com`")]
     fn t061_74e30b6cad3ee4f5() {
         let files: &[(&str, &str)] = &[
             (r#"..cfg"#, r#"x
