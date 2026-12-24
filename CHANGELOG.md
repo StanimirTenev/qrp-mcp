@@ -34,8 +34,11 @@ each fix was then taken out and its tests seen to fail.
   (`composite_signature`, `algorithm_not_verifiable_here`) instead of a bare `null`, in the scan
   and in the CBOM (`qrp:selfSignatureNotChecked`). A PEM block indented in a YAML scalar or with
   trailing spaces is read the same way. Measured after: 45.0.4 against 50.0.1 differs on 4 trees,
-  in the self-signature check only. Not changed:
-  the `cryptography>=43.0` requirement.
+  in the self-signature check only. Not changed: the `cryptography>=43.0` requirement.
+  Measured on 0.61.0 over the same trees: 49.0.0 and later give the reference output on every
+  tree; older releases differ only where an ML-DSA certificate's self-signature cannot be
+  checked, and say so. The floor stays at 43.0 because cryptography 49.0.0 has no wheels for
+  Intel macOS and 32-bit Windows.
 
 ### Rows
 

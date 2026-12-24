@@ -4,7 +4,7 @@ version = "0.61.0"
 edition = "2024"
 publish = false
 license = "Apache-2.0"
-description = "qrpscan as a Python extension module: scan_repo(path) -> dict, qrp-mcp 0.57.0's scan result"
+description = "qrpscan as a Python extension module: scan_repo(path) -> dict, qrp-mcp 0.61.0's scan result"
 
 # Its own workspace, like qrpscan.
 [workspace]
