@@ -20,6 +20,11 @@ uploaded. A tool that reads your keys' surroundings has no business phoning home
 makes zero outbound connections — enforced by a test, not promised in a paragraph. The only process it
 starts is a local `git`, to pin what it read, with the scanned repository's own hooks and filters disarmed.
 
+**Measured on critical-infrastructure code.** 18 open-source trees from five sectors, each pinned to a
+commit: energy/OT (open62541, opendnp3), telecom (open5gs, OB-USP-Agent), embedded/IoT (esp-idf,
+Zephyr, OpenWrt), network/VPN/TLS (wolfSSL, strongSwan, Libreswan) and finance/payments (jPOS,
+libsecp256k1). Paper and data: [doi:10.5281/zenodo.25512417](https://doi.org/10.5281/zenodo.25512417).
+
 **Listed in:** [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=eu.quantumreadiness/qrp-mcp) · [Claude plugin directory](https://claude.com/plugins/qrp) · [PKI Consortium CBOM tooling registry](https://pkic.github.io/cbom/tooling#qrp-mcp) · [CycloneDX Tool Center](https://cyclonedx.org/tool-center) · [Glama](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp) · [awesome-pqc](https://github.com/AppliedPQC/awesome-pqc) · [awesome-mcp-servers (TensorBlock)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/security.md) · [Santander PQCTools](https://github.com/Santandersecurityresearch/PQCTools/blob/main/CADI.md)  
 **Install from:** [PyPI](https://pypi.org/project/qrp-mcp/) · Rust core on [crates.io](https://crates.io/crates/qrpscan)
 
