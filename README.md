@@ -6,6 +6,23 @@
 
 **Offline post-quantum scanner for code: CycloneDX CBOM, RNG calls next to keys, what it did not read.**
 
+Every signature in your wallet, contract and validator rests on elliptic-curve cryptography, and
+a large quantum computer breaks it. Plenty of tools will tell you what they found. This one also
+tells you what it read, what it could not read, and which question it is not answering — in the
+document itself, where an auditor can check it rather than take your word.
+
+An MCP server that scans a local directory for cryptography that Shor's algorithm defeats —
+secp256k1, Ed25519, BLS, Schnorr, RSA — plus weak primitives and CI signing commands, and
+classifies each one: broken by a quantum computer, post-quantum, or neither.
+
+**Everything runs on your machine.** No network calls, no account, no API key, nothing
+uploaded. A tool that reads your keys' surroundings has no business phoning home, so this one
+makes zero outbound connections — enforced by a test, not promised in a paragraph. The only process it
+starts is a local `git`, to pin what it read, with the scanned repository's own hooks and filters disarmed.
+
+**Listed in:** [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=eu.quantumreadiness/qrp-mcp) · [Claude plugin directory](https://claude.com/plugins/qrp) · [PKI Consortium CBOM tooling registry](https://pkic.github.io/cbom/tooling#qrp-mcp) · [CycloneDX Tool Center](https://cyclonedx.org/tool-center) · [Glama](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp) · [awesome-pqc](https://github.com/AppliedPQC/awesome-pqc) · [awesome-mcp-servers (TensorBlock)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/security.md) · [Santander PQCTools](https://github.com/Santandersecurityresearch/PQCTools/blob/main/CADI.md)  
+**Install from:** [PyPI](https://pypi.org/project/qrp-mcp/) · Rust core on [crates.io](https://crates.io/crates/qrpscan)
+
 ![qrp-mcp 0.52.0 scanning certbot at 56ee049: the verdict, the families by role, and the files it did not read](docs/media/scan-certbot.gif)
 *22 s, the real output of `uvx qrp-mcp@0.52.0 scan` on certbot at `56ee049`, read back with `jq` and drawn frame by frame from that recording; the 5 s scan is shortened.*
 
@@ -25,20 +42,6 @@ reason.
 
 [![The scanner's fix list as a network: gaps come in families of the same operation](https://raw.githubusercontent.com/StanimirTenev/qrp-mcp/main/docs/media/gap-network-cover.png)](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/media/gap-network.mp4)
 *34 s: the fix list drawn as a network, and why closure is by operation. The method and the closure savings theorem: Tenev (2026), Zenodo, [doi:10.5281/zenodo.24336932](https://doi.org/10.5281/zenodo.24336932).*
-
-Every signature in your wallet, contract and validator rests on elliptic-curve cryptography, and
-a large quantum computer breaks it. Plenty of tools will tell you what they found. This one also
-tells you what it read, what it could not read, and which question it is not answering — in the
-document itself, where an auditor can check it rather than take your word.
-
-An MCP server that scans a local directory for cryptography that Shor's algorithm defeats —
-secp256k1, Ed25519, BLS, Schnorr, RSA — plus weak primitives and CI signing commands, and
-classifies each one: broken by a quantum computer, post-quantum, or neither.
-
-**Everything runs on your machine.** No network calls, no account, no API key, nothing
-uploaded. A tool that reads your keys' surroundings has no business phoning home, so this one
-makes zero outbound connections — enforced by a test, not promised in a paragraph. The only process it
-starts is a local `git`, to pin what it read, with the scanned repository's own hooks and filters disarmed.
 
 ```mermaid
 flowchart TD
