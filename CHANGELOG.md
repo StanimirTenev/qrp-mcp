@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## 0.61.0 (unreleased)
+## 0.61.0 (2026-12-24)
 
 A batch agreed on 23.12.2026: the output should be a function of the tree, not of the interpreter
 or the `cryptography` that run qrp-mcp; two rows from LinkedIn (989, 991); four suspects found by
