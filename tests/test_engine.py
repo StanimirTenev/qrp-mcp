@@ -176,6 +176,30 @@ def test_the_cbom_names_the_engine(tree, stub, monkeypatch):
     assert _engine_of(server.export_cbom(str(tree))) == "python"
 
 
+class _Panic(BaseException):
+    """Stands for pyo3's PanicException, which is a BaseException and not an Exception."""
+
+
+def test_a_failing_rust_core_falls_back_to_python_and_says_so(tree, stub, monkeypatch, capsys):
+    """Row 1009: qrpscan panicked on keycloak and wolfSSL and the scan failed with it."""
+    def panics(path: str) -> dict:
+        stub.calls.append(path)
+        raise _Panic("byte index 42 is not a char boundary")
+    monkeypatch.setattr(stub, "scan_repo", panics)
+    doc = server.scan_repo(str(tree))
+    assert stub.calls, "the Rust core was not tried"
+    instrument = doc["coverage"]["instrument"]
+    assert instrument["engine"] == "python"
+    assert instrument["engine_fallback"] == {"engine": "qrpscan 9.9.9", "error": "_Panic"}
+    assert "Python engine" in capsys.readouterr().err
+    monkeypatch.setenv("QRP_ENGINE", "python")
+    python = server.scan_repo(str(tree))
+    assert "engine_fallback" not in python["coverage"]["instrument"]
+    assert doc["findings_fingerprint"] == python["findings_fingerprint"]
+    monkeypatch.delenv("QRP_ENGINE")
+    assert _engine_of(server.export_cbom(str(tree))) == "python"
+
+
 def test_closure_reads_the_two_engines_as_one_instrument(tree, stub, monkeypatch):
     """The engine is not one of the fields compare_coverage and closure hold equal."""
     from qrp_mcp import coverage
@@ -221,6 +245,8 @@ def _real_qrpscan():
 
 @pytest.mark.parametrize("name", ["crates/qrpscan/conformance/fixture-tls",
                                   "crates/qrpscan/conformance/fixture-outside",
+                                  "crates/qrpscan/tests/fixtures/row1008",
+                                  "crates/qrpscan/tests/fixtures/row1009",
                                   "tests/fixtures/signing", "tests/fixtures/ssh-kex-fallback",
                                   "tests/fixtures/fips", "tree"])
 @pytest.mark.parametrize("command", ["scan", "cbom"])

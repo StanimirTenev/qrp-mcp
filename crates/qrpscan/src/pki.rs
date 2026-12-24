@@ -71,11 +71,12 @@ fn curve_display(name: &str) -> String {
 
 /// The arithmetic for a curve this module can check points on.
 fn arith(name: &str) -> Option<&'static ec::Curve> {
-    ec::curve(match name {
+    ec::any_curve(match name {
         "secp256r1" => "P-256",
         "secp384r1" => "P-384",
         "secp521r1" => "P-521",
         "secp256k1" => "secp256k1",
+        "brainpoolP256r1" | "brainpoolP384r1" | "brainpoolP512r1" => name,
         _ => return None,
     })
 }
@@ -104,7 +105,7 @@ fn ec_point_ok(curve_name: &str, point: &[u8]) -> Option<Option<(BigUint, BigUin
                 return None;
             }
             let rhs = (&x * &x * &x + &c.a * &x + &c.b) % &c.p;
-            // p = 3 mod 4 for all four curves: y = rhs^((p+1)/4).
+            // p = 3 mod 4 for every curve here (the four and Brainpool): y = rhs^((p+1)/4).
             let y = rhs.modpow(&((&c.p + BigUint::one()) >> 2u32), &c.p);
             if (&y * &y) % &c.p != rhs {
                 return None;
@@ -773,10 +774,13 @@ fn verify_self(cert: &Certificate) -> Option<bool> {
     let key = whole_bits(&r.expect(0x03)?)?;
     public_key_info(&alg, key)?;
     let sig_oid = cert.sig_alg.oid.as_str();
-    // Ed25519 and ML-DSA sign the TBS itself (RFC 8410, RFC 9881; ML-DSA with the empty
+    // Ed25519, Ed448 and ML-DSA sign the TBS itself (RFC 8410, RFC 9881; ML-DSA with the empty
     // context): any failure, a signature of the wrong length included, is InvalidSignature.
     if alg.oid == ED25519 && sig_oid == ED25519 {
         return Some(ed25519_verify(key, cert.tbs_raw, cert.signature));
+    }
+    if alg.oid == ED448 && sig_oid == ED448 {
+        return Some(ed448_verify(key, cert.tbs_raw, cert.signature));
     }
     if let Some((set, _)) = ml_dsa_set(&alg.oid).filter(|_| alg.oid == sig_oid) {
         return Some(ml_dsa_verify(set, key, cert.tbs_raw, cert.signature));
@@ -859,6 +863,14 @@ fn ed25519_verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
     let (Ok(pk), Ok(sig)) = (<[u8; 32]>::try_from(pk), <[u8; 64]>::try_from(sig)) else { return false };
     let Ok(vk) = ed25519_dalek::VerifyingKey::from_bytes(&pk) else { return false };
     vk.verify(msg, &ed25519_dalek::Signature::from_bytes(&sig)).is_ok()
+}
+
+/// Ed448 verification, pure Ed448 with the empty context (RFC 8032 5.2; ed448-goldilocks).
+fn ed448_verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    let Ok(pk) = <[u8; 57]>::try_from(pk) else { return false };
+    let Ok(vk) = ed448_goldilocks::VerifyingKey::from_bytes(&pk) else { return false };
+    let Ok(sig) = ed448_goldilocks::Signature::from_slice(sig) else { return false };
+    vk.verify_raw(&sig, msg).is_ok()
 }
 
 /// ML-DSA verification with the empty context (RustCrypto ml-dsa), by parameter set.

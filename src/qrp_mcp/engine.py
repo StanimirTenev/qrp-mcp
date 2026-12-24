@@ -6,7 +6,9 @@ run it implements: the nist profile, no configuration file, no baseline, nothing
 inside the tree. The level and the CBOM are applied to it in Python, as to the Python result.
 Anything else -- another profile, a `.qrp.toml`, a baseline, an output file inside the tree, the
 extension not installed, or one ported from another release -- runs the Python scan.
-`QRP_ENGINE=python` forces the Python scan, for comparison.
+`QRP_ENGINE=python` forces the Python scan, for comparison. Where the Rust core raises on a tree
+(a panic included), the Python scan reads it instead, and `coverage.instrument.engine_fallback`
+says which core failed and the type of what it raised.
 
 The instrument block is qrp-mcp's own, so both engines name the same version and rules;
 `coverage.instrument.engine` says which one ran ("python" or "qrpscan <version>").
@@ -14,8 +16,19 @@ The instrument block is qrp-mcp's own, so both engines name the same version and
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+
+class CoreFailed(Exception):
+    """The Rust core raised (a panic included) on this tree. The scan runs again in Python,
+    and `coverage.instrument.engine_fallback` carries `record`: which core failed, and the
+    type of what it raised."""
+
+    def __init__(self, record: dict[str, str]):
+        super().__init__(record["error"])
+        self.record = record
 
 
 def _inside(p: Path, root: Path) -> bool:
@@ -43,7 +56,16 @@ def rust_scan(repo_path: Path, profile: str, settings: Any, baseline_doc: Any,
     if getattr(qrpscan, "PORT_OF", None) != f"qrp-mcp {__version__}":
         return None                  # a port of another release: its rules are not these
     from .scan import _instrument_inputs
-    result = qrpscan.scan_repo(str(repo_path))
+    try:
+        result = qrpscan.scan_repo(str(repo_path))
+    except (KeyboardInterrupt, SystemExit, GeneratorExit):
+        raise
+    except BaseException as exc:     # pyo3's PanicException is a BaseException, not an Exception
+        # The type only: a panic's message can quote a line of the tree, which --level masks.
+        print(f"qrp-mcp: qrpscan {qrpscan.__version__} failed on this tree ({type(exc).__name__}); "
+              "reading it with the Python engine", file=sys.stderr)
+        raise CoreFailed({"engine": f"qrpscan {qrpscan.__version__}",
+                          "error": type(exc).__name__}) from exc
     result["coverage"]["instrument"] = coverage.instrument(
         **_instrument_inputs(), engine=f"qrpscan {qrpscan.__version__}")
     return result

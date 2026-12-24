@@ -177,10 +177,15 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     left_out = [*left_out, *([settings["file"]] if settings else []),
                 *([Path(values["baseline"])] if values.get("baseline") else []),
                 *([Path(baseline)] if baseline else [])]
+    fallback = None
     if rust:
-        result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
-        if result is not None:
-            return result
+        try:
+            result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
+        except engine.CoreFailed as failed:
+            fallback = failed.record
+        else:
+            if result is not None:
+                return result
 
     # The checkout's commit and state, asked now: its `git status` runs beside the reading
     # instead of after it (release 3c).
@@ -374,6 +379,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         corpus_pin=corpus_pin,
         **_instrument_inputs(),
     )
+    if fallback:
+        coverage_block["instrument"]["engine_fallback"] = fallback
 
     _withhold_reassurance(summary, coverage_block, scan_result, response.findings)
     _unestablished_negotiation(summary, notes, set_aside)

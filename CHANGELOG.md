@@ -4,6 +4,35 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.61.1 (unreleased)
+
+Two defects of the Rust core (qrpscan 0.61.0) found the day 0.61.0 was released. Python's results
+do not change. Each is pinned by a fixture in `crates/qrpscan/tests/fixtures/` that the Rust tests
+(`tests0611.rs`) and `tests/test_engine.py` (both engines, every level, scan and CBOM) scan; with
+qrpscan 0.61.0 the twelve engine comparisons on them fail, with this release they pass.
+
+- **The Rust core panicked on keycloak and wolfSSL** (row 1009). Two rules look a fixed number of
+  characters back from a match (`createECDH("` before an ECDSA name; `ecdh.`/`elliptic.` before a
+  TLS group). Python counts characters; the port counted bytes, so on a line of Turkish (keycloak's
+  `messages_tr.properties`) or Japanese (wolfSSL's `doc/dox_comments/header_files-ja/ssl.h`) the
+  window could start inside a character, and slicing there panicked; `scan_repo` raised
+  `PanicException` and the whole scan failed. Both windows are now characters, as in Python. Two
+  such slices were found by the panics and a search of the crate for the same shape; others of
+  another shape are not excluded.
+- **A failing Rust core no longer fails the scan.** Where `qrpscan.scan_repo` raises (a panic
+  included), the Python engine reads the tree, a line on stderr says so, and
+  `coverage.instrument.engine_fallback` names the core and the type of what it raised (not the
+  message: a panic's message can quote a line of the tree). `engine` is then `python`.
+- **Brainpool and Ed448 self-signatures are checked in Rust** (row 1008). `cryptography` verifies
+  a self-signed certificate on brainpoolP256r1/P384r1/P512r1 and with Ed448; the port had neither,
+  so it said `self_signature_not_checked: algorithm_not_verifiable_here` and the certificate's
+  ECDSA signature row lost its key size and curve (`undetermined`; open62541's
+  `tests/encryption/ecc_certificates.h:184` and `:335`, 256/384 in Python). The Brainpool curves
+  now have their arithmetic (RFC 5639 constants, checked on their generators and orders; not added
+  to the small-scalar check, which reads the four curves Python reads); Ed448 verification comes
+  from RustCrypto's `ed448-goldilocks` (pinned `=0.14.0-pre.15`, a pre-release). Points and private
+  keys on Brainpool curves are now checked on the curve too, as OpenSSL checks them.
+
 ## 0.61.0 (2026-12-24)
 
 A batch agreed on 23.12.2026: the output should be a function of the tree, not of the interpreter

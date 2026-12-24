@@ -49,6 +49,7 @@ mod parity060;
 mod parity060r3;
 mod parity060r4;
 mod parity061;
+mod tests0611;
 pub mod keygen;
 pub mod libcalls;
 pub mod libsupport;

@@ -1070,7 +1070,7 @@ pub fn scan_source_file(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> 
                 continue;
             }
             let on_line = |fam: &str, findings: &Vec<Finding>| findings[first_on_line..].iter().rposition(|f| f.algorithm == fam).map(|i| i + first_on_line);
-            if family == "ECDSA" && create_ecdh(&searched[pos.saturating_sub(16).min(searched.len())..pos]) {
+            if family == "ECDSA" && create_ecdh(chars_before(&searched, pos, 16)) {
                 if let Some(i) = on_line("ECDH", &findings) {
                     if !params.is_empty() && !findings[i].extra.contains_key("key_size") {
                         for (k, v) in &params {
@@ -1357,6 +1357,13 @@ pub fn warm() {
 }
 
 /// `_CREATE_ECDH`: `createECDH(` and a quote just before the name.
+/// `text[max(0, pos - n):pos]` in Python's terms: the last `n` characters before the byte
+/// offset `pos`, not `n` bytes (a byte window could start inside a character and panic).
+pub(crate) fn chars_before(text: &str, pos: usize, n: usize) -> &str {
+    let before = &text[..pos];
+    &before[before.char_indices().rev().nth(n - 1).map_or(0, |(i, _)| i)..]
+}
+
 fn create_ecdh(before: &str) -> bool {
     static R: OnceLock<regex::Regex> = OnceLock::new();
     R.get_or_init(|| regex::Regex::new(r#"\bcreateECDH\(\s*["'`]$"#).unwrap()).is_match(before)

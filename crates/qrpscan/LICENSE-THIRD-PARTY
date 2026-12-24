@@ -4,28 +4,39 @@ Where a crate offers a choice, it is used under the Apache-2.0 option, or the MI
 
 
 aho-corasick 1.1.5: Unlicense OR MIT
+base16ct 1.0.0: Apache-2.0 OR MIT
 bit-set 0.8.0: Apache-2.0 OR MIT
 bit-vec 0.8.0: Apache-2.0 OR MIT
 block-buffer 0.10.4: MIT OR Apache-2.0
 block-buffer 0.12.3: MIT OR Apache-2.0
 cfg-if 1.0.5: MIT OR Apache-2.0
 cmov 0.5.4: Apache-2.0 OR MIT
+const-oid 0.10.3: Apache-2.0 OR MIT
+cpubits 0.1.1: MIT OR Apache-2.0
 cpufeatures 0.2.17: MIT OR Apache-2.0
 cpufeatures 0.3.2: MIT OR Apache-2.0
+crypto-bigint 0.7.12: Apache-2.0 OR MIT
 crypto-common 0.1.7: MIT OR Apache-2.0
 crypto-common 0.2.2: MIT OR Apache-2.0
 ctutils 0.4.9: Apache-2.0 OR MIT
 curve25519-dalek 5.1.0: BSD-3-Clause
 curve25519-dalek-derive 0.1.1: MIT/Apache-2.0
+der 0.8.3: Apache-2.0 OR MIT
 digest 0.10.7: MIT OR Apache-2.0
 digest 0.11.3: MIT OR Apache-2.0
 ed25519 3.0.0: Apache-2.0 OR MIT
 ed25519-dalek 3.0.0: BSD-3-Clause
+ed448 0.5.0: Apache-2.0 OR MIT
+ed448-goldilocks 0.14.0-pre.15: Apache-2.0 OR MIT
+elliptic-curve 0.14.3: Apache-2.0 OR MIT
 equivalent 1.0.3: Apache-2.0 OR MIT
 fancy-regex 0.21.0: MIT
+ff 0.14.0: MIT/Apache-2.0
 fiat-crypto 0.3.0: MIT OR Apache-2.0 OR BSD-1-Clause
 foldhash 0.2.0: Zlib
 generic-array 0.14.7: MIT
+group 0.14.0: MIT/Apache-2.0
+hash2curve 0.14.0: Apache-2.0 OR MIT
 hashbrown 0.17.2: MIT OR Apache-2.0
 hybrid-array 0.4.16: MIT OR Apache-2.0
 indexmap 2.14.2: Apache-2.0 OR MIT
@@ -38,11 +49,14 @@ module-lattice 0.2.7: Apache-2.0 OR MIT
 num-bigint 0.4.8: MIT OR Apache-2.0
 num-integer 0.1.47: MIT OR Apache-2.0
 num-traits 0.2.19: MIT OR Apache-2.0
+pkcs8 0.11.0: Apache-2.0 OR MIT
 proc-macro2 1.0.107: MIT OR Apache-2.0
 quote 1.0.47: MIT OR Apache-2.0
+rand_core 0.10.1: MIT OR Apache-2.0
 regex 1.13.2: MIT OR Apache-2.0
 regex-automata 0.4.19: MIT OR Apache-2.0
 regex-syntax 0.8.12: MIT OR Apache-2.0
+sec1 0.8.1: Apache-2.0 OR MIT
 serde 1.0.230: MIT OR Apache-2.0
 serde_core 1.0.230: MIT OR Apache-2.0
 serde_derive 1.0.230: MIT OR Apache-2.0
@@ -52,12 +66,14 @@ sha2 0.10.9: MIT OR Apache-2.0
 sha2 0.11.3: MIT OR Apache-2.0
 shake 0.1.0: MIT OR Apache-2.0
 signature 3.0.0: Apache-2.0 OR MIT
+spki 0.8.1: Apache-2.0 OR MIT
 sponge-cursor 0.1.0: MIT OR Apache-2.0
 subtle 2.6.1: BSD-3-Clause
 syn 2.0.119: MIT OR Apache-2.0
 syn 3.0.10: MIT OR Apache-2.0
 typenum 1.20.1: MIT OR Apache-2.0
 unicode-ident 1.0.27: (MIT OR Apache-2.0) AND Unicode-3.0
+zeroize 1.9.2: Apache-2.0 OR MIT
 zmij 1.0.23: MIT
 
 

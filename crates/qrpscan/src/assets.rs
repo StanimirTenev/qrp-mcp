@@ -473,7 +473,9 @@ pub fn scan_tls_groups(line: &str) -> Vec<Map<String, Value>> {
             continue;
         }
         let key = norm(group);
-        let before = &line[s.saturating_sub(9)..s];
+        // Python's `line[max(0, s - 9):s].endswith(...)`: nine characters, and neither suffix is
+        // longer, so the same as the whole line before `s` (a byte window could split a character).
+        let before = &line[..s];
         if before.ends_with("ecdh.") || before.ends_with("elliptic.") {
             continue;
         }
