@@ -112,7 +112,7 @@ def test_an_option_qrpscan_does_not_implement_keeps_the_run_in_python(extra, tre
     _cli(["scan", str(tree), "--out", str(out), *extra])
     assert stub.calls == []
     if "--format" not in extra:
-        assert json.loads(out.read_text())["coverage"]["instrument"]["engine"] == "python"
+        assert json.loads(out.read_text(encoding="utf-8"))["coverage"]["instrument"]["engine"] == "python"
 
 
 def test_the_options_exist_as_spelled_here():
@@ -239,7 +239,7 @@ def test_both_engines_give_the_same_document(name, command, level, tree, tmp_pat
             monkeypatch.delenv("QRP_ENGINE", raising=False)
         out = tmp_path / f"{engine}.json"
         assert _cli([command, str(path), "--level", level, "--out", str(out)]) == 0
-        docs[engine] = json.loads(out.read_text())
+        docs[engine] = json.loads(out.read_text(encoding="utf-8"))
     assert _engine_of(docs["rust"]) == f"qrpscan {rs.__version__}"
     assert _engine_of(docs["python"]) == "python"
     assert (json.dumps(_without_timing_and_engine(docs["rust"]))
