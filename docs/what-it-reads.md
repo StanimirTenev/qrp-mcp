@@ -900,12 +900,17 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   `not_built_by_default` or `available_not_ready` and is left out of `pqc_readiness` and
   `by_role`. `broken_pqc_count` leaves such a family out too.
 - **Only declared or shown** (rows 1017, 892): `declared_only` is a variable set to one string
-  literal whose name no file the scan read refers to, or only a print or log call;
+  literal whose name no file the scan read refers to, or only a print or log call to the console
+  (`print(alg, file=f)` writes a file: a use);
   `display_text` is the value of a display key (`label`, `title`, `caption`, `description`,
   `tooltip`, `placeholder`, `help`, `message`, `text`, a display name) in a dict, a JSON object
   or a keyword argument; `word_list` is an element of a list whose name selects no algorithm
-  (`words`, `stopwords`; under another such name only where the code does not read the list).
-  Read in Java, Kotlin, Scala, C#, TypeScript, JavaScript, Go, Python, Swift, Rust, PHP, Ruby and
+  (`words`, `stopwords`) and that nothing reads, but for a loop that only prints and, for a list of
+  words, a membership test. A display key read back in a call that selects
+  (`KeyEncapsulation(row["label"])`) stays a use, and so does an uppercase constant or a C `#define`
+  of a string that another file reads. A `.vue`, `.svelte` or `.astro` file is not scanned, but a
+  name in one counts as read. `alg: str = "ML-KEM-768"` is a value, not a type annotation.
+  Read in Java, Kotlin, Scala, C#, TypeScript and JavaScript (JSX included), Go, Python, Swift, Rust, PHP, Ruby and
   C function bodies. An attribute, a class field, a parameter's default, a list named `groups` or
   `kems`, a configuration value, and a name that occurs anywhere else outside a comment stay uses.
 - **Switched off** (rows 835, 857, 874, 902, 703, 658): `#undef X`/`#define X 0` for a switch,

@@ -823,7 +823,7 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
     }
     if !offered_names.is_empty() {
         let all: std::collections::HashSet<String> = offered_names.iter().flat_map(|(_, of)| of.iter().cloned()).collect();
-        crate::preproc::mark_offered(&mut r.source_findings, &all, &r.files_read, root);
+        crate::preproc::mark_offered(&mut r.source_findings, &all, &r.files_read, &r.skipped_files, root);
     }
     let mut uses: BTreeMap<String, Vec<&Finding>> = BTreeMap::new();
     for f in r.source_findings.iter().chain(r.iac_findings.iter()) {
@@ -1434,7 +1434,9 @@ fn python_named_only(root: &std::path::Path, uses: &BTreeMap<String, Vec<&Findin
                 break;
             }
         }
-        if all {
+        // `alg: str = "ML-KEM-768"` chooses one (row 1017).
+        let chosen = |i: &Finding| std::fs::read(root.join(&i.path)).is_ok_and(|raw| crate::declared::value_names(&crate::text::decode_text_replace(&raw), i.line, &i.algorithm));
+        if all && !items.iter().any(|i| chosen(i)) {
             out.insert(name.clone());
         }
     }

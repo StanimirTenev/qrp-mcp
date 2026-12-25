@@ -790,7 +790,7 @@ def mark(repo_path: Path, scan_result: dict[str, Any]) -> None:
 # Kconfig `default y`, sdkconfig `=y`), a configuration value.
 OFFERED_SHAPES = {
     "constant": "a constant naming it (`#define CKM_ML_KEM 0x…`, `static final String X = …` "
-                "referenced nowhere else in its file)",
+                "that no file read refers to)",
     "file_scope": "a C declaration at file scope: a prototype, an enum or struct member, a forward "
                   "declaration, a table entry, a function-like macro",
     "function_header": "the header line of a C function definition (what it offers; its body says "
@@ -812,8 +812,8 @@ _DATA_HEAD = re.compile(r"(?:=|\benum\b[^;{}]*|\[\s*\])\s*$")
 _SCOPE_HEAD = re.compile(r"(?:\bextern\s*\"C\"|\bnamespace\b[^;{}]*|\b(?:class|struct|union)\b[^;{}=()]*)$")
 # Languages whose constant definitions are read as offers (a Makefile or shell variable is a
 # setting, not this).
-_CONST_LANGUAGES = frozenset({".java", ".kt", ".kts", ".scala", ".cs", ".ts", ".js", ".mjs", ".go",
-                              ".py", ".swift", ".rs", ".php", ".rb"})
+_CONST_LANGUAGES = declared.JS | {".java", ".kt", ".kts", ".scala", ".cs", ".go", ".py", ".swift",
+                                  ".rs", ".php", ".rb"}
 _HEADERS = frozenset({".h", ".hpp", ".hh", ".hxx"})
 _CALL_STATEMENT = re.compile(r"^\s*(?:[\w.\->\[\]*]+\s*=\s*)?(?:return\s+)?[A-Za-z_][\w.\->]*\s*\(")
 _PARAM_SET = re.compile(r"(?i)\bML-?(KEM|DSA)[-_]?(\d{2,})\b")
@@ -894,6 +894,8 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                 and item.get("build_state", ACTIVE) == ACTIVE):
             by_file.setdefault(str(item.get("path", "")), []).append(item)
     undecided: dict[str, list[dict[str, Any]]] = {}    # what declared.py reads, by file
+    # A constant other files may read: row, file, name, whether its own file is still to be read.
+    constants: list[tuple[dict[str, Any], str, str, bool]] = []
     texts: dict[str, str] = {}
     for path, items in by_file.items():
         try:
@@ -910,6 +912,7 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                 continue
             line = lines[n - 1]
             shape = None
+            named: tuple[str, bool] | None = None
             sets = _PARAM_SET.findall(line)
             if sets and all(num not in _STANDARD_SETS[kind.upper()] for kind, num in sets):
                 shape = "parameter_set_not_in_standard"
@@ -921,6 +924,9 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                         shape = "file_scope"
                     elif value and not _SWITCH_VALUE.match(value):
                         shape = "constant"
+                        # A number is an identifier of the API; a string is what is chosen by name.
+                        if value.startswith('"'):
+                            named = d.group(1), True
                 elif not line.lstrip().startswith("#"):
                     if body is None:
                         body = _c_body_lines(text)[0]
@@ -941,15 +947,18 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                 if m:
                     name = m.group(1) or m.group(2)
                     if len(re.findall(r"\b" + re.escape(name) + r"\b", text)) == 1:
-                        shape = "constant"
-            if shape:
+                        shape, named = "constant", (name, False)
+            if shape and named and not item.get("offered"):
+                constants.append((item, path, *named))
+                texts[path] = text
+            elif shape:
                 item.setdefault("offered", shape)
             elif not item.get("offered") and (c_file or suffix in _CONST_LANGUAGES
                                               or suffix == ".json"):
                 undecided.setdefault(path, []).append(item)
                 texts[path] = text
-    if undecided:
-        declared.mark(repo_path, undecided, texts, scan_result.get("files_read") or [])
+    if undecided or constants:
+        declared.mark(repo_path, undecided, texts, constants, scan_result)
 
 
 # Row 960: a PKCS#11 constant's definition -- `#define CKM_RSA_PKCS 0x00000001UL`, `CKK_EC = 3,`,

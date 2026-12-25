@@ -10,7 +10,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
-               confidence, config, coverage, detectors, dnssec, engine, ike, opcua, operations, preproc,
+               confidence, config, coverage, declared, detectors, dnssec, engine, ike, opcua, operations,
+               preproc,
                profiles, randomness, reached, remediation, suppression)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
@@ -1624,7 +1625,8 @@ def _in_use(scan_result: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
 def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]:
     """Row 690: families, by the detector's name, whose every use is a row in a Python file on
     a line of an import statement none of whose names is called in the file, or of a type
-    annotation that no call starts on. A file that does not parse answers no."""
+    annotation that no call starts on and whose value names no algorithm in a string
+    (`alg: str = "ML-KEM-768"` chooses one: row 1017). A file that does not parse answers no."""
     import ast
     import warnings
     spans: dict[str, tuple[set[int], set[int]] | None] = {}
@@ -1672,9 +1674,14 @@ def _python_named_only(repo_path: Path, scan_result: dict[str, Any]) -> set[str]
         got = spans[path]
         return got is not None and line in got[0] and line not in got[1]
 
+    def chosen(item: dict[str, Any]) -> bool:
+        text = (repo_path / item["path"]).read_bytes().decode("utf-8", "replace")
+        return declared.value_names(text, item["line"], item["algorithm"])
+
     return {name for name, items in _in_use(scan_result).items()
             if items and all(str(i.get("path", "")).endswith(".py")
-                             and named_only(i["path"], i["line"]) for i in items)}
+                             and named_only(i["path"], i["line"]) for i in items)
+            and not any(chosen(i) for i in items)}
 
 
 def _identifier_only(scan_result: dict[str, Any]) -> set[str]:

@@ -13,7 +13,6 @@ import re
 import pytest
 
 import _cases_1017 as cases
-from qrp_mcp import declared
 from qrp_mcp.scan import scan_directory
 
 RSA = "key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
@@ -41,9 +40,12 @@ def test_a_name_only_declared_or_shown_is_not_ready(tmp_path, name):
     assert summary["pqc_ready_count"] == 0, _post_quantum_rows(result)
     assert summary["pqc_readiness"] not in ("pqc_ready", "hybrid_partial"), summary
     assert "pqc_ready" not in json.dumps(summary["by_role"]), summary["by_role"]
+    if name == "annotated_type":      # row 690 sets it aside: a type annotation, not a string
+        assert any(f.get("named_without_a_call") for f in result["findings"])
+        return
     # Still in the inventory: every row of it says what it is.
     for row in _post_quantum_rows(result):
-        assert row["offered"] in ("declared_only", "display_text", "word_list"), row
+        assert row["offered"] in ("declared_only", "display_text", "word_list", "constant"), row
     if not name.startswith("zip_") or name == "zip_label":
         assert _post_quantum_rows(result), "the row left the inventory"
         assert any(f.get("available_not_ready") for f in result["findings"])
@@ -83,9 +85,10 @@ def test_the_rust_twin_reads_these_inputs_and_answers():
 
 def test_the_rust_twin_has_the_same_expressions():
     """Both engines read by the same regular expressions, word for word."""
+    from qrp_mcp import declared
     rust = (cases.FIXTURE.parents[2] / "src/declared.rs").read_text(encoding="utf-8")
     ours = [p for v in vars(declared).values()
             for p in (v.values() if isinstance(v, dict) else [v]) if isinstance(p, re.Pattern)]
-    assert len(ours) == 33
+    assert len(ours) == 47
     for p in ours:
         assert p.pattern.replace(r"\Z", r"\z") in rust, p.pattern

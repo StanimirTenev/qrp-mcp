@@ -8,7 +8,12 @@ post-quantum algorithm in a string and use it nowhere:
   whose name no file the scan read refers to, except on a line that only prints or logs it;
 * `display_text`  -- the value of a display key (`label`, `title`, `help` ...) in a dict, a JSON
   object or a keyword argument;
-* `word_list`     -- an element of a list whose name selects no algorithm.
+* `word_list`     -- an element of a list whose name selects no algorithm and that no file reads.
+
+"Reads" has three exceptions, and one of them each way: a print or log call counts as showing only
+where it goes to the console (`print(..., file=f)` writes a configuration); a list of words may be
+tested for membership, and any list looped over by a loop that only prints; a display key read back
+in a call that selects (`KeyEncapsulation(row["label"])`) makes every such value a use.
 
 What the text cannot decide stays a use: an attribute or a class field (`self.alg = ...`,
 `algorithm = "..."` in a class body: a base class or a framework may read it), a parameter's
@@ -36,7 +41,7 @@ _SELECTS = re.compile(
     r"(?i)alg|kem|kex|group|curve|cipher|suite|sig|scheme|mechanism|key|crypt|pq|tls|ssl|ssh|hash|"
     r"hybrid|support|enabl|allow|accept|prefer|default|profile|provider|offer|proposal|param|"
     r"method|exchange|encaps|select|choice|option|config|setting|polic")
-# A list of words or of texts, whether or not the code reads it.
+# A list of words or of texts, whatever else its name holds (`keywords`).
 _WORDS = re.compile(r"(?i)(?:words?|vocab|vocabulary|labels|titles|captions|descriptions|messages)\Z")
 
 _DQ = r'"(?:\\[\s\S]|[^"\\\n])*"'
@@ -53,8 +58,9 @@ _TOKENS = {
                     + r"|'(?:\\[^\n][^'\n]{0,8}|[^'\\\n])'|//[^\n]*|" + _BLOCK),
     "json": re.compile(_DQ),
 }
-_TOKENS_OF = {".py": "py", ".rb": "rb", ".php": "php", ".js": "js", ".mjs": "js", ".ts": "js",
-              ".go": "go", ".json": "json"}
+JS = frozenset({".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"})
+_TOKENS_OF = {".py": "py", ".rb": "rb", ".php": "php", ".go": "go", ".json": "json",
+              **dict.fromkeys(JS, "js")}
 _C_LIKE = frozenset({".java", ".kt", ".kts", ".scala", ".cs", ".swift", ".rs", ".c", ".h", ".cc",
                      ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
 
@@ -76,8 +82,8 @@ _DECLARES = {
     "typed": re.compile(r"^[ \t]*(?:[A-Za-z_][A-Za-z0-9_.:<>,?]*(?:\[\])?[ \t*&]+)+" + _N
                         + r"(?:\[[0-9]*\])?[ \t]*="),
 }
-_DECLARES_OF = {".py": "py", ".rb": "rb", ".php": "php", ".js": "js", ".mjs": "js", ".ts": "js",
-                ".go": "go", ".kt": "val", ".kts": "val", ".scala": "val", ".swift": "val",
+_DECLARES_OF = {".py": "py", ".rb": "rb", ".php": "php", **dict.fromkeys(JS, "js"), ".go": "go",
+                ".kt": "val", ".kts": "val", ".scala": "val", ".swift": "val",
                 ".rs": "rs"}
 _BLOCK_WORD = frozenset({"else", "try", "finally", "except"})     # `else: alg = "ML-KEM-768"`
 _NOT_A_TYPE = re.compile(r"^[ \t]*(?:return|else|case|throw|goto|new|delete|using)\b")
@@ -95,7 +101,7 @@ _KEY_COLON = re.compile(r"(?:^|[({,\[\n])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ 
 _KEY_EQUALS = re.compile(r"(?:^|[({,\n])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*\Z")
 _KEY_SYMBOL = re.compile(r"(?:^|[({,\[\n])[ \t]*:([A-Za-z_][A-Za-z0-9_]*)[ \t]*=>[ \t\r\n]*\Z")
 _KEY_SEPARATOR = re.compile(r"[ \t\r\n]*(?::|=>)[ \t\r\n]*\Z")
-_COLON_LANGUAGES = frozenset({".js", ".mjs", ".ts", ".rb", ".swift", ".rs", ".go", ".php", ".cs"})
+_COLON_LANGUAGES = JS | {".rb", ".swift", ".rs", ".go", ".php", ".cs"}
 _EQUALS_LANGUAGES = frozenset({".py", ".kt", ".kts", ".scala", ".cs"})
 _CALLEE = re.compile(r"([A-Za-z0-9_.:$]+)[ \t]*\Z")
 _DEFINES_FUNCTION = re.compile(r"\b(?:def|fun|fn|func|function|class)[ \t]+[A-Za-z0-9_.]+[ \t]*\Z")
@@ -121,6 +127,36 @@ _PRINTS = re.compile(
     r"|(?:puts|print|echo)[ \t]+" + _ARGS + r")[ \t]*;?[ \t\r]*\Z")
 _CALL_IN_A_TEMPLATE = re.compile(r"\{[^}\n]*\(|\\\([^)\n]*\(")
 
+# Where a print goes elsewhere than the console: its `file=`, and a file that moves its own output.
+_FILE_ARGUMENT = re.compile(r"\bfile[ \t]*=[ \t]*([A-Za-z0-9_.]*)")
+_CONSOLE = frozenset({"sys.stdout", "sys.stderr", "sys.__stdout__", "sys.__stderr__", "stdout",
+                      "stderr", "None"})
+_REDIRECTS = re.compile(
+    r"\bredirect_std(?:out|err)\b|\bsys\.std(?:out|err)[ \t]*=[^=]|\$std(?:out|err)[ \t]*=[^=]|"
+    r"(?:\$stdout|\$stderr|STDOUT|STDERR)\.reopen|\bSystem\.set(?:Out|Err)\b|"
+    r"\bConsole\.(?:SetOut|SetError|withOut|withErr)\b|\bfreopen[ \t]*\(|\bdup2[ \t]*\(|"
+    r"\bob_start[ \t]*\(|\bprintWriter[ \t]*\(|\bos\.Std(?:out|err)[ \t]*=[^=]|\blog\.SetOutput\b|"
+    r"\bconsole(?:\.log)?[ \t]*=[^=]")
+
+# What reads a list without using an element: a membership test (of a list of words), a loop.
+_IN = re.compile(r"\bin[ \t]+\Z")
+_FOR_WORD = re.compile(r"\bfor\b")
+_IN_WORD = re.compile(r"\bin\b")
+_IN_LANGUAGES = frozenset({".py", ".kt", ".kts"})
+_MEMBER_CALL = re.compile(r"\.(?:includes|contains|Contains|include\?|member\?|indexOf|IndexOf)[ \t]*\(")
+_MEMBER_OF = re.compile(r"(?:\bslices\.Contains[ \t]*\([ \t]*|\bin_array[ \t]*\([^()\n]*,[ \t]*\$)\Z")
+_LOOP = re.compile(r"[ \t]*for(?:each)?[ \t]*\(?[A-Za-z0-9_$,&*<>:=.\[\] \t]*"
+                   r"(?:\b(?:in|of|range)[ \t]|:|<-)[ \t]*&?\Z")
+_LOOP_AFTER = re.compile(r"(?:\.iter\(\))?[ \t]*\)?[ \t]*([{:])")
+_LOOP_PHP = re.compile(r"[ \t]*foreach[ \t]*\([ \t]*\$\Z")
+_LOOP_PHP_AFTER = re.compile(r"[ \t]+as[ \t]+[A-Za-z0-9_$&=> \t]+\)[ \t]*(\{)")
+# `row.get("label")`, `cfg.getString("label")`, `row.fetch(:label)`: a key read by a call.
+_GETS = re.compile(r"(?i)(?:get[a-z_]*|opt[a-z]*|fetch|dig|value|path|at)[ \t]*\Z")
+_RUBY_CALL = re.compile(r"[ \t]*(?:@?[a-z_][A-Za-z0-9_]*[ \t]*=[ \t]*)?([A-Za-z0-9_.:]+)[ \t]+[^ \t=({]")
+_DEFINE = re.compile(r"[ \t]*#[ \t]*(?:define|undef|ifdef|ifndef)[ \t]+([A-Za-z_][A-Za-z0-9_]*)")
+
+# Component files the scan does not read (Vue, Svelte, Astro): a name in one is a reference.
+UNREAD_COMPONENTS = frozenset({".vue", ".svelte", ".astro"})
 _PROSE = frozenset({".md", ".rst", ".adoc"})
 _LONGEST_LINE = 20_000      # a longer line (minified code) is not read: what it names stays a use
 
@@ -151,6 +187,7 @@ class _File:
         self.code = "".join(code) + self.text[at:]
         self.bare = "".join(bare) + self.text[at:]
         self.starts = [0] + [m.end() for m in re.finditer("\n", self.text)]
+        self.moves_output = bool(_REDIRECTS.search(self.code))
         self._brackets: tuple[list[int], list[int]] | None = None
 
     def line_of(self, position: int) -> int:
@@ -164,6 +201,22 @@ class _File:
 
     def opener(self, position: int) -> int:
         """The position of the bracket open around this one, or -1."""
+        places, tops = self.brackets()
+        i = bisect.bisect_left(places, position) - 1
+        return tops[i] if i >= 0 else -1
+
+    def closer(self, opener: int) -> int:
+        """The position of the bracket that closes this one, or the end of the file."""
+        places, tops = self.brackets()
+        i = bisect.bisect_left(places, opener)
+        around = tops[i - 1] if i else -1
+        for j in range(i + 1, len(places)):
+            if tops[j] == around:
+                return places[j]
+        return len(self.bare)
+
+    def brackets(self) -> tuple[list[int], list[int]]:
+        """Each bracket's position, and the position of the one open after it (or -1)."""
         if self._brackets is None:
             places, tops, stack = [], [], []
             for m in _BRACKET.finditer(self.bare):
@@ -174,9 +227,20 @@ class _File:
                 places.append(m.start())
                 tops.append(stack[-1] if stack else -1)
             self._brackets = places, tops
-        places, tops = self._brackets
-        i = bisect.bisect_left(places, position) - 1
-        return tops[i] if i >= 0 else -1
+        return self._brackets
+
+    def string_at(self, position: int) -> tuple[int, int] | None:
+        """The string literal this position is in."""
+        i = bisect.bisect_right(self.strings, (position, len(self.text))) - 1
+        return self.strings[i] if i >= 0 and position < self.strings[i][1] else None
+
+    def only_prints(self, start: int, end: int) -> bool:
+        """Whether this text is one print or log call to the console, with no call nested in it."""
+        text = self.code[start:end]
+        return bool(not self.moves_output and _PRINTS.match(text)
+                    and not _CALL_IN_A_TEMPLATE.search(text)
+                    and all(m.group(1) in _CONSOLE
+                            for m in _FILE_ARGUMENT.finditer(self.bare[start:end])))
 
     def next_char(self, position: int) -> str:
         """The next character of code that is not white space, or the empty string."""
@@ -197,6 +261,8 @@ class _File:
         start, end = self.span(line)
         text = self.bare[start:end]
         kind = _DECLARES_OF.get(self.ext) or ("typed" if self.ext in _C_LIKE else None)
+        if kind == "typed" and (m := _DEFINE.match(text)):
+            return m.group(1), start + m.start(1), start + m.end()
         m = _DECLARES[kind].match(text) if kind else None
         if m is None or text[m.end():m.end() + 1] in ("=", "~", ">"):
             return None
@@ -245,17 +311,18 @@ def _blank(token: str) -> str:
     return re.sub(r"[^\n]", " ", token)
 
 
-def _display_value(f: _File, k: int) -> bool:
-    """Whether string number `k` is the whole value of a display key."""
+def _display_value(f: _File, k: int) -> str | None:
+    """The display key string number `k` is the whole value of."""
     start, end = f.strings[k]
     if f.next_char(end) not in tuple(",)}]"):
-        return False
+        return None
     if k:
         a, b = f.strings[k - 1]
-        if (_KEY_SEPARATOR.match(f.bare[b:start])
-                and _display_key(f.text[a:b].strip("\"'`"))
+        key = f.text[a:b].strip("\"'`")
+        if (_KEY_SEPARATOR.match(f.bare[b:start]) and _display_key(key)
                 and f.previous_char(a) in tuple("{,[(")):
-            return f.bare[f.opener(start)] == "{" or f.ext in (".rb", ".php", ".swift")
+            shown = f.bare[f.opener(start)] == "{" or f.ext in (".rb", ".php", ".swift")
+            return key if shown else None
     before = f.bare[max(0, start - 200):start]
     m = _KEY_COLON.search(before) if f.ext in _COLON_LANGUAGES else None
     if m is None and f.ext in _EQUALS_LANGUAGES:
@@ -264,23 +331,25 @@ def _display_value(f: _File, k: int) -> bool:
         m = _KEY_SYMBOL.search(before)
     opener = f.opener(start)
     if m is None or not _display_key(m.group(1)) or opener < 0:
-        return False
+        return None
     if f.bare[opener] == "(":
         head = f.bare[max(0, opener - 200):opener]
         callee = _CALLEE.search(head)
         # A key's label handed to a function that makes the key, and a parameter's default.
-        return bool(callee and not _SELECTS.search(callee.group(1))
-                    and not _DEFINES_FUNCTION.search(head))
-    return f.bare[opener] == "{" and not (f.ext in _EQUALS_LANGUAGES and f.ext != ".cs")
+        shown = (callee and not _SELECTS.search(callee.group(1))
+                 and not _DEFINES_FUNCTION.search(head))
+    else:
+        shown = f.bare[opener] == "{" and not (f.ext in _EQUALS_LANGUAGES and f.ext != ".cs")
+    return m.group(1) if shown else None
 
 
 def _display_key(name: str) -> bool:
     return name.replace("_", "").replace("-", "").lower() in DISPLAY_KEYS
 
 
-def _list_name(f: _File, k: int) -> str | None:
+def _list_name(f: _File, k: int) -> tuple[str, str] | None:
     """The name of the plain list string number `k` is an element of, where that name selects no
-    algorithm."""
+    algorithm, and what it is: `words` or `list`."""
     start, end = f.strings[k]
     opener = f.opener(start)
     if opener < 0 or f.next_char(end) not in tuple(",)}]"):
@@ -292,7 +361,9 @@ def _list_name(f: _File, k: int) -> str | None:
     if (found is None or found[2] > opener or not _LIST_PREFIX.match(f.bare[found[2]:opener])
             or not f.at_statement(line) or f.in_a_class(found[1])):
         return None
-    return found[0] if _WORDS.search(found[0]) or not _SELECTS.search(found[0]) else None
+    if _WORDS.search(found[0]):
+        return found[0], "words"
+    return None if _SELECTS.search(found[0]) else (found[0], "list")
 
 
 def _declared_name(f: _File, line: int, inside: list[int]) -> str | None:
@@ -315,9 +386,11 @@ def _declared_name(f: _File, line: int, inside: list[int]) -> str | None:
     return name
 
 
-def _refers(f: _File, name: str) -> bool:
+def _refers(f: _File, name: str, kind: str) -> bool:
     """Whether the file reads this name: anywhere but in a comment, where it is declared, or on a
-    line that only prints or logs it. A string that holds it counts (`getattr(cfg, "kem_alg")`)."""
+    line that only prints or logs it. A string that holds it counts (`getattr(cfg, "kem_alg")`).
+    A list (`list`, `words`) may also be looped over to print it, one of `words` tested for
+    membership."""
     for m in re.finditer(r"(?<![A-Za-z0-9_])" + name + r"(?![A-Za-z0-9_])", f.code):
         line = f.line_of(m.start())
         start, end = f.span(line)
@@ -326,10 +399,107 @@ def _refers(f: _File, name: str) -> bool:
         found = f.declares(line)
         if found and found[1] == m.start():
             continue
-        text = f.code[start:end]
-        if _PRINTS.match(text) and not _CALL_IN_A_TEMPLATE.search(text) and f.at_statement(line):
+        if f.only_prints(start, end) and f.at_statement(line):
+            continue
+        if kind == "words" and _tests_membership(f, start, m.start(), m.end()):
+            continue
+        if kind != "var" and _loop_only_prints(f, line, m.start(), m.end()):
             continue
         return True
+    return False
+
+
+def _tests_membership(f: _File, start: int, at: int, after: int) -> bool:
+    before = f.bare[start:at]
+    if _MEMBER_CALL.match(f.bare[after:after + 40]) or _MEMBER_OF.search(before):
+        return True
+    if (f.ext not in _IN_LANGUAGES or not _IN.search(before)
+            or f.next_char(after) in tuple("[.(+|&-*%")):
+        return False
+    # `for w in words` is a loop; `for t in ts if t not in words` tests.
+    loops = [m.end() for m in _FOR_WORD.finditer(before)]
+    return not loops or len(_IN_WORD.findall(before[loops[-1]:])) > 1
+
+
+def _loop_only_prints(f: _File, line: int, at: int, after: int) -> bool:
+    """Whether this is the list of a `for` loop whose body only prints."""
+    start, end = f.span(line)
+    before, rest = f.bare[start:at], f.bare[after:end]
+    if f.ext == ".php":
+        m = _LOOP_PHP_AFTER.match(rest) if _LOOP_PHP.match(before) else None
+    else:
+        m = _LOOP_AFTER.match(rest) if _LOOP.match(before) else None
+    if m is None or (m.group(1) == ":") != (f.ext == ".py"):
+        return False
+    body = after + m.end()
+    parts: list[tuple[int, int]] = []
+    if f.ext != ".py":
+        close, at = f.closer(body - 1), body
+        for i in range(body, close):
+            if f.bare[i] in "\n;":
+                parts.append((at, i))
+                at = i + 1
+        parts.append((at, close))
+    elif f.code[body:end].strip(" \t\r"):
+        parts.append((body, end))
+    else:
+        indent = len(before) - len(before.lstrip(" \t"))
+        while line + 1 < len(f.starts):
+            line += 1
+            start, end = f.span(line)
+            text = f.code[start:end]
+            if text.strip(" \t\r"):
+                if len(text) - len(text.lstrip(" \t")) <= indent:
+                    break
+                parts.append((start, end))
+    return all(f.only_prints(a, b) for a, b in parts if f.code[a:b].strip(" \t\r"))
+
+
+def _selects_with(f: _File, key: str) -> bool:
+    """Whether the file reads this display key back in a call that selects:
+    `KeyEncapsulation(row["label"])`, `Kem.create(row.label)`, `encaps(cfg.get("label"))`."""
+    if f.kind in (None, "json"):
+        return False
+    for m in re.finditer("(?i)" + re.escape(key), f.code):
+        a, b = m.span()
+        if f.code[b:b + 1].isalnum() or f.code[b:b + 1] == "_":
+            continue
+        string = f.string_at(a)
+        if string is None:
+            symbol = f.ext == ".rb" and f.code[a - 1:a] == ":"
+            if not symbol:
+                before = f.code[max(0, a - 4):a].lower()
+                a -= 4 if before == "get_" else 3 if before.endswith("get") else 0
+                if f.code[a - 1:a] != "." and f.code[max(0, a - 2):a] != "->":
+                    continue
+                place = a
+            first, last = a - 1, b
+        else:
+            symbol = True
+            first, last = string
+            if (a, b) != (first + 1, last - 1):
+                continue
+        if symbol:
+            place = f.opener(first)
+            if place < 0 or f.previous_char(first) != f.bare[place]:
+                continue
+            if f.bare[place] == "[":
+                if (f.next_char(last) != "]"
+                        or not (f.previous_char(place).isalnum() or f.previous_char(place) in tuple("_)]"))):
+                    continue
+            elif f.bare[place] != "(" or not _GETS.search(f.bare[max(0, place - 60):place]):
+                continue
+        opener = f.opener(place)
+        while opener >= 0:
+            if f.bare[opener] == "(":
+                callee = _CALLEE.search(f.bare[max(0, opener - 200):opener])
+                if callee and _SELECTS.search(callee.group(1)):
+                    return True
+            opener = f.opener(opener)
+        if f.ext == ".rb":
+            m = _RUBY_CALL.match(f.bare[f.starts[f.line_of(place)]:place])
+            if m and _SELECTS.search(m.group(1)):
+                return True
     return False
 
 
@@ -338,12 +508,38 @@ def _patterns(algorithm: str) -> list[re.Pattern]:
     return [pattern for name, _, pattern in ALGORITHM_PATTERNS if name == algorithm]
 
 
+def value_names(text: str, line: int, algorithm: str) -> bool:
+    """Whether a string literal that is the value or the default of an annotated Python name on
+    this line (from 1) names the algorithm: `alg: str = "ML-KEM-768"`, not `k: "MLKEM768Key"`."""
+    f = _File(text, ".py")
+    if not 0 < line <= len(f.starts):
+        return False
+    start, end = f.span(line - 1)
+    for a, b in f.strings:
+        if not start <= a < end or b > end:
+            continue
+        at = a
+        while at > start and f.bare[at - 1] in "rRbBuUfF":
+            at -= 1
+        while f.previous_char(at) != "=" and at >= 0:
+            at = f.opener(at)
+        if at >= 0 and any(p.search(f.text[a:b]) for p in _patterns(algorithm)):
+            return True
+    return False
+
+
 def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[str, str],
-         files_read: list[str]) -> None:
-    """Set `offered` on the rows (by file) whose line only declares or shows the algorithm.
+         constants: list[tuple[dict[str, Any], str, str, bool]], scan_result: dict[str, Any]) -> None:
+    """Set `offered` on the rows (by file) whose line only declares or shows the algorithm, and on
+    the `constants` (row, file, name, whether its own file is still to be read) that no file reads.
     `texts` holds the text of each of those files."""
-    wait: list[tuple[dict[str, Any], str, str, set[str]]] = []   # row, path, shape, names
+    # row, file, shape, the names that must not be read with their kind, the display keys,
+    # whether the row's own file counts
+    wait: list[tuple[dict[str, Any], str, str, set[tuple[str, str]], set[str], bool]] = [
+        (item, path, "constant", {(name, "var")}, set(), own) for item, path, name, own in constants]
     files: dict[str, _File] = {}
+    for path in {path for _, path, _, _ in constants} - set(by_file):
+        files[path] = _File(texts[path], pathname.suffix(path).lower())
     for path, items in by_file.items():
         f = files[path] = _File(texts[path], pathname.suffix(path).lower())
         begins = [s for s, _ in f.strings]
@@ -360,14 +556,16 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
                 continue
             name = _declared_name(f, line, inside)
             if name:
-                wait.append((item, path, "declared_only", {name}))
+                wait.append((item, path, "declared_only", {(name, "var")}, set(), True))
                 continue
-            shown, names, left = 0, set(), f.code[start:end]
-            whole = left
+            keys: set[str] = set()
+            names: set[tuple[str, str]] = set()
+            whole = left = f.code[start:end]
             for k in inside:
                 a, b = f.strings[k]
-                if _display_value(f, k):
-                    shown += 1
+                key = _display_value(f, k)
+                if key:
+                    keys.add(key.lower())
                 else:
                     of = _list_name(f, k)
                     if of is None:
@@ -381,13 +579,17 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
             if (any(p.search(left) for p in patterns)
                     or not any(p.search(whole) for p in patterns)):
                 continue
-            names = {n for n in names if not _WORDS.search(n)}
-            wait.append((item, path, "display_text" if shown else "word_list", names))
-    wanted = {(path, name) for _, path, _, names in wait for name in names}
-    read = {(path, name) for path, name in wanted if _refers(files[path], name)}
-    open_names = {name for path, name in wanted - read}
-    elsewhere: dict[str, set[str]] = {}                          # name -> files that read it
-    for path in files_read if open_names else ():
+            wait.append((item, path, "display_text" if keys else "word_list", names, keys, True))
+    names = {name for *_, names, _, _ in wait for name in names}
+    keys = {key for *_, keys, _ in wait for key in keys}
+    if not names and not keys:
+        return
+    read: dict[tuple[str, str], set[str]] = {}                   # name -> files that read it
+    selects: set[str] = set()                                    # display keys read to select
+    unread = [p for p in scan_result.get("files_skipped") or []
+              if pathname.suffix(p).lower() in UNREAD_COMPONENTS]
+    for path in {**dict.fromkeys(files), **dict.fromkeys(scan_result.get("files_read") or []),
+                 **dict.fromkeys(unread)}:
         suffix = pathname.suffix(path).lower()
         if suffix in _PROSE:
             continue
@@ -398,12 +600,16 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
             except OSError:
                 continue
             raw = raw.replace(b"\0", b"")               # UTF-16
-            if not any(name.encode() in raw for name in open_names):
+            lowered = raw.lower() if keys else b""
+            if (not any(name.encode() in raw for name, _ in names)
+                    and not any(key.encode() in lowered for key in keys)):
                 continue
             f = _File(raw.decode("utf-8", "replace"), suffix)
-        for name in open_names:
-            if name in f.code and _refers(f, name):
-                elsewhere.setdefault(name, set()).add(path)
-    for item, path, shape, names in wait:
-        if not any((path, name) in read or elsewhere.get(name) for name in names):
-            item.setdefault("offered", shape)
+        for name in names:
+            if name[0] in f.code and _refers(f, *name):
+                read.setdefault(name, set()).add(path)
+        selects |= {key for key in keys - selects if _selects_with(f, key)}
+    for item, path, shape, names, keys, own in wait:
+        if keys & selects or any(read.get(name, set()) - (set() if own else {path}) for name in names):
+            continue
+        item.setdefault("offered", shape)

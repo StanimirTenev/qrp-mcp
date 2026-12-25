@@ -1292,7 +1292,8 @@ pub fn mark(findings: &mut [Finding], files_read: &[String], files_skipped: &[St
 
 // -- offered, not used ---------------------------------------------------------------------------
 
-const CONST_LANGUAGES: [&str; 14] = [".java", ".kt", ".kts", ".scala", ".cs", ".ts", ".js", ".mjs", ".go", ".py", ".swift", ".rs", ".php", ".rb"];
+/// Besides JavaScript's (`declared::JS`).
+const CONST_LANGUAGES: [&str; 11] = [".java", ".kt", ".kts", ".scala", ".cs", ".go", ".py", ".swift", ".rs", ".php", ".rb"];
 const HEADERS: [&str; 4] = [".h", ".hpp", ".hh", ".hxx"];
 
 /// `_c_body_lines`: the lines that start inside a C function body or open one with code after
@@ -1383,7 +1384,7 @@ fn c_body_lines(text: &str) -> HashSet<usize> {
 /// `mark_offered`: `offered` on the active rows of these detector names whose line only offers the
 /// algorithm (a constant, a C declaration at file scope or a function's header line, a parameter
 /// set the standard does not define).
-pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_read: &[String], root: &Path) {
+pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_read: &[String], files_skipped: &[String], root: &Path) {
     let r = rx();
     let mut by_file: Vec<(String, Vec<usize>)> = vec![];
     let mut at: HashMap<String, usize> = HashMap::new();
@@ -1399,11 +1400,13 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
     }
     // What declared.rs reads: file, its text, its rows.
     let mut undecided: Vec<(String, String, Vec<usize>)> = vec![];
+    let mut constants: Vec<crate::declared::Constant> = vec![];
     for (path, items) in by_file {
         let Some(text) = read_text(root, &path) else { continue };
         let lines: Vec<&str> = text.split('\n').collect();
         let suffix = suffix_lower(&path);
         let c_file = is_c_suffix(&suffix);
+        let const_language = CONST_LANGUAGES.contains(&suffix.as_str()) || crate::declared::JS.contains(&suffix.as_str());
         let mut body: Option<HashSet<usize>> = None;
         let mut rest: Vec<usize> = vec![];
         for i in items {
@@ -1413,6 +1416,7 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
             }
             let line = lines[n - 1];
             let mut shape: Option<&str> = None;
+            let mut named: Option<(String, bool)> = None;
             let sets: Vec<(String, String)> = r
                 .param_set
                 .captures_iter(line)
@@ -1433,6 +1437,10 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
                         shape = Some("file_scope");
                     } else if !value.is_empty() && !is(&r.switch_value, value) {
                         shape = Some("constant");
+                        // A number is an identifier of the API; a string is what is chosen by name.
+                        if value.starts_with('"') {
+                            named = Some((d.get(1).unwrap().as_str().to_string(), true));
+                        }
                     }
                 } else if !crate::text::py_lstrip(line).starts_with('#') {
                     let b = body.get_or_insert_with(|| c_body_lines(&text));
@@ -1444,7 +1452,7 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
                         }
                     }
                 }
-            } else if CONST_LANGUAGES.contains(&suffix.as_str()) {
+            } else if const_language {
                 let mut m = caps(&r.const_def, line);
                 if m.as_ref().is_some_and(|m| m.get(2).is_some()) && suffix != ".py" {
                     m = None;
@@ -1454,13 +1462,17 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
                     let word = Regex::new(&format!(r"\b{}\b", regex::escape(name))).unwrap();
                     if word.find_iter(&text).count() == 1 {
                         shape = Some("constant");
+                        named = Some((name.to_string(), false));
                     }
                 }
             }
-            if let Some(s) = shape {
+            let open = !crate::post::truthy(findings[i].extra.get("offered"));
+            if let (true, Some((name, own))) = (open, named) {
+                constants.push(crate::declared::Constant { row: i, path: path.clone(), name, own });
+            } else if let Some(s) = shape {
                 // qrp-mcp 0.59.1: `setdefault` -- a PKCS#11 constant (row 960) keeps its `constant`.
                 findings[i].extra.entry("offered").or_insert_with(|| json!(s));
-            } else if !crate::post::truthy(findings[i].extra.get("offered")) && (c_file || suffix == ".json" || CONST_LANGUAGES.contains(&suffix.as_str())) {
+            } else if open && (c_file || suffix == ".json" || const_language) {
                 rest.push(i);
             }
         }
@@ -1469,8 +1481,8 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_rea
             undecided.push((path, text, rest));
         }
     }
-    if !undecided.is_empty() {
-        crate::declared::mark(findings, &undecided, files_read, root);
+    if !undecided.is_empty() || !constants.is_empty() {
+        crate::declared::mark(findings, &undecided, &constants, files_read, files_skipped, root);
     }
 }
 
