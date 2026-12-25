@@ -1,0 +1,2286 @@
+{
+ "algorithms": {
+  "RSA-PKCS1-1.5-SHA-1": {
+   "primitive": "signature",
+   "padding": "pkcs1v15",
+   "family": "RSA"
+  },
+  "RSA-PKCS1-1.5-SHA-256": {
+   "primitive": "signature",
+   "padding": "pkcs1v15",
+   "family": "RSA"
+  },
+  "RSA-PSS-SHA-256": {
+   "primitive": "signature",
+   "family": "RSA"
+  },
+  "RSA-PKCS1-1.5": {
+   "primitive": "pke",
+   "padding": "pkcs1v15",
+   "family": "RSA"
+  },
+  "RSA-OAEP-SHA-1-MGF1-SHA-1": {
+   "primitive": "pke",
+   "padding": "oaep",
+   "family": "RSA"
+  },
+  "RSA-OAEP-SHA-256-MGF1-SHA-256": {
+   "primitive": "pke",
+   "padding": "oaep",
+   "family": "RSA"
+  },
+  "ECDSA": {
+   "primitive": "signature",
+   "family": "ECDSA"
+  },
+  "ECDSA-SHA-256": {
+   "primitive": "signature",
+   "family": "ECDSA"
+  },
+  "ECDSA-SHA-384": {
+   "primitive": "signature",
+   "family": "ECDSA"
+  },
+  "ECDSA-secp256r1": {
+   "primitive": "signature",
+   "curve": "secp256r1",
+   "family": "ECDSA"
+  },
+  "ECDSA-secp384r1": {
+   "primitive": "signature",
+   "curve": "secp384r1",
+   "family": "ECDSA"
+  },
+  "ECDSA-secp521r1-SHA-512": {
+   "primitive": "signature",
+   "curve": "secp521r1",
+   "family": "ECDSA"
+  },
+  "Ed25519": {
+   "primitive": "signature",
+   "curve": "Ed25519",
+   "family": "Ed25519"
+  },
+  "Ed448": {
+   "primitive": "signature",
+   "curve": "Ed448",
+   "family": "Ed448"
+  },
+  "ECDH": {
+   "primitive": "key-agree",
+   "family": "ECDH"
+  },
+  "ECDHE": {
+   "primitive": "key-agree",
+   "family": "ECDH"
+  },
+  "ECDH-secp256r1": {
+   "primitive": "key-agree",
+   "curve": "secp256r1",
+   "family": "ECDH"
+  },
+  "ECDH-secp384r1": {
+   "primitive": "key-agree",
+   "curve": "secp384r1",
+   "family": "ECDH"
+  },
+  "ECDHE-secp256r1": {
+   "primitive": "key-agree",
+   "curve": "secp256r1",
+   "family": "ECDH"
+  },
+  "ECDHE-secp384r1": {
+   "primitive": "key-agree",
+   "curve": "secp384r1",
+   "family": "ECDH"
+  },
+  "ECDHE-brainpoolP256r1": {
+   "primitive": "key-agree",
+   "curve": "brainpoolP256r1",
+   "family": "ECDH"
+  },
+  "ECDHE-brainpoolP384r1": {
+   "primitive": "key-agree",
+   "curve": "brainpoolP384r1",
+   "family": "ECDH"
+  },
+  "X25519": {
+   "primitive": "key-agree",
+   "curve": "Curve25519",
+   "family": "X25519"
+  },
+  "X448": {
+   "primitive": "key-agree",
+   "curve": "Curve448",
+   "family": "X448"
+  },
+  "FFDHE": {
+   "primitive": "key-agree",
+   "family": "DH"
+  },
+  "X25519MLKEM768": {
+   "primitive": "kem",
+   "family": "X25519 + ML-KEM"
+  },
+  "SecP256r1MLKEM768": {
+   "primitive": "kem",
+   "family": "ECDH + ML-KEM"
+  },
+  "SecP384r1MLKEM1024": {
+   "primitive": "kem",
+   "family": "ECDH + ML-KEM"
+  },
+  "AES-128-CBC": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "128",
+   "mode": "cbc"
+  },
+  "AES-128-CTR": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "128",
+   "mode": "ctr"
+  },
+  "AES-128-GCM": {
+   "primitive": "ae",
+   "parameterSetIdentifier": "128",
+   "mode": "gcm"
+  },
+  "AES-256-CBC": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "256",
+   "mode": "cbc"
+  },
+  "AES-256-CTR": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "256",
+   "mode": "ctr"
+  },
+  "AES-256-GCM": {
+   "primitive": "ae",
+   "parameterSetIdentifier": "256",
+   "mode": "gcm"
+  },
+  "AES-128-CCM-8": {
+   "primitive": "ae",
+   "parameterSetIdentifier": "128",
+   "mode": "ccm"
+  },
+  "AES-128-KW": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "128",
+   "mode": "other"
+  },
+  "AES-256-KW": {
+   "primitive": "block-cipher",
+   "parameterSetIdentifier": "256",
+   "mode": "other"
+  },
+  "ChaCha20-Poly1305": {
+   "primitive": "ae"
+  },
+  "Poly1305": {
+   "primitive": "mac"
+  },
+  "HMAC-SHA-1": {
+   "primitive": "mac"
+  },
+  "HMAC-SHA-256": {
+   "primitive": "mac"
+  },
+  "HMAC-SHA-384": {
+   "primitive": "mac"
+  },
+  "HKDF-SHA-256": {
+   "primitive": "kdf"
+  },
+  "HKDF-SHA-384": {
+   "primitive": "kdf"
+  },
+  "P-SHA-1": {
+   "primitive": "kdf"
+  },
+  "P-SHA-256": {
+   "primitive": "kdf"
+  },
+  "SHA-1": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "160"
+  },
+  "SHA-256": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "256"
+  },
+  "SHA-384": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "384"
+  },
+  "SHA-512": {
+   "primitive": "hash",
+   "parameterSetIdentifier": "512"
+  }
+ },
+ "held": {
+  "Ed25519": "crypto:ed25519",
+  "Ed448": "crypto:ed448",
+  "X25519": "crypto:x25519",
+  "X448": "crypto:x448",
+  "SHA-1": "crypto:sha1",
+  "ECDSA": "crypto:ecdsa",
+  "ECDH": "crypto:ecdh",
+  "ECDHE": "crypto:ecdh",
+  "ECDSA-secp256r1": "crypto:ecdsa-p-256",
+  "ECDSA-secp384r1": "crypto:ecdsa-p-384",
+  "ECDH-secp256r1": "crypto:ecdh-p-256",
+  "ECDH-secp384r1": "crypto:ecdh-p-384",
+  "X25519MLKEM768": "hybrid:x25519mlkem768",
+  "SecP256r1MLKEM768": "hybrid:secp256r1mlkem768",
+  "SecP384r1MLKEM1024": "hybrid:secp384r1mlkem1024"
+ },
+ "suites": {
+  "TLS_AES_128_GCM_SHA256": [
+   "AES-128-GCM",
+   "SHA-256"
+  ],
+  "TLS_AES_256_GCM_SHA384": [
+   "AES-256-GCM",
+   "SHA-384"
+  ],
+  "TLS_CHACHA20_POLY1305_SHA256": [
+   "ChaCha20-Poly1305",
+   "SHA-256"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA": [
+   "ECDHE",
+   "ECDSA",
+   "AES-128-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256": [
+   "ECDHE",
+   "ECDSA",
+   "AES-128-CBC",
+   "HMAC-SHA-256"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8": [
+   "ECDHE",
+   "ECDSA",
+   "AES-128-CCM-8"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256": [
+   "ECDHE",
+   "ECDSA",
+   "AES-128-GCM",
+   "SHA-256"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA": [
+   "ECDHE",
+   "ECDSA",
+   "AES-256-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384": [
+   "ECDHE",
+   "ECDSA",
+   "AES-256-CBC",
+   "HMAC-SHA-384"
+  ],
+  "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384": [
+   "ECDHE",
+   "ECDSA",
+   "AES-256-GCM",
+   "SHA-384"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA": [
+   "ECDHE",
+   "AES-128-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256": [
+   "ECDHE",
+   "AES-128-CBC",
+   "HMAC-SHA-256"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256": [
+   "ECDHE",
+   "AES-128-GCM",
+   "SHA-256"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA": [
+   "ECDHE",
+   "AES-256-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384": [
+   "ECDHE",
+   "AES-256-CBC",
+   "HMAC-SHA-384"
+  ],
+  "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384": [
+   "ECDHE",
+   "AES-256-GCM",
+   "SHA-384"
+  ],
+  "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256": [
+   "ECDH",
+   "ECDSA",
+   "AES-128-CBC",
+   "HMAC-SHA-256"
+  ],
+  "TLS_RSA_WITH_AES_128_CBC_SHA": [
+   "RSA-PKCS1-1.5",
+   "AES-128-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_RSA_WITH_AES_128_CBC_SHA256": [
+   "RSA-PKCS1-1.5",
+   "AES-128-CBC",
+   "HMAC-SHA-256"
+  ],
+  "TLS_RSA_WITH_AES_128_GCM_SHA256": [
+   "RSA-PKCS1-1.5",
+   "AES-128-GCM",
+   "SHA-256"
+  ],
+  "TLS_RSA_WITH_AES_256_CBC_SHA": [
+   "RSA-PKCS1-1.5",
+   "AES-256-CBC",
+   "HMAC-SHA-1"
+  ],
+  "TLS_RSA_WITH_AES_256_CBC_SHA256": [
+   "RSA-PKCS1-1.5",
+   "AES-256-CBC",
+   "HMAC-SHA-256"
+  ],
+  "TLS_RSA_WITH_AES_256_GCM_SHA384": [
+   "RSA-PKCS1-1.5",
+   "AES-256-GCM",
+   "SHA-384"
+  ]
+ },
+ "table": {
+  "security_policy": {
+   "None": {
+    "algorithms": [],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": []
+   },
+   "Basic128Rsa15": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-1",
+     "SHA-1",
+     "RSA-PKCS1-1.5",
+     "P-SHA-1",
+     "AES-128-CBC",
+     "HMAC-SHA-1"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA1",
+     "asymmetric_encryption": "RSA-PKCS15",
+     "key_derivation": "P-SHA1",
+     "symmetric_encryption": "AES128-CBC",
+     "symmetric_signature": "HMAC-SHA1"
+    }
+   },
+   "Basic256": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-1",
+     "SHA-1",
+     "RSA-OAEP-SHA-1-MGF1-SHA-1",
+     "P-SHA-1",
+     "AES-256-CBC",
+     "HMAC-SHA-1"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA1",
+     "asymmetric_encryption": "RSA-OAEP-SHA1",
+     "key_derivation": "P-SHA1",
+     "symmetric_encryption": "AES256-CBC",
+     "symmetric_signature": "HMAC-SHA1"
+    }
+   },
+   "Basic256Sha256": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-256",
+     "SHA-256",
+     "RSA-OAEP-SHA-1-MGF1-SHA-1",
+     "SHA-1",
+     "P-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA2-256",
+     "asymmetric_encryption": "RSA-OAEP-SHA1",
+     "key_derivation": "P-SHA2-256",
+     "symmetric_encryption": "AES256-CBC",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "Aes128_Sha256_RsaOaep": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-256",
+     "SHA-256",
+     "RSA-OAEP-SHA-1-MGF1-SHA-1",
+     "SHA-1",
+     "P-SHA-256",
+     "AES-128-CBC",
+     "HMAC-SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA2-256",
+     "asymmetric_encryption": "RSA-OAEP-SHA1",
+     "key_derivation": "P-SHA2-256",
+     "symmetric_encryption": "AES128-CBC",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "Aes256_Sha256_RsaPss": {
+    "algorithms": [
+     "RSA-PSS-SHA-256",
+     "SHA-256",
+     "RSA-OAEP-SHA-256-MGF1-SHA-256",
+     "P-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PSS-SHA2-256",
+     "asymmetric_encryption": "RSA-OAEP-SHA2-256",
+     "key_derivation": "P-SHA2-256",
+     "symmetric_encryption": "AES256-CBC",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "ECC_brainpoolP256r1": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-brainpoolP256r1",
+     "HKDF-SHA-256",
+     "AES-128-CBC",
+     "HMAC-SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-brainpoolP256r1",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-CBC",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "ECC_brainpoolP256r1_AesGcm": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-brainpoolP256r1",
+     "HKDF-SHA-256",
+     "AES-128-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-brainpoolP256r1",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-GCM",
+     "symmetric_signature": "AES128-GCM"
+    }
+   },
+   "ECC_brainpoolP256r1_ChaChaPoly": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-brainpoolP256r1",
+     "HKDF-SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-brainpoolP256r1",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_brainpoolP384r1": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-brainpoolP384r1",
+     "HKDF-SHA-384",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-brainpoolP384r1",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "AES256-CBC",
+     "symmetric_signature": "HMAC-SHA2-384"
+    }
+   },
+   "ECC_brainpoolP384r1_AesGcm": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-brainpoolP384r1",
+     "HKDF-SHA-384",
+     "AES-256-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-brainpoolP384r1",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "AES256-GCM",
+     "symmetric_signature": "AES256-GCM"
+    }
+   },
+   "ECC_brainpoolP384r1_ChaChaPoly": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-brainpoolP384r1",
+     "HKDF-SHA-384",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-brainpoolP384r1",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_curve25519": {
+    "algorithms": [
+     "Ed25519",
+     "X25519",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "ChaCha20-Poly1305",
+     "Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-25519",
+     "ephemeral_key": "ECC-curve25519",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "Poly1305"
+    }
+   },
+   "ECC_curve25519_AesGcm": {
+    "algorithms": [
+     "Ed25519",
+     "X25519",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "AES-128-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-25519",
+     "ephemeral_key": "ECC-curve25519",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-GCM",
+     "symmetric_signature": "AES128-GCM"
+    }
+   },
+   "ECC_curve25519_ChaCha20Poly1305": {
+    "algorithms": [
+     "Ed25519",
+     "X25519",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-25519",
+     "ephemeral_key": "ECC-curve25519",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_curve25519_ChaChaPoly": {
+    "algorithms": [
+     "Ed25519",
+     "X25519",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-25519",
+     "ephemeral_key": "ECC-curve25519",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_curve448": {
+    "algorithms": [
+     "Ed448",
+     "X448",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "ChaCha20-Poly1305",
+     "Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-448",
+     "ephemeral_key": "ECC-curve448",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "Poly1305"
+    }
+   },
+   "ECC_curve448_AesGcm": {
+    "algorithms": [
+     "Ed448",
+     "X448",
+     "HKDF-SHA-384",
+     "SHA-384",
+     "AES-256-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-448",
+     "ephemeral_key": "ECC-curve448",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "AES256-GCM",
+     "symmetric_signature": "AES256-GCM"
+    }
+   },
+   "ECC_curve448_ChaCha20Poly1305": {
+    "algorithms": [
+     "Ed448",
+     "X448",
+     "HKDF-SHA-256",
+     "SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-448",
+     "ephemeral_key": "ECC-curve448",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_curve448_ChaChaPoly": {
+    "algorithms": [
+     "Ed448",
+     "X448",
+     "HKDF-SHA-384",
+     "SHA-384",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "PureEdDSA-448",
+     "ephemeral_key": "ECC-curve448",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_nistP256": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-secp256r1",
+     "HKDF-SHA-256",
+     "AES-128-CBC",
+     "HMAC-SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-nistP256",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-CBC",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "ECC_nistP256_AesGcm": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-secp256r1",
+     "HKDF-SHA-256",
+     "AES-128-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-nistP256",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-GCM",
+     "symmetric_signature": "AES128-GCM"
+    }
+   },
+   "ECC_nistP256_ChaChaPoly": {
+    "algorithms": [
+     "ECDSA-SHA-256",
+     "SHA-256",
+     "ECDHE-secp256r1",
+     "HKDF-SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-256",
+     "ephemeral_key": "ECC-nistP256",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "ECC_nistP384": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-secp384r1",
+     "HKDF-SHA-384",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-nistP384",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "AES256-CBC",
+     "symmetric_signature": "HMAC-SHA2-384"
+    }
+   },
+   "ECC_nistP384_AesGcm": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-secp384r1",
+     "HKDF-SHA-384",
+     "AES-256-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-nistP384",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "AES256-GCM",
+     "symmetric_signature": "AES256-GCM"
+    }
+   },
+   "ECC_nistP384_ChaChaPoly": {
+    "algorithms": [
+     "ECDSA-SHA-384",
+     "SHA-384",
+     "ECDHE-secp384r1",
+     "HKDF-SHA-384",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "ECDSA-SHA2-384",
+     "ephemeral_key": "ECC-nistP384",
+     "key_derivation": "HKDF-SHA2-384",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "RSA_DH_AesGcm": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-256",
+     "SHA-256",
+     "RSA-OAEP-SHA-256-MGF1-SHA-256",
+     "FFDHE",
+     "HKDF-SHA-256",
+     "AES-128-GCM"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA2-256",
+     "asymmetric_encryption": "RSA-OAEP-SHA2-256",
+     "ephemeral_key": "RSADH",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "AES128-GCM",
+     "symmetric_signature": "AES128-GCM"
+    }
+   },
+   "RSA_DH_ChaChaPoly": {
+    "algorithms": [
+     "RSA-PKCS1-1.5-SHA-256",
+     "SHA-256",
+     "RSA-OAEP-SHA-256-MGF1-SHA-256",
+     "FFDHE",
+     "HKDF-SHA-256",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "asymmetric_signature": "RSA-PKCS15-SHA2-256",
+     "asymmetric_encryption": "RSA-OAEP-SHA2-256",
+     "ephemeral_key": "RSADH",
+     "key_derivation": "HKDF-SHA2-256",
+     "symmetric_encryption": "ChaCha20Poly1305",
+     "symmetric_signature": "ChaCha20Poly1305"
+    }
+   },
+   "PubSub-Aes128-CTR": {
+    "algorithms": [
+     "AES-128-CTR",
+     "HMAC-SHA-256",
+     "SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "symmetric_encryption": "AES128-CTR",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   },
+   "PubSub-Aes256-CTR": {
+    "algorithms": [
+     "AES-256-CTR",
+     "HMAC-SHA-256",
+     "SHA-256"
+    ],
+    "source": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)",
+    "suites": [],
+    "units": {
+     "symmetric_encryption": "AES256-CTR",
+     "symmetric_signature": "HMAC-SHA2-256"
+    }
+   }
+  },
+  "policy": {
+   "ELBSecurityPolicy-TLS13-1-3-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-3-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Res-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext2-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext2-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-1-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-0-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-0-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext1-2021-06": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext1-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ChaCha20-Poly1305",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_CHACHA20_POLY1305_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS-1-2-Ext-2018-06": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS-1-1-2017-01": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-2016-08": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-2015-05": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS-1-2-2017-01": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-3-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-1-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-0-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256",
+     "TLS_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_RSA_WITH_AES_256_CBC_SHA256"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext0-FIPS-2023-04": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext0-FIPS-PQ-2025-09": {
+    "algorithms": [
+     "X25519MLKEM768",
+     "SecP256r1MLKEM768",
+     "SecP384r1MLKEM1024",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07": {
+    "algorithms": [
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_128_GCM_SHA256",
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07": {
+    "algorithms": [
+     "AES-256-GCM",
+     "SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07": {
+    "algorithms": [
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07": {
+    "algorithms": [
+     "AES-256-GCM",
+     "SHA-384",
+     "ECDHE",
+     "RSA-PKCS1-1.5"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-FS-1-2-Res-2020-10": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-FS-1-2-Res-2019-08": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384"
+    ]
+   },
+   "ELBSecurityPolicy-FS-1-2-2019-08": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-FS-1-1-2019-08": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   },
+   "ELBSecurityPolicy-FS-2018-06": {
+    "algorithms": [
+     "ECDHE",
+     "AES-128-GCM",
+     "SHA-256",
+     "AES-256-GCM",
+     "SHA-384",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "AES-256-CBC",
+     "HMAC-SHA-384",
+     "HMAC-SHA-1"
+    ],
+    "source": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+     "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+     "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"
+    ]
+   }
+  },
+  "profile": {
+   "DLMS/COSEM security suite 0": {
+    "algorithms": [
+     "AES-128-GCM",
+     "AES-128-KW"
+    ],
+    "source": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)",
+    "suites": []
+   },
+   "DLMS/COSEM security suite 1": {
+    "algorithms": [
+     "AES-128-GCM",
+     "ECDSA-secp256r1",
+     "ECDH-secp256r1",
+     "SHA-256",
+     "AES-128-KW"
+    ],
+    "source": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)",
+    "suites": []
+   },
+   "DLMS/COSEM security suite 2": {
+    "algorithms": [
+     "AES-256-GCM",
+     "ECDSA-secp384r1",
+     "ECDH-secp384r1",
+     "SHA-384",
+     "AES-256-KW"
+    ],
+    "source": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)",
+    "suites": []
+   },
+   "ISO 15118-2": {
+    "algorithms": [
+     "ECDSA-secp256r1",
+     "ECDH",
+     "AES-128-CBC",
+     "HMAC-SHA-256",
+     "ECDHE"
+    ],
+    "source": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)",
+    "suites": [
+     "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256",
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"
+    ]
+   },
+   "ISO 15118-20": {
+    "algorithms": [
+     "ECDSA-secp521r1-SHA-512",
+     "SHA-512",
+     "Ed448"
+    ],
+    "source": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)",
+    "suites": []
+   },
+   "IEEE 2030.5": {
+    "algorithms": [
+     "ECDHE",
+     "ECDSA",
+     "AES-128-CCM-8"
+    ],
+    "source": "EPRI IEEE-2030.5-Client cipher_suite.md",
+    "suites": [
+     "TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8"
+    ]
+   }
+  }
+ },
+ "subject": {
+  "types": [
+   "product",
+   "deployment",
+   "service",
+   "system"
+  ],
+  "purl": "pkg:[A-Za-z][A-Za-z0-9.-]*(?:/(?:[A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})+)+(?:@(?:[A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})+)?(?:\\?[A-Za-z][A-Za-z0-9._-]*=(?:[A-Za-z0-9._~!$'()*+,;:@/?-]|%[0-9A-Fa-f]{2})+(?:&[A-Za-z][A-Za-z0-9._-]*=(?:[A-Za-z0-9._~!$'()*+,;:@/?-]|%[0-9A-Fa-f]{2})+)*)?(?:#(?:[A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})+)*)?",
+  "tag": "tag:(?:[A-Za-z0-9._-]+@)?[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*,[0-9]{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?:(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*(?:#(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?"
+ }
+}

@@ -1,0 +1,5975 @@
+{
+ "trees": [
+  {
+   "name": "opcua",
+   "files": {
+    "server.json5": "{ securityPolicies: [\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#None\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#PubSub-Aes128-CTR\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#PubSub-Aes256-CTR\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },\n]}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-basic128rsa15-d85dd86b",
+     "name": "OPC UA SecurityPolicy Basic128Rsa15",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-1",
+        "crypto:sha1",
+        "implied:rsa-pkcs1-1-5",
+        "implied:p-sha-1",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-1"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Basic128Rsa15"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA1\", \"asymmetric_encryption\": \"RSA-PKCS15\", \"key_derivation\": \"P-SHA1\", \"symmetric_encryption\": \"AES128-CBC\", \"symmetric_signature\": \"HMAC-SHA1\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 3,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-basic256-00e35f27",
+     "name": "OPC UA SecurityPolicy Basic256",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-1",
+        "crypto:sha1",
+        "implied:rsa-oaep-sha-1-mgf1-sha-1",
+        "implied:p-sha-1",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-1"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Basic256"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA1\", \"asymmetric_encryption\": \"RSA-OAEP-SHA1\", \"key_derivation\": \"P-SHA1\", \"symmetric_encryption\": \"AES256-CBC\", \"symmetric_signature\": \"HMAC-SHA1\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 4,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-79c5efc8",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-brainpoolp256r1",
+        "implied:hkdf-sha-256",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP256r1"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-brainpoolP256r1\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-CBC\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 20,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-33626b40",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-brainpoolp384r1",
+        "implied:hkdf-sha-384",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-384"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP384r1"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-brainpoolP384r1\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"AES256-CBC\", \"symmetric_signature\": \"HMAC-SHA2-384\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 23,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve25519-e9c69f29",
+     "name": "OPC UA SecurityPolicy ECC_curve25519",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed25519",
+        "crypto:x25519",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:chacha20-poly1305",
+        "implied:poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve25519"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-25519\", \"ephemeral_key\": \"ECC-curve25519\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 26,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve25519-chacha20poly1305-53205982",
+     "name": "OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed25519",
+        "crypto:x25519",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve25519_ChaCha20Poly1305"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-25519\", \"ephemeral_key\": \"ECC-curve25519\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 12,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve448-853e8e51",
+     "name": "OPC UA SecurityPolicy ECC_curve448",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed448",
+        "crypto:x448",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:chacha20-poly1305",
+        "implied:poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve448"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-448\", \"ephemeral_key\": \"ECC-curve448\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 29,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve448-chacha20poly1305-cf2b3876",
+     "name": "OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed448",
+        "crypto:x448",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve448_ChaCha20Poly1305"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-448\", \"ephemeral_key\": \"ECC-curve448\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 13,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp256-4c2d1021",
+     "name": "OPC UA SecurityPolicy ECC_nistP256",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-secp256r1",
+        "implied:hkdf-sha-256",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP256"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-nistP256\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-CBC\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 14,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp384-e5885364",
+     "name": "OPC UA SecurityPolicy ECC_nistP384",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-secp384r1",
+        "implied:hkdf-sha-384",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-384"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP384"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-nistP384\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"AES256-CBC\", \"symmetric_signature\": \"HMAC-SHA2-384\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 17,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-aes128-sha256-rsaoaep-e46c6a9c",
+     "name": "OPC UA SecurityPolicy Aes128_Sha256_RsaOaep",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-256",
+        "implied:sha-256",
+        "implied:rsa-oaep-sha-1-mgf1-sha-1",
+        "crypto:sha1",
+        "implied:p-sha-256",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Aes128_Sha256_RsaOaep"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA2-256\", \"asymmetric_encryption\": \"RSA-OAEP-SHA1\", \"key_derivation\": \"P-SHA2-256\", \"symmetric_encryption\": \"AES128-CBC\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 6,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-aes256-sha256-rsapss-1c0ccbc4",
+     "name": "OPC UA SecurityPolicy Aes256_Sha256_RsaPss",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pss-sha-256",
+        "implied:sha-256",
+        "implied:rsa-oaep-sha-256-mgf1-sha-256",
+        "implied:p-sha-256",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Aes256_Sha256_RsaPss"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PSS-SHA2-256\", \"asymmetric_encryption\": \"RSA-OAEP-SHA2-256\", \"key_derivation\": \"P-SHA2-256\", \"symmetric_encryption\": \"AES256-CBC\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 7,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-basic256sha256-199e7352",
+     "name": "OPC UA SecurityPolicy Basic256Sha256",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-256",
+        "implied:sha-256",
+        "implied:rsa-oaep-sha-1-mgf1-sha-1",
+        "crypto:sha1",
+        "implied:p-sha-256",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Basic256Sha256"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA2-256\", \"asymmetric_encryption\": \"RSA-OAEP-SHA1\", \"key_derivation\": \"P-SHA2-256\", \"symmetric_encryption\": \"AES256-CBC\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 5,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-aesgcm-5efc6af0",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-brainpoolp256r1",
+        "implied:hkdf-sha-256",
+        "implied:aes-128-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP256r1_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-brainpoolP256r1\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-GCM\", \"symmetric_signature\": \"AES128-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 21,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-chachapoly-6964e55f",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-brainpoolp256r1",
+        "implied:hkdf-sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP256r1_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-brainpoolP256r1\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 22,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-aesgcm-5186db39",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-brainpoolp384r1",
+        "implied:hkdf-sha-384",
+        "implied:aes-256-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP384r1_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-brainpoolP384r1\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"AES256-GCM\", \"symmetric_signature\": \"AES256-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 24,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-chachapoly-68a70dee",
+     "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-brainpoolp384r1",
+        "implied:hkdf-sha-384",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_brainpoolP384r1_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-brainpoolP384r1\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 25,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve25519-aesgcm-d6695316",
+     "name": "OPC UA SecurityPolicy ECC_curve25519_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed25519",
+        "crypto:x25519",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:aes-128-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve25519_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-25519\", \"ephemeral_key\": \"ECC-curve25519\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-GCM\", \"symmetric_signature\": \"AES128-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 27,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve25519-chachapoly-d052eae4",
+     "name": "OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed25519",
+        "crypto:x25519",
+        "implied:hkdf-sha-256",
+        "implied:sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve25519_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-25519\", \"ephemeral_key\": \"ECC-curve25519\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 28,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve448-aesgcm-36741fae",
+     "name": "OPC UA SecurityPolicy ECC_curve448_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed448",
+        "crypto:x448",
+        "implied:hkdf-sha-384",
+        "implied:sha-384",
+        "implied:aes-256-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve448_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-448\", \"ephemeral_key\": \"ECC-curve448\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"AES256-GCM\", \"symmetric_signature\": \"AES256-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 30,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-curve448-chachapoly-21f18682",
+     "name": "OPC UA SecurityPolicy ECC_curve448_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "crypto:ed448",
+        "crypto:x448",
+        "implied:hkdf-sha-384",
+        "implied:sha-384",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_curve448_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"PureEdDSA-448\", \"ephemeral_key\": \"ECC-curve448\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 31,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp256-aesgcm-2d13282d",
+     "name": "OPC UA SecurityPolicy ECC_nistP256_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-secp256r1",
+        "implied:hkdf-sha-256",
+        "implied:aes-128-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP256_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-nistP256\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-GCM\", \"symmetric_signature\": \"AES128-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 15,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp256-chachapoly-e7f18d26",
+     "name": "OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-256",
+        "implied:sha-256",
+        "implied:ecdhe-secp256r1",
+        "implied:hkdf-sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP256_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-256\", \"ephemeral_key\": \"ECC-nistP256\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 16,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp384-aesgcm-5987fc29",
+     "name": "OPC UA SecurityPolicy ECC_nistP384_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-secp384r1",
+        "implied:hkdf-sha-384",
+        "implied:aes-256-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP384_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-nistP384\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"AES256-GCM\", \"symmetric_signature\": \"AES256-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 18,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-ecc-nistp384-chachapoly-e918faa6",
+     "name": "OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-sha-384",
+        "implied:sha-384",
+        "implied:ecdhe-secp384r1",
+        "implied:hkdf-sha-384",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "ECC_nistP384_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"ECDSA-SHA2-384\", \"ephemeral_key\": \"ECC-nistP384\", \"key_derivation\": \"HKDF-SHA2-384\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 19,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-none-c8bd1992",
+     "name": "OPC UA SecurityPolicy None",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": []
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "None"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "none"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray is empty. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 2,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#None\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-pubsub-aes128-ctr-78d1ad36",
+     "name": "OPC UA SecurityPolicy PubSub-Aes128-CTR",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:aes-128-ctr",
+        "implied:hmac-sha-256",
+        "implied:sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "PubSub-Aes128-CTR"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"symmetric_encryption\": \"AES128-CTR\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 10,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#PubSub-Aes128-CTR\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-pubsub-aes256-ctr-3775126f",
+     "name": "OPC UA SecurityPolicy PubSub-Aes256-CTR",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:aes-256-ctr",
+        "implied:hmac-sha-256",
+        "implied:sha-256"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "PubSub-Aes256-CTR"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"symmetric_encryption\": \"AES256-CTR\", \"symmetric_signature\": \"HMAC-SHA2-256\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 11,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#PubSub-Aes256-CTR\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-rsa-dh-aesgcm-7864a4c2",
+     "name": "OPC UA SecurityPolicy RSA_DH_AesGcm",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-256",
+        "implied:sha-256",
+        "implied:rsa-oaep-sha-256-mgf1-sha-256",
+        "implied:ffdhe",
+        "implied:hkdf-sha-256",
+        "implied:aes-128-gcm"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "RSA_DH_AesGcm"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA2-256\", \"asymmetric_encryption\": \"RSA-OAEP-SHA2-256\", \"ephemeral_key\": \"RSADH\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"AES128-GCM\", \"symmetric_signature\": \"AES128-GCM\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 8,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-rsa-dh-chachapoly-c87fb488",
+     "name": "OPC UA SecurityPolicy RSA_DH_ChaChaPoly",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-256",
+        "implied:sha-256",
+        "implied:rsa-oaep-sha-256-mgf1-sha-256",
+        "implied:ffdhe",
+        "implied:hkdf-sha-256",
+        "implied:chacha20-poly1305"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not marked deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "RSA_DH_ChaChaPoly"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA2-256\", \"asymmetric_encryption\": \"RSA-OAEP-SHA2-256\", \"ephemeral_key\": \"RSADH\", \"key_derivation\": \"HKDF-SHA2-256\", \"symmetric_encryption\": \"ChaCha20Poly1305\", \"symmetric_signature\": \"ChaCha20Poly1305\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 9,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-cbc",
+     "name": "AES-128-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-ctr",
+     "name": "AES-128-CTR",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "ctr"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy PubSub-Aes128-CTR\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-gcm",
+     "name": "AES-128-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "128",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP256_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_AesGcm\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-cbc",
+     "name": "AES-256-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "256",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic256\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_nistP384\", \"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\", \"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-ctr",
+     "name": "AES-256-CTR",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "256",
+       "mode": "ctr"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy PubSub-Aes256-CTR\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-gcm",
+     "name": "AES-256-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "256",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP384_AesGcm\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:chacha20-poly1305",
+     "name": "ChaCha20-Poly1305",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdhe-brainpoolp256r1",
+     "name": "ECDHE-brainpoolP256r1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "curve": "brainpoolP256r1"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdhe-brainpoolp384r1",
+     "name": "ECDHE-brainpoolP384r1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "curve": "brainpoolP384r1"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdhe-secp256r1",
+     "name": "ECDHE-secp256r1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "curve": "secp256r1"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy ECC_nistP256_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdhe-secp384r1",
+     "name": "ECDHE-secp384r1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "curve": "secp384r1"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_nistP384\", \"OPC UA SecurityPolicy ECC_nistP384_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdsa-sha-256",
+     "name": "ECDSA-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP256_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdsa-sha-384",
+     "name": "ECDSA-SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_nistP384\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP384_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ffdhe",
+     "name": "FFDHE",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "DH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy RSA_DH_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hkdf-sha-256",
+     "name": "HKDF-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kdf"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP256_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly\", \"OPC UA SecurityPolicy RSA_DH_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hkdf-sha-384",
+     "name": "HKDF-SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kdf"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_nistP384\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP384_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-1",
+     "name": "HMAC-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy Basic256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-256",
+     "name": "HMAC-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\", \"OPC UA SecurityPolicy Basic256Sha256\", \"OPC UA SecurityPolicy PubSub-Aes128-CTR\", \"OPC UA SecurityPolicy PubSub-Aes256-CTR\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-384",
+     "name": "HMAC-SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_nistP384\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:p-sha-1",
+     "name": "P-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kdf"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy Basic256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:p-sha-256",
+     "name": "P-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kdf"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\", \"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:poly1305",
+     "name": "Poly1305",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve448\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-oaep-sha-1-mgf1-sha-1",
+     "name": "RSA-OAEP-SHA-1-MGF1-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "padding": "oaep"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-oaep-sha-256-mgf1-sha-256",
+     "name": "RSA-OAEP-SHA-256-MGF1-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "padding": "oaep"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\", \"OPC UA SecurityPolicy RSA_DH_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5",
+     "name": "RSA-PKCS1-1.5",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5-sha-1",
+     "name": "RSA-PKCS1-1.5-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy Basic256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5-sha-256",
+     "name": "RSA-PKCS1-1.5-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Basic256Sha256\", \"OPC UA SecurityPolicy RSA_DH_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pss-sha-256",
+     "name": "RSA-PSS-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-256",
+     "name": "SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "256"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP256r1\", \"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_nistP256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Aes256_Sha256_RsaPss\", \"OPC UA SecurityPolicy Basic256Sha256\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP256_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly\", \"OPC UA SecurityPolicy PubSub-Aes128-CTR\", \"OPC UA SecurityPolicy PubSub-Aes256-CTR\", \"OPC UA SecurityPolicy RSA_DH_AesGcm\", \"OPC UA SecurityPolicy RSA_DH_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-384",
+     "name": "SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "384"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_brainpoolP384r1\", \"OPC UA SecurityPolicy ECC_nistP384\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm\", \"OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\", \"OPC UA SecurityPolicy ECC_nistP384_AesGcm\", \"OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:dh",
+      "crypto:ec-p-256",
+      "crypto:ec-p-384",
+      "crypto:ecdh-p-256",
+      "crypto:ecdh-brainpoolp256r1",
+      "crypto:ecdh-p-384",
+      "crypto:ecdh-brainpoolp384r1",
+      "crypto:ecdsa-p-256",
+      "crypto:ecdsa-brainpoolp256r1",
+      "crypto:ecdsa-p-384",
+      "crypto:ecdsa-brainpoolp384r1",
+      "crypto:ed25519",
+      "crypto:ed448",
+      "crypto:rsa",
+      "crypto:sha1",
+      "crypto:x25519",
+      "crypto:x448",
+      "protocol:opc-ua-securitypolicy-basic128rsa15-d85dd86b",
+      "protocol:opc-ua-securitypolicy-basic256-00e35f27",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-79c5efc8",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-33626b40",
+      "protocol:opc-ua-securitypolicy-ecc-curve25519-e9c69f29",
+      "protocol:opc-ua-securitypolicy-ecc-curve25519-chacha20poly1305-53205982",
+      "protocol:opc-ua-securitypolicy-ecc-curve448-853e8e51",
+      "protocol:opc-ua-securitypolicy-ecc-curve448-chacha20poly1305-cf2b3876",
+      "protocol:opc-ua-securitypolicy-ecc-nistp256-4c2d1021",
+      "protocol:opc-ua-securitypolicy-ecc-nistp384-e5885364",
+      "protocol:opc-ua-securitypolicy-aes128-sha256-rsaoaep-e46c6a9c",
+      "protocol:opc-ua-securitypolicy-aes256-sha256-rsapss-1c0ccbc4",
+      "protocol:opc-ua-securitypolicy-basic256sha256-199e7352",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-aesgcm-5efc6af0",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp256r1-chachapoly-6964e55f",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-aesgcm-5186db39",
+      "protocol:opc-ua-securitypolicy-ecc-brainpoolp384r1-chachapoly-68a70dee",
+      "protocol:opc-ua-securitypolicy-ecc-curve25519-aesgcm-d6695316",
+      "protocol:opc-ua-securitypolicy-ecc-curve25519-chachapoly-d052eae4",
+      "protocol:opc-ua-securitypolicy-ecc-curve448-aesgcm-36741fae",
+      "protocol:opc-ua-securitypolicy-ecc-curve448-chachapoly-21f18682",
+      "protocol:opc-ua-securitypolicy-ecc-nistp256-aesgcm-2d13282d",
+      "protocol:opc-ua-securitypolicy-ecc-nistp256-chachapoly-e7f18d26",
+      "protocol:opc-ua-securitypolicy-ecc-nistp384-aesgcm-5987fc29",
+      "protocol:opc-ua-securitypolicy-ecc-nistp384-chachapoly-e918faa6",
+      "protocol:opc-ua-securitypolicy-none-c8bd1992",
+      "protocol:opc-ua-securitypolicy-pubsub-aes128-ctr-78d1ad36",
+      "protocol:opc-ua-securitypolicy-pubsub-aes256-ctr-3775126f",
+      "protocol:opc-ua-securitypolicy-rsa-dh-aesgcm-7864a4c2",
+      "protocol:opc-ua-securitypolicy-rsa-dh-chachapoly-c87fb488"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "opcua_one",
+   "files": {
+    "server.json5": "{ securityPolicies: [\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },\n]}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-basic128rsa15-d85dd86b",
+     "name": "OPC UA SecurityPolicy Basic128Rsa15",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:rsa-pkcs1-1-5-sha-1",
+        "crypto:sha1",
+        "implied:rsa-pkcs1-1-5",
+        "implied:p-sha-1",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-1"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "deprecated"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Basic128Rsa15"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "{\"asymmetric_signature\": \"RSA-PKCS15-SHA1\", \"asymmetric_encryption\": \"RSA-PKCS15\", \"key_derivation\": \"P-SHA1\", \"symmetric_encryption\": \"AES128-CBC\", \"symmetric_signature\": \"HMAC-SHA1\"}"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 2,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-cbc",
+     "name": "AES-128-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-1",
+     "name": "HMAC-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:p-sha-1",
+     "name": "P-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kdf"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5",
+     "name": "RSA-PKCS1-1.5",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5-sha-1",
+     "name": "RSA-PKCS1-1.5-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      }
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:rsa",
+      "crypto:sha1",
+      "protocol:opc-ua-securitypolicy-basic128rsa15-d85dd86b"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "opcua_unknown",
+   "files": {
+    "server.json5": "{ securityPolicies: [\n  { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic192\" },\n]}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:opc-ua-securitypolicy-basic192-2c9dc8a8",
+     "name": "OPC UA SecurityPolicy Basic192",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:policy_status",
+       "value": "not in the OPC Foundation profile database"
+      },
+      {
+       "name": "qrp:security_policy",
+       "value": "Basic192"
+      },
+      {
+       "name": "qrp:algorithms",
+       "value": "not established"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.json5",
+        "line": 2,
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic192\" },"
+       }
+      ]
+     }
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "protocol:opc-ua-securitypolicy-basic192-2c9dc8a8"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "energy",
+   "files": {
+    "dlms.c": "#include <dlms.h>\ns = DLMS_SECURITY_SUITE_V0;\ns = DLMS_SECURITY_SUITE_V1;\ns = DLMS_SECURITY_SUITE_V2;\n",
+    "iso.py": "A = \"urn:iso:15118:2:2013:MsgDef\"\nB = \"urn:iso:std:iso:15118:-20:Common\"\nC = \"urn:ieee:std:2030.5:ns\"\nD = \"1.3.6.1.4.1.50316.802.1\"\n",
+    "ocpp.json": "{\"SecurityProfile\": 2, \"ocpp\": \"2.0.1\"}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:dlms-cosem-security-suite-0-ea524dc2",
+     "name": "DLMS/COSEM security suite 0",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:aes-128-gcm",
+        "implied:aes-128-kw"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "DLMS/COSEM security suite 0"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"AES-GCM-128\", \"AES-128 key wrap\"]"
+      },
+      {
+       "name": "qrp:profile_basis",
+       "value": "declaration"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:security_suite",
+       "value": "0"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "dlms.c",
+        "line": 2,
+        "additionalContext": "s = DLMS_SECURITY_SUITE_V0;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:dlms-cosem-security-suite-1-36d35e38",
+     "name": "DLMS/COSEM security suite 1",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:aes-128-gcm",
+        "crypto:ecdsa-p-256",
+        "crypto:ecdh-p-256",
+        "implied:sha-256",
+        "implied:aes-128-kw"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "DLMS/COSEM security suite 1"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"AES-GCM-128\", \"ECDSA P-256\", \"ECDH P-256\", \"SHA-256\", \"AES-128 key wrap\"]"
+      },
+      {
+       "name": "qrp:profile_basis",
+       "value": "declaration"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:security_suite",
+       "value": "1"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration+protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "dlms.c",
+        "line": 3,
+        "additionalContext": "s = DLMS_SECURITY_SUITE_V1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:dlms-cosem-security-suite-2-a40d3ff0",
+     "name": "DLMS/COSEM security suite 2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:aes-256-gcm",
+        "crypto:ecdsa-p-384",
+        "crypto:ecdh-p-384",
+        "implied:sha-384",
+        "implied:aes-256-kw"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "DLMS/COSEM security suite 2"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"AES-GCM-256\", \"ECDSA P-384\", \"ECDH P-384\", \"SHA-384\", \"AES-256 key wrap\"]"
+      },
+      {
+       "name": "qrp:profile_basis",
+       "value": "declaration"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:security_suite",
+       "value": "2"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration+protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "dlms.c",
+        "line": 4,
+        "additionalContext": "s = DLMS_SECURITY_SUITE_V2;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:ieee-2030-5-f09f011b",
+     "name": "IEEE 2030.5",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cipherSuites": [
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8",
+         "algorithms": [
+          "implied:ecdhe",
+          "implied:ecdsa",
+          "implied:aes-128-ccm-8"
+         ]
+        }
+       ],
+       "cryptoRefArray": [
+        "implied:ecdhe",
+        "implied:ecdsa",
+        "implied:aes-128-ccm-8"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "IEEE 2030.5"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8\"]"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "EPRI IEEE-2030.5-Client cipher_suite.md"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: EPRI IEEE-2030.5-Client cipher_suite.md"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "iso.py",
+        "line": 3,
+        "additionalContext": "C = \"urn:ieee:std:2030.5:ns\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:iso-15118-2-fd403f16",
+     "name": "ISO 15118-2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cipherSuites": [
+        {
+         "name": "TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256",
+         "algorithms": [
+          "implied:ecdh",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+         "algorithms": [
+          "implied:ecdhe",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
+       ],
+       "cryptoRefArray": [
+        "crypto:ecdsa-p-256",
+        "implied:ecdh",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-256",
+        "implied:ecdhe"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "ISO 15118-2"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"TLS 1.2\", \"TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256\", \"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256\", \"ECDSA secp256r1\"]"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "iso.py",
+        "line": 1,
+        "additionalContext": "A = \"urn:iso:15118:2:2013:MsgDef\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:iso-15118-20-87c7a86d",
+     "name": "ISO 15118-20",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other",
+       "cryptoRefArray": [
+        "implied:ecdsa-secp521r1-sha-512",
+        "implied:sha-512",
+        "implied:ed448"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "ISO 15118-20"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"TLS 1.3\", \"mutual authentication\", \"ECDSA secp521r1 (ecdsa_secp521r1_sha512)\", \"Ed448\"]"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "iso.py",
+        "line": 2,
+        "additionalContext": "B = \"urn:iso:std:iso:15118:-20:Common\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:modbus-tcp-security-7ba05a37",
+     "name": "Modbus/TCP Security",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "Modbus/TCP Security"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"TLS 1.2 or later\", \"RSA key exchange suite required (R-39)\"]"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "Modbus Organization, MODBUS/TCP Security Protocol Specification (2021)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "iso.py",
+        "line": 4,
+        "additionalContext": "D = \"1.3.6.1.4.1.50316.802.1\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:ocpp-security-profile-2-c4b8bd64",
+     "name": "OCPP security profile 2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "OCPP security profile 2"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "None"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "Open Charge Alliance, OCPP Security Operations Guide (January 2026)"
+      },
+      {
+       "name": "qrp:security_profile",
+       "value": "2"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "ocpp.json",
+        "line": 1,
+        "additionalContext": "{\"SecurityProfile\": 2, \"ocpp\": \"2.0.1\"}"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-cbc",
+     "name": "AES-128-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-ccm-8",
+     "name": "AES-128-CCM-8",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "128",
+       "mode": "ccm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"IEEE 2030.5\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "EPRI IEEE-2030.5-Client cipher_suite.md"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-gcm",
+     "name": "AES-128-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "128",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 0\", \"DLMS/COSEM security suite 1\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-kw",
+     "name": "AES-128-KW",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 0\", \"DLMS/COSEM security suite 1\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-gcm",
+     "name": "AES-256-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "256",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-kw",
+     "name": "AES-256-KW",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "256",
+       "mode": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdh",
+     "name": "ECDH",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdhe",
+     "name": "ECDHE",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"IEEE 2030.5\", \"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "EPRI IEEE-2030.5-Client cipher_suite.md; CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdsa",
+     "name": "ECDSA",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"IEEE 2030.5\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "EPRI IEEE-2030.5-Client cipher_suite.md"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ecdsa-secp521r1-sha-512",
+     "name": "ECDSA-secp521r1-SHA-512",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "curve": "secp521r1"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-20\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:ed448",
+     "name": "Ed448",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "curve": "Ed448"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "Ed448"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-20\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-256",
+     "name": "HMAC-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-256",
+     "name": "SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "256"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 1\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-384",
+     "name": "SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "384"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-512",
+     "name": "SHA-512",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "512"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ISO 15118-20\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      }
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ecdh-p-256",
+      "crypto:ecdh-p-384",
+      "crypto:ecdsa-p-256",
+      "crypto:ecdsa-p-384",
+      "protocol:dlms-cosem-security-suite-0-ea524dc2",
+      "protocol:dlms-cosem-security-suite-1-36d35e38",
+      "protocol:dlms-cosem-security-suite-2-a40d3ff0",
+      "protocol:ieee-2030-5-f09f011b",
+      "protocol:iso-15118-2-fd403f16",
+      "protocol:iso-15118-20-87c7a86d",
+      "protocol:modbus-tcp-security-7ba05a37",
+      "protocol:ocpp-security-profile-2-c4b8bd64"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "energy_mismatch",
+   "files": {
+    "mk.sh": "# keys for ISO 15118-20\nEC_CURVE=prime256v1\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:iso-15118-20-profile-does-not-match-the-algorithm-ed542f73",
+     "name": "ISO 15118-20 (profile does not match the algorithm)",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "other"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "protocol_profile"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:profile",
+       "value": "ISO 15118-20"
+      },
+      {
+       "name": "qrp:profile_algorithms",
+       "value": "[\"TLS 1.3\", \"mutual authentication\", \"ECDSA secp521r1 (ecdsa_secp521r1_sha512)\", \"Ed448\"]"
+      },
+      {
+       "name": "qrp:profile_mismatch",
+       "value": "true"
+      },
+      {
+       "name": "qrp:profile_named_at",
+       "value": "1"
+      },
+      {
+       "name": "qrp:profile_source",
+       "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration+protocol_profile\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "mk.sh",
+        "line": 2,
+        "additionalContext": "EC_CURVE=prime256v1"
+       }
+      ]
+     }
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ec-p-256",
+      "protocol:iso-15118-20-profile-does-not-match-the-algorithm-ed542f73"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "aws",
+   "files": {
+    "lb.tf": "resource \"aws_lb_listener\" \"l0\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"\n}\nresource \"aws_lb_listener\" \"l1\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-2016-08\"\n}\nresource \"aws_lb_listener\" \"l2\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-No-Such-2030-01\"\n}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:elbsecuritypolicy-2016-08-feca801b",
+     "name": "ELBSecurityPolicy-2016-08",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls",
+       "cipherSuites": [
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-384"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-384"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-1"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-1"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-1"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-1"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_128_GCM_SHA256",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_256_GCM_SHA384",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_128_CBC_SHA256",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_256_CBC_SHA256",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-256"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-1"
+         ]
+        },
+        {
+         "name": "TLS_RSA_WITH_AES_256_CBC_SHA",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-1"
+         ]
+        }
+       ],
+       "cryptoRefArray": [
+        "crypto:ecdh",
+        "implied:aes-128-gcm",
+        "implied:sha-256",
+        "implied:aes-256-gcm",
+        "implied:sha-384",
+        "implied:aes-128-cbc",
+        "implied:hmac-sha-256",
+        "implied:aes-256-cbc",
+        "implied:hmac-sha-384",
+        "implied:hmac-sha-1",
+        "implied:rsa-pkcs1-1-5"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "true"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:allows_versions",
+       "value": "[\"TLSv1.2\", \"TLSv1.1\", \"TLSv1.0\"]"
+      },
+      {
+       "name": "qrp:policy",
+       "value": "ELBSecurityPolicy-2016-08"
+      },
+      {
+       "name": "qrp:post_quantum",
+       "value": "false"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "lb.tf",
+        "line": 7,
+        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-2016-08\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:elbsecuritypolicy-tls13-1-2-res-pq-2025-09-9e145cc6",
+     "name": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls",
+       "cipherSuites": [
+        {
+         "name": "TLS_AES_128_GCM_SHA256",
+         "algorithms": [
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_AES_256_GCM_SHA384",
+         "algorithms": [
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        },
+        {
+         "name": "TLS_CHACHA20_POLY1305_SHA256",
+         "algorithms": [
+          "implied:chacha20-poly1305",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-128-gcm",
+          "implied:sha-256"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        },
+        {
+         "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+         "algorithms": [
+          "crypto:ecdh",
+          "implied:aes-256-gcm",
+          "implied:sha-384"
+         ]
+        }
+       ],
+       "cryptoRefArray": [
+        "implied:x25519mlkem768",
+        "implied:secp256r1mlkem768",
+        "implied:secp384r1mlkem1024",
+        "implied:aes-128-gcm",
+        "implied:sha-256",
+        "implied:aes-256-gcm",
+        "implied:sha-384",
+        "implied:chacha20-poly1305",
+        "crypto:ecdh"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:allows_versions",
+       "value": "[\"TLSv1.3\", \"TLSv1.2\"]"
+      },
+      {
+       "name": "qrp:policy",
+       "value": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+      },
+      {
+       "name": "qrp:post_quantum",
+       "value": "true"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "lb.tf",
+        "line": 3,
+        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:elbsecuritypolicy-no-such-2030-01-d562f450",
+     "name": "ELBSecurityPolicy-No-Such-2030-01",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:policy",
+       "value": "ELBSecurityPolicy-No-Such-2030-01"
+      },
+      {
+       "name": "qrp:policy_known",
+       "value": "false"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "lb.tf",
+        "line": 11,
+        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-No-Such-2030-01\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-cbc",
+     "name": "AES-128-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "128",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-128-gcm",
+     "name": "AES-128-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "128",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-cbc",
+     "name": "AES-256-CBC",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "block-cipher",
+       "parameterSetIdentifier": "256",
+       "mode": "cbc"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:aes-256-gcm",
+     "name": "AES-256-GCM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae",
+       "parameterSetIdentifier": "256",
+       "mode": "gcm"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:chacha20-poly1305",
+     "name": "ChaCha20-Poly1305",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "ae"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-1",
+     "name": "HMAC-SHA-1",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-256",
+     "name": "HMAC-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:hmac-sha-384",
+     "name": "HMAC-SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:rsa-pkcs1-1-5",
+     "name": "RSA-PKCS1-1.5",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "padding": "pkcs1v15"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-256",
+     "name": "SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "256"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:sha-384",
+     "name": "SHA-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "hash",
+       "parameterSetIdentifier": "384"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:secp256r1mlkem768",
+     "name": "SecP256r1MLKEM768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH + ML-KEM"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:secp384r1mlkem1024",
+     "name": "SecP384r1MLKEM1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH + ML-KEM"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "implied:x25519mlkem768",
+     "name": "X25519MLKEM768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "implied_by_protocol"
+      },
+      {
+       "name": "qrp:seen_in_source",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "X25519 + ML-KEM"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      }
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ecdh",
+      "crypto:ml-kem",
+      "crypto:rsa",
+      "protocol:elbsecuritypolicy-2016-08-feca801b",
+      "protocol:elbsecuritypolicy-tls13-1-2-res-pq-2025-09-9e145cc6",
+      "protocol:elbsecuritypolicy-no-such-2030-01-d562f450"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "ssh",
+   "files": {
+    "sshd_config": "Protocol 2\nKexAlgorithms curve25519-sha256\nPort 22\n",
+    "authorized_keys": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB8Ht8Z3j6yDWPBHQtOp/R9rjWvfMYo3MSA/K6q8D86r a@b\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:sshv2",
+     "name": "SSHv2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "ssh",
+       "version": "SSHv2"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "sshd_config",
+        "line": 1,
+        "additionalContext": "Protocol 2"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:ssh",
+     "name": "SSH",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "ssh",
+       "cryptoRefArray": [
+        "crypto:ed25519",
+        "crypto:x25519",
+        "ssh-kex:curve25519-sha256-offered-alone"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+reference\", \"configured_kex+configured_protocol+reference\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "authorized_keys",
+        "line": 1,
+        "additionalContext": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB8Ht8Z3j6yDWPBHQtOp/R9rjWvfMYo3MSA/K6q8D86r a@b"
+       },
+       {
+        "location": "sshd_config",
+        "line": 2,
+        "additionalContext": "KexAlgorithms curve25519-sha256"
+       }
+      ]
+     }
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ed25519",
+      "crypto:x25519",
+      "protocol:sshv2",
+      "protocol:ssh",
+      "ssh-kex:curve25519-sha256-offered-alone"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "ike",
+   "files": {
+    "ipsec.conf": "conn a\n  keyexchange=ikev2\n  ike=aes256-sha384-ecp384-ke1_mlkem768\n  fragmentation=yes\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:ikev2-strongswan-2c93ff62",
+     "name": "IKEv2 (strongSwan)",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "ike",
+       "version": "IKEv2",
+       "cryptoRefArray": [
+        "crypto:ec-p-384",
+        "crypto:ml-kem-768",
+        "hybrid:ecp384-ke1-mlkem768"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:fragmentation",
+       "value": "enabled"
+      },
+      {
+       "name": "qrp:fragmentation_default",
+       "value": "yes (strongSwan, default since 5.5.1)"
+      },
+      {
+       "name": "qrp:post_quantum",
+       "value": "[\"ML-KEM\"]"
+      },
+      {
+       "name": "qrp:product",
+       "value": "strongSwan"
+      },
+      {
+       "name": "qrp:linked_by",
+       "value": "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "ipsec.conf",
+        "line": 3,
+        "additionalContext": "ike=aes256-sha384-ecp384-ke1_mlkem768"
+       }
+      ]
+     }
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ec-p-384",
+      "crypto:ml-kem-768",
+      "protocol:ikev2-strongswan-2c93ff62",
+      "hybrid:ecp384-ke1-mlkem768"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "tls_version",
+   "files": {
+    "nginx.conf": "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.2;\n}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:tlsv1-2-31d34458",
+     "name": "TLSv1.2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls",
+       "version": "TLSv1.2"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:key_exchange",
+       "value": "library default, not resolved: no group is set in the files read"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "nginx.conf",
+        "line": 3,
+        "additionalContext": "ssl_protocols TLSv1.2;"
+       }
+      ]
+     }
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "protocol:tlsv1-2-31d34458"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  },
+  {
+   "name": "plain",
+   "files": {
+    "a.py": "key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+   },
+   "components": [],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:rsa-2048"
+     ]
+    }
+   ],
+   "lifecycles": [
+    {
+     "phase": "pre-build"
+    }
+   ]
+  }
+ ],
+ "subjects": [
+  {
+   "type": null,
+   "identifier": null,
+   "problem": null,
+   "fields": {}
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": null,
+   "fields": {
+    "purl": "pkg:generic/example@1.0",
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "product"
+     }
+    ]
+   }
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,2026:deployment/sso-prod",
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "deployment"
+     },
+     {
+      "name": "pkic:profile:subjectIdentifier",
+      "value": "tag:example.org,2026:deployment/sso-prod"
+     }
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "identifier": "tag:example.org,2026:deployment/sso-prod",
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "service"
+     },
+     {
+      "name": "pkic:profile:subjectIdentifier",
+      "value": "tag:example.org,2026:deployment/sso-prod"
+     }
+    ]
+   }
+  },
+  {
+   "type": "system",
+   "identifier": "tag:example.org,2026:deployment/sso-prod",
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "system"
+     },
+     {
+      "name": "pkic:profile:subjectIdentifier",
+      "value": "tag:example.org,2026:deployment/sso-prod"
+     }
+    ]
+   }
+  },
+  {
+   "type": "product",
+   "identifier": null,
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "product"
+     }
+    ]
+   }
+  },
+  {
+   "type": "deployment",
+   "identifier": null,
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "deployment"
+     }
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "identifier": null,
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "service"
+     }
+    ]
+   }
+  },
+  {
+   "type": "system",
+   "identifier": null,
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "system"
+     }
+    ]
+   }
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/%40angular/core@17.0.1",
+   "problem": null,
+   "fields": {
+    "purl": "pkg:npm/%40angular/core@17.0.1",
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "product"
+     }
+    ]
+   }
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:maven/com.acme/tomcat-catalina@9.0.14?packaging=jar",
+   "problem": null,
+   "fields": {
+    "purl": "pkg:maven/com.acme/tomcat-catalina@9.0.14?packaging=jar",
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "product"
+     }
+    ]
+   }
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:docker/x@sha256%3A244fd4?repository_url=gcr.io/a&arch=amd64#sub/path",
+   "problem": null,
+   "fields": {
+    "purl": "pkg:docker/x@sha256%3A244fd4?repository_url=gcr.io/a&arch=amd64#sub/path",
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "product"
+     }
+    ]
+   }
+  },
+  {
+   "type": "system",
+   "identifier": "tag:integrator.example,2026-12:system/sas-110kv-reference",
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "system"
+     },
+     {
+      "name": "pkic:profile:subjectIdentifier",
+      "value": "tag:integrator.example,2026-12:system/sas-110kv-reference"
+     }
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "identifier": "tag:ops@example.org,2026-12-25:service/idp#eu",
+   "problem": null,
+   "fields": {
+    "properties": [
+     {
+      "name": "pkic:profile:subjectType",
+      "value": "service"
+     },
+     {
+      "name": "pkic:profile:subjectIdentifier",
+      "value": "tag:ops@example.org,2026-12-25:service/idp#eu"
+     }
+    ]
+   }
+  },
+  {
+   "type": "product",
+   "identifier": "tag:example.org,2026:deployment/sso-prod",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'tag:example.org,2026:deployment/sso-prod'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'pkg:generic/example@1.0'",
+   "fields": null
+  },
+  {
+   "type": "service",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "the identifier of a service is a tag URI (RFC 4151), such as tag:example.org,2026:service/example; not one: 'pkg:generic/example@1.0'",
+   "fields": null
+  },
+  {
+   "type": "system",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "the identifier of a system is a tag URI (RFC 4151), such as tag:example.org,2026:system/example; not one: 'pkg:generic/example@1.0'",
+   "fields": null
+  },
+  {
+   "type": null,
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "a subject identifier needs a subject type (product, deployment, service or system): the type decides which form the identifier has",
+   "fields": null
+  },
+  {
+   "type": null,
+   "identifier": "tag:example.org,2026:deployment/sso-prod",
+   "problem": "a subject identifier needs a subject type (product, deployment, service or system): the type decides which form the identifier has",
+   "fields": null
+  },
+  {
+   "type": "application",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "subject type 'application' is not one of product, deployment, service, system",
+   "fields": null
+  },
+  {
+   "type": "Product",
+   "identifier": "pkg:generic/example@1.0",
+   "problem": "subject type 'Product' is not one of product, deployment, service, system",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: ''",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "example",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'example'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm/'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/@angular/core",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm/@angular/core'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg://npm/x",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg://npm/x'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/a b",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm/a b'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/x\n",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm/x\\n'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "pkg:npm/x?arch",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'pkg:npm/x?arch'",
+   "fields": null
+  },
+  {
+   "type": "product",
+   "identifier": "PKG:npm/x",
+   "problem": "the identifier of a product is a package URL, such as pkg:generic/example@1.0; not one: 'PKG:npm/x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,26:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org,26:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,2026-13:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org,2026-13:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,2026-12-32:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org,2026-12-32:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:-a.org,2026:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:-a.org,2026:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,2026:a b",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org,2026:a b'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "tag:example.org,2026:x\n",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'tag:example.org,2026:x\\n'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "urn:example:x",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: 'urn:example:x'",
+   "fields": null
+  },
+  {
+   "type": "deployment",
+   "identifier": "",
+   "problem": "the identifier of a deployment is a tag URI (RFC 4151), such as tag:example.org,2026:deployment/example; not one: ''",
+   "fields": null
+  }
+ ]
+}

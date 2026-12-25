@@ -15,6 +15,19 @@ fn main() {
         }
         return;
     }
+    // --subject-type T, --subject-identifier ID (row 1014), as `qrp-mcp cbom` takes them; `=` too.
+    let mut args = args;
+    let subject_type = take_option(&mut args, "--subject-type");
+    let subject_identifier = take_option(&mut args, "--subject-identifier");
+    let subject = (subject_type.as_deref(), subject_identifier.as_deref());
+    if subject != (None, None) && !matches!(args.first().map(String::as_str), Some("cbom" | "cbom-of")) {
+        eprintln!("qrpscan: --subject-type and --subject-identifier belong to cbom and cbom-of");
+        std::process::exit(2);
+    }
+    if let Some(refused) = qrpscan::subject::problem(subject.0, subject.1) {
+        eprintln!("qrpscan: {refused}");
+        std::process::exit(2);
+    }
     let out_arg = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)).map(PathBuf::from);
     // `qrpscan cbom-of <scan.json> [--out FILE]`: cyclonedx.build on a scan document already
     // written (qrp-mcp's or qrpscan's), for checking the transformation on its own.
@@ -26,12 +39,12 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        write_out(&qrpscan::cbom::build(&scan), out_arg.as_ref());
+        write_out(&qrpscan::cbom::build_for(&scan, subject.0, subject.1), out_arg.as_ref());
         return;
     }
     let cbom = args.first().map(String::as_str) == Some("cbom");
     if !(cbom || args.first().map(String::as_str) == Some("scan")) || args.len() < 2 {
-        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed]\n       qrpscan cbom-of <scan.json> [--out FILE]");
+        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
         std::process::exit(2);
     }
     let tree = PathBuf::from(&args[1]);
@@ -75,11 +88,25 @@ fn main() {
     }
     let sha = doc["findings_fingerprint"]["sha256"].as_str().unwrap_or("").to_string();
     if cbom {
-        write_out(&qrpscan::cbom::build(&doc), out.as_ref());
+        write_out(&qrpscan::cbom::build_for(&doc, subject.0, subject.1), out.as_ref());
     } else {
         write_out(&doc, out.as_ref());
     }
     eprintln!("findings sha256 {sha} (qrp-mcp findings fingerprint 1)");
+}
+
+/// The value of `--name VALUE` or `--name=VALUE`, taken out of the arguments; exit 2 without one.
+fn take_option(args: &mut Vec<String>, name: &str) -> Option<String> {
+    let i = args.iter().position(|a| a == name || a.strip_prefix(name).is_some_and(|r| r.starts_with('=')))?;
+    let first = args.remove(i);
+    if let Some(v) = first.strip_prefix(name).and_then(|r| r.strip_prefix('=')) {
+        return Some(v.to_string());
+    }
+    if i >= args.len() || args[i].starts_with("--") {
+        eprintln!("qrpscan: {name} needs a value");
+        std::process::exit(2);
+    }
+    Some(args.remove(i))
 }
 
 fn write_out(doc: &serde_json::Value, out: Option<&PathBuf>) {

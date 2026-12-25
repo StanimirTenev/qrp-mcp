@@ -110,6 +110,63 @@ suites, by name and as written, in `cipher_suites`.
 suite set in one file and a version in another are not joined; a TLS version that no file pins
 has no protocol component to carry its groups.
 
+## The stage and the subject (from 0.62.0)
+
+`metadata.lifecycles` is `[{"phase": "pre-build"}]` in every CBOM (row 1013): the scan reads files
+and runs no build. `build-gap`, the one command that takes a build's output, writes no CBOM. The
+tool does not check what kind of directory it is given: pointed at a publish folder or at a server's
+`/etc`, it still writes `pre-build`.
+
+What the document describes is the person's to say; the scanner never guesses it (row 1014).
+Without the options the document says nothing about it.
+
+| | CLI (`qrp-mcp cbom`, `qrpscan cbom`, `qrpscan cbom-of`) | `export_cbom` | In `metadata.component` |
+| --- | --- | --- | --- |
+| type | `--subject-type product\|deployment\|service\|system` | `subject_type` | property `pkic:profile:subjectType` |
+| identifier of a product | `--subject-identifier pkg:...` (a package URL) | `subject_identifier` | `purl` |
+| identifier of the others | `--subject-identifier tag:...` (a tag URI, RFC 4151) | `subject_identifier` | property `pkic:profile:subjectIdentifier` |
+
+These are the places the PKI Consortium's Interface Disclosure Baseline reads (pkic/cbom, rules P3,
+P5 and P6). A wrong pair, an identifier without a type or a malformed identifier is refused before
+the scan and before a file is written (exit 2). A type without an identifier is accepted: the
+profile asks for it in a rule of its own (P5), and P3, which then fails, also lets a product be
+identified by a manufacturer's part number, which these options do not carry. The package URL is
+taken in its canonical spelling (`pkg:npm/%40angular/core`, not `pkg:npm/@angular/core`). A document
+with a subject has another serial number than the same scan without one.
+
+## A policy and the algorithms it fixes (from 0.62.0)
+
+A protocol whose name fixes its algorithms links to them in `protocolProperties.cryptoRefArray`
+(row 1012); before, an OPC UA policy was a name with nothing under it.
+
+| Protocol component | Linked to | Source of the link |
+| --- | --- | --- |
+| OPC UA SecurityPolicy, the 30 of the profile database | signature, encryption, key agreement, key derivation, cipher, MAC and their hashes | the policy's conformance units in the OPC Foundation profile database (`opcua.UNITS`) |
+| AWS `ELBSecurityPolicy-*` | `cipherSuites` with their algorithms; the hybrid groups of a `PQ` policy | AWS, "Ciphers by policy" (`aws_tls.SUITES`) |
+| DLMS/COSEM security suites 0-2, ISO 15118-2 and -20, IEEE 2030.5 | the algorithms or suites of `qrp:profile_algorithms` | as in `qrp:profile_source` |
+| SSH, IKE | the algorithm components found on the component's own lines | the line |
+| a TLS version a file pins | the groups and suites the same file sets (above) | the file |
+
+`qrp:linked_by` says which of these it is, and `qrp:algorithms` on an OPC UA policy gives each role
+in the database's own words. Policy `None` has an empty `cryptoRefArray` and `qrp:algorithms`
+`none`; a name outside the database has no array and `not established`.
+
+**An algorithm that is only implied is marked.** Where the document has no component for it from
+the scan itself, one is added: bom-ref `implied:...`, `qrp:basis` `implied_by_protocol`,
+`qrp:seen_in_source` `false`, `qrp:implied_by` (a JSON array of the protocols) and
+`qrp:implied_source`; `qrp:family` names the public-key family where there is one. It has no
+`evidence`, no `qrp:classification` and no place in `compositions`, and it does not exist in the
+scan result: the findings, the summary, the counts and the exit code are what they were. A reader
+who counts components should leave out `qrp:basis` `implied_by_protocol`.
+
+**Not linked**, because no source read here fixes the algorithms: a TLS version or listener on its
+own, a TLS switch or minimum key size, a public-key pin, OCPP profiles, Modbus/TCP Security (it
+requires "an RSA key exchange suite" and does not name one), IEC 62351 (its tables are paid), an
+AWS policy outside the table, FortiOS defaults, IBM MQ channels, DNS settings, and a line that
+does not do what the profile it names fixes (`qrp:profile_mismatch`). An AWS policy's certificate
+decides RSA or ECDSA signatures, so neither is linked; its classical curves are not either, because
+AWS lists them for Application Load Balancers only.
+
 ## Other document properties added in 0.46.0
 
 - `qrp:named_but_not_used:lines` (row 473) — a JSON array: every line of a family the inventory

@@ -1151,7 +1151,123 @@ fn findings_digest(scan: &Value) -> String {
 }
 
 /// `cyclonedx.build`
+/// `_said_by_name` (row 1012): which algorithms the policy fixes and by what source.
+fn said_by_name(fixed: Option<&Value>, asset: &Value) -> Vec<Value> {
+    let mut out = vec![];
+    if truthy(asset.get("security_policy")) {
+        out.push(prop(
+            "algorithms",
+            match fixed {
+                None => "not established".to_string(),
+                Some(f) => f.get("units").map(|u| dumps(u, true, false)).unwrap_or_else(|| "none".into()),
+            },
+        ));
+    }
+    if let Some(f) = fixed {
+        let source = s(&f["source"]);
+        out.push(prop(
+            "linked_by",
+            if f["algorithms"].as_array().unwrap().is_empty() {
+                format!("the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray is empty. Source: {source}")
+            } else {
+                format!("the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: {source}")
+            },
+        ));
+    }
+    out
+}
+
+fn push_new<T: PartialEq>(list: &mut Vec<T>, value: T) {
+    if !list.contains(&value) {
+        list.push(value);
+    }
+}
+
+/// `_implied_components` (row 1012): link each policy to the algorithms it fixes; the components of
+/// those the document does not hold from the scan's own evidence are returned. They are no finding:
+/// no occurrence, no classification, and outside `compositions`.
+fn implied_components(named: &[(usize, &Value)], components: &mut [Value], held: &BTreeSet<String>) -> Vec<Value> {
+    let tables = crate::implied::tables();
+    let mut by: BTreeMap<String, (Vec<String>, Vec<String>)> = BTreeMap::new();
+    for (index, fixed) in named {
+        let protocol = py_str(&components[*index]["name"]);
+        let mut refs: Vec<(String, String)> = vec![];
+        for name in fixed["algorithms"].as_array().unwrap().iter().map(py_str) {
+            let own = tables["held"].get(&name).and_then(Value::as_str).filter(|r| held.contains(*r));
+            let target = match own {
+                Some(r) => r.to_string(),
+                None => {
+                    let (policies, sources) = by.entry(name.clone()).or_default();
+                    push_new(policies, protocol.clone());
+                    push_new(sources, py_str(&fixed["source"]));
+                    ref_("implied", &name)
+                }
+            };
+            refs.push((name, target));
+        }
+        let pp = components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap();
+        let suites = fixed["suites"].as_array().unwrap();
+        if !suites.is_empty() {
+            pp["cipherSuites"] = suites
+                .iter()
+                .map(|suite| {
+                    let mut algorithms: Vec<&str> = vec![];
+                    for a in tables["suites"][s(suite)].as_array().unwrap() {
+                        if let Some((_, target)) = refs.iter().find(|(n, _)| n == s(a)) {
+                            push_new(&mut algorithms, target);
+                        }
+                    }
+                    json!({"name": suite, "algorithms": algorithms})
+                })
+                .collect();
+        }
+        let mut all: Vec<&str> = vec![];
+        for (_, target) in &refs {
+            push_new(&mut all, target);
+        }
+        pp["cryptoRefArray"] = json!(all);
+    }
+    by.iter().map(|(name, (policies, sources))| crate::implied::component(name, &ref_("implied", name), policies, sources)).collect()
+}
+
+/// `_link_same_line` (row 1012): an SSH or IKE row links to the algorithm components the scan found
+/// in use on the row's own lines.
+fn link_same_line(protocols: &[usize], components: &mut [Value], family_by_ref: &HashMap<String, String>, in_use_at: &BTreeSet<(String, String, String)>) {
+    if protocols.is_empty() {
+        return;
+    }
+    let place = |o: &Value| (py_str(&o["location"]), dumps(&o["line"], true, false));
+    let occurrences = |c: &Value| c.pointer("/evidence/occurrences").and_then(Value::as_array).cloned().unwrap_or_default();
+    let mut at: HashMap<(String, String), Vec<String>> = HashMap::new();
+    for c in components.iter().filter(|c| c.pointer("/cryptoProperties/assetType").and_then(Value::as_str) == Some("algorithm")) {
+        let bom_ref = py_str(&c["bom-ref"]);
+        let family = family_by_ref.get(&bom_ref);
+        for o in occurrences(c) {
+            let (path, line) = place(&o);
+            if family.is_none_or(|f| in_use_at.contains(&(path.clone(), line.clone(), f.clone()))) {
+                at.entry((path, line)).or_default().push(bom_ref.clone());
+            }
+        }
+    }
+    for index in protocols {
+        let refs: BTreeSet<String> = occurrences(&components[*index]).iter().filter_map(|o| at.get(&place(o))).flatten().cloned().collect();
+        if !refs.is_empty() {
+            components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap()["cryptoRefArray"] = json!(refs);
+            components[*index]["properties"].as_array_mut().unwrap().push(prop(
+                "linked_by",
+                "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines",
+            ));
+        }
+    }
+}
+
 pub fn build(scan: &Value) -> Value {
+    build_for(scan, None, None)
+}
+
+/// `cyclonedx.build` with the subject the person named (row 1014); the caller has refused a pair
+/// `subject::problem` refuses.
+pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: Option<&str>) -> Value {
     let coverage = &scan["coverage"];
     let scope = &coverage["scope"];
     let instrument = &coverage["instrument"];
@@ -1412,6 +1528,9 @@ pub fn build(scan: &Value) -> Value {
     let note = s(&t()["tls_setting_note"]).to_string();
     let cdx: BTreeSet<&str> = t()["cdx_protocols"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
     let mut linked_protocols: Vec<(usize, Map<String, Value>)> = vec![];
+    // Row 1012: the protocols whose name fixes their algorithms, and the SSH and IKE rows.
+    let mut named_protocols: Vec<(usize, &Value)> = vec![];
+    let mut line_protocols: Vec<usize> = vec![];
     for ((name, version, banned, said, linked), group) in &by_protocol {
         let label = protocol_label(group[0]) + if *banned { " (forbidden)" } else { "" };
         let mut props = vec![
@@ -1438,6 +1557,8 @@ pub fn build(scan: &Value) -> Value {
         if !linked.is_empty() {
             props.push(prop("linked_by", "same file: the groups and cipher suites set in the file that pins this version; which of them a connection negotiates is not stated by the files"));
         }
+        let fixed = crate::implied::fixed(group[0]);
+        props.extend(said_by_name(fixed, group[0]));
         let mut refname = label.clone();
         if said != "{}" {
             refname += &format!("-{}", &sha256_hex(said.as_bytes())[..8]);
@@ -1461,6 +1582,11 @@ pub fn build(scan: &Value) -> Value {
         }));
         if !linked.is_empty() {
             linked_protocols.push((components.len() - 1, serde_json::from_str(linked).unwrap()));
+        }
+        if let Some(f) = fixed {
+            named_protocols.push((components.len() - 1, f));
+        } else if matches!(name.as_str(), "ssh" | "ike") && !banned {
+            line_protocols.push(components.len() - 1);
         }
     }
 
@@ -1737,6 +1863,8 @@ pub fn build(scan: &Value) -> Value {
             pp["cryptoRefArray"] = json!(groups);
         }
     }
+    link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at);
+    let implied = implied_components(&named_protocols, &mut components, &held_refs);
     let digests = scan.get("evidence_file_sha256").and_then(Value::as_object).cloned().unwrap_or_default();
     let folded = scan.get("evidence_file_sha256_crlf_as_lf").and_then(Value::as_object).cloned().unwrap_or_default();
     let cited: BTreeSet<String> = components
@@ -1779,6 +1907,8 @@ pub fn build(scan: &Value) -> Value {
     if truthy(instrument.get("revision")) {
         tool.insert("properties".into(), json!([prop("revision", py_str(&instrument["revision"]))]));
     }
+    // Row 1013: the scan reads files and runs no build.
+    metadata.insert("lifecycles".into(), json!([{"phase": "pre-build"}]));
     metadata.insert("tools".into(), json!({"components": [tool]}));
     let tname = target_name(coverage);
     let mut target = Map::new();
@@ -1788,6 +1918,7 @@ pub fn build(scan: &Value) -> Value {
     if let Some(commit) = coverage.pointer("/corpus/pinned_at/commit").filter(|v| truthy(Some(v))) {
         target.insert("version".into(), commit.clone());
     }
+    target.extend(crate::subject::fields(subject_type, subject_identifier));
     metadata.insert("component".into(), Value::Object(target));
     // Row 976 (qrp-mcp 0.60.0): the scan's headline and its roles, in the CBOM itself.
     if let Some(summary) = scan.get("summary").filter(|v| truthy(Some(v))) {
@@ -2022,11 +2153,14 @@ pub fn build(scan: &Value) -> Value {
 
     let assemblies: Vec<Value> = components.iter().map(|c| c["bom-ref"].clone()).collect();
     let mut all = components;
+    all.extend(implied);
     all.extend(evidence_files);
+    // A document that also says what it describes is another document (row 1014).
+    let serial_of = [Some(findings_digest(scan).as_str()), subject_type, subject_identifier].into_iter().flatten().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("|");
     let mut doc = Map::new();
     doc.insert("bomFormat".into(), json!("CycloneDX"));
     doc.insert("specVersion".into(), t()["spec_version"].clone());
-    doc.insert("serialNumber".into(), json!(serial(coverage, &findings_digest(scan))));
+    doc.insert("serialNumber".into(), json!(serial(coverage, &serial_of)));
     doc.insert("version".into(), json!(1));
     doc.insert("metadata".into(), Value::Object(metadata));
     doc.insert("components".into(), json!(all));

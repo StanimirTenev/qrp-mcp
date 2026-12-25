@@ -51,7 +51,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import baseline as baseline_mod, confidence, oids, remediation
+from . import baseline as baseline_mod, confidence, implied, oids, remediation, subject
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
@@ -1166,8 +1166,84 @@ def _summary_properties(summary: dict[str, Any]) -> list[dict[str, str]]:
     return out
 
 
-def build(scan_result: dict[str, Any]) -> dict[str, Any]:
-    """A CycloneDX 1.6 document from one scan, with the coverage block inside it."""
+def _said_by_name(fixed: dict[str, Any] | None, asset: dict[str, Any]) -> list[dict[str, str]]:
+    """Row 1012: which algorithms the policy fixes and by what source, or that none is known."""
+    out: list[dict[str, str]] = []
+    if asset.get("security_policy"):
+        out.append({"name": f"{NS}algorithms", "value": (
+            "not established" if fixed is None
+            else json.dumps(fixed["units"]) if fixed.get("units") else "none")})
+    if fixed and fixed["algorithms"]:
+        out.append({"name": f"{NS}linked_by", "value": (
+            "the name: the algorithms this policy or profile fixes; a component with qrp:basis "
+            f"implied_by_protocol was not seen in the files. Source: {fixed['source']}")})
+    elif fixed:
+        out.append({"name": f"{NS}linked_by", "value": (
+            "the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray "
+            f"is empty. Source: {fixed['source']}")})
+    return out
+
+
+def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
+                        held: set[str]) -> list[dict[str, Any]]:
+    """Row 1012: link each policy to the algorithms it fixes, and return the components of those
+    the document does not already hold from the scan's own evidence. They are no finding: they
+    have no occurrence, no classification, and stay out of `compositions`."""
+    by: dict[str, tuple[list[str], list[str]]] = {}
+
+    def ref(name: str, protocol: str, source: str) -> str:
+        if implied.HELD.get(name) in held:
+            return implied.HELD[name]
+        policies, sources = by.setdefault(name, ([], []))
+        for value, seen in ((protocol, policies), (source, sources)):
+            if value not in seen:
+                seen.append(value)
+        return _ref("implied", name)
+
+    for protocol, fixed in named:
+        refs = {a: ref(a, protocol["name"], fixed["source"]) for a in fixed["algorithms"]}
+        pp = protocol["cryptoProperties"]["protocolProperties"]
+        if fixed["suites"]:
+            pp["cipherSuites"] = [
+                {"name": s, "algorithms": list(dict.fromkeys(
+                    refs[a] for a in implied.SUITES[s] if a in refs))} for s in fixed["suites"]]
+        pp["cryptoRefArray"] = list(dict.fromkeys(refs.values()))
+    return [implied.component(name, _ref("implied", name), policies, sources,
+                              lambda k, v: {"name": f"{NS}{k}", "value": v})
+            for name, (policies, sources) in sorted(by.items())]
+
+
+def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, Any]],
+                    family_by_ref: dict[str, str], in_use_at: set[tuple]) -> None:
+    """Row 1012: an SSH or IKE row links to the algorithm components the scan found in use on the
+    row's own lines (`KexAlgorithms ...`, a key line, the first post-quantum proposal)."""
+    at: dict[tuple, list[str]] = {}
+    for c in components:
+        if (c.get("cryptoProperties") or {}).get("assetType") != "algorithm":
+            continue
+        family = family_by_ref.get(c["bom-ref"])
+        for o in c.get("evidence", {}).get("occurrences", []):
+            if family is None or (o["location"], o["line"], family) in in_use_at:
+                at.setdefault((o["location"], o["line"]), []).append(c["bom-ref"])
+    for protocol in protocols:
+        refs = sorted({r for o in protocol["evidence"]["occurrences"]
+                       for r in at.get((o["location"], o["line"]), [])})
+        if refs:
+            protocol["cryptoProperties"]["protocolProperties"]["cryptoRefArray"] = refs
+            protocol["properties"].append({"name": f"{NS}linked_by", "value": (
+                "same line: the algorithms found on the lines of these occurrences; what the "
+                "protocol uses besides them is not stated by those lines")})
+
+
+def build(scan_result: dict[str, Any], subject_type: str | None = None,
+          subject_identifier: str | None = None) -> dict[str, Any]:
+    """A CycloneDX 1.6 document from one scan, with the coverage block inside it.
+
+    The subject's type and identifier are the person's (row 1014, subject.py); without them the
+    document says nothing about either."""
+    refused = subject.problem(subject_type, subject_identifier)
+    if refused:
+        raise ValueError(refused)
     coverage = scan_result["coverage"]
     scope = coverage["scope"]
     instrument = coverage["instrument"]
@@ -1404,6 +1480,9 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
              json.dumps(link, sort_keys=True) if link else ""),
             []).append(asset)
     linked_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    # Row 1012: the protocols whose name fixes their algorithms, and the SSH and IKE rows.
+    named_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    line_protocols: list[dict[str, Any]] = []
     for (name, version, banned, said, linked), group in sorted(by_protocol.items(),
                                                                key=lambda kv: str(kv[0])):
         label = _protocol_label(group[0]) + (" (forbidden)" if banned else "")
@@ -1427,6 +1506,8 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
             properties.append({"name": f"{NS}linked_by", "value": (
                 "same file: the groups and cipher suites set in the file that pins this "
                 "version; which of them a connection negotiates is not stated by the files")})
+        fixed = implied.fixed(group[0])
+        properties += _said_by_name(fixed, group[0])
         component = {
             "type": "cryptographic-asset",
             # Stable across runs: the same policy in the same state gets the same ref.
@@ -1451,6 +1532,10 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
         components.append(component)
         if linked:
             linked_protocols.append((component, json.loads(linked)))
+        if fixed:
+            named_protocols.append((component, fixed))
+        elif name in ("ssh", "ike") and not banned:
+            line_protocols.append(component)
 
     # A classical TLS group offered as a group of its own, beside or instead of a hybrid.
     # Its own component, so a document from before the fallback was removed and one from
@@ -1787,6 +1872,8 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
         groups = _resolve_refs(link.get("groups", []), held_refs)
         if groups:
             pp["cryptoRefArray"] = groups
+    _link_same_line(line_protocols, components, family_by_ref, in_use_at)
+    implied_components = _implied_components(named_protocols, held_refs)
     cited = sorted({o["location"] for c in components
                     for o in c.get("evidence", {}).get("occurrences", [])
                     if o.get("location") in digests})
@@ -1832,10 +1919,15 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
     document: dict[str, Any] = {
         "bomFormat": "CycloneDX",
         "specVersion": SPEC_VERSION,
-        "serialNumber": _serial(coverage, _findings_digest(scan_result)),
+        # A document that also says what it describes is another document (row 1014).
+        "serialNumber": _serial(coverage, "|".join(
+            [_findings_digest(scan_result), *(x for x in (subject_type, subject_identifier) if x)])),
         "version": 1,
         "metadata": {
             **({"timestamp": timestamp} if timestamp else {}),
+            # Row 1013: the scan reads files and runs no build. The only command that takes a
+            # build's output (`build-gap`) writes no CBOM.
+            "lifecycles": [{"phase": "pre-build"}],
             "tools": {"components": [{
                 "type": "application",
                 "name": instrument["tool"],
@@ -1852,13 +1944,14 @@ def build(scan_result: dict[str, Any]) -> dict[str, Any]:
                 "name": _target_name(coverage),
                 **({"version": (coverage["corpus"].get("pinned_at") or {})["commit"]}
                    if (coverage["corpus"].get("pinned_at") or {}).get("commit") else {}),
+                **subject.fields(subject_type, subject_identifier),
             },
             # Row 976: the scan's headline and its roles, so a reader of the CBOM alone need not
             # rebuild them from the per-algorithm classifications.
             **({"properties": _summary_properties(scan_result["summary"])}
                if scan_result.get("summary") else {}),
         },
-        "components": components + evidence_files,
+        "components": components + implied_components + evidence_files,
         **({"dependencies": hybrid_dependencies} if hybrid_dependencies else {}),
         "compositions": [{
             "aggregate": aggregate,

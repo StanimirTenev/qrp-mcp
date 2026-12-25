@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, jsonout, mandates, profiles, sarif
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, jsonout, mandates, profiles, sarif, subject
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -205,6 +205,25 @@ def export_cbom(
             )
         ),
     ] = "masked",
+    subject_type: Annotated[
+        Literal["product", "deployment", "service", "system"] | None,
+        Field(
+            description=(
+                "What the CBOM describes, as the person says it; never guessed. Written to "
+                "metadata.component as pkic:profile:subjectType. Omit it unless the person said."
+            )
+        ),
+    ] = None,
+    subject_identifier: Annotated[
+        str | None,
+        Field(
+            description=(
+                "The person's identifier of the subject; needs subject_type. A package URL for "
+                "a product (pkg:...), a tag URI (RFC 4151, tag:example.org,2026:...) for a "
+                "deployment, service or system. Any other pair is refused before the scan."
+            )
+        ),
+    ] = None,
 ) -> dict[str, Any]:
     """Scan one directory and return a CycloneDX 1.6 CBOM that carries its own coverage.
 
@@ -233,7 +252,11 @@ def export_cbom(
     An auditor needs the algorithm, the file and the line; the contents of the line
     are not part of the claim being made.
     """
-    return cyclonedx.build(_at_level(scan_directory(path, rust=True), level))
+    refused = subject.problem(subject_type, subject_identifier)
+    if refused:
+        raise ValueError(refused)
+    return cyclonedx.build(_at_level(scan_directory(path, rust=True), level),
+                           subject_type, subject_identifier)
 
 
 @mcp.tool(annotations=_READ_ONLY)
@@ -578,8 +601,17 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                         "name starred out, 'trimmed' nothing. Files and line numbers "
                         "stay in all three. Default: the config file's, else "
                         "masked")
+    if cbom:
+        p.add_argument("--subject-type", choices=subject.TYPES, default=None,
+                       help="what the CBOM describes, written to metadata.component as "
+                            "pkic:profile:subjectType; never guessed")
+        p.add_argument("--subject-identifier", metavar="ID", default=None,
+                       help="its identifier, with --subject-type: a package URL (pkg:...) for a "
+                            "product, a tag URI (RFC 4151, tag:example.org,2026:...) for a "
+                            "deployment, service or system; any other pair is refused before "
+                            "the scan")
     # The CBOM carries no replacement, so a profile would change nothing in it.
-    if not cbom:
+    else:
         p.add_argument("--profile", choices=profiles.names(), default=None,
                        help="whose rules each replacement follows (default: the config "
                             "file's, else nist)")
@@ -615,6 +647,10 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # A path or file name the console cannot encode must not fail the run after the
     # scan has finished.
     sys.stderr.reconfigure(errors="backslashreplace")
+    if cbom:
+        refused = subject.problem(a.subject_type, a.subject_identifier)
+        if refused:
+            p.error(refused)
     if not Path(a.path).expanduser().is_dir():
         p.error(f"not a directory: {a.path}")
     # Normalised once, then used for the check, the write and the message. Checking
@@ -652,10 +688,11 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level and --no-config keeps the whole run in Python.
+    # the path, --out, --level, --no-config and the subject keeps the whole run in Python.
     defaults = vars(p.parse_args([a.path]))
     rust = all(v == defaults[k] for k, v in vars(a).items()
-               if k not in ("path", "out", "level", "no_config"))
+               if k not in ("path", "out", "level", "no_config", "subject_type",
+                            "subject_identifier"))
     try:
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,
@@ -692,7 +729,7 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     result = _at_level(result, level)
     fingerprint = (result.get("findings_fingerprint") or {}).get("sha256")
     if cbom:
-        result = cyclonedx.build(result)
+        result = cyclonedx.build(result, a.subject_type, a.subject_identifier)
     elif a.format == "sarif":
         result = sarif.build(result, keys)
     code = _write(result, out_path, level, fingerprint)
@@ -868,7 +905,10 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
                                code: said in the block, never counted by the gate
        qrp-mcp cbom PATH [--out FILE] [--level full|masked|trimmed]
                     [--config FILE | --no-config] [--baseline FILE] [--write-baseline FILE]
-                               scan a directory and write a CycloneDX 1.6 CBOM
+                    [--subject-type product|deployment|service|system]
+                    [--subject-identifier ID]
+                               scan a directory and write a CycloneDX 1.6 CBOM; ID is a
+                               package URL for a product, a tag URI (RFC 4151) for the others
        PATH/.qrp.toml (profile, level, exclude, baseline, mandate, lead_months) is read
        unless --no-config; the command line wins over it. Inline:
        `qrp:ignore <family> <reason>` or `qrp:ignore-next-line <family> <reason>`

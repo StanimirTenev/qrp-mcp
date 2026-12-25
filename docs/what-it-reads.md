@@ -7,7 +7,7 @@
 | Tool | What it does |
 | --- | --- |
 | `scan_repo(path, level, profile)` | Scans a directory's source, CI/CD configs and infrastructure-as-code; returns findings, a summary, and the coverage block below |
-| `export_cbom(path, level)` | The same reading as a CycloneDX 1.6 CBOM, with the coverage block inside it |
+| `export_cbom(path, level, subject_type, subject_identifier)` | The same reading as a CycloneDX 1.6 CBOM, with the coverage block inside it; the last two say what the document describes ([cbom.md](cbom.md)) |
 | `compare_coverage(first, second)` | Whether two scans produced numbers that can be compared at all |
 | `prove_closure(before, after)` | Which findings a change actually closed, from two saved scans of one tree — only if the two runs can be compared for it |
 | `list_algorithms()` | The algorithm families the server recognises and how each is classified |

@@ -10,7 +10,7 @@ names, and the qrp-mcp version it follows is `PORT_OF` in `src/lib.rs`.
 
 ```
 qrpscan scan <tree> [--out FILE]   # the scan result as JSON
-qrpscan cbom <tree> [--out FILE]   # a CycloneDX 1.6 CBOM
+qrpscan cbom <tree> [--out FILE]   # a CycloneDX 1.6 CBOM; --subject-type and --subject-identifier as in qrp-mcp cbom
 ```
 
 As a library: `qrpscan::scan::scan_repo(path)` and `qrpscan::coverage::document(...)`.

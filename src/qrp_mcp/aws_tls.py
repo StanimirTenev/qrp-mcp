@@ -83,6 +83,74 @@ POLICIES: dict[str, tuple[tuple[str, ...], bool, bool]] = {
     for name, versions, pq, rsa in (row.split() for row in _TABLE.strip().splitlines())
 }
 
+# The cipher suites of each policy (ZA-OPRAVYANE row 1012): AWS's "Ciphers by policy" tables and
+# the IANA names beside them in "Policies by cipher", describe-ssl-policies for ALB and NLB, read
+# 25 Dec 2026 and generated from the pages (the two agree on every policy they both list). A
+# letter is one suite, or its ECDSA and RSA pair.
+SUITES_SOURCE = ('AWS, "Security policies for your Application Load Balancer" and "... Network '
+                 'Load Balancer", Ciphers by policy (describe-ssl-policies, read 25.12.2026)')
+# "The hybrid post-quantum policies support" these three (both pages).
+PQ_GROUPS = ("X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024")
+_SUITE_CODES = {
+    "a": ["TLS_AES_128_GCM_SHA256"], "b": ["TLS_AES_256_GCM_SHA384"],
+    "c": ["TLS_CHACHA20_POLY1305_SHA256"],
+    **{code: [f"TLS_ECDHE_ECDSA_WITH_{rest}", f"TLS_ECDHE_RSA_WITH_{rest}"] for code, rest in (
+        ("g", "AES_128_GCM_SHA256"), ("G", "AES_256_GCM_SHA384"), ("s", "AES_128_CBC_SHA256"),
+        ("S", "AES_256_CBC_SHA384"), ("h", "AES_128_CBC_SHA"), ("H", "AES_256_CBC_SHA"))},
+    **{code: [f"TLS_RSA_WITH_{rest}"] for code, rest in (
+        ("r", "AES_128_GCM_SHA256"), ("R", "AES_256_GCM_SHA384"), ("q", "AES_128_CBC_SHA256"),
+        ("Q", "AES_256_CBC_SHA256"), ("p", "AES_128_CBC_SHA"), ("P", "AES_256_CBC_SHA"))},
+}
+SUITES: dict[str, list[str]] = {
+    f"ELBSecurityPolicy-{row.split()[0]}": [s for c in row.split()[1] for s in _SUITE_CODES[c]]
+    for row in """
+TLS13-1-3-2021-06 abc
+TLS13-1-3-PQ-2025-09 abc
+TLS13-1-2-2021-06 abcgGsS
+TLS13-1-2-PQ-2025-09 abcgGsS
+TLS13-1-2-Res-2021-06 abcgG
+TLS13-1-2-Res-PQ-2025-09 abcgG
+TLS13-1-2-Ext2-2021-06 abcgGsShHrRqQpP
+TLS13-1-2-Ext2-PQ-2025-09 abcgGsShHrRqQpP
+TLS13-1-1-2021-06 abcgGsShHrRqQpP
+TLS13-1-0-2021-06 abcgGsShHrRqQpP
+TLS13-1-0-PQ-2025-09 abcgGsShHrRqQpP
+TLS13-1-2-Ext1-2021-06 abcgGsSrRqQ
+TLS13-1-2-Ext1-PQ-2025-09 abcgGsSrRqQ
+TLS-1-2-Ext-2018-06 gGsShHrRqQpP
+TLS-1-1-2017-01 gGsShHrRqQpP
+2016-08 gGsShHrRqQpP
+2015-05 gGsShHrRqQpP
+TLS-1-2-2017-01 gGsSrRqQ
+TLS13-1-3-FIPS-2023-04 ab
+TLS13-1-3-FIPS-PQ-2025-09 ab
+TLS13-1-2-FIPS-2023-04 abgGsS
+TLS13-1-2-FIPS-PQ-2025-09 abgGsS
+TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07 abgGsS
+TLS13-1-2-Res-FIPS-2023-04 abgG
+TLS13-1-2-Res-FIPS-PQ-2025-09 abgG
+TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07 abgG
+TLS13-1-2-Ext2-FIPS-2023-04 abgGsShHrRqQpP
+TLS13-1-2-Ext2-FIPS-PQ-2025-09 abgGsShHrRqQpP
+TLS13-1-1-FIPS-2023-04 abgGsShHrRqQpP
+TLS13-1-0-FIPS-2023-04 abgGsShHrRqQpP
+TLS13-1-0-FIPS-PQ-2025-09 abgGsShHrRqQpP
+TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07 abgGsShHrRqQpP
+TLS13-1-2-Ext1-FIPS-2023-04 abgGsSrRqQ
+TLS13-1-2-Ext1-FIPS-PQ-2025-09 abgGsSrRqQ
+TLS13-1-2-Ext0-FIPS-2023-04 abgGsShH
+TLS13-1-2-Ext0-FIPS-PQ-2025-09 abgGsShH
+TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07 abgGsShH
+TLS13-1-3-RFC9151-FIPS-2023-07 b
+TLS13-1-2-RFC9151-FIPS-2023-07 bG
+TLS13-1-2-Ext0-RFC9151-FIPS-2023-07 bGR
+FS-1-2-Res-2020-10 gG
+FS-1-2-Res-2019-08 gGsS
+FS-1-2-2019-08 gGsShH
+FS-1-1-2019-08 gGsShH
+FS-2018-06 gGsShH
+""".strip().splitlines()}
+
 DEFAULT_POLICY = "ELBSecurityPolicy-2016-08"
 DEFAULT_APPLIED = "default applied because ssl_policy is absent"
 

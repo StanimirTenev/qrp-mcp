@@ -78,6 +78,53 @@ POLICIES["ECC_curve25519_ChaCha20Poly1305"] = (("Ed25519", "X25519"), _DEPRECATE
 POLICIES["ECC_curve448_ChaCha20Poly1305"] = (("Ed448", "X448"), _DEPRECATED,
                                              "Ed448 signatures, X448 (interim name)")
 
+# What each policy fixes on both sides, symmetric and hash included (ZA-OPRAVYANE row 1012):
+# the algorithm part of its conformance units in the same database (export/xml/171, read again
+# 25 Dec 2026, sha256 4d4f4b45...481e), generated from the file, not typed. Columns, by unit:
+# AsymmetricSignatureAlgorithm_, AsymmetricEncryptionAlgorithm_, EphemeralKeyAlgorithm_,
+# KeyDerivationAlgorithm_, SymmetricEncryptionAlgorithm_, SymmetricSignatureAlgorithm_.
+# "None" is the database's word, "-" a policy with no such unit. Not carried: the certificate
+# units (key, signature, thumbprint), which allow more than one size. Two rows are the
+# database's alone: RSA_DH_* list RSA-OAEP-SHA2-256, which the .NET stack does not use, and
+# ECC_curve448_AesGcm/_ChaChaPoly HKDF-SHA2-384, where the .NET stack has SHA-256.
+UNITS_SOURCE = ("OPC Foundation profile database, UACore 1.05, conformance units of the "
+                "SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)")
+_ROLES = ("asymmetric_signature", "asymmetric_encryption", "ephemeral_key", "key_derivation",
+          "symmetric_encryption", "symmetric_signature")
+UNITS: dict[str, dict[str, str]] = {
+    row.split()[0]: dict(zip(_ROLES, row.split()[1:])) for row in """
+None None None - None None None
+Basic128Rsa15 RSA-PKCS15-SHA1 RSA-PKCS15 None P-SHA1 AES128-CBC HMAC-SHA1
+Basic256 RSA-PKCS15-SHA1 RSA-OAEP-SHA1 None P-SHA1 AES256-CBC HMAC-SHA1
+Basic256Sha256 RSA-PKCS15-SHA2-256 RSA-OAEP-SHA1 None P-SHA2-256 AES256-CBC HMAC-SHA2-256
+Aes128_Sha256_RsaOaep RSA-PKCS15-SHA2-256 RSA-OAEP-SHA1 None P-SHA2-256 AES128-CBC HMAC-SHA2-256
+Aes256_Sha256_RsaPss RSA-PSS-SHA2-256 RSA-OAEP-SHA2-256 None P-SHA2-256 AES256-CBC HMAC-SHA2-256
+ECC_brainpoolP256r1 ECDSA-SHA2-256 None ECC-brainpoolP256r1 HKDF-SHA2-256 AES128-CBC HMAC-SHA2-256
+ECC_brainpoolP256r1_AesGcm ECDSA-SHA2-256 None ECC-brainpoolP256r1 HKDF-SHA2-256 AES128-GCM AES128-GCM
+ECC_brainpoolP256r1_ChaChaPoly ECDSA-SHA2-256 None ECC-brainpoolP256r1 HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_brainpoolP384r1 ECDSA-SHA2-384 None ECC-brainpoolP384r1 HKDF-SHA2-384 AES256-CBC HMAC-SHA2-384
+ECC_brainpoolP384r1_AesGcm ECDSA-SHA2-384 None ECC-brainpoolP384r1 HKDF-SHA2-384 AES256-GCM AES256-GCM
+ECC_brainpoolP384r1_ChaChaPoly ECDSA-SHA2-384 None ECC-brainpoolP384r1 HKDF-SHA2-384 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_curve25519 PureEdDSA-25519 None ECC-curve25519 HKDF-SHA2-256 ChaCha20Poly1305 Poly1305
+ECC_curve25519_AesGcm PureEdDSA-25519 None ECC-curve25519 HKDF-SHA2-256 AES128-GCM AES128-GCM
+ECC_curve25519_ChaCha20Poly1305 PureEdDSA-25519 None ECC-curve25519 HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_curve25519_ChaChaPoly PureEdDSA-25519 None ECC-curve25519 HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_curve448 PureEdDSA-448 None ECC-curve448 HKDF-SHA2-256 ChaCha20Poly1305 Poly1305
+ECC_curve448_AesGcm PureEdDSA-448 None ECC-curve448 HKDF-SHA2-384 AES256-GCM AES256-GCM
+ECC_curve448_ChaCha20Poly1305 PureEdDSA-448 None ECC-curve448 HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_curve448_ChaChaPoly PureEdDSA-448 None ECC-curve448 HKDF-SHA2-384 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_nistP256 ECDSA-SHA2-256 None ECC-nistP256 HKDF-SHA2-256 AES128-CBC HMAC-SHA2-256
+ECC_nistP256_AesGcm ECDSA-SHA2-256 None ECC-nistP256 HKDF-SHA2-256 AES128-GCM AES128-GCM
+ECC_nistP256_ChaChaPoly ECDSA-SHA2-256 None ECC-nistP256 HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+ECC_nistP384 ECDSA-SHA2-384 None ECC-nistP384 HKDF-SHA2-384 AES256-CBC HMAC-SHA2-384
+ECC_nistP384_AesGcm ECDSA-SHA2-384 None ECC-nistP384 HKDF-SHA2-384 AES256-GCM AES256-GCM
+ECC_nistP384_ChaChaPoly ECDSA-SHA2-384 None ECC-nistP384 HKDF-SHA2-384 ChaCha20Poly1305 ChaCha20Poly1305
+RSA_DH_AesGcm RSA-PKCS15-SHA2-256 RSA-OAEP-SHA2-256 RSADH HKDF-SHA2-256 AES128-GCM AES128-GCM
+RSA_DH_ChaChaPoly RSA-PKCS15-SHA2-256 RSA-OAEP-SHA2-256 RSADH HKDF-SHA2-256 ChaCha20Poly1305 ChaCha20Poly1305
+PubSub-Aes128-CTR None None - - AES128-CTR HMAC-SHA2-256
+PubSub-Aes256-CTR None None - - AES256-CTR HMAC-SHA2-256
+""".strip().splitlines()}
+
 # Spellings the stacks use that the database does not. Mapped to a policy only where
 # the stack's source shows which one: open62541's JSON parser maps `EccNistP256` to
 # ECC_nistP256, and node-opcua's `PubSub_Aes128_CTR` is the PubSub policy with
