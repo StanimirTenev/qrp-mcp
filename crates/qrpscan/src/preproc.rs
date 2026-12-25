@@ -28,7 +28,7 @@ fn is_c_suffix(s: &str) -> bool {
 }
 
 /// `Path(path).suffix.lower()`
-fn suffix_lower(path: &str) -> String {
+pub(crate) fn suffix_lower(path: &str) -> String {
     crate::claim::suffix(path.rsplit('/').next().unwrap_or("")).to_lowercase()
 }
 
@@ -1383,7 +1383,7 @@ fn c_body_lines(text: &str) -> HashSet<usize> {
 /// `mark_offered`: `offered` on the active rows of these detector names whose line only offers the
 /// algorithm (a constant, a C declaration at file scope or a function's header line, a parameter
 /// set the standard does not define).
-pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, root: &Path) {
+pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, files_read: &[String], root: &Path) {
     let r = rx();
     let mut by_file: Vec<(String, Vec<usize>)> = vec![];
     let mut at: HashMap<String, usize> = HashMap::new();
@@ -1397,12 +1397,15 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, root: &Pa
             by_file[k].1.push(i);
         }
     }
+    // What declared.rs reads: file, its text, its rows.
+    let mut undecided: Vec<(String, String, Vec<usize>)> = vec![];
     for (path, items) in by_file {
         let Some(text) = read_text(root, &path) else { continue };
         let lines: Vec<&str> = text.split('\n').collect();
         let suffix = suffix_lower(&path);
         let c_file = is_c_suffix(&suffix);
         let mut body: Option<HashSet<usize>> = None;
+        let mut rest: Vec<usize> = vec![];
         for i in items {
             let n = findings[i].line;
             if !(0 < n && n <= lines.len()) {
@@ -1457,8 +1460,17 @@ pub fn mark_offered(findings: &mut [Finding], names: &HashSet<String>, root: &Pa
             if let Some(s) = shape {
                 // qrp-mcp 0.59.1: `setdefault` -- a PKCS#11 constant (row 960) keeps its `constant`.
                 findings[i].extra.entry("offered").or_insert_with(|| json!(s));
+            } else if !crate::post::truthy(findings[i].extra.get("offered")) && (c_file || suffix == ".json" || CONST_LANGUAGES.contains(&suffix.as_str())) {
+                rest.push(i);
             }
         }
+        drop(lines);
+        if !rest.is_empty() {
+            undecided.push((path, text, rest));
+        }
+    }
+    if !undecided.is_empty() {
+        crate::declared::mark(findings, &undecided, files_read, root);
     }
 }
 

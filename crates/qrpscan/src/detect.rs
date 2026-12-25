@@ -200,6 +200,11 @@ fn engine() -> &'static Engine {
     })
 }
 
+/// Whether a pattern of this algorithm matches the text (`declared.py`: `_patterns`).
+pub(crate) fn names_algorithm(algorithm: &str, text: &str) -> bool {
+    engine().rules.iter().any(|r| r.algorithm == algorithm && r.compiled().0.is_match(text).unwrap_or(false))
+}
+
 pub(crate) type Spans = Vec<(usize, usize)>;
 
 pub(crate) fn in_spans(pos: usize, spans: &Spans) -> bool {

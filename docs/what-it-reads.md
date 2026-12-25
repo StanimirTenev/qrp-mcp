@@ -895,9 +895,19 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   active; `#ifndef X_NO_Y` is off where the same file defines `X_NO_Y`.
 - **Not built by default, only offered** (rows 892, 852, 851): a post-quantum family with no active
   line, or whose every active line only offers it (`offered`: `constant`, `file_scope`,
-  `function_header`, `parameter_set_not_in_standard`), keeps its finding with
+  `function_header`, `parameter_set_not_in_standard`, `declared_only`, `display_text`,
+  `word_list`), keeps its finding with
   `not_built_by_default` or `available_not_ready` and is left out of `pqc_readiness` and
   `by_role`. `broken_pqc_count` leaves such a family out too.
+- **Only declared or shown** (rows 1017, 892): `declared_only` is a variable set to one string
+  literal whose name no file the scan read refers to, or only a print or log call;
+  `display_text` is the value of a display key (`label`, `title`, `caption`, `description`,
+  `tooltip`, `placeholder`, `help`, `message`, `text`, a display name) in a dict, a JSON object
+  or a keyword argument; `word_list` is an element of a list whose name selects no algorithm
+  (`words`, `stopwords`; under another such name only where the code does not read the list).
+  Read in Java, Kotlin, Scala, C#, TypeScript, JavaScript, Go, Python, Swift, Rust, PHP, Ruby and
+  C function bodies. An attribute, a class field, a parameter's default, a list named `groups` or
+  `kems`, a configuration value, and a name that occurs anywhere else outside a comment stay uses.
 - **Switched off** (rows 835, 857, 874, 902, 703, 658): `#undef X`/`#define X 0` for a switch,
   CMake `-DX=OFF`, `set(X OFF)`, `option(X ... OFF)`, `option(X "...")`,
   `cmake_dependent_option(X ... OFF ...)`, `#define X_NO_Y 1`/`-DX_NO_Y=1`, Botan

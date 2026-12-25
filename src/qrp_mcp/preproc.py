@@ -30,7 +30,7 @@ import functools
 import re
 from pathlib import Path
 from typing import Any
-from . import pathname
+from . import declared, pathname
 
 ACTIVE, CONDITIONAL, OFF = "active", "conditional", "off"
 
@@ -796,6 +796,11 @@ OFFERED_SHAPES = {
     "function_header": "the header line of a C function definition (what it offers; its body says "
                        "what it uses)",
     "parameter_set_not_in_standard": "a parameter set FIPS 203/204 do not define (`ML-KEM-9999`)",
+    # Rows 1017 and 892 (declared.py).
+    "declared_only": "a variable set to one string literal that no file read refers to, or only a "
+                     "print or log call (`display_label = \"ML-KEM-768\"`)",
+    "display_text": "the value of a display key (`label`, `title`, `help` ...)",
+    "word_list": "an element of a list whose name selects no algorithm (`words`, `stopwords`)",
 }
 
 _STRINGS = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])\'')
@@ -888,6 +893,8 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                 and item.get("evidence_kind") not in ("comment", "ban")
                 and item.get("build_state", ACTIVE) == ACTIVE):
             by_file.setdefault(str(item.get("path", "")), []).append(item)
+    undecided: dict[str, list[dict[str, Any]]] = {}    # what declared.py reads, by file
+    texts: dict[str, str] = {}
     for path, items in by_file.items():
         try:
             text = (repo_path / path).read_bytes().decode("utf-8", "replace")
@@ -937,6 +944,12 @@ def mark_offered(repo_path: Path, scan_result: dict[str, Any], names: set[str]) 
                         shape = "constant"
             if shape:
                 item.setdefault("offered", shape)
+            elif not item.get("offered") and (c_file or suffix in _CONST_LANGUAGES
+                                              or suffix == ".json"):
+                undecided.setdefault(path, []).append(item)
+                texts[path] = text
+    if undecided:
+        declared.mark(repo_path, undecided, texts, scan_result.get("files_read") or [])
 
 
 # Row 960: a PKCS#11 constant's definition -- `#define CKM_RSA_PKCS 0x00000001UL`, `CKK_EC = 3,`,

@@ -1,0 +1,5739 @@
+[
+ {
+  "name": "zip_plain",
+  "ready": false,
+  "files": {
+   "a.py": "display_label = \"no label\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [],
+  "available_not_ready": {}
+ },
+ {
+  "name": "zip_label",
+  "ready": false,
+  "files": {
+   "a.py": "display_label = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "display_label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "zip_comment",
+  "ready": false,
+  "files": {
+   "a.py": "# ML-KEM-768\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "# ML-KEM-768",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "comment",
+    "parameter_set": "768",
+    "confidence": "low",
+    "confidence_basis": "comment: named, not used"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "zip_log",
+  "ready": false,
+  "files": {
+   "a.py": "print(\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "print(\"ML-KEM-768\")",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "comment",
+    "parameter_set": "768",
+    "confidence": "low",
+    "confidence_basis": "comment: named, not used"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "py_indented",
+  "ready": false,
+  "files": {
+   "a.py": "def f():\n    display_label = \"ML-KEM-768\"\n    return 1\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "display_label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_comment",
+  "ready": false,
+  "files": {
+   "a.py": "display_label = \"ML-KEM-768\"  # display_label is shown\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "display_label = \"ML-KEM-768\"  # display_label is shown",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_single",
+  "ready": false,
+  "files": {
+   "a.py": "display_label = 'ML-KEM-768'\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "display_label = 'ML-KEM-768'",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_typed",
+  "ready": false,
+  "files": {
+   "a.py": "label: str = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label: str = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_printed",
+  "ready": false,
+  "files": {
+   "a.py": "label = \"ML-KEM-768\"\nprint(label)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_printed_fstring",
+  "ready": false,
+  "files": {
+   "a.py": "label = \"ML-KEM-768\"\nprint(f\"alg: {label}\", 1)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_logged",
+  "ready": false,
+  "files": {
+   "a.py": "import logging\nlogger = logging.getLogger()\ndef f():\n    label = \"ML-KEM-768\"\n    logger.info(\"uses %s\", label)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 4,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_upper_printed",
+  "ready": false,
+  "files": {
+   "a.py": "LABEL = \"ML-KEM-768\"\nprint(LABEL)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "LABEL = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_twice",
+  "ready": false,
+  "files": {
+   "a.py": "label = \"ML-KEM-512\"\nlabel = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-512\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "512",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (2 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "py_read_in_prose_only",
+  "ready": false,
+  "files": {
+   "a.py": "label = \"ML-KEM-768\"\n",
+   "README.md": "the label\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "1 of 2 files were not read (50.0% read); see coverage.not_examined"
+    ]
+   },
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "not_established"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js",
+  "ready": false,
+  "files": {
+   "a.js": "const label = \"ML-KEM-768\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js_indented",
+  "ready": false,
+  "files": {
+   "a.mjs": "function f() {\n  let label = 'ML-KEM-768' // shown\n  return 1\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.mjs",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "let label = 'ML-KEM-768' // shown",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js_logged",
+  "ready": false,
+  "files": {
+   "a.js": "const label = `ML-KEM-768`;\nconsole.log(\"alg\", label);\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const label = `ML-KEM-768`;",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "ts",
+  "ready": false,
+  "files": {
+   "a.ts": "const label: string = \"ML-KEM-768\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.ts",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const label: string = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "ts_export",
+  "ready": false,
+  "files": {
+   "a.ts": "export const label = 'ML-KEM-768';\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.ts",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "export const label = 'ML-KEM-768';",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "java",
+  "ready": false,
+  "files": {
+   "A.java": "class A { void f() {\n  String label = \"ML-KEM-768\";\n} }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "String label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "java_final",
+  "ready": false,
+  "files": {
+   "A.java": "class A {\n  void f() {\n    final String label = \"ML-KEM-768\"; // x\n    System.out.println(label);\n  }\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "final String label = \"ML-KEM-768\"; // x",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "java_static",
+  "ready": false,
+  "files": {
+   "A.java": "class A {\n  private static final String label = \"ML-KEM-768\";\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "private static final String label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "kotlin",
+  "ready": false,
+  "files": {
+   "a.kt": "fun f() {\n    val label = \"ML-KEM-768\"\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.kt",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "val label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "kotlin_typed",
+  "ready": false,
+  "files": {
+   "a.kt": "fun f() {\n    val label: String = \"ML-KEM-768\"\n    println(label)\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.kt",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "val label: String = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "scala",
+  "ready": false,
+  "files": {
+   "A.scala": "def f() = {\n  val label = \"ML-KEM-768\"\n  1\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.scala",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "val label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "swift",
+  "ready": false,
+  "files": {
+   "a.swift": "func f() {\n    let label = \"ML-KEM-768\"\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.swift",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "let label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "swift_typed",
+  "ready": false,
+  "files": {
+   "a.swift": "let label: String = \"ML-KEM-768\"\nprint(label)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.swift",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "let label: String = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "go",
+  "ready": false,
+  "files": {
+   "a.go": "package a\nfunc f() {\n\tlabel := \"ML-KEM-768\"\n\t_ = 1\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label := \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "go_var",
+  "ready": false,
+  "files": {
+   "a.go": "package a\nimport \"fmt\"\nfunc f() {\n\tvar label string = \"ML-KEM-768\"\n\tfmt.Println(label)\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 4,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "var label string = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rust",
+  "ready": false,
+  "files": {
+   "a.rs": "fn f() {\n    let label = \"ML-KEM-768\";\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "let label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rust_typed",
+  "ready": false,
+  "files": {
+   "a.rs": "const label: &'static str = \"ML-KEM-768\";\nfn f() {\n    println!(\"{}\", label);\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const label: &'static str = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "cs",
+  "ready": false,
+  "files": {
+   "a.cs": "class A { void F() {\n  var label = \"ML-KEM-768\";\n} }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.cs",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "var label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "cs_typed",
+  "ready": false,
+  "files": {
+   "a.cs": "class A {\n  void F() {\n    string label = \"ML-KEM-768\"; // x\n    Console.WriteLine(label);\n  }\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.cs",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "string label = \"ML-KEM-768\"; // x",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rb",
+  "ready": false,
+  "files": {
+   "a.rb": "label = 'ML-KEM-768'\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rb",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = 'ML-KEM-768'",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rb_puts",
+  "ready": false,
+  "files": {
+   "a.rb": "def f\n  label = \"ML-KEM-768\"\n  puts label\nend\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rb",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "php",
+  "ready": false,
+  "files": {
+   "a.php": "<?php\n$label = \"ML-KEM-768\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.php",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "$label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "php_echo",
+  "ready": false,
+  "files": {
+   "a.php": "<?php\nfunction f() {\n  $label = 'ML-KEM-768'; # x\n  echo $label;\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.php",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "$label = 'ML-KEM-768'; # x",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "c",
+  "ready": false,
+  "files": {
+   "a.c": "void f(void) {\n  const char *label = \"ML-KEM-768\";\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.c",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const char *label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "build_state": "active",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "c_array",
+  "ready": false,
+  "files": {
+   "a.c": "void f(void)\n{\n    char label[] = \"ML-KEM-768\"; /* x */\n    printf(\"%s\\n\", label);\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.c",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "char label[] = \"ML-KEM-768\"; /* x */",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "build_state": "active",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "cpp",
+  "ready": false,
+  "files": {
+   "a.cpp": "void f() {\n  std::string label = \"ML-KEM-768\";\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.cpp",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "std::string label = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "build_state": "active",
+    "offered": "declared_only",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 declared_only): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "dict",
+  "ready": false,
+  "files": {
+   "a.py": "row = {\"label\": \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "row = {\"label\": \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "dict_lines",
+  "ready": false,
+  "files": {
+   "a.py": "row = {\n    'title': 'ML-KEM-768',  # shown\n    'n': 1,\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "'title': 'ML-KEM-768',  # shown",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "dict_read",
+  "ready": false,
+  "files": {
+   "a.py": "row = {\"label\": \"ML-KEM-768\", \"n\": 1}\nshow(row[\"label\"])\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "row = {\"label\": \"ML-KEM-768\", \"n\": 1}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "keyword",
+  "ready": false,
+  "files": {
+   "a.py": "Button(label=\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "Button(label=\"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "keyword_lines",
+  "ready": false,
+  "files": {
+   "a.py": "Button(\n    1,\n    tooltip='ML-KEM-768'\n)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "tooltip='ML-KEM-768'",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "argparse_help",
+  "ready": false,
+  "files": {
+   "a.py": "p.add_argument(\"--x\", help=\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "p.add_argument(\"--x\", help=\"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "json",
+  "ready": false,
+  "files": {
+   "a.json": "{\"title\": \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.json",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "{\"title\": \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "json_lines",
+  "ready": false,
+  "files": {
+   "a.json": "{\n  \"n\": 1,\n  \"description\": \"ML-KEM-768\"\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.json",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "\"description\": \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js_object",
+  "ready": false,
+  "files": {
+   "a.js": "const row = { label: \"ML-KEM-768\", n: 1 };\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const row = { label: \"ML-KEM-768\", n: 1 };",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js_object_lines",
+  "ready": false,
+  "files": {
+   "a.js": "show({\n  helpText: 'ML-KEM-768',\n});\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "helpText: 'ML-KEM-768',",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rb_symbol",
+  "ready": false,
+  "files": {
+   "a.rb": "row = { :label => 'ML-KEM-768' }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rb",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "row = { :label => 'ML-KEM-768' }",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rb_keyword",
+  "ready": false,
+  "files": {
+   "a.rb": "button(label: \"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rb",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "button(label: \"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "php_array",
+  "ready": false,
+  "files": {
+   "a.php": "<?php\n$row = ['label' => 'ML-KEM-768'];\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.php",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "$row = ['label' => 'ML-KEM-768'];",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "swift_argument",
+  "ready": false,
+  "files": {
+   "a.swift": "Text(label: \"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.swift",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "Text(label: \"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "kotlin_argument",
+  "ready": false,
+  "files": {
+   "a.kt": "fun f() {\n    Button(text = \"ML-KEM-768\")\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.kt",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "Button(text = \"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "go_struct",
+  "ready": false,
+  "files": {
+   "a.go": "package a\nvar x = Row{Label: \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "var x = Row{Label: \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "display_text",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 display_text): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "list",
+  "ready": false,
+  "files": {
+   "a.py": "words = [\"and\", \"ML-KEM-768\", \"or\"]\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "words = [\"and\", \"ML-KEM-768\", \"or\"]",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "list_lines",
+  "ready": false,
+  "files": {
+   "a.py": "stopwords = [\n    'and',\n    'ML-KEM-768',  # x\n]\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "'ML-KEM-768',  # x",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "list_read",
+  "ready": false,
+  "files": {
+   "a.py": "words = [\"and\", \"ML-KEM-768\"]\nfor w in words:\n    count(w)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "words = [\"and\", \"ML-KEM-768\"]",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "list_other_name",
+  "ready": false,
+  "files": {
+   "a.py": "colours = (\"red\", \"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "colours = (\"red\", \"ML-KEM-768\")",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "js_list",
+  "ready": false,
+  "files": {
+   "a.js": "const words = ['and', 'ML-KEM-768'];\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const words = ['and', 'ML-KEM-768'];",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "java_list",
+  "ready": false,
+  "files": {
+   "A.java": "class A { void f() {\n  String[] words = {\"and\", \"ML-KEM-768\"};\n} }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "String[] words = {\"and\", \"ML-KEM-768\"};",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "go_list",
+  "ready": false,
+  "files": {
+   "a.go": "package a\nfunc f() {\n\twords := []string{\"and\", \"ML-KEM-768\"}\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "words := []string{\"and\", \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "rust_list",
+  "ready": false,
+  "files": {
+   "a.rs": "fn f() {\n    let words = vec![\"and\", \"ML-KEM-768\"];\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "let words = vec![\"and\", \"ML-KEM-768\"];",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "offered": "word_list",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {
+   "ML-KEM": "ML-KEM is only offered on the active lines the scan read (1 word_list): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+  }
+ },
+ {
+  "name": "zip_call",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nkem = oqs.KeyEncapsulation(\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem = oqs.KeyEncapsulation(\"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "provider": "liboqs",
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "call_indented",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\ndef f():\n    return oqs.KeyEncapsulation('ML-KEM-768')  # x\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "return oqs.KeyEncapsulation('ML-KEM-768')  # x",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "provider": "liboqs",
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nalg = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_printed_too",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nalg = \"ML-KEM-768\"\nprint(alg)\nkem = oqs.KeyEncapsulation(alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_in_a_printed_call",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nalg = \"ML-KEM-768\"\nprint(oqs.KeyEncapsulation(alg))\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_in_a_printed_template",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nalg = \"ML-KEM-768\"\nprint(f\"{oqs.KeyEncapsulation(alg)}\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_display_name",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nlabel = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(label)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "label = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_after_else",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\nif x: alg = \"ML-KEM-512\"\nelse: alg = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "if x: alg = \"ML-KEM-512\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "512",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "else: alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_other_file",
+  "ready": true,
+  "files": {
+   "cfg.py": "kem_alg = \"ML-KEM-768\"\n",
+   "m.py": "import oqs, cfg\nkem = oqs.KeyEncapsulation(cfg.kem_alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "cfg.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem_alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code",
+    "reached_from": [
+     "m.py:1"
+    ],
+    "reached_from_count": 1,
+    "reached": "reached from 1 place(s) in other files read, the first ten in reached_from -- a call of the function or class this line is in, or, for a line at module level or a name imported and not called, the import: static, by import and name; a call through another name, a re-export, importlib or a module outside the tree is not followed, so the list can be short; and an import is matched by name only, so a place can be wrong: `import jwt` meant for an installed module beside a local jwt.py of the same name is linked to the local file"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_by_getattr",
+  "ready": true,
+  "files": {
+   "cfg.py": "kem_alg = \"ML-KEM-768\"\n",
+   "m.py": "import oqs, cfg\nkem = oqs.KeyEncapsulation(getattr(cfg, \"kem_alg\"))\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "cfg.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem_alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code",
+    "reached_from": [
+     "m.py:1"
+    ],
+    "reached_from_count": 1,
+    "reached": "reached from 1 place(s) in other files read, the first ten in reached_from -- a call of the function or class this line is in, or, for a line at module level or a name imported and not called, the import: static, by import and name; a call through another name, a re-export, importlib or a module outside the tree is not followed, so the list can be short; and an import is matched by name only, so a place can be wrong: `import jwt` meant for an installed module beside a local jwt.py of the same name is linked to the local file"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "var_other_file_utf16",
+  "ready": true,
+  "files": {
+   "a.cs": "static class A {\n  public static string kemAlg = \"ML-KEM-768\";\n}\n",
+   "b.cs": "utf16:class B { void F() { Use(A.kemAlg); } }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.cs",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "public static string kemAlg = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "attribute",
+  "ready": true,
+  "files": {
+   "a.py": "class A:\n    def __init__(self):\n        self.alg = \"ML-KEM-768\"\n        self.k = K(self.alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "self.alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "attribute_alone",
+  "ready": true,
+  "files": {
+   "a.py": "class A:\n    def __init__(self):\n        self.alg = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "self.alg = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "class_attribute",
+  "ready": true,
+  "files": {
+   "a.py": "class A(Base):\n    \"\"\"x\"\"\"\n\n    algorithm = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 4,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "algorithm = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "java_field",
+  "ready": true,
+  "files": {
+   "A.java": "class A extends Base {\n  protected String algorithm = \"ML-KEM-768\";\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "protected String algorithm = \"ML-KEM-768\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "last_argument",
+  "ready": true,
+  "files": {
+   "a.py": "kem = make(\n    alg=\"ML-KEM-768\"\n)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg=\"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "default_argument",
+  "ready": true,
+  "files": {
+   "a.py": "def f(label=\"ML-KEM-768\"):\n    return K(label)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "def f(label=\"ML-KEM-768\"):",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "default_argument_lines",
+  "ready": true,
+  "files": {
+   "a.py": "def f(\n    text=\"ML-KEM-768\",\n):\n    return K(text)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "text=\"ML-KEM-768\",",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "key_label_of_a_kem",
+  "ready": true,
+  "files": {
+   "a.py": "k = KeyEncapsulation(label=\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "k = KeyEncapsulation(label=\"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "dict_alg",
+  "ready": true,
+  "files": {
+   "a.py": "row = {\"alg\": \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "row = {\"alg\": \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "dict_alg_beside_label",
+  "ready": true,
+  "files": {
+   "a.py": "row = {\"label\": \"ML-KEM-768\", \"alg\": \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "row = {\"label\": \"ML-KEM-768\", \"alg\": \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "webcrypto_name",
+  "ready": true,
+  "files": {
+   "a.js": "const a = { name: \"ML-KEM-768\" };\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const a = { name: \"ML-KEM-768\" };",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "keyword_alg",
+  "ready": true,
+  "files": {
+   "a.py": "Thing(algorithm=\"ML-KEM-768\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "Thing(algorithm=\"ML-KEM-768\")",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "keyword_group",
+  "ready": true,
+  "files": {
+   "a.py": "Thing(\n    group='ML-KEM-768',\n)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "group='ML-KEM-768',",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "json_alg",
+  "ready": true,
+  "files": {
+   "a.json": "{\"kem\": \"ML-KEM-768\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.json",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "{\"kem\": \"ML-KEM-768\"}",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "json_alg_lines",
+  "ready": true,
+  "files": {
+   "a.json": "{\n  \"title\": \"x\",\n  \"algorithm\": \"ML-KEM-768\"\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.json",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "\"algorithm\": \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "list_groups",
+  "ready": true,
+  "files": {
+   "a.py": "groups = [\"ML-KEM-768\"]\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "groups = [\"ML-KEM-768\"]",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "list_supported",
+  "ready": true,
+  "files": {
+   "a.py": "supported_groups = [\n    'ML-KEM-768',\n]\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "'ML-KEM-768',",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "list_kems",
+  "ready": true,
+  "files": {
+   "a.js": "const kems = [\"ML-KEM-768\"];\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const kems = [\"ML-KEM-768\"];",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "list_passed",
+  "ready": true,
+  "files": {
+   "a.py": "use([\"ML-KEM-768\"])\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "use([\"ML-KEM-768\"])",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "list_read_other_name",
+  "ready": true,
+  "files": {
+   "a.py": "names = [\"ML-KEM-768\"]\nfor n in names:\n    K(n)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "names = [\"ML-KEM-768\"]",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "js_call",
+  "ready": true,
+  "files": {
+   "a.js": "const {generateKeyPairSync} = require(\"node:crypto\");\nconst keys = generateKeyPairSync(\"ml-kem-768\");\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "const keys = generateKeyPairSync(\"ml-kem-768\");",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "js_ternary",
+  "ready": true,
+  "files": {
+   "a.js": "use({ alg: x ? \"text\" : \"ML-KEM-768\" });\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "use({ alg: x ? \"text\" : \"ML-KEM-768\" });",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "go_call",
+  "ready": true,
+  "files": {
+   "a.go": "package a\nimport \"crypto/mlkem\"\nfunc f() { _, _ = mlkem.GenerateKey1024() }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready",
+     "standalone_pqc": {
+      "ML-KEM": [
+       "a.go:3"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "func f() { _, _ = mlkem.GenerateKey1024() }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "provider": "Go standard library",
+    "parameter_set": "1024",
+    "standalone_pqc": true,
+    "standalone_basis": "mlkem.GenerateKey1024 uses ML-KEM as a KEM of its own on this line, with no classical half; a classical KEM combined with it by hand elsewhere in the code is not read",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "java_var",
+  "ready": true,
+  "files": {
+   "A.java": "class A { void f() throws Exception {\n String alg = \"ML-DSA-65\";\n java.security.KeyPairGenerator.getInstance(alg);\n} }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_ready",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "String alg = \"ML-DSA-65\";",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "65",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "A.java",
+    "line": 3,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage; read through the constant alg of this file",
+    "excerpt": "java.security.KeyPairGenerator.getInstance(alg);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "nginx",
+  "ready": true,
+  "files": {
+   "nginx.conf": "server {\n ssl_protocols TLSv1.3;\n ssl_ecdh_curve X25519MLKEM768;\n}\n"
+  },
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "nginx.conf",
+    "line": 3,
+    "algorithm": "X25519",
+    "description": "X25519 key agreement usage",
+    "excerpt": "ssl_ecdh_curve X25519MLKEM768;",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "nginx.conf",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "ssl_ecdh_curve X25519MLKEM768;",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "order": {
+     "setting": "ssl_ecdh_curve",
+     "position": 1,
+     "of": 1,
+     "first": "X25519MLKEM768",
+     "preferred": true,
+     "note": "position in the configured group list; whether this side's order decides the group is set by the TLS library and its server-preference option, which is not read"
+    },
+    "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "sshd",
+  "ready": true,
+  "files": {
+   "sshd_config": "KexAlgorithms mlkem768x25519-sha256\n"
+  },
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "sshd_config",
+    "line": 1,
+    "algorithm": "X25519",
+    "description": "X25519 key agreement usage",
+    "excerpt": "KexAlgorithms mlkem768x25519-sha256",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "sshd_config",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "KexAlgorithms mlkem768x25519-sha256",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "order": {
+     "setting": "KexAlgorithms",
+     "position": 1,
+     "of": 1,
+     "first": "mlkem768x25519-sha256",
+     "preferred": true,
+     "note": "server's list (sshd_config): under RFC 4253 Sec. 7.1 the client's order chooses among the algorithms both sides support, so this order does not by itself decide what a connection uses"
+    },
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "yaml",
+  "ready": true,
+  "files": {
+   "a.yaml": "kem_algorithm: ML-KEM-768\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.yaml",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem_algorithm: ML-KEM-768",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "yaml_quoted",
+  "ready": true,
+  "files": {
+   "a.yml": "tls:\n  kem: \"ML-KEM-768\"  # x\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.yml",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem: \"ML-KEM-768\"  # x",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "toml",
+  "ready": true,
+  "files": {
+   "a.toml": "kem = \"ML-KEM-768\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.toml",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "kem = \"ML-KEM-768\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "available_not_ready": {}
+ },
+ {
+  "name": "non_ascii",
+  "ready": true,
+  "files": {
+   "a.py": "import oqs\né = \"жж\"; x = 1\nalg = \"ML-KEM-768\"  # ключ\nkem = oqs.KeyEncapsulation(alg)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "pqc_ready",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage",
+    "excerpt": "alg = \"ML-KEM-768\"  # ключ",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "768",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "available_not_ready": {}
+ }
+]

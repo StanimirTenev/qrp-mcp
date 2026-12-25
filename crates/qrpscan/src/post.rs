@@ -823,7 +823,7 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
     }
     if !offered_names.is_empty() {
         let all: std::collections::HashSet<String> = offered_names.iter().flat_map(|(_, of)| of.iter().cloned()).collect();
-        crate::preproc::mark_offered(&mut r.source_findings, &all, root);
+        crate::preproc::mark_offered(&mut r.source_findings, &all, &r.files_read, root);
     }
     let mut uses: BTreeMap<String, Vec<&Finding>> = BTreeMap::new();
     for f in r.source_findings.iter().chain(r.iac_findings.iter()) {
