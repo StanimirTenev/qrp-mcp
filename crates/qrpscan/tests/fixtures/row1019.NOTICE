@@ -1,0 +1,13 @@
+The four texts of row 1019 are copied, unchanged, from
+packages/core/test/benchmark/corpus/negative/ of https://github.com/quantakrypto/pqc-tools
+at commit 09a0a5d6a463c39d6c99912d510f47a8a3343f17:
+
+  comments-and-names.ts
+  hcl-kex-description.tf
+  pem-parser-constants.ts
+  rust-clean.rs
+
+Copyright 2026 quantakrypto / Dandelion Labs JSC. Apache License, Version 2.0: the text is in the
+LICENSE file at the top of this distribution. The upstream repository has no NOTICE file.
+
+They are in tests/fixtures/row1019.json, as the inputs of its first cases.
