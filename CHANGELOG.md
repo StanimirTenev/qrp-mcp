@@ -47,7 +47,7 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
 - **Protocols point to their algorithms** (row 1012): OPC UA security policies, SSH, IKE, DLMS,
   ISO 15118, IEEE 2030.5 and AWS TLS policies carry `cryptoRefArray`. A component that no line names
   and only the policy implies has `qrp:basis` = `implied_by_protocol` and no occurrence; it is in no
-  finding and no count.
+  finding and changes no verdict, but a reader that counts components will count it.
   On open62541 `1957c06`, 25 of 27 protocol components now point to an algorithm (0 before); policy
   `None` and the general TLS entry do not.
 
@@ -59,7 +59,8 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
   (row 894).
 - **Six operations closed** (row 1015): key size, signing and key agreement with Ruby's OpenSSL gem,
   RbNaCl's names, Java's dependencies (Maven, Gradle and its version catalogue and lockfile), and
-  OpenSSL's cipher strings in C. Every documented spelling is an entry with its source and a test.
+  OpenSSL's cipher strings in C. Each entry has its source and a
+  test, and each scope says what it leaves out.
   Ruby is now its own ecosystem in the catalogue.
 
 ### What is not claimed
