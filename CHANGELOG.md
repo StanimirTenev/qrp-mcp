@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## 0.62.0 (unreleased)
+## 0.62.0 (2026-12-26)
 
 Named is not used, and a CBOM that says what it is. Rows from an external test of 0.61.1, from a
 check of our CBOM against the PKI Consortium's published profile, and from our own probes. Each was
@@ -53,7 +53,8 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
 
 ### Read more of the same
 - **Ruby's OpenSSL gem and RbNaCl** (row 1018).
-- **A call written over several lines** (row 1016) is read as one, in every language with calls.
+- **A call written over several lines** (row 1016) is read as one, up to 12 lines, in the
+  languages whose calls the scanner reads.
 - **C#** `using X = ...RSA;` aliases; **Java** names out of a list with one value.
 - **OpenPGP armor** by its first line, not its extension (row 865); **ethers v5** through `utils`
   (row 894).
@@ -73,8 +74,8 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
   17 they differ on some keys and certificates (the size of a certificate's key beside SHA-1, the confidence
   of an EC key, an encrypted PKCS#12). The same differences are in 0.61.1; none is new.
 - Speed: a call over several lines is read twice, in pieces and whole. Against 0.61.1 the Rust core took
-  5 to 27 % longer on four trees (open5gs, open62541, jPOS, certbot; best of three, one machine), the
-  Python engine 6 to 21 %.
+  8 % longer on open5gs, 18 % on certbot, 25 % on open62541 and 39 % on jPOS (3.3 s to 4.6 s; best of three, one
+  machine); the Python engine 6 to 21 % on the same four.
 
 ## 0.61.1 (2026-12-24)
 
