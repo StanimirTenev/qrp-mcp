@@ -65,6 +65,9 @@ class Lib:
     # C (row 641): a key size the file sets, (regex, its group being the bits); read only where
     # the file sets one size and no other.
     size_in_file: str | None = None
+    # JS (row 894): names the library exports that hold the others (`import { utils } from
+    # 'ethers'`, ethers v5), read under the name the file binds and where it is taken apart.
+    namespaces: tuple[str, ...] = ()
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
@@ -190,6 +193,20 @@ def _imports(lib: Lib, text: str) -> tuple[set[str], dict[str, str], list[int]]:
     return aliases, named, sorted(set(lines))
 
 
+def _taken_apart(lib: Lib, text: str, aliases: set[str], named: dict[str, str]) -> None:
+    """Names bound from a name of the library: `const { recoverAddress } = utils`, `const { utils }
+    = ethers`, `const u = ethers.utils`; twice, for one taken from another."""
+    for _ in range(2):
+        aliases |= {b for b, o in named.items() if o in lib.namespaces}
+        if not aliases:
+            return
+        spaces = f"(?:\\s*\\.\\s*(?:{_alt(lib.namespaces)}))"
+        for m in re.finditer(rf"\b(?:const|let|var)\s*\{{([^}}]*)\}}\s*=\s*(?:{_alt(aliases)}){spaces}?[ \t]*(?=;|\n|$)", text):
+            named.update(_split_names(m.group(1), ":"))
+        for m in re.finditer(rf"\b(?:const|let|var)\s+(\w+)\s*=\s*(?:{_alt(aliases)}){spaces}[ \t]*(?=;|\n|$)", text):
+            aliases.add(m.group(1))
+
+
 def _skipped(lib: Lib, path: str) -> bool:
     return any(part in lib.skip_sub for part in path.split("::")[1:])
 
@@ -304,6 +321,8 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
         # A named import of the library's namespace (`const { ethers } = require("ethers")`).
         bases = {m.replace("::", "/").split("/")[-1].split(".")[-1] for m in lib.modules}
         aliases |= {b for b, o in named.items() if o in bases}
+        if lib.namespaces:
+            _taken_apart(lib, text, aliases, named)
         if lang == "rs":
             # The crate's own name counts only where it is used as a path (`solana_sdk::...`).
             aliases = {a for a in aliases if re.search(rf"(?<![\w:]){re.escape(a)}::", text)}
@@ -424,11 +443,11 @@ register(
         classes=_ETHERS_SIGNERS,
         functions=("verifyMessage", "verifyTypedData", "recoverAddress", "computeAddress",
                    "recoverPublicKey", "computePublicKey"),
-        methods=_ETHERS_METHODS),
+        methods=_ETHERS_METHODS, namespaces=("utils",)),
     # SigningKey.computeSharedSecret: "Returns the ECDH shared secret between this private key and
     # the other key".
     Lib("js", ("ethers",), "ECDH", _K1, "ethers", binds=_ETHERS_SIGNERS,
-        methods=("computeSharedSecret",), import_row=False),
+        methods=("computeSharedSecret",), import_row=False, namespaces=("utils",)),
     # viem (site/pages/docs/accounts/local/*, utilities/*).
     # viem is an Ethereum client (createPublicClient, ...): the import alone is no ECDSA row.
     Lib("js", ("viem",), "ECDSA", _K1, "viem", import_row=False,

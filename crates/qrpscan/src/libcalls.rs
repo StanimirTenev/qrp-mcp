@@ -28,6 +28,8 @@ pub struct Lib {
     pub family_in_file: Vec<(String, String)>,
     /// C (row 641): a key size the file sets, the regex's group being the bits.
     pub size_in_file: Option<String>,
+    /// JS (row 894): names the library exports that hold the others (ethers v5 `utils`).
+    pub namespaces: Vec<String>,
 }
 
 fn strs(v: &Value) -> Vec<String> {
@@ -65,6 +67,7 @@ fn libraries() -> &'static [Lib] {
                     .map(|a| a.iter().map(|e| (e[0].as_str().unwrap().to_string(), e[1].as_str().unwrap().to_string())).collect())
                     .unwrap_or_default(),
                 size_in_file: l.get("size_in_file").and_then(Value::as_str).map(String::from),
+                namespaces: l.get("namespaces").map(strs).unwrap_or_default(),
             })
             .collect()
     })
@@ -155,6 +158,27 @@ fn split_names(text: &str, as_word: &str) -> Vec<(String, String)> {
 
 fn line_at(text: &str, offset: usize) -> usize {
     text[..offset].matches('\n').count() + 1
+}
+
+/// `_taken_apart` (row 894): `const { recoverAddress } = utils`, `const u = ethers.utils`.
+fn taken_apart(lib: &Lib, text: &str, aliases: &mut BTreeSet<String>, named: &mut Vec<(String, String)>) {
+    for _ in 0..2 {
+        aliases.extend(named.iter().filter(|(_, o)| lib.namespaces.contains(o)).map(|(b, _)| b.clone()));
+        if aliases.is_empty() {
+            return;
+        }
+        let spaces = format!(r"(?:\s*\.\s*(?:{}))", alt(&lib.namespaces));
+        let all = alt(aliases.iter());
+        for m in fre(&format!(r"\b(?:const|let|var)\s*\{{([^}}]*)\}}\s*=\s*(?:{all}){spaces}?[ \t]*(?=;|\n|$)")).captures_iter(text).filter_map(Result::ok) {
+            for (bound, exported) in split_names(&m[1], ":") {
+                named.retain(|(b, _)| *b != bound);
+                named.push((bound, exported));
+            }
+        }
+        for m in fre(&format!(r"\b(?:const|let|var)\s+(\w+)\s*=\s*(?:{all}){spaces}[ \t]*(?=;|\n|$)")).captures_iter(text).filter_map(Result::ok) {
+            aliases.insert(m[1].to_string());
+        }
+    }
 }
 
 fn skipped(lib: &Lib, path: &str) -> bool {
@@ -442,6 +466,9 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
             if bases.contains(o) {
                 aliases.insert(b.clone());
             }
+        }
+        if !lib.namespaces.is_empty() {
+            taken_apart(lib, &text, &mut aliases, &mut named);
         }
         if lang == "rs" {
             aliases.retain(|a| fre(&format!(r"(?<![\w:]){}::", esc(a))).is_match(&text).unwrap_or(false));
