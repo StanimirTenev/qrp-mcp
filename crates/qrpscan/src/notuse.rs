@@ -31,6 +31,7 @@ struct Re {
     may_name: Regex,
     plain: Regex,
     run: Regex,
+    names_one: Regex,
     marker: Regex,
     holds: Regex,
     callee: Regex,
@@ -59,8 +60,10 @@ fn re() -> &'static Re {
             may_show: f(r#"(?i)label|title|caption|description|tooltip|placeholder|help|message|display|error_message|comment"#),
             may_list: f(r#"(?i)(?:words?|vocab|vocabulary|labels|titles|captions|descriptions|messages)["']?[ \t]*(?::|=)"#),
             may_name: f(r#"=[ \t]*&?["'`][^"'`]*["'`][ \t]*;?[ \t\r]*$|\([^()]*\b(?:str|string|String)\b"#),
-            plain: f(r#"[A-Za-z0-9 _.,:;'!?()-]{1,200}\z"#),
+            plain: f(r#"^[A-Za-z0-9 _.,:;'!?()-]{1,200}\z"#),
             run: f(r#"[A-Za-z0-9]{24,}|\.[A-Za-z0-9]{2,5}\z"#),
+            // A text that names an algorithm is no plain text (`const SSH_ED25519 = 'ssh-ed25519'`).
+            names_one: f(r#"(?i)(?:^|[^a-z])(?:rsa|dsa|ecdsa|ecdh|eddsa|dhe|ecdhe|diffie|elgamal|gost|ed25519|ed448|x25519|x448|curve25519|curve448|nistp|nistk|secp|sect|prime256|brainpool|p-?(?:256|384|521)|(?:rs|es|ps)(?:256|384|512)|ml-?(?:kem|dsa)|slh|kem|kyber|dilithium|falcon|fn-?dsa|sphincs|xmss|frodo|hqc|mceliece|ntru|sntrup|bike)|(?:^|[^a-z])(?:dh|ec|ecc|lms|hss|sm2|sm9)(?:[^a-z]|$)"#),
             marker: f(r#"-----(?:BEGIN|END) [A-Z0-9 ]+-----(?:\\[rn])*\z"#),
             holds: f(r#"(?i)key|priv|pub|pem|der|path|file|pass|secret|bits|size|len|curve|cert|oid|alg|kem|kex|cipher|scheme|hash|sig|mode|pad|type|kind|method|suite|param|group|jwk|url|uri"#),
             callee: f(r#"([A-Za-z0-9_.:$]+)!?[ \t]*\z"#),
@@ -188,7 +191,8 @@ impl<'a> Texts<'a> {
             let (a, b) = self.f.strings[inside[0]];
             let value = self.f.text[a..b].trim_matches(['"', '\'', '`']);
             let marker = r.marker.is_match(value);
-            let plain = r.plain.is_match(value) && value.bytes().any(|c| c.is_ascii_lowercase()) && !r.run.is_match(value) && !r.holds.is_match(&name);
+            let plain = r.plain.is_match(value) && value.bytes().any(|c| c.is_ascii_lowercase()) && !r.run.is_match(value) && !r.holds.is_match(&name)
+                && !r.names_one.is_match(value);
             if marker || plain {
                 self.name(&name, if marker { "marker" } else { "text" });
             }

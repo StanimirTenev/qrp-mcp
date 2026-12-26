@@ -55,6 +55,9 @@ _MAY_NAME = re.compile(r"""=[ \t]*&?["'`][^"'`]*["'`][ \t]*;?[ \t\r]*$|\([^()]*\
 # A text that says something to a person or is an identifier of the program's own: no path, no
 # number, no run long enough for a key, a digest or base64.
 _PLAIN = re.compile(r"(?=.*[a-z])[A-Za-z0-9 _.,:;'!?()-]{1,200}\Z")
+# A text that names an algorithm is no plain text, whatever its variable is called: an SSH client's
+# `const SSH_ED25519 = 'ssh-ed25519'` is what its code chooses by.
+_NAMES_ONE = re.compile(r"(?i)(?:^|[^a-z])(?:rsa|dsa|ecdsa|ecdh|eddsa|dhe|ecdhe|diffie|elgamal|gost|ed25519|ed448|x25519|x448|curve25519|curve448|nistp|nistk|secp|sect|prime256|brainpool|p-?(?:256|384|521)|(?:rs|es|ps)(?:256|384|512)|ml-?(?:kem|dsa)|slh|kem|kyber|dilithium|falcon|fn-?dsa|sphincs|xmss|frodo|hqc|mceliece|ntru|sntrup|bike)|(?:^|[^a-z])(?:dh|ec|ecc|lms|hss|sm2|sm9)(?:[^a-z]|$)")
 _RUN = re.compile(r"[A-Za-z0-9]{24,}|\.[A-Za-z0-9]{2,5}\Z")
 _MARKER = re.compile(r"-----(?:BEGIN|END) [A-Z0-9 ]+-----(?:\\[rn])*\Z")
 # A name that says it holds key material or a setting of the algorithm keeps its row.
@@ -156,7 +159,8 @@ class _Texts:
             a, b = f.strings[inside[0]]
             value = f.text[a:b].strip("\"'`")
             marker = bool(_MARKER.match(value))
-            plain = _PLAIN.match(value) and not _RUN.search(value) and not _HOLDS.search(name)
+            plain = (_PLAIN.match(value) and not _RUN.search(value) and not _HOLDS.search(name)
+                     and not _NAMES_ONE.search(value))
             if marker or plain:
                 self._name(name, "marker" if marker else "text")
             return

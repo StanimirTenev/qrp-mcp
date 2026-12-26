@@ -16,6 +16,7 @@ EXTERNAL = {p.name: {p.name: p.read_text("utf-8")}
 
 NOT_USED = {
     **EXTERNAL,
+    "js_universal": {"a.js": 'const rsaLabel = "universal echo";\nconsole.log(rsaLabel);\nshow(rsaLabel);\n'},
     "py_words": {"a.py": 'stopwords = ["and", "ecdsa", "or"]\n'},
     "py_words_lines": {"a.py": 'STOP_WORDS = {\n    "and",\n    "ecdsa",\n}\nok = [w for w in t if w not in STOP_WORDS]\n'},
     "py_dict_words": {"a.py": 'CFG = {"stopwords": ["and", "ecdsa"]}\n'},
@@ -46,6 +47,13 @@ NOT_USED = {
 RSA_NEW = "let k = RsaPrivateKey::new(&mut rng, 2048);"
 # The same words where they choose or name what runs: every one stays a use.
 USED = {
+    # A name whose text is an algorithm's own identifier is what the code chooses by, not a text (found by
+    # the regression over 185 repositories: an SSH client's constants).
+    "ts_ssh_names": {"a.ts": "const SSH_ED25519 = 'ssh-ed25519';\nconst ECDSA_SHA2_NISTP256 = 'ecdsa-sha2-nistp256';\n"
+                             "function f(t) {\n  if (t === SSH_ED25519) { return sign(concat(encodeString(SSH_ED25519), raw)); }\n"
+                             "  switch (t) { case ECDSA_SHA2_NISTP256: return 32; }\n}\n"},
+    "py_ssh_names": {"a.py": 'SSH_RSA = "ssh-rsa"\ndef f(t):\n    if t == SSH_RSA:\n        return send(SSH_RSA)\n'},
+    "go_ssh_names": {"a.go": 'package a\nconst sshECDSA = "ecdsa-sha2-nistp256"\nfunc f(t string) bool { return t == sshECDSA }\n'},
     "py_algorithms": {"a.py": 'import jwt\nd = jwt.decode(t, k, algorithms=["ES256"])\n'},
     "py_through_a_name": {"a.py": 'import jwt\nALGS = ["ES256"]\nd = jwt.decode(t, k, algorithms=ALGS)\n'},
     "py_through_words": {"a.py": 'import jwt\nwords = ["ES256"]\nd = jwt.decode(t, k, algorithms=words)\n'},

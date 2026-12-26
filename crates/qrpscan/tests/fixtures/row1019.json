@@ -661,6 +661,44 @@
   ]
  },
  {
+  "name": "js_universal",
+  "files": {
+   "a.js": "const rsaLabel = \"universal echo\";\nconsole.log(rsaLabel);\nshow(rsaLabel);\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "findings": [],
+  "source_code": [],
+  "iac": [],
+  "named_but_not_used_lines": []
+ },
+ {
   "name": "py_words",
   "files": {
    "a.py": "stopwords = [\"and\", \"ecdsa\", \"or\"]\n"
@@ -2276,6 +2314,657 @@
     "rule": "name_of_a_text"
    }
   ]
+ },
+ {
+  "name": "ts_ssh_names",
+  "files": {
+   "a.ts": "const SSH_ED25519 = 'ssh-ed25519';\nconst ECDSA_SHA2_NISTP256 = 'ecdsa-sha2-nistp256';\nfunction f(t) {\n  if (t === SSH_ED25519) { return sign(concat(encodeString(SSH_ED25519), raw)); }\n  switch (t) { case ECDSA_SHA2_NISTP256: return 32; }\n}\n"
+  },
+  "summary": {
+   "total_findings": 3,
+   "quantum_vulnerable_count": 3,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "EC",
+      "ECDSA",
+      "Ed25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "findings": [
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[0]",
+    "raw_value": "EC-256",
+    "algorithm_family": "EC",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": false,
+    "severity": "high",
+    "reason": "EC is broken by a large-scale quantum computer (Shor's algorithm).",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ],
+       "lines_with_this_role": 2,
+       "lines_undetermined": 0
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ],
+       "lines_with_this_role": 2,
+       "lines_undetermined": 0
+      }
+     ],
+     "note": "Role read from each line of code: 2 signature, 0 key establishment, 0 undetermined -- a key generated or declared on a line is used elsewhere, and one line cannot say how. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2).",
+     "roles_seen": {
+      "signature": 2,
+      "key_establishment": 0,
+      "undetermined": 0
+     }
+    },
+    "classical_status": {
+     "status": "meets_minimum_length",
+     "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    }
+   },
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[1]",
+    "raw_value": "ECDSA-256",
+    "algorithm_family": "ECDSA",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": false,
+    "severity": "high",
+    "reason": "ECDSA is broken by a large-scale quantum computer (Shor's algorithm).",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ]
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ]
+      }
+     ],
+     "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+    },
+    "classical_status": {
+     "status": "meets_minimum_length",
+     "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    }
+   },
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[2]",
+    "raw_value": "Ed25519",
+    "algorithm_family": "Ed25519",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": false,
+    "severity": "high",
+    "reason": "Ed25519 is broken by a large-scale quantum computer (Shor's algorithm).",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ]
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ]
+      }
+     ],
+     "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+    }
+   }
+  ],
+  "source_code": [
+   {
+    "path": "a.ts",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 usage",
+    "excerpt": "const SSH_ED25519 = 'ssh-ed25519';",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.ts",
+    "line": 2,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "const ECDSA_SHA2_NISTP256 = 'ecdsa-sha2-nistp256';",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.ts",
+    "line": 2,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "const ECDSA_SHA2_NISTP256 = 'ecdsa-sha2-nistp256';",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "role": "signature",
+    "key_size_status": "meets_minimum_length",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.ts",
+    "line": 4,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 usage",
+    "excerpt": "if (t === SSH_ED25519) { return sign(concat(encodeString(SSH_ED25519), raw)); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.ts",
+    "line": 5,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "switch (t) { case ECDSA_SHA2_NISTP256: return 32; }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.ts",
+    "line": 5,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "switch (t) { case ECDSA_SHA2_NISTP256: return 32; }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "role": "signature",
+    "key_size_status": "meets_minimum_length",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "iac": [],
+  "named_but_not_used_lines": []
+ },
+ {
+  "name": "py_ssh_names",
+  "files": {
+   "a.py": "SSH_RSA = \"ssh-rsa\"\ndef f(t):\n    if t == SSH_RSA:\n        return send(SSH_RSA)\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "findings": [
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[0]",
+    "raw_value": "RSA",
+    "algorithm_family": "RSA",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": null,
+    "severity": "high",
+    "reason": "RSA is broken by a large-scale quantum computer (Shor's algorithm). Whether the RSA key is below the classical minimum is not established: key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied.",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ],
+       "lines_with_this_role": 1,
+       "lines_undetermined": 0
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ],
+       "lines_with_this_role": 1,
+       "lines_undetermined": 0
+      }
+     ],
+     "note": "Role read from each line of code: 1 signature, 0 key establishment, 0 undetermined -- a key generated or declared on a line is used elsewhere, and one line cannot say how. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2).",
+     "roles_seen": {
+      "signature": 1,
+      "key_establishment": 0,
+      "undetermined": 0
+     }
+    },
+    "classical_status": {
+     "status": "undetermined",
+     "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    }
+   }
+  ],
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "SSH_RSA = \"ssh-rsa\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "role": "signature",
+    "key_size": "undetermined",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier SSH_RSA",
+    "excerpt": "if t == SSH_RSA:",
+    "evidence_kind": "identifier",
+    "in_test_code": false,
+    "not_a_use_rule": "identifier",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "confidence": "low",
+    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+   },
+   {
+    "path": "a.py",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier SSH_RSA",
+    "excerpt": "return send(SSH_RSA)",
+    "evidence_kind": "identifier",
+    "in_test_code": false,
+    "not_a_use_rule": "identifier",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "confidence": "low",
+    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+   }
+  ],
+  "iac": [],
+  "named_but_not_used_lines": []
+ },
+ {
+  "name": "go_ssh_names",
+  "files": {
+   "a.go": "package a\nconst sshECDSA = \"ecdsa-sha2-nistp256\"\nfunc f(t string) bool { return t == sshECDSA }\n"
+  },
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 2,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "EC",
+      "ECDSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "findings": [
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[0]",
+    "raw_value": "EC-256",
+    "algorithm_family": "EC",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": false,
+    "severity": "high",
+    "reason": "EC is broken by a large-scale quantum computer (Shor's algorithm).",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ],
+       "lines_with_this_role": 1,
+       "lines_undetermined": 0
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ],
+       "lines_with_this_role": 1,
+       "lines_undetermined": 0
+      }
+     ],
+     "note": "Role read from each line of code: 1 signature, 0 key establishment, 0 undetermined -- a key generated or declared on a line is used elsewhere, and one line cannot say how. During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2).",
+     "roles_seen": {
+      "signature": 1,
+      "key_establishment": 0,
+      "undetermined": 0
+     }
+    },
+    "classical_status": {
+     "status": "meets_minimum_length",
+     "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    }
+   },
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[1]",
+    "raw_value": "ECDSA-256",
+    "algorithm_family": "ECDSA",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "classical_vulnerable",
+    "quantum_vulnerable": true,
+    "weak_key": false,
+    "severity": "high",
+    "reason": "ECDSA is broken by a large-scale quantum computer (Shor's algorithm).",
+    "replacement": {
+     "kind": "suggestion, not applied",
+     "options": [
+      {
+       "use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
+       "for": "signatures",
+       "sources": [
+        {
+         "standard": "FIPS 204",
+         "what": "ML-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+         "standard": "FIPS 205",
+         "what": "SLH-DSA, final, 13 August 2024",
+         "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        },
+        {
+         "standard": "NIST IR 8547",
+         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "url": "https://doi.org/10.6028/NIST.IR.8547"
+        }
+       ]
+      },
+      {
+       "use": "LMS/HSS or XMSS",
+       "for": "firmware and code signing with a bounded number of signatures (stateful: the signer must never reuse a state -- and restoring the key from a backup, or copying it to a second module, reuses one; SP 800-208 prohibits exporting the key and, in Sec. 7, splits it across modules as a two-level HSS or XMSS^MT instead)",
+       "sources": [
+        {
+         "standard": "SP 800-208",
+         "what": "LMS/HSS and XMSS/XMSS^MT, final",
+         "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+       ]
+      }
+     ],
+     "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+    },
+    "classical_status": {
+     "status": "meets_minimum_length",
+     "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    }
+   }
+  ],
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 2,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "const sshECDSA = \"ecdsa-sha2-nistp256\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.go",
+    "line": 2,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "const sshECDSA = \"ecdsa-sha2-nistp256\"",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "role": "signature",
+    "key_size_status": "meets_minimum_length",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "ECDSA",
+    "description": "ECDSA carried by the identifier sshECDSA",
+    "excerpt": "func f(t string) bool { return t == sshECDSA }",
+    "evidence_kind": "identifier",
+    "in_test_code": false,
+    "not_a_use_rule": "identifier",
+    "key_size": "undetermined",
+    "confidence": "low",
+    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+   }
+  ],
+  "iac": [],
+  "named_but_not_used_lines": []
  },
  {
   "name": "py_algorithms",
