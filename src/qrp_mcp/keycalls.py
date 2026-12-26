@@ -54,6 +54,31 @@ _GO_SEC1 = re.compile(r"\bx509\.(Parse|Marshal)ECPrivateKey\s*\(")
 _JAVA_CHOICE = re.compile(r"\b(KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher|KeyGenerator|AlgorithmParameterGenerator|"
                           r"AlgorithmParameters)\s*\.\s*getInstance\s*\([^?\"]*\?\s*(\"[^\"\\]+\")\s*:\s*(\"[^\"\\]+\")")
 
+# `using Asymmetric = System.Security.Cryptography.RSA;` (C# reference, using directive: "a type
+# alias"), and Visual Basic's `Imports X = ...`.
+_NET_ALIAS = re.compile(r"^\s*(?:global\s+)?(?:using|Imports)\s+(\w+)\s*=\s*(?:global::|Global\.)?System\.Security\.Cryptography\.((?:RSA|DSA|ECDsa|ECDiffieHellman)(?:Cng|OpenSsl|CryptoServiceProvider)?)\s*;?\s*$")
+# Java, Kotlin, Scala: a list this file writes with one value, an element of it as the name, and a
+# loop over it. A list of several values is several names, and is not guessed (row 715).
+_JAVA_ONE = re.compile(r'''\b(\w+)\s*(?:\[\s*\])?\s*(?::\s*[\w<>\[\] ]+)?=\s*(?:(?:new\s+String\s*\[\s*\]\s*)?\{|(?:List|Set|Arrays|Collections|ImmutableList|ImmutableSet)\s*\.\s*(?:of|asList|singletonList|singleton)\s*\(|(?:arrayOf|listOf|setOf|Array|List|Seq)\s*\()\s*("[^"\\]+")\s*,?\s*[)}]''')
+_JAVA_ELEMENT = re.compile(r"\b(KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher|KeyGenerator|AlgorithmParameterGenerator|AlgorithmParameters)\s*\.\s*getInstance\s*\(\s*(?:\w+\s*\.\s*)*?(\w+)(\s*(?:\[\s*\w+\s*\]|\(\s*\d+\s*\)|\.\s*(?:get\s*\(\s*\w+\s*\)|getFirst\s*\(\s*\)|first\s*\(\s*\)|iterator\s*\(\s*\)\s*\.\s*next\s*\(\s*\)|head\b)))?\s*[,)]")
+_JAVA_LOOP = re.compile(r"\bfor\s*\(\s*(?:final\s+)?(?:String\s+|var\s+|val\s+)?(\w+)\s*(?::|\bin\b|<-)\s*(?:\w+\s*\.\s*)*?(\w+)\s*\)")
+
+
+def _one_value_lists(code: str) -> dict[str, str]:
+    """The names this file gives a list of one string, and nothing else, with the string quoted."""
+    out = {}
+    for m in _JAVA_ONE.finditer(code):
+        name = m.group(1)
+        given = re.findall(rf"(?<!\w){name}\s*(?:\[\s*\w*\s*\])?\s*(?::\s*[\w<>\[\] ]+)?=(?!=)|(?<!\w){name}\s*\.\s*(?:add|set)\w*\s*\(", code)
+        if len(given) == 1:
+            out[name] = m.group(2)
+    for name in {m.group(1) for m in _JAVA_LOOP.finditer(code)}:
+        over = {out.get(m.group(2)) for m in _JAVA_LOOP.finditer(code) if m.group(1) == name}
+        if len(over) == 1 and None not in over and not re.search(
+                rf"\bString\s+{name}\s*[=,);]|(?<!\w){name}\s*=(?!=)|(?<!\w){name}\s*:\s*String", code):
+            out[" " + name] = over.pop()         # the loop's variable: the name alone is the string
+    return out
+
 
 def _functions(lines: list[str]) -> list[int]:
     """For each line, the number of the function it is in: a `}` in the first column ends one."""
@@ -71,7 +96,7 @@ def _key_types(text: str) -> set[str]:
 def read(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str, in_test_code,
          one_line) -> list[dict[str, Any]]:
     """`one_line(text)` reads a line of code as a file of its own."""
-    found: list[tuple[int, str, str]] = []          # line, family, description
+    found: list[tuple] = []          # line, family, description, and the size where read
     if ext in _C:
         if not any("EVP_PKEY_derive" in line for line in lines):
             return findings
@@ -93,7 +118,17 @@ def read(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: s
                 family = families.pop()
                 found.append((n + 1, family, f"{family}: EVP_PKEY_derive on the key type {where} names"))
     elif ext in _NET:
+        aliases = dict(m.groups() for m in map(_NET_ALIAS.match, lines) if m) if any(
+            "Security.Cryptography." in line for line in lines) else {}
+        named = re.compile(rf"(?<![\w.])({'|'.join(aliases)})(?=\s*[.(])") if aliases else None
         for n, line in enumerate(lines):
+            code = statements.shown(line, ext) if named else ""
+            m = next((m for m in named.finditer(code) if code.count('"', 0, m.start()) % 2 == 0), None) if named else None
+            if m:                                   # not inside a string
+                for item in one_line(code[:m.start()] + aliases[m.group(1)] + code[m.end():]):
+                    if item.get("evidence_kind") == "call":
+                        found.append((n + 1, item["algorithm"], f"{item['algorithm']}: System.Security.Cryptography."
+                                      f"{aliases[m.group(1)]} under another name", item.get("key_size")))
             if "Create" not in line and "RSA" not in line and "Utilities" not in line:
                 continue
             code = statements.shown(line, ext)
@@ -118,16 +153,28 @@ def read(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: s
                 for item in one_line(f"{m.group(1)}.getInstance({name});"):
                     if item.get("evidence_kind") == "call":
                         found.append((n + 1, item["algorithm"], item["description"]))
+        if any("getInstance" in line for line in lines):
+            code = [statements.shown(line, ext) for line in lines]
+            lists = _one_value_lists("\n".join(code))
+            for n, line in enumerate(code) if lists else ():
+                for m in _JAVA_ELEMENT.finditer(line):
+                    value = lists.get(m.group(2) if m.group(3) else " " + m.group(2))
+                    for item in one_line(f"{m.group(1)}.getInstance({value});") if value else ():
+                        if item.get("evidence_kind") == "call":
+                            found.append((n + 1, item["algorithm"], f"{item['description']}; read through the constant "
+                                          f"{m.group(2)} of this file"))
     if not found:
         return findings
     out, added = list(findings), []
-    for line, family, said in found:
+    for line, family, said, *size in found:
         held = [i for i, f in enumerate(out) if f["line"] == line and f["algorithm"] == family]
         if any(out[i].get("evidence_kind") != "identifier" for i in held) or any(
                 a["line"] == line and a["algorithm"] == family for a in added):
             continue
         item = {"path": rel_path, "line": line, "algorithm": family, "description": said,
                 "excerpt": lines[line - 1].strip()[:200], "evidence_kind": "call", "in_test_code": in_test_code(rel_path)}
+        if size and size[0]:
+            item["key_size"] = size[0]
         if held:
             out[held[0]] = item             # a word in a name, and the call it is the name of
         else:

@@ -58,9 +58,35 @@ fn kdf(text: &str) -> bool {
     )
 }
 
+/// `_one_value_lists`
+fn one_value_lists(code: &str) -> std::collections::HashMap<String, String> {
+    let mut out: std::collections::HashMap<String, String> = Default::default();
+    let hits = |p: String| pyre::compile(&p, "").unwrap().find_iter(code).filter_map(Result::ok).count();
+    for m in re!(r#"\b(\w+)\s*(?:\[\s*\])?\s*(?::\s*[\w<>\[\] ]+)?=\s*(?:(?:new\s+String\s*\[\s*\]\s*)?\{|(?:List|Set|Arrays|Collections|ImmutableList|ImmutableSet)\s*\.\s*(?:of|asList|singletonList|singleton)\s*\(|(?:arrayOf|listOf|setOf|Array|List|Seq)\s*\()\s*("[^"\\]+")\s*,?\s*[)}]"#).captures_iter(code).filter_map(Result::ok) {
+        let name = &m[1];
+        if hits(format!(r"(?<!\w){name}\s*(?:\[\s*\w*\s*\])?\s*(?::\s*[\w<>\[\] ]+)?=(?!=)|(?<!\w){name}\s*\.\s*(?:add|set)\w*\s*\(")) == 1 {
+            out.insert(name.to_string(), m[2].to_string());
+        }
+    }
+    let loops: Vec<(String, String)> =
+        re!(r#"\bfor\s*\(\s*(?:final\s+)?(?:String\s+|var\s+|val\s+)?(\w+)\s*(?::|\bin\b|<-)\s*(?:\w+\s*\.\s*)*?(\w+)\s*\)"#).captures_iter(code).filter_map(Result::ok).map(|m| (m[1].to_string(), m[2].to_string())).collect();
+    let mut by_loop = vec![];
+    for (name, _) in &loops {
+        let over: BTreeSet<Option<&String>> = loops.iter().filter(|l| l.0 == *name).map(|l| out.get(&l.1)).collect();
+        if let (1, Some(Some(value))) = (over.len(), over.first()) {
+            if hits(format!(r"\bString\s+{name}\s*[=,);]|(?<!\w){name}\s*=(?!=)|(?<!\w){name}\s*:\s*String")) == 0 {
+                by_loop.push((format!(" {name}"), value.to_string()));
+            }
+        }
+    }
+    out.extend(by_loop);
+    out
+}
+
 pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> Vec<Finding>) -> Vec<Finding> {
     let (lines, ext) = (ctx.lines, ctx.ext);
     let mut found: Vec<(usize, String, String)> = vec![];
+    let mut sizes: std::collections::HashMap<usize, serde_json::Value> = Default::default(); // by place in `found`
     match ext {
         ".c" | ".h" | ".cc" | ".cpp" | ".cxx" | ".hpp" | ".hh" => {
             if !lines.iter().any(|l| l.contains("EVP_PKEY_derive")) {
@@ -103,7 +129,33 @@ pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> 
             let by_name = re!(r#"\b(?:AsymmetricAlgorithm|CryptoConfig)\]?(?:\.|::)Create(?:FromName)?\s*\(\s*"(?:System\.Security\.Cryptography\.)?(RSA|DSA|ECDsa|ECDiffieHellman|ECDH)(?:CryptoServiceProvider|Cng|OpenSsl)?""#);
             let rsa = re!(r"\.\s*((?:Try)?(?:Import|Export)RSA(?:Private|Public)Key(?:Pem)?)\s*\(");
             let bc = re!(r#"\b(?:Generator|Agreement|Signer|Cipher)Utilities\s*\.\s*(GetKeyPairGenerator|GetBasicAgreement|GetRawAgreement|GetSigner|GetCipher)\s*\(\s*("[^"\\]+")"#);
+            let alias = re!(r#"^\s*(?:global\s+)?(?:using|Imports)\s+(\w+)\s*=\s*(?:global::|Global\.)?System\.Security\.Cryptography\.((?:RSA|DSA|ECDsa|ECDiffieHellman)(?:Cng|OpenSsl|CryptoServiceProvider)?)\s*;?\s*$"#);
+            let aliases: Vec<(String, String)> = if lines.iter().any(|l| l.contains("Security.Cryptography.")) {
+                lines.iter().filter_map(|l| alias.captures(l.as_str()).ok().flatten()).map(|m| (m[1].to_string(), m[2].to_string())).collect()
+            } else {
+                vec![]
+            };
+            let class_of = |name: &str| aliases.iter().rev().find(|a| a.0 == name).unwrap().1.as_str();
+            let named = (!aliases.is_empty()).then(|| {
+                let names: Vec<&str> = aliases.iter().map(|a| a.0.as_str()).collect();
+                pyre::compile(&format!(r"(?<![\w.])({})(?=\s*[.(])", names.join("|")), "").unwrap()
+            });
             for (n, line) in lines.iter().enumerate() {
+                if let Some(named) = &named {
+                    let code = shown(line, ext);
+                    // Not inside a string.
+                    if let Some(m) = named.find_iter(code.as_str()).filter_map(Result::ok).find(|m| code[..m.start()].matches('"').count() % 2 == 0) {
+                        let class = class_of(m.as_str());
+                        for item in one_line(format!("{}{class}{}", &code[..m.start()], &code[m.end()..])) {
+                            if item.evidence_kind == "call" {
+                                if let Some(size) = item.extra.get("key_size") {
+                                    sizes.insert(found.len(), size.clone());
+                                }
+                                found.push((n + 1, item.algorithm.clone(), format!("{}: System.Security.Cryptography.{class} under another name", item.algorithm)));
+                            }
+                        }
+                    }
+                }
                 if !line.contains("Create") && !line.contains("RSA") && !line.contains("Utilities") {
                     continue;
                 }
@@ -156,6 +208,21 @@ pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> 
                     }
                 }
             }
+            if lines.iter().any(|l| l.contains("getInstance")) {
+                let code: Vec<String> = lines.iter().map(|l| shown(l, ext)).collect();
+                let lists = one_value_lists(&code.join("\n"));
+                for (n, line) in code.iter().enumerate().filter(|_| !lists.is_empty()) {
+                    for m in re!(r#"\b(KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher|KeyGenerator|AlgorithmParameterGenerator|AlgorithmParameters)\s*\.\s*getInstance\s*\(\s*(?:\w+\s*\.\s*)*?(\w+)(\s*(?:\[\s*\w+\s*\]|\(\s*\d+\s*\)|\.\s*(?:get\s*\(\s*\w+\s*\)|getFirst\s*\(\s*\)|first\s*\(\s*\)|iterator\s*\(\s*\)\s*\.\s*next\s*\(\s*\)|head\b)))?\s*[,)]"#).captures_iter(line.as_str()).filter_map(Result::ok) {
+                        let name = if m.get(3).is_some() { m[2].to_string() } else { format!(" {}", &m[2]) };
+                        let Some(value) = lists.get(&name) else { continue };
+                        for item in one_line(format!("{}.getInstance({value});", &m[1])) {
+                            if item.evidence_kind == "call" {
+                                found.push((n + 1, item.algorithm.clone(), format!("{}; read through the constant {} of this file", item.description, &m[2])));
+                            }
+                        }
+                    }
+                }
+            }
         }
         _ => {}
     }
@@ -164,12 +231,12 @@ pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> 
     }
     let mut out = findings;
     let mut added: Vec<Finding> = vec![];
-    for (line, family, said) in found {
+    for (n, (line, family, said)) in found.into_iter().enumerate() {
         let held: Vec<usize> = (0..out.len()).filter(|&i| out[i].line == line && out[i].algorithm == family).collect();
         if held.iter().any(|&i| out[i].evidence_kind != "identifier") || added.iter().any(|a| a.line == line && a.algorithm == family) {
             continue;
         }
-        let item = Finding {
+        let mut item = Finding {
             path: ctx.rel_path.to_string(),
             line,
             algorithm: family,
@@ -179,6 +246,9 @@ pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> 
             in_test_code: ctx.in_test_code,
             extra: Map::new(),
         };
+        if let Some(size) = sizes.remove(&n) {
+            item.extra.insert("key_size".into(), size);
+        }
         match held.first() {
             Some(&i) => out[i] = item,
             None => added.push(item),
