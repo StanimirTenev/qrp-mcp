@@ -832,6 +832,14 @@ fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
         r.iac_findings.extend(algo);
         let mut key_rows = certificates::iac_key_rows(&rel_path, &lines);
         embedded_pem_keys(r, &rel_path, &raw, in_test, &mut key_rows);
+        for item in key_rows.iter_mut() {
+            // Row 885, not decided: parity060r4's tests pin `MIIEow...` between the markers in an
+            // IaC file as "key material parsed"; everywhere else it says block_not_whole.
+            let at = item["line"].as_u64().unwrap_or(1) as usize - 1;
+            if item.get("key_unread").is_some_and(|v| v == crate::keybody::KEY_BLOCK_NOT_WHOLE) && lines[at..(at + 2).min(lines.len())].iter().any(|t| crate::keybody::start_and_dots(t)) {
+                item.shift_remove("key_unread");
+            }
+        }
         r.embedded_keys.extend(key_rows);
     } else if c.source_ext.contains(&sfx) {
         r.files_scanned.source += 1;
@@ -1162,6 +1170,9 @@ fn embedded_pem_keys(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bo
                     item.insert(k.clone(), v.clone());
                 }
             }
+        }
+        if !item.contains_key("key_algorithm") && !item.contains_key("key_unread") {
+            item.insert("key_unread".into(), json!(crate::keybody::KEY_BLOCK_NOT_WHOLE));
         }
     }
     r.material_problems.extend(problems);

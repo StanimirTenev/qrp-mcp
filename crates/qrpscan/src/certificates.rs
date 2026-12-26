@@ -1099,6 +1099,10 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
             continue;
         }
         let parsed = material.keys.get(&line_no);
+        // Row 885: the two markers and no key between them.
+        if is_private_key_label(label) && !crate::keybody::is_key_body(&crate::keybody::leading_base64(b.body).0) {
+            continue;
+        }
         if let Some(named) = label_algorithm(label) {
             let added = rec.record(named, format!("{named} in a {} block", label.to_lowercase()), line_no, &format!("-----BEGIN {label}-----"), "declaration");
             if added {
@@ -1542,7 +1546,7 @@ pub fn small_scalar_keys(rel_path: &str, raw: &[u8]) -> (Vec<Row>, usize) {
 // -- key_in_source ---------------------------------------------------------------------------------------
 
 /// `_LITERAL.findall`: the contents of each "..." or '...' string literal, escapes kept.
-fn literals(line: &str) -> Vec<String> {
+pub(crate) fn literals(line: &str) -> Vec<String> {
     let chars: Vec<char> = line.chars().collect();
     let mut out = vec![];
     let mut i = 0;
@@ -1586,10 +1590,13 @@ pub fn key_in_source(lines: &[String], index: usize) -> Map<String, Value> {
     }
     let joined = pieces.join("\n");
     let Some(m) = pem_blocks(&joined).into_iter().next() else { return Map::new() };
-    if !is_private_key_label(m.label) || py_strip(m.label) == "OPENSSH PRIVATE KEY" {
+    if !is_private_key_label(m.label) {
         return Map::new();
     }
     let body: String = m.body.chars().filter(|c| !is_py_space(*c)).collect();
+    if py_strip(m.label) == "OPENSSH PRIVATE KEY" {
+        return openssh_key_fields(&body);
+    }
     load_private_key(&format!("-----BEGIN {}-----\n{body}\n-----END {}-----\n", m.label, m.label))
 }
 
@@ -1662,16 +1669,8 @@ mod tests {
 /// `_is_embedded_key`: the PEM header on this line opens a key rather than naming one.
 fn is_embedded_key(lines: &[String], index: usize) -> bool {
     static H: OnceLock<regex::Regex> = OnceLock::new();
-    static B: OnceLock<regex::Regex> = OnceLock::new();
     let header = H.get_or_init(|| regex::Regex::new(r"-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH|ENCRYPTED)?\s*PRIVATE KEY-----").unwrap());
-    let body = B.get_or_init(|| regex::Regex::new(r"^[A-Za-z0-9+/=]{32,}\s*$").unwrap());
-    let line = &lines[index];
-    let Some(m) = header.find(line) else { return false };
-    let after = py_strip(&line[m.end()..]);
-    if after.starts_with(['"', '\'', '`']) {
-        return lines.iter().skip(index + 1).take(2).any(|f| body.is_match(py_strip(f)));
-    }
-    true
+    header.find(&lines[index]).is_some_and(|m| crate::keybody::key_body_follows(lines, index, m.end()))
 }
 
 /// `scan_iac_file`'s embedded-key rows: path, line, description and excerpt of each PEM

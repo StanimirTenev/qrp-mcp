@@ -1302,6 +1302,75 @@ def unparsed_material(path: Path, rel_path: str, raw: bytes | None = None) -> li
 _LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"|\'((?:[^\'\\]|\\.)*)\'')
 
 
+# Row 885: what stands after a private-key header. Every private key in DER is a SEQUENCE, so its
+# base64 starts with `M` and a letter A-P (0x30, ITU-T X.690), with `MII`, `MIG` or `MIH` where
+# its length takes the long form (0x81, 0x82), and OpenSSH's with its magic (`openssh-key-v1`,
+# PROTOCOL.key); RFC 7468 keeps the body to base64 lines. The shortest key, an EC one of RFC 5915
+# with the scalar alone, takes 40 characters: from there on any base64 is a body. A shorter piece
+# is one where it starts as a key does or ends as base64 does (`=`): a key cut short, said so.
+KEY_BLOCK_NOT_WHOLE = "block_not_whole"
+_SHORTEST_KEY, _SHORTEST_PIECE = 40, 16
+_KEY_START = re.compile(r"MI[GHI]|b3Blbn")
+_SHORT_KEY_START = re.compile(r"M[A-P]")
+_ESCAPED_BREAK = re.compile(r"\\+[nrt]")
+_ARMOUR_FIELD = re.compile(r"[A-Za-z][A-Za-z0-9-]*:[ \t]")          # Proc-Type:, DEK-Info: (RFC 1421)
+_BASE64_LINE = re.compile(r"[A-Za-z0-9+/]+={0,2}")
+_CODE_THAT_JOINS = re.compile(r"[^=:#]*(?:[+.]=[^=:#]*)?")
+
+
+def is_key_body(body: str) -> bool:
+    """Whether base64 this long, starting so, is a private key's body or a piece of one."""
+    return (len(body) >= _SHORTEST_KEY or bool(_KEY_START.match(body))
+            or (body.endswith("=") and len(body) % 4 == 0)
+            or (len(body) >= _SHORTEST_PIECE and bool(_SHORT_KEY_START.match(body))
+                and body.upper() != body))
+
+
+def _leading_base64(text: str) -> tuple[str, bool]:
+    """The base64 at the start of these lines, and whether nothing else came: an armour's own
+    fields and empty lines are passed over, the first other line ends it."""
+    body = ""
+    for line in _ESCAPED_BREAK.sub("\n", text).split("\n"):
+        line = line.strip(" \t\r\\")
+        if not line or (not body and _ARMOUR_FIELD.match(line)):
+            continue
+        m = _BASE64_LINE.match(line)
+        if m is None:
+            return body, False
+        body += m.group(0)
+        if m.end() != len(line):
+            return body, False
+    return body, True
+
+
+def key_body_follows(lines: list[str], index: int, at: int) -> bool:
+    """Whether the private-key header that ends at `at` on lines[index] has a body after it: on
+    the same line, in the string literals joined to it, or on the lines beneath."""
+    rest = lines[index][at:]
+    cut = min((i for i in (rest.find(q) for q in "\"'`") if i >= 0), default=-1)
+    closed = cut >= 0
+    text = rest
+    if closed:
+        text = rest[:cut] + "".join(a or b for a, b in _LITERAL.findall(rest[cut + 1:]))
+        if not _CODE_THAT_JOINS.fullmatch(_LITERAL.sub("", rest[cut + 1:]).strip()):
+            return is_key_body(_leading_base64(rest[:cut])[0])
+    body, more = _leading_base64(text)
+    for line in lines[index + 1:index + 200]:
+        if not more or is_key_body(body):
+            break
+        found = [a or b for a, b in _LITERAL.findall(line)]
+        piece = line
+        if found:
+            if not _CODE_THAT_JOINS.fullmatch(_LITERAL.sub("", line).strip()):
+                break
+            piece = "".join(found)
+        elif closed and line.strip() and not _BASE64_LINE.fullmatch(line.strip()):
+            break
+        piece, more = _leading_base64(piece)
+        body += piece
+    return is_key_body(body)
+
+
 def key_in_source(lines: list[str], index: int) -> dict[str, Any]:
     """Family and size of the private key whose header is on lines[index], or why not.
     Nothing when no whole block can be put together from the lines."""
@@ -1313,10 +1382,11 @@ def key_in_source(lines: list[str], index: int) -> dict[str, Any]:
         if "-----END" in piece:
             break
     match = _PEM_BLOCK.search("\n".join(pieces))
-    if not match or not _PRIVATE_KEY_LABEL.search(match.group(1)) \
-            or match.group(1).strip() == "OPENSSH PRIVATE KEY":
+    if not match or not _PRIVATE_KEY_LABEL.search(match.group(1)):
         return {}
     label, body = match.group(1), re.sub(r"\s+", "", match.group(2))
+    if label.strip() == "OPENSSH PRIVATE KEY":      # openssh's fixed-keys.h: C literals, `\` ends
+        return _openssh_key_fields(body)
     return _load_private_key(
         f"-----BEGIN {label}-----\n{body}\n-----END {label}-----\n".encode())
 
@@ -1485,6 +1555,10 @@ def scan_certificate_file(path: Path, rel_path: str,
         line_no = text.count("\n", 0, match.start()) + 1
         if n in material["parsed_blocks"]:
             continue
+
+        if (_PRIVATE_KEY_LABEL.search(label)
+                and not is_key_body(_leading_base64(match.group(2))[0])):
+            continue        # row 885: the two markers and no key between them
 
         named = _LABEL_ALGORITHMS.get(label)
         if named:

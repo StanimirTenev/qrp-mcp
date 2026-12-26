@@ -1,0 +1,2057 @@
+[
+ {
+  "name": "tsx_placeholder",
+  "files": {
+   "P.tsx": "export const F = () => <input placeholder=\"-----BEGIN RSA PRIVATE KEY-----...\" />;\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_rsa",
+  "files": {
+   "a.py": "hint = \"-----BEGIN RSA PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_private",
+  "files": {
+   "a.py": "hint = \"-----BEGIN PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_ec",
+  "files": {
+   "a.py": "hint = \"-----BEGIN EC PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_encrypted",
+  "files": {
+   "a.py": "hint = \"-----BEGIN ENCRYPTED PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_openssh",
+  "files": {
+   "a.py": "hint = \"-----BEGIN OPENSSH PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "dots_dsa",
+  "files": {
+   "a.py": "hint = \"-----BEGIN DSA PRIVATE KEY-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "js_escaped_dots",
+  "files": {
+   "a.js": "const hint = '-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----';\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "words",
+  "files": {
+   "a.py": "hint = \"\"\"-----BEGIN PRIVATE KEY-----\n<paste your key here>\n-----END PRIVATE KEY-----\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "one_word",
+  "files": {
+   "a.py": "hint = \"\"\"-----BEGIN PRIVATE KEY-----\nYOURPRIVATEKEYGOESHERE\n-----END PRIVATE KEY-----\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "empty",
+  "files": {
+   "a.go": "package a\nvar h = `-----BEGIN EC PRIVATE KEY-----\n-----END EC PRIVATE KEY-----`\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "yaml_template",
+  "files": {
+   "v.yaml": "tls:\n  key: |\n    -----BEGIN PRIVATE KEY-----\n    {{ .Values.key }}\n    -----END PRIVATE KEY-----\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "json_dots",
+  "files": {
+   "c.json": "{\"private_key\": \"-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n\"}\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "tf_description",
+  "files": {
+   "v.tf": "variable \"k\" {\n  description = \"PEM, starts with -----BEGIN RSA PRIVATE KEY-----\"\n}\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "regex",
+  "files": {
+   "a.py": "import re\nP = re.compile(r\"-----BEGIN RSA PRIVATE KEY-----(.*?)-----END RSA PRIVATE KEY-----\")\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "constants",
+  "files": {
+   "a.rs": "const A: &str = \"-----BEGIN RSA PRIVATE KEY-----\";\nconst H: &str = \"MIIBSomethingElseThatIsLongEnoughToBeABody0123456789\";\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "compared",
+  "files": {
+   "a.java": "class A { boolean k(String s) { return s.startsWith(\"-----BEGIN PRIVATE KEY-----\"); } }\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "c_marker",
+  "files": {
+   "k.c": "#define A \"-----BEGIN OPENSSH PRIVATE KEY-----\\n\"\n#define C \"-----END OPENSSH PRIVATE KEY-----\\n\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "c_argument",
+  "files": {
+   "k.c": "k = derToPem(der, \"-----BEGIN PRIVATE KEY-----\\n\",\n    \"-----END PRIVATE KEY-----\\n\");\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "pem_file",
+  "files": {
+   "k.pem": "-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "pgp_dots",
+  "files": {
+   "k.asc": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\n...\n-----END PGP PRIVATE KEY BLOCK-----\n",
+   "a.py": "hint = \"-----BEGIN PGP PRIVATE KEY BLOCK-----...\"\n"
+  },
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "lines_rsa",
+  "files": {
+   "a.py": "KEY = \"\"\"-----BEGIN RSA PRIVATE KEY-----\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\nkRlEJsKpAlH94oraJZOrXQz9Y+IPoqSI6AQC5Y80+9gH7McQMQ6TQE8ZPQIDAQAB\nAoGBAIIyD9AUoqq1nezVGPM5G1NvWUf4n48vs3AclHjHVaFc1nqoLfJ9dlFwzLnn\nIVFyNML2Aks8twxgvGgnLt0zYWYucbGAE6rXWDi6Oxmot6soIsXjncPFI9FZ8e9S\n0F/8zZNyErzCozf14wQnpxVPB2Hrs6T7xwBEHEThh5U3QGAhAkEA3CYxU2Yg4iqU\nvMIxrrE67C5MquZ+anJu9n9+InKsnsvHZOvCcvlpAjpVfZ65Y/VrrHDjuLJSkFkD\nTLS6aUrCRQJBAM36QcICxAI1peQepsQxpbgGIHBDM4tnf5nyxm2oJlLFw0RVzEMu\n4xvCo5eRajDd9B5PQQ0W3Bo5vaJT5BSr5pkCQAHKWbpY6UmNmRoT5j2KeXU0RzFY\noIyTE63ziX4UOq0r8Ro0BKfUuXLoMIvN/6n9c/u6C1AUOzGrV6iHC8ERd5UCQCr/\nkBShISvY6S2K3INeXdrhpInq7Wqvi2qmzJd9n6pt0EqGoqJvukdERYRRfdp/qwNc\nxhambAIphZXKb3WFQRkCQA0sqV1xQ41gVmqGz/lNTMJfhYrTbws+YoIENXBTkKZj\npqKhonyzlw3HkEpbUjotSmq2X6KtHc7AhoQaiZsZULw=\n-----END RSA PRIVATE KEY-----\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "KEY = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
+    "key_algorithm": "RSA",
+    "key_size": 1024,
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "lines_private",
+  "files": {
+   "a.py": "KEY = \"\"\"-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\nrm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\n/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\n-----END PRIVATE KEY-----\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "KEY = \"\"\"-----BEGIN PRIVATE KEY-----",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "lines_ec",
+  "files": {
+   "a.py": "KEY = \"\"\"-----BEGIN EC PRIVATE KEY-----\nMHcCAQEEIN+gtzNYd89qdcBUPK5tGJMO4KWhmhUhHorJ/F4X9uWGoAoGCCqGSM49\nAwEHoUQDQgAEcKbOIS+LcimMXrr8YB/A9DrFfBVmFf7X90lzRwU88hRcjrnoOaWp\nchNYQw9sz9T99mlV0a1tp6bcSSK1WyL6Qg==\n-----END EC PRIVATE KEY-----\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "KEY = \"\"\"-----BEGIN EC PRIVATE KEY-----",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "lines_encrypted",
+  "files": {
+   "a.py": "KEY = \"\"\"-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIH0MF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBD7SFzmTWr+VaQvgAp+\nPivcAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQqEWDiE2jBBmOu5/N\nu/HEzgSBkLy6JEkfdFHsqcJ5yLI2xryxoH5gyX0kRPDIG7uf18oKY8jLVLUuuvsS\nYTWt8aLEaP1y4YPeKChoty+7Speoa6biE/xB/2mpk8SniFNmqO7akpPJu+vSiih2\n3PAsCsSrmFMGGOLKMKC3aXDZv7ut6YdMh3vCsOIwztpXNqweJ/DFbNrsrated5+s\nvjQMcq+cbA==\n-----END ENCRYPTED PRIVATE KEY-----\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "KEY = \"\"\"-----BEGIN ENCRYPTED PRIVATE KEY-----",
+    "key_unread": "password_protected",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key block seen, its key not read"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "lines_openssh",
+  "files": {
+   "a.py": "KEY = \"\"\"-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNl\nY2RzYS1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRwps4hL4tyKYxeuvxg\nH8D0OsV8FWYV/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVb\nIvpCAAAAoA99VwwPfVcMAAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAy\nNTYAAABBBHCmziEvi3IpjF66/GAfwPQ6xXwVZhX+1/dJc0cFPPIUXI656DmlqXIT\nWEMPbM/U/fZpVdGtbaem3EkitVsi+kIAAAAhAN+gtzNYd89qdcBUPK5tGJMO4KWh\nmhUhHorJ/F4X9uWGAAAAAAECAwQFBgc=\n-----END OPENSSH PRIVATE KEY-----\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "KEY = \"\"\"-----BEGIN OPENSSH PRIVATE KEY-----",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "line_rsa",
+  "files": {
+   "a.js": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\\nkRlEJsKpAlH94oraJZOrXQz9Y+IPoqSI6AQC5Y80+9gH7McQMQ6TQE8ZPQIDAQAB\\nAoGBAIIyD9AUoqq1nezVGPM5G1NvWUf4n48vs3AclHjHVaFc1nqoLfJ9dlFwzLnn\\nIVFyNML2Aks8twxgvGgnLt0zYWYucbGAE6rXWDi6Oxmot6soIsXjncPFI9FZ8e9S\\n0F/8zZNyErzCozf14wQnpxVPB2Hrs6T7xwBEHEThh5U3QGAhAkEA3CYxU2Yg4iqU\\nvMIxrrE67C5MquZ+anJu9n9+InKsnsvHZOvCcvlpAjpVfZ65Y/VrrHDjuLJSkFkD\\nTLS6aUrCRQJBAM36QcICxAI1peQepsQxpbgGIHBDM4tnf5nyxm2oJlLFw0RVzEMu\\n4xvCo5eRajDd9B5PQQ0W3Bo5vaJT5BSr5pkCQAHKWbpY6UmNmRoT5j2KeXU0RzFY\\noIyTE63ziX4UOq0r8Ro0BKfUuXLoMIvN/6n9c/u6C1AUOzGrV6iHC8ERd5UCQCr/\\nkBShISvY6S2K3INeXdrhpInq7Wqvi2qmzJd9n6pt0EqGoqJvukdERYRRfdp/qwNc\\nxhambAIphZXKb3WFQRkCQA0sqV1xQ41gVmqGz/lNTMJfhYrTbws+YoIENXBTkKZj\\npqKhonyzlw3HkEpbUjotSmq2X6KtHc7AhoQaiZsZULw=\\n-----END RSA PRIVATE KEY-----\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\\nkRlEJsKpAlH94oraJZOrXQz9",
+    "key_algorithm": "RSA",
+    "key_size": 1024,
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "line_private",
+  "files": {
+   "a.js": "const k = \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\nrm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\\n-----END PRIVATE KEY-----\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\nrm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n/tf3SXNHBTzyFFyOueg5palyE1hD",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "line_ec",
+  "files": {
+   "a.js": "const k = \"-----BEGIN EC PRIVATE KEY-----\\nMHcCAQEEIN+gtzNYd89qdcBUPK5tGJMO4KWhmhUhHorJ/F4X9uWGoAoGCCqGSM49\\nAwEHoUQDQgAEcKbOIS+LcimMXrr8YB/A9DrFfBVmFf7X90lzRwU88hRcjrnoOaWp\\nchNYQw9sz9T99mlV0a1tp6bcSSK1WyL6Qg==\\n-----END EC PRIVATE KEY-----\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN EC PRIVATE KEY-----\\nMHcCAQEEIN+gtzNYd89qdcBUPK5tGJMO4KWhmhUhHorJ/F4X9uWGoAoGCCqGSM49\\nAwEHoUQDQgAEcKbOIS+LcimMXrr8YB/A9DrFfBVmFf7X90lzRwU88hRcjrnoOaWp\\nchNYQw9sz9T99mlV0a1tp6bcS",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "line_encrypted",
+  "files": {
+   "a.js": "const k = \"-----BEGIN ENCRYPTED PRIVATE KEY-----\\nMIH0MF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBD7SFzmTWr+VaQvgAp+\\nPivcAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQqEWDiE2jBBmOu5/N\\nu/HEzgSBkLy6JEkfdFHsqcJ5yLI2xryxoH5gyX0kRPDIG7uf18oKY8jLVLUuuvsS\\nYTWt8aLEaP1y4YPeKChoty+7Speoa6biE/xB/2mpk8SniFNmqO7akpPJu+vSiih2\\n3PAsCsSrmFMGGOLKMKC3aXDZv7ut6YdMh3vCsOIwztpXNqweJ/DFbNrsrated5+s\\nvjQMcq+cbA==\\n-----END ENCRYPTED PRIVATE KEY-----\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN ENCRYPTED PRIVATE KEY-----\\nMIH0MF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBD7SFzmTWr+VaQvgAp+\\nPivcAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQqEWDiE2jBBmOu5/N\\nu/HEzgSBkLy6JEkfdF",
+    "key_unread": "password_protected",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key block seen, its key not read"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "line_openssh",
+  "files": {
+   "a.js": "const k = \"-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNl\\nY2RzYS1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRwps4hL4tyKYxeuvxg\\nH8D0OsV8FWYV/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVb\\nIvpCAAAAoA99VwwPfVcMAAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAy\\nNTYAAABBBHCmziEvi3IpjF66/GAfwPQ6xXwVZhX+1/dJc0cFPPIUXI656DmlqXIT\\nWEMPbM/U/fZpVdGtbaem3EkitVsi+kIAAAAhAN+gtzNYd89qdcBUPK5tGJMO4KWh\\nmhUhHorJ/F4X9uWGAAAAAAECAwQFBgc=\\n-----END OPENSSH PRIVATE KEY-----\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNl\\nY2RzYS1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRwps4hL4tyKYxeuvxg\\nH8D0OsV8FWYV/tf3SXNH",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "java_joined",
+  "files": {
+   "A.java": "class A { static final String K = \"-----BEGIN PRIVATE KEY-----\\n\" +\n    \"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\n\" +\n    \"rm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n\" +\n    \"/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\\n\" +\n    \"-----END PRIVATE KEY-----\"; }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "A.java",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "class A { static final String K = \"-----BEGIN PRIVATE KEY-----\\n\" +",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "py_implicit",
+  "files": {
+   "a.py": "K = (\"-----BEGIN PRIVATE KEY-----\\n\"\n     \"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\n\"\n     \"rm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n\"\n     \"/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\\n\"\n     \"-----END PRIVATE KEY-----\")\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "K = (\"-----BEGIN PRIVATE KEY-----\\n\"",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "js_array",
+  "files": {
+   "a.js": "const k = [\"-----BEGIN PRIVATE KEY-----\", \"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\", \"rm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\", \"/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\", \"-----END PRIVATE KEY-----\"].join(\"\\n\");\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = [\"-----BEGIN PRIVATE KEY-----\", \"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\", \"rm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\", \"/tf3SXNHBTzyFFyOueg5p",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "java_append",
+  "files": {
+   "A.java": "class A { void f() {\n    sb.append(\"-----BEGIN PRIVATE KEY-----\\n\");\n    sb.append(\"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\n\");\n    sb.append(\"rm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n\");\n    sb.append(\"/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\\n\");\n    sb.append(\"-----END PRIVATE KEY-----\");\n} }\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "A.java",
+    "line": 2,
+    "description": "Embedded private key material",
+    "excerpt": "sb.append(\"-----BEGIN PRIVATE KEY-----\\n\");",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "c_continued",
+  "files": {
+   "k.h": "static const char K[] =\n\"-----BEGIN OPENSSH PRIVATE KEY-----\\n\"\\\n\"b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNlY2RzYS\\n\"\\\n\"1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n\"\\\n\"/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpCAAAAoA99VwwPfV\\n\"\\\n\"cMAAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHCmziEvi3IpjF66\\n\"\\\n\"/GAfwPQ6xXwVZhX+1/dJc0cFPPIUXI656DmlqXITWEMPbM/U/fZpVdGtbaem3EkitVsi+k\\n\"\\\n\"IAAAAhAN+gtzNYd89qdcBUPK5tGJMO4KWhmhUhHorJ/F4X9uWGAAAAAAECAwQFBgc=\\n\"\\\n\"-----END OPENSSH PRIVATE KEY-----\\n\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "k.h",
+    "line": 2,
+    "description": "Embedded private key material",
+    "excerpt": "\"-----BEGIN OPENSSH PRIVATE KEY-----\\n\"\\",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "yaml_block",
+  "files": {
+   "s.yaml": "tls:\n  key: |\n    -----BEGIN EC PRIVATE KEY-----\n    MHcCAQEEIN+gtzNYd89qdcBUPK5tGJMO4KWhmhUhHorJ/F4X9uWGoAoGCCqGSM49\n    AwEHoUQDQgAEcKbOIS+LcimMXrr8YB/A9DrFfBVmFf7X90lzRwU88hRcjrnoOaWp\n    chNYQw9sz9T99mlV0a1tp6bcSSK1WyL6Qg==\n    -----END EC PRIVATE KEY-----\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "s.yaml",
+    "line": 3,
+    "description": "Embedded private key material",
+    "excerpt": "-----BEGIN EC PRIVATE KEY-----",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "json",
+  "files": {
+   "s.json": "{\"k\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\nrm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n/tf3SXNHBTzyFFyOueg5palyE1hDD2zP1P32aVXRrW2nptxJIrVbIvpC\\n-----END PRIVATE KEY-----\\n\"}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "s.json",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "{\"k\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\\nrm0Ykw7gpaGaFSEeisn8Xhf25YahRANCAARwps4hL4tyKYxeuvxgH8D0OsV8FWYV\\n/tf3SXNHBTzyFFyOueg5palyE1hDD2zP",
+    "key_algorithm": "EC",
+    "key_size": 256,
+    "curve": "P-256",
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "tf_heredoc",
+  "files": {
+   "m.tf": "locals {\n  k = <<EOT\n-----BEGIN RSA PRIVATE KEY-----\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\nkRlEJsKpAlH94oraJZOrXQz9Y+IPoqSI6AQC5Y80+9gH7McQMQ6TQE8ZPQIDAQAB\nAoGBAIIyD9AUoqq1nezVGPM5G1NvWUf4n48vs3AclHjHVaFc1nqoLfJ9dlFwzLnn\nIVFyNML2Aks8twxgvGgnLt0zYWYucbGAE6rXWDi6Oxmot6soIsXjncPFI9FZ8e9S\n0F/8zZNyErzCozf14wQnpxVPB2Hrs6T7xwBEHEThh5U3QGAhAkEA3CYxU2Yg4iqU\nvMIxrrE67C5MquZ+anJu9n9+InKsnsvHZOvCcvlpAjpVfZ65Y/VrrHDjuLJSkFkD\nTLS6aUrCRQJBAM36QcICxAI1peQepsQxpbgGIHBDM4tnf5nyxm2oJlLFw0RVzEMu\n4xvCo5eRajDd9B5PQQ0W3Bo5vaJT5BSr5pkCQAHKWbpY6UmNmRoT5j2KeXU0RzFY\noIyTE63ziX4UOq0r8Ro0BKfUuXLoMIvN/6n9c/u6C1AUOzGrV6iHC8ERd5UCQCr/\nkBShISvY6S2K3INeXdrhpInq7Wqvi2qmzJd9n6pt0EqGoqJvukdERYRRfdp/qwNc\nxhambAIphZXKb3WFQRkCQA0sqV1xQ41gVmqGz/lNTMJfhYrTbws+YoIENXBTkKZj\npqKhonyzlw3HkEpbUjotSmq2X6KtHc7AhoQaiZsZULw=\n-----END RSA PRIVATE KEY-----\nEOT\n}\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "m.tf",
+    "line": 3,
+    "description": "Embedded private key material",
+    "excerpt": "-----BEGIN RSA PRIVATE KEY-----",
+    "key_algorithm": "RSA",
+    "key_size": 1024,
+    "in_test_code": false,
+    "confidence": "high",
+    "confidence_basis": "key material parsed"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "legacy_encrypted",
+  "files": {
+   "a.py": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\n\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\nkRlEJsKpAlH94oraJZOrXQz9Y+IPoqSI6AQC5Y80+9gH7McQMQ6TQE8ZPQIDAQAB\nAoGBAIIyD9AUoqq1nezVGPM5G1NvWUf4n48vs3AclHjHVaFc1nqoLfJ9dlFwzLnn\nIVFyNML2Aks8twxgvGgnLt0zYWYucbGAE6rXWDi6Oxmot6soIsXjncPFI9FZ8e9S\n0F/8zZNyErzCozf14wQnpxVPB2Hrs6T7xwBEHEThh5U3QGAhAkEA3CYxU2Yg4iqU\nvMIxrrE67C5MquZ+anJu9n9+InKsnsvHZOvCcvlpAjpVfZ65Y/VrrHDjuLJSkFkD\nTLS6aUrCRQJBAM36QcICxAI1peQepsQxpbgGIHBDM4tnf5nyxm2oJlLFw0RVzEMu\n4xvCo5eRajDd9B5PQQ0W3Bo5vaJT5BSr5pkCQAHKWbpY6UmNmRoT5j2KeXU0RzFY\noIyTE63ziX4UOq0r8Ro0BKfUuXLoMIvN/6n9c/u6C1AUOzGrV6iHC8ERd5UCQCr/\nkBShISvY6S2K3INeXdrhpInq7Wqvi2qmzJd9n6pt0EqGoqJvukdERYRRfdp/qwNc\nxhambAIphZXKb3WFQRkCQA0sqV1xQ41gVmqGz/lNTMJfhYrTbws+YoIENXBTkKZj\npqKhonyzlw3HkEpbUjotSmq2X6KtHc7AhoQaiZsZULw=\n-----END RSA PRIVATE KEY-----\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
+    "key_unread": "password_protected",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key block seen, its key not read"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_start",
+  "files": {
+   "a.yaml": "key: |\n  -----BEGIN RSA PRIVATE KEY-----\n  MIIE...\n  -----END RSA PRIVATE KEY-----\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.yaml",
+    "line": 2,
+    "description": "Embedded private key material",
+    "excerpt": "-----BEGIN RSA PRIVATE KEY-----",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_py",
+  "files": {
+   "a.py": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_line",
+  "files": {
+   "a.ts": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9O...\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.ts",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9O...\";",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_piece",
+  "files": {
+   "a.ts": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctY...\";\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.ts",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctY...\";",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_ssh",
+  "files": {
+   "a.go": "package a\nvar k = `-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNlY2RzYS\n`\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.go",
+    "line": 2,
+    "description": "Embedded private key material",
+    "excerpt": "var k = `-----BEGIN OPENSSH PRIVATE KEY-----",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_yaml",
+  "files": {
+   "a.yaml": "key: |\n  -----BEGIN PRIVATE KEY-----\n  MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg36C3M1h3z2p1wFQ8\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.yaml",
+    "line": 2,
+    "description": "Embedded private key material",
+    "excerpt": "-----BEGIN PRIVATE KEY-----",
+    "key_unread": "block_not_whole",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key header and base64 after it seen, no whole block put together"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ },
+ {
+  "name": "cut_whole_markers",
+  "files": {
+   "a.py": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n-----END RSA PRIVATE KEY-----\"\"\"\n"
+  },
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "embedded_keys": [
+   {
+    "path": "a.py",
+    "line": 1,
+    "description": "Embedded private key material",
+    "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
+    "key_unread": "body_not_a_key",
+    "in_test_code": false,
+    "confidence": "medium",
+    "confidence_basis": "key block seen, its key not read"
+   }
+  ],
+  "source_code": [],
+  "iac": []
+ }
+]

@@ -59,6 +59,7 @@ pub mod libsupport;
 pub mod listeners;
 pub mod names;
 pub mod namedkeys;
+pub mod keybody;
 pub mod pyast;
 pub mod pyre;
 pub mod randomness;
@@ -76,6 +77,8 @@ pub mod step6;
 pub mod subject;
 pub mod suites;
 pub mod tail;
+#[cfg(test)]
+mod testtree;
 pub mod text;
 pub mod tlspolicy;
 pub mod walk;

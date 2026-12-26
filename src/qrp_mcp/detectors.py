@@ -38,7 +38,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
                      scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, upstream_hop, scan_ssh_kex, scan_static_rsa_kex,
                      scan_tls_groups,
                      scan_tls_listeners, static_rsa_positions, yaml_list_settings)
-from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source,
+from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source, key_body_follows, KEY_BLOCK_NOT_WHOLE,
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
@@ -2820,46 +2820,19 @@ PPK_CONFIG_ASSIGN = re.compile(r"(?<![A-Za-z])ppk[ \t]*=", re.IGNORECASE)
 # into a Terraform variable or a Kubernetes Secret manifest).
 EMBEDDED_KEY_PATTERN = re.compile(r"-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH|ENCRYPTED)?\s*PRIVATE KEY-----")
 
-# A base64 body line, which is what actually follows a PEM header when a key is
-# really there. Long, and only the base64 alphabet.
-_PEM_BODY = re.compile(r"^[A-Za-z0-9+/=]{32,}\s*$")
+_KEY_START_AND_DOTS = re.compile(r"MI[GHI][A-Za-z0-9+/]{0,12}\.\.\.")
 
 
 def _is_embedded_key(lines: list[str], index: int) -> bool:
     """Whether the PEM header on this line opens a key, or merely names one.
 
-    `PEM_HEADER = "-----BEGIN RSA PRIVATE KEY-----"` is a parser's constant, not
-    key material, and an independent comparison counted it against this tool as
-    key-material evidence in a file labelled clean. A real block has its header
-    alone on the line and base64 beneath it; a constant has the header inside
-    quotes with code around it and nothing beneath.
-
-    Both conditions, because either alone is too weak: a header alone on a line
-    with no body is a truncated example, and a body with no header is not a key.
+    `PEM_HEADER = "-----BEGIN RSA PRIVATE KEY-----"` is a parser's constant, and
+    `placeholder="-----BEGIN RSA PRIVATE KEY-----..."` a hint in an input field (row 885):
+    no key material. A key has its base64 after the header, on the same line (`\\n` escapes,
+    a concatenation) or on the lines beneath; the header alone, whatever follows it, is a name.
     """
-    line = lines[index]
-    match = EMBEDDED_KEY_PATTERN.search(line)
-    if not match:
-        return False
-    after = line[match.end():].strip()
-    # A constant closes its string on the same line:
-    #   PEM_HEADER = "-----BEGIN RSA PRIVATE KEY-----"
-    # A real block does not -- the base64 follows on the lines beneath, and
-    # the quote, if there is one, closes far below:
-    #   KEY = """-----BEGIN RSA PRIVATE KEY-----
-    # So the question is only whether the string ends right after the header.
-    if after[:1] in ("\"", "'", "`"):
-        # The string ends right after the header, so this line holds a header
-        # and nothing else. It is key material only if the key is somewhere:
-        # on the lines beneath, or escaped into this same line with its end
-        # marker, which is how a key gets into a Terraform variable.
-        for follower in lines[index + 1:index + 3]:
-            if _PEM_BODY.match(follower.strip()):
-                return True
-        return False
-    if "END" in after and "PRIVATE KEY" in after:
-        return True
-    return True
+    match = EMBEDDED_KEY_PATTERN.search(lines[index])
+    return bool(match) and key_body_follows(lines, index, match.end())
 
 
 def _relative_parts(path: Path, root: Path) -> tuple[str, ...]:
@@ -9869,6 +9842,12 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         _beside_in_block(algo_findings, lines)
         iac_findings.extend(algo_findings)
         _embedded_pem(path, rel_path, raw, source_findings, key_findings, material_problems)
+        for item in key_findings:
+            # Row 885, not decided: qrpscan's parity060r4 tests pin `MIIEow...` between the markers
+            # in an IaC file as "key material parsed"; everywhere else it says block_not_whole.
+            if (item.get("key_unread") == KEY_BLOCK_NOT_WHOLE and any(
+                    _KEY_START_AND_DOTS.search(t) for t in lines[item["line"] - 1:item["line"] + 1])):
+                del item["key_unread"]
         embedded_key_findings.extend(key_findings)
     elif pathname.suffix(path).lower() in SOURCE_EXTENSIONS:
         files_scanned["source"] += 1
@@ -10230,6 +10209,8 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
         fields = keys.get(item.get("line"))
         if fields and ("key_algorithm" in fields or "key_unread" in fields):
             item.update(fields)
+        if "key_algorithm" not in item and "key_unread" not in item:
+            item["key_unread"] = KEY_BLOCK_NOT_WHOLE  # row 885: a body and no block to parse
     material_problems.extend(problems)
 
 

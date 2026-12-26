@@ -67,6 +67,8 @@ def assess(category: str, item: dict[str, Any]) -> tuple[str, str]:
     if kind in ("comment", "ban"):
         return "low", f"{kind}: named, not used"
     if category == "embedded_keys":
+        if item.get("key_unread") == "block_not_whole":
+            return "medium", "key header and base64 after it seen, no whole block put together"
         if item.get("key_unread"):
             return "medium", "key block seen, its key not read"
         return "high", "key material parsed"

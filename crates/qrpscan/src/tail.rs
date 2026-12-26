@@ -441,6 +441,9 @@ pub fn assess(category: &str, item: &Map<String, Value>) -> (String, String) {
         return ("low".into(), format!("{k}: named, not used"));
     }
     if category == "embedded_keys" {
+        if item.get("key_unread").is_some_and(|v| v == crate::keybody::KEY_BLOCK_NOT_WHOLE) {
+            return ("medium".into(), "key header and base64 after it seen, no whole block put together".into());
+        }
         if item.get("key_unread").is_some_and(truthy) {
             return ("medium".into(), "key block seen, its key not read".into());
         }
