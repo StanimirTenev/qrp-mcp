@@ -69,7 +69,9 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
 - A list with a neutral name that nothing reads (`names = ["RSA"]`) still counts as a use.
 - The CBOM does not conform to the PKI Consortium's profile by itself: some of its rules ask for
   facts that only the producer knows.
-- The agreement of the two engines is measured on the test trees and the trees named in the tests, not proven.
+- The two engines do not agree everywhere. On 185 public repositories they gave the same rows and findings in 168; in the other
+  17 they differ on some keys and certificates (the size of a certificate's key beside SHA-1, the confidence
+  of an EC key, an encrypted PKCS#12). The same differences are in 0.61.1; none is new.
 - Speed: a call over several lines is read twice, in pieces and whole. Against 0.61.1 the Rust core took
   5 to 27 % longer on four trees (open5gs, open62541, jPOS, certbot; best of three, one machine), the
   Python engine 6 to 21 %.
