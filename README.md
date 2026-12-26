@@ -154,6 +154,10 @@ it is the document built to be sent. `closure` writes the `prove_closure` verdic
 scans, and names both inputs by their SHA-256, so the three files can be tied together by
 whoever receives them. Both print the SHA-256 of what they wrote.
 
+From 0.62.0 the CBOM states its stage (`pre-build`), and `--subject-type` with `--subject-identifier` says what
+it describes: a package URL for a product, a tag URI for a deployment, service or system. The scanner does not
+guess them. A protocol whose algorithms its standard fixes points to them ([docs/cbom.md](docs/cbom.md)).
+
 ### A control on your own tree
 
 ```
@@ -215,6 +219,10 @@ reason. Locations are relative to `path`, and code scanning reads them from the 
 root, so keep `path` at `.` when uploading.
 
 ## How it adapts
+
+**Named is not used.** From 0.62.0 a post-quantum name that is only declared, listed or displayed does not raise
+readiness, and a word in a stop-word list, a description or a configuration template is in no finding; the row
+stays, with the reason (`offered`, `not_a_use_rule`, `templates`).
 
 **An adaptive post-quantum readiness scanner.** It closes operations against a catalogue of their
 documented spellings, each with a test, says in its output which (operation, ecosystem) pairs are
@@ -679,7 +687,7 @@ CBOM: `scan_repo` and `export_cbom`, and `qrp-mcp scan` / `cbom` with no option 
 `--level` or `--no-config`. A profile other than nist, a `.qrp.toml`, a baseline, any other
 option, or a `qrpscan` built for another qrp-mcp version runs the Python scan, as does an install
 without the extra. `coverage.instrument.engine` (in the CBOM, `qrp:coverage:instrument:engine`)
-says which one ran: `"python"` or `"qrpscan 0.61.0"`. `QRP_ENGINE=python` forces the Python scan.
+says which one ran: `"python"` or `"qrpscan 0.62.0"`. `QRP_ENGINE=python` forces the Python scan.
 
 ## License
 

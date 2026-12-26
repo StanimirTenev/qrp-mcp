@@ -653,7 +653,7 @@ wheels = [
 
 [[package]]
 name = "qrp-mcp"
-version = "0.61.1"
+version = "0.62.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -702,7 +702,7 @@ source = { directory = "core" }
 
 [[package]]
 name = "qrpscan"
-version = "0.61.1"
+version = "0.62.0"
 source = { directory = "crates/qrpscan-py" }
 
 [[package]]

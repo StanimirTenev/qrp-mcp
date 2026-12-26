@@ -4,6 +4,75 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.62.0 (unreleased)
+
+Named is not used, and a CBOM that says what it is. Rows from an external test of 0.61.1, from a
+check of our CBOM against the PKI Consortium's published profile, and from our own probes. Each was
+reproduced first and is pinned by tests that fail on the code before it, in the Python engine and
+in the Rust core.
+
+**Verdicts can change in both directions.** A tree whose only post-quantum evidence was a name
+that is declared, listed or shown was `hybrid_partial` or `pqc_ready`; it is not any more. A tree
+where the algorithm reaches the call through a typed variable (`alg: str = "ML-KEM-768"`) can now
+count where it did not. Before and after, for a tree with an RSA key generation and this line, which
+nothing reads:
+
+    label = "ML-KEM-768"
+    0.61.1: hybrid_partial                0.62.0: classical_only, the row marked `offered`
+
+Findings fingerprints and baselines move on trees with such lines, and where a call written over
+several lines is now read as a call. Compare against a baseline made with 0.62.0.
+
+### Named is not used
+- **A post-quantum name that is only declared, listed or displayed** (rows 1017, 892) is a row with
+  `offered`, and does not raise readiness: `declared_only`, `display_text`, `word_list`.
+- **A word in a list, a description or a name** (rows 1019, 778): `stopwords = ["and", "ecdsa"]`,
+  Terraform's `description`, a label. The row stays, `confidence: low`, with `not_a_use_rule`; it is in
+  no finding. An allow-list that configures cryptography (`algorithms=["ES256"]`, TLS and SSH lists)
+  is still a use.
+- **A private-key header without a body** (row 885) is not a key. A key cut short is
+  `key_unread: block_not_whole`, medium, and no longer "key material parsed".
+- **Rust's inline tests** (row 787): code under `#[cfg(test)]`, `#[test]` and the like has
+  `in_test_code: true`. `cfg(not(test))` and `cfg(any(test, ...))` do not.
+- **Templates of configuration files** (row 816): `*.sample`, `*.example`, `*.dist`, `*.template` and
+  `*.tmpl` over a known type are read, and listed in `templates`. They are in no finding.
+  `.env.example` and `Dockerfile.template` were read before as what runs; their findings are gone
+  from the headline.
+
+### The CBOM says what it is
+- **Lifecycle phase** (row 1013): `metadata.lifecycles` is `pre-build`.
+- **Subject** (row 1014): `--subject-type product|deployment|service|system` and
+  `--subject-identifier` (a package URL for a product, a tag URI for the others). The scanner does not
+  guess them; a wrong pair is refused before anything is written.
+- **Protocols point to their algorithms** (row 1012): OPC UA security policies, SSH, IKE, DLMS,
+  ISO 15118, IEEE 2030.5 and AWS TLS policies carry `cryptoRefArray`. A component that no line names
+  and only the policy implies has `qrp:basis` = `implied_by_protocol` and no occurrence; it is in no
+  finding and no count.
+  On open62541 `1957c06`, 25 of 27 protocol components now point to an algorithm (0 before); policy
+  `None` and the general TLS entry do not.
+
+### Read more of the same
+- **Ruby's OpenSSL gem and RbNaCl** (row 1018).
+- **A call written over several lines** (row 1016) is read as one, in every language with calls.
+- **C#** `using X = ...RSA;` aliases; **Java** names out of a list with one value.
+- **OpenPGP armor** by its first line, not its extension (row 865); **ethers v5** through `utils`
+  (row 894).
+- **Six operations closed** (row 1015): key size, signing and key agreement with Ruby's OpenSSL gem,
+  RbNaCl's names, Java's dependencies (Maven, Gradle and its version catalogue and lockfile), and
+  OpenSSL's cipher strings in C. Every documented spelling is an entry with its source and a test.
+  Ruby is now its own ecosystem in the catalogue.
+
+### What is not claimed
+- Of ten file-and-family pairs that an external test of 0.61.1 found missing, five are still
+  missing. In four of them the name is built at run time, and that is not read.
+- A list with a neutral name that nothing reads (`names = ["RSA"]`) still counts as a use.
+- The CBOM does not conform to the PKI Consortium's profile by itself: some of its rules ask for
+  facts that only the producer knows.
+- The agreement of the two engines is measured on the test trees and the trees named in the tests, not proven.
+- Speed: a call over several lines is read twice, in pieces and whole. Against 0.61.1 the Rust core took
+  5 to 27 % longer on four trees (open5gs, open62541, jPOS, certbot; best of three, one machine), the
+  Python engine 6 to 21 %.
+
 ## 0.61.1 (2026-12-24)
 
 Two defects of the Rust core (qrpscan 0.61.0) found the day 0.61.0 was released. Python's results

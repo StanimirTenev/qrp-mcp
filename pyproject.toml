@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qrp-mcp"
-version = "0.61.1"
+version = "0.62.0"
 description = "Find quantum-vulnerable cryptography (RSA, ECDSA, DH) in code: offline cryptographic inventory, CBOM"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,7 +38,7 @@ dependencies = ["mcp>=2.0.0", "pydantic>=2.0", 'tomli; python_version < "3.11"',
 # release. Optional: installed, it reads the tree for a plain scan and CBOM (engine.py) and the
 # output is the same; without it, or for any option it does not implement, the Python scan runs.
 [project.optional-dependencies]
-rust = ["qrpscan==0.61.1"]
+rust = ["qrpscan==0.62.0"]
 
 [project.urls]
 Homepage = "https://quantumreadiness.eu/qrp-mcp/"
