@@ -1168,7 +1168,7 @@ fn said_by_name(fixed: Option<&Value>, asset: &Value) -> Vec<Value> {
         out.push(prop(
             "linked_by",
             if f["algorithms"].as_array().unwrap().is_empty() {
-                format!("the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray is empty. Source: {source}")
+                format!("the name: this policy fixes no algorithm, so its entry in cipherSuites links to nothing. Source: {source}")
             } else {
                 format!("the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: {source}")
             },
@@ -1185,7 +1185,8 @@ fn push_new<T: PartialEq>(list: &mut Vec<T>, value: T) {
 
 /// `_implied_components` (row 1012): link each policy to the algorithms it fixes; the components of
 /// those the document does not hold from the scan's own evidence are returned. They are no finding:
-/// no occurrence, no classification, and outside `compositions`.
+/// no occurrence, no classification, and outside `compositions`. The links stand in `cipherSuites`,
+/// never in `cryptoRefArray`, which the PKI Consortium's profile reads as in use.
 fn implied_components(named: &[(usize, &Value)], components: &mut [Value], held: &BTreeSet<String>) -> Vec<Value> {
     let tables = crate::implied::tables();
     let mut by: BTreeMap<String, (Vec<String>, Vec<String>)> = BTreeMap::new();
@@ -1207,10 +1208,9 @@ fn implied_components(named: &[(usize, &Value)], components: &mut [Value], held:
         }
         let pp = components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap();
         let suites = fixed["suites"].as_array().unwrap();
-        if !suites.is_empty() {
-            pp["cipherSuites"] = suites
-                .iter()
-                .map(|suite| {
+        let mut out: Vec<Value> = suites
+            .iter()
+            .map(|suite| {
                     let mut algorithms: Vec<&str> = vec![];
                     for a in tables["suites"][s(suite)].as_array().unwrap() {
                         if let Some((_, target)) = refs.iter().find(|(n, _)| n == s(a)) {
@@ -1219,13 +1219,17 @@ fn implied_components(named: &[(usize, &Value)], components: &mut [Value], held:
                     }
                     json!({"name": suite, "algorithms": algorithms})
                 })
-                .collect();
+            .collect();
+        // What no suite of its own holds stands under the policy's name.
+        let placed: Vec<String> = out.iter().flat_map(|s| s["algorithms"].as_array().unwrap().iter().map(py_str)).collect();
+        let mut rest: Vec<&str> = vec![];
+        for (_, target) in refs.iter().filter(|(_, t)| !placed.contains(t)) {
+            push_new(&mut rest, target);
         }
-        let mut all: Vec<&str> = vec![];
-        for (_, target) in &refs {
-            push_new(&mut all, target);
+        if !rest.is_empty() || out.is_empty() {
+            out.push(json!({"name": protocol, "algorithms": rest}));
         }
-        pp["cryptoRefArray"] = json!(all);
+        pp["cipherSuites"] = json!(out);
     }
     by.iter().map(|(name, (policies, sources))| crate::implied::component(name, &ref_("implied", name), policies, sources)).collect()
 }
@@ -1252,7 +1256,8 @@ fn link_same_line(protocols: &[usize], components: &mut [Value], family_by_ref: 
     for index in protocols {
         let refs: BTreeSet<String> = occurrences(&components[*index]).iter().filter_map(|o| at.get(&place(o))).flatten().cloned().collect();
         if !refs.is_empty() {
-            components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap()["cryptoRefArray"] = json!(refs);
+            let name = components[*index]["name"].clone();
+            components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap()["cipherSuites"] = json!([{"name": name, "algorithms": refs}]);
             components[*index]["properties"].as_array_mut().unwrap().push(prop(
                 "linked_by",
                 "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines",

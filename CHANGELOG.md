@@ -45,7 +45,8 @@ several lines is now read as a call. Compare against a baseline made with 0.62.0
   `--subject-identifier` (a package URL for a product, a tag URI for the others). The scanner does not
   guess them; a wrong pair is refused before anything is written.
 - **Protocols point to their algorithms** (row 1012): OPC UA security policies, SSH, IKE, DLMS,
-  ISO 15118, IEEE 2030.5 and AWS TLS policies carry `cryptoRefArray`. A component that no line names
+  ISO 15118, IEEE 2030.5 and AWS TLS policies name them in `cipherSuites`: what can be offered, not what is in
+  use. A component that no line names
   and only the policy implies has `qrp:basis` = `implied_by_protocol` and no occurrence; it is in no
   finding and changes no verdict, but a reader that counts components will count it.
   On open62541 `1957c06`, 25 of 27 protocol components now point to an algorithm (0 before); policy

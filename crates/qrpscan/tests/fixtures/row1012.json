@@ -14,13 +14,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-1",
-        "crypto:sha1",
-        "implied:rsa-pkcs1-1-5",
-        "implied:p-sha-1",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-1"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Basic128Rsa15",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-1",
+          "crypto:sha1",
+          "implied:rsa-pkcs1-1-5",
+          "implied:p-sha-1",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-1"
+         ]
+        }
        ]
       }
      },
@@ -80,13 +85,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-1",
-        "crypto:sha1",
-        "implied:rsa-oaep-sha-1-mgf1-sha-1",
-        "implied:p-sha-1",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-1"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Basic256",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-1",
+          "crypto:sha1",
+          "implied:rsa-oaep-sha-1-mgf1-sha-1",
+          "implied:p-sha-1",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-1"
+         ]
+        }
        ]
       }
      },
@@ -146,13 +156,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-brainpoolp256r1",
-        "implied:hkdf-sha-256",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-brainpoolp256r1",
+          "implied:hkdf-sha-256",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
        ]
       }
      },
@@ -212,13 +227,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-brainpoolp384r1",
-        "implied:hkdf-sha-384",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-384"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-brainpoolp384r1",
+          "implied:hkdf-sha-384",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-384"
+         ]
+        }
        ]
       }
      },
@@ -278,13 +298,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed25519",
-        "crypto:x25519",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:chacha20-poly1305",
-        "implied:poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve25519",
+         "algorithms": [
+          "crypto:ed25519",
+          "crypto:x25519",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:chacha20-poly1305",
+          "implied:poly1305"
+         ]
+        }
        ]
       }
      },
@@ -344,12 +369,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed25519",
-        "crypto:x25519",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305",
+         "algorithms": [
+          "crypto:ed25519",
+          "crypto:x25519",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -409,13 +439,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed448",
-        "crypto:x448",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:chacha20-poly1305",
-        "implied:poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve448",
+         "algorithms": [
+          "crypto:ed448",
+          "crypto:x448",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:chacha20-poly1305",
+          "implied:poly1305"
+         ]
+        }
        ]
       }
      },
@@ -475,12 +510,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed448",
-        "crypto:x448",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305",
+         "algorithms": [
+          "crypto:ed448",
+          "crypto:x448",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -540,13 +580,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-secp256r1",
-        "implied:hkdf-sha-256",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP256",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-secp256r1",
+          "implied:hkdf-sha-256",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
        ]
       }
      },
@@ -606,13 +651,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-secp384r1",
-        "implied:hkdf-sha-384",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-384"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP384",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-secp384r1",
+          "implied:hkdf-sha-384",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-384"
+         ]
+        }
        ]
       }
      },
@@ -672,14 +722,19 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-256",
-        "implied:sha-256",
-        "implied:rsa-oaep-sha-1-mgf1-sha-1",
-        "crypto:sha1",
-        "implied:p-sha-256",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Aes128_Sha256_RsaOaep",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-256",
+          "implied:sha-256",
+          "implied:rsa-oaep-sha-1-mgf1-sha-1",
+          "crypto:sha1",
+          "implied:p-sha-256",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
        ]
       }
      },
@@ -739,13 +794,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pss-sha-256",
-        "implied:sha-256",
-        "implied:rsa-oaep-sha-256-mgf1-sha-256",
-        "implied:p-sha-256",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Aes256_Sha256_RsaPss",
+         "algorithms": [
+          "implied:rsa-pss-sha-256",
+          "implied:sha-256",
+          "implied:rsa-oaep-sha-256-mgf1-sha-256",
+          "implied:p-sha-256",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
        ]
       }
      },
@@ -805,14 +865,19 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-256",
-        "implied:sha-256",
-        "implied:rsa-oaep-sha-1-mgf1-sha-1",
-        "crypto:sha1",
-        "implied:p-sha-256",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Basic256Sha256",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-256",
+          "implied:sha-256",
+          "implied:rsa-oaep-sha-1-mgf1-sha-1",
+          "crypto:sha1",
+          "implied:p-sha-256",
+          "implied:aes-256-cbc",
+          "implied:hmac-sha-256"
+         ]
+        }
        ]
       }
      },
@@ -872,12 +937,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-brainpoolp256r1",
-        "implied:hkdf-sha-256",
-        "implied:aes-128-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1_AesGcm",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-brainpoolp256r1",
+          "implied:hkdf-sha-256",
+          "implied:aes-128-gcm"
+         ]
+        }
        ]
       }
      },
@@ -937,12 +1007,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-brainpoolp256r1",
-        "implied:hkdf-sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP256r1_ChaChaPoly",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-brainpoolp256r1",
+          "implied:hkdf-sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1002,12 +1077,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-brainpoolp384r1",
-        "implied:hkdf-sha-384",
-        "implied:aes-256-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1_AesGcm",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-brainpoolp384r1",
+          "implied:hkdf-sha-384",
+          "implied:aes-256-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1067,12 +1147,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-brainpoolp384r1",
-        "implied:hkdf-sha-384",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_brainpoolP384r1_ChaChaPoly",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-brainpoolp384r1",
+          "implied:hkdf-sha-384",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1132,12 +1217,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed25519",
-        "crypto:x25519",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:aes-128-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve25519_AesGcm",
+         "algorithms": [
+          "crypto:ed25519",
+          "crypto:x25519",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:aes-128-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1197,12 +1287,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed25519",
-        "crypto:x25519",
-        "implied:hkdf-sha-256",
-        "implied:sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly",
+         "algorithms": [
+          "crypto:ed25519",
+          "crypto:x25519",
+          "implied:hkdf-sha-256",
+          "implied:sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1262,12 +1357,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed448",
-        "crypto:x448",
-        "implied:hkdf-sha-384",
-        "implied:sha-384",
-        "implied:aes-256-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve448_AesGcm",
+         "algorithms": [
+          "crypto:ed448",
+          "crypto:x448",
+          "implied:hkdf-sha-384",
+          "implied:sha-384",
+          "implied:aes-256-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1327,12 +1427,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "crypto:ed448",
-        "crypto:x448",
-        "implied:hkdf-sha-384",
-        "implied:sha-384",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_curve448_ChaChaPoly",
+         "algorithms": [
+          "crypto:ed448",
+          "crypto:x448",
+          "implied:hkdf-sha-384",
+          "implied:sha-384",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1392,12 +1497,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-secp256r1",
-        "implied:hkdf-sha-256",
-        "implied:aes-128-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP256_AesGcm",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-secp256r1",
+          "implied:hkdf-sha-256",
+          "implied:aes-128-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1457,12 +1567,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-256",
-        "implied:sha-256",
-        "implied:ecdhe-secp256r1",
-        "implied:hkdf-sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP256_ChaChaPoly",
+         "algorithms": [
+          "implied:ecdsa-sha-256",
+          "implied:sha-256",
+          "implied:ecdhe-secp256r1",
+          "implied:hkdf-sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1522,12 +1637,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-secp384r1",
-        "implied:hkdf-sha-384",
-        "implied:aes-256-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP384_AesGcm",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-secp384r1",
+          "implied:hkdf-sha-384",
+          "implied:aes-256-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1587,12 +1707,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-sha-384",
-        "implied:sha-384",
-        "implied:ecdhe-secp384r1",
-        "implied:hkdf-sha-384",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy ECC_nistP384_ChaChaPoly",
+         "algorithms": [
+          "implied:ecdsa-sha-384",
+          "implied:sha-384",
+          "implied:ecdhe-secp384r1",
+          "implied:hkdf-sha-384",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -1652,7 +1777,12 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": []
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy None",
+         "algorithms": []
+        }
+       ]
       }
      },
      "properties": [
@@ -1682,7 +1812,7 @@
       },
       {
        "name": "qrp:linked_by",
-       "value": "the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray is empty. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+       "value": "the name: this policy fixes no algorithm, so its entry in cipherSuites links to nothing. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
        "name": "qrp:confidence",
@@ -1711,10 +1841,15 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:aes-128-ctr",
-        "implied:hmac-sha-256",
-        "implied:sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy PubSub-Aes128-CTR",
+         "algorithms": [
+          "implied:aes-128-ctr",
+          "implied:hmac-sha-256",
+          "implied:sha-256"
+         ]
+        }
        ]
       }
      },
@@ -1774,10 +1909,15 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:aes-256-ctr",
-        "implied:hmac-sha-256",
-        "implied:sha-256"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy PubSub-Aes256-CTR",
+         "algorithms": [
+          "implied:aes-256-ctr",
+          "implied:hmac-sha-256",
+          "implied:sha-256"
+         ]
+        }
        ]
       }
      },
@@ -1837,13 +1977,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-256",
-        "implied:sha-256",
-        "implied:rsa-oaep-sha-256-mgf1-sha-256",
-        "implied:ffdhe",
-        "implied:hkdf-sha-256",
-        "implied:aes-128-gcm"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy RSA_DH_AesGcm",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-256",
+          "implied:sha-256",
+          "implied:rsa-oaep-sha-256-mgf1-sha-256",
+          "implied:ffdhe",
+          "implied:hkdf-sha-256",
+          "implied:aes-128-gcm"
+         ]
+        }
        ]
       }
      },
@@ -1903,13 +2048,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-256",
-        "implied:sha-256",
-        "implied:rsa-oaep-sha-256-mgf1-sha-256",
-        "implied:ffdhe",
-        "implied:hkdf-sha-256",
-        "implied:chacha20-poly1305"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy RSA_DH_ChaChaPoly",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-256",
+          "implied:sha-256",
+          "implied:rsa-oaep-sha-256-mgf1-sha-256",
+          "implied:ffdhe",
+          "implied:hkdf-sha-256",
+          "implied:chacha20-poly1305"
+         ]
+        }
        ]
       }
      },
@@ -2981,13 +3131,18 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:rsa-pkcs1-1-5-sha-1",
-        "crypto:sha1",
-        "implied:rsa-pkcs1-1-5",
-        "implied:p-sha-1",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-1"
+       "cipherSuites": [
+        {
+         "name": "OPC UA SecurityPolicy Basic128Rsa15",
+         "algorithms": [
+          "implied:rsa-pkcs1-1-5-sha-1",
+          "crypto:sha1",
+          "implied:rsa-pkcs1-1-5",
+          "implied:p-sha-1",
+          "implied:aes-128-cbc",
+          "implied:hmac-sha-1"
+         ]
+        }
        ]
       }
      },
@@ -3304,9 +3459,14 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:aes-128-gcm",
-        "implied:aes-128-kw"
+       "cipherSuites": [
+        {
+         "name": "DLMS/COSEM security suite 0",
+         "algorithms": [
+          "implied:aes-128-gcm",
+          "implied:aes-128-kw"
+         ]
+        }
        ]
       }
      },
@@ -3374,12 +3534,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:aes-128-gcm",
-        "crypto:ecdsa-p-256",
-        "crypto:ecdh-p-256",
-        "implied:sha-256",
-        "implied:aes-128-kw"
+       "cipherSuites": [
+        {
+         "name": "DLMS/COSEM security suite 1",
+         "algorithms": [
+          "implied:aes-128-gcm",
+          "crypto:ecdsa-p-256",
+          "crypto:ecdh-p-256",
+          "implied:sha-256",
+          "implied:aes-128-kw"
+         ]
+        }
        ]
       }
      },
@@ -3447,12 +3612,17 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:aes-256-gcm",
-        "crypto:ecdsa-p-384",
-        "crypto:ecdh-p-384",
-        "implied:sha-384",
-        "implied:aes-256-kw"
+       "cipherSuites": [
+        {
+         "name": "DLMS/COSEM security suite 2",
+         "algorithms": [
+          "implied:aes-256-gcm",
+          "crypto:ecdsa-p-384",
+          "crypto:ecdh-p-384",
+          "implied:sha-384",
+          "implied:aes-256-kw"
+         ]
+        }
        ]
       }
      },
@@ -3529,11 +3699,6 @@
           "implied:aes-128-ccm-8"
          ]
         }
-       ],
-       "cryptoRefArray": [
-        "implied:ecdhe",
-        "implied:ecdsa",
-        "implied:aes-128-ccm-8"
        ]
       }
      },
@@ -3609,14 +3774,13 @@
           "implied:aes-128-cbc",
           "implied:hmac-sha-256"
          ]
+        },
+        {
+         "name": "ISO 15118-2",
+         "algorithms": [
+          "crypto:ecdsa-p-256"
+         ]
         }
-       ],
-       "cryptoRefArray": [
-        "crypto:ecdsa-p-256",
-        "implied:ecdh",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-256",
-        "implied:ecdhe"
        ]
       }
      },
@@ -3676,10 +3840,15 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "other",
-       "cryptoRefArray": [
-        "implied:ecdsa-secp521r1-sha-512",
-        "implied:sha-512",
-        "implied:ed448"
+       "cipherSuites": [
+        {
+         "name": "ISO 15118-20",
+         "algorithms": [
+          "implied:ecdsa-secp521r1-sha-512",
+          "implied:sha-512",
+          "implied:ed448"
+         ]
+        }
        ]
       }
      },
@@ -4584,19 +4753,6 @@
           "implied:hmac-sha-1"
          ]
         }
-       ],
-       "cryptoRefArray": [
-        "crypto:ecdh",
-        "implied:aes-128-gcm",
-        "implied:sha-256",
-        "implied:aes-256-gcm",
-        "implied:sha-384",
-        "implied:aes-128-cbc",
-        "implied:hmac-sha-256",
-        "implied:aes-256-cbc",
-        "implied:hmac-sha-384",
-        "implied:hmac-sha-1",
-        "implied:rsa-pkcs1-1-5"
        ]
       }
      },
@@ -4713,18 +4869,15 @@
           "implied:aes-256-gcm",
           "implied:sha-384"
          ]
+        },
+        {
+         "name": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+         "algorithms": [
+          "implied:x25519mlkem768",
+          "implied:secp256r1mlkem768",
+          "implied:secp384r1mlkem1024"
+         ]
         }
-       ],
-       "cryptoRefArray": [
-        "implied:x25519mlkem768",
-        "implied:secp256r1mlkem768",
-        "implied:secp384r1mlkem1024",
-        "implied:aes-128-gcm",
-        "implied:sha-256",
-        "implied:aes-256-gcm",
-        "implied:sha-384",
-        "implied:chacha20-poly1305",
-        "crypto:ecdh"
        ]
       }
      },
@@ -5345,10 +5498,15 @@
       "assetType": "protocol",
       "protocolProperties": {
        "type": "ssh",
-       "cryptoRefArray": [
-        "crypto:ed25519",
-        "crypto:x25519",
-        "ssh-kex:curve25519-sha256-offered-alone"
+       "cipherSuites": [
+        {
+         "name": "SSH",
+         "algorithms": [
+          "crypto:ed25519",
+          "crypto:x25519",
+          "ssh-kex:curve25519-sha256-offered-alone"
+         ]
+        }
        ]
       }
      },
@@ -5427,10 +5585,15 @@
       "protocolProperties": {
        "type": "ike",
        "version": "IKEv2",
-       "cryptoRefArray": [
-        "crypto:ec-p-384",
-        "crypto:ml-kem-768",
-        "hybrid:ecp384-ke1-mlkem768"
+       "cipherSuites": [
+        {
+         "name": "IKEv2 (strongSwan)",
+         "algorithms": [
+          "crypto:ec-p-384",
+          "crypto:ml-kem-768",
+          "hybrid:ecp384-ke1-mlkem768"
+         ]
+        }
        ]
       }
      },

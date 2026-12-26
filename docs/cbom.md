@@ -136,8 +136,10 @@ with a subject has another serial number than the same scan without one.
 
 ## A policy and the algorithms it fixes (from 0.62.0)
 
-A protocol whose name fixes its algorithms links to them in `protocolProperties.cryptoRefArray`
-(row 1012); before, an OPC UA policy was a name with nothing under it.
+A protocol whose name fixes its algorithms links to them in `protocolProperties.cipherSuites`
+(row 1012), each suite by its name and the rest under the name of the policy: what it can offer. They do not
+stand in `cryptoRefArray`, which the PKI Consortium's CBOM profile reads as in use; a scan of source does not
+show that. Before 0.62.0 an OPC UA policy was a name with nothing under it.
 
 | Protocol component | Linked to | Source of the link |
 | --- | --- | --- |
@@ -148,8 +150,8 @@ A protocol whose name fixes its algorithms links to them in `protocolProperties.
 | a TLS version a file pins | the groups and suites the same file sets (above) | the file |
 
 `qrp:linked_by` says which of these it is, and `qrp:algorithms` on an OPC UA policy gives each role
-in the database's own words. Policy `None` has an empty `cryptoRefArray` and `qrp:algorithms`
-`none`; a name outside the database has no array and `not established`.
+in the database's own words. Policy `None` has an entry without algorithms and `qrp:algorithms`
+`none`; a name outside the database has no entry and `not established`.
 
 **An algorithm that is only implied is marked.** Where the document has no component for it from
 the scan itself, one is added: bom-ref `implied:...`, `qrp:basis` `implied_by_protocol`,

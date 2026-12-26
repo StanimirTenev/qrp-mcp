@@ -1179,8 +1179,8 @@ def _said_by_name(fixed: dict[str, Any] | None, asset: dict[str, Any]) -> list[d
             f"implied_by_protocol was not seen in the files. Source: {fixed['source']}")})
     elif fixed:
         out.append({"name": f"{NS}linked_by", "value": (
-            "the name: this policy fixes no algorithm, so it links to nothing and cryptoRefArray "
-            f"is empty. Source: {fixed['source']}")})
+            "the name: this policy fixes no algorithm, so its entry in cipherSuites links to "
+            f"nothing. Source: {fixed['source']}")})
     return out
 
 
@@ -1188,7 +1188,11 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
                         held: set[str]) -> list[dict[str, Any]]:
     """Row 1012: link each policy to the algorithms it fixes, and return the components of those
     the document does not already hold from the scan's own evidence. They are no finding: they
-    have no occurrence, no classification, and stay out of `compositions`."""
+    have no occurrence, no classification, and stay out of `compositions`.
+
+    The links stand in `cipherSuites`, never in `cryptoRefArray`: a policy says what can be used, and
+    the PKI Consortium's profile reads `cryptoRefArray` as what is in use (pkic/cbom,
+    mapping-cyclonedx-spdx.md, "Supported and in use"); a scan of source does not show that."""
     by: dict[str, tuple[list[str], list[str]]] = {}
 
     def ref(name: str, protocol: str, source: str) -> str:
@@ -1203,11 +1207,15 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
     for protocol, fixed in named:
         refs = {a: ref(a, protocol["name"], fixed["source"]) for a in fixed["algorithms"]}
         pp = protocol["cryptoProperties"]["protocolProperties"]
-        if fixed["suites"]:
-            pp["cipherSuites"] = [
-                {"name": s, "algorithms": list(dict.fromkeys(
-                    refs[a] for a in implied.SUITES[s] if a in refs))} for s in fixed["suites"]]
-        pp["cryptoRefArray"] = list(dict.fromkeys(refs.values()))
+        suites = [{"name": s, "algorithms": list(dict.fromkeys(
+            refs[a] for a in implied.SUITES[s] if a in refs))} for s in fixed["suites"]]
+        # What no suite of its own holds (all of an OPC UA policy, the groups of an AWS one) stands
+        # under the policy's name.
+        placed = {r for s in suites for r in s["algorithms"]}
+        rest = [r for r in dict.fromkeys(refs.values()) if r not in placed]
+        if rest or not suites:
+            suites.append({"name": protocol["name"], "algorithms": rest})
+        pp["cipherSuites"] = suites
     return [implied.component(name, _ref("implied", name), policies, sources,
                               lambda k, v: {"name": f"{NS}{k}", "value": v})
             for name, (policies, sources) in sorted(by.items())]
@@ -1216,7 +1224,8 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
 def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, Any]],
                     family_by_ref: dict[str, str], in_use_at: set[tuple]) -> None:
     """Row 1012: an SSH or IKE row links to the algorithm components the scan found in use on the
-    row's own lines (`KexAlgorithms ...`, a key line, the first post-quantum proposal)."""
+    row's own lines (`KexAlgorithms ...`, a key line, the first post-quantum proposal). In
+    `cipherSuites`, as in `_implied_components`: the lines say what is offered."""
     at: dict[tuple, list[str]] = {}
     for c in components:
         if (c.get("cryptoProperties") or {}).get("assetType") != "algorithm":
@@ -1229,7 +1238,8 @@ def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, 
         refs = sorted({r for o in protocol["evidence"]["occurrences"]
                        for r in at.get((o["location"], o["line"]), [])})
         if refs:
-            protocol["cryptoProperties"]["protocolProperties"]["cryptoRefArray"] = refs
+            protocol["cryptoProperties"]["protocolProperties"]["cipherSuites"] = [
+                {"name": protocol["name"], "algorithms": refs}]
             protocol["properties"].append({"name": f"{NS}linked_by", "value": (
                 "same line: the algorithms found on the lines of these occurrences; what the "
                 "protocol uses besides them is not stated by those lines")})

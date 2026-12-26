@@ -3,7 +3,7 @@
 An outside checker of the PKI Consortium's profiles (pkic/cbom at 2ff95c8b) read the open62541
 CBOM of 0.61.0: no lifecycle phase, no place for the subject's type and identifier, and 27 OPC UA
 policies with nothing under them. Now the phase is there, the person can name the subject, and a
-policy whose source fixes its algorithms links to them (`protocolProperties.cryptoRefArray`)."""
+policy whose source fixes its algorithms links to them, as what it can offer (`protocolProperties.cipherSuites`)."""
 
 from __future__ import annotations
 
@@ -54,9 +54,11 @@ def _props(component: dict) -> dict[str, str]:
 def _uses(document: dict, protocol: str) -> set[str] | None:
     """The names of what the protocol links to; None where the field is absent."""
     names = {c["bom-ref"]: c["name"] for c in document["components"]}
-    refs = _protocols(document)[protocol]["cryptoProperties"]["protocolProperties"].get(
-        "cryptoRefArray")
-    return None if refs is None else {names[r] for r in refs}
+    pp = _protocols(document)[protocol]["cryptoProperties"]["protocolProperties"]
+    # The profile of the PKI Consortium reads this field as "in use"; a policy only allows.
+    assert "cryptoRefArray" not in pp
+    suites = pp.get("cipherSuites")
+    return None if suites is None else {names[r] for s in suites for r in s.get("algorithms", [])}
 
 
 # --- 1013 -----------------------------------------------------------------------------------
@@ -99,11 +101,12 @@ def test_1012_every_opcua_policy_links_to_its_algorithms(tmp_path):
 
 def test_1012_policy_none_says_so_and_an_unknown_name_claims_nothing(tmp_path):
     none = _protocols(_cbom(tmp_path, "opcua"))["OPC UA SecurityPolicy None"]
-    assert none["cryptoProperties"]["protocolProperties"]["cryptoRefArray"] == []
+    assert none["cryptoProperties"]["protocolProperties"]["cipherSuites"] == [
+        {"name": "OPC UA SecurityPolicy None", "algorithms": []}]
     assert _props(none)["qrp:algorithms"] == "none"
     assert "links to nothing" in _props(none)["qrp:linked_by"]
     unknown = _protocols(_cbom(tmp_path, "opcua_unknown"))["OPC UA SecurityPolicy Basic192"]
-    assert "cryptoRefArray" not in unknown["cryptoProperties"]["protocolProperties"]
+    assert "cipherSuites" not in unknown["cryptoProperties"]["protocolProperties"]
     assert _props(unknown)["qrp:algorithms"] == "not established"
 
 
@@ -151,7 +154,8 @@ def test_1012_aws_policy_carries_its_suites(tmp_path):
     assert [s["name"] for s in pp["cipherSuites"]] == [
         "TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256",
         "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
-        "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"]
+        "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"]          # its hybrid groups
     uses = _uses(document, "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09")
     assert {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "ECDH"} <= uses
     # The certificate, not the policy, decides the signature.
