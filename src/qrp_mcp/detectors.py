@@ -4711,11 +4711,36 @@ def _names_the_curve(bare: str) -> bool:
                for m in registry._MEMBER.finditer(bare))
 
 
+def _hot_again(hot: linegate.Hot | None, lines: list[str], whole: list[str], ext: str) -> linegate.Hot | None:
+    """hot_lines(whole, ext), asked only of the lines that are not those of `lines`: the gate marks
+    a line for what is on it."""
+    changed = [i for i, (a, b) in enumerate(zip(lines, whole)) if a is not b]
+    new = hot_lines([whole[i] for i in changed], ext) if hot is not None else None
+    if new is None:
+        return None
+    gone = set(changed)
+
+    def both(held, found) -> set[int]:
+        return {i for i in held if i not in gone} | {changed[i] for i in found}
+    return linegate.Hot(
+        both(hot.lines, new.lines), both(hot.patterns, new.patterns),
+        None if hot.allowed is None or new.allowed is None else {
+            **{i: k for i, k in hot.allowed.items() if i not in gone},
+            **{changed[i]: k for i, k in new.allowed.items()}},
+        both(hot.state, new.state))
+
+
 def scan_source_file(path: Path, rel_path: str,
                      lines: list[str] | None = None,
                      cipher_exclusions: bool = False,
                      hot: Any = _ALL_LINES_UNKNOWN,
-                     statements_too: bool = True) -> list[dict[str, Any]]:
+                     statements_too: bool = True,
+                     quiet: dict[int, Any] | None = None) -> list[dict[str, Any]]:
+    # `quiet`: the lines no rule matched when the file was read as written, each with what
+    # its reading depends on (its text and the comment, docstring or raw string open before it) and
+    # what that reading gave. Where the statements of several lines are read (row 1016) such a line
+    # is not read again.
+    quiet = {} if quiet is None else quiet
     findings: list[dict[str, Any]] = []
     lines = (_read_lines(path) or []) if lines is None else lines
     ext = pathname.suffix(path).lower()
@@ -4757,8 +4782,10 @@ def scan_source_file(path: Path, rel_path: str,
                     break
         previous = index
         if read is not None and line_no - 1 not in read and not (
-                line_no - 1 in patterns
+                line_no - 1 in patterns and quiet.get(~index) != line
                 and _a_pattern_matches(line, allowed.get(line_no - 1) if allowed else None)):
+            if statements_too and index in patterns:
+                quiet[~index] = line        # under a key of its own: no pattern matches it
             if line_no - 1 in state_only:
                 # Only a denial word: the steps below that move state -- Go raw strings,
                 # comments, docstrings, the denial block ending and opening, a rejection
@@ -4795,22 +4822,30 @@ def scan_source_file(path: Path, rel_path: str,
             if line_no - 1 in rejection_tests:
                 denial_block_indent, denial_block_calls = len(line) - len(line.lstrip()), True
             continue
-        was_inside = inside_block or (bool(inside_doc) and not inside_doc.startswith("v"))
-        raw: list[tuple[int, int]] = []
-        if ext == ".go" and (inside_raw or "`" in line):
-            raw, inside_raw = _go_raw_spans(line, inside_raw, inside_block)
-        spans, inside_block = _comment_spans(line, ext, inside_block)
-        if ext in _DOCSTRING_EXT:
-            doc_spans, inside_doc = _docstring_spans(line, inside_doc)
-            spans = spans + doc_spans
-        code = _code_only(line, spans)
-        kind = _evidence_kind(line, was_inside, code)
-        if kind == "declaration" and _LEGACY_LIST.match(code):
-            kind = "identifier"
-        if (kind == "call" and ext == ".go" and _GO_SIGNATURE.match(code)
-                and not _GO_BODY_CODE.search(code)):
-            kind = "reference"
-            signature_lines.add(line_no)
+        before = (line, inside_block, inside_doc, inside_raw)
+        held = quiet.get(index) if not statements_too else None
+        if held and held[0] == before:
+            _, (inside_block, inside_doc, inside_raw), code, kind, signature = held
+            if signature:
+                signature_lines.add(line_no)
+        else:
+            held = None
+            was_inside = inside_block or (bool(inside_doc) and not inside_doc.startswith("v"))
+            raw: list[tuple[int, int]] = []
+            if ext == ".go" and (inside_raw or "`" in line):
+                raw, inside_raw = _go_raw_spans(line, inside_raw, inside_block)
+            spans, inside_block = _comment_spans(line, ext, inside_block)
+            if ext in _DOCSTRING_EXT:
+                doc_spans, inside_doc = _docstring_spans(line, inside_doc)
+                spans = spans + doc_spans
+            code = _code_only(line, spans)
+            kind = _evidence_kind(line, was_inside, code)
+            if kind == "declaration" and _LEGACY_LIST.match(code):
+                kind = "identifier"
+            if (kind == "call" and ext == ".go" and _GO_SIGNATURE.match(code)
+                    and not _GO_BODY_CODE.search(code)):
+                kind = "reference"
+                signature_lines.add(line_no)
         indent = len(line) - len(line.lstrip())
         if denial_block_indent is not None and line.strip() and indent <= denial_block_indent:
             denial_block_indent = None
@@ -4827,6 +4862,9 @@ def scan_source_file(path: Path, rel_path: str,
             in_denial = False
         if in_denial:
             denial_lines.add(line_no)
+        if held:
+            continue
+        matched = False
         # One line, one finding per algorithm. Several patterns can carry the same
         # name -- ECDSA is matched both by its own name and by secp256k1, X448 by
         # its upper and lower case forms -- and counting each pattern separately
@@ -4878,6 +4916,7 @@ def scan_source_file(path: Path, rel_path: str,
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
             if not matches:
                 continue
+            matched = True
             seen_on_line.add(algorithm)
             if algorithm in ("ECDSA", "ECDH"):
                 ec_rule_spans.extend((m.start(), m.end()) for m in matches)
@@ -4943,6 +4982,7 @@ def scan_source_file(path: Path, rel_path: str,
             if pattern in _NAMES_A_PIECE:
                 by_pattern[algorithm] = (item, [(m.start(), m.end()) for m in matches])
         for family, pos in scan_openssl3_names(line):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -4960,6 +5000,7 @@ def scan_source_file(path: Path, rel_path: str,
                 findings[-1]["key_size"] = size
 
         for family, pos, name in scan_cose_algorithms(line):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -4973,6 +5014,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "in_test_code": in_test_code(rel_path),
             })
         for family, pos, name in scan_jca_names(line):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs) or _in_spans(pos, spans):
                 continue
             seen_on_line.add(family)
@@ -5007,6 +5049,7 @@ def scan_source_file(path: Path, rel_path: str,
             named_by_policy += [(fam, pos, f"{fam} named by FortiOS additional key exchange id")
                                 for fam, pos in ike.fortios_addke(line)]
         for family, pos, said in named_by_policy:
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -5025,6 +5068,7 @@ def scan_source_file(path: Path, rel_path: str,
         # case-sensitive to keep Bitcoin's `x448` service flag out (ZA-OPRAVYANE row 83).
         # Not a second family where the line already named the curve (prime256v1 is EC).
         for group in scan_tls_groups(line):
+            matched = True
             family = group["family"]
             if family in seen_on_line or (family == "ECDH" and "EC" in seen_on_line):
                 continue
@@ -5039,6 +5083,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "in_test_code": in_test_code(rel_path),
             })
         for family, pos in _key_type_values(searched):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -5054,6 +5099,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "in_test_code": in_test_code(rel_path),
             })
         for family, pos, key in (_property_settings(line) if ext == ".properties" else []):
+            matched = True
             if family in seen_on_line:
                 continue
             seen_on_line.add(family)
@@ -5068,6 +5114,7 @@ def scan_source_file(path: Path, rel_path: str,
             })
         # DNSSEC algorithm numbers, in the shape of a DNSKEY, DS or RRSIG record.
         for family, pos, said, curve in dnssec.scan_records(line):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -5091,6 +5138,7 @@ def scan_source_file(path: Path, rel_path: str,
         suites = [(family, pos, _struck_out(line, pos) or _is_banned_here(line, pos, in_denial))
                   for family, pos in scan_cipher_suites(line)]
         for family, pos, struck in sorted(suites, key=lambda suite: suite[2]):
+            matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
                 continue
             seen_on_line.add(family)
@@ -5107,6 +5155,7 @@ def scan_source_file(path: Path, rel_path: str,
         # A suite whose OpenSSL name carries no key-exchange word is RSA key exchange
         # (AES256-SHA is TLS_RSA_WITH_AES_256_CBC_SHA); see assets.STATIC_RSA_SUITES.
         for suite, pos in static_rsa_positions(line):
+            matched = True
             if "RSA" in seen_on_line or _in_blob(pos, blobs) or _in_spans(pos, spans):
                 continue
             seen_on_line.add("RSA")
@@ -5125,6 +5174,7 @@ def scan_source_file(path: Path, rel_path: str,
         for family, pos, said, by_oid in (
                 [(*hit, False) for hit in components.scan(searched)]
                 + [(*hit, True) for hit in oids.scan(searched)]):
+            matched = True
             if _in_blob(pos, blobs):
                 continue
             # Rows 136-143 name a piece; rows 131-135 read the identifier whole. Where the
@@ -5165,6 +5215,7 @@ def scan_source_file(path: Path, rel_path: str,
         # to that row instead.
         on_line = {f["algorithm"]: f for f in findings[first_on_line:]}
         for family, pos, said, params in registry.scan(searched):
+            matched = True
             if _in_blob(pos, blobs):
                 continue
             if family == "ECDSA" and _CREATE_ECDH.search(searched[max(0, pos - 16):pos]):
@@ -5204,6 +5255,7 @@ def scan_source_file(path: Path, rel_path: str,
             carried = [hit for hit in carried if hit[0] != "DH" or "DH" not in components.components(
                 registry._MEMBER.match(bare, hit[1]).group(0))]
         for family, pos, said in carried:
+            matched = True
             # Row 528 (audit #11): EC carried by a name an ECDSA or ECDH rule read on this line
             # (Google Cloud KMS's `...Algorithm.EC_SIGN_P256_SHA256`) is that row, not a note.
             if family == "EC" and any(s <= pos < e for s, e in ec_rule_spans):
@@ -5235,6 +5287,7 @@ def scan_source_file(path: Path, rel_path: str,
             if alone:
                 standing_alone.append(item)
         if cipher_exclusions and "PPK" not in seen_on_line and PPK_CONFIG_ASSIGN.search(line):
+            matched = True
             findings.append({
                 "path": rel_path,
                 "line": line_no,
@@ -5242,6 +5295,9 @@ def scan_source_file(path: Path, rel_path: str,
                 "description": "RFC 8784 postquantum preshared key",
                 "excerpt": line.strip()[:200],
             })
+        if statements_too and not matched:
+            quiet[index] = (before, (inside_block, inside_doc, inside_raw), code, kind,
+                            line_no in signature_lines)
     # Release 3e: in a file without crypto context, the identifiers that stand alone.
     if by_identifier and not (any(f.get("evidence_kind") not in ("comment", "ban") for f in findings)
                               or registry.CRYPTO_IMPORT.search("\n".join(lines))):
@@ -5313,7 +5369,8 @@ def scan_source_file(path: Path, rel_path: str,
         findings = _split_call_names(path, rel_path, lines, findings, cipher_exclusions)
         if statements_too:  # row 1016
             findings = statements.read(findings, lines, ext, lambda whole: scan_source_file(
-                path, rel_path, whole, cipher_exclusions, statements_too=False))
+                path, rel_path, whole, cipher_exclusions, _hot_again(hot, lines, whole, ext),
+                statements_too=False, quiet=quiet))
     return _kzg_word_one_per_file(findings)  # row 597: last, after imports covered by a call go
 
 
@@ -5339,6 +5396,7 @@ _PQ_OPERATION_CALLS: list[tuple[re.Pattern[str], frozenset[str]]] = [
 ]
 _PQ_OPERATION_ANY = re.compile(r"crypto_kem_|crypto_sign|OQS_KEM_|OQS_SIG_|mlkem(?:512|768|1024)",
                                re.IGNORECASE)
+_PQ_OPERATION_WORDS = ("crypto_kem_", "crypto_sign", "oqs_kem_", "oqs_sig_", "mlkem")
 _PQ_OPERATION_NAME = {None: "sign", "keypair": "keygen", "enc": "encapsulate",
                       "encaps": "encapsulate", "dec": "decapsulate", "decaps": "decapsulate",
                       "signature": "sign", "sign": "sign", "verify": "verify", "open": "verify"}
@@ -6002,7 +6060,8 @@ def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
     post-quantum KEM or signature API. The row of the line's family gets it; a line with none
     gets a row of the one KEM (or signature) family the file names elsewhere, with
     `family_named_at`. A file naming none or two gives nothing: not guessed."""
-    if not _PQ_OPERATION_ANY.search("\n".join(lines)):
+    text = "\n".join(lines)
+    if names_none_of(text, _PQ_OPERATION_WORDS) or not _PQ_OPERATION_ANY.search(text):
         return findings
     added: list[dict[str, Any]] = []
     for index, line in enumerate(lines):
@@ -6946,6 +7005,9 @@ _IMPORTS_A_JOSE_LIBRARY = re.compile(
 _JOSE_GUARD = re.compile(
     r"""['"]none['"]|[:=]\s*['"]?none\b|verify_signature|[Uu]nverified|[Uu]nsecured|decodeJwt|"""
     r"""PlainJWT|\.NONE\b|ClaimsJwt|ContentJwt|SigningMethodNone|AllowNone|jsonwebtoken|['"]jws['"]""")
+# Every alternative holds one of these, in some case.
+_JOSE_GUARD_WORDS = ("none", "verify_signature", "nverified", "nsecured", "decodejwt", "plainjwt", "claimsjwt",
+                     "contentjwt", "jsonwebtoken", "jws")
 # Names other APIs could share, read only in a file of that library: Nimbus (com.nimbusds), jjwt
 # (io.jsonwebtoken, Jwts).
 _JOSE_NIMBUS = re.compile(r"\bAlgorithm\.NONE\b|\bPlainJWT\b")
@@ -7036,7 +7098,7 @@ def _verified_after(lines: list[str], n: int, verify: re.Pattern, python: bool) 
 def _jose_unverified(findings: list[dict[str, Any]], lines: list[str],
                      rel_path: str) -> list[dict[str, Any]]:
     text = "\n".join(lines)
-    if not _JOSE_GUARD.search(text):
+    if names_none_of(text, _JOSE_GUARD_WORDS) or not _JOSE_GUARD.search(text):
         return findings
     jose_file = bool(_IMPORTS_A_JOSE_LIBRARY.search(text))
     js = rel_path.endswith((".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts"))

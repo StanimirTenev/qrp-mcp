@@ -68,7 +68,7 @@ pub fn groups(lines: &[String], ext: &str) -> Vec<(usize, usize)> {
     for (i, line) in lines.iter().enumerate() {
         if line.contains(['(', ')']) && !(ext == ".go" && go_block.is_match(line).unwrap_or(false)) {
             let code = shown(line, ext);
-            let bare = quotes.replace_all(&code, "");
+            let bare = if code.contains(['"', '\'', '`']) { quotes.replace_all(&code, "") } else { code.as_str().into() };
             depth[i] = bare.matches('(').count() as i64 - bare.matches(')').count() as i64;
         }
         let s = py_strip(line);

@@ -8,9 +8,12 @@ enter the findings, their fingerprint, a gate or the exit code.
 
 from __future__ import annotations
 
+import hashlib
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+from . import _warm
 
 CATALOGUE = Path(__file__).parent / "data" / "operations"
 
@@ -24,8 +27,12 @@ def _load() -> tuple[dict[str, Any], ...]:
             import tomli as tomllib  # type: ignore[no-redef]
         except ModuleNotFoundError:
             return ()
-    return tuple(tomllib.loads(path.read_text(encoding="utf-8"))
-                 for path in sorted(CATALOGUE.glob("*.toml")))
+    # Parsing two megabytes of TOML took half a second of every scan: kept by content (_warm).
+    texts = [(path.name, path.read_text(encoding="utf-8")) for path in sorted(CATALOGUE.glob("*.toml"))]
+    docs = tuple(_warm.derived("catalogue", (name, hashlib.sha256(text.encode()).hexdigest()),
+                               lambda text=text: tomllib.loads(text)) for name, text in texts)
+    _warm.save()
+    return docs
 
 
 def catalogue() -> list[dict[str, Any]]:

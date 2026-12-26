@@ -715,19 +715,35 @@ pub fn fortios_addke(line: &str) -> Vec<(&'static str, usize)> {
 }
 
 pub fn scan_source_file(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
-    let findings = scan_lines(ctx, cipher_exclusions);
+    let mut quiet = vec![];
+    let findings = scan_lines(ctx, cipher_exclusions, Some(&mut quiet), None);
     if ctx.lines.len() < 2 {
         return crate::srcpasses::kzg_word_one_per_file(findings);
     }
     // Row 1016: the statements of several lines, each on its first one.
+    let lines = ctx.lines;
     let findings = crate::statements::read(findings, ctx.lines, ctx.ext, |whole| {
         let ctx = FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: whole, raw: ctx.raw };
-        crate::srcpasses::kzg_word_one_per_file(scan_lines(&ctx, cipher_exclusions))
+        crate::srcpasses::kzg_word_one_per_file(scan_lines(&ctx, cipher_exclusions, None, Some((lines, &quiet))))
     });
     crate::srcpasses::kzg_word_one_per_file(findings) // row 597: last
 }
 
-fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
+/// A line no rule matched: the block comment, docstring and raw string open before it, those open
+/// after it, its code, its kind and whether it is a Go signature.
+type Open = (bool, String, bool);
+struct Quiet {
+    before: Open,
+    after: Open,
+    code: String,
+    kind: &'static str,
+    signature: bool,
+}
+
+/// `quiet` gets, for each line, how it was read if no rule matched it; `known` gives that of an
+/// earlier scan with the lines it read. A line of the same text with the same things open before it
+/// reads the same, so it is not read again.
+fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec<Option<Quiet>>>, known: Option<(&[String], &[Option<Quiet>])>) -> Vec<Finding> {
     let e = engine();
     let ext = ctx.ext;
     let mut findings: Vec<Finding> = vec![];
@@ -749,6 +765,19 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
     let source_file = crate::claim::claim().source_ext.contains(ext);
     for (index, line) in ctx.lines.iter().enumerate() {
         let line_no = index + 1;
+        let before: Open = (inside_block, inside_doc.clone(), inside_raw);
+        if let Some((lines, was)) = known {
+            if let Some(q) = was[index].as_ref().filter(|q| q.before == before && lines[index] == *line) {
+                (inside_block, inside_doc, inside_raw) = q.after.clone();
+                if q.signature {
+                    signature_lines.insert(line_no);
+                }
+                if denial.step(index, line, &q.code, q.kind) {
+                    denial_lines.insert(line_no);
+                }
+                continue;
+            }
+        }
         let was_inside = inside_block || (!inside_doc.is_empty() && !inside_doc.starts_with('v'));
         let mut raw: Spans = vec![];
         if ext == ".go" && (inside_raw || line.contains('`')) {
@@ -776,6 +805,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         if in_denial {
             denial_lines.insert(line_no);
         }
+        let mut matched = false;
         let mut prose: Spans = if code.contains('"') || code.contains('\'') || code.contains('`') {
             let mut p = prose_spans(&code);
             if docstring {
@@ -853,6 +883,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
             if matches.is_empty() {
                 continue;
             }
+            matched = true;
             seen.insert(alg);
             if alg == "ECDSA" || alg == "ECDH" {
                 ec_rule_spans.extend(matches.iter().copied());
@@ -912,6 +943,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // A family named as a string to an OpenSSL 3 fetch or keygen call (scan_openssl3_names);
         // built without `in_test_code` in qrp-mcp, as the suites below.
         for (family, pos) in crate::passes060::scan_openssl3_names(line) {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -929,6 +961,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         }
         // COSE algorithm identifiers on a COSE / WebAuthn line (scan_cose_algorithms).
         for (family, pos, name) in crate::srcpasses::scan_cose_algorithms(line) {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -937,6 +970,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         }
         // JCA getInstance names (scan_jca_names).
         for (family, pos, name) in crate::suites::scan_jca_names(line) {
+            matched = true;
             let family = intern(&family);
             if seen.contains(family) || in_spans(pos, &blobs) || in_spans(pos, &spans) {
                 continue;
@@ -954,10 +988,12 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // policy (aws_tls), each policy's families from its own table.
         let mut named_by_policy: Vec<(&'static str, usize, String)> = vec![];
         for (policy, pos) in crate::opcua::scan(line) {
+            matched = true;
             let (families, _, said) = crate::opcua::describe(&policy);
             named_by_policy.extend(families.into_iter().map(|f| (f, pos, said.clone())));
         }
         for (policy, pos) in crate::aws_tls::scan(line) {
+            matched = true;
             named_by_policy.extend(crate::aws_tls::families(&policy).into_iter().map(|f| (f, pos, crate::aws_tls::describe(&policy, false))));
         }
         // FortiOS names additional key exchanges by number; configuration only.
@@ -965,6 +1001,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
             named_by_policy.extend(fortios_addke(line).into_iter().map(|(f, pos)| (f, pos, format!("{f} named by FortiOS additional key exchange id"))));
         }
         for (family, pos, said) in named_by_policy {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -974,6 +1011,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // A classical group offered in a TLS group setting is a use of its family, as
         // evidence.tls_groups says; not a second family where the line named the curve.
         for group in crate::assets::scan_tls_groups(line) {
+            matched = true;
             let family = intern(group["family"].as_str().unwrap_or(""));
             if seen.contains(family) || (family == "ECDH" && seen.contains("EC")) {
                 continue;
@@ -983,6 +1021,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         }
         // A family given as a key-type value (_key_type_values), then cipher-suite names.
         for (family, pos) in crate::suites::key_type_values(&searched) {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -993,6 +1032,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // `_property_settings`: a .properties value that is an algorithm, under a key that says so.
         if ext == ".properties" {
             for (family, pos, key) in crate::srcpasses::property_settings(line) {
+                matched = true;
                 if seen.contains(family) {
                     continue;
                 }
@@ -1003,6 +1043,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         }
         // DNSSEC algorithm numbers, in the shape of a DNSKEY, DS or RRSIG record (dnssec.scan_records).
         for (family, pos, said, curve) in crate::configrows::dnssec_scan_records(line) {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -1022,6 +1063,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
             .collect();
         suites.sort_by_key(|s| s.2);
         for (family, pos, struck) in suites {
+            matched = true;
             if seen.contains(family) || in_spans(pos, &blobs) {
                 continue;
             }
@@ -1035,6 +1077,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // A suite whose OpenSSL name carries no key-exchange word is RSA key exchange
         // (AES256-SHA is TLS_RSA_WITH_AES_256_CBC_SHA).
         for (suite, pos) in crate::assets::static_rsa_positions(line) {
+            matched = true;
             if seen.contains("RSA") || in_spans(pos, &blobs) || in_spans(pos, &spans) {
                 continue;
             }
@@ -1045,6 +1088,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         tick(1, t0); let t0 = std::time::Instant::now();
         // Library names with an algorithm component (components.scan).
         for (family, pos, said) in components::scan(&searched) {
+            matched = true;
             if in_spans(pos, &blobs) {
                 continue;
             }
@@ -1062,6 +1106,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // names as in qrp-mcp's one loop over both. The description swap where a pattern row
         // holds the identifier (`by_pattern`) is not ported, as for components above.
         for (family, pos, said) in crate::oids::scan(&searched) {
+            matched = true;
             if in_spans(pos, &blobs) {
                 continue;
             }
@@ -1091,6 +1136,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         let mut hits = crate::registry::scan(&searched);
         hits.extend(crate::suites::pem_labels(&searched).into_iter().map(|(f, p, s)| (f, p, s, Map::new())));
         for (family, pos, said, params) in hits {
+            matched = true;
             let family = intern(&family);
             if in_spans(pos, &blobs) {
                 continue;
@@ -1138,6 +1184,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         }
         let mut named_here: Vec<(&'static str, usize)> = vec![];
         for (family, pos, said, name) in carried {
+            matched = true;
             if family == "EC" && ec_rule_spans.iter().any(|&(s, e)| s <= pos && pos < e) {
                 continue;
             }
@@ -1172,6 +1219,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
         // (its confidence basis says how it was found is not recorded, qrp-mcp 0.61.0) and
         // in_test_code filled late.
         if cipher_exclusions && !seen.contains("PPK") && crate::srcpasses::ppk_config_assign(line) {
+            matched = true;
             seen.insert("PPK");
             let mut extra = Map::new();
             for k in ["path", "line", "algorithm", "description", "excerpt"] {
@@ -1188,6 +1236,15 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
                 in_test_code: ctx.in_test_code,
                 extra,
             });
+        }
+        if let Some(quiet) = quiet.as_deref_mut() {
+            quiet.push((!matched).then(|| Quiet {
+                before,
+                after: (inside_block, inside_doc.clone(), inside_raw),
+                code,
+                kind,
+                signature: signature_lines.contains(&line_no),
+            }));
         }
     }
     // Release 3e: in a file without crypto context, only the identifiers that stand alone.

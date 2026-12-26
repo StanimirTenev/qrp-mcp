@@ -66,7 +66,9 @@ def groups(lines: list[str], ext: str) -> list[tuple[int, int]]:
     joins = [False] * len(lines)             # this line goes on from the one above at a dot
     for i, line in enumerate(lines):
         if ("(" in line or ")" in line) and not (ext == ".go" and _GO_BLOCK.match(line)):
-            bare = _QUOTES.sub("", shown(line, ext))
+            bare = shown(line, ext)
+            if '"' in bare or "'" in bare or "`" in bare:
+                bare = _QUOTES.sub("", bare)
             depth[i] = bare.count("(") - bare.count(")")
         stripped = line.strip()
         empty[i] = not stripped or stripped[0] in "*#" or stripped[:2] == "//"
