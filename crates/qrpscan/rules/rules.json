@@ -189,6 +189,16 @@
    ]
   },
   {
+   "algorithm": "DSA",
+   "description": "DSA named as a TLS signature scheme (dsa_sha...)",
+   "pattern": "(?<![A-Za-z0-9_-])dsa_sha(?:256|384|512)(?![A-Za-z0-9_])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dsa_sha"
+   ]
+  },
+  {
    "algorithm": "SHA1",
    "description": "SHA-1 named in a signature-algorithm pair (...+SHA1)",
    "pattern": "(?<![A-Za-z0-9])(?:RSA|RSA-PSS|DSA|ECDSA)\\+SHA1(?![A-Za-z0-9])",
@@ -5737,6 +5747,7 @@
    ".psd1",
    ".psm1",
    ".py",
+   ".rake",
    ".rb",
    ".rs",
    ".sc",
@@ -5799,7 +5810,7 @@
    "ssl.conf"
   ],
   "config_filename_pattern": {
-   "pattern": "^(?:Dockerfile|Containerfile|Kconfig)[-.][\\w.-]+$|^[\\w.-]+\\.(?:Dockerfile|Containerfile)$|^sdkconfig(?:\\.[\\w.-]+)?$|^(?:[\\w.-]+_)?defconfig$|^\\.config$|^java\\.security\\.[\\w.-]+$|^(?!.*\\.(?i:[0-9]|adoc|bash|bat|bz2|c|cairo|cc|cfg|circom|cjs|cmake|cmd|cnf|conf|cpp|cs|cts|cxx|dts|dtsi|dtso|fs|fsx|go|gotmpl|groovy|gz|h|hcl|hh|hpp|htm|html|in|inc|inf|ini|its|java|js|json|jsx|ksh|kt|kts|markdown|md|mjs|mk|move|mqsc|mts|pdf|php|pl|pm|pod|properties|props|ps1|psd1|psm1|py|rb|reg|rs|rst|sc|scala|sh|sol|swift|t|targets|toml|tpl|ts|tsx|txt|vb|vcxproj|vy|wxs|xz|zip|zone|zsh)$)(?:sshd|ssh)_config[-_.][\\w.-]+$|^[\\w.-]+\\.(?:sshd|ssh)_config$",
+   "pattern": "^(?:Dockerfile|Containerfile|Kconfig)[-.][\\w.-]+$|^[\\w.-]+\\.(?:Dockerfile|Containerfile)$|^sdkconfig(?:\\.[\\w.-]+)?$|^(?:[\\w.-]+_)?defconfig$|^\\.config$|^java\\.security\\.[\\w.-]+$|^(?!.*\\.(?i:[0-9]|adoc|bash|bat|bz2|c|cairo|cc|cfg|circom|cjs|cmake|cmd|cnf|conf|cpp|cs|cts|cxx|dts|dtsi|dtso|fs|fsx|go|gotmpl|groovy|gz|h|hcl|hh|hpp|htm|html|in|inc|inf|ini|its|java|js|json|jsx|ksh|kt|kts|markdown|md|mjs|mk|move|mqsc|mts|pdf|php|pl|pm|pod|properties|props|ps1|psd1|psm1|py|rake|rb|reg|rs|rst|sc|scala|sh|sol|swift|t|targets|toml|tpl|ts|tsx|txt|vb|vcxproj|vy|wxs|xz|zip|zone|zsh)$)(?:sshd|ssh)_config[-_.][\\w.-]+$|^[\\w.-]+\\.(?:sshd|ssh)_config$",
    "flags": "",
    "bytes": false
   },
@@ -5850,9 +5861,11 @@
    "Pipfile.lock",
    "build.gradle",
    "build.gradle.kts",
+   "buildscript-gradle.lockfile",
    "composer.json",
    "composer.lock",
    "go.mod",
+   "gradle.lockfile",
    "package-lock.json",
    "package.json",
    "pnpm-lock.yaml",

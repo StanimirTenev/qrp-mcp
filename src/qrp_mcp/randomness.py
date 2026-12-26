@@ -41,7 +41,7 @@ MEANING = (
     "(operation_closure). Context only: a row is no finding and no verdict on the code, and it does "
     "not affect the findings, their fingerprint, a gate or the exit code")
 
-# Where each ecosystem is read. PHP's label also covers Ruby in `ecosystems`; only .php is read here.
+# Where each ecosystem is read. Ruby's generators are not read.
 _SUFFIXES = {
     "Py": (".py",),
     "Go": (".go",),

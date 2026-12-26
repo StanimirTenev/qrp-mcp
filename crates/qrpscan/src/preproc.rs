@@ -1293,7 +1293,7 @@ pub fn mark(findings: &mut [Finding], files_read: &[String], files_skipped: &[St
 // -- offered, not used ---------------------------------------------------------------------------
 
 /// Besides JavaScript's (`declared::JS`).
-const CONST_LANGUAGES: [&str; 11] = [".java", ".kt", ".kts", ".scala", ".cs", ".go", ".py", ".swift", ".rs", ".php", ".rb"];
+const CONST_LANGUAGES: [&str; 12] = [".java", ".kt", ".kts", ".scala", ".cs", ".go", ".py", ".swift", ".rs", ".php", ".rb", ".rake"];
 const HEADERS: [&str; 4] = [".h", ".hpp", ".hh", ".hxx"];
 
 /// `_c_body_lines`: the lines that start inside a C function body or open one with code after

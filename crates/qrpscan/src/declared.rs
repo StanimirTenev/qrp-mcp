@@ -23,7 +23,8 @@ pub const JS: [&str; 8] = [".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts",
 pub(crate) const UNREAD_COMPONENTS: [&str; 3] = [".vue", ".svelte", ".astro"];
 const CONSOLE: [&str; 7] = ["sys.stdout", "sys.stderr", "sys.__stdout__", "sys.__stderr__", "stdout", "stderr", "None"];
 /// The languages besides JavaScript's.
-const COLON_LANGUAGES: [&str; 6] = [".rb", ".swift", ".rs", ".go", ".php", ".cs"];
+const RUBY: [&str; 2] = [".rb", ".rake"];
+const COLON_LANGUAGES: [&str; 7] = [".rb", ".rake", ".swift", ".rs", ".go", ".php", ".cs"];
 const EQUALS_LANGUAGES: [&str; 5] = [".py", ".kt", ".kts", ".scala", ".cs"];
 const BLOCK_WORD: [&str; 4] = ["else", "try", "finally", "except"];
 pub(crate) const PROSE: [&str; 3] = [".md", ".rst", ".adoc"];
@@ -169,7 +170,7 @@ impl<'a> File<'a> {
         let r = rx();
         let tokens = match suffix {
             ".py" => Some(&r.tokens_py),
-            ".rb" => Some(&r.tokens_rb),
+            ".rb" | ".rake" => Some(&r.tokens_rb),
             ".php" => Some(&r.tokens_php),
             s if JS.contains(&s) => Some(&r.tokens_js),
             ".go" => Some(&r.tokens_go),
@@ -278,7 +279,7 @@ impl<'a> File<'a> {
         let text = &self.bare[start..end];
         let re = match self.suffix {
             ".py" => &r.declares_py,
-            ".rb" => &r.declares_rb,
+            ".rb" | ".rake" => &r.declares_rb,
             ".php" => &r.declares_php,
             s if JS.contains(&s) => &r.declares_js,
             ".go" => &r.declares_go,
@@ -354,7 +355,7 @@ impl<'a> File<'a> {
             let (a, b) = self.strings[k - 1];
             let key = self.text[a..b].trim_matches(['"', '\'', '`']);
             if r.key_separator.is_match(&self.bare[b..start]) && display_key(key) && one_of(self.previous_char(a), b"{,[(") {
-                return (bracket == Some(b'{') || [".rb", ".php", ".swift"].contains(&self.suffix)).then_some(key);
+                return (bracket == Some(b'{') || [".rb", ".rake", ".php", ".swift"].contains(&self.suffix)).then_some(key);
             }
         }
         let before = &self.bare[start.saturating_sub(200)..start];
@@ -363,7 +364,7 @@ impl<'a> File<'a> {
         if m.is_none() && equals {
             m = r.key_equals.captures(before);
         }
-        if m.is_none() && self.suffix == ".rb" {
+        if m.is_none() && RUBY.contains(&self.suffix) {
             m = r.key_symbol.captures(before);
         }
         let (key, opener) = (m?.get(1).unwrap().as_str(), opener?);
@@ -515,7 +516,7 @@ impl<'a> File<'a> {
             let inside = match string {
                 Some((first, last)) if (a, b) == (first + 1, last - 1) => Some((first, last)),
                 Some(_) => continue,
-                None if self.suffix == ".rb" && a > 0 && code[a - 1] == b':' => Some((a - 1, b)),
+                None if RUBY.contains(&self.suffix) && a > 0 && code[a - 1] == b':' => Some((a - 1, b)),
                 None => None,
             };
             let place = match inside {
@@ -550,7 +551,7 @@ impl<'a> File<'a> {
                 }
                 opener = self.opener(o);
             }
-            if self.suffix == ".rb" && r.ruby_call.captures(&self.bare[self.starts[self.line_of(place)]..place]).is_some_and(|c| r.selects.is_match(&c[1])) {
+            if RUBY.contains(&self.suffix) && r.ruby_call.captures(&self.bare[self.starts[self.line_of(place)]..place]).is_some_and(|c| r.selects.is_match(&c[1])) {
                 return true;
             }
         }
@@ -683,7 +684,7 @@ pub fn mark(findings: &mut [Finding], by_file: &[(String, String, Vec<usize>)], 
     paths.dedup();
     let ask = |f: &File| -> (Vec<&(String, Kind)>, Vec<&str>) {
         let read = names.iter().copied().filter(|(n, kind)| f.refers(n, *kind)).collect();
-        let is_code = f.suffix != ".json" && (JS.contains(&f.suffix) || C_LIKE.contains(&f.suffix) || [".py", ".rb", ".php", ".go"].contains(&f.suffix));
+        let is_code = f.suffix != ".json" && (JS.contains(&f.suffix) || C_LIKE.contains(&f.suffix) || [".py", ".rb", ".rake", ".php", ".go"].contains(&f.suffix));
         if keys.is_empty() || !is_code {
             return (read, vec![]);
         }

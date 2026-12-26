@@ -813,7 +813,7 @@ _SCOPE_HEAD = re.compile(r"(?:\bextern\s*\"C\"|\bnamespace\b[^;{}]*|\b(?:class|s
 # Languages whose constant definitions are read as offers (a Makefile or shell variable is a
 # setting, not this).
 _CONST_LANGUAGES = declared.JS | {".java", ".kt", ".kts", ".scala", ".cs", ".go", ".py", ".swift",
-                                  ".rs", ".php", ".rb"}
+                                  ".rs", ".php", ".rb", ".rake"}
 _HEADERS = frozenset({".h", ".hpp", ".hh", ".hxx"})
 _CALL_STATEMENT = re.compile(r"^\s*(?:[\w.\->\[\]*]+\s*=\s*)?(?:return\s+)?[A-Za-z_][\w.\->]*\s*\(")
 _PARAM_SET = re.compile(r"(?i)\bML-?(KEM|DSA)[-_]?(\d{2,})\b")

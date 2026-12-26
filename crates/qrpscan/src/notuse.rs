@@ -314,7 +314,7 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
         let ext = suffix_lower(&row.path);
         let e = ext.as_str();
         if row.evidence_kind != "comment" && row.evidence_kind != "ban" && !row.algorithm.is_empty()
-            && (HCL.contains(&e) || DATA.contains(&e) || JS.contains(&e) || C_LIKE.contains(&e) || [".py", ".rb", ".php", ".go", ".json"].contains(&e))
+            && (HCL.contains(&e) || DATA.contains(&e) || JS.contains(&e) || C_LIKE.contains(&e) || [".py", ".rb", ".rake", ".php", ".go", ".json"].contains(&e))
         {
             by_file.entry(row.path.clone()).or_default().push(i);
         }
@@ -356,7 +356,7 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
                 return (vec![], vec![]);
             }
             let f = File::new(&crate::text::decode_text_replace(&raw), &suffix);
-            let code = suffix != ".json" && (JS.contains(&suffix.as_str()) || C_LIKE.contains(&suffix.as_str()) || [".py", ".rb", ".php", ".go"].contains(&suffix.as_str()));
+            let code = suffix != ".json" && (JS.contains(&suffix.as_str()) || C_LIKE.contains(&suffix.as_str()) || [".py", ".rb", ".rake", ".php", ".go"].contains(&suffix.as_str()));
             let low = f.code.to_ascii_lowercase();
             (
                 names.iter().copied().filter(|(n, kind)| f.refers(n, *kind)).collect::<Vec<_>>(),

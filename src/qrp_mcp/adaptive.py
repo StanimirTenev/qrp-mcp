@@ -49,7 +49,9 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
              "symhash", "tlsend"),
     "NET": ("apiname", "ciphers", "external", "keyfile", "keysize", "protover", "sign", "symhash",
             "tlsgroups", "usectx"),
-    "PHP": ("apiname", "encrypt", "keysize", "protover"),
+    # Rows 398, 409, 412, 1018 are Ruby's, 303, 398 and 408 PHP's; until 0.62.0 both were filed under PHP.
+    "PHP": ("apiname", "keysize", "protover"),
+    "Ruby": ("apiname", "encrypt", "keysize", "protover", "sign"),
     "PKI": ("keyfile", "keysize", "pqc"),
     "Py": ("apiname", "encrypt", "external", "keysize", "pqc", "protover", "sign", "symhash",
            "usectx"),
@@ -85,7 +87,8 @@ _CODE_SUFFIXES = {
     "Go": (".go",),
     "Rust": (".rs",),
     "JS": (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts"),
-    "PHP": (".php", ".rb"),
+    "PHP": (".php",),
+    "Ruby": (".rb", ".rake"),
     "CI": (".sh", ".bash", ".zsh", ".ksh", ".bat", ".cmd"),
     "Solidity": (".sol",),
     "Vyper": (".vy",),
@@ -109,7 +112,7 @@ _NOT_IN_STATUS = {"rng_source", "keysize_gpg", "external_placeholder", "tlsend_a
                   "pqc_standalone", "sign_unverified"}
 # A manifest's (or a dependency row's) package ecosystem, as the catalogue names ecosystems.
 _PACKAGE_ECOSYSTEM = {"pypi": "Py", "npm": "JS", "go": "Go", "cargo": "Rust", "maven": "Java",
-                      "nuget": "NET", "rubygems": "PHP", "composer": "PHP"}
+                      "nuget": "NET", "rubygems": "Ruby", "composer": "PHP"}
 _CONFIG_NAMES = {
     "nginx.conf": "nginx", "haproxy.cfg": "nginx", "Caddyfile": "nginx", "envoy.yaml": "nginx",
     "traefik.yml": "nginx", "traefik.yaml": "nginx", "traefik.toml": "nginx",

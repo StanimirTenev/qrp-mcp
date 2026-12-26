@@ -140,6 +140,8 @@ _SIGNATURE = re.compile(
     # 0.25: the raw RSA operations of a signature in C (wolfSSL, OpenSSL): verification is
     # a public-key "decrypt", signing a private-key "encrypt".
     r"|public_decrypt|private_encrypt"
+    # Row 1015: the TLS signature schemes rsa_pkcs1_sha1, _sha224, _sha256 (RFC 8446, 4.2.3).
+    r"|rsa_pkcs1_sha\d"
     r"|1\.2\.840\.113549\.1\.1\.(5|10|11|12|13|14)(?![0-9])")
 _KEY_ESTABLISHMENT = re.compile(
     # `ECDHE_RSA` with an underscore is the IANA spelling of the suite the dash form
@@ -164,7 +166,7 @@ _KEY_ESTABLISHMENT = re.compile(
     # 0.25: the other spellings met in s2n-tls and wolfSSL (4 of 40 group lines were read).
     r"|(?<![a-z_])group::|group\.(supported|negotiated)|kem_group|groupinformation|kx_?group"
     r"|->group\[|(?<![a-z_])groups\[|namedgroup|supported_groups|negotiated_curve|kex_params"
-    r"|(?<![a-z])derive|key.?(agreement|exchange|transport)|tls_rsa_with|(?<![a-z])krsa(?![a-z])"
+    r"|(?<![a-z])derive|key.?(agreement|exchange|transport)|tls_rsa_with|(?<![a-z])krsa(?:psk)?(?![a-z])"
     r"|1\.2\.840\.113549\.1\.1\.7(?![0-9])"
     # Row 312: a JCA Cipher with an RSA transformation encrypts, "The RSA encryption algorithm
     # as defined in PKCS #1" (https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html):

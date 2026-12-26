@@ -34,7 +34,7 @@ fn s() -> &'static S {
         cipher_entry: Regex::new(r#"[^:,;\s'"]+"#).unwrap(),
         table_entry: Regex::new(r"\b\w+\(\s*0x[0-9A-Fa-f]{4}\s*,((?:\s*[A-Z0-9]*\s*,)+\s*[A-Z0-9]*)\s*\)").unwrap(),
         tls_cipher_setting: Regex::new(concat!(
-            r#"(?im)ssl_ciphers\b|SSL(?:Proxy)?CipherSuite\b|ssl-default-(?:bind|server)-ciphers(?:uites)?\b|(?:ssl_conf_command|SSLOpenSSLConfCmd)\s+(?:CipherString|Ciphersuites)\b|^\s*(?:CipherString|Ciphersuites)\s*=|\bset_cipher_list\b|\bset_ciphersuites\b|\bset_ciphers\b|\bcipher_suites\s*[:=]|\bCipherSuites\s*[:=]|\bsetEnabledCipherSuites\b|_set_(?:strict_)?cipher_list\b|\bsetCipherSuites\b|\bciphers\s*:\s*["'`]|\.ciphers\s*=[^=]|\.ciphers\s*=$|ssl-ciphers\s*:|^\s*ssl_cipher(?:_list)?\s*=|ssl\.cipher\.suites\s*="#
+            r#"(?im)ssl_ciphers\b|SSL(?:Proxy)?CipherSuite\b|ssl-default-(?:bind|server)-ciphers(?:uites)?\b|(?:ssl_conf_command|SSLOpenSSLConfCmd)\s+(?:CipherString|Ciphersuites)\b|^\s*(?:CipherString|Ciphersuites)\s*=|\bset_cipher_list\b|\bset_ciphersuites\b|\bset_ciphers\b|\bcipher_suites\s*[:=]|\bCipherSuites\s*[:=]|\bsetEnabledCipherSuites\b|_set_(?:strict_)?cipher_list\b|\bsetCipherSuites\b|\bciphers\s*:\s*["'`]|\.ciphers\s*=[^=]|\.ciphers\s*=$|ssl-ciphers\s*:|^\s*ssl_cipher(?:_list)?\s*=|ssl\.cipher\.suites\s*=|\bSSL_CONF_cmd\s*\([^,\n]*,\s*"(?:-cipher|-ciphersuites|CipherString|Ciphersuites)""#
         ))
         .unwrap(),
         haproxy_line: Regex::new(r"^\s*(?:bind|server|default-server)\s").unwrap(),
@@ -49,7 +49,7 @@ fn s() -> &'static S {
     })
 }
 
-const SUITE_CIPHER: &[&str] = &["AES", "CAMELLIA", "CHACHA", "SEED", "IDEA", "RC4", "DES", "3DES", "NULL", "ARIA", "RC2"];
+const SUITE_CIPHER: &[&str] = &["AES", "CAMELLIA", "CHACHA", "SEED", "IDEA", "RC4", "DES", "3DES", "NULL", "ARIA", "RC2", "SM4"];
 const SUITE_MODE_OR_MAC: &[&str] = &["CBC", "GCM", "CCM", "POLY1305", "SHA", "MD5", "UMAC"];
 const ARIA_RSA: &[&str] = &["ECDHE-ARIA256-GCM-SHA384", "ECDH-ARIA256-GCM-SHA384", "ECDHE-ARIA128-GCM-SHA256", "ECDH-ARIA128-GCM-SHA256"];
 const GNUTLS_KEYWORD: &[&str] = &["SIGN-", "KX-", "GROUP-", "CURVE-"];
@@ -57,9 +57,10 @@ const COMMENT_START: &[&str] = &["#", ";", "//", "--", "/*", "*"];
 
 fn component(p: &str) -> Option<&'static str> {
     Some(match p.to_uppercase().as_str() {
-        "DHE" | "EDH" | "ADH" | "KDHE" | "DH" => "DH",
-        "ECDHE" | "ECDH" | "EECDH" | "AECDH" => "ECDH",
-        "RSA" | "ARSA" | "KRSA" => "RSA",
+        "DHE" | "EDH" | "ADH" | "KDHE" | "DH" | "KEDH" | "KDHEPSK" => "DH",
+        "ECDHE" | "ECDH" | "EECDH" | "AECDH" | "KEECDH" | "KECDHE" | "KECDHEPSK" => "ECDH",
+        "RSA" | "ARSA" | "KRSA" | "KRSAPSK" => "RSA",
+        "AGOST" | "AGOST01" | "AGOST12" | "KGOST" | "KGOST18" => "GOST R 34.10",
         "DSS" | "ADSS" | "DSA" => "DSA",
         "ECDSA" | "AECDSA" => "ECDSA",
         "3DES" | "CBC3" | "EDE3" => "3DES",
@@ -128,6 +129,9 @@ fn cipher_string_parts(line: &str) -> Vec<(&'static str, usize)> {
         }
         if text.contains('-') || text.is_empty() {
             continue;
+        }
+        if ["SUITEB128", "SUITEB128ONLY", "SUITEB128C2", "SUITEB192"].contains(&text) {
+            out.extend([("ECDH", at), ("ECDSA", at)]);
         }
         let parts: Vec<&str> = text.split('+').collect();
         out.extend(suite_families(&parts).into_iter().filter(|f| *f != "SHA1").map(|f| (f, at)));

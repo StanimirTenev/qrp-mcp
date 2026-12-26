@@ -193,7 +193,7 @@ impl Claim {
     }
 
     pub fn suffix_ecosystem(&self, f: &FileName) -> bool {
-        f.name.ends_with(".gradle.kts") || self.suffix_ecosystems.contains(suffix(f.name))
+        f.name.ends_with(".gradle.kts") || f.name.ends_with(".versions.toml") || self.suffix_ecosystems.contains(suffix(f.name))
     }
 
     pub fn is_manifest(&self, f: &FileName) -> bool {

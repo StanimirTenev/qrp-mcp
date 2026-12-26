@@ -464,6 +464,8 @@
   "pom.xml": "maven",
   "build.gradle": "maven",
   "build.gradle.kts": "maven",
+  "gradle.lockfile": "maven",
+  "buildscript-gradle.lockfile": "maven",
   "Gemfile": "rubygems",
   "composer.json": "composer",
   "package-lock.json": "npm",
@@ -620,6 +622,22 @@
   },
   "gradle_dep": {
    "pattern": "['\"][\\w.-]+:([\\w.-]+):",
+   "flags": ""
+  },
+  "gradle_map": {
+   "pattern": "\\bgroup\\s*[:=]\\s*['\"][\\w.-]+['\"]\\s*,\\s*name\\s*[:=]\\s*['\"]([\\w.-]+)['\"](?:\\s*,\\s*(version(?:\\.ref)?)\\s*[:=]\\s*['\"]([^'\"\\s]+)['\"])?",
+   "flags": ""
+  },
+  "gradle_bare": {
+   "pattern": "['\"][\\w.-]+:([\\w.-]+)['\"](?:\\s*,\\s*(version(?:\\.ref)?)\\s*=\\s*['\"]([^'\"\\s]+)['\"])?",
+   "flags": ""
+  },
+  "gradle_lock": {
+   "pattern": "^[\\w.-]+:([\\w.-]+):([^=:\\s]+)=",
+   "flags": ""
+  },
+  "catalog_version": {
+   "pattern": "^\\s*([\\w-]+)\\s*=\\s*['\"]([^'\"\\s]+)['\"]",
    "flags": ""
   },
   "gem": {

@@ -45,7 +45,7 @@ from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_priv
 from . import pathname
 
 SOURCE_EXTENSIONS = {
-    ".py", ".go", ".js", ".ts", ".java", ".rb", ".php", ".c", ".cpp", ".cs", ".sh",
+    ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".sh",
     # C and C++ headers. Declarations live here, and in a C codebase they are
     # roughly half the tree -- reading .c but not .h reports a fraction of the
     # file count as if it were the whole language.
@@ -550,6 +550,10 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"(?<![A-Za-z0-9])RSA(?:-PSS)?\+SHA(?:1|224|256|384|512)(?![A-Za-z0-9])")),
     ("DSA", "DSA named in a signature-algorithm pair (DSA+SHA...)", re.compile(
         r"(?<![A-Za-z0-9])DSA\+SHA(?:1|224|256|384|512)(?![A-Za-z0-9])")),
+    # Row 1015 (930): the TLS 1.2 schemes of the IANA registry's names, as OpenSSL's sigalgs lists
+    # spell them (`SSL_CTX_set1_sigalgs_list(ctx, "dsa_sha256")`).
+    ("DSA", "DSA named as a TLS signature scheme (dsa_sha...)", re.compile(
+        r"(?<![A-Za-z0-9_-])dsa_sha(?:256|384|512)(?![A-Za-z0-9_])", re.IGNORECASE)),
     ("SHA1", "SHA-1 named in a signature-algorithm pair (...+SHA1)", re.compile(
         r"(?<![A-Za-z0-9])(?:RSA|RSA-PSS|DSA|ECDSA)\+SHA1(?![A-Za-z0-9])")),
     # Row 307: the mnemonic in upper case (IANA) or lower case (BIND's `algorithm rsasha256`),
@@ -2337,6 +2341,10 @@ _SUITE_COMPONENT = {
     "DHE": "DH", "EDH": "DH", "ADH": "DH", "KDHE": "DH", "DH": "DH",
     "ECDHE": "ECDH", "ECDH": "ECDH", "EECDH": "ECDH", "AECDH": "ECDH",
     "RSA": "RSA", "ARSA": "RSA", "KRSA": "RSA",
+    # Row 1015: the other keywords of openssl-ciphers(1). `kRSAPSK` sends the secret under RSA.
+    "KEDH": "DH", "KDHEPSK": "DH", "KEECDH": "ECDH", "KECDHE": "ECDH", "KECDHEPSK": "ECDH",
+    "KRSAPSK": "RSA", "AGOST": "GOST R 34.10", "AGOST01": "GOST R 34.10",
+    "AGOST12": "GOST R 34.10", "KGOST": "GOST R 34.10", "KGOST18": "GOST R 34.10",
     "DSS": "DSA", "ADSS": "DSA", "DSA": "DSA",
     "ECDSA": "ECDSA", "AECDSA": "ECDSA",
     "3DES": "3DES", "CBC3": "3DES", "EDE3": "3DES", "DES": "DES", "DES40": "DES",
@@ -2363,7 +2371,8 @@ _SUITE_PREFIX = re.compile(r"TLS_|(?:SSL3|TLS1(?:_[123])?)_(?:CK|TXT|RFC)_|SSL_\
 # false positives on real trees: "ML-DSA-65" read as DSA, "slh-dsa-sha2-128s" read as
 # DSA, and a French translation ("Remplacer-par-des-frais") read as DES.
 _SUITE_CIPHER = ("AES", "CAMELLIA", "CHACHA", "SEED", "IDEA", "RC4", "DES", "3DES", "NULL",
-                 "ARIA", "RC2")     # row 136
+                 "ARIA", "RC2",     # row 136
+                 "SM4")             # RFC 8998, openssl-ciphers(1) (row 1015)
 _SUITE_MODE_OR_MAC = ("CBC", "GCM", "CCM", "POLY1305", "SHA", "MD5", "UMAC")
 
 
@@ -2659,6 +2668,9 @@ _GNUTLS_PRIORITY = re.compile(r"--priority[= ]|\bgnutls_priority_\w+\s*\(|\bPRIO
 _GNUTLS_KEYWORD = ("SIGN-", "KX-", "GROUP-", "CURVE-")
 
 
+_SUITE_B = ("SUITEB128", "SUITEB128ONLY", "SUITEB128C2", "SUITEB192")
+
+
 def _cipher_string_parts(line: str) -> list[tuple[str, int]]:
     out: list[tuple[str, int]] = []
     gnutls = None if names_none_of(line, ("priority",)) else _GNUTLS_PRIORITY.search(line)
@@ -2679,6 +2691,8 @@ def _cipher_string_parts(line: str) -> list[tuple[str, int]]:
             text, at = entry.group(0)[1:], at + 1
         if "-" in text or not text:
             continue
+        if text in _SUITE_B:            # RFC 6460: ECDHE-ECDSA suites only (row 1015)
+            out += [("ECDH", at), ("ECDSA", at)]
         out += [(f, at) for f in _suite_families(text.split("+"))
                 if f not in {"SHA1"}]   # a bare SHA selector picks MACs, not a cipher use
     return out
@@ -3437,7 +3451,7 @@ _SLASH_COMMENT_EXT = {
     ".circom",
 }
 _HASH_COMMENT_EXT = {
-    ".py", ".rb", ".sh", ".bash", ".zsh", ".pl", ".pm", ".ps1", ".psm1", ".vy",
+    ".py", ".rb", ".rake", ".sh", ".bash", ".zsh", ".pl", ".pm", ".ps1", ".psm1", ".vy",
     ".yaml", ".yml", ".toml", ".conf", ".cnf", ".cfg", ".ini", ".properties",
     ".tf", ".tfvars", ".r", ".cmake", ".mk", ".t", ".env", ".gitignore",
 }
@@ -8268,6 +8282,8 @@ def scan_iac_file(path: Path, rel_path: str,
 _RUNTIME_REFERENCE = re.compile(
     # Row 528 (audit #6): Go's os.Getenv / os.LookupEnv too.
     r"os\.environ|os\.getenv|\bgetenv\s*\(|os\.(?:Getenv|LookupEnv)\s*\(|process\.env\b|System\.getenv|"
+    # Row 1015 (623): Java's system properties (`-Dname=value`) and java.security's properties.
+    r"\bSystem\.getPropert(?:y|ies)\s*\(|\bSecurity\.getProperty\s*\(|\b(?:Integer\.getInteger|Long\.getLong)\s*\(|"
     r"Environment\.GetEnvironmentVariable|\$\{\{\s*(?:secrets|vars|env|inputs)\.|"
     # Row 560: the shell's and Compose's `${X-d}`, `${X:=d}`, `${X=d}` beside `${X:-d}`, and a
     # Spring placeholder with a default, `${name:default}` (a dotted name only with its default:
@@ -8313,7 +8329,10 @@ _RUNTIME_JCA = re.compile(
 # $var in the string according to the values of the current environment variables").
 _RUNTIME_ENV_NAME = re.compile(
     r"(?:os\.environb?(?:\.get)?\s*[\[(]|os\.getenvb?\s*\(|\bgetenv\s*\(|os\.(?:Getenv|LookupEnv)\s*\(|"
-    r"System\.getenv\s*\(|Environment\.GetEnvironmentVariable\s*\()\s*b?[\"'`]([A-Za-z_][\w.-]*)[\"'`]|"
+    r"System\.getenv\s*\(|System\.getenv\(\)\.get\s*\(|"
+    r"\bSystem\.getProperty\s*\(|\bSystem\.getProperties\(\)\.getProperty\s*\(|\bSecurity\.getProperty\s*\(|"
+    r"\b(?:Integer\.getInteger|Long\.getLong)\s*\(|"
+    r"Environment\.GetEnvironmentVariable\s*\()\s*b?[\"'`]([A-Za-z_][\w.-]*)[\"'`]|"
     r"process\.env(?:\.([A-Za-z_]\w*)|\[\s*[\"']([A-Za-z_]\w*)[\"']\s*\])|"
     r"os\.ExpandEnv\s*\(\s*[\"`]\$\{?([A-Za-z_]\w*)\}?[\"`]\s*\)")
 _NOT_A_CHOICE = re.compile(r"(?:^|_)(?:KEY|SECRET|PASS(?:WORD)?|TOKEN|SALT|IV|PATH|FILE|DIR|URL|"
@@ -8328,13 +8347,14 @@ def _runtime_env_name(text: str) -> re.Match | None:
         # found on the corpus) is in the file, not chosen outside it.
         if re.match(r"\s*\]?\s*=(?!=)", text[m.end():]):
             continue
-        if _RUNTIME_SETTING.search(name) and not _NOT_A_CHOICE.search(name):
+        said = name.replace(".", "_")       # a Java property's name: `rsa.key.size`
+        if _RUNTIME_SETTING.search(said) and not _NOT_A_CHOICE.search(said):
             return m
     return None
 
 
-_RUNTIME_BYTES = (b"environ", b"getenv", b"Getenv", b"LookupEnv", b"process.env", b"System.getenv",
-                  b"GetEnvironmentVariable", b"${", b"$", b"os.Environ")  # os.Environ: external/Go
+_RUNTIME_BYTES = (b"environ", b"getenv", b"Getenv", b"LookupEnv", b"process.env", b"System.getenv", b"System.getPropert",
+                  b"Security.getProperty", b"Integer.getInteger", b"Long.getLong", b"GetEnvironmentVariable", b"${", b"$", b"os.Environ")  # os.Environ: external/Go
 
 
 # Row 440 (06.11.2026): `mech = os.environ.get("HSM_SIGN_MECH", "RSA-PSS")` gave RSA and no
@@ -8352,7 +8372,8 @@ _RUNTIME_BYTES = (b"environ", b"getenv", b"Getenv", b"LookupEnv", b"process.env"
 # (alternative) are no default. In a shell `${X:word}` is a substring, so the Spring form is not read
 # in a shell script (_SPRING_DEFAULT, below).
 _RUNTIME_DEFAULT = re.compile(
-    r"(?:os\.environ\.get|os\.getenv|System\.getenv\(\)\.getOrDefault)\s*\(\s*[\"']"
+    r"(?:os\.environ\.get|os\.getenv|System\.getenv\(\)\.getOrDefault|"
+    r"\bSystem\.getProperty|\bSystem\.getProperties\(\)\.getProperty)\s*\(\s*[\"']"
     r"([A-Za-z_][\w.-]*)[\"']\s*,\s*[\"']([^\"'\n]{2,80})[\"']\s*\)|"
     r"process\.env(?:\.([A-Za-z_]\w*)|\[\s*[\"']([A-Za-z_]\w*)[\"']\s*\])\s*(?:\|\||\?\?)\s*"
     r"[\"'`]([^\"'`\n]{2,80})[\"'`]|"
@@ -8386,7 +8407,8 @@ def _runtime_default(text: str, spring: bool = False) -> dict[str, Any] | None:
                     "default_family": family, "overridable": True}
         family = classify_algorithm(default, "explicit", source="", location="").algorithm_family
         if family and family != "unknown" and re.search(
-                r"(?<![A-Za-z0-9])" + re.escape(family).replace(r"\-", "[-_]?") + r"(?![a-z])",
+                # `SHA256withRSA`: a JCA name, "<digest>with<encryption>" (row 1015).
+                r"(?:(?<![A-Za-z0-9])|(?<=[0-9]with))" + re.escape(family).replace(r"\-", "[-_]?") + r"(?![a-z])",
                 default, re.IGNORECASE):
             return {"setting": name, "read_from": m.group(0).strip(), "default": default,
                     "default_family": family, "overridable": True}

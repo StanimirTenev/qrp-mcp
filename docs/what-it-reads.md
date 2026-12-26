@@ -960,3 +960,22 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
 - **C** `EVP_PKEY_derive*` takes the family of the one key type its function, or else its file, names.
 - **OpenPGP armor** is read by its first line in `.key`, `.pub` and `.pem` files, and inside code,
   JSON and YAML. A `.txt` file or one without an extension is still not opened for it.
+
+## Whole operations closed in 0.62.0 (row 1015)
+
+Ruby has an ecosystem of its own (it was counted under PHP). The catalogue holds six more pairs; what
+each covers and leaves out is in its `scope`, repeated in every scan as `ecosystems.present[].closed_scope`.
+
+- **Ruby** (`.rb`, `.rake`): key generation (`keysize`), signatures (`sign`), key agreement and public-key
+  encryption (`encrypt`) of the OpenSSL gem, `PKCS7.sign`, OCSP and `create_timestamp` among them; and
+  RbNaCl (`apiname`): `PrivateKey`, `Box`, `SimpleBox.from_keypair`, `SealedBox`, `GroupElement` as X25519,
+  `SigningKey` and `VerifyKey` as Ed25519.
+- **Java, chosen outside the line** (`external`): `System.getProperty`, `System.getenv().get`,
+  `Integer.getInteger` and `Security.getProperty` beside `System.getenv`; Gradle's map notation, version
+  catalogs (`*.versions.toml`) and `gradle.lockfile`. An `<exclusion>` in a pom.xml is not a dependency.
+- **OpenSSL cipher strings in C** (`ciphers`): every keyword and suite of openssl-ciphers(1) that names a
+  public-key algorithm or a weak cipher or MAC, `SSL_CONF_cmd` as a setting, and the sigalgs lists.
+
+Also: a C# `using X = System.Security.Cryptography.RSA;` is followed to `X.Create(...)`; a Java, Kotlin or
+Scala name that is an element of a list with one value is read, one of several is not. The start of a
+key and dots between PEM markers is `block_not_whole` in Terraform and Kubernetes files too (row 885).

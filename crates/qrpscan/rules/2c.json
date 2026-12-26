@@ -7865,7 +7865,7 @@
    "flags": ""
   },
   "_RUNTIME_REFERENCE": {
-   "pattern": "os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b",
+   "pattern": "os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|\\bSystem\\.getPropert(?:y|ies)\\s*\\(|\\bSecurity\\.getProperty\\s*\\(|\\b(?:Integer\\.getInteger|Long\\.getLong)\\s*\\(|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b",
    "flags": ""
   },
   "_RUNTIME_SETTING": {
@@ -7873,19 +7873,19 @@
    "flags": "i"
   },
   "_RUNTIME_ASSIGNMENT": {
-   "pattern": "(cipher|curve|ecdh|\\bkex|key_?exchange|kexalgorithms|tls_?groups?|ssl_?groups?|(?:sig(?:n|ning|nature)?|jwt|jws|hash|key|token)_?alg(?:orithm)?s?\\b|(?<![a-z])algorithms?\\b|(?<![a-z])kems?(?![a-z])|(?:kem|sig(?:n|nature)?|crypto|key)_?schemes?\\b|key_?size|key_?length|rsa_?bits|tls_?(?:min|max)_?version|ssl_?protocols|key_?bits|modulus_?(?:size|bits|length))[\\w.-]*[\\\"']?\\s*(?:[:=(,]|\\s)\\s*(?:get\\(\\s*)?[\\\"']?((?-i:os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b))",
+   "pattern": "(cipher|curve|ecdh|\\bkex|key_?exchange|kexalgorithms|tls_?groups?|ssl_?groups?|(?:sig(?:n|ning|nature)?|jwt|jws|hash|key|token)_?alg(?:orithm)?s?\\b|(?<![a-z])algorithms?\\b|(?<![a-z])kems?(?![a-z])|(?:kem|sig(?:n|nature)?|crypto|key)_?schemes?\\b|key_?size|key_?length|rsa_?bits|tls_?(?:min|max)_?version|ssl_?protocols|key_?bits|modulus_?(?:size|bits|length))[\\w.-]*[\\\"']?\\s*(?:[:=(,]|\\s)\\s*(?:get\\(\\s*)?[\\\"']?((?-i:os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|\\bSystem\\.getPropert(?:y|ies)\\s*\\(|\\bSecurity\\.getProperty\\s*\\(|\\b(?:Integer\\.getInteger|Long\\.getLong)\\s*\\(|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b))",
    "flags": "i"
   },
   "_RUNTIME_CRYPTO_CALL": {
-   "pattern": "\\.(?:sign|verify|encrypt|decrypt|derive|wrap|unwrap|wrap_?key|unwrap_?key|derive_?key|generate_?key(?:_?pair)?)\\w*\\s*\\([^)]*?\\b(mech(?:anism)?|alg(?:orithm)?|cipher)\\s*=\\s*(?:get\\(\\s*)?[\\\"']?((?-i:os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b))",
+   "pattern": "\\.(?:sign|verify|encrypt|decrypt|derive|wrap|unwrap|wrap_?key|unwrap_?key|derive_?key|generate_?key(?:_?pair)?)\\w*\\s*\\([^)]*?\\b(mech(?:anism)?|alg(?:orithm)?|cipher)\\s*=\\s*(?:get\\(\\s*)?[\\\"']?((?-i:os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|\\bSystem\\.getPropert(?:y|ies)\\s*\\(|\\bSecurity\\.getProperty\\s*\\(|\\b(?:Integer\\.getInteger|Long\\.getLong)\\s*\\(|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b))",
    "flags": "i"
   },
   "_RUNTIME_JCA": {
-   "pattern": "\\b((?:Signature|Cipher|KeyPairGenerator|KeyAgreement|KeyGenerator)\\.getInstance)\\s*\\(\\s*(os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b)",
+   "pattern": "\\b((?:Signature|Cipher|KeyPairGenerator|KeyAgreement|KeyGenerator)\\.getInstance)\\s*\\(\\s*(os\\.environ|os\\.getenv|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|process\\.env\\b|System\\.getenv|\\bSystem\\.getPropert(?:y|ies)\\s*\\(|\\bSecurity\\.getProperty\\s*\\(|\\b(?:Integer\\.getInteger|Long\\.getLong)\\s*\\(|Environment\\.GetEnvironmentVariable|\\$\\{\\{\\s*(?:secrets|vars|env|inputs)\\.|\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::?[-=][^}]*)?\\}|\\$\\{[A-Za-z_][\\w.-]*:(?![-=?+])[^}]*\\}|\\$[A-Z][A-Z0-9_]{2,}\\b)",
    "flags": ""
   },
   "_RUNTIME_ENV_NAME": {
-   "pattern": "(?:os\\.environb?(?:\\.get)?\\s*[\\[(]|os\\.getenvb?\\s*\\(|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|System\\.getenv\\s*\\(|Environment\\.GetEnvironmentVariable\\s*\\()\\s*b?[\\\"'`]([A-Za-z_][\\w.-]*)[\\\"'`]|process\\.env(?:\\.([A-Za-z_]\\w*)|\\[\\s*[\\\"']([A-Za-z_]\\w*)[\\\"']\\s*\\])|os\\.ExpandEnv\\s*\\(\\s*[\\\"`]\\$\\{?([A-Za-z_]\\w*)\\}?[\\\"`]\\s*\\)",
+   "pattern": "(?:os\\.environb?(?:\\.get)?\\s*[\\[(]|os\\.getenvb?\\s*\\(|\\bgetenv\\s*\\(|os\\.(?:Getenv|LookupEnv)\\s*\\(|System\\.getenv\\s*\\(|System\\.getenv\\(\\)\\.get\\s*\\(|\\bSystem\\.getProperty\\s*\\(|\\bSystem\\.getProperties\\(\\)\\.getProperty\\s*\\(|\\bSecurity\\.getProperty\\s*\\(|\\b(?:Integer\\.getInteger|Long\\.getLong)\\s*\\(|Environment\\.GetEnvironmentVariable\\s*\\()\\s*b?[\\\"'`]([A-Za-z_][\\w.-]*)[\\\"'`]|process\\.env(?:\\.([A-Za-z_]\\w*)|\\[\\s*[\\\"']([A-Za-z_]\\w*)[\\\"']\\s*\\])|os\\.ExpandEnv\\s*\\(\\s*[\\\"`]\\$\\{?([A-Za-z_]\\w*)\\}?[\\\"`]\\s*\\)",
    "flags": ""
   },
   "_NOT_A_CHOICE": {
@@ -7893,7 +7893,7 @@
    "flags": "i"
   },
   "_RUNTIME_DEFAULT": {
-   "pattern": "(?:os\\.environ\\.get|os\\.getenv|System\\.getenv\\(\\)\\.getOrDefault)\\s*\\(\\s*[\\\"']([A-Za-z_][\\w.-]*)[\\\"']\\s*,\\s*[\\\"']([^\\\"'\\n]{2,80})[\\\"']\\s*\\)|process\\.env(?:\\.([A-Za-z_]\\w*)|\\[\\s*[\\\"']([A-Za-z_]\\w*)[\\\"']\\s*\\])\\s*(?:\\|\\||\\?\\?)\\s*[\\\"'`]([^\\\"'`\\n]{2,80})[\\\"'`]|\\$\\{([A-Za-z_]\\w*):?[-=]([^}\\n]{2,80})\\}",
+   "pattern": "(?:os\\.environ\\.get|os\\.getenv|System\\.getenv\\(\\)\\.getOrDefault|\\bSystem\\.getProperty|\\bSystem\\.getProperties\\(\\)\\.getProperty)\\s*\\(\\s*[\\\"']([A-Za-z_][\\w.-]*)[\\\"']\\s*,\\s*[\\\"']([^\\\"'\\n]{2,80})[\\\"']\\s*\\)|process\\.env(?:\\.([A-Za-z_]\\w*)|\\[\\s*[\\\"']([A-Za-z_]\\w*)[\\\"']\\s*\\])\\s*(?:\\|\\||\\?\\?)\\s*[\\\"'`]([^\\\"'`\\n]{2,80})[\\\"'`]|\\$\\{([A-Za-z_]\\w*):?[-=]([^}\\n]{2,80})\\}",
    "flags": ""
   },
   "_SPRING_DEFAULT": {
@@ -8090,6 +8090,10 @@
   "LookupEnv",
   "process.env",
   "System.getenv",
+  "System.getPropert",
+  "Security.getProperty",
+  "Integer.getInteger",
+  "Long.getLong",
   "GetEnvironmentVariable",
   "${",
   "$",
@@ -9148,9 +9152,15 @@
    ],
    "PHP": [
     "apiname",
-    "encrypt",
     "keysize",
     "protover"
+   ],
+   "Ruby": [
+    "apiname",
+    "encrypt",
+    "keysize",
+    "protover",
+    "sign"
    ],
    "PKI": [
     "keyfile",
@@ -9277,8 +9287,11 @@
     ".cts"
    ],
    "PHP": [
-    ".php",
-    ".rb"
+    ".php"
+   ],
+   "Ruby": [
+    ".rb",
+    ".rake"
    ],
    "CI": [
     ".sh",
@@ -9319,7 +9332,7 @@
    "cargo": "Rust",
    "maven": "Java",
    "nuget": "NET",
-   "rubygems": "PHP",
+   "rubygems": "Ruby",
    "composer": "PHP"
   },
   "config_names": {
@@ -9551,6 +9564,33 @@
     ]
    },
    {
+    "operation": "apiname",
+    "ecosystems": [
+     {
+      "ecosystem": "Ruby",
+      "scope": "RbNaCl: PrivateKey, PublicKey, Box, SimpleBox (RandomNonceBox), SealedBox and GroupElement as X25519, SigningKey and VerifyKey as Ed25519, by the module, another name for it or include, and by their full names under Boxes, Signatures and GroupElements; encrypt, box, decrypt, open, mult, sign and verify on an object the file makes. Not covered: SimpleBox.new(box), SimpleBox.from_secret_key and SecretBox (symmetric: no row), to_curve25519_private_key, an object passed in from another file, the ed25519, x25519 and rbsecp256k1 gems. The OpenSSL gem is in keysize, sign and encrypt."
+     }
+    ]
+   },
+   {
+    "operation": "ciphers",
+    "ecosystems": [
+     {
+      "ecosystem": "C",
+      "scope": "OpenSSL: the cipher strings of openssl-ciphers(1), 3.5, in SSL_CTX_set_cipher_list, SSL_set_cipher_list, SSL_CONF_cmd (-cipher, CipherString) and an openssl.cnf CipherString: each keyword that names a key exchange, an authentication or a weak cipher or MAC, alone, joined with +, struck out with ! or -; each TLS 1.2 suite the page lists that names a public key, by its OpenSSL and its registry name; signature algorithms in the sigalgs calls, as algorithm+hash, NID pairs and TLS 1.3 schemes. Not covered: the MAC of a suite whose OpenSSL name has two parts (AES128-SHA, RC4-MD5; its registry name says it), keywords that select many suites and name no algorithm (DEFAULT, ALL, COMPLEMENTOFDEFAULT, COMPLEMENTOFALL, HIGH, MEDIUM, LOW, FIPS, aNULL, eNULL, NULL, CBC, protocol versions), symmetric keywords and bare PSK (nothing to report), SHA and SHA1 as a bare MAC selector, kSRP, aSRP and SRP, @STRENGTH, the padding and hash of a scheme (row 929), suites by registry number (row 887), a cipher string in a variable no line passes to a call, GnuTLS, Mbed TLS and wolfSSL lists."
+     }
+    ]
+   },
+   {
+    "operation": "encrypt",
+    "ecosystems": [
+     {
+      "ecosystem": "Ruby",
+      "scope": "OpenSSL gem, on a key the file makes or loads by a named class: PKey#derive for EC, DH, X25519, X448; DH#compute_key; EC#dh_compute_key; PKey#encapsulate and decapsulate for ML-KEM; PKey#encrypt, decrypt and RSA#public_encrypt, private_decrypt for RSA. Not covered: a key whose family no line of the file says, PKCS7.encrypt (the family is the certificate's), encapsulate on RSA, EC and X25519 keys, the TLS groups of SSLContext, RbNaCl (apiname)."
+     }
+    ]
+   },
+   {
     "operation": "external",
     "ecosystems": [
      {
@@ -9560,6 +9600,15 @@
      {
       "ecosystem": "Go",
       "scope": "os.Getenv, os.LookupEnv, os.ExpandEnv (the name as a string, a raw string or a constant of the file), os.Environ() compared to a setting's name; go.mod require (one line and block, // indirect), replace of a required module, exclude (not a requirement); go.sum; vendor/modules.txt; godebug in go.mod and go.work (one line and block) and //go:debug, for the settings whose names concern cryptography (tls*, x509*, rsa*, crypto*, fips140*, mlkem, kyber, dsa); GODEBUG and GOFIPS140 assigned in a shell line or a Dockerfile ENV. Not covered: the go line's default GODEBUG (every go.mod has one), GOEXPERIMENT and build tags (go.dev/doc/security/fips140 names Go+BoringCrypto as the previous, unsupported mechanism but not its switch; go help environment lists GOEXPERIMENT with no crypto value), syscall.Getenv, os.Setenv(\"GODEBUG\"), environment set by a Kubernetes manifest (name/value on two lines)."
+     }
+    ]
+   },
+   {
+    "operation": "external",
+    "ecosystems": [
+     {
+      "ecosystem": "Java",
+      "scope": "JDK: System.getenv(name), System.getenv().get and getOrDefault, System.getProperty with and without a default, System.getProperties().getProperty, Integer.getInteger, Security.getProperty, where the setting's name or the variable says it is an algorithm, scheme, curve or key size, or the value goes straight into a JCA getInstance. Maven: a pom.xml dependency and dependencyManagement, a version range or property kept as written, an exclusion left out. Gradle: the string and map notations, a version catalog (*.versions.toml), gradle.lockfile, for the packages of the dependency table. Not covered: a call written over several lines, Properties.getProperty on a loaded file (read by the .properties join), Spring's @Value and Environment and MicroProfile Config without a default (their value is most often in the tree), -Djava.security.properties (row 635), the provider list of java.security, an unnamed parameter (row 623), sbt, Ivy, Leiningen and Bazel, a dependency on two lines in Gradle."
      }
     ]
    },
@@ -9630,6 +9679,15 @@
      {
       "ecosystem": "Py",
       "scope": "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params. The size as a literal, a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
+     }
+    ]
+   },
+   {
+    "operation": "keysize",
+    "ecosystems": [
+     {
+      "ecosystem": "Ruby",
+      "scope": "OpenSSL gem: PKey.generate_key and generate_parameters by an EVP_PKEY name in any case (RSA, RSA-PSS, EC, DSA, DH, DHX, SM2, ED25519, ED448, X25519, X448, ML-KEM, ML-DSA, SLH-DSA) with rsa_keygen_bits, dsa_paramgen_bits, dh_paramgen_prime_len, ec_paramgen_curve, dh_param and group; new_raw_private_key and new_raw_public_key; RSA, DSA and DH .new(size) and .generate; EC.generate and EC.new by curve or EC::Group; generate_key!; the classes loading a PEM or DER. The name, size and curve written on the line, in a constant, a hash or a default of the file. .rb and .rake files. Not covered: PKey.read (the family is the file's), DSA and DH set_pqg/set_key and RSA set_key, a size passed in from another file, RbNaCl (apiname), the ed25519, x25519 and rbsecp256k1 gems, Rakefile, .gemspec and .erb files."
      }
     ]
    },
@@ -9750,6 +9808,15 @@
      {
       "ecosystem": "circom",
       "scope": "circomlib's EdDSA verifiers over Baby Jubjub: EdDSAVerifier, EdDSAMiMCVerifier, EdDSAMiMCSpongeVerifier, EdDSAPoseidonVerifier, as a component, an array element or circom 2.1's anonymous form. Not covered: other circuit libraries, and the proof system a circuit is compiled for (it is not in the .circom file)."
+     }
+    ]
+   },
+   {
+    "operation": "sign",
+    "ecosystems": [
+     {
+      "ecosystem": "Ruby",
+      "scope": "OpenSSL gem, on a key the file makes or loads by a named class: PKey#sign, verify, sign_raw, verify_raw, verify_recover; RSA#sign_pss, verify_pss, private_encrypt, public_decrypt; DSA#syssign, sysverify; EC#dsa_sign_asn1, dsa_verify_asn1; X509 Certificate#sign, Request#sign, CRL#sign; Netscape::SPKI#sign; PKCS7.sign; OCSP Request#sign and BasicResponse#sign; Timestamp::Factory#create_timestamp. Not covered: a key whose family no line of the file says (PKey.read(pem).sign, a parameter: nothing is said, except for the methods one class alone has), PKCS7#verify, OCSP and SPKI verification (the certificate's key), the jwt gem, RbNaCl (apiname)."
      }
     ]
    },
@@ -9901,6 +9968,24 @@
      "catalogue_version": "1"
     },
     {
+     "operation": "apiname",
+     "ecosystem": "Ruby",
+     "spellings_count": 13,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "ciphers",
+     "ecosystem": "C",
+     "spellings_count": 286,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "encrypt",
+     "ecosystem": "Ruby",
+     "spellings_count": 9,
+     "catalogue_version": "1"
+    },
+    {
      "operation": "external",
      "ecosystem": "Py",
      "spellings_count": 20,
@@ -9910,6 +9995,12 @@
      "operation": "external",
      "ecosystem": "Go",
      "spellings_count": 15,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "external",
+     "ecosystem": "Java",
+     "spellings_count": 18,
      "catalogue_version": "1"
     },
     {
@@ -9970,6 +10061,12 @@
      "operation": "keysize",
      "ecosystem": "Py",
      "spellings_count": 16,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "keysize",
+     "ecosystem": "Ruby",
+     "spellings_count": 47,
      "catalogue_version": "1"
     },
     {
@@ -10090,6 +10187,12 @@
      "operation": "sign",
      "ecosystem": "circom",
      "spellings_count": 4,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "sign",
+     "ecosystem": "Ruby",
+     "spellings_count": 21,
      "catalogue_version": "1"
     },
     {

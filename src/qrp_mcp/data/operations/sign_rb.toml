@@ -1,0 +1,612 @@
+# Operation `sign`, ecosystem Ruby (row 1015, 26.12.2026): Ruby's OpenSSL gem, every method its
+# documentation names for this operation. Sources: github.com/ruby/openssl at
+# e3c236b9a19dbd95814aa631e79f8ddc67f098f4, the text of
+# https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html; each quote was compared with the file.
+# `expect`: the family of the key on the line of the call, its size or curve, and the operation.
+
+operation = "sign"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Ruby"
+scope = "OpenSSL gem, on a key the file makes or loads by a named class: PKey#sign, verify, sign_raw, verify_raw, verify_recover; RSA#sign_pss, verify_pss, private_encrypt, public_decrypt; DSA#syssign, sysverify; EC#dsa_sign_asn1, dsa_verify_asn1; X509 Certificate#sign, Request#sign, CRL#sign; Netscape::SPKI#sign; PKCS7.sign; OCSP Request#sign and BasicResponse#sign; Timestamp::Factory#create_timestamp. Not covered: a key whose family no line of the file says (PKey.read(pem).sign, a parameter: nothing is said, except for the methods one class alone has), PKCS7#verify, OCSP and SPKI verification (the certificate's key), the jwt gem, RbNaCl (apiname)."
+
+[[ecosystems.spellings]]
+id = "pkey-sign"
+spelling = "key.sign(\"SHA256\", data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.sign(digest, data [, options]) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signature = key.sign("SHA256", data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+signature = key.sign("SHA256", data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+signature = key.sign("SHA256", data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "sign", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ED25519")
+signature = key.sign(nil, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "Ed25519", operation = "sign"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-65")
+signature = key.sign(nil, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-DSA", operation = "sign", parameter_set = "65"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signature = key.sign(OpenSSL::Digest.new("SHA256"), data, rsa_padding_mode: "pss")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+class Signer
+  attr_reader :key
+
+  def initialize
+    @key = OpenSSL::PKey::EC.new("secp384r1").generate_key!
+  end
+
+  def call(data, signature)
+    key.sign("SHA384", data)
+  end
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 11, algorithm = "ECDSA", curve = "P-384", operation = "sign"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-verify"
+spelling = "key.verify(\"SHA256\", signature, data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.verify(digest, signature, data [, options]) -> true or false"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+ok = key.verify("SHA256", signature, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "verify", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+ok = key.verify("SHA256", signature, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "verify", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+ok = key.verify("SHA256", signature, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "verify", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ED25519")
+ok = key.verify(nil, signature, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "Ed25519", operation = "verify"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-65")
+ok = key.verify(nil, signature, data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-DSA", operation = "verify", parameter_set = "65"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+class Signer
+  attr_reader :key
+
+  def initialize
+    @key = OpenSSL::PKey::EC.new("secp384r1").generate_key!
+  end
+
+  def call(data, signature)
+    @key.verify("SHA384", signature, data)
+  end
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 11, algorithm = "ECDSA", curve = "P-384", operation = "verify"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-sign-raw"
+spelling = "key.sign_raw(nil, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.sign_raw(digest, data [, options]) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signature = key.sign_raw(nil, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+signature = key.sign_raw(nil, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+signature = key.sign_raw(nil, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "sign", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-verify-raw"
+spelling = "key.verify_raw(nil, signature, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.verify_raw(digest, signature, data [, options]) -> true or false"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+ok = key.verify_raw(nil, signature, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "verify", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+ok = key.verify_raw(nil, signature, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "verify", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+ok = key.verify_raw(nil, signature, digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "verify", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-verify-recover"
+spelling = "key.verify_recover(nil, signature)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.verify_recover(digest, signature [, options]) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+digest = key.verify_recover(nil, signature)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "verify", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-sign-pss"
+spelling = "rsa.sign_pss(\"SHA256\", data, salt_length: :max, mgf1_hash: \"SHA256\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_rsa.c"
+quote = "rsa.sign_pss(digest, data, salt_length:, mgf1_hash:) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signature = key.sign_pss("SHA256", data, salt_length: :max, mgf1_hash: "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def sign(key, data)
+  key.sign_pss("SHA256", data, salt_length: :digest, mgf1_hash: "SHA256")
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", role = "signature", operation = "sign"}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-verify-pss"
+spelling = "rsa.verify_pss(\"SHA256\", signature, data, salt_length: :auto, mgf1_hash: \"SHA256\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_rsa.c"
+quote = "rsa.verify_pss(digest, signature, data, salt_length:, mgf1_hash:) -> true | false"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+ok = key.verify_pss("SHA256", signature, data, salt_length: :auto, mgf1_hash: "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "verify", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-private-encrypt"
+spelling = "rsa.private_encrypt(digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "rsa.private_encrypt(string, padding) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signature = key.private_encrypt(digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def raw(key, digest)
+  key.private_encrypt(digest, OpenSSL::PKey::RSA::PKCS1_PADDING)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", role = "signature"}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-public-decrypt"
+spelling = "rsa.public_decrypt(signature)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "rsa.public_decrypt(string, padding) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+digest = key.public_decrypt(signature)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "verify", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings]]
+id = "dsa-syssign"
+spelling = "dsa.syssign(digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "dsa.syssign(string) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+signature = key.syssign(digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "sign", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def sign(k, digest)
+  k.syssign(digest)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "sign"}}]}
+
+[[ecosystems.spellings]]
+id = "dsa-sysverify"
+spelling = "dsa.sysverify(digest, signature)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "dsa.sysverify(digest, sig) -> true | false"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+ok = key.sysverify(digest, signature)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", operation = "verify", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "ec-dsa-sign-asn1"
+spelling = "ec.dsa_sign_asn1(digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "key.dsa_sign_asn1(data) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+signature = key.dsa_sign_asn1(digest)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def sign(k, digest)
+  k.dsa_sign_asn1(digest)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "sign"}}], absent = ["DSA"]}
+
+[[ecosystems.spellings]]
+id = "ec-dsa-verify-asn1"
+spelling = "ec.dsa_verify_asn1(digest, signature)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "key.dsa_verify_asn1(data, sig) -> true | false"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+ok = key.dsa_verify_asn1(digest, signature)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "verify", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "x509-certificate-sign"
+spelling = "cert.sign(key, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_x509cert.c"
+quote = "cert.sign(key, digest) => self"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+cert = OpenSSL::X509::Certificate.new
+cert.sign(key, OpenSSL::Digest.new("SHA256"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+cert = OpenSSL::X509::Certificate.new
+cert.sign(key, OpenSSL::Digest.new("SHA256"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-65")
+cert = OpenSSL::X509::Certificate.new
+cert.sign(key, OpenSSL::Digest.new("SHA256"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ML-DSA", operation = "sign", parameter_set = "65"}}]}
+
+[[ecosystems.spellings]]
+id = "x509-request-sign"
+spelling = "request.sign(key, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_x509req.c"
+quote = "rb_define_method(cX509Req, \"sign\", ossl_x509req_sign, 2);"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+csr = OpenSSL::X509::Request.new
+csr.sign(key, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+csr = OpenSSL::X509::Request.new
+csr.sign(key, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "x509-crl-sign"
+spelling = "crl.sign(key, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_x509crl.c"
+quote = "rb_define_method(cX509CRL, \"sign\", ossl_x509crl_sign, 2);"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+crl = OpenSSL::X509::CRL.new
+crl.sign(key, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+crl = OpenSSL::X509::CRL.new
+crl.sign(key, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "spki-sign"
+spelling = "spki.sign(key, digest)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_ns_spki.c"
+quote = "spki.sign(key, digest) => spki"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+spki = OpenSSL::Netscape::SPKI.new
+spki.sign(key, OpenSSL::Digest.new("SHA256"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings]]
+id = "pkcs7-sign"
+spelling = "OpenSSL::PKCS7.sign(cert, key, data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkcs7.c"
+quote = "PKCS7.sign(cert, key, data, [, certs [, flags]]) => pkcs7"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+signed = OpenSSL::PKCS7.sign(cert, key, data, [], OpenSSL::PKCS7::DETACHED)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+signed = OpenSSL::PKCS7.sign(cert, key, data, [], OpenSSL::PKCS7::DETACHED)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "ocsp-request-sign"
+spelling = "request.sign(cert, key)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_ocsp.c"
+quote = "request.sign(cert, key, certs = nil, flags = 0, digest = nil) -> self"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+request = OpenSSL::OCSP::Request.new
+request.sign(cert, key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+request = OpenSSL::OCSP::Request.new
+request.sign(cert, key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "ocsp-basic-response-sign"
+spelling = "basic_response.sign(cert, key)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_ocsp.c"
+quote = "basic_response.sign(cert, key, certs = nil, flags = 0, digest = nil) -> self"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+basic = OpenSSL::OCSP::BasicResponse.new
+basic.sign(cert, key, [ca], 0, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+basic = OpenSSL::OCSP::BasicResponse.new
+basic.sign(cert, key, [ca], 0, "SHA256")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings]]
+id = "timestamp-create"
+spelling = "factory.create_timestamp(key, certificate, request)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_ts.c"
+quote = "factory.create_timestamp(key, certificate, request) -> Response"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+factory = OpenSSL::Timestamp::Factory.new
+response = factory.create_timestamp(key, cert, request)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", operation = "sign", key_size = 2048, role = "signature"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+factory = OpenSSL::Timestamp::Factory.new
+response = factory.create_timestamp(key, cert, request)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "ECDSA", operation = "sign", curve = "P-256", key_size = 256}}]}

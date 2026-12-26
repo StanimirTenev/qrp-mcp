@@ -59,7 +59,8 @@ fn runtime_env_name(text: &str) -> Option<(String, String)> {
         if eq.is_match(&text[c.get(0).unwrap().end()..]).unwrap_or(false) {
             continue;
         }
-        if search(rx("_RUNTIME_SETTING"), name).is_some() && search(rx("_NOT_A_CHOICE"), name).is_none() {
+        let said = name.replace('.', "_"); // a Java property's name: `rsa.key.size`
+        if search(rx("_RUNTIME_SETTING"), &said).is_some() && search(rx("_NOT_A_CHOICE"), &said).is_none() {
             return Some((name.to_string(), py_strip(c.get(0).unwrap().as_str()).to_string()));
         }
     }
@@ -92,7 +93,7 @@ fn runtime_default(text: &str, spring: bool) -> Option<(String, String, String, 
             continue;
         }
         let spelled: String = family.chars().map(|c| if c == '-' { "[-_]?".to_string() } else { regex::escape(&c.to_string()) }).collect();
-        let re = crate::pyre::compile(&format!(r"(?<![A-Za-z0-9]){spelled}(?![a-z])"), "i").unwrap();
+        let re = crate::pyre::compile(&format!(r"(?:(?<![A-Za-z0-9])|(?<=[0-9]with)){spelled}(?![a-z])"), "i").unwrap();
         if re.is_match(default).unwrap_or(false) {
             return Some((name.into(), read_from, default.into(), family));
         }

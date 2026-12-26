@@ -281,7 +281,7 @@ fn lock_kind(name: &str, parent_name: &str) -> Option<&'static str> {
 }
 
 fn suffix_ecosystem(name: &str) -> Option<String> {
-    if name.ends_with(".gradle.kts") {
+    if name.ends_with(".gradle.kts") || name.ends_with(".versions.toml") {
         return Some("maven".into());
     }
     data().suffix_ecosystems.get(suffix(name)).cloned()
@@ -541,7 +541,7 @@ fn names_from_manifest(ecosystem: &str, name: &str, lines: &[String]) -> Vec<(St
         }
         return out;
     }
-    let mut inside_cargo_deps = false;
+    let (mut inside_cargo_deps, mut excluded) = (false, false);
     let go_directives = (ecosystem == "go" && name == "go.mod").then(|| go_mod_directives(lines));
     for (i, text) in lines.iter().enumerate() {
         let number = i + 1;
@@ -580,8 +580,15 @@ fn names_from_manifest(ecosystem: &str, name: &str, lines: &[String]) -> Vec<(St
             }
             "maven" => {
                 let rx = d.rx(if name == "pom.xml" { "maven_artifact" } else { "gradle_dep" });
-                for m in rx.all(text) {
-                    out.push((group(&m, 1).unwrap().to_string(), number));
+                excluded |= text.contains("<exclusion>"); // an artifact left out of the build
+                if !excluded {
+                    for m in rx.all(text) {
+                        out.push((group(&m, 1).unwrap().to_string(), number));
+                    }
+                }
+                excluded &= !text.contains("</exclusion>");
+                if name != "pom.xml" {
+                    out.extend(gradle_without_colon_version(text).into_iter().map(|(package, _, _)| (package, number)));
                 }
             }
             "cocoapods" => push(d.rx("podspec_dep")),
@@ -1667,6 +1674,25 @@ pub fn declared_not_known(name: &str, parent_name: &str, lines: &[String]) -> Ve
         .collect()
 }
 
+/// `_gradle_without_colon_version`
+fn gradle_without_colon_version(text: &str) -> Vec<(String, Option<String>, Option<String>)> {
+    let d = data();
+    if let Some(m) = d.rx("gradle_lock").at(text) {
+        return vec![(group(&m, 1).unwrap().to_string(), Some("version".into()), group(&m, 2).map(str::to_string))];
+    }
+    let known = d.families.iter().find(|(e, _)| *e == "maven").map(|(_, t)| t);
+    let mut out = vec![];
+    for (rx, any) in [("gradle_map", true), ("gradle_bare", false)] {
+        for m in d.rx(rx).all(text) {
+            let package = group(&m, 1).unwrap().to_string();
+            if any || known.is_some_and(|t| t.iter().any(|(p, _)| *p == package)) {
+                out.push((package, group(&m, 2).map(str::to_string), group(&m, 3).map(str::to_string)));
+            }
+        }
+    }
+    out
+}
+
 /// `_manifest_requests` (row 779, qrp-mcp 0.60.0): what a pom.xml, a Gradle build or a
 /// package.json asks for, by (package, line). A literal version is `==` (so the row's
 /// `version`); a property or a range stays a request.
@@ -1698,10 +1724,22 @@ fn manifest_requests(name: &str, lines: &[String]) -> HashMap<(String, usize), S
                 }
             }
         }
-        "build.gradle" | "build.gradle.kts" => {
+        _ if [".gradle", ".gradle.kts", ".versions.toml", "gradle.lockfile"].iter().any(|e| name.ends_with(e)) => {
+            let mut versions: HashMap<String, String> = HashMap::new();
+            if name.ends_with(".versions.toml") {
+                for m in lines.iter().filter_map(|l| data().rx("catalog_version").at(l)) {
+                    versions.insert(group(&m, 1).unwrap().to_string(), group(&m, 2).unwrap().to_string());
+                }
+            }
             for (i, text) in lines.iter().enumerate() {
                 for m in gradle.captures_iter(text) {
                     out.insert((m[1].to_string(), i + 1), as_request(&m[2]));
+                }
+                for (package, key, value) in gradle_without_colon_version(text) {
+                    let value = if key.as_deref() == Some("version.ref") { versions.get(&value.unwrap_or_default()).cloned() } else { value };
+                    if let Some(value) = value {
+                        out.insert((package, i + 1), as_request(&value));
+                    }
                 }
             }
         }

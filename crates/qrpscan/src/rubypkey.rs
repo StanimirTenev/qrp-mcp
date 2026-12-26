@@ -36,7 +36,7 @@ const UNIQUE: &[(&str, &str, &str)] = &[
     ("public_decrypt", "RSA", "verify"),
 ];
 const SIGNS: &[(&str, &str)] =
-    &[("sign", "sign"), ("sign_raw", "sign"), ("verify", "verify"), ("verify_raw", "verify"), ("verify_recover", "verify")];
+    &[("sign", "sign"), ("sign_raw", "sign"), ("verify", "verify"), ("verify_raw", "verify"), ("verify_recover", "verify"), ("sign_attached", "sign"), ("verify_attached", "verify")];
 const OTHER: &[(&str, &str)] = &[
     ("derive", "derive"),
     ("compute_key", "derive"),
@@ -46,6 +46,9 @@ const OTHER: &[(&str, &str)] = &[
     ("decrypt", "decrypt"),
     ("generate_key!", "keygen"),
     ("generate_key", "keygen"),
+    ("box", "encrypt"), // RbNaCl
+    ("open", "decrypt"),
+    ("mult", "derive"),
 ];
 const SIZES: &[i64] = &[512, 768, 1024, 1536, 2048, 3072, 4096, 6144, 7680, 8192, 15360, 16384];
 const PQ: &[&str] = &["ML-DSA", "ML-KEM", "SLH-DSA"];
@@ -497,6 +500,9 @@ fn signature_family(family: &str) -> Option<&str> {
 
 fn family_for<'a>(method: &str, family: &'a str) -> Option<&'a str> {
     let among = |list: &[&str]| Some(family).filter(|f| list.contains(f));
+    if method == "sign_attached" || method == "verify_attached" {
+        return among(&["Ed25519"]);
+    }
     if SIGNS.iter().any(|s| s.0 == method) {
         return signature_family(family);
     }
@@ -505,7 +511,8 @@ fn family_for<'a>(method: &str, family: &'a str) -> Option<&'a str> {
         "derive" => among(&["DH", "X25519", "X448", "SM2"]),
         "compute_key" => among(&["DH"]),
         "encapsulate" | "decapsulate" => among(&["ML-KEM", "X25519", "X448", "RSA", "EC"]),
-        "encrypt" | "decrypt" => among(&["RSA", "SM2"]),
+        "box" | "open" | "mult" => among(&["X25519"]),
+        "encrypt" | "decrypt" => among(&["RSA", "SM2", "X25519"]), // X25519: RbNaCl's box
         _ => among(&["EC", "DH"]),
     }
 }
@@ -518,6 +525,7 @@ struct Rows<'a> {
     ctx: &'a FileCtx<'a>,
     findings: Vec<Finding>,
     added: Vec<Finding>,
+    nacl: bool,
 }
 
 impl Rows<'_> {
@@ -533,6 +541,13 @@ impl Rows<'_> {
         let alone = |r: &Finding| ["identifier", "import", "declaration", "reference"].contains(&r.evidence_kind.as_str());
         let rows = || self.findings.iter().chain(self.added.iter());
         let use_ = rows().position(|r| held(r) && !alone(r)).or_else(|| rows().position(held));
+        if family == "EC" && last > first {
+            // `ec_paramgen_curve: "secp256k1"` on a line of its own: this call's argument.
+            for r in self.findings.iter_mut().filter(|r| r.algorithm == "ECDSA" && (first..=last).contains(&r.line) && alone(r)) {
+                r.evidence_kind = "call".into();
+                r.extra.shift_remove("not_a_use_rule");
+            }
+        }
         let place = match use_ {
             Some(i) => {
                 let n = self.findings.len();
@@ -587,8 +602,8 @@ impl Rows<'_> {
             None => SIGNS.iter().chain(OTHER).find(|s| s.0 == method).unwrap().1,
         };
         let extra = said_by(family, key);
-        let operation = Some(operation).filter(|o| !["keygen", "derive", "encapsulate", "decapsulate"].contains(o));
-        self.row(f, start, start + 1, family, format!("{family}: OpenSSL::PKey {method} on {on}"), &extra, operation);
+        let operation = Some(operation).filter(|o| family != "X25519" && !["keygen", "derive", "encapsulate", "decapsulate"].contains(o));
+        self.row(f, start, start + 1, family, format!("{family}: {} {method} on {on}", if self.nacl && ["X25519", "Ed25519"].contains(&family) { "RbNaCl" } else { "OpenSSL::PKey" }), &extra, operation);
     }
 }
 
@@ -603,6 +618,8 @@ struct Construct {
     class: Option<String>,
     group: bool,
     method: String,
+    /// RbNaCl's class and method, as written.
+    nacl: Option<String>,
 }
 
 fn constructs(f: &File) -> Vec<Construct> {
@@ -646,6 +663,7 @@ fn constructs(f: &File) -> Vec<Construct> {
             class: text_of(&m, 1).or(text_of(&m, 5)).map(str::to_string),
             group: m.get(2).is_some(),
             method: text_of(&m, 3).or(text_of(&m, 4)).or(text_of(&m, 6)).unwrap().to_string(),
+            nacl: None,
         });
     }
     if !classes.is_empty() {
@@ -653,7 +671,25 @@ fn constructs(f: &File) -> Vec<Construct> {
         let named = pyre::compile(&format!(r"(?<![\w.:@$])({})(\s*::\s*Group)?\s*\.\s*(new|generate)\b", names.join("|")), "").unwrap();
         for m in all(&named, &f.bare) {
             let (start, end) = at(&m, 0);
-            out.push(Construct { start, end, class: Some(classes[&m[1]].clone()), group: m.get(2).is_some(), method: m[3].to_string() });
+            out.push(Construct { start, end, class: Some(classes[&m[1]].clone()), group: m.get(2).is_some(), method: m[3].to_string(), nacl: None });
+        }
+    }
+    // Row 1018: RbNaCl's classes, under the module, another name for it, or included.
+    if f.bare.contains("RbNaCl") {
+        let mut under = vec!["RbNaCl".to_string()];
+        under.extend(all(re!(r"(?<![\w.:@])([A-Z]\w*)[ \t]*=[ \t]*(?:::)?RbNaCl[ \t]*(?:\n|;|$)"), &f.bare).map(|m| esc(&m[1])));
+        let included = hit(re!(r"(?m)^[ \t]*(?:include|extend)[ \t(]+(?:::)?RbNaCl\b(?!::)"), &f.bare);
+        let class = r"(?:(PrivateKey|PublicKey|Box|SealedBox|(?:SimpleBox|RandomNonceBox)(?=\s*\.\s*from_keypair)|GroupElement|GroupElements::Curve25519|Boxes::Sealed|Boxes::Curve25519XSalsa20Poly1305(?:::(?:PrivateKey|PublicKey))?)|SigningKey|VerifyKey|Signatures::Ed25519::(?:SigningKey|VerifyKey))";
+        let made = pyre::compile(
+            &format!(r"(?<![\w.:@$])(?:(?:::)?(?:{})::){}{class}\s*\.\s*(new|generate|from_keypair|from_private_key|from_public_key|base)(?![\w?!])", under.join("|"), if included { "?" } else { "" }),
+            "",
+        )
+        .unwrap();
+        for m in all(&made, &f.bare) {
+            let (start, end) = at(&m, 0);
+            let what: String = m[0].split_whitespace().collect();
+            let family = if m.get(1).is_some() { "X25519" } else { "Ed25519" };
+            out.push(Construct { start, end, class: Some(family.into()), group: false, method: m[2].to_string(), nacl: Some(what.trim_start_matches(':').to_string()) });
         }
     }
     out.sort_by_key(|c| (c.start, c.end));
@@ -661,12 +697,12 @@ fn constructs(f: &File) -> Vec<Construct> {
 }
 
 pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
-    if ctx.ext != ".rb" || !ctx.lines.iter().any(|x| x.contains("PKey") || x.contains("OpenSSL") || UNIQUE.iter().any(|u| x.contains(u.0))) {
+    if ![".rb", ".rake"].contains(&ctx.ext) || !ctx.lines.iter().any(|x| x.contains("PKey") || x.contains("OpenSSL") || x.contains("RbNaCl") || UNIQUE.iter().any(|u| x.contains(u.0))) {
         return findings;
     }
     let mut f = File::new(ctx.lines);
-    let mut out = Rows { ctx, findings, added: vec![] };
     let constructs = constructs(&f);
+    let mut out = Rows { ctx, findings, added: vec![], nacl: constructs.iter().any(|c| c.nacl.is_some()) };
     let word_of = |f: &File, (a, b): (usize, usize)| py_strip(&f.code[a..b]).to_string();
     let is_name = re!(format!(r"\A(?:{NAME})\Z"));
     let is_held = re!(format!(r"\A(?:(?:self\.)?{NAME})\Z"));
@@ -684,7 +720,7 @@ pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
     let also_assigned_to = re!(format!(r"({NAME})[ \t]*(?:\|\|)?=\s*({NAME})[ \t]*(?:\|\|)?=\s*$"));
     let returned = re!(r"def[ \t]+(?:self\.)?([A-Za-z_]\w*[?!]?)(?:[ \t]*\([^()]*\))?[ \t]*(?:=|\n|;)\s*(?:return[ \t]+)?(?:@{1,2}\w+[ \t]*(?:\|\|)?=[ \t]*)?$");
     let ends = re!(r"\A(?:\s*(?:;\s*)?end\b|[ \t]*\n)");
-    let copy = re!(format!(r"(?m)(?<![\w.:@$]){NAME}[ \t]*(?:\|\|)?=[ \t]*(?:self\.)?{NAME}[ \t]*(?:$|;)"));
+    let copy = re!(format!(r"(?m)(?<![\w.:@$]){NAME}[ \t]*(?:\|\|)?=[ \t]*(?:self\.)?{NAME}(?:\.(?:public_key|verify_key|dup|clone))?[ \t]*(?:$|;)"));
     let size_option = re!(r#"(?:rsa_keygen_bits|dsa_paramgen_bits|dh_paramgen_prime_len)["']?\s*(?:=>|:)\s*["']?(\w+)"#);
     let curve_option = re!(format!(r#"ec_paramgen_curve["']?\s*(?:=>|:)\s*({STRING}|{NAME})"#));
     let group_option = re!(r#"(?:dh_param|group)["']?\s*(?:=>|:)\s*["'](?:ffdhe|modp_)(\d{4})["']"#);
@@ -753,7 +789,11 @@ pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
                         Some(class) => format!("PKey::{class}{}.{}", if c.group { "::Group" } else { "" }, c.method),
                         None => format!("PKey.{}", c.method),
                     };
-                    out.row(&f, c.start, end, &key.0, format!("{} key: OpenSSL::{what}", key.0), &said_by(&key.0, Some(key)), None);
+                    let said = match &c.nacl {
+                        Some(nacl) => format!("{}: {nacl}", key.0),
+                        None => format!("{} key: OpenSSL::{what}", key.0),
+                    };
+                    out.row(&f, c.start, end, &key.0, said, &said_by(&key.0, Some(key)), None);
                 }
             }
             if keys.len() != 1 {
@@ -788,7 +828,10 @@ pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
             let Some(m) = one(re!(r"[ \t]*(?:\|\|)?=[ \t]*"), text) else { continue };
             let (a, b) = at(&m, 0);
             let (left, right) = (&text[..a], &text[b..]);
-            if let Some(key) = f.key(right, start).filter(|_| left != right) {
+            let right = right.strip_prefix("self.").unwrap_or(right);
+            let (right, part) = right.split_once('.').unwrap_or((right, ""));
+            // EC's public_key is an EC::Point, not a key.
+            if let Some(key) = f.key(right, start).filter(|k| left != right && !(k.0 == "EC" && part == "public_key")) {
                 changed |= f.bind(left, start, &key);
             }
         }
@@ -822,11 +865,15 @@ pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
             out.used(&f, at(&m, 2).0, &m[2], Some(&key), &format!("the key {} holds", &m[1]));
         }
     }
-    for m in all(re!(format!(r"\.\s*(sign|verify)[ \t]*[( ][ \t]*({NAME})[ \t]*(?=[,)\n])")), &f.bare) {
+    // PKCS7.sign(cert, key, data), OCSP#sign(cert, key), Timestamp::Factory#create_timestamp(key, ...).
+    let with = all(re!(format!(r"\.\s*(sign|verify)[ \t]*[( ][ \t]*({NAME})[ \t]*(?=[,)\n])")), &f.bare)
+        .chain(all(re!(format!(r"\.\s*(sign)[ \t]*[( ]\s*(?:[^(),\n]|\([^()\n]*\))+,\s*({NAME})\s*(?=[,)\n])")), &f.bare))
+        .chain(all(re!(format!(r"\.\s*(create_timestamp)[ \t]*[( ]\s*({NAME})\s*(?=,)")), &f.bare));
+    for m in with {
         let Some(key) = f.key(&m[2], at(&m, 0).0) else { continue };
         let Some(family) = signature_family(&key.0) else { continue };
         let start = at(&m, 1).0;
-        out.row(&f, start, start + 1, family, format!("{family}: {} with the key {} holds", &m[1], &m[2]), &said_by(family, Some(&key)), Some(&m[1]));
+        out.row(&f, start, start + 1, family, format!("{family}: {} with the key {} holds", m[1].replace("create_", "sign "), &m[2]), &said_by(family, Some(&key)), Some(if &m[1] == "verify" { "verify" } else { "sign" }));
     }
     let mut wrong: BTreeSet<usize> = BTreeSet::new();
     let unique_names: Vec<&str> = UNIQUE.iter().map(|u| u.0).collect();

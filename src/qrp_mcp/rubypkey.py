@@ -17,6 +17,11 @@ made or loaded into. Where no line of the file says it (`PKey.read(pem).sign(...
 said. The methods one key type alone has say it themselves: `dsa_sign_asn1` and `dh_compute_key`
 are PKey::EC's (ECDSA and ECDH), `syssign` PKey::DSA's, `sign_pss` and `public_encrypt` PKey::RSA's.
 
+RbNaCl (libsodium) is read the same way: github.com/RubyCrypto/rbnacl at
+5204e97f5e788a5774441a67de4959427f2075f7, lib/rbnacl.rb and the files it names. PrivateKey, PublicKey,
+Box, SealedBox, SimpleBox and GroupElement are X25519; SigningKey and VerifyKey Ed25519. SecretBox
+and the hashes name no public key.
+
 The twin is crates/qrpscan/src/rubypkey.rs, with the same regular expressions."""
 
 from __future__ import annotations
@@ -25,7 +30,7 @@ import re
 from bisect import bisect_right
 from typing import Any
 
-EXT = (".rb",)
+EXT = (".rb", ".rake")
 
 # EVP_PKEY names, folded: "Algorithm names are case insensitive" (OpenSSL, crypto(7), ALGORITHM
 # FETCHING). DHX is X9.42 DH and RSA-PSS an RSA key restricted to PSS (EVP_PKEY-DH, -RSA).
@@ -42,26 +47,36 @@ _NAME = r"(?:@{0,2}[A-Za-z_]\w*)"
 
 _INCLUDE = re.compile(r"(?m)^[ \t]*(?:include|extend)[ \t(]+(?:::)?OpenSSL(::PKey)?\b(?!::)")
 _MODULE_ALIAS = re.compile(r"(?<![\w.:@])([A-Za-z_]\w*)[ \t]*=[ \t]*(?:::)?OpenSSL(::PKey)?(?:::(RSA|DSA|DH|EC))?[ \t]*(?:\n|;|$)")
+_NACL_CLASS = r"(?:(PrivateKey|PublicKey|Box|SealedBox|(?:SimpleBox|RandomNonceBox)(?=\s*\.\s*from_keypair)|GroupElement|GroupElements::Curve25519|Boxes::Sealed|Boxes::Curve25519XSalsa20Poly1305(?:::(?:PrivateKey|PublicKey))?)|SigningKey|VerifyKey|Signatures::Ed25519::(?:SigningKey|VerifyKey))"
+_NACL_MODULE = re.compile(r"(?<![\w.:@])([A-Z]\w*)[ \t]*=[ \t]*(?:::)?RbNaCl[ \t]*(?:\n|;|$)")
+_NACL_INCLUDE = re.compile(r"(?m)^[ \t]*(?:include|extend)[ \t(]+(?:::)?RbNaCl\b(?!::)")
+_NACL_METHODS = r"(new|generate|from_keypair|from_private_key|from_public_key|base)"
 _UNIQUE = {"dsa_sign_asn1": ("ECDSA", "sign"), "dsa_verify_asn1": ("ECDSA", "verify"),
            "dh_compute_key": ("ECDH", "derive"), "syssign": ("DSA", "sign"), "sysverify": ("DSA", "verify"),
            "sign_pss": ("RSA", "sign"), "verify_pss": ("RSA", "verify"),
            "public_encrypt": ("RSA", "encrypt"), "private_decrypt": ("RSA", "decrypt"),
            "private_encrypt": ("RSA", "sign"), "public_decrypt": ("RSA", "verify")}
-_SIGNS = {"sign": "sign", "sign_raw": "sign", "verify": "verify", "verify_raw": "verify", "verify_recover": "verify"}
+_SIGNS = {"sign": "sign", "sign_raw": "sign", "verify": "verify", "verify_raw": "verify", "verify_recover": "verify",
+          "sign_attached": "sign", "verify_attached": "verify"}
 _OTHER = {"derive": "derive", "compute_key": "derive", "encapsulate": "encapsulate", "decapsulate": "decapsulate",
-          "encrypt": "encrypt", "decrypt": "decrypt", "generate_key!": "keygen", "generate_key": "keygen"}
+          "encrypt": "encrypt", "decrypt": "decrypt", "generate_key!": "keygen", "generate_key": "keygen",
+          "box": "encrypt", "open": "decrypt", "mult": "derive"}      # RbNaCl
 _METHODS = "|".join(sorted((*_UNIQUE, *_SIGNS, *_OTHER), key=lambda w: (-len(w), w)))
 _CALL_ON = re.compile(rf"(?<![\w.:@$])((?:self\.)?{_NAME})\s*&?\.\s*({_METHODS})(?![\w?!=:]|\s*=[^=~>])")
 _CHAINED = re.compile(rf"\s*&?\.\s*({_METHODS})(?![\w?!=:]|\s*=[^=~>])")
 _UNIQUE_CALL = re.compile(rf"([\w)\]?!@]*)\s*&?\.\s*({'|'.join(_UNIQUE)})[ \t]*[(\w@\"']")
 # OpenSSL::X509::Certificate#sign(key, digest), Request#sign, CRL#sign, and #verify(key).
 _X509_SIGN = re.compile(rf"\.\s*(sign|verify)[ \t]*[( ][ \t]*({_NAME})[ \t]*(?=[,)\n])")
+# The ones that take the certificate first: PKCS7.sign(cert, key, data), OCSP::Request#sign and
+# OCSP::BasicResponse#sign(cert, key); and Timestamp::Factory#create_timestamp(key, cert, request).
+_SIGN_WITH = (re.compile(rf"\.\s*(sign)[ \t]*[( ]\s*(?:[^(),\n]|\([^()\n]*\))+,\s*({_NAME})\s*(?=[,)\n])"),
+              re.compile(rf"\.\s*(create_timestamp)[ \t]*[( ]\s*({_NAME})\s*(?=,)"))
 _ASSIGNED_TO = re.compile(rf"({_NAME})[ \t]*(?:\|\|)?=(?:\s*{_NAME}[ \t]*=)?\s*$")
 _ALSO_ASSIGNED_TO = re.compile(rf"({_NAME})[ \t]*(?:\|\|)?=\s*({_NAME})[ \t]*(?:\|\|)?=\s*$")
 _DEF = re.compile(r"(?m)^[ \t]*(?:private[ \t]+|public[ \t]+|protected[ \t]+)?def[ \t]+(?:self\.)?([A-Za-z_]\w*[?!]?)[ \t]*(\([^()]*\)|[^\n(;=]*)")
 _RETURNED = re.compile(r"def[ \t]+(?:self\.)?([A-Za-z_]\w*[?!]?)(?:[ \t]*\([^()]*\))?[ \t]*(?:=|\n|;)\s*(?:return[ \t]+)?(?:@{1,2}\w+[ \t]*(?:\|\|)?=[ \t]*)?$")
 _ENDS = re.compile(r"\s*(?:;\s*)?end\b|[ \t]*\n")
-_COPY = re.compile(rf"(?m)(?<![\w.:@$]){_NAME}[ \t]*(?:\|\|)?=[ \t]*(?:self\.)?{_NAME}[ \t]*(?:$|;)")
+_COPY = re.compile(rf"(?m)(?<![\w.:@$]){_NAME}[ \t]*(?:\|\|)?=[ \t]*(?:self\.)?{_NAME}(?:\.(?:public_key|verify_key|dup|clone))?[ \t]*(?:$|;)")
 _ATTR = re.compile(r"attr_(?:reader|accessor)[ \t(]+([^\n]*)")
 _CHAIN_OF = re.compile(r"(?s)\A\s*(:?" + _NAME + r"|" + _STRING + r")((?:\s*&?\.\s*(?:to_s|to_str|upcase|downcase|freeze|dup|strip))*)\s*\Z")
 _INTEGER = re.compile(r"\A\s*(\d[\d_]*)\s*\Z")
@@ -336,6 +351,12 @@ def _family_for(method: str, key: tuple) -> str | None:
         return "DH" if family == "DH" else None
     if method in ("encapsulate", "decapsulate"):
         return family if family in ("ML-KEM", "X25519", "X448", "RSA", "EC") else None
+    if method in ("box", "open", "mult"):
+        return family if family == "X25519" else None
+    if method in ("sign_attached", "verify_attached"):
+        return family if family == "Ed25519" else None
+    if method in ("encrypt", "decrypt") and family == "X25519":     # a box; OpenSSL's keys have no such call
+        return family
     if method in ("encrypt", "decrypt"):
         return family if family in ("RSA", "SM2") else None
     return family if family in ("EC", "DH") else None          # generate_key!, PKey::EC#generate_key
@@ -343,7 +364,7 @@ def _family_for(method: str, key: tuple) -> str | None:
 
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
           in_test_code) -> list[dict[str, Any]]:
-    if ext not in EXT or not any("PKey" in x or "OpenSSL" in x or any(u in x for u in _UNIQUE) for x in lines):
+    if ext not in EXT or not any("PKey" in x or "OpenSSL" in x or "RbNaCl" in x or any(u in x for u in _UNIQUE) for x in lines):
         return findings
     f = _File(lines)
     added: list[dict[str, Any]] = []
@@ -356,6 +377,10 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
         if item is not None and item.get("evidence_kind") in _WORDS_ALONE:
             item["evidence_kind"] = "call"      # read as a word on its line, and it is this call's
             item.pop("not_a_use_rule", None)
+        for r in findings if family == "EC" and last > first else ():
+            if r["algorithm"] == "ECDSA" and first <= r["line"] <= last and r.get("evidence_kind") in _WORDS_ALONE:
+                r["evidence_kind"] = "call"         # `ec_paramgen_curve: "secp256k1"`, this call's argument
+                r.pop("not_a_use_rule", None)
         if item is None:
             item = {"path": rel_path, "line": first, "algorithm": family, "description": said,
                     "excerpt": lines[first - 1].strip()[:200], "evidence_kind": "call",
@@ -379,8 +404,8 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
             size, extra = None, {"parameter_set": key[1]}
         else:
             extra = {"curve": curve, "key_size": size}
-        row(at, end, family, f"{family}: OpenSSL::PKey {method} on {on}", extra,
-            None if operation in ("keygen", "derive", "encapsulate", "decapsulate") else operation)
+        row(at, end, family, f"{family}: {'RbNaCl' if nacl and family in ('X25519', 'Ed25519') else 'OpenSSL::PKey'} "
+            f"{method} on {on}", extra, None if family == "X25519" or operation in ("keygen", "derive", "encapsulate", "decapsulate") else operation)
 
     # The names the module and its classes go by in this file.
     modules, classes = [r"(?:::)?OpenSSL\s*::\s*PKey"], {}
@@ -407,6 +432,14 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     if classes:
         named = re.compile(rf"(?<![\w.:@$])({'|'.join(sorted(map(re.escape, classes)))})(\s*::\s*Group)?\s*\.\s*(new|generate)\b")
         constructs += [(m.start(), m.end(), classes[m.group(1)], m.group(2), m.group(3)) for m in named.finditer(f.bare)]
+    # Row 1018: RbNaCl's classes, under the module, another name for it, or included.
+    nacl: dict[int, str] = {}
+    if "RbNaCl" in f.bare:
+        named = [re.escape(m.group(1)) for m in _NACL_MODULE.finditer(f.bare)]
+        under = rf"(?:(?:::)?(?:{'|'.join(['RbNaCl', *named])})::)" + ("?" if _NACL_INCLUDE.search(f.bare) else "")
+        for m in re.finditer(rf"(?<![\w.:@$]){under}{_NACL_CLASS}\s*\.\s*{_NACL_METHODS}(?![\w?!])", f.bare):
+            nacl[m.start()] = "".join(m.group(0).split()).lstrip(":")
+            constructs.append((m.start(), m.end(), "X25519" if m.group(1) else "Ed25519", None, m.group(2)))
     constructs.sort(key=lambda c: c[:2])
 
     for a, b in ((m.start(1), m.group(1)) for m in _ATTR.finditer(f.bare)):
@@ -459,7 +492,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
             if again == 0 or changed or not cls:
                 for family, detail, curved in keys:
                     what = f"PKey::{cls}{'::Group' if group else ''}.{method}" if cls else f"PKey.{method}"
-                    row(start, end, family, f"{family} key: OpenSSL::{what}",
+                    row(start, end, family, f"{family}: {nacl[start]}" if start in nacl else f"{family} key: OpenSSL::{what}",
                         {"parameter_set": detail} if family in ("ML-DSA", "ML-KEM", "SLH-DSA")
                         else {"curve": curved, "key_size": detail}, None)
             if len(keys) != 1:
@@ -485,8 +518,9 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                 held.add(key)
         for m in _COPY.finditer(f.bare):
             left, right = re.split(r"[ \t]*(?:\|\|)?=[ \t]*", m.group(0).rstrip(" \t;"), maxsplit=1)
+            right, _, part = right.removeprefix("self.").partition(".")
             held = f.key(right, m.start())
-            if held and left != right:
+            if held and left != right and not (held[0] == "EC" and part == "public_key"):   # an EC::Point
                 changed |= f.bind(left, m.start(), held)
         for place, method in enumerate(f.defs):
             for p in method[2]:
@@ -508,14 +542,14 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
         if key and m.group(2) not in _UNIQUE:
             at = m.start(2)
             used(at, at + 1, m.group(2), key, f"the key {m.group(1)} holds")
-    for m in _X509_SIGN.finditer(f.bare):
+    for m in (m for p in (_X509_SIGN, *_SIGN_WITH) for m in p.finditer(f.bare)):
         key = f.key(m.group(2), m.start())
         family = _signature_family(key[0]) if key else None
         if family:
             at = m.start(1)
-            row(at, at + 1, family, f"{family}: {m.group(1)} with the key {m.group(2)} holds",
+            row(at, at + 1, family, f"{family}: {m.group(1).replace('create_', 'sign ')} with the key {m.group(2)} holds",
                 {"parameter_set": key[1]} if family in ("ML-DSA", "SLH-DSA") else {"curve": key[2], "key_size": key[1]},
-                m.group(1))
+                "verify" if m.group(1) == "verify" else "sign")
     own = {d[1] for d in f.defs}
     wrong: set[int] = set()
     for m in _UNIQUE_CALL.finditer(f.bare):

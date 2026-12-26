@@ -1,0 +1,331 @@
+# Operation `apiname`, ecosystem Ruby (row 1018, 26.12.2026): RbNaCl, the libsodium binding. Source:
+# github.com/RubyCrypto/rbnacl at 5204e97f5e788a5774441a67de4959427f2075f7; each quote was compared with
+# the file. `expect`: the family of the class, as a call, on the line that makes or uses it.
+
+operation = "apiname"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Ruby"
+scope = "RbNaCl: PrivateKey, PublicKey, Box, SimpleBox (RandomNonceBox), SealedBox and GroupElement as X25519, SigningKey and VerifyKey as Ed25519, by the module, another name for it or include, and by their full names under Boxes, Signatures and GroupElements; encrypt, box, decrypt, open, mult, sign and verify on an object the file makes. Not covered: SimpleBox.new(box), SimpleBox.from_secret_key and SecretBox (symmetric: no row), to_curve25519_private_key, an object passed in from another file, the ed25519, x25519 and rbsecp256k1 gems. The OpenSSL gem is in keysize, sign and encrypt."
+
+[[ecosystems.spellings]]
+id = "private-key-generate"
+spelling = "RbNaCl::PrivateKey.generate"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305/private_key.rb"
+quote = "def self.generate"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::PrivateKey.generate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+include RbNaCl
+
+key = PrivateKey.generate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 5, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::Boxes::Curve25519XSalsa20Poly1305::PrivateKey.generate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "private-key-new"
+spelling = "RbNaCl::PrivateKey.new(bytes)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305/private_key.rb"
+quote = "def initialize(private_key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::PrivateKey.new(bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+NaCl = RbNaCl
+key = NaCl::PrivateKey.new(bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "public-key-new"
+spelling = "RbNaCl::PublicKey.new(bytes)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305/public_key.rb"
+quote = "def initialize(public_key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+peer = RbNaCl::PublicKey.new(bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "box-new"
+spelling = "RbNaCl::Box.new(public_key, private_key)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305.rb"
+quote = "def initialize(public_key, private_key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Box.new(public_key, private_key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Boxes::Curve25519XSalsa20Poly1305.new(public_key, private_key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "box-encrypt"
+spelling = "box.encrypt(nonce, message)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305.rb"
+quote = "alias encrypt box"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Box.new(public_key, private_key)
+boxed = box.encrypt(nonce, message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+@box = RbNaCl::Box.new(public_key, private_key)
+boxed = @box.box(nonce, message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "box-decrypt"
+spelling = "box.decrypt(nonce, ciphertext)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/curve25519xsalsa20poly1305.rb"
+quote = "alias decrypt open"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Box.new(public_key, private_key)
+message = box.decrypt(nonce, boxed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Box.new(public_key, private_key)
+message = box.open(nonce, boxed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "simple-box-keypair"
+spelling = "RbNaCl::SimpleBox.from_keypair(public_key, private_key)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/simple_box.rb"
+quote = "def self.from_keypair(public_key, private_key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::SimpleBox.from_keypair(public_key, private_key)
+boxed = box.encrypt(message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}, {at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::RandomNonceBox.from_keypair(public_key, private_key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::SimpleBox.from_secret_key(key)
+boxed = box.encrypt(message)
+'''
+expect = {absent = ["X25519", "Ed25519"]}
+
+[[ecosystems.spellings]]
+id = "sealed-box"
+spelling = "RbNaCl::SealedBox.from_public_key(public_key)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/boxes/sealed.rb"
+quote = "def self.from_public_key(public_key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::SealedBox.from_public_key(public_key)
+boxed = box.box(message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}, {at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+box = RbNaCl::Boxes::Sealed.from_private_key(private_key)
+message = box.open(boxed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}, {at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "group-element"
+spelling = "RbNaCl::GroupElement.new(point).mult(scalar)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/group_elements/curve25519.rb"
+quote = "def mult(integer)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+point = RbNaCl::GroupElement.new(bytes)
+shared = point.mult(scalar)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}, {at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+public = RbNaCl::GroupElement.base.mult(scalar)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+public = RbNaCl::GroupElements::Curve25519.base.mult(scalar)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "X25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "signing-key"
+spelling = "RbNaCl::SigningKey.generate"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/signatures/ed25519/signing_key.rb"
+quote = "def self.generate"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::SigningKey.generate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "Ed25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::SigningKey.new(seed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "Ed25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::Signatures::Ed25519::SigningKey.new(seed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "Ed25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "signing-key-sign"
+spelling = "signing_key.sign(message)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/signatures/ed25519/signing_key.rb"
+quote = "def sign(message)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::SigningKey.generate
+signature = key.sign(message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "Ed25519", evidence_kind = "call", operation = "sign"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::SigningKey.generate
+signature = key.sign_attached(message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "Ed25519", evidence_kind = "call", operation = "sign"}}]}
+
+[[ecosystems.spellings]]
+id = "verify-key"
+spelling = "RbNaCl::VerifyKey.new(bytes)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/signatures/ed25519/verify_key.rb"
+quote = "def initialize(key)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::VerifyKey.new(bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 3, algorithm = "Ed25519", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "verify-key-verify"
+spelling = "verify_key.verify(signature, message)"
+source = "https://github.com/RubyCrypto/rbnacl/blob/5204e97f5e788a5774441a67de4959427f2075f7/lib/rbnacl/signatures/ed25519/verify_key.rb"
+quote = "def verify(signature, message)"
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+key = RbNaCl::VerifyKey.new(bytes)
+key.verify(signature, message)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 4, algorithm = "Ed25519", evidence_kind = "call", operation = "verify"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "box.rb"
+snippet = '''
+require "rbnacl"
+
+signer = RbNaCl::SigningKey.generate
+key = signer.verify_key
+key.verify_attached(signed)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "box.rb", line = 5, algorithm = "Ed25519", evidence_kind = "call", operation = "verify"}}]}

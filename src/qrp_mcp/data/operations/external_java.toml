@@ -1,0 +1,561 @@
+# Operation `external`, ecosystem Java (row 1015, 26.12.2026; rows 623, 715, 779, 903): an algorithm or
+# a library version chosen outside the line that uses it. Sources: openjdk/jdk at jdk-21+35, the Maven
+# site's pom.md, Gradle's user guide; each quote was compared with the page.
+# `expect`: a place in chosen_outside_files with the setting and its default, or a dependency row with
+# the version asked for; an absent row for a property that chooses no cryptography.
+
+operation = "external"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Java"
+scope = "JDK: System.getenv(name), System.getenv().get and getOrDefault, System.getProperty with and without a default, System.getProperties().getProperty, Integer.getInteger, Security.getProperty, where the setting's name or the variable says it is an algorithm, scheme, curve or key size, or the value goes straight into a JCA getInstance. Maven: a pom.xml dependency and dependencyManagement, a version range or property kept as written, an exclusion left out. Gradle: the string and map notations, a version catalog (*.versions.toml), gradle.lockfile, for the packages of the dependency table. Not covered: a call written over several lines, Properties.getProperty on a loaded file (read by the .properties join), Spring's @Value and Environment and MicroProfile Config without a default (their value is most often in the tree), -Djava.security.properties (row 635), the provider list of java.security, an unnamed parameter (row 623), sbt, Ivy, Leiningen and Bazel, a dependency on two lines in Gradle."
+
+[[ecosystems.spellings]]
+id = "system-getenv"
+spelling = "System.getenv(\"NAME\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/System.java"
+quote = "Gets the value of the specified environment variable."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String algorithm = System.getenv("JWT_ALGORITHM");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.kt"
+snippet = '''
+class Settings {
+    val scheme: String? = System.getenv("SIGNATURE_SCHEME")
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.kt", line = 2, setting = "SIGNATURE_SCHEME"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    Signature s = Signature.getInstance(System.getenv("SIG"));
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "Signature.getInstance"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+class Settings {
+    String home = System.getenv("JAVA_HOME");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 2}, absent = true}]}
+
+[[ecosystems.spellings]]
+id = "system-getenv-map"
+spelling = "System.getenv().get(\"NAME\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/System.java"
+quote = "Returns an unmodifiable string map view of the current system environment."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getenv().get("JWT_ALGORITHM");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "JWT_ALGORITHM"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getenv().getOrDefault("JWT_ALGORITHM", "RS256");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "JWT_ALGORITHM", default = "RS256", default_family = "RSA", overridable = true}}]}
+
+[[ecosystems.spellings]]
+id = "system-getproperty"
+spelling = "System.getProperty(\"name\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/System.java"
+quote = "Gets the system property indicated by the specified key."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperty("signature.algorithm");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "signature.algorithm"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String algorithm = System.getProperty("app.sig");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    KeyPairGenerator g = KeyPairGenerator.getInstance(System.getProperty("app.kpg"));
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "KeyPairGenerator.getInstance"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.kt"
+snippet = '''
+class Settings {
+    val name = System.getProperty("app.key.size")
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.kt", line = 2, setting = "app.key.size"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+class Settings {
+    String os = System.getProperty("os.name");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 2}, absent = true}]}
+
+[[ecosystems.spellings]]
+id = "system-getproperty-default"
+spelling = "System.getProperty(\"name\", \"SHA256withRSA\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/System.java"
+quote = "Gets the system property indicated by the specified key."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperty("signature.algorithm", "SHA256withRSA");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "signature.algorithm", default = "SHA256withRSA", default_family = "RSA", overridable = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperty("jws.algorithm", "ES256");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, default = "ES256", default_family = "ECDSA", overridable = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperty("app.kpg", "EdDSA");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, default = "EdDSA", default_family = "EdDSA"}}]}
+
+[[ecosystems.spellings]]
+id = "system-getproperties"
+spelling = "System.getProperties().getProperty(\"name\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/System.java"
+quote = "Determines the current system properties."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperties().getProperty("signature.algorithm");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "signature.algorithm"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = System.getProperties().getProperty("signature.algorithm", "SHA384withECDSA");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, default = "SHA384withECDSA", default_family = "ECDSA"}}]}
+
+[[ecosystems.spellings]]
+id = "integer-getinteger"
+spelling = "Integer.getInteger(\"rsa.key.size\", 2048)"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/lang/Integer.java"
+quote = "Determines the integer value of the system property with the specified name."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    int bits = Integer.getInteger("rsa.key.size", 2048);
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "rsa.key.size"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    Integer keySize = Integer.getInteger("bits");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+class Settings {
+    int port = Integer.getInteger("server.port", 8443);
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 2}, absent = true}]}
+
+[[ecosystems.spellings]]
+id = "security-getproperty"
+spelling = "Security.getProperty(\"name\")"
+source = "https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/security/Security.java"
+quote = "Gets a security property value."
+file = "Settings.java"
+snippet = '''
+import java.security.*;
+
+class Settings {
+    String name = Security.getProperty("app.signature.algorithm");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 4, setting = "app.signature.algorithm"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Settings.java"
+snippet = '''
+class Settings {
+    String s = Security.getProperty("securerandom.source");
+}
+'''
+expect = {rows = [{at = "chosen_outside_files.places", match = {path = "Settings.java", line = 2}, absent = true}]}
+
+[[ecosystems.spellings]]
+id = "pom-dependency"
+spelling = "<dependency> ... <artifactId>, <version>"
+source = "https://github.com/apache/maven-site/blob/7c9eecaa9c4f545b97c5a132ac689ccbece45341/content/markdown/pom.md"
+quote = "`<groupId>`, `<artifactId>`: directly the corresponding coordinates of the dependency"
+file = "pom.xml"
+snippet = '''
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>1.78</version>
+    </dependency>
+  </dependencies>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "pom.xml", line = 5, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pom.xml"
+snippet = '''
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>[1.70,2.0)</version>
+    </dependency>
+  </dependencies>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "pom.xml", line = 5, package = "bcprov-jdk18on", requested = "[1.70,2.0)"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pom.xml"
+snippet = '''
+<project>
+  <properties>
+    <bc.version>1.78</bc.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>${bc.version}</version>
+    </dependency>
+  </dependencies>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "pom.xml", line = 8, package = "bcprov-jdk18on", requested = "${bc.version}"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pom.xml"
+snippet = '''
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "pom.xml", line = 5, package = "bcprov-jdk18on"}}]}
+
+[[ecosystems.spellings]]
+id = "pom-dependency-management"
+spelling = "<dependencyManagement>"
+source = "https://github.com/apache/maven-site/blob/7c9eecaa9c4f545b97c5a132ac689ccbece45341/content/markdown/pom.md"
+quote = "Dependencies can be managed in the `dependencyManagement` section to affect the resolution of dependencies"
+file = "pom.xml"
+snippet = '''
+<project>
+  <dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>1.78</version>
+    </dependency>
+  </dependencies>
+  </dependencyManagement>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "pom.xml", line = 6, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings]]
+id = "pom-exclusion"
+spelling = "<exclusion>"
+source = "https://github.com/apache/maven-site/blob/7c9eecaa9c4f545b97c5a132ac689ccbece45341/content/markdown/pom.md"
+quote = "Then add `maven-core` as an `exclusion` in the element that declares the dependency on maven-embedder:"
+file = "pom.xml"
+snippet = '''
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>com.example</groupId>
+      <artifactId>signer</artifactId>
+      <version>1.0</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>bcprov-jdk18on</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.auth0</groupId>
+      <artifactId>java-jwt</artifactId>
+      <version>4.4.0</version>
+    </dependency>
+  </dependencies>
+</project>
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {package = "bcprov-jdk18on"}, absent = true}, {at = "evidence.dependencies", match = {path = "pom.xml", line = 16, package = "java-jwt", version = "4.4.0"}}]}
+
+[[ecosystems.spellings]]
+id = "gradle-string"
+spelling = "implementation 'group:name:version'"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/declaring-dependencies/declaring_dependencies_basics.adoc"
+quote = "Use the single string `\"group:name:version\"`"
+file = "build.gradle"
+snippet = '''
+dependencies {
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78'
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "build.gradle.kts"
+snippet = '''
+dependencies {
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78")
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle.kts", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "crypto.gradle"
+snippet = '''
+dependencies {
+    runtimeOnly "org.bouncycastle:bcprov-jdk18on:1.78"
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "crypto.gradle", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "build.gradle"
+snippet = '''
+dependencies {
+    implementation "org.bouncycastle:bcprov-jdk18on:$bcVersion"
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on", requested = "$bcVersion"}}]}
+
+[[ecosystems.spellings]]
+id = "gradle-string-classifier"
+spelling = "'group:name:version:classifier@ext'"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/declaring-dependencies/declaring_dependencies_basics.adoc"
+quote = "you can also include classifier/extension if needed, e.g., `group:name:version:classifier@ext`"
+file = "build.gradle"
+snippet = '''
+dependencies {
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78:sources@jar'
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings]]
+id = "gradle-map"
+spelling = "implementation(group: 'g', name: 'a', version: 'v')"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/declaring-dependencies/declaring_dependencies_basics.adoc"
+quote = "For example: `runtimeOnly(group: 'org.springframework', name: 'spring-core', version: '2.5')`."
+file = "build.gradle"
+snippet = '''
+dependencies {
+    implementation(group: 'org.bouncycastle', name: 'bcprov-jdk18on', version: '1.78')
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "build.gradle"
+snippet = '''
+dependencies {
+    compile group: 'org.bouncycastle', name: 'bcprov-jdk18on', version: '1.78'
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "build.gradle.kts"
+snippet = '''
+dependencies {
+    implementation(group = "org.bouncycastle", name = "bcprov-jdk18on", version = "1.78")
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle.kts", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "build.gradle"
+snippet = '''
+dependencies {
+    compile group: 'org.bouncycastle', name: 'bcprov-jdk18on'
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on"}}]}
+
+[[ecosystems.spellings]]
+id = "gradle-no-version"
+spelling = "implementation 'group:name'"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/declaring-dependencies/declaring_dependencies_basics.adoc"
+quote = "They refer to a published module by its coordinates (`group:name:version`)."
+file = "build.gradle"
+snippet = '''
+dependencies {
+    implementation 'org.bouncycastle:bcprov-jdk18on'
+}
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "build.gradle", line = 2, package = "bcprov-jdk18on"}}]}
+
+[[ecosystems.spellings]]
+id = "catalog-string"
+spelling = "bc = \"group:name:version\""
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/centralizing-dependencies/version_catalogs.adoc"
+quote = "They can be declared as a simple string, in which case they are interpreted as coordinates, or a separate group and name:"
+file = "gradle/libs.versions.toml"
+snippet = '''
+[libraries]
+bc = "org.bouncycastle:bcprov-jdk18on:1.78"
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle/libs.versions.toml", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings]]
+id = "catalog-module"
+spelling = "bc = { module = \"group:name\", version = \"v\" }"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/centralizing-dependencies/version_catalogs.adoc"
+quote = "commons-lang3 = { module = \"org.apache.commons:commons-lang3\", version = \"3.17.0\" }"
+file = "gradle/libs.versions.toml"
+snippet = '''
+[libraries]
+bc = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.78" }
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle/libs.versions.toml", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "gradle/libs.versions.toml"
+snippet = '''
+[versions]
+bouncy = "1.78"
+
+[libraries]
+bc = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncy" }
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle/libs.versions.toml", line = 5, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings]]
+id = "catalog-group-name"
+spelling = "bc = { group = \"g\", name = \"a\", version.ref = \"x\" }"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/centralizing-dependencies/version_catalogs.adoc"
+quote = "my-lib = { group = \"com.mycompany\", name=\"mylib\", version.ref=\"some\" }"
+file = "gradle/libs.versions.toml"
+snippet = '''
+[versions]
+bouncy = "1.78"
+
+[libraries]
+bc = { group = "org.bouncycastle", name="bcprov-jdk18on", version.ref="bouncy" }
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle/libs.versions.toml", line = 5, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "gradle/test.versions.toml"
+snippet = '''
+[libraries]
+bc = { group = "org.bouncycastle", name = "bcprov-jdk18on", version = "1.78" }
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle/test.versions.toml", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings]]
+id = "gradle-lockfile"
+spelling = "group:name:version=configurations in gradle.lockfile"
+source = "https://github.com/gradle/gradle/blob/5d44b26726178b10a1a8a69b8b52dc1034fc2bf5/platforms/documentation/docs/src/docs/userguide/reference/dependency-management/dependency-management/dependency_locking.adoc"
+quote = "The lock state is preserved in a file named `gradle.lockfile`, located at the root of each project or subproject directory."
+file = "gradle.lockfile"
+snippet = '''
+# This is a Gradle generated file for dependency locking.
+org.bouncycastle:bcprov-jdk18on:1.78=compileClasspath,runtimeClasspath
+empty=annotationProcessor
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "gradle.lockfile", line = 2, package = "bcprov-jdk18on", version = "1.78"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "buildscript-gradle.lockfile"
+snippet = '''
+org.bouncycastle:bcprov-jdk18on:1.78=classpath
+'''
+expect = {rows = [{at = "evidence.dependencies", match = {path = "buildscript-gradle.lockfile", line = 1, package = "bcprov-jdk18on", version = "1.78"}}]}

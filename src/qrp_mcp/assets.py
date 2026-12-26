@@ -179,6 +179,8 @@ MANIFEST_FILENAMES: dict[str, str] = {
     "pom.xml": "maven",
     "build.gradle": "maven",
     "build.gradle.kts": "maven",
+    "gradle.lockfile": "maven",     # row 1015
+    "buildscript-gradle.lockfile": "maven",
     "Gemfile": "rubygems",
     "composer.json": "composer",
     # A manifest says what was asked for; a lockfile says what shipped. For a
@@ -217,6 +219,15 @@ _PY_REQUIREMENT = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])
 _CARGO_DEP = re.compile(r'^\s*([A-Za-z0-9][\w-]*)\s*=\s*[{"\d]')
 _MAVEN_ARTIFACT = re.compile(r"<artifactId>\s*([^<\s]+)\s*</artifactId>")
 _GRADLE_DEP = re.compile(r"""['"][\w.-]+:([\w.-]+):""")
+# Rows 903, 1015: the map notation (`group: 'g', name: 'a', version: 'v'`; Kotlin and a version
+# catalog write `=`), a coordinate without a version, whose version a platform or a catalog's
+# `version`/`version.ref` gives, and a line of gradle.lockfile. The bare form, any two words with a
+# colon between them, counts only for a package the table knows.
+_GRADLE_MAP = re.compile(r"""\bgroup\s*[:=]\s*['"][\w.-]+['"]\s*,\s*name\s*[:=]\s*['"]([\w.-]+)['"]"""
+                         r"""(?:\s*,\s*(version(?:\.ref)?)\s*[:=]\s*['"]([^'"\s]+)['"])?""")
+_GRADLE_BARE = re.compile(r"""['"][\w.-]+:([\w.-]+)['"](?:\s*,\s*(version(?:\.ref)?)\s*=\s*['"]([^'"\s]+)['"])?""")
+_GRADLE_LOCK = re.compile(r"^[\w.-]+:([\w.-]+):([^=:\s]+)=")
+_CATALOG_VERSION = re.compile(r"""^\s*([\w-]+)\s*=\s*['"]([^'"\s]+)['"]""")
 _GEM = re.compile(r"""^\s*gem\s+['"]([^'"]+)['"]""")
 _NUGET_PACKAGE = re.compile(r"""<(?:PackageReference|PackageVersion|package)\s[^>]*?(?:Include|id)\s*=\s*["']([^"']+)["']""")
 _LOCK_NPM_PATH = re.compile(r'^\s*"node_modules/((?:@[^/"]+/)?[^/"]+)"\s*:')
@@ -418,6 +429,16 @@ def _go_mod_replacements(lines: list[str]) -> dict[str, tuple[str | None, str]]:
     return out
 
 
+def _gradle_without_colon_version(text: str) -> list[tuple[str, str | None, str | None]]:
+    """(package, "version" or "version.ref", its value) in the map, catalog and bare notations and
+    a lock line."""
+    lock = _GRADLE_LOCK.match(text)
+    if lock:
+        return [(lock.group(1), "version", lock.group(2))]
+    return [m.groups() for m in _GRADLE_MAP.finditer(text)] + [
+        m.groups() for m in _GRADLE_BARE.finditer(text) if m.group(1) in DEPENDENCY_FAMILIES["maven"]]
+
+
 def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tuple[str, int]]:
     """(package name, line number) pairs, read structurally."""
     out: list[tuple[str, int]] = []
@@ -456,7 +477,7 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
                 line = next((n for n, text in enumerate(lines, 1) if f'"{package}"' in text), 1)
                 out.append((package.lower(), line))
         return out
-    inside_cargo_deps = False
+    inside_cargo_deps = excluded = False
     # external/Go: only the lines of a require directive are requirements.
     go_directives = _go_mod_directives(lines) if ecosystem == "go" and name == "go.mod" else None
     for number, text in enumerate(lines, 1):
@@ -485,8 +506,12 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
                     out.append((match.group(1), number))
         elif ecosystem == "maven":
             pattern = _MAVEN_ARTIFACT if name == "pom.xml" else _GRADLE_DEP
-            for match in pattern.finditer(text):
+            excluded = excluded or "<exclusion>" in text      # an artifact left out of the build
+            for match in pattern.finditer(text) if not excluded else ():
                 out.append((match.group(1), number))
+            excluded = excluded and "</exclusion>" not in text
+            if name != "pom.xml":
+                out += [(package, number) for package, _, _ in _gradle_without_colon_version(text)]
         elif ecosystem == "cocoapods":
             match = _PODSPEC_DEP.match(text)
             if match:
@@ -909,7 +934,7 @@ def os_packages(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
 
 
 def _suffix_ecosystem(path: Path) -> str | None:
-    if path.name.endswith(".gradle.kts"):
+    if path.name.endswith((".gradle.kts", ".versions.toml")):   # a version catalog (row 1015)
         return "maven"
     return _SUFFIX_ECOSYSTEMS.get(pathname.suffix(path))
 
@@ -957,10 +982,17 @@ def _manifest_requests(name: str, lines: list[str]) -> dict[tuple[str, int], str
                     break
                 if "</dependency>" in later or "</plugin>" in later or "</parent>" in later:
                     break
-    elif name in ("build.gradle", "build.gradle.kts"):
+    elif name.endswith((".gradle", ".gradle.kts", ".versions.toml", "gradle.lockfile")):
+        versions = {}
+        if name.endswith(".versions.toml"):
+            versions = {m.group(1): m.group(2) for m in map(_CATALOG_VERSION.match, lines) if m}
         for number, text in enumerate(lines, 1):
             for m in _GRADLE_COORDINATE.finditer(text):
                 out[(m.group(1), number)] = _as_request(m.group(2))
+            for package, key, value in _gradle_without_colon_version(text):
+                value = versions.get(value or "") if key == "version.ref" else value
+                if value:
+                    out[(package, number)] = _as_request(value)
     elif name == "package.json":
         for number, text in enumerate(lines, 1):
             m = _NPM_DEPENDENCY.match(text)
@@ -2000,7 +2032,9 @@ _TLS_CIPHER_SETTING = re.compile(
     r"\.ciphers\s*=(?!=)|"
     # Row 339: Ingress-NGINX `ssl-ciphers:`, Dovecot `ssl_cipher_list =`, MySQL
     # `ssl_cipher =`, Kafka `ssl.cipher.suites =`.
-    r"ssl-ciphers\s*:|^\s*ssl_cipher(?:_list)?\s*=|ssl\.cipher\.suites\s*=",
+    r"ssl-ciphers\s*:|^\s*ssl_cipher(?:_list)?\s*=|ssl\.cipher\.suites\s*=|"
+    # Row 1015: the string as OpenSSL's command, SSL_CONF_cmd(3) (`-cipher`, `CipherString`).
+    r"\bSSL_CONF_cmd\s*\([^,\n]*,\s*\"(?:-cipher|-ciphersuites|CipherString|Ciphersuites)\"",
     re.IGNORECASE)
 _HAPROXY_CIPHERS = re.compile(r"(?<=\s)ciphers(?:uites)?(?=\s)")
 

@@ -18,12 +18,12 @@ import re
 from typing import Any
 
 # Languages whose statements run on inside parentheses; and those that run on at a dot.
-_PARENS = frozenset((".py", ".go", ".js", ".ts", ".java", ".rb", ".php", ".c", ".cpp", ".cs", ".h", ".hpp", ".hh", ".cc",
+_PARENS = frozenset((".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".h", ".hpp", ".hh", ".cc",
                      ".cxx", ".ps1", ".psm1", ".sol", ".rs", ".vy", ".circom", ".kt", ".mjs", ".cjs", ".mts",
                      ".cts", ".tsx", ".jsx", ".swift", ".scala", ".vb", ".kts"))
 _DOTS = frozenset((".java", ".kt", ".kts", ".scala", ".cs", ".js", ".ts", ".mjs", ".cjs", ".mts", ".cts", ".tsx", ".jsx",
-                   ".rs", ".rb", ".php", ".swift", ".go"))
-_HASH = frozenset((".py", ".rb", ".vy", ".ps1", ".psm1"))
+                   ".rs", ".rb", ".rake", ".php", ".swift", ".go"))
+_HASH = frozenset((".py", ".rb", ".rake", ".vy", ".ps1", ".psm1"))
 _LONGEST = 12
 _HASHES = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`|#.*')
 _SLASHES = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`|//.*|/\*.*?(?:\*/|$)')
@@ -131,6 +131,7 @@ def whole_lines(lines: list[str], ext: str) -> tuple[list[str], list[tuple[int, 
 def read(findings: list[dict[str, Any]], lines: list[str], ext: str, scan) -> list[dict[str, Any]]:
     """`findings` with what the statements of several lines add. `scan(lines)` reads the file with
     each of them on its first line."""
+    from . import assets
     rewritten, spans = whole_lines(lines, ext)
     if not spans:
         return findings
@@ -141,7 +142,10 @@ def read(findings: list[dict[str, Any]], lines: list[str], ext: str, scan) -> li
     out = list(findings)
     added = []
     for item in scan(rewritten):
-        if item.get("evidence_kind") not in _KEPT:
+        # What a cipher string strikes out is said too, where no line of the call says it (row 1015).
+        struck = (item.get("evidence_kind") == "ban" and item["line"] in at
+                  and assets._cipher_setting(rewritten[item["line"] - 1]))
+        if item.get("evidence_kind") not in _KEPT and not struck:
             continue
         # A line of its own is read again for what the rest of the file, joined, says of it (an
         # import whose names are in parentheses).
@@ -151,6 +155,8 @@ def read(findings: list[dict[str, Any]], lines: list[str], ext: str, scan) -> li
                 if findings[n]["algorithm"] == item["algorithm"]]
         if not held:
             added.append({**item, "description": item["description"] + note})
+            continue
+        if struck:
             continue
         rows = [n for n in held if findings[n].get("evidence_kind") in _KEPT | _WEAK]
         uses = [n for n in rows if findings[n]["evidence_kind"] in _KEPT]

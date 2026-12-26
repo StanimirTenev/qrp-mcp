@@ -59,7 +59,7 @@ _TOKENS = {
     "json": re.compile(_DQ),
 }
 JS = frozenset({".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"})
-_TOKENS_OF = {".py": "py", ".rb": "rb", ".php": "php", ".go": "go", ".json": "json",
+_TOKENS_OF = {".py": "py", ".rb": "rb", ".rake": "rb", ".php": "php", ".go": "go", ".json": "json",
               **dict.fromkeys(JS, "js")}
 _C_LIKE = frozenset({".java", ".kt", ".kts", ".scala", ".cs", ".swift", ".rs", ".c", ".h", ".cc",
                      ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
@@ -82,7 +82,7 @@ _DECLARES = {
     "typed": re.compile(r"^[ \t]*(?:[A-Za-z_][A-Za-z0-9_.:<>,?]*(?:\[\])?[ \t*&]+)+" + _N
                         + r"(?:\[[0-9]*\])?[ \t]*="),
 }
-_DECLARES_OF = {".py": "py", ".rb": "rb", ".php": "php", **dict.fromkeys(JS, "js"), ".go": "go",
+_DECLARES_OF = {".py": "py", ".rb": "rb", ".rake": "rb", ".php": "php", **dict.fromkeys(JS, "js"), ".go": "go",
                 ".kt": "val", ".kts": "val", ".scala": "val", ".swift": "val",
                 ".rs": "rs"}
 _BLOCK_WORD = frozenset({"else", "try", "finally", "except"})     # `else: alg = "ML-KEM-768"`
@@ -101,7 +101,8 @@ _KEY_COLON = re.compile(r"(?:^|[({,\[\n])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ 
 _KEY_EQUALS = re.compile(r"(?:^|[({,\n])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*\Z")
 _KEY_SYMBOL = re.compile(r"(?:^|[({,\[\n])[ \t]*:([A-Za-z_][A-Za-z0-9_]*)[ \t]*=>[ \t\r\n]*\Z")
 _KEY_SEPARATOR = re.compile(r"[ \t\r\n]*(?::|=>)[ \t\r\n]*\Z")
-_COLON_LANGUAGES = JS | {".rb", ".swift", ".rs", ".go", ".php", ".cs"}
+RUBY = (".rb", ".rake")
+_COLON_LANGUAGES = JS | {".rb", ".rake", ".swift", ".rs", ".go", ".php", ".cs"}
 _EQUALS_LANGUAGES = frozenset({".py", ".kt", ".kts", ".scala", ".cs"})
 _CALLEE = re.compile(r"([A-Za-z0-9_.:$]+)[ \t]*\Z")
 _DEFINES_FUNCTION = re.compile(r"\b(?:def|fun|fn|func|function|class)[ \t]+[A-Za-z0-9_.]+[ \t]*\Z")
@@ -321,13 +322,13 @@ def _display_value(f: _File, k: int) -> str | None:
         key = f.text[a:b].strip("\"'`")
         if (_KEY_SEPARATOR.match(f.bare[b:start]) and _display_key(key)
                 and f.previous_char(a) in tuple("{,[(")):
-            shown = f.bare[f.opener(start)] == "{" or f.ext in (".rb", ".php", ".swift")
+            shown = f.bare[f.opener(start)] == "{" or f.ext in (".rb", ".rake", ".php", ".swift")
             return key if shown else None
     before = f.bare[max(0, start - 200):start]
     m = _KEY_COLON.search(before) if f.ext in _COLON_LANGUAGES else None
     if m is None and f.ext in _EQUALS_LANGUAGES:
         m = _KEY_EQUALS.search(before)
-    if m is None and f.ext == ".rb":
+    if m is None and f.ext in RUBY:
         m = _KEY_SYMBOL.search(before)
     opener = f.opener(start)
     if m is None or not _display_key(m.group(1)) or opener < 0:
@@ -466,7 +467,7 @@ def _selects_with(f: _File, key: str) -> bool:
             continue
         string = f.string_at(a)
         if string is None:
-            symbol = f.ext == ".rb" and f.code[a - 1:a] == ":"
+            symbol = f.ext in RUBY and f.code[a - 1:a] == ":"
             if not symbol:
                 before = f.code[max(0, a - 4):a].lower()
                 a -= 4 if before == "get_" else 3 if before.endswith("get") else 0
@@ -496,7 +497,7 @@ def _selects_with(f: _File, key: str) -> bool:
                 if callee and _SELECTS.search(callee.group(1)):
                     return True
             opener = f.opener(opener)
-        if f.ext == ".rb":
+        if f.ext in RUBY:
             m = _RUBY_CALL.match(f.bare[f.starts[f.line_of(place)]:place])
             if m and _SELECTS.search(m.group(1)):
                 return True

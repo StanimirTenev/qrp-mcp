@@ -132,7 +132,7 @@ const SLASH: &[&str] = &[".fsx", ".cpp", ".java", ".kts", ".dtso", ".ts", ".hpp"
     ".swift", ".cjs", ".json5", ".hh", ".fs", ".its", ".sol", ".rs", ".dart", ".go", ".h", ".jsx", ".tsx", ".mjs", ".cs",
     ".php", ".m", ".mm", ".cc", ".proto", ".scala", ".dts", ".sc", ".kt", ".groovy"];
 const HASH: &[&str] = &[".cnf", ".psm1", ".ps1", ".t", ".properties", ".sh", ".toml", ".yml", ".vy", ".tfvars", ".tf",
-    ".cmake", ".gitignore", ".cfg", ".mk", ".ini", ".bash", ".zsh", ".conf", ".rb", ".r", ".pm", ".py", ".yaml", ".env", ".pl"];
+    ".cmake", ".gitignore", ".cfg", ".mk", ".ini", ".bash", ".zsh", ".conf", ".rb", ".rake", ".r", ".pm", ".py", ".yaml", ".env", ".pl"];
 const DASH: &[&str] = &[".sql", ".ads", ".hs", ".adb", ".lua"];
 const DOCSTRING_EXT: &[&str] = &[".vy", ".pyi", ".py"];
 const RUST_ONLY: &[&str] = &["RSA named by a Rust name, module or feature (rsa_to_pkcs8, mod rsa)",

@@ -1,0 +1,1110 @@
+# Operation `keysize`, ecosystem Ruby (row 1015, 26.12.2026): Ruby's OpenSSL gem, every method its
+# documentation names for this operation. Sources: github.com/ruby/openssl at
+# e3c236b9a19dbd95814aa631e79f8ddc67f098f4, the text of
+# https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html; each quote was compared with the file.
+# `expect`: the row of the family on the line, with the size, curve or parameter set it says.
+
+operation = "keysize"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Ruby"
+scope = "OpenSSL gem: PKey.generate_key and generate_parameters by an EVP_PKEY name in any case (RSA, RSA-PSS, EC, DSA, DH, DHX, SM2, ED25519, ED448, X25519, X448, ML-KEM, ML-DSA, SLH-DSA) with rsa_keygen_bits, dsa_paramgen_bits, dh_paramgen_prime_len, ec_paramgen_curve, dh_param and group; new_raw_private_key and new_raw_public_key; RSA, DSA and DH .new(size) and .generate; EC.generate and EC.new by curve or EC::Group; generate_key!; the classes loading a PEM or DER. The name, size and curve written on the line, in a constant, a hash or a default of the file. .rb and .rake files. Not covered: PKey.read (the family is the file's), DSA and DH set_pqg/set_key and RSA set_key, a size passed in from another file, RbNaCl (apiname), the ed25519, x25519 and rbsecp256k1 gems, Rakefile, .gemspec and .erb files."
+
+[[ecosystems.spellings]]
+id = "generate-key-rsa"
+spelling = "OpenSSL::PKey.generate_key(\"RSA\", rsa_keygen_bits: 3072)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey = OpenSSL::PKey.generate_key(\"RSA\", rsa_keygen_bits: 2048)"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("RSA", rsa_keygen_bits: 3072)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA", key_size = 3072}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+BITS = 1024
+def make
+  OpenSSL::PKey.generate_key("rsa", "rsa_keygen_bits" => BITS, "rsa_keygen_pubexp" => 65537)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", key_size = 1024}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+ALGORITHM = "RSA"
+key = OpenSSL::PKey.generate_key(ALGORITHM, { "rsa_keygen_bits" => "2048" })
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-rsa-pss"
+spelling = "OpenSSL::PKey.generate_key(\"RSA-PSS\", rsa_keygen_bits: 3072)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("RSA-PSS", rsa_keygen_bits: 3072)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA", key_size = 3072}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ec"
+spelling = "OpenSSL::PKey.generate_key(\"EC\", ec_paramgen_curve: \"P-384\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("EC", ec_paramgen_curve: "P-384")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-384", key_size = 384}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+CURVE = "prime256v1"
+@key = OpenSSL::PKey.generate_key("EC", "ec_paramgen_curve" => CURVE, "ec_param_enc" => "named_curve")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("EC", ec_paramgen_curve: "secp256k1")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ed25519"
+spelling = "OpenSSL::PKey.generate_key(\"ED25519\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ED25519")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "Ed25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def self.fresh(name = "ed25519")
+  OpenSSL::PKey.generate_key(name)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "Ed25519"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ed448"
+spelling = "OpenSSL::PKey.generate_key(\"ED448\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ED448")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "Ed448"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def self.fresh(name = "ed448")
+  OpenSSL::PKey.generate_key(name)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "Ed448"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-x25519"
+spelling = "OpenSSL::PKey.generate_key(\"X25519\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("X25519")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def self.fresh(name = "x25519")
+  OpenSSL::PKey.generate_key(name)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-x448"
+spelling = "OpenSSL::PKey.generate_key(\"X448\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("X448")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "X448"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def self.fresh(name = "x448")
+  OpenSSL::PKey.generate_key(name)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "X448"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-sm2"
+spelling = "OpenSSL::PKey.generate_key(\"SM2\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SM2")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SM2"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-kem-512"
+spelling = "OpenSSL::PKey.generate_key(\"ML-KEM-512\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-KEM-512")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-KEM", parameter_set = "512"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLKEM512"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "512"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-kem-768"
+spelling = "OpenSSL::PKey.generate_key(\"ML-KEM-768\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-KEM-768")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLKEM768"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-kem-1024"
+spelling = "OpenSSL::PKey.generate_key(\"ML-KEM-1024\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-KEM-1024")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-KEM", parameter_set = "1024"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLKEM1024"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "1024"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-dsa-44"
+spelling = "OpenSSL::PKey.generate_key(\"ML-DSA-44\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-44")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-DSA", parameter_set = "44"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLDSA44"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-DSA", parameter_set = "44"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-dsa-65"
+spelling = "OpenSSL::PKey.generate_key(\"ML-DSA-65\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-65")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-DSA", parameter_set = "65"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLDSA65"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-DSA", parameter_set = "65"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-ml-dsa-87"
+spelling = "OpenSSL::PKey.generate_key(\"ML-DSA-87\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-DSA-87")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "ML-DSA", parameter_set = "87"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "MLDSA87"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-DSA", parameter_set = "87"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-128s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-128s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-128s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-128s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-128s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-128s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-128f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-128f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-128f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-128f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-128f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-128f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-192s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-192s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-192s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-192s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-192s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-192s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-192f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-192f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-192f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-192f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-192f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-192f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-256s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-256s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-256s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-256s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-256s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-256s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-sha2-256f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHA2-256f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHA2-256f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHA2-256f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHA2-256f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHA2-256f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-128s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-128s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-128s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-128s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-128s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-128s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-128f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-128f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-128f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-128f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-128f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-128f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-192s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-192s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-192s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-192s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-192s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-192s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-192f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-192f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-192f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-192f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-192f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-192f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-256s"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-256s\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-256s")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-256s"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-256s"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-256s"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-slh-dsa-shake-256f"
+spelling = "OpenSSL::PKey.generate_key(\"SLH-DSA-SHAKE-256f\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("SLH-DSA-SHAKE-256f")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "SLH-DSA", parameter_set = "SHAKE-256f"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+PQ_ALGORITHM = "SLH-DSA-SHAKE-256f"
+key = OpenSSL::PKey.generate_key(PQ_ALGORITHM)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "SLH-DSA", parameter_set = "SHAKE-256f"}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-dsa-params"
+spelling = "OpenSSL::PKey.generate_key(OpenSSL::PKey.generate_parameters(\"DSA\", ...))"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey_params = OpenSSL::PKey.generate_parameters(\"DSA\", \"dsa_paramgen_bits\" => 2048)"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+params = OpenSSL::PKey.generate_parameters("DSA", "dsa_paramgen_bits" => 2048)
+key = OpenSSL::PKey.generate_key(params)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DSA", key_size = 2048}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def parameters
+  @parameters ||= OpenSSL::PKey.generate_parameters("DSA", dsa_paramgen_bits: 1024, dsa_paramgen_q_bits: 160)
+end
+key = OpenSSL::PKey.generate_key(parameters)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", key_size = 1024}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 6, algorithm = "DSA", key_size = 1024}}]}
+
+[[ecosystems.spellings]]
+id = "generate-parameters-dh"
+spelling = "OpenSSL::PKey.generate_parameters(\"DH\", dh_paramgen_prime_len: 2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_parameters(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+params = OpenSSL::PKey.generate_parameters("DH", dh_paramgen_prime_len: 2048)
+key = OpenSSL::PKey.generate_key(params)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 2048}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+params = OpenSSL::PKey.generate_parameters("DHX", "dh_paramgen_prime_len" => 3072)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 3072}}]}
+
+[[ecosystems.spellings]]
+id = "generate-key-dh-group"
+spelling = "OpenSSL::PKey.generate_key(\"DH\", group: \"ffdhe2048\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_key(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("DH", group: "ffdhe2048")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("DH", "dh_param" => "modp_4096")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 4096}}]}
+
+[[ecosystems.spellings]]
+id = "generate-parameters-ec"
+spelling = "OpenSSL::PKey.generate_parameters(\"EC\", ec_paramgen_curve: \"P-521\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.generate_parameters(algo_name [, options]) -> pkey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+params = OpenSSL::PKey.generate_parameters("EC", ec_paramgen_curve: "P-521")
+key = OpenSSL::PKey.generate_key(params)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-521", key_size = 521}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "P-521", key_size = 521}}]}
+
+[[ecosystems.spellings]]
+id = "new-raw-private-key"
+spelling = "OpenSSL::PKey.new_raw_private_key(\"X25519\", bytes)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.new_raw_private_key(algo, string) -> PKey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.new_raw_private_key("X25519", bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.new_raw_private_key("ED25519", File.binread("k.bin"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "Ed25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+NAME = "ML-KEM-768"
+key = OpenSSL::PKey.new_raw_private_key(NAME, bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings]]
+id = "new-raw-public-key"
+spelling = "OpenSSL::PKey.new_raw_public_key(\"X25519\", bytes)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "OpenSSL::PKey.new_raw_public_key(algo, string) -> PKey"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.new_raw_public_key("X25519", bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.new_raw_public_key("ED25519", File.binread("k.bin"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "Ed25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+NAME = "ML-KEM-768"
+key = OpenSSL::PKey.new_raw_public_key(NAME, bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-new-size"
+spelling = "OpenSSL::PKey::RSA.new(2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "# Handle RSA.new(size, exponent) form here; new(str) and new() forms"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+BITS = 1024
+@key ||= OpenSSL::PKey::RSA.new BITS, 65537
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 1024}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+include OpenSSL
+key = PKey::RSA.new(4096)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 4096}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-generate"
+spelling = "OpenSSL::PKey::RSA.generate(3072)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "RSA.generate(size, exponent = 65537) -> RSA"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.generate(3072)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA", key_size = 3072}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+RSA = OpenSSL::PKey::RSA
+def self.make(bits: 1024)
+  RSA.generate(bits, 65537)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.generate(2048) { |*| print '.' }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "rsa-new-pem"
+spelling = "OpenSSL::PKey::RSA.new(pem)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_rsa.c"
+quote = "RSA.new(encoded_key [, password ]) -> rsa"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(File.read("key.pem"), pass)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new File.read('rsa.pem'), 'my password'
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "RSA"}}]}
+
+[[ecosystems.spellings]]
+id = "dsa-new-size"
+spelling = "OpenSSL::PKey::DSA.new(2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_dsa.c"
+quote = "DSA.new(size) -> dsa"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+size = 1024
+key = OpenSSL::PKey::DSA.new(size)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", key_size = 1024}}]}
+
+[[ecosystems.spellings]]
+id = "dsa-generate"
+spelling = "OpenSSL::PKey::DSA.generate(2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "DSA.generate(size) -> dsa"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dsa = OpenSSL::PKey::DSA
+key = dsa.generate(1024)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DSA", key_size = 1024}}]}
+
+[[ecosystems.spellings]]
+id = "dsa-new-pem"
+spelling = "OpenSSL::PKey::DSA.new(pem)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_dsa.c"
+quote = "DSA.new(string [, pass]) -> dsa"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::DSA.new(pem)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DSA"}}]}
+
+[[ecosystems.spellings]]
+id = "dh-new-size"
+spelling = "OpenSSL::PKey::DH.new(2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_dh.c"
+quote = "DH.new(size [, generator]) -> dh"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh = OpenSSL::PKey::DH.new(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+params = OpenSSL::PKey::DH.new(1024, 5)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 1024}}]}
+
+[[ecosystems.spellings]]
+id = "dh-generate"
+spelling = "OpenSSL::PKey::DH.generate(2048)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "DH.generate(size, generator = 2) -> dh"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh = OpenSSL::PKey::DH.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+BITS = 3072
+dh = OpenSSL::PKey::DH.generate(BITS, 2)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DH", key_size = 3072}}]}
+
+[[ecosystems.spellings]]
+id = "dh-generate-key"
+spelling = "dh.generate_key!"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "dh.generate_key! -> self"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh0 = OpenSSL::PKey::DH.new(2048)
+dh = dh0.public_key
+dh.generate_key!
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "DH"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh0 = OpenSSL::PKey::DH.new(2048)
+dh = OpenSSL::PKey.generate_key(dh0)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "dh-new-pem"
+spelling = "OpenSSL::PKey::DH.new(der)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_dh.c"
+quote = "DH.new(string) -> dh"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh = OpenSSL::PKey::DH.new(File.read("dhparams.pem"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "DH"}}]}
+
+[[ecosystems.spellings]]
+id = "ec-generate"
+spelling = "OpenSSL::PKey::EC.generate(\"prime256v1\")"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_ec.c"
+quote = "EC.generate(string) -> ec"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+CURVES = { "ES384" => "secp384r1" }.freeze
+key = OpenSSL::PKey::EC.generate(CURVES["ES384"])
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "P-384", key_size = 384}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("secp521r1")
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-521", key_size = 521}}]}
+
+[[ecosystems.spellings]]
+id = "ec-generate-group"
+spelling = "OpenSSL::PKey::EC.generate(group)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_ec.c"
+quote = "EC.generate(ec_group) -> ec"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+group = OpenSSL::PKey::EC::Group.new("secp384r1")
+key = OpenSSL::PKey::EC.generate(group)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-384"}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "P-384", key_size = 384}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate(OpenSSL::PKey::EC::Group.new("prime256v1"))
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "ec-new-curve"
+spelling = "OpenSSL::PKey::EC.new(\"prime256v1\").generate_key!"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_ec.c"
+quote = "OpenSSL::PKey::EC.new(\"secp112r1\")"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.new("prime256v1").generate_key!
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-256", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.new("secp256k1")
+key.generate_key!
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "secp256k1"}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.new("secp384r1").generate_key
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC", curve = "P-384", key_size = 384}}]}
+
+[[ecosystems.spellings]]
+id = "ec-new-group"
+spelling = "OpenSSL::PKey::EC.new(group)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_ec.c"
+quote = "OpenSSL::PKey::EC.new(ec_group)"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+group = OpenSSL::PKey::EC::Group.new("prime256v1")
+key = OpenSSL::PKey::EC.new(group)
+key.generate_key!
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "EC", curve = "P-256", key_size = 256}}, {at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "EC", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "ec-new-pem"
+spelling = "OpenSSL::PKey::EC.new(pem)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey_ec.c"
+quote = "OpenSSL::PKey::EC.new(pem_string [, pwd])"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.new(File.read("ec.pem"), pass)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 3, algorithm = "EC"}}]}

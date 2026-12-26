@@ -17,13 +17,13 @@ macro_rules! re {
 }
 
 const PARENS: &[&str] = &[
-    ".py", ".go", ".js", ".ts", ".java", ".rb", ".php", ".c", ".cpp", ".cs", ".h", ".hpp", ".hh", ".cc", ".cxx", ".ps1", ".psm1", ".sol", ".rs",
+    ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".h", ".hpp", ".hh", ".cc", ".cxx", ".ps1", ".psm1", ".sol", ".rs",
     ".vy", ".circom", ".kt", ".mjs", ".cjs", ".mts", ".cts", ".tsx", ".jsx", ".swift", ".scala", ".vb", ".kts",
 ];
 const DOTS: &[&str] = &[
-    ".java", ".kt", ".kts", ".scala", ".cs", ".js", ".ts", ".mjs", ".cjs", ".mts", ".cts", ".tsx", ".jsx", ".rs", ".rb", ".php", ".swift", ".go",
+    ".java", ".kt", ".kts", ".scala", ".cs", ".js", ".ts", ".mjs", ".cjs", ".mts", ".cts", ".tsx", ".jsx", ".rs", ".rb", ".rake", ".php", ".swift", ".go",
 ];
-const HASH: &[&str] = &[".py", ".rb", ".vy", ".ps1", ".psm1"];
+const HASH: &[&str] = &[".py", ".rb", ".rake", ".vy", ".ps1", ".psm1"];
 const LONGEST: usize = 12;
 const KEPT: &[&str] = &["call", "registry_name"];
 const WEAK: &[&str] = &["declaration", "reference", "identifier", "import"];
@@ -154,7 +154,9 @@ pub fn read(findings: Vec<Finding>, lines: &[String], ext: &str, scan: impl Fn(&
     let mut out = findings.clone();
     let mut added: Vec<Finding> = vec![];
     for mut item in scan(&rewritten) {
-        if !KEPT.contains(&item.evidence_kind.as_str()) {
+        // What a cipher string strikes out is said too, where no line of the call says it (row 1015).
+        let struck = item.evidence_kind == "ban" && at.contains_key(&item.line) && crate::suites::cipher_setting(&rewritten[item.line - 1]);
+        if !KEPT.contains(&item.evidence_kind.as_str()) && !struck {
             continue;
         }
         let span = at.get(&item.line).copied().unwrap_or((item.line.saturating_sub(1), item.line.saturating_sub(1)));
@@ -166,6 +168,9 @@ pub fn read(findings: Vec<Finding>, lines: &[String], ext: &str, scan: impl Fn(&
         item.description.push_str(note);
         if held.is_empty() {
             added.push(item);
+            continue;
+        }
+        if struck {
             continue;
         }
         let kind = |n: &usize| findings[*n].evidence_kind.as_str();

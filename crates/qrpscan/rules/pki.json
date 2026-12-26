@@ -1760,11 +1760,11 @@
    "XMSS"
   ],
   "signature": {
-   "pattern": "(?<![a-z])sign(?!al)|(?<![a-z])verif|signature|rsassa|(?<![a-z])pss(?![a-z])|sha\\d*with(rsa|ecdsa)|rsa-sha2|ssh-rsa|ecdsa|(?<![a-z0-9])[rpe]s(256|384|512)(?![0-9])|(?<![a-z])(ecdhe|dhe|edh|ecdh|dh)[-_]rsa(?![a-z])|(?<![a-z])arsa(?![a-z])|rsa_fixed_e?c?dh|op_type_sig|public_decrypt|private_encrypt|1\\.2\\.840\\.113549\\.1\\.1\\.(5|10|11|12|13|14)(?![0-9])",
+   "pattern": "(?<![a-z])sign(?!al)|(?<![a-z])verif|signature|rsassa|(?<![a-z])pss(?![a-z])|sha\\d*with(rsa|ecdsa)|rsa-sha2|ssh-rsa|ecdsa|(?<![a-z0-9])[rpe]s(256|384|512)(?![0-9])|(?<![a-z])(ecdhe|dhe|edh|ecdh|dh)[-_]rsa(?![a-z])|(?<![a-z])arsa(?![a-z])|rsa_fixed_e?c?dh|op_type_sig|public_decrypt|private_encrypt|rsa_pkcs1_sha\\d|1\\.2\\.840\\.113549\\.1\\.1\\.(5|10|11|12|13|14)(?![0-9])",
    "flags": ""
   },
   "key_establishment": {
-   "pattern": "oaep|rsaes|rsa1_5|(?<![a-z])(?:(?<!private_)en|(?<!public_)de)crypt|(?<![a-z])kex|(?<![a-z])encr(?![a-z])|(?<!fixed_)ecdh(?!e?[-_](rsa|ecdsa))|op_type_crypt|(?<![a-z])rsa[-_]psk|(?<![a-z_])groups\\s*[=:(]|groups_list|tls_group|[+-]group-|selected_group|have_group_|(?<![a-z_])group\\(\\s*(secp|x25519|x448|ffdhe|brainpool|p-?\\d)|(?<![a-z])-groups(?![a-z])|(?<![a-z_])group::|group\\.(supported|negotiated)|kem_group|groupinformation|kx_?group|->group\\[|(?<![a-z_])groups\\[|namedgroup|supported_groups|negotiated_curve|kex_params|(?<![a-z])derive|key.?(agreement|exchange|transport)|tls_rsa_with|(?<![a-z])krsa(?![a-z])|1\\.2\\.840\\.113549\\.1\\.1\\.7(?![0-9])|cipher\\.getinstance\\(\\s*[\\\"']rsa[/\\\"']|(?<![a-z0-9_-])(aes\\d*|camellia\\d*|des-cbc3|rc4|seed|idea)-(gcm-)?(sha|md5)",
+   "pattern": "oaep|rsaes|rsa1_5|(?<![a-z])(?:(?<!private_)en|(?<!public_)de)crypt|(?<![a-z])kex|(?<![a-z])encr(?![a-z])|(?<!fixed_)ecdh(?!e?[-_](rsa|ecdsa))|op_type_crypt|(?<![a-z])rsa[-_]psk|(?<![a-z_])groups\\s*[=:(]|groups_list|tls_group|[+-]group-|selected_group|have_group_|(?<![a-z_])group\\(\\s*(secp|x25519|x448|ffdhe|brainpool|p-?\\d)|(?<![a-z])-groups(?![a-z])|(?<![a-z_])group::|group\\.(supported|negotiated)|kem_group|groupinformation|kx_?group|->group\\[|(?<![a-z_])groups\\[|namedgroup|supported_groups|negotiated_curve|kex_params|(?<![a-z])derive|key.?(agreement|exchange|transport)|tls_rsa_with|(?<![a-z])krsa(?:psk)?(?![a-z])|1\\.2\\.840\\.113549\\.1\\.1\\.7(?![0-9])|cipher\\.getinstance\\(\\s*[\\\"']rsa[/\\\"']|(?<![a-z0-9_-])(aes\\d*|camellia\\d*|des-cbc3|rc4|seed|idea)-(gcm-)?(sha|md5)",
    "flags": ""
   },
   "ike_proposal_line": {

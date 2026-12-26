@@ -1,0 +1,263 @@
+# Operation `encrypt`, ecosystem Ruby (row 1015, 26.12.2026): Ruby's OpenSSL gem, every method its
+# documentation names for this operation. Sources: github.com/ruby/openssl at
+# e3c236b9a19dbd95814aa631e79f8ddc67f098f4, the text of
+# https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html; each quote was compared with the file.
+# `expect`: the family of the key on the line of the call (EC agrees as ECDH), its size or curve.
+
+operation = "encrypt"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Ruby"
+scope = "OpenSSL gem, on a key the file makes or loads by a named class: PKey#derive for EC, DH, X25519, X448; DH#compute_key; EC#dh_compute_key; PKey#encapsulate and decapsulate for ML-KEM; PKey#encrypt, decrypt and RSA#public_encrypt, private_decrypt for RSA. Not covered: a key whose family no line of the file says, PKCS7.encrypt (the family is the certificate's), encapsulate on RSA, EC and X25519 keys, the TLS groups of SSLContext, RbNaCl (apiname)."
+
+[[ecosystems.spellings]]
+id = "pkey-derive"
+spelling = "key.derive(peer)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.derive(peer_pkey) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::EC.generate("prime256v1")
+secret = key.derive(peer)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDH", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("X25519")
+secret = key.derive(peer)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("X448")
+secret = key.derive(peer)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "X448"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("DH", group: "ffdhe3072")
+secret = key.derive(peer)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DH", key_size = 3072}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+peer = OpenSSL::PKey.new_raw_public_key("X25519", bytes)
+mine = OpenSSL::PKey.generate_key("X25519")
+secret = mine.derive(peer)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "X25519"}}]}
+
+[[ecosystems.spellings]]
+id = "dh-compute-key"
+spelling = "dh.compute_key(peer_public)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "dh.compute_key(pub_bn) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+dh = OpenSSL::PKey::DH.new(2048)
+secret = dh.compute_key(peer_public)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "DH", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def initialize
+  @dh = OpenSSL::PKey::DH.new(pem)
+end
+
+def secret(peer)
+  @dh.compute_key(peer)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 8, algorithm = "DH"}}]}
+
+[[ecosystems.spellings]]
+id = "ec-dh-compute-key"
+spelling = "ec.dh_compute_key(peer_public)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "ec.dh_compute_key(pubkey) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+ec = OpenSSL::PKey::EC.generate("secp384r1")
+secret = ec.dh_compute_key(peer.public_key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDH", curve = "P-384", key_size = 384}}], absent = ["DH"]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+def secret(k, point)
+  k.dh_compute_key(point)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ECDH"}}], absent = ["DH"]}
+
+[[ecosystems.spellings]]
+id = "pkey-encapsulate"
+spelling = "key.encapsulate"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.encapsulate -> [ciphertext, shared_secret]"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-KEM-768")
+ciphertext, secret = key.encapsulate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.new_raw_public_key("ML-KEM-1024", bytes)
+ciphertext, secret = key.encapsulate
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "1024"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-decapsulate"
+spelling = "key.decapsulate(ciphertext)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.decapsulate(ciphertext) -> shared_secret"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey.generate_key("ML-KEM-768")
+secret = key.decapsulate(ciphertext)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "ML-KEM", parameter_set = "768"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-encrypt"
+spelling = "rsa.encrypt(data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.encrypt(data [, options]) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+out = key.encrypt(data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 2048, role = "key_establishment", operation = "encrypt"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+KEY = OpenSSL::PKey.generate_key("RSA", rsa_keygen_bits: 3072)
+def self.run(data)
+  KEY.encrypt(data, rsa_padding_mode: "oaep")
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", key_size = 3072, role = "key_establishment", operation = "encrypt"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-decrypt"
+spelling = "rsa.decrypt(data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/ext/openssl/ossl_pkey.c"
+quote = "pkey.decrypt(data [, options]) -> string"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+out = key.decrypt(data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 2048, role = "key_establishment", operation = "decrypt"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+KEY = OpenSSL::PKey.generate_key("RSA", rsa_keygen_bits: 3072)
+def self.run(data)
+  KEY.decrypt(data, rsa_padding_mode: "oaep")
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", key_size = 3072, role = "key_establishment", operation = "decrypt"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-public_encrypt"
+spelling = "rsa.public_encrypt(data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "rsa.public_encrypt(string, padding) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+out = key.public_encrypt(data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 2048, role = "key_establishment", operation = "encrypt"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+KEY = OpenSSL::PKey.generate_key("RSA", rsa_keygen_bits: 3072)
+def self.run(data)
+  KEY.public_encrypt(data, OpenSSL::PKey::RSA::PKCS1_OAEP_PADDING)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", key_size = 3072, role = "key_establishment", operation = "encrypt"}}]}
+
+[[ecosystems.spellings]]
+id = "pkey-private_decrypt"
+spelling = "rsa.private_decrypt(data)"
+source = "https://github.com/ruby/openssl/blob/e3c236b9a19dbd95814aa631e79f8ddc67f098f4/lib/openssl/pkey.rb"
+quote = "rsa.private_decrypt(string, padding) -> String"
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+key = OpenSSL::PKey::RSA.new(2048)
+out = key.private_decrypt(data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 4, algorithm = "RSA", key_size = 2048, role = "key_establishment", operation = "decrypt"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.rb"
+snippet = '''
+require "openssl"
+
+KEY = OpenSSL::PKey.generate_key("RSA", rsa_keygen_bits: 3072)
+def self.run(data)
+  KEY.private_decrypt(data, OpenSSL::PKey::RSA::PKCS1_OAEP_PADDING)
+end
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.rb", line = 5, algorithm = "RSA", key_size = 3072, role = "key_establishment", operation = "decrypt"}}]}
