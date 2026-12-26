@@ -1,0 +1,190 @@
+//! `qrp_mcp.keycalls` (row 1018): key generation, loading and agreement in C, C#, Go and Java
+//! that the line rules left out. The sources are in the Python module; the regular expressions
+//! are the same, word for word.
+
+use crate::detect::{FileCtx, Finding};
+use crate::pyre;
+use crate::statements::shown;
+use crate::text::{py_strip, take_chars};
+use fancy_regex::Regex;
+use serde_json::Map;
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
+
+macro_rules! re {
+    ($p:expr) => {{
+        static R: OnceLock<Regex> = OnceLock::new();
+        R.get_or_init(|| pyre::compile($p, "").unwrap())
+    }};
+}
+
+const FETCHED: &str = r#"\bEVP_(?:PKEY_Q_keygen|PKEY_CTX_new_from_name|KEYMGMT_fetch)\s*\([^"]*(?:"[^"]*"\s*,\s*)?"%s""#;
+
+fn hit(r: &Regex, text: &str) -> bool {
+    r.is_match(text).unwrap_or(false)
+}
+
+fn key_types(text: &str) -> BTreeSet<&'static str> {
+    static T: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
+    let named = |pattern: &str, name: &str| pyre::compile(&format!("{pattern}{}", FETCHED.replace("%s", name)), "").unwrap();
+    T.get_or_init(|| {
+        vec![
+            ("ECDH", named(r"\bEVP_PKEY_EC\b|\bEVP_EC_gen\b|\bEC_KEY_new\w*|\bEVP_PKEY_(?:set1|assign|get0|get1)_EC_KEY\b|\bEVP_PKEY_CTX_set_ec(?:dh)?_\w+|", "EC")),
+            ("X25519", named(r"\bEVP_PKEY_X25519\b|", "X25519")),
+            ("X448", named(r"\bEVP_PKEY_X448\b|", "X448")),
+            ("DH", named(r"\bEVP_PKEY_DHX?\b|\bEVP_PKEY_(?:set1|assign|get0|get1)_DH\b|\bEVP_PKEY_CTX_set_dh_\w+|", "DHX?")),
+        ]
+    })
+    .iter()
+    .filter(|(_, r)| hit(r, text))
+    .map(|(f, _)| *f)
+    .collect()
+}
+
+fn kdf(text: &str) -> bool {
+    static K: OnceLock<Regex> = OnceLock::new();
+    hit(
+        K.get_or_init(|| {
+            pyre::compile(
+                &format!(
+                    r"\bEVP_PKEY_(?:HKDF|TLS1_PRF|SCRYPT)\b|\bEVP_PKEY_CTX_(?:set1?|add1)_(?:hkdf|tls1_prf|scrypt)_\w+|{}",
+                    FETCHED.replace("%s", "(?:HKDF|TLS1-PRF|SCRYPT)")
+                ),
+                "",
+            )
+            .unwrap()
+        }),
+        text,
+    )
+}
+
+pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> Vec<Finding>) -> Vec<Finding> {
+    let (lines, ext) = (ctx.lines, ctx.ext);
+    let mut found: Vec<(usize, String, String)> = vec![];
+    match ext {
+        ".c" | ".h" | ".cc" | ".cpp" | ".cxx" | ".hpp" | ".hh" => {
+            if !lines.iter().any(|l| l.contains("EVP_PKEY_derive")) {
+                return findings;
+            }
+            let derive = re!(r"\bEVP_PKEY_derive(_init(?:_ex)?|_set_peer(?:_ex)?)?\s*\(");
+            let declares = re!(r"^\s*(?:extern\s+|static\s+|__owur\s+)*(?:int|size_t|void)\s+EVP_PKEY_derive");
+            let code: Vec<String> = lines.iter().map(|l| shown(l, ext)).collect();
+            let mut inside = vec![];
+            let mut n = 0;
+            for l in &code {
+                inside.push(n);
+                n += l.starts_with('}') as usize;
+            }
+            let whole = code.join("\n");
+            for (n, line) in code.iter().enumerate() {
+                let Some(m) = derive.captures(line).ok().flatten() else { continue };
+                if hit(declares, line) {
+                    continue;
+                }
+                let mut around = code.iter().zip(&inside).filter(|(_, f)| **f == inside[n]).map(|(l, _)| l.as_str()).collect::<Vec<_>>().join("\n");
+                // A function that asks the key its type serves several.
+                if hit(re!(r"[=!]=\s*EVP_PKEY_[A-Z]|\bEVP_PKEY_[A-Z]\w*\s*[=!]=|\bcase\s+EVP_PKEY_|\bEVP_PKEY_(?:is_a|(?:base_)?id|type|get_(?:base_)?id)\s*\("), &around) {
+                    continue;
+                }
+                let (mut place, mut families) = ("the function", key_types(&around));
+                if families.is_empty() {
+                    place = "the file";
+                    families = key_types(&whole);
+                    around = whole.clone();
+                }
+                let peer = m.get(1).is_some_and(|g| g.as_str().starts_with("_set_peer"));
+                if families.len() == 1 && (peer || !kdf(&around)) {
+                    let family = families.into_iter().next().unwrap();
+                    found.push((n + 1, family.into(), format!("{family}: EVP_PKEY_derive on the key type {place} names")));
+                }
+            }
+        }
+        ".cs" | ".vb" | ".ps1" | ".psm1" => {
+            let by_name = re!(r#"\b(?:AsymmetricAlgorithm|CryptoConfig)\]?(?:\.|::)Create(?:FromName)?\s*\(\s*"(?:System\.Security\.Cryptography\.)?(RSA|DSA|ECDsa|ECDiffieHellman|ECDH)(?:CryptoServiceProvider|Cng|OpenSsl)?""#);
+            let rsa = re!(r"\.\s*((?:Try)?(?:Import|Export)RSA(?:Private|Public)Key(?:Pem)?)\s*\(");
+            let bc = re!(r#"\b(?:Generator|Agreement|Signer|Cipher)Utilities\s*\.\s*(GetKeyPairGenerator|GetBasicAgreement|GetRawAgreement|GetSigner|GetCipher)\s*\(\s*("[^"\\]+")"#);
+            for (n, line) in lines.iter().enumerate() {
+                if !line.contains("Create") && !line.contains("RSA") && !line.contains("Utilities") {
+                    continue;
+                }
+                let code: &str = &shown(line, ext);
+                for m in by_name.captures_iter(code).filter_map(Result::ok) {
+                    let family = match &m[1] {
+                        "RSA" => "RSA",
+                        "DSA" => "DSA",
+                        "ECDsa" => "ECDSA",
+                        _ => "ECDH",
+                    };
+                    found.push((n + 1, family.into(), format!("{family}: a .NET algorithm made by its name")));
+                }
+                for m in rsa.captures_iter(code).filter_map(Result::ok) {
+                    found.push((n + 1, "RSA".into(), format!("RSA key: {}", &m[1])));
+                }
+                for m in bc.captures_iter(code).filter_map(Result::ok) {
+                    let jca = match &m[1] {
+                        "GetKeyPairGenerator" => "KeyPairGenerator",
+                        "GetSigner" => "Signature",
+                        "GetCipher" => "Cipher",
+                        _ => "KeyAgreement",
+                    };
+                    for item in one_line(format!("{jca}.getInstance({});", &m[2])) {
+                        if item.evidence_kind == "call" {
+                            found.push((n + 1, item.algorithm.clone(), format!("{}: Bouncy Castle {}", item.algorithm, &m[1])));
+                        }
+                    }
+                }
+            }
+        }
+        ".go" => {
+            let sec1 = re!(r"\bx509\.(Parse|Marshal)ECPrivateKey\s*\(");
+            for (n, line) in lines.iter().enumerate().filter(|(_, l)| l.contains("ECPrivateKey")) {
+                if let Some(m) = sec1.captures(shown(line, ext).as_str()).ok().flatten() {
+                    found.push((n + 1, "ECDSA".into(), format!("ECDSA key: x509.{}ECPrivateKey's *ecdsa.PrivateKey", &m[1])));
+                }
+            }
+        }
+        ".java" | ".kt" | ".kts" | ".scala" => {
+            let choice = re!(r#"\b(KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher|KeyGenerator|AlgorithmParameterGenerator|AlgorithmParameters)\s*\.\s*getInstance\s*\([^?"]*\?\s*("[^"\\]+")\s*:\s*("[^"\\]+")"#);
+            for (n, line) in lines.iter().enumerate().filter(|(_, l)| l.contains("getInstance") && l.contains('?')) {
+                let code: &str = &shown(line, ext);
+                let Some(m) = choice.captures(code).ok().flatten() else { continue };
+                for i in 2..4 {
+                    for item in one_line(format!("{}.getInstance({});", &m[1], &m[i])) {
+                        if item.evidence_kind == "call" {
+                            found.push((n + 1, item.algorithm.clone(), item.description.clone()));
+                        }
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    if found.is_empty() {
+        return findings;
+    }
+    let mut out = findings;
+    let mut added: Vec<Finding> = vec![];
+    for (line, family, said) in found {
+        let held: Vec<usize> = (0..out.len()).filter(|&i| out[i].line == line && out[i].algorithm == family).collect();
+        if held.iter().any(|&i| out[i].evidence_kind != "identifier") || added.iter().any(|a| a.line == line && a.algorithm == family) {
+            continue;
+        }
+        let item = Finding {
+            path: ctx.rel_path.to_string(),
+            line,
+            algorithm: family,
+            description: said,
+            excerpt: take_chars(py_strip(&lines[line - 1]), 200),
+            evidence_kind: "call".into(),
+            in_test_code: ctx.in_test_code,
+            extra: Map::new(),
+        };
+        match held.first() {
+            Some(&i) => out[i] = item,
+            None => added.push(item),
+        }
+    }
+    out.extend(added);
+    out.sort_by_key(|f| f.line);
+    out
+}

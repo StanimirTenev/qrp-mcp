@@ -33,6 +33,7 @@ from typing import Any, Callable
 
 from . import detectors
 from . import pathname
+from . import statements
 
 _PY_ALIAS = re.compile(r"^\s*(?:from\s+[\w.]+\s+)?import\s+(.+)$")
 _PY_AS = re.compile(r"([\w.]+)\s+as\s+(\w+)")
@@ -262,6 +263,9 @@ def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, A
             root: Path, scan: Callable[..., list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """The rows reached only through an alias, a folded literal or another file's constant."""
     ext = pathname.suffix(path).lower()
+    # Row 1016: a call over several lines is read on its first one (statements.py).
+    lines, spans = statements.whole_lines(lines, ext)
+    first_of = {n + 1: first + 1 for first, last in spans for n in range(first, last + 1)}
     named: dict[int, set[str]] = {}
     for f in found:
         if f.get("evidence_kind") not in ("comment", "ban"):
@@ -308,7 +312,7 @@ def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, A
     if not changed:
         return []
     rewritten = [changed[n][0] if n in changed else t for n, t in enumerate(lines, 1)]
-    have = {(f["line"], f["algorithm"]) for f in found}
+    have = {(first_of.get(f["line"], f["line"]), f["algorithm"]) for f in found}
     out = []
     for f in scan(path, rel_path, rewritten):
         line = f["line"]

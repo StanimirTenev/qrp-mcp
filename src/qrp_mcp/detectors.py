@@ -22,8 +22,9 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
-               linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
+from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, keycalls, libcalls,
+               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, snk, statements, suppression,
+               switches,
                wireguard)
 from . import grammar
 from .classifier import _PQC_SCHEMES
@@ -4688,7 +4689,8 @@ def _names_the_curve(bare: str) -> bool:
 def scan_source_file(path: Path, rel_path: str,
                      lines: list[str] | None = None,
                      cipher_exclusions: bool = False,
-                     hot: Any = _ALL_LINES_UNKNOWN) -> list[dict[str, Any]]:
+                     hot: Any = _ALL_LINES_UNKNOWN,
+                     statements_too: bool = True) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     lines = (_read_lines(path) or []) if lines is None else lines
     ext = pathname.suffix(path).lower()
@@ -5242,6 +5244,9 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
+    findings = keycalls.read(findings, lines, rel_path, ext, in_test_code,   # row 1018
+                             lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
     findings = _schnorr_not_ecdsa(findings, lines, rel_path)
     if ext in _NODE_EXT:
         findings = _node_ec_keys(findings, lines)
@@ -5281,6 +5286,9 @@ def scan_source_file(path: Path, rel_path: str,
                                                   signature_lines)
     if len(lines) > 1:
         findings = _split_call_names(path, rel_path, lines, findings, cipher_exclusions)
+        if statements_too:  # row 1016
+            findings = statements.read(findings, lines, ext, lambda whole: scan_source_file(
+                path, rel_path, whole, cipher_exclusions, statements_too=False))
     return _kzg_word_one_per_file(findings)  # row 597: last, after imports covered by a call go
 
 
