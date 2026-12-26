@@ -329,7 +329,7 @@ pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
 
 /// scan.py's key order for the result and for `evidence` (keys not named keep their order, last).
 const TOP_ORDER: &[&str] = &["target", "verdict", "coverage", "files_scanned", "files_present", "files_left_out", "files_skipped_by_type",
-    "files_read", "test_code", "tls_termination", "codeowners", "weak_key_check", "named_but_not_used", "named_but_not_used_lines",
+    "files_read", "templates", "test_code", "tls_termination", "codeowners", "weak_key_check", "named_but_not_used", "named_but_not_used_lines",
     "unreadable_files", "symlinks_not_followed", "claimed_but_not_decoded", "unreadable_directories", "detected_algorithms",
     "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "hybrid_names",
     "cipher_suites", "oids_not_known", "evidence_file_sha256", "evidence_file_sha256_crlf_as_lf", "suppressed", "dependencies_not_in_table",
@@ -452,9 +452,17 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     crate::coverage::stamp("4");
     t::unowned(&mut codeowners, &mut evidence);
     doc["codeowners"] = codeowners;
+    if let Some(templates) = crate::samples::section(&r.samples) {
+        doc["templates"] = templates;
+    }
     doc["evidence"] = Value::Object(evidence);
     doc["chosen_outside_files"] = crate::outside::section(&r.runtime_choices);
     // scan.py after chosen_outside_files: the TLS library default, certificates not read, listeners.
+    // Row 816: these sections say what runs; a template is not among the files they read.
+    let all_read = doc["files_read"].clone();
+    if let Some(read) = doc["files_read"].as_array_mut() {
+        read.retain(|p| !r.samples.iter().any(|s| s["path"] == *p));
+    }
     crate::tlsplaces::library_default_key_exchange(doc);
     crate::tlsplaces::authentication_not_read(doc, root);
     crate::tlsplaces::readiness_by_role(doc);
@@ -477,6 +485,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     doc["operation_closure"] = crate::adaptive::operation_closure();
     // Rows 531, 539: the random number generators the code calls, as context (randomness.section).
     doc["randomness"] = randomness;
+    doc["files_read"] = all_read;
     let read: Vec<String> = doc["files_read"].as_array().into_iter().flatten().filter_map(|p| p.as_str().map(str::to_string)).collect();
     let mut rust = crate::rusttests::RustTests::new(root, &read); // row 787
     for rows in doc["randomness"].as_object_mut().into_iter().flat_map(|m| m.values_mut()).filter_map(Value::as_array_mut) {

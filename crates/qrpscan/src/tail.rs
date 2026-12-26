@@ -414,6 +414,14 @@ const INFERRED: [(&str, &str); 5] = [
 const FALLBACK: &str = "named as the default of getProperty";
 const SETTINGS: [&str; 4] = ["tls_groups", "ssh_kex", "static_rsa_kex", "ike_proposals"];
 
+/// `confidence._NAMED_IN`: what a row marked `comment` stands in, where it is no comment.
+fn named_in(rule: &str) -> Option<&'static str> {
+    match rule {
+        "template" => Some("template of a file that is not known to run as written"),
+        _ => None,
+    }
+}
+
 fn down(level: &str) -> &'static str {
     let i = LEVELS.iter().position(|l| *l == level).unwrap_or(0);
     LEVELS[(i + 1).min(2)]
@@ -437,6 +445,11 @@ pub fn assess(category: &str, item: &Map<String, Value>) -> (String, String) {
         Some(v) if truthy(v) => as_text(v),
         _ => "how the row was found is not recorded".to_string(),
     };
+    if kind == Some("comment") {
+        if let Some(place) = item.get("not_a_use_rule").and_then(Value::as_str).and_then(named_in) {
+            return ("low".into(), format!("{place}: named, not used"));
+        }
+    }
     if let Some(k @ ("comment" | "ban")) = kind {
         return ("low".into(), format!("{k}: named, not used"));
     }

@@ -35,6 +35,14 @@ pub struct Finding {
 }
 
 impl Finding {
+    /// A kind given late: a row in its own key order (an IaC row has none) gets the key as well.
+    pub fn set_kind(&mut self, kind: &str) {
+        self.evidence_kind = kind.into();
+        if self.extra.contains_key("path") {
+            self.extra.insert("evidence_kind".into(), json!(kind));
+        }
+    }
+
     pub fn to_json(&self) -> Value {
         // A row whose extra holds its own `path` (a reader's dict, or one built in qrp-mcp's
         // order) comes out in that order, with the fixed fields' current values; any other has

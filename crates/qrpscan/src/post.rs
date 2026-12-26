@@ -1087,6 +1087,15 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
                 crate::coverage::pct_text(scope["coverage_pct"].as_f64().unwrap())
             ));
         }
+        // Row 816: a template names what a file outside the tree would set.
+        let named = crate::samples::naming(&r.samples);
+        if named > 0 {
+            because.push(format!(
+                "{named} template{} of a file that is not known to run as written name{} cryptography; see templates",
+                if named == 1 { "" } else { "s" },
+                if named == 1 { "s" } else { "" }
+            ));
+        }
         // A zone signed with an algorithm number this scan gives no family (row 102). 0 is
         // DELETE, a signal and not an algorithm.
         for a in &r.protocols {

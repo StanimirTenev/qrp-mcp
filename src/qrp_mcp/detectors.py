@@ -233,6 +233,46 @@ def rendered_path(path: Path) -> Path:
             return path.with_name(path.name[:-len(suffix)])
     return path
 
+
+# Row 816: a file written to be copied and edited -- Asterisk's `make samples` installs
+# `configs/samples/pjsip.conf.sample` as `/etc/asterisk/pjsip.conf` (Makefile, `samples`), a
+# dotenv `.env.example`, PHPUnit's `phpunit.xml.dist`, gomplate's and Terraform's `*.tmpl` and
+# `*.template`. It is read as the file it is a template of and never counted as what runs.
+SAMPLE_SUFFIXES = (".sample", ".example", ".dist", ".template", ".tmpl")
+SAMPLE_RULE = "template"
+SAMPLES_MEANING = (
+    "files read as the file they are a template of (*.sample, *.example, *.dist, *.template, *.tmpl "
+    "over a type this scan claims): what they name is what the file made from them would set, not "
+    "what runs. Their algorithms are in evidence with not_a_use_rule `template` and count in no "
+    "finding; every other line that would have been a row is listed here by its kind; a private key "
+    "that parsed is key material wherever it lies and stays in evidence.embedded_keys")
+
+
+def _sample_of(path: Path, repo_path: Path) -> Path | None:
+    """The file this one is a template of, where its name or extension is one the scan claims."""
+    lower = path.name.lower()
+    for suffix in SAMPLE_SUFFIXES:
+        if lower.endswith(suffix) and len(lower) > len(suffix):
+            of = path.with_name(path.name[:-len(suffix)])
+            # tests/test_readiness_not_established.py pins `Caddyfile.tmpl` as a file not read.
+            if suffix == ".tmpl" and "." not in of.name and not _claimed_by_type(path, repo_path):
+                return None
+            return of if _claimed_by_type(of, repo_path) else None
+    return None
+
+
+def _claimed_by_type(path: Path, repo_path: Path) -> bool:
+    """Whether the file's name or extension is one this scan reads."""
+    suffix = pathname.suffix(path).lower()
+    return (is_ci_config_file(path, repo_path)
+            or suffix in IAC_EXTENSIONS or suffix in SOURCE_EXTENSIONS
+            or suffix in {".yaml", ".yml"} or is_config_file(path)
+            or is_certificate_file(path) or is_manifest(path)
+            or suffix == ".snk" or suffix in openpgp.KEY_EXTENSIONS
+            or path.name == "KEYS" or suffix == ".plist"
+            or suffix in VBOOT_KEY_EXTENSIONS
+            or bool(BYTE_ARRAY_KEY_NAME.match(path.name)))
+
 # (algorithm, description, compiled regex matched against a single source line)
 # Test code, named rather than judged. Measured 2026-09-26: comparing this scanner
 # against a calibrated classifier on certbot gave 42 disagreements and **33 sat in test
@@ -9435,15 +9475,60 @@ _READING_LISTS = (
     "hybrid_names", "pinned_images", "ssh_kex_findings", "weak_key_findings", "fips_findings",
     "pins", "property_reads", "skipped_files", "left_out", "files_read", "markers",
     "excluded_by_config", "material_problems", "runtime_choices", "ec_points_checked",
-    "cipher_suite_findings", "oids_not_known", "kms_refs", "ike_proposal_findings",)
+    "cipher_suite_findings", "oids_not_known", "kms_refs", "ike_proposal_findings", "samples",)
 _READING_COUNTS = ("files_scanned", "skipped_kinds", "present_kinds")
 _READING_MAPS = ("key_files", "file_digests", "codeowners", "file_digests_lf")
 _READING_LIST_MAPS = ("property_values",)
 _READING = _READING_LISTS + _READING_COUNTS + _READING_MAPS + _READING_LIST_MAPS
 
 
+# The rows of a template that are settings, by the reading's list and the name evidence has it by.
+_SAMPLE_SETTINGS = (
+    ("ci_findings", "ci_pipeline"), ("protocol_findings", "protocols"),
+    ("dependency_findings", "dependencies"), ("tls_group_findings", "tls_groups"),
+    ("static_rsa_findings", "static_rsa_kex"), ("ssh_kex_findings", "ssh_kex"),
+    ("ike_proposal_findings", "ike_proposals"), ("weak_key_findings", "weak_keys"),
+    ("runtime_choices", "chosen_outside_files"))
+_SAMPLE_KEPT = ("unreadable", "reports", "declarations", "undecoded", "content_parts",
+                "skipped_files", "left_out", "files_read", "markers", "excluded_by_config",
+                "material_problems", *_READING_COUNTS, "file_digests", "file_digests_lf")
+
+
 def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: set[Path],
               config_excludes: list[str] | None) -> None:
+    """One file of the walk: read as what it is, or, a template of a file the scan claims, as
+    that file, with nothing in it taken for what runs (row 816)."""
+    of = _sample_of(rendered_path(path), repo_path)
+    if of is None:
+        _read_as(r, path, repo_path, resolved_exclude, config_excludes)
+        return
+    part = _new_reading()
+    _read_as(part, path, repo_path, resolved_exclude, config_excludes, of)
+    if part["files_read"]:
+        rows = part["source_findings"] + part["iac_findings"]
+        named = sorted({row["algorithm"] for row in rows
+                        if row.get("evidence_kind") not in ("comment", "ban") and row.get("algorithm")})
+        for row in rows:
+            if row.get("evidence_kind") not in ("comment", "ban"):
+                row["evidence_kind"] = "comment"
+                row["not_a_use_rule"] = SAMPLE_RULE
+        keys = [k for k in part["embedded_key_findings"] if k.get("key_algorithm")]
+        settings = {(kind, row.get("line") or 1) for name, kind in _SAMPLE_SETTINGS for row in part[name]}
+        settings |= {("embedded_keys", k.get("line") or 1) for k in part["embedded_key_findings"]
+                     if not k.get("key_algorithm")}
+        r["source_findings"].extend(part["source_findings"])
+        r["iac_findings"].extend(part["iac_findings"])
+        r["embedded_key_findings"].extend({**k, "in_a_template": True} for k in keys)
+        r["samples"].append({
+            "path": part["files_read"][0], "read_as": display_path(of.name), "algorithms": named,
+            "settings": [{"kind": kind, "line": line} for kind, line in sorted(settings)]})
+    nothing = _new_reading()
+    _join_reading(r, {**nothing, **{name: part[name] for name in _SAMPLE_KEPT},
+                      "files_present": part["files_present"]})
+
+
+def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: set[Path],
+             config_excludes: list[str] | None, of: Path | None = None) -> None:
     """One file of scan_repo's walk. Everything it finds goes into `r`, in the order
     found: the whole run's containers, or a batch's when batches of files are read in
     parallel and joined in the order of the walk (release D)."""
@@ -9452,7 +9537,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
      tls_group_findings, static_rsa_findings, hybrid_places, hybrid_names, pinned_images,
      ssh_kex_findings, weak_key_findings, fips_findings, pins, property_reads, skipped_files,
      left_out, files_read, markers, excluded_by_config, material_problems, runtime_choices_found,
-     ec_points_checked, cipher_suite_findings, oids_not_known, kms_refs, ike_proposal_findings,
+     ec_points_checked, cipher_suite_findings, oids_not_known, kms_refs, ike_proposal_findings, _,
      files_scanned, skipped_kinds, present_kinds,
      key_files, file_digests, codeowners, file_digests_lf, property_values) = (
         r[name] for name in _READING)
@@ -9487,7 +9572,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # A Jinja template is read as the file it renders (see rendered_path); `real` is the
     # file on disk, `path` from here on the name its type is judged by.
     real = path
-    path = rendered_path(path)
+    path = of or rendered_path(path)
     template = path is not real
     is_ci = is_ci_config_file(path, repo_path)
     # Every comparison is lowercased, and the reason is a defect this line
@@ -9498,15 +9583,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     # declared boundary and the real one differed, the count said the tool
     # does not claim these, and the lower-casing in the report concealed the
     # case-sensitivity in the match.
-    claimed = (is_ci or rel_path in CODEOWNERS_LOCATIONS
-               or pathname.suffix(path).lower() in IAC_EXTENSIONS
-               or pathname.suffix(path).lower() in SOURCE_EXTENSIONS
-               or pathname.suffix(path).lower() in {".yaml", ".yml"} or is_config_file(path)
-               or is_certificate_file(path) or is_manifest(path)
-               or pathname.suffix(path).lower() == ".snk" or pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS
-               or path.name == "KEYS" or pathname.suffix(path).lower() == ".plist"
-               or pathname.suffix(path).lower() in VBOOT_KEY_EXTENSIONS
-               or bool(BYTE_ARRAY_KEY_NAME.match(path.name)))
+    claimed = rel_path in CODEOWNERS_LOCATIONS or _claimed_by_type(path, repo_path)
     if template and not claimed and pathname.suffix(path).lower() not in TEMPLATE_DOCUMENTS:
         # Rendered to a name no type claims (`realm.provider.j2`): configuration, as
         # what Ansible and Salt render almost always is. Documentation stays unclaimed.
@@ -10455,7 +10532,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         ssh_kex_findings, weak_key_findings, fips_findings, pins, property_reads,
         skipped_files, left_out, files_read, markers, excluded_by_config, material_problems,
         runtime_choices_found, ec_points_checked, cipher_suite_findings, oids_not_known,
-        kms_refs, ike_proposal_findings, files_scanned,
+        kms_refs, ike_proposal_findings, [], files_scanned,
         skipped_kinds, present_kinds, key_files,
         file_digests, codeowners, file_digests_lf, property_values)))
     reading["files_present"] = files_present
@@ -10557,6 +10634,10 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         "files_scanned": files_scanned,
         "files_read": sorted(files_read),
         # The CODEOWNERS file the owners on the evidence come from, or None.
+        # Row 816: the files read as templates; absent where the tree has none.
+        **({"templates": {"meaning": SAMPLES_MEANING, "count": len(reading["samples"]),
+                          "files": sorted(reading["samples"], key=lambda s: s["path"])}}
+           if reading["samples"] else {}),
         "codeowners": ({"path": owners_file,
                         "meaning": "owners on evidence items are this file's last matching "
                                    "line for the item's path: an assumption, not a fact"}

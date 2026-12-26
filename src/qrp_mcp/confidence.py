@@ -57,6 +57,10 @@ _GO_SIGNATURE = re.compile(r"^\s*func\b")
 _SETTINGS = {"tls_groups", "ssh_kex", "static_rsa_kex", "ike_proposals"}
 
 
+# Batch 0.62.0: what a row marked `comment` stands in, where it is no comment (`not_a_use_rule`).
+_NAMED_IN = {"template": "template of a file that is not known to run as written"}
+
+
 def _down(level: str) -> str:
     return LEVELS[min(LEVELS.index(level) + 1, len(LEVELS) - 1)]
 
@@ -64,6 +68,8 @@ def _down(level: str) -> str:
 def assess(category: str, item: dict[str, Any]) -> tuple[str, str]:
     """(level, basis) for one evidence item."""
     kind = item.get("evidence_kind")
+    if kind == "comment" and item.get("not_a_use_rule") in _NAMED_IN:
+        return "low", f"{_NAMED_IN[item['not_a_use_rule']]}: named, not used"
     if kind in ("comment", "ban"):
         return "low", f"{kind}: named, not used"
     if category == "embedded_keys":

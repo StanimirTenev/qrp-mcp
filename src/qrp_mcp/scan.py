@@ -413,6 +413,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         # By name, beside the counts: what `prove_closure` needs to tell a fix from a
         # deleted file. Outside `coverage`, so it does not travel into the CBOM.
         "files_read": scan_result.get("files_read"),
+        # Row 816: the files read as a template of the file that runs; absent where there is none.
+        **({"templates": scan_result["templates"]} if scan_result.get("templates") else {}),
         # Test code is counted apart and never dropped: the rule travels with the
         # numbers it produced. Three outputs leave this tool and a field added to one
         # of them reaches nobody -- that cost a whole report on 2026-09-21.
@@ -578,6 +580,11 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                     "ARN -- so the certificate, its key and their algorithms are in AWS "
                     "Certificate Manager or IAM (`key_location`), not in the files"),
         "count": len(places), "places": places}
+    # Row 816: the sections below say what runs; a template is not among the files they read.
+    files_read = result["files_read"]
+    samples = {t["path"] for t in (scan_result.get("templates") or {}).get("files", ())}
+    if samples:
+        result["files_read"] = [p for p in files_read if p not in samples]
     _library_default_key_exchange(result)
     _authentication_not_read(result, repo_path)
     result["tls_listeners"] = _tls_listeners(result, repo_path)
@@ -595,7 +602,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # Rows 531, 539: the random number generators the code calls, as context, for the same reason
     # outside findings and evidence and after the fingerprint.
     result["randomness"] = randomness.section(result, repo_path)
-    rust_tests.RustTests(repo_path, result["files_read"] or []).mark(      # row 787
+    result["files_read"] = files_read
+    rust_tests.RustTests(repo_path, files_read or []).mark(      # row 787
         row for part in (result["randomness"] or {}).values() if isinstance(part, list)
         for row in part if isinstance(row, dict))
     # Stage 3: the ecosystems used and how far the catalogue closes them, the angles that
@@ -1465,6 +1473,12 @@ def _withhold_reassurance(summary: Any, block: dict[str, Any], scan_result: dict
     if unread:
         because.append(f"{unread} of {scope['files_present']} files were "
                        f"not read ({scope['coverage_pct']}% read); see coverage.not_examined")
+    # Row 816: a template names what a file outside the tree would set.
+    named = sum(1 for t in (scan_result.get("templates") or {}).get("files", ())
+                if t["algorithms"] or t["settings"])
+    if named:
+        because.append(f"{named} template{'' if named == 1 else 's'} of a file that is not known "
+                       f"to run as written name{'s' if named == 1 else ''} cryptography; see templates")
     # A zone signed with an algorithm number this scan gives no family (row 102). 0 is
     # DELETE, a signal and not an algorithm.
     for asset in scan_result.get("protocol_findings") or []:

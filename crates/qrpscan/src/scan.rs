@@ -103,6 +103,8 @@ pub struct ScanResult {
     pub runtime_choices: Vec<Map<String, Value>>,
     /// `oids_not_known` (row 477).
     pub oids_not_known: Vec<Value>,
+    /// Row 816: the files read as templates (samples.rs).
+    pub samples: Vec<Value>,
 }
 
 fn bump(v: &mut Vec<(String, usize)>, key: &str) {
@@ -312,7 +314,7 @@ pub fn scan_repo(root: &Path) -> ScanResult {
 }
 
 /// `_join_reading`: a later batch added as if read after the earlier ones.
-fn join(into: &mut ScanResult, part: ScanResult) {
+pub(crate) fn join(into: &mut ScanResult, part: ScanResult) {
     into.files_present += part.files_present;
     for (k, n) in part.present_kinds {
         for _ in 0..n {
@@ -371,6 +373,7 @@ fn join(into: &mut ScanResult, part: ScanResult) {
     into.hybrid_places.extend(part.hybrid_places);
     into.pinned_images.extend(part.pinned_images);
     into.kms_refs.extend(part.kms_refs);
+    into.samples.extend(part.samples);
 }
 
 /// `_link_target`: where a link points, inside the root, or "outside".
@@ -450,6 +453,39 @@ fn resolve_lax(path: &Path) -> Option<std::path::PathBuf> {
 }
 
 fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
+    // Row 816: a template of a file the scan claims is read as that file, and nothing in it is
+    // taken for what runs.
+    match crate::samples::sample_of(f) {
+        None => read_as(r, f, root, None),
+        Some(of) => {
+            let mut part = ScanResult::default();
+            read_as(&mut part, f, root, Some(&of));
+            crate::samples::take(r, part, &of);
+        }
+    }
+}
+
+/// `_claimed_by_type`: whether the file's name or extension is one the scan reads.
+pub(crate) fn claimed_by_type(file: &FileName, rel: &str) -> bool {
+    let c = claim();
+    let sfx = file.suffix_lower();
+    c.is_ci_config_path(rel)
+        || c.iac_ext.contains(&sfx)
+        || c.source_ext.contains(&sfx)
+        || sfx == ".yaml"
+        || sfx == ".yml"
+        || c.is_config_file(file)
+        || c.is_certificate_file(file)
+        || c.is_manifest(file)
+        || sfx == ".snk"
+        || c.openpgp_ext.contains(&sfx)
+        || file.name == "KEYS"
+        || sfx == ".plist"
+        || c.vboot_ext.contains(&sfx)
+        || c.byte_array_key_name.is_match(file.name)
+}
+
+fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&str>) {
     let c = claim();
     let real_name = f.rel.rsplit('/').next().unwrap_or(&f.rel).to_string();
     if real_name == c.config_filename {
@@ -464,7 +500,7 @@ fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
     bump(&mut r.present_kinds, &kind);
     let rel_path = f.rel.clone();
     let parent_name = f.ancestors.last().cloned().unwrap_or_default();
-    let rendered = c.rendered_name(&real_name);
+    let rendered = of.or_else(|| c.rendered_name(&real_name));
     let template = rendered.is_some();
     let name = rendered.unwrap_or(&real_name).to_string();
     let file = FileName { name: &name, parent_name: &parent_name, ancestors: &f.ancestors };
@@ -474,21 +510,7 @@ fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
     };
     let is_ci = c.is_ci_config_path(&rendered_rel);
     let sfx = file.suffix_lower();
-    let mut claimed = is_ci
-        || c.codeowners_locations.iter().any(|p| *p == rel_path)
-        || c.iac_ext.contains(&sfx)
-        || c.source_ext.contains(&sfx)
-        || sfx == ".yaml"
-        || sfx == ".yml"
-        || c.is_config_file(&file)
-        || c.is_certificate_file(&file)
-        || c.is_manifest(&file)
-        || sfx == ".snk"
-        || c.openpgp_ext.contains(&sfx)
-        || name == "KEYS"
-        || sfx == ".plist"
-        || c.vboot_ext.contains(&sfx)
-        || c.byte_array_key_name.is_match(&name);
+    let mut claimed = c.codeowners_locations.iter().any(|p| *p == rel_path) || claimed_by_type(&file, &rendered_rel);
     if template && !claimed && !c.template_documents.contains(&sfx) {
         claimed = true;
     }
