@@ -1,0 +1,1657 @@
+{
+ "cases": [
+  {
+   "name": "rb_generate_key_names",
+   "files": {
+    "a.rb": "require 'openssl'\nk0 = OpenSSL::PKey.generate_key('RSA')\nk1 = OpenSSL::PKey.generate_key('DSA')\nk2 = OpenSSL::PKey.generate_key('DH')\nk3 = OpenSSL::PKey.generate_key('EC')\nk4 = OpenSSL::PKey.generate_key('X25519')\nk5 = OpenSSL::PKey.generate_key('X448')\nk6 = OpenSSL::PKey.generate_key('ED25519')\nk7 = OpenSSL::PKey.generate_key('ED448')\nk8 = OpenSSL::PKey.generate_key('ML-KEM-768')\nk9 = OpenSSL::PKey.generate_key('ML-DSA-65')\nk10 = OpenSSL::PKey.generate_key('SLH-DSA-SHA2-128s')\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "EC key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "Ed25519",
+     "evidence_kind": "call",
+     "description": "Ed25519 usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 9,
+     "algorithm": "Ed448",
+     "evidence_kind": "call",
+     "description": "Ed448 usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 10,
+     "algorithm": "ML-KEM",
+     "evidence_kind": "call",
+     "description": "ML-KEM usage",
+     "parameter_set": "768"
+    },
+    {
+     "path": "a.rb",
+     "line": 11,
+     "algorithm": "ML-DSA",
+     "evidence_kind": "call",
+     "description": "ML-DSA (Dilithium) usage",
+     "parameter_set": "65"
+    },
+    {
+     "path": "a.rb",
+     "line": 12,
+     "algorithm": "SLH-DSA",
+     "evidence_kind": "call",
+     "description": "SLH-DSA (SPHINCS+) usage",
+     "parameter_set": "SHA2-128s"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_options",
+   "files": {
+    "a.rb": "require 'openssl'\na = OpenSSL::PKey.generate_key('RSA', rsa_keygen_bits: 3072)\nb = OpenSSL::PKey.generate_parameters('DSA', 'dsa_paramgen_bits' => 2048)\nc = OpenSSL::PKey.generate_key(b)\nd = OpenSSL::PKey.generate_key('EC', 'ec_paramgen_curve' => 'P-256')\ne = OpenSSL::PKey.generate_parameters('DH', 'dh_paramgen_prime_len' => 2048)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "registry_name",
+     "description": "RSA named by the OpenSSL key option rsa_keygen_bits",
+     "key_size": 3072,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_parameters",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "EC",
+     "evidence_kind": "registry_name",
+     "description": "EC named by the JOSE algorithm name (IANA) P-256",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH key: OpenSSL::PKey.generate_parameters",
+     "key_size": 2048
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_lower_case_and_lines",
+   "files": {
+    "a.rb": "require 'openssl'\na = OpenSSL::PKey.generate_key('dsa')\nb = OpenSSL::PKey.generate_key(\n  'DSA',\n  'dsa_paramgen_bits' => 2048\n)\nc = OpenSSL::PKey\n  .generate_key('DH')\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_through_a_constant",
+   "files": {
+    "a.rb": "require 'openssl'\nALG = 'X448'.freeze\nBITS = 3072\na = OpenSSL::PKey.generate_key(ALG)\nb = OpenSSL::PKey::RSA.new(BITS)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "X448",
+     "evidence_kind": "declaration",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key: OpenSSL::PKey.generate_key"
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 3072,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_through_a_hash",
+   "files": {
+    "a.rb": "require 'openssl'\nTYPES = { a: 'X448', b: 'DSA' }\ndef mk(t)\n  OpenSSL::PKey.generate_key(TYPES.fetch(t))\nend\nOpenSSL::PKey.generate_key(TYPES[:b])\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "X448",
+     "evidence_kind": "declaration",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key: OpenSSL::PKey.generate_key"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_through_a_loop",
+   "files": {
+    "a.rb": "require 'openssl'\n%w[X25519 X448].each do |n|\n  k = OpenSSL::PKey.generate_key(n)\nend\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "X25519",
+     "evidence_kind": "comment",
+     "description": "X25519 key agreement usage",
+     "not_a_use_rule": "comment"
+    },
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "X448",
+     "evidence_kind": "comment",
+     "description": "X448 key agreement usage",
+     "not_a_use_rule": "comment"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519 key: OpenSSL::PKey.generate_key"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key: OpenSSL::PKey.generate_key"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_through_a_parameter",
+   "files": {
+    "a.rb": "require 'openssl'\ndef make(alg, opts = {})\n  OpenSSL::PKey.generate_key(alg, opts)\nend\nmake('DSA')\nmake('ML-KEM-1024')\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey.generate_key",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "ML-KEM",
+     "evidence_kind": "call",
+     "description": "ML-KEM key: OpenSSL::PKey.generate_key",
+     "parameter_set": "1024"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "ML-KEM",
+     "evidence_kind": "call",
+     "description": "ML-KEM usage",
+     "parameter_set": "1024"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_other_names_of_the_module",
+   "files": {
+    "a.rb": "require 'openssl'\ninclude OpenSSL\na = PKey::RSA.new(2048)\nb = PKey::DSA.new(2048)\nPK = OpenSSL::PKey\nc = PK::DH.new(2048)\nKEY = OpenSSL::PKey::EC\nd = KEY.generate('prime256v1')\ne = OpenSSL::PKey.const_get(:DSA).new(2048)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA key: OpenSSL::PKey::RSA.new",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey::DSA.new",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH key: OpenSSL::PKey::DH.new",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "EC",
+     "evidence_kind": "declaration",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 9,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA key: OpenSSL::PKey::DSA.new",
+     "key_size": 2048
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_raw_keys",
+   "files": {
+    "a.rb": "require 'openssl'\na = OpenSSL::PKey.new_raw_private_key('X448', b)\nc = OpenSSL::PKey.new_raw_public_key('X448', d)\na.derive(c)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "X448",
+     "evidence_kind": "call",
+     "description": "X448: OpenSSL::PKey derive on the key a holds"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_ecdh",
+   "files": {
+    "a.rb": "require 'openssl'\nk = OpenSSL::PKey::EC.generate('prime256v1')\nk.dh_compute_key(p)\nk.derive(q)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH: OpenSSL::PKey dh_compute_key on the key k holds",
+     "curve": "P-256",
+     "key_size": 256
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH: OpenSSL::PKey derive on the key k holds",
+     "curve": "P-256",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_ecdsa",
+   "files": {
+    "a.rb": "require 'openssl'\nk = OpenSSL::PKey::EC.new('secp384r1')\nk.generate_key!\nk.dsa_sign_asn1(d)\nk.dsa_verify_asn1(d, s)\nk.sign('SHA256', d)\nk.sign_raw(nil, d)\nk.verify('SHA256', s, d)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "curve": "P-384",
+     "key_size": 384,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "EC: OpenSSL::PKey generate_key! on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey dsa_sign_asn1 on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey dsa_verify_asn1 on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "operation": "verify"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey sign on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey sign_raw on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey verify on the key k holds",
+     "curve": "P-384",
+     "key_size": 384,
+     "operation": "verify"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_curve_not_named",
+   "files": {
+    "a.rb": "require 'openssl'\nk = OpenSSL::PKey::EC.new(pem)\nk.sign('SHA256', d)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey sign on the key k holds",
+     "key_size": "undetermined",
+     "operation": "sign"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_dh_dsa_rsa",
+   "files": {
+    "a.rb": "require 'openssl'\na = OpenSSL::PKey::DH.new(2048)\na.compute_key(b)\nc = OpenSSL::PKey::DSA.new(2048)\nc.syssign(d)\ne = OpenSSL::PKey::RSA.new(2048)\ne.sign_pss('SHA256', d, salt_length: 32, mgf1_hash: 'SHA256')\ne.public_encrypt(x)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "Diffie-Hellman usage",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH: OpenSSL::PKey compute_key on the key a holds",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA usage",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA: OpenSSL::PKey syssign on the key c holds",
+     "key_size": 2048,
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: OpenSSL::PKey sign_pss on the key e holds",
+     "key_size": 2048,
+     "role": "signature",
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: OpenSSL::PKey public_encrypt on the key e holds",
+     "key_size": 2048,
+     "role": "key_establishment",
+     "operation": "encrypt"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_post_quantum_uses",
+   "files": {
+    "a.rb": "require 'openssl'\na = OpenSSL::PKey.generate_key('ML-KEM-768')\na.encapsulate\nb = OpenSSL::PKey.generate_key('ML-DSA-65')\nb.sign(nil, d)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "ML-KEM",
+     "evidence_kind": "call",
+     "description": "ML-KEM usage",
+     "parameter_set": "768"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "ML-KEM",
+     "evidence_kind": "call",
+     "description": "ML-KEM: OpenSSL::PKey encapsulate on the key a holds",
+     "parameter_set": "768"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "ML-DSA",
+     "evidence_kind": "call",
+     "description": "ML-DSA (Dilithium) usage",
+     "parameter_set": "65"
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "ML-DSA",
+     "evidence_kind": "call",
+     "description": "ML-DSA: OpenSSL::PKey sign on the key b holds",
+     "parameter_set": "65",
+     "operation": "sign"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_attribute",
+   "files": {
+    "a.rb": "require 'openssl'\nclass S\n  attr_reader :key\n  def initialize\n    @key = OpenSSL::PKey::EC.generate('prime256v1')\n  end\n  def s(d)\n    key.sign('SHA256', d)\n  end\nend\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA: OpenSSL::PKey sign on the key key holds",
+     "curve": "P-256",
+     "key_size": 256,
+     "operation": "sign"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_memoised_method",
+   "files": {
+    "a.rb": "require 'openssl'\ndef key\n  @key ||= OpenSSL::PKey.generate_key('X25519')\nend\ndef a(p)\n  key.derive(p)\nend\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519 key agreement usage"
+    },
+    {
+     "path": "a.rb",
+     "line": 6,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519: OpenSSL::PKey derive on the key key holds"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_key_passed_on",
+   "files": {
+    "a.rb": "require 'openssl'\ndef s(k, d)\n  k.sign('SHA256', d)\nend\nq = OpenSSL::PKey::DSA.new(2048)\ns(q, 'x')\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA: OpenSSL::PKey sign on the key k holds",
+     "key_size": 2048,
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 5,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA usage",
+     "key_size": 2048
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_certificate_signed",
+   "files": {
+    "a.rb": "require 'openssl'\nk = OpenSSL::PKey::RSA.new(2048)\nc = OpenSSL::X509::Certificate.new\nc.sign(k, OpenSSL::Digest.new('SHA256'))\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: sign with the key k holds",
+     "key_size": 2048,
+     "role": "signature",
+     "operation": "sign"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_two_methods_two_keys",
+   "files": {
+    "a.rb": "require 'openssl'\ndef a\n  key = OpenSSL::PKey::RSA.new(2048)\n  key.sign('SHA256', d)\nend\ndef b\n  key = OpenSSL::PKey::DSA.new(2048)\n  key.sign('SHA256', d)\nend\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: OpenSSL::PKey sign on the key key holds",
+     "key_size": 2048,
+     "role": "signature",
+     "operation": "sign"
+    },
+    {
+     "path": "a.rb",
+     "line": 7,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA usage",
+     "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 8,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA: OpenSSL::PKey sign on the key key holds",
+     "key_size": 2048,
+     "operation": "sign"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_not_in_words",
+   "files": {
+    "a.rb": "require 'openssl'\n# k = OpenSSL::PKey.generate_key('DH')\nputs \"PKey.generate_key('DH') failed\"\nt = <<~EOS\n  OpenSSL::PKey.generate_key('DH')\nEOS\n=begin\nOpenSSL::PKey.generate_key('DH')\n=end\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "rb_not_in_a_rescue",
+   "files": {
+    "a.rb": "require 'openssl'\nbegin\n  f\nrescue OpenSSL::PKey::DHError, OpenSSL::PKey::ECError => e\n  raise \"#{e} sign\"\nend\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "rb_not_the_projects_own",
+   "files": {
+    "a.rb": "class My\n  def generate_key(a, b)\n  end\n  def derive(x)\n  end\nend\nk = My.new\nk.generate_key('EC', 1)\nk.derive(2)\nk.sign('SHA256', d)\nk.syssign = 1\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "rb_not_two_families",
+   "files": {
+    "a.rb": "require 'openssl'\n@k = OpenSSL::PKey::RSA.new(2048)\n@k = OpenSSL::PKey::EC.new(pem)\n@k.sign('SHA256', d)\n"
+   },
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "rb_not_known",
+   "files": {
+    "a.rb": "require 'openssl'\nk = OpenSSL::PKey.generate_key(ENV['ALG'])\nk.sign('SHA256', d)\nredis.compute_key(1)\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "c_derive_ec",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nint f(EVP_PKEY *p) {\nEVP_PKEY *k = EVP_EC_gen(\"P-256\");\nEVP_PKEY_derive_init(c);\nEVP_PKEY_derive_set_peer(c, p);\nEVP_PKEY_derive(c, s, &n);\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 3,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "EC named as a component of EVP_EC_gen",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 4,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH: EVP_PKEY_derive on the key type the function names",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 5,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH: EVP_PKEY_derive on the key type the function names",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 6,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH: EVP_PKEY_derive on the key type the function names",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "c_derive_by_name",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nvoid a() {\nk = EVP_PKEY_Q_keygen(NULL, NULL, \"X25519\");\nEVP_PKEY_derive(c, s, &n);\n}\nvoid b() {\nc = EVP_PKEY_CTX_new_from_name(NULL, \"DH\", NULL);\nEVP_PKEY_derive(c, s, &n);\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 3,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519 key agreement usage"
+    },
+    {
+     "path": "a.c",
+     "line": 4,
+     "algorithm": "X25519",
+     "evidence_kind": "call",
+     "description": "X25519: EVP_PKEY_derive on the key type the function names"
+    },
+    {
+     "path": "a.c",
+     "line": 7,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH named in an OpenSSL 3 fetch or keygen call",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 8,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH: EVP_PKEY_derive on the key type the function names",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "c_not_a_kdf",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nvoid a() {\nc = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, NULL);\nEVP_PKEY_derive(c, s, &n);\n}\nvoid b() {\nk = EC_KEY_new_by_curve_name(NID_secp384r1);\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 7,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "curve": "P-384",
+     "key_size": 384,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "c_not_one_type",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nint f(EVP_PKEY *k) {\nif (EVP_PKEY_base_id(k) == EVP_PKEY_EC)\n  g(k);\nEVP_PKEY_derive(c, s, &n);\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 3,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "c_not_known",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nint f(EVP_PKEY *k, EVP_PKEY *p) {\nEVP_PKEY_derive_set_peer(c, p);\n}\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "cs_by_name",
+   "files": {
+    "A.cs": "using System.Security.Cryptography;\nclass A { void F() {\nvar a = AsymmetricAlgorithm.Create(\"RSA\");\nvar b = CryptoConfig.CreateFromName(\"System.Security.Cryptography.RSACryptoServiceProvider\");\nvar c = AsymmetricAlgorithm.Create(kind);\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.cs",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: a .NET algorithm made by its name",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.cs",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "cs_rsa_keys_loaded",
+   "files": {
+    "A.cs": "using System.Security.Cryptography;\nclass A { void F() {\nk.ImportRSAPrivateKey(b, out _);\nk.ExportRSAPublicKeyPem();\nImportRSAPrivateKeyName = 1;\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.cs",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA key: ImportRSAPrivateKey",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.cs",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA key: ExportRSAPublicKeyPem",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.cs",
+     "line": 5,
+     "algorithm": "RSA",
+     "evidence_kind": "identifier",
+     "description": "RSA carried by the identifier ImportRSAPrivateKeyName",
+     "key_size": "undetermined",
+     "role": "undetermined",
+     "not_a_use_rule": "identifier"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "cs_bouncy_castle",
+   "files": {
+    "A.cs": "using System.Security.Cryptography;\nclass A { void F() {\nvar a = GeneratorUtilities.GetKeyPairGenerator(\"RSA\");\nvar b = AgreementUtilities.GetBasicAgreement(\"DH\");\nvar c = CipherUtilities.GetCipher(\"RSA/ECB/PKCS1Padding\");\n// GeneratorUtilities.GetKeyPairGenerator(\"DSA\")\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.cs",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: Bouncy Castle GetKeyPairGenerator",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.cs",
+     "line": 4,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH: Bouncy Castle GetBasicAgreement",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "A.cs",
+     "line": 5,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA: Bouncy Castle GetCipher",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "go_sec1",
+   "files": {
+    "a.go": "package a\nimport \"crypto/x509\"\nfunc f() {\n\tk, _ := x509.ParseECPrivateKey(d)\n\tb, _ := x509.MarshalECPrivateKey(k)\n\tq, _ := x509.ParsePKCS8PrivateKey(d)\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.go",
+     "line": 4,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.go",
+     "line": 4,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA key: x509.ParseECPrivateKey's *ecdsa.PrivateKey",
+     "key_size": "undetermined"
+    },
+    {
+     "path": "a.go",
+     "line": 5,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "a.go",
+     "line": 5,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA key: x509.MarshalECPrivateKey's *ecdsa.PrivateKey",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "java_choice",
+   "files": {
+    "A.java": "import java.security.*;\nimport javax.crypto.*;\nclass A { void f() throws Exception {\nKeyPairGenerator g = KeyPairGenerator.getInstance(old ? \"RSA\" : \"DH\");\nString s = old ? \"DSA\" : \"EC\";\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.java",
+     "line": 4,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH named in a JCA getInstance call (DH)",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "java_lines",
+   "files": {
+    "A.java": "import java.security.*;\nimport javax.crypto.*;\nclass A { void f() throws Exception {\nKeyPairGenerator g = KeyPairGenerator\n  .getInstance(\n    \"RSA\");\nKeyAgreement a = KeyAgreement.getInstance(\n  \"ECDH\",\n  \"BC\");\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage (the call is written over several lines)",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.java",
+     "line": 8,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH key agreement usage (the call is written over several lines)",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "java_constant_lines",
+   "files": {
+    "A.java": "import java.security.*;\nimport javax.crypto.*;\nclass A { void f() throws Exception {\nfinal String ALG = \"DH\";\nKeyAgreement a = KeyAgreement.getInstance(\n  ALG);\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.java",
+     "line": 5,
+     "algorithm": "DH",
+     "evidence_kind": "call",
+     "description": "DH named in a JCA getInstance call (DH); read through the constant ALG of this file",
+     "key_size": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "c_lines",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nRSA *k = RSA_generate_key(\n  1024,\n  RSA_F4, NULL, NULL);\nmbedtls_ecp_group_load(\n  &grp,\n  MBEDTLS_ECP_DP_SECP256R1);\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage (the call is written over several lines)",
+     "key_size": 1024,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "identifier",
+     "description": "RSA carried by the identifier RSA_F4",
+     "key_size": "undetermined",
+     "role": "undetermined",
+     "not_a_use_rule": "identifier"
+    },
+    {
+     "path": "a.c",
+     "line": 5,
+     "algorithm": "EC",
+     "evidence_kind": "call",
+     "description": "Elliptic curve usage (the call is written over several lines)",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 7,
+     "algorithm": "EC",
+     "evidence_kind": "reference",
+     "description": "Elliptic curve usage",
+     "curve": "P-256",
+     "key_size": 256,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "go_lines",
+   "files": {
+    "a.go": "package a\nimport (\n\t\"github.com/ethereum/go-ethereum/crypto\"\n)\nfunc f() {\n\tk, _ := crypto.\n\t\tLoadECDSA(\"n\")\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.go",
+     "line": 6,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into go-ethereum's crypto, which this file imports) (the call is written over several lines)",
+     "curve": "secp256k1",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "py_import_lines",
+   "files": {
+    "a.py": "from Crypto.PublicKey import (\n    DSA,\n)\nk = DSA.generate(3072)\n"
+   },
+   "rows": [
+    {
+     "path": "a.py",
+     "line": 4,
+     "algorithm": "DSA",
+     "evidence_kind": "call",
+     "description": "DSA usage",
+     "key_size": 3072
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "lines_not_comments",
+   "files": {
+    "A.java": "import java.security.*;\nimport javax.crypto.*;\nclass A { void f() throws Exception {\nKeyPairGenerator g = KeyPairGenerator.getInstance(\n  // \"DSA\"\n  \"RSA\");\nlog(\n  \"a\",\n  /* DiffieHellman */ \"b\");\n}}\n"
+   },
+   "rows": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage (the call is written over several lines)",
+     "key_size": "undetermined",
+     "role": "undetermined"
+    },
+    {
+     "path": "A.java",
+     "line": 9,
+     "algorithm": "DH",
+     "evidence_kind": "comment",
+     "description": "Diffie-Hellman usage",
+     "key_size": "undetermined",
+     "not_a_use_rule": "comment"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "lines_a_condition",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nint g(void) {\n  if (type != KEY_RSA &&\n      type != KEY_X448)\n    return 1;\n  if (h(a,\n      RSA_generate_key(1024, RSA_F4, NULL, NULL)))\n    return 2;\n}\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA named by a key-type or scheme constant (KEY_RSA, SIGN_RSA_*, ...)",
+     "key_size": "undetermined",
+     "role": "signature"
+    },
+    {
+     "path": "a.c",
+     "line": 4,
+     "algorithm": "X448",
+     "evidence_kind": "declaration",
+     "description": "X448 key agreement usage"
+    },
+    {
+     "path": "a.c",
+     "line": 7,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 1024,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "lines_two_sizes_stay",
+   "files": {
+    "a.c": "#include <openssl/evp.h>\nf(\n  EVP_PKEY_CTX_set_rsa_keygen_bits(c, 2048),\n  EVP_PKEY_CTX_set_rsa_keygen_bits(d, 3072));\n"
+   },
+   "rows": [
+    {
+     "path": "a.c",
+     "line": 3,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "call",
+     "description": "RSA usage",
+     "key_size": 3072,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "ethers_utils",
+   "files": {
+    "a.ts": "import { utils } from 'ethers';\nconst a = utils.recoverAddress(h, s);\nutils.verifyMessage(m, s);\n"
+   },
+   "rows": [
+    {
+     "path": "a.ts",
+     "line": 2,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    },
+    {
+     "path": "a.ts",
+     "line": 3,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "ethers_taken_apart",
+   "files": {
+    "a.ts": "import { utils } from 'ethers';\nconst { recoverAddress, recoverPublicKey: rpk } = utils;\nrecoverAddress(h, s);\nrpk(h, s);\n"
+   },
+   "rows": [
+    {
+     "path": "a.ts",
+     "line": 3,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    },
+    {
+     "path": "a.ts",
+     "line": 4,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "ethers_required",
+   "files": {
+    "a.js": "const { utils: u } = require('ethers');\nconst { SigningKey } = u;\nconst k = new SigningKey(p);\nk.computeSharedSecret(q);\n"
+   },
+   "rows": [
+    {
+     "path": "a.js",
+     "line": 3,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    },
+    {
+     "path": "a.js",
+     "line": 4,
+     "algorithm": "ECDH",
+     "evidence_kind": "call",
+     "description": "ECDH usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "ethers_namespace",
+   "files": {
+    "a.js": "const ethers = require('ethers');\nconst { utils } = ethers;\nconst w = ethers.utils;\nutils.recoverAddress(h, s);\nw.recoverAddress(h, s);\nconst { computeAddress } = ethers.utils;\ncomputeAddress(k);\n"
+   },
+   "rows": [
+    {
+     "path": "a.js",
+     "line": 4,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    },
+    {
+     "path": "a.js",
+     "line": 5,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    },
+    {
+     "path": "a.js",
+     "line": 7,
+     "algorithm": "ECDSA",
+     "evidence_kind": "call",
+     "description": "ECDSA usage (a call into ethers, which this file imports)",
+     "curve": "secp256k1",
+     "key_size": 256
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "ethers_not_its_own",
+   "files": {
+    "a.ts": "import { utils } from './mine';\nimport { BigNumber } from 'ethers';\nconst { recoverAddress } = utils;\nutils.recoverAddress(h, s);\nrecoverAddress(h);\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "ethers_not_signing",
+   "files": {
+    "a.ts": "import { utils } from 'ethers';\nutils.formatEther(x);\nconst { parseUnits } = utils;\nparseUnits('1');\n// utils.recoverAddress(h, s)\n"
+   },
+   "rows": [],
+   "keys": []
+  },
+  {
+   "name": "pgp_key_file",
+   "files": {
+    "server.key": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nlQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\n-----END PGP PRIVATE KEY BLOCK-----\n",
+    "a.pub": "\n-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\n-----END PGP PUBLIC KEY BLOCK-----\n",
+    "b.pem": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\n-----END PGP PUBLIC KEY BLOCK-----\n"
+   },
+   "rows": [
+    {
+     "path": "a.pub",
+     "line": 1,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "b.pem",
+     "line": 1,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    },
+    {
+     "path": "server.key",
+     "line": 1,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP secret key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    }
+   ],
+   "keys": [
+    {
+     "path": "server.key",
+     "line": 1,
+     "type": "OpenPGP secret key",
+     "description": "private key material in an OpenPGP secret key",
+     "key_algorithm": "RSA",
+     "key_size": 2048,
+     "in_test_code": false,
+     "confidence": "high",
+     "confidence_basis": "key material parsed"
+    }
+   ]
+  },
+  {
+   "name": "pgp_in_code",
+   "files": {
+    "a.php": "<?php\n$x = 1;\n$k = <<<EOT\n-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\n-----END PGP PUBLIC KEY BLOCK-----\nEOT;\n"
+   },
+   "rows": [
+    {
+     "path": "a.php",
+     "line": 4,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "pgp_in_json",
+   "files": {
+    "a.json": "{\"k\": \"-----BEGIN PGP PUBLIC KEY BLOCK-----\\n\\nmQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\\n-----END PGP PUBLIC KEY BLOCK-----\\n\"}\n"
+   },
+   "rows": [
+    {
+     "path": "a.json",
+     "line": 1,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "pgp_in_yaml",
+   "files": {
+    "a.yaml": "k: |\n  -----BEGIN PGP PUBLIC KEY BLOCK-----\n  \n  mQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\n  -----END PGP PUBLIC KEY BLOCK-----\n  \n"
+   },
+   "rows": [
+    {
+     "path": "a.yaml",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "pgp_in_an_array",
+   "files": {
+    "a.js": "const k = [\n \"-----BEGIN PGP PUBLIC KEY BLOCK-----\",\n \"\",\n \"mQENBAAAAAABCACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABEBAAE=\",\n \"-----END PGP PUBLIC KEY BLOCK-----\",\n \"\",\n].join(\"\\n\");\n"
+   },
+   "rows": [
+    {
+     "path": "a.js",
+     "line": 2,
+     "algorithm": "RSA",
+     "evidence_kind": "declaration",
+     "description": "RSA in an OpenPGP public key (RFC 9580 algorithm 1, 2048 bits)",
+     "key_size": 2048,
+     "role": "undetermined"
+    }
+   ],
+   "keys": []
+  },
+  {
+   "name": "pgp_not_a_key",
+   "files": {
+    "b.key": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nzzzz\n-----END PGP PUBLIC KEY BLOCK-----\n",
+    "b.py": "# paste the -----BEGIN PGP PUBLIC KEY BLOCK----- here\nx = 1\n"
+   },
+   "rows": [],
+   "keys": []
+  }
+ ]
+}

@@ -186,7 +186,7 @@ fn set_value(family: &str, g: &[Option<String>]) -> String {
 
 /// `_curves_named`: every curve a line names, in the order named (NIST prime curves and their
 /// OIDs, secp256k1, Brainpool).
-fn curves_named(excerpt: &str) -> Vec<String> {
+pub(crate) fn curves_named(excerpt: &str) -> Vec<String> {
     let p = tp();
     let t = tags();
     let mut found: Vec<(usize, String)> = vec![];
@@ -363,6 +363,25 @@ fn tag_named_in_a_path(rows: &mut [Finding]) {
             f.extra.insert("named_in_a_path".into(), json!(true));
         }
     }
+}
+
+/// `statements._says`: what a row says beside its family, now and once its text is read.
+pub(crate) fn says(f: &Finding) -> std::collections::BTreeMap<String, Value> {
+    let mut row = [f.clone()];
+    tag_rows(&mut row);
+    let mut said = std::collections::BTreeMap::new();
+    for k in ["parameter_set", "curve", "key_size"] {
+        if let Some(v) = row[0].extra.get(k).filter(|v| !v.is_null() && v.as_str() != Some("undetermined")) {
+            said.insert(k.to_string(), v.clone());
+        }
+    }
+    if let Some(role) = role_of(&row[0]).filter(|r| *r != "undetermined") {
+        said.insert("role".into(), json!(role));
+    }
+    if let Some(operation) = operation_of(&row[0]) {
+        said.insert("operation".into(), json!(operation));
+    }
+    said
 }
 
 /// `_tag_parameter_sets`, `_acme_key_sizes`, `_tag_curves` (detectors.scan_repo's tail).

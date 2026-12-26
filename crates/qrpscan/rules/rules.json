@@ -4129,7 +4129,10 @@
    "binds": [],
    "import_row": false,
    "go_names": {},
-   "skip_sub": []
+   "skip_sub": [],
+   "namespaces": [
+    "utils"
+   ]
   },
   {
    "lang": "js",
@@ -4153,7 +4156,10 @@
    ],
    "import_row": false,
    "go_names": {},
-   "skip_sub": []
+   "skip_sub": [],
+   "namespaces": [
+    "utils"
+   ]
   },
   {
    "lang": "js",

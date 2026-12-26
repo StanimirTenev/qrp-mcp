@@ -36,7 +36,9 @@ out = {
                    # qrp-mcp 0.59.0 (rows 641, 636): C entries' family and size from the file.
                    **({"family_in_file": [list(x) for x in lib.family_in_file]}
                       if getattr(lib, "family_in_file", ()) else {}),
-                   **({"size_in_file": lib.size_in_file} if getattr(lib, "size_in_file", None) else {})}
+                   **({"size_in_file": lib.size_in_file} if getattr(lib, "size_in_file", None) else {}),
+                   # Row 894: ethers v5's `utils`.
+                   **({"namespaces": list(lib.namespaces)} if getattr(lib, "namespaces", ()) else {})}
                   for lib in libcalls.LIBRARIES],
     "jca": {"call": rx(d._JCA_CALL), "name_family": dict(d._JCA_NAME_FAMILY)},
     "pem_labels": dict(registry.table()["pem_labels"]),

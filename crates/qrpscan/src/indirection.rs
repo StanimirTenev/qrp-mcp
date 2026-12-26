@@ -429,8 +429,11 @@ fn fold(text: &str) -> String {
 /// `resolve`: the rows reached only through an alias, a folded literal or another file's constant.
 pub fn resolve(path: &Path, ctx: &FileCtx, found: &[Finding], root: &Path) -> Vec<Finding> {
     let p = pats();
-    let lines = ctx.lines;
     let ext = ctx.ext;
+    // Row 1016: a call over several lines is read on its first one (statements.rs).
+    let (whole, spans) = crate::statements::whole_lines(ctx.lines, ext);
+    let lines: &[String] = &whole;
+    let first_of: HashMap<usize, usize> = spans.iter().flat_map(|&(a, b)| (a..=b).map(move |n| (n + 1, a + 1))).collect();
     let mut named: HashMap<usize, BTreeSet<String>> = HashMap::new();
     for f in found {
         if f.evidence_kind != "comment" && f.evidence_kind != "ban" {
@@ -489,7 +492,7 @@ pub fn resolve(path: &Path, ctx: &FileCtx, found: &[Finding], root: &Path) -> Ve
     }
     let rewritten: Vec<String> =
         lines.iter().enumerate().map(|(i, t)| changed.get(&(i + 1)).map(|c| c.0.clone()).unwrap_or_else(|| t.clone())).collect();
-    let mut have: HashSet<(usize, String)> = found.iter().map(|f| (f.line, f.algorithm.clone())).collect();
+    let mut have: HashSet<(usize, String)> = found.iter().map(|f| (first_of.get(&f.line).copied().unwrap_or(f.line), f.algorithm.clone())).collect();
     let rctx = FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &rewritten, raw: ctx.raw };
     let mut out = vec![];
     for mut f in scan_source_file(&rctx, false) {

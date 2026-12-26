@@ -715,6 +715,19 @@ pub fn fortios_addke(line: &str) -> Vec<(&'static str, usize)> {
 }
 
 pub fn scan_source_file(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
+    let findings = scan_lines(ctx, cipher_exclusions);
+    if ctx.lines.len() < 2 {
+        return crate::srcpasses::kzg_word_one_per_file(findings);
+    }
+    // Row 1016: the statements of several lines, each on its first one.
+    let findings = crate::statements::read(findings, ctx.lines, ctx.ext, |whole| {
+        let ctx = FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: whole, raw: ctx.raw };
+        crate::srcpasses::kzg_word_one_per_file(scan_lines(&ctx, cipher_exclusions))
+    });
+    crate::srcpasses::kzg_word_one_per_file(findings) // row 597: last
+}
+
+fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> {
     let e = engine();
     let ext = ctx.ext;
     let mut findings: Vec<Finding> = vec![];
@@ -1221,6 +1234,11 @@ pub fn scan_source_file(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> 
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     tick(4, t0);
+    let findings = crate::rubypkey::calls(findings, ctx); // row 1018
+    let findings = crate::keycalls::read(findings, ctx, |text| {
+        let one = vec![text];
+        scan_source_file(&FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &one, raw: one[0].as_bytes() }, cipher_exclusions)
+    });
     let findings = sp::schnorr_not_ecdsa(findings, ctx.lines, ctx.rel_path);
     let mut findings = if NODE_EXT.contains(&ext) { sp::node_ec_keys(findings, ctx.lines) } else { findings };
     sp::pyspx_alias(&mut findings, ctx.lines);
@@ -1255,7 +1273,7 @@ pub fn scan_source_file(ctx: &FileCtx, cipher_exclusions: bool) -> Vec<Finding> 
     let findings = crate::passes060::drop_ecdh_named_only_by_the_setting(findings);
     let findings = crate::passes060::drop_signatures_covered_by_a_call(drop_imports_covered_by_a_call(findings), &signature_lines);
     let findings = if ctx.lines.len() > 1 { split_call_names(ctx, findings, cipher_exclusions) } else { findings };
-    sp::kzg_word_one_per_file(findings) // row 597: last
+    findings
 }
 
 /// Row 424 (`_split_call_names`): `getInstance(\n  "RSA");` -- a line holding nothing but a

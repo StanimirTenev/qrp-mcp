@@ -303,3 +303,69 @@ pub fn scan(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>) {
     }
     (rows, secrets)
 }
+
+/// Row 865: an armored key says so in its first line, whatever the file is called.
+pub fn armored(raw: &[u8]) -> bool {
+    let start = raw.iter().position(|b| !b"\xef\xbb\xbf \t\r\n".contains(b)).unwrap_or(raw.len());
+    raw[start..].starts_with(b"-----BEGIN PGP PUBLIC KEY BLOCK-----") || raw[start..].starts_with(b"-----BEGIN PGP PRIVATE KEY BLOCK-----")
+}
+
+/// `embedded` (row 865): `scan` of each armored key block written inside another file, on the
+/// line it opens.
+pub fn embedded(rel_path: &str, raw: &[u8]) -> (Vec<Map<String, Value>>, Vec<Map<String, Value>>) {
+    use regex::bytes::Regex;
+    use std::sync::OnceLock;
+    static QUOTED: OnceLock<Regex> = OnceLock::new();
+    let quoted = QUOTED.get_or_init(|| Regex::new(r#"(?s-u)^\s*["']([^\n]*?)["']\s*[+.,;\\]*\s*$"#).unwrap());
+    let find = |from: usize, what: &[u8]| memchr::memmem::find(&raw[from..], what).map(|i| from + i);
+    let (mut rows, mut secrets) = (vec![], vec![]);
+    let mut pos = 0;
+    while let Some(start) = find(pos, b"-----BEGIN PGP ") {
+        pos = start + 1;
+        for what in [&b"PUBLIC"[..], b"PRIVATE"] {
+            let open = [b"-----BEGIN PGP ", what, b" KEY BLOCK-----"].concat();
+            let close = [b"-----END PGP ", what, b" KEY BLOCK-----"].concat();
+            if !raw[start..].starts_with(&open) {
+                continue;
+            }
+            let Some(end) = find(start + open.len(), &close) else { continue };
+            pos = end + close.len();
+            let mut body: Vec<u8> = vec![];
+            let mut i = start + open.len();
+            while i < end {
+                // `\r` and `\n` written as escapes.
+                if raw[i] == b'\\' && i + 1 < end && matches!(raw[i + 1], b'r' | b'n') {
+                    if raw[i + 1] == b'n' {
+                        body.push(b'\n');
+                    }
+                    i += 2;
+                } else {
+                    body.push(raw[i]);
+                    i += 1;
+                }
+            }
+            let lines: Vec<&[u8]> = body
+                .split(|b| *b == b'\n')
+                .map(|line| quoted.captures(line).map(|c| c.get(1).unwrap().as_bytes()).unwrap_or_else(|| strip(line)))
+                .filter(|line| *line != b"\"" && *line != b"'")
+                .collect();
+            let mut text = [&open[..], b"\n", &lines[1.min(lines.len())..].join(&b'\n')].concat();
+            while text.last().is_some_and(|b| b" \t\n\r\x0b\x0c".contains(b)) {
+                text.pop();
+            }
+            text.push(b'\n');
+            text.extend_from_slice(&close);
+            text.push(b'\n');
+            let line = raw[..start].iter().filter(|b| **b == b'\n').count() + 1;
+            let (found, keys) = scan(rel_path, &text);
+            for (from, to) in [(found, &mut rows), (keys, &mut secrets)] {
+                for mut item in from {
+                    item.insert("line".into(), json!(line));
+                    to.push(item);
+                }
+            }
+            break;
+        }
+    }
+    (rows, secrets)
+}

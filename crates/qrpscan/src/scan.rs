@@ -729,7 +729,8 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         r.files_scanned.config += 1;
     } else if c.is_lockfile(&file) {
         r.files_scanned.config += 1;
-    } else if c.openpgp_ext.contains(&sfx) || name == "KEYS" {
+    } else if c.openpgp_ext.contains(&sfx) || name == "KEYS" || (c.is_certificate_file(&file) && crate::openpgp::armored(&raw)) {
+        // Row 865: an armored key says so in its first line, whatever the file is called.
         r.files_scanned.certificate += 1;
         let (algos, keys) = crate::openpgp::scan(&rel_path, &raw);
         r.key_files.push((rel_path.clone(), key_families(&algos)));
@@ -1169,12 +1170,21 @@ pub(crate) fn finding(mut row: Map<String, Value>, in_test: bool) -> Finding {
 /// `_embedded_pem`: PEM blocks (or their base64, or a C byte array) inside a file read as text.
 /// The key fields go to the file's embedded-key rows when those are ported (scan_embedded_keys).
 fn embedded_pem(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bool) {
-    embedded_pem_keys(r, rel_path, raw, in_test, &mut []);
+    embedded_pem_keys(r, rel_path, raw, in_test, &mut vec![]);
 }
 
 /// `_embedded_pem` with the file's key rows: each takes the fields its block parsed to.
-fn embedded_pem_keys(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bool, key_rows: &mut [Map<String, Value>]) {
+fn embedded_pem_keys(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bool, key_rows: &mut Vec<Map<String, Value>>) {
     let has = |n: &[u8]| memchr::memmem::find(raw, n).is_some();
+    if has(b" KEY BLOCK-----") {
+        // Row 865: OpenPGP armor.
+        let (rows, keys) = crate::openpgp::embedded(rel_path, raw);
+        r.source_findings.extend(rows.into_iter().map(|mut a| {
+            a.insert("in_test_code".into(), Value::Bool(in_test));
+            finding(a, in_test)
+        }));
+        key_rows.extend(keys);
+    }
     if !has(b"-----BEGIN") && !has(certificates::BASE64_PEM_MARK) && !has(b"0x30") {
         return;
     }

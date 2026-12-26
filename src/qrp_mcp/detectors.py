@@ -22,8 +22,9 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
-               linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
+from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, keycalls, libcalls,
+               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, snk, statements, suppression,
+               switches,
                wireguard)
 from . import grammar, notuse, rust_tests
 from .classifier import _PQC_SCHEMES
@@ -4701,7 +4702,8 @@ def _names_the_curve(bare: str) -> bool:
 def scan_source_file(path: Path, rel_path: str,
                      lines: list[str] | None = None,
                      cipher_exclusions: bool = False,
-                     hot: Any = _ALL_LINES_UNKNOWN) -> list[dict[str, Any]]:
+                     hot: Any = _ALL_LINES_UNKNOWN,
+                     statements_too: bool = True) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     lines = (_read_lines(path) or []) if lines is None else lines
     ext = pathname.suffix(path).lower()
@@ -5255,6 +5257,9 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
+    findings = keycalls.read(findings, lines, rel_path, ext, in_test_code,   # row 1018
+                             lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
     findings = _schnorr_not_ecdsa(findings, lines, rel_path)
     if ext in _NODE_EXT:
         findings = _node_ec_keys(findings, lines)
@@ -5294,6 +5299,9 @@ def scan_source_file(path: Path, rel_path: str,
                                                   signature_lines)
     if len(lines) > 1:
         findings = _split_call_names(path, rel_path, lines, findings, cipher_exclusions)
+        if statements_too:  # row 1016
+            findings = statements.read(findings, lines, ext, lambda whole: scan_source_file(
+                path, rel_path, whole, cipher_exclusions, statements_too=False))
     return _kzg_word_one_per_file(findings)  # row 597: last, after imports covered by a call go
 
 
@@ -9819,7 +9827,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         # source made `ecdsa-sig-formatter` an "ECDSA usage" beside the dependencies row
         # that already says "declared, not observed" (ZA-OPRAVYANE row 88).
         files_scanned["config"] += 1
-    elif pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS":
+    elif (pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS"
+          or (is_certificate_file(path) and openpgp.armored(raw))):       # row 865
         # OpenPGP keys, armored or binary, read from their packets (openpgp.py; row 337).
         files_scanned["certificate"] += 1
         algo_findings, key_findings = openpgp.scan(rel_path, raw)
@@ -10275,6 +10284,12 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
     file read as text -- a FortiOS `set certificate "-----BEGIN ...`, a C# raw or verbatim
     string, a Go raw string constant. A block that does not parse is named, never silent;
     row 230: a key whose body did not parse says so rather than "key material parsed"."""
+    if b" KEY BLOCK-----" in raw:                                  # row 865: OpenPGP armor
+        rows, keys = openpgp.embedded(rel_path, raw)
+        for row in rows:
+            row["in_test_code"] = in_test_code(rel_path)
+        source_findings.extend(rows)
+        key_findings.extend(keys)
     if (b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw   # row 467: base64 of a PEM
             and b"0x30" not in raw):                                # row 717: a C byte array
         return

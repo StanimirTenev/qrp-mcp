@@ -946,3 +946,17 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   a display key in code, JSON, YAML or TOML) or `name_of_a_text` (`rsaToken = "user-session"`, a
   PEM marker only compared, `fn helper(rsa_config: &str)` that only prints or hashes it). What
   else the line says, or a call that reads the word back, keeps the row.
+
+## Calls over several lines, and keys followed in a file (rows 1016, 1018)
+
+- **A call written over several lines** (up to 12) is also read as if it were on one: its size, curve,
+  parameter set and role are the whole call's. A longer one, and the definition of a function, are
+  read line by line (`statements.py`).
+- **Ruby's OpenSSL gem** (`rubypkey.py`, `.rb` files): keys made or loaded by `OpenSSL::PKey` -- by class,
+  by the name given to `generate_key`, `generate_parameters` or `new_raw_*_key`, written there or
+  reaching it through a constant, hash, loop or parameter of the file -- and `sign`, `verify`, `derive`,
+  `dh_compute_key`, `dsa_sign_asn1`, `encapsulate` on them. `PKey.read(...)` names no family, and a key
+  the file gives two families is not followed.
+- **C** `EVP_PKEY_derive*` takes the family of the one key type its function, or else its file, names.
+- **OpenPGP armor** is read by its first line in `.key`, `.pub` and `.pem` files, and inside code,
+  JSON and YAML. A `.txt` file or one without an extension is still not opened for it.
