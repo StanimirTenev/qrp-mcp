@@ -9769,7 +9769,8 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
         # source made `ecdsa-sig-formatter` an "ECDSA usage" beside the dependencies row
         # that already says "declared, not observed" (ZA-OPRAVYANE row 88).
         files_scanned["config"] += 1
-    elif pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS":
+    elif (pathname.suffix(path).lower() in openpgp.KEY_EXTENSIONS or path.name == "KEYS"
+          or (is_certificate_file(path) and openpgp.armored(raw))):       # row 865
         # OpenPGP keys, armored or binary, read from their packets (openpgp.py; row 337).
         files_scanned["certificate"] += 1
         algo_findings, key_findings = openpgp.scan(rel_path, raw)
@@ -10219,6 +10220,12 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
     file read as text -- a FortiOS `set certificate "-----BEGIN ...`, a C# raw or verbatim
     string, a Go raw string constant. A block that does not parse is named, never silent;
     row 230: a key whose body did not parse says so rather than "key material parsed"."""
+    if b" KEY BLOCK-----" in raw:                                  # row 865: OpenPGP armor
+        rows, keys = openpgp.embedded(rel_path, raw)
+        for row in rows:
+            row["in_test_code"] = in_test_code(rel_path)
+        source_findings.extend(rows)
+        key_findings.extend(keys)
     if (b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw   # row 467: base64 of a PEM
             and b"0x30" not in raw):                                # row 717: a C byte array
         return

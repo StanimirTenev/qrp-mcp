@@ -179,3 +179,32 @@ def scan(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]], list[dict[str
                             "key_algorithm": family,
                             **({"key_size": key["key_size"]} if "key_size" in key else {})})
     return rows, secrets
+
+
+# Row 865: an armored key says so in its first line, whatever the file is called (Passbolt keeps
+# its server keys in `.key` files), and one written in code is the same block in a string. RFC 9580,
+# 6.2: "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----BEGIN PGP PRIVATE KEY BLOCK-----".
+_KEY_BLOCK = re.compile(rb"-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----(.*?)-----END PGP \1 KEY BLOCK-----", re.S)
+_QUOTED_LINE = re.compile(rb"^\s*[\"'](.*?)[\"']\s*[+.,;\\]*\s*$")
+
+
+def armored(raw: bytes) -> bool:
+    return raw.lstrip(b"\xef\xbb\xbf \t\r\n").startswith((b"-----BEGIN PGP PUBLIC KEY BLOCK-----",
+                                                         b"-----BEGIN PGP PRIVATE KEY BLOCK-----"))
+
+
+def embedded(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """`scan` of each armored key block written inside another file, on the line it opens."""
+    rows: list[dict[str, Any]] = []
+    secrets: list[dict[str, Any]] = []
+    for m in _KEY_BLOCK.finditer(raw):
+        body = m.group(2).replace(b"\\r", b"").replace(b"\\n", b"\n")
+        lines = [q.group(1) if (q := _QUOTED_LINE.match(line)) else line.strip() for line in body.split(b"\n")]
+        lines = [x for x in lines if x not in (b'"', b"'")]     # what is left of a quoted BEGIN or END
+        kind = m.group(1) + b" KEY BLOCK-----\n"
+        found = scan(rel_path, b"-----BEGIN PGP " + kind + b"\n".join(lines[1:]).rstrip() + b"\n-----END PGP " + kind)
+        for item in (*found[0], *found[1]):
+            item["line"] = raw.count(b"\n", 0, m.start()) + 1
+        rows += found[0]
+        secrets += found[1]
+    return rows, secrets
