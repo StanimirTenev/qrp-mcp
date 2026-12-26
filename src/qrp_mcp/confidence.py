@@ -58,7 +58,10 @@ _SETTINGS = {"tls_groups", "ssh_kex", "static_rsa_kex", "ike_proposals"}
 
 
 # Batch 0.62.0: what a row marked `comment` stands in, where it is no comment (`not_a_use_rule`).
-_NAMED_IN = {"template": "template of a file that is not known to run as written"}
+_NAMED_IN = {"template": "template of a file that is not known to run as written",
+             "display_text": "text written for a person",
+             "word_list": "list of words",
+             "name_of_a_text": "name of a text that names no algorithm"}
 
 
 def _down(level: str) -> str:

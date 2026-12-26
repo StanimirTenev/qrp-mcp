@@ -418,6 +418,9 @@ const SETTINGS: [&str; 4] = ["tls_groups", "ssh_kex", "static_rsa_kex", "ike_pro
 fn named_in(rule: &str) -> Option<&'static str> {
     match rule {
         "template" => Some("template of a file that is not known to run as written"),
+        "display_text" => Some("text written for a person"),
+        "word_list" => Some("list of words"),
+        "name_of_a_text" => Some("name of a text that names no algorithm"),
         _ => None,
     }
 }

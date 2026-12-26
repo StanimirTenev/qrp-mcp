@@ -31,6 +31,7 @@ pub mod pki;
 pub mod plist;
 pub mod snk;
 pub mod preproc;
+pub mod notuse;
 pub mod post;
 pub mod components;
 pub mod configpass;

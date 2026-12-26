@@ -926,3 +926,23 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   row "key family not settled by the file", class `unknown`. `initEccLib(x)` is a lead
   `injected_implementation` (row 784).
 - **`defconfig` and `.config`** (row 913 a) are read as `*_defconfig`.
+
+### Readings added in 0.62.0: rows 885, 787, 816, 1019
+
+- **A private-key header without a body** (row 885) -- `placeholder="-----BEGIN RSA PRIVATE
+  KEY-----..."`, a template's `{{ .Values.key }}`, a regular expression -- is not a key. Base64
+  after the header is, on the line, in the strings joined to it or on the lines beneath; one cut
+  short says `key_unread: block_not_whole`, medium.
+- **Rust's inline tests** (row 787): a line inside an item under `#[cfg(test)]`, or another `cfg`
+  that cannot hold without `test`, `#[test]`, `#[x::test]` or `#[bench]`, and a file such a
+  `mod name;` brings in, has `in_test_code: true`. `cfg(any(test, ...))` and `cfg(not(test))` do not.
+- **A template of a known file** (row 816) -- `*.sample`, `*.example`, `*.dist`, `*.template`,
+  `*.tmpl` over a type the scan reads -- is read as that file. Its algorithms are rows with
+  `not_a_use_rule: template` and in no finding; its settings are listed by kind and line in
+  `templates`, not in `evidence`. A post-quantum headline beside one that names cryptography is
+  withheld. A private key in one that parsed stays an `embedded_keys` row (`in_a_template`).
+- **A word in a list, a description or a name** (row 1019): `not_a_use_rule` is `word_list`
+  (`stopwords = ["and", "ecdsa"]`), `display_text` (Terraform's `description` and `error_message`,
+  a display key in code, JSON, YAML or TOML) or `name_of_a_text` (`rsaToken = "user-session"`, a
+  PEM marker only compared, `fn helper(rsa_config: &str)` that only prints or hashes it). What
+  else the line says, or a call that reads the word back, keeps the row.

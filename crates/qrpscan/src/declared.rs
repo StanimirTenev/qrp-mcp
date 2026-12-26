@@ -16,23 +16,23 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 const DISPLAY_KEYS: [&str; 12] = ["label", "title", "caption", "description", "tooltip", "placeholder", "help", "helptext", "message", "text", "displayname", "displaylabel"];
-const C_LIKE: [&str; 15] = [".java", ".kt", ".kts", ".scala", ".cs", ".swift", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
+pub(crate) const C_LIKE: [&str; 15] = [".java", ".kt", ".kts", ".scala", ".cs", ".swift", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 const FIELDS: [&str; 6] = [".java", ".cs", ".kt", ".kts", ".scala", ".swift"];
 pub const JS: [&str; 8] = [".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"];
 /// Component files the scan does not read: a name in one is a reference.
-const UNREAD_COMPONENTS: [&str; 3] = [".vue", ".svelte", ".astro"];
+pub(crate) const UNREAD_COMPONENTS: [&str; 3] = [".vue", ".svelte", ".astro"];
 const CONSOLE: [&str; 7] = ["sys.stdout", "sys.stderr", "sys.__stdout__", "sys.__stderr__", "stdout", "stderr", "None"];
 /// The languages besides JavaScript's.
 const COLON_LANGUAGES: [&str; 6] = [".rb", ".swift", ".rs", ".go", ".php", ".cs"];
 const EQUALS_LANGUAGES: [&str; 5] = [".py", ".kt", ".kts", ".scala", ".cs"];
 const BLOCK_WORD: [&str; 4] = ["else", "try", "finally", "except"];
-const PROSE: [&str; 3] = [".md", ".rst", ".adoc"];
+pub(crate) const PROSE: [&str; 3] = [".md", ".rst", ".adoc"];
 /// A longer line (minified code) is not read: what it names stays a use.
-const LONGEST_LINE: usize = 20_000;
+pub(crate) const LONGEST_LINE: usize = 20_000;
 
-struct Rx {
-    selects: Regex,
-    words: Regex,
+pub(crate) struct Rx {
+    pub(crate) selects: Regex,
+    pub(crate) words: Regex,
     not_a_type: Regex,
     go_declares: Regex,
     static_: Regex,
@@ -44,7 +44,7 @@ struct Rx {
     key_symbol: Regex,
     key_separator: Regex,
     callee: Regex,
-    defines_function: Regex,
+    pub(crate) defines_function: Regex,
     bracket: Regex,
     py_block: Regex,
     prints: Regex,
@@ -80,7 +80,7 @@ struct Rx {
     declares_typed: Regex,
 }
 
-fn rx() -> &'static Rx {
+pub(crate) fn rx() -> &'static Rx {
     static S: OnceLock<Rx> = OnceLock::new();
     S.get_or_init(|| {
         let f = |p: &str| Regex::new(p).unwrap();
@@ -150,21 +150,21 @@ fn blanks(c: char) -> bool {
 }
 
 /// A file folded to ASCII, with its strings and comments, its brackets and its lines.
-struct File<'a> {
-    suffix: &'a str,
-    text: String,
+pub(crate) struct File<'a> {
+    pub(crate) suffix: &'a str,
+    pub(crate) text: String,
     /// The strings, with their quotes.
-    strings: Vec<(usize, usize)>,
+    pub(crate) strings: Vec<(usize, usize)>,
     /// The text with its comments blanked; `bare`: its strings too.
-    code: String,
-    bare: String,
-    starts: Vec<usize>,
+    pub(crate) code: String,
+    pub(crate) bare: String,
+    pub(crate) starts: Vec<usize>,
     moves_output: bool,
     brackets: OnceCell<(Vec<usize>, Vec<Option<usize>>)>,
 }
 
 impl<'a> File<'a> {
-    fn new(text: &str, suffix: &'a str) -> File<'a> {
+    pub(crate) fn new(text: &str, suffix: &'a str) -> File<'a> {
         let text: String = text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect();
         let r = rx();
         let tokens = match suffix {
@@ -203,11 +203,11 @@ impl<'a> File<'a> {
         File { suffix, text, strings, code, bare, starts, moves_output, brackets: OnceCell::new() }
     }
 
-    fn line_of(&self, position: usize) -> usize {
+    pub(crate) fn line_of(&self, position: usize) -> usize {
         self.starts.partition_point(|s| *s <= position) - 1
     }
 
-    fn span(&self, line: usize) -> (usize, usize) {
+    pub(crate) fn span(&self, line: usize) -> (usize, usize) {
         (self.starts[line], self.starts.get(line + 1).map_or(self.text.len(), |s| s - 1))
     }
 
@@ -229,7 +229,7 @@ impl<'a> File<'a> {
     }
 
     /// The position of the bracket open around this one.
-    fn opener(&self, position: usize) -> Option<usize> {
+    pub(crate) fn opener(&self, position: usize) -> Option<usize> {
         let (places, tops) = self.brackets();
         let i = places.partition_point(|p| *p < position);
         if i == 0 { None } else { tops[i - 1] }
@@ -244,13 +244,13 @@ impl<'a> File<'a> {
     }
 
     /// The string literal this position is in.
-    fn string_at(&self, position: usize) -> Option<(usize, usize)> {
+    pub(crate) fn string_at(&self, position: usize) -> Option<(usize, usize)> {
         let i = self.strings.partition_point(|s| s.0 <= position);
         (i > 0 && position < self.strings[i - 1].1).then(|| self.strings[i - 1])
     }
 
     /// Whether this text is one print or log call to the console, with no call nested in it.
-    fn only_prints(&self, start: usize, end: usize) -> bool {
+    pub(crate) fn only_prints(&self, start: usize, end: usize) -> bool {
         let r = rx();
         let text = &self.code[start..end];
         !self.moves_output
@@ -259,20 +259,20 @@ impl<'a> File<'a> {
             && r.file_argument.captures_iter(&self.bare[start..end]).all(|m| CONSOLE.contains(&&m[1]))
     }
 
-    fn byte(&self, position: usize) -> u8 {
+    pub(crate) fn byte(&self, position: usize) -> u8 {
         self.bare.as_bytes()[position]
     }
 
-    fn next_char(&self, position: usize) -> Option<u8> {
+    pub(crate) fn next_char(&self, position: usize) -> Option<u8> {
         self.bare.as_bytes()[position..].iter().copied().find(|b| !b" \t\r\n".contains(b))
     }
 
-    fn previous_char(&self, position: usize) -> Option<u8> {
+    pub(crate) fn previous_char(&self, position: usize) -> Option<u8> {
         self.bare.as_bytes()[..position].iter().rev().copied().find(|b| !b" \t\r\n".contains(b))
     }
 
     /// (name, its position, the position after the `=`) where the line declares a name.
-    fn declares(&self, line: usize) -> Option<(&str, usize, usize)> {
+    pub(crate) fn declares(&self, line: usize) -> Option<(&str, usize, usize)> {
         let r = rx();
         let (start, end) = self.span(line);
         let text = &self.bare[start..end];
@@ -342,7 +342,7 @@ impl<'a> File<'a> {
     }
 
     /// The display key string number `k` is the whole value of.
-    fn display_value(&self, k: usize) -> Option<&str> {
+    pub(crate) fn display_value(&self, k: usize) -> Option<&str> {
         let r = rx();
         let (start, end) = self.strings[k];
         if !one_of(self.next_char(end), b",)}]") {
@@ -382,7 +382,7 @@ impl<'a> File<'a> {
 
     /// The name of the plain list string number `k` is an element of, where that name selects no
     /// algorithm, and what it is.
-    fn list_name(&self, k: usize) -> Option<(&str, Kind)> {
+    pub(crate) fn list_name(&self, k: usize) -> Option<(&str, Kind)> {
         let r = rx();
         let (start, end) = self.strings[k];
         let opener = self.opener(start)?;
@@ -401,7 +401,7 @@ impl<'a> File<'a> {
     }
 
     /// The variable the line declares, where its whole right-hand side is one string literal.
-    fn declared_name(&self, line: usize, inside: &[usize]) -> Option<&str> {
+    pub(crate) fn declared_name(&self, line: usize, inside: &[usize]) -> Option<&str> {
         let (name, at, after) = self.declares(line)?;
         let [k] = inside else { return None };
         let (start, end) = self.strings[*k];
@@ -422,7 +422,7 @@ impl<'a> File<'a> {
     /// Whether the file reads this name: anywhere but in a comment, where it is declared, or on a
     /// line that only prints or logs it. A string that holds it counts. A list may also be looped
     /// over to print it, one of words tested for membership.
-    fn refers(&self, name: &str, kind: Kind) -> bool {
+    pub(crate) fn refers(&self, name: &str, kind: Kind) -> bool {
         let bytes = self.code.as_bytes();
         for (at, _) in self.code.match_indices(name) {
             let after = at + name.len();
@@ -503,7 +503,7 @@ impl<'a> File<'a> {
     /// Whether the file reads this display key (in lower case) back in a call that selects:
     /// `KeyEncapsulation(row["label"])`, `Kem.create(row.label)`, `encaps(cfg.get("label"))`.
     /// `lowered`: the code in lower case.
-    fn selects_with(&self, key: &str, lowered: &str) -> bool {
+    pub(crate) fn selects_with(&self, key: &str, lowered: &str) -> bool {
         let r = rx();
         let code = self.code.as_bytes();
         for (at, _) in lowered.match_indices(key) {
@@ -559,7 +559,7 @@ impl<'a> File<'a> {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Kind {
+pub(crate) enum Kind {
     Var,
     List,
     Words,

@@ -25,7 +25,7 @@ from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
                linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
                wireguard)
-from . import grammar, rust_tests
+from . import grammar, notuse, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -10291,6 +10291,17 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
     material_problems.extend(problems)
 
 
+def _named_in(repo_path: Path, rel_path: str, lines: list[str]) -> set[tuple[int, str]]:
+    """The line and algorithm of every use the pattern rules find in a file with these lines."""
+    path = repo_path / rel_path
+    source = pathname.suffix(path).lower() in SOURCE_EXTENSIONS
+    rows = scan_source_file(path, rel_path, lines, cipher_exclusions=not source)
+    if not source:
+        rows += scan_iac_file(path, rel_path, lines)[0]
+    return {(f["line"], f["algorithm"]) for f in rows
+            if f.get("evidence_kind") not in ("comment", "ban")}
+
+
 def _new_reading() -> dict[str, Any]:
     r: dict[str, Any] = {name: [] for name in _READING_LISTS}
     r.update({name: {} for name in _READING_COUNTS + _READING_MAPS + _READING_LIST_MAPS})
@@ -10617,6 +10628,10 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         source_findings + ci_findings + iac_findings + embedded_key_findings + protocol_findings
         + dependency_findings + tls_group_findings + static_rsa_findings + ssh_kex_findings
         + ike_proposal_findings + weak_key_findings + cipher_suite_findings + oids_not_known)
+    # Row 1019: a word in a list, a description or a name is not a use.
+    notuse.mark(repo_path, source_findings + iac_findings, files_read, skipped_files, _PQC_SCHEMES,
+                functools.partial(_named_in, repo_path),
+                lambda rel: _read_lines(repo_path / rel))
     _join_pins(source_findings + iac_findings, pins)
     _split_named_values(source_findings)  # row 794
     _split_named_values(iac_findings)
