@@ -55,12 +55,6 @@ pub fn leading_base64(text: &str) -> (String, bool) {
     (body, true)
 }
 
-/// `_KEY_START_AND_DOTS`
-pub fn start_and_dots(line: &str) -> bool {
-    static R: OnceLock<Regex> = OnceLock::new();
-    re(&R, r"MI[GHI][A-Za-z0-9+/]{0,12}\.\.\.").is_match(line)
-}
-
 /// `key_body_follows`: whether the header that ends at byte `at` of lines[index] has a body.
 pub fn key_body_follows(lines: &[String], index: usize, at: usize) -> bool {
     static WHOLE: OnceLock<Regex> = OnceLock::new();

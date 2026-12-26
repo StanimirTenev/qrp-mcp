@@ -2861,8 +2861,6 @@ PPK_CONFIG_ASSIGN = re.compile(r"(?<![A-Za-z])ppk[ \t]*=", re.IGNORECASE)
 # into a Terraform variable or a Kubernetes Secret manifest).
 EMBEDDED_KEY_PATTERN = re.compile(r"-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH|ENCRYPTED)?\s*PRIVATE KEY-----")
 
-_KEY_START_AND_DOTS = re.compile(r"MI[GHI][A-Za-z0-9+/]{0,12}\.\.\.")
-
 
 def _is_embedded_key(lines: list[str], index: int) -> bool:
     """Whether the PEM header on this line opens a key, or merely names one.
@@ -9928,12 +9926,6 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         _beside_in_block(algo_findings, lines)
         iac_findings.extend(algo_findings)
         _embedded_pem(path, rel_path, raw, source_findings, key_findings, material_problems)
-        for item in key_findings:
-            # Row 885, not decided: qrpscan's parity060r4 tests pin `MIIEow...` between the markers
-            # in an IaC file as "key material parsed"; everywhere else it says block_not_whole.
-            if (item.get("key_unread") == KEY_BLOCK_NOT_WHOLE and any(
-                    _KEY_START_AND_DOTS.search(t) for t in lines[item["line"] - 1:item["line"] + 1])):
-                del item["key_unread"]
         embedded_key_findings.extend(key_findings)
     elif pathname.suffix(path).lower() in SOURCE_EXTENSIONS:
         files_scanned["source"] += 1
