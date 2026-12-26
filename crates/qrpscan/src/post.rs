@@ -506,6 +506,22 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
     crate::signkeys::link_signing_keys(&mut r.ci_rows, &key_files, &generated);
     crate::signkeys::link_fwtool_signatures(&mut r.ci_rows); // row 912
     mark_owner_point(r);
+    // Row 787: Rust says test code in the file, by an attribute, where the path says nothing.
+    let mut rust = crate::rusttests::RustTests::new(root, &r.files_read);
+    for f in r.source_findings.iter_mut().chain(r.iac_findings.iter_mut()) {
+        if !f.in_test_code && rust.covers(&f.path, Some(f.line as u64)) {
+            f.in_test_code = true;
+            if let Some(v) = f.extra.get_mut("in_test_code") {
+                *v = json!(true);
+            }
+        }
+    }
+    for rows in [&mut r.ci_rows, &mut r.embedded_keys, &mut r.protocols, &mut r.dependencies, &mut r.tls_groups, &mut r.static_rsa, &mut r.ssh_kex, &mut r.ike_proposals, &mut r.weak_keys] {
+        rows.iter_mut().for_each(|row| rust.mark(row));
+    }
+    for rows in [&mut r.cipher_suites, &mut r.oids_not_known] {
+        rows.iter_mut().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
+    }
     crate::configrows::join_pins(&mut r.source_findings, &r.pins);
     crate::configrows::join_pins(&mut r.iac_findings, &r.pins);
     split_named_values(&mut r.source_findings); // row 794

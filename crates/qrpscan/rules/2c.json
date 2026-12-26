@@ -10264,7 +10264,7 @@
   }
  },
  "step6": {
-  "TEST_PATH_RULE": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors)",
+  "TEST_PATH_RULE": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
   "FINGERPRINT_RULES": [
    "each finding as [algorithm_family, raw_value, classification, severity]",
    "each evidence occurrence as [category, path, line, family, role, key_size]; family is algorithm, else family, type, protocol, command_type or package; an absent field is null",

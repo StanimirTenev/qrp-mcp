@@ -1,0 +1,2389 @@
+[
+ {
+  "name": "nearcore",
+  "files": {
+   "q.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn test_pending_nonce_round_trips_an_ml_dsa_handle() {\n        let k = RsaPrivateKey::new(&mut rng, 2048); // T\n        let s = SigningKey::<MlDsa65>::generate(); // T\n    }\n}\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 3,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "q.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "q.rs",
+    "line": 6,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "fn test_pending_nonce_round_trips_an_ml_dsa_handle() {",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "q.rs",
+    "line": 7,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "q.rs",
+    "line": 8,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "let s = SigningKey::<MlDsa65>::generate(); // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "parameter_set": "65",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "q.rs",
+    "line": 11,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "all",
+  "files": {
+   "a.rs": "#[cfg(all(test, feature = \"x\"))]\nmod t {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "all_nested",
+  "files": {
+   "a.rs": "#[cfg(all(unix, any(test, all(test, windows))))]\nmod t {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "any",
+  "files": {
+   "a.rs": "#[cfg(any(test, feature = \"x\"))]\nmod t {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "any_all_test",
+  "files": {
+   "a.rs": "#[cfg(any(test, all(test, unix)))]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "not",
+  "files": {
+   "a.rs": "#[cfg(not(test))]\nmod t {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "not_not",
+  "files": {
+   "a.rs": "#[cfg(not(not(test)))]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "not_any",
+  "files": {
+   "a.rs": "#[cfg(not(any(not(test), windows)))]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "not_all",
+  "files": {
+   "a.rs": "#[cfg(not(all(test, unix)))]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "feature_named_test",
+  "files": {
+   "a.rs": "#[cfg(feature = \"test\")]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n#[cfg(test_utils)]\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "cfg_attr",
+  "files": {
+   "a.rs": "#[cfg_attr(test, derive(Debug))]\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "fn",
+  "files": {
+   "a.rs": "#[cfg(test)]\npub(crate) const fn a() -> [u8; 4] {\n  let k = RsaPrivateKey::new(&mut rng, 2048); // T\n}\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 5,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "impl",
+  "files": {
+   "a.rs": "#[cfg(test)]\nimpl<A, B> Foo for Bar<A, B> {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n}\nimpl Baz { fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 5,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "impl Baz { fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "use",
+  "files": {
+   "a.rs": "#[cfg(test)]\nuse rsa::{RsaPrivateKey, RsaPublicKey}; // T\nuse p256::ecdsa::SigningKey; // P\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 3
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "use rsa::{RsaPrivateKey, RsaPublicKey}; // T",
+    "evidence_kind": "declaration",
+    "in_test_code": true,
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "use p256::ecdsa::SigningKey; // P",
+    "evidence_kind": "import",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "confidence": "low",
+    "confidence_basis": "import: the module is named, not used"
+   },
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "use p256::ecdsa::SigningKey; // P",
+    "evidence_kind": "import",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "role": "signature",
+    "key_size_status": "meets_minimum_length",
+    "confidence": "low",
+    "confidence_basis": "import: the module is named, not used"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "const",
+  "files": {
+   "a.rs": "#[cfg(test)]\nconst A: Alg = Alg { n: \"RSA-2048\" }; // T\nconst B: &str = \"RSA-3072\"; // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "const A: Alg = Alg { n: \"RSA-2048\" }; // T",
+    "evidence_kind": "declaration",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "const B: &str = \"RSA-3072\"; // P",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "key_size": 3072,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "statement",
+  "files": {
+   "a.rs": "fn a() {\n  #[cfg(test)]\n  let k = RsaPrivateKey::new(&mut rng, 2048); // T\n  let k = RsaPrivateKey::new(&mut rng, 2048); // P\n  #[cfg(test)] {\n    let k = RsaPrivateKey::new(&mut rng, 2048); // T\n  }\n  let k = RsaPrivateKey::new(&mut rng, 2048); // P\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 2,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 6,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 8,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "let k = RsaPrivateKey::new(&mut rng, 2048); // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "field",
+  "files": {
+   "a.rs": "struct S {\n  #[cfg(test)]\n  k: rsa::RsaPrivateKey, // T\n  p: rsa::RsaPrivateKey, // P\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "k: rsa::RsaPrivateKey, // T",
+    "evidence_kind": "declaration",
+    "in_test_code": true,
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "p: rsa::RsaPrivateKey, // P",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "test_fn",
+  "files": {
+   "a.rs": "#[test]\nfn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "tokio",
+  "files": {
+   "a.rs": "#[tokio::test(flavor = \"multi_thread\")]\nasync fn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "async fn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "test_and_more",
+  "files": {
+   "a.rs": "#[test]\n#[should_panic(expected = \"]\")]\n/// words\n#[ignore]\nfn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 5,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 6,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "other_first",
+  "files": {
+   "a.rs": "#[allow(dead_code)]\n#[cfg(test)]\nfn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n#[allow(dead_code)]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn t() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 5,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "bench",
+  "files": {
+   "a.rs": "#[bench]\nfn t(b: &mut Bencher) { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn t(b: &mut Bencher) { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "nested",
+  "files": {
+   "a.rs": "mod a {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n  #[cfg(test)]\n  mod t { mod u {\n    fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n  } }\n  fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n}\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 5,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 7,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "braces",
+  "files": {
+   "a.rs": "#[cfg(test)]\nmod t {\n  const A: &str = \"}}\";\n  const B: &str = r#\"} \" }\"#;\n  const C: char = '}'; const D: char = '\\''; const E: u8 = b'}';\n  /* } /* } */ } */ // }\n  fn f<'a>(x: &'a str) -> &'a str { x }\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n}\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 8,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 10,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "said_in_text",
+  "files": {
+   "a.rs": "// #[cfg(test)]\nconst S: &str = \"#[cfg(test)]\";\n/* #[test] */\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "inner",
+  "files": {
+   "a.rs": "#![allow(x)]\n#![cfg(test)]\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 0
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "inner_block",
+  "files": {
+   "a.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\nmod t {\n  #![cfg(test)]\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n}\nfn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 6,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "one_line",
+  "files": {
+   "a.rs": "#[cfg(test)] mod t { fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } } // T\n#[cfg(test)] use a::B; fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "#[cfg(test)] mod t { fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } } // T",
+    "evidence_kind": "comment",
+    "in_test_code": true,
+    "key_size": 2048,
+    "not_a_use_rule": "comment",
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "low",
+    "confidence_basis": "comment: named, not used"
+   },
+   {
+    "path": "a.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "#[cfg(test)] use a::B; fn b() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "key_size": 2048,
+    "not_a_use_rule": "comment",
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "low",
+    "confidence_basis": "comment: named, not used"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "file_module",
+  "files": {
+   "src/lib.rs": "#[cfg(test)]\nmod checks;\nmod prod;\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n",
+   "src/checks.rs": "mod deep;\nfn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n",
+   "src/checks/deep.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n",
+   "src/prod.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n#[cfg(test)]\nmod more;\n",
+   "src/prod/more.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 3,
+   "findings_in_other_code": 2
+  },
+  "source_code": [
+   {
+    "path": "src/checks/deep.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "src/checks.rs",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "src/lib.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "src/prod/more.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "src/prod.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "file_module_dir",
+  "files": {
+   "src/x/mod.rs": "#[cfg(test)] mod checks; mod checks2;\n",
+   "src/x/checks/mod.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n",
+   "src/x/checks2.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "src/x/checks/mod.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "src/x/checks2.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "not_rust",
+  "files": {
+   "a.py": "#[cfg(test)]\nk = rsa.generate_private_key(65537, 2048) # P\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 0,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.py",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "k = rsa.generate_private_key(65537, 2048) # P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ },
+ {
+  "name": "unclosed",
+  "files": {
+   "a.rs": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P\n#[cfg(test)]\nmod t {\n  fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T\n"
+  },
+  "test_code": {
+   "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
+   "meaning": "whether the finding sits in test code; named, not excluded",
+   "findings_in_test_code": 1,
+   "findings_in_other_code": 1
+  },
+  "source_code": [
+   {
+    "path": "a.rs",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // P",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.rs",
+    "line": 4,
+    "algorithm": "RSA",
+    "description": "RSA usage",
+    "excerpt": "fn a() { let k = RsaPrivateKey::new(&mut rng, 2048); } // T",
+    "evidence_kind": "call",
+    "in_test_code": true,
+    "key_size": 2048,
+    "role": "undetermined",
+    "key_size_status": "acceptable",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "randomness": {
+   "meaning": "the random number generators the code calls, one row per generator API on a line, each in one class from the generator's own documentation: `weak` -- a non-cryptographic PRNG; `csprng` -- a named cryptographic generator; `check` -- a call its documentation does not settle by itself (`why` says which). The spellings read, with the page each comes from, are the rng_source catalogue (operation_closure). Context only: a row is no finding and no verdict on the code, and it does not affect the findings, their fingerprint, a gate or the exit code",
+   "count": 0,
+   "calls": [],
+   "places_meaning": "a `weak` or `check` generator in the same line, function or file as an anchor: a public-key operation this scan reports (`public_key_operation` -- a key generation, a signature or a key exchange; the scan does not tell them apart), or its value assigned on that line to a name whose words include key, seed, nonce or iv (`assigned_to_name`). `link_scope` is the narrowest of same_line, same_function and same_file that holds; a function is a `def` block in Python and the innermost brace block opened after `)` or `=>` elsewhere, a heuristic. The link is co-location: no value is followed from the generator to the key, so a place is a place to check, not a finding and not a verdict. `anchors` names up to three, nearest first, and `anchors_count` how many the file holds. A `csprng` row is never a place",
+   "places": [],
+   "pqc_requirements_meaning": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function",
+   "pqc_requirements": [],
+   "not_read": {
+    "meaning": "what reading the code cannot show about the randomness behind a key, said rather than left out: no entropy is estimated, no statistical test is run and nothing is probed at run time. A `csprng` row names a generator; it says nothing about these",
+    "what": [
+     "entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)",
+     "entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state",
+     "the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)",
+     "a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time",
+     "a seed taken from configuration or the environment",
+     "the statistical quality of any output"
+    ]
+   },
+   "counts": {
+    "meaning": "calls_classified: the rows; calls_seen_not_classified: calls whose called name holds a randomness word (rand, random, rng, drbg, entropy, ...) that no spelling of the catalogue classifies -- a generator this version does not know, or not a generator at all; calls_seen: both; chosen_at_run_time: rows whose generator is named in a variable; files_looked_at: code files read that hold one of those words",
+    "calls_seen": 0,
+    "calls_classified": 0,
+    "calls_seen_not_classified": 0,
+    "by_class": {
+     "weak": 0,
+     "csprng": 0,
+     "check": 0
+    },
+    "chosen_at_run_time": 0,
+    "files_looked_at": 0
+   }
+  }
+ }
+]

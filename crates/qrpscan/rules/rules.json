@@ -5992,6 +5992,6 @@
    "flags": "",
    "bytes": false
   },
-  "test_path_rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors)"
+  "test_path_rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item"
  }
 }

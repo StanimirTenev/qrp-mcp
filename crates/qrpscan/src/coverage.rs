@@ -477,6 +477,11 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     doc["operation_closure"] = crate::adaptive::operation_closure();
     // Rows 531, 539: the random number generators the code calls, as context (randomness.section).
     doc["randomness"] = randomness;
+    let read: Vec<String> = doc["files_read"].as_array().into_iter().flatten().filter_map(|p| p.as_str().map(str::to_string)).collect();
+    let mut rust = crate::rusttests::RustTests::new(root, &read); // row 787
+    for rows in doc["randomness"].as_object_mut().into_iter().flat_map(|m| m.values_mut()).filter_map(Value::as_array_mut) {
+        rows.iter_mut().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
+    }
     // Stage 3: ecosystems, angles, chosen_outside_files.leads, where_to_look (adaptive.annotate).
     crate::adaptive::annotate(doc, root);
     crate::coverage::stamp("7");

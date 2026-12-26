@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import pathname
+from . import pathname, rust_tests
 
 
 def _version() -> str:
@@ -595,6 +595,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # Rows 531, 539: the random number generators the code calls, as context, for the same reason
     # outside findings and evidence and after the fingerprint.
     result["randomness"] = randomness.section(result, repo_path)
+    rust_tests.RustTests(repo_path, result["files_read"] or []).mark(      # row 787
+        row for part in (result["randomness"] or {}).values() if isinstance(part, list)
+        for row in part if isinstance(row, dict))
     # Stage 3: the ecosystems used and how far the catalogue closes them, the angles that
     # contradict each other, the leads followed or not, and where to look first. Built here, after
     # the fingerprint and on the finished result, for the same reason: they can move nothing.

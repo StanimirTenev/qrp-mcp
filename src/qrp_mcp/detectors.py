@@ -25,7 +25,7 @@ from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, libcalls,
                linegate, mqsc, oids, openpgp, opcua, plist, registry, snk, suppression, switches,
                wireguard)
-from . import grammar
+from . import grammar, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -250,7 +250,7 @@ def rendered_path(path: Path) -> Path:
 TEST_PATH_RULE = ("a path component named test/tests/testing/spec/specs/fixtures/"
                   "testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, "
                   "*Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, "
-                  "*-test-vectors, *testvectors, *TestVectors)")
+                  "*-test-vectors, *testvectors, *TestVectors)" + rust_tests.RULE)
 # Row 726 (07.12.2026): OpenSSH keeps its tests under regress/ and regress/unittests/, and the
 # signing commands of regress/unittests/sshsig/mktestdata.sh counted outside test code.
 _TEST_DIRS = {"test", "tests", "testing", "spec", "specs", "fixtures", "testdata",
@@ -10535,6 +10535,11 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
                 + static_rsa_findings + ssh_kex_findings + weak_key_findings):
         if isinstance(row.get("path"), str) and "in_test_code" not in row:
             row["in_test_code"] = in_test_code(row["path"])
+    # Row 787: Rust says it in the file, by an attribute, where the path says nothing.
+    rust_tests.RustTests(repo_path, files_read).mark(
+        source_findings + ci_findings + iac_findings + embedded_key_findings + protocol_findings
+        + dependency_findings + tls_group_findings + static_rsa_findings + ssh_kex_findings
+        + ike_proposal_findings + weak_key_findings + cipher_suite_findings + oids_not_known)
     _join_pins(source_findings + iac_findings, pins)
     _split_named_values(source_findings)  # row 794
     _split_named_values(iac_findings)

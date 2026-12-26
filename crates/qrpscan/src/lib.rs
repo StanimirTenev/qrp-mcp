@@ -69,6 +69,7 @@ pub mod remediation;
 pub mod rows060;
 pub mod passes060;
 pub mod rules;
+pub mod rusttests;
 pub mod scan;
 pub mod signkeys;
 pub mod sizes;
