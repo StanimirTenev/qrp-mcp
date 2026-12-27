@@ -12,7 +12,7 @@ from typing import Any
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
                confidence, config, coverage, declared, detectors, dnssec, engine, ike, opcua, operations,
                preproc,
-               profiles, randomness, reached, remediation, suppression)
+               profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
 from . import pathname, rust_tests
@@ -149,7 +149,8 @@ def _instrument_inputs() -> dict[str, Any]:
 def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                    profile: str = "nist", *, settings: Any = DISCOVER,
                    baseline: str | Path | None = None,
-                   use_baseline: bool = True, rust: bool = False) -> dict[str, Any]:
+                   use_baseline: bool = True, rust: bool = False,
+                   symmetric: bool = False) -> dict[str, Any]:
     """Scan a directory for classical crypto usage and classify what was found.
 
     Everything runs locally: no network calls, no data leaves the machine.
@@ -161,6 +162,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     applies none, for the run that writes a fresh one.
     `rust=True` lets the Rust core read the tree where it implements the run (engine.py); the
     result is the same, and `coverage.instrument.engine` says which engine ran.
+    `symmetric=True` adds the `symmetric` section (symuse.py, prototype A; Python engine only).
     """
     if profile not in profiles.names():
         raise ValueError(f"unknown profile {profile!r}; known: {', '.join(profiles.names())}")
@@ -179,7 +181,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                 *([Path(values["baseline"])] if values.get("baseline") else []),
                 *([Path(baseline)] if baseline else [])]
     fallback = None
-    if rust:
+    if rust and not symmetric:
         try:
             result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
         except engine.CoreFailed as failed:
@@ -606,6 +608,13 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     rust_tests.RustTests(repo_path, files_read or []).mark(      # row 787
         row for part in (result["randomness"] or {}).values() if isinstance(part, list)
         for row in part if isinstance(row, dict))
+    if symmetric:       # prototype A; after the fingerprint, outside findings and gates
+        result["symmetric"] = symuse.section(files_read or [], repo_path)
+        rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
+        coverage_block["claims"]["out_of_scope_by_design"] = {
+            **coverage_block["claims"]["out_of_scope_by_design"], "what": [
+                w for w in coverage_block["claims"]["out_of_scope_by_design"]["what"]
+                if not w.startswith(("symmetric ciphers", "hashes and MACs", "key derivation"))]}
     # Stage 3: the ecosystems used and how far the catalogue closes them, the angles that
     # contradict each other, the leads followed or not, and where to look first. Built here, after
     # the fingerprint and on the finished result, for the same reason: they can move nothing.

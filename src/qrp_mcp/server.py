@@ -601,6 +601,9 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                         "name starred out, 'trimmed' nothing. Files and line numbers "
                         "stay in all three. Default: the config file's, else "
                         "masked")
+    p.add_argument("--symmetric", action="store_true",
+                   help="prototype: also list hashes, MACs, ciphers, key derivation and password "
+                        "functions, each place proven by its import and its syntax (Python engine)")
     if cbom:
         p.add_argument("--subject-type", choices=subject.TYPES, default=None,
                        help="what the CBOM describes, written to metadata.component as "
@@ -696,7 +699,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     try:
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,
-                                use_baseline=write_baseline is None, rust=rust)
+                                use_baseline=write_baseline is None, rust=rust,
+                                symmetric=a.symmetric)
     except ValueError as err:
         p.error(str(err))
     if a.control_seed is not None:

@@ -1245,6 +1245,51 @@ def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, 
                 "protocol uses besides them is not stated by those lines")})
 
 
+_SYMMETRIC_PRIMITIVE = {"hash": "hash", "mac": "mac", "kdf": "kdf", "password": "kdf"}
+
+
+def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str, Any]]) -> None:
+    """Prototype A: one component per algorithm of the `symmetric` section. A family that has a
+    component already (MD5, SHA1, 3DES, DES, RC4) gets the proven places on that one, none lost."""
+    held = {c["bom-ref"]: c for c in components}
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in (scan_result.get("symmetric") or {}).get("places") or []:
+        grouped.setdefault(row["algorithm"], []).append(row)
+    for name, rows in sorted(grouped.items()):
+        component = held.get(_ref("crypto", name))
+        if component is None:
+            primitive = _PRIMITIVE_BY_FAMILY.get(name) or _SYMMETRIC_PRIMITIVE.get(rows[0]["kind"])
+            if primitive is None:
+                primitive = ("ae" if name in ("ChaCha20-Poly1305", "XSalsa20-Poly1305", "Fernet")
+                             else "stream-cipher" if name in ("ChaCha20", "Salsa20")
+                             else "block-cipher")
+            size = re.fullmatch(r"SHA(?:3)?-(\d{3})", name)
+            component = {
+                "type": "cryptographic-asset", "bom-ref": _ref("crypto", name), "name": name,
+                "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {
+                    "primitive": primitive,
+                    **({"parameterSetIdentifier": size[1]} if size else {})}},
+                "evidence": {"occurrences": []}}
+            components.append(component)
+        occurrences = component.setdefault("evidence", {}).setdefault("occurrences", [])
+        at = {(o["location"], o.get("line")): o for o in occurrences}
+        roles: dict[str, int] = {}
+        for row in rows:
+            roles[row["role"]] = roles.get(row["role"], 0) + 1
+            said = "[" + row["how"] + "]" + (f"[role: {row['role']}, {row['role_basis']}]")
+            said += "".join(f"[{k}: {row[k]}]" for k in ("digest", "named", "mode", "bits")
+                            if k in row) + ("[test code]" if row.get("in_test_code") else "")
+            o = at.get((row["path"], row["line"]))
+            if o is None:
+                o = {"location": row["path"], "line": row["line"]}
+                occurrences.append(o)
+            o["symbol"] = row["symbol"]
+            o["additionalContext"] = " ".join(filter(None, [said, o.get("additionalContext")]))
+        component.setdefault("properties", []).extend([
+            {"name": f"{NS}proof", "value": "name resolved to a library and using position"},
+            {"name": f"{NS}roles", "value": json.dumps(roles, sort_keys=True)}])
+
+
 def build(scan_result: dict[str, Any], subject_type: str | None = None,
           subject_identifier: str | None = None) -> dict[str, Any]:
     """A CycloneDX 1.6 document from one scan, with the coverage block inside it.
@@ -1867,6 +1912,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             "properties": [{"name": f"{NS}basis", "value": "randomness"}],
             "evidence": {"occurrences": occurrences},
         })
+    _symmetric_components(scan_result, components)
     held_refs = {c["bom-ref"] for c in components}
     for component, link in linked_protocols:
         pp = component["cryptoProperties"]["protocolProperties"]
@@ -2118,6 +2164,13 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
               for k in ("calls_seen", "calls_classified", "calls_seen_not_classified",
                         "chosen_at_run_time") if k in (section.get("counts") or {})),
         ])
+    symmetric = scan_result.get("symmetric")
+    if symmetric:                                    # prototype A
+        document["properties"].extend([
+            {"name": f"{NS}symmetric:meaning", "value": symmetric["meaning"]},
+            {"name": f"{NS}symmetric:algorithm_not_established",
+             "value": json.dumps(symmetric["algorithm_not_established"])},
+            {"name": f"{NS}symmetric:not_read", "value": json.dumps(symmetric["not_read"])}])
     # The bound of the recoverable-key check, where it ran, found or not (row 154).
     check = scan_result.get("weak_key_check")
     if check:
