@@ -6,7 +6,8 @@ closed table (data/symuse.json; in C a library name inside a function body), and
 program computes or selects: called, assigned, listed, passed. An import, a type, a comparison, a
 size constant, a comment or a name in a sentence makes none. The digest inside an HMAC or a key
 derivation is a parameter of that row. In a configuration file: a key that asks for an algorithm,
-and a value that is wholly the name of one.
+and a value that is wholly the name of one. Beside these: the hash functions of
+SQL inside a string or a .sql file, and the registered SSH names quoted whole in a list or a table.
 
 The section stands outside `findings`, the fingerprint and every gate, as `randomness` does.
 Python is read by `ast`; the other languages by one lexer that blanks comments and strings.
@@ -26,13 +27,12 @@ from . import detectors, pathname
 _SUFFIX = {s: lang for lang, ss in {
     "Python": ".py .pyi", "Go": ".go", "Java": ".java .kt .kts .groovy .scala",
     "JS": ".js .mjs .cjs .jsx .ts .tsx .mts .cts", "C#": ".cs", "Rust": ".rs",
-    "C": ".c .h .cc .cpp .cxx .hh .hpp .m .mm",
+    "SQL": ".sql", "C": ".c .h .cc .cpp .cxx .hh .hpp .m .mm",
     "config": ".yml .yaml .toml .ini .conf .cfg .properties .env .json .config .cnf",
 }.items() for s in ss.split()}
 # Languages with cryptography libraries and no table here: named in the result, never silent.
 _NO_TABLE = {".php": "PHP", ".rb": "Ruby", ".swift": "Swift", ".vb": "Visual Basic", ".pl": "Perl",
-             ".dart": "Dart", ".ex": "Elixir", ".lua": "Lua", ".sh": "shell", ".sql": "SQL",
-             ".ps1": "PowerShell"}
+             ".dart": "Dart", ".ex": "Elixir", ".lua": "Lua", ".sh": "shell", ".ps1": "PowerShell"}
 
 
 # --- One algorithm from one whole name: "aes-256-gcm", "HmacSHA256", "AES/CBC/PKCS5Padding" ------
@@ -565,6 +565,56 @@ def _config(text: str) -> list[dict[str, Any]]:
     return rows
 
 
+# SQL, in a string of any language or a .sql file: the functions of PostgreSQL, pgcrypto and MySQL.
+_SQL = re.compile(r"\b(?:select\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s|on\s+conflict\s|"
+                  r"(?:create|alter)\s+(?:unique\s+)?(?:table|index|function|view)\s|where\s)", re.I)
+_SQL_CALL = re.compile(r"(?<![\w.])(?:(?P<f>md5|sha1|sha224|sha256|sha384|sha512|aes(?=_(?:en|de)crypt))"
+                       r"(?:_encrypt|_decrypt)?\s*\((?!\s*\))|(?:digest|hmac)\s*\([^;]{1,200}?,\s*'(?P<d>\w+)'\s*\)"
+                       r"|gen_salt\s*\(\s*'(?P<s>bf|md5)')", re.I)
+
+
+def _sql(text: str, lang: str) -> list[dict[str, Any]]:
+    if not _SQL_CALL.search(text):
+        return []
+    if lang == "SQL":
+        spans = [(0, len(text))]
+        text = re.sub(r"--[^\n]*|/\*.*?\*/", lambda m: _KEEP_LINES.sub(" ", m[0]), text, flags=re.S)
+    else:
+        spans = [m.span() for m in _BLANK[lang].finditer(text)
+                 if not m[0].startswith(("//", "/*", "#")) and _SQL.search(m[0])]
+    rows = []
+    for a, b in spans:
+        for m in _SQL_CALL.finditer(text, a, b):
+            word = m["f"] or m["d"] or ("bcrypt" if m["s"].lower() == "bf" else "MD5")
+            found = named(word)
+            if found and m[0].lower().startswith("hmac"):
+                found = {"algorithm": "HMAC", "digest": found["algorithm"]}
+            if found:
+                rows.append({"at": m.start(), "how": "call", "symbol": "SQL " + re.match(
+                    r"\w+", m[0])[0].lower(), **found})
+    return rows
+
+
+# The registered SSH names of ciphers and MACs, quoted whole, where a value stands.
+_SSH_NAME = re.compile(r"[\"']((?:aes(?:128|192|256)|3des|blowfish|cast128|arcfour)(?:-cbc|-ctr|-gcm@openssh\.com|"
+                       r"128|256)?|chacha20-poly1305@openssh\.com|hmac-(?:sha1|md5|sha2-256|sha2-512|ripemd160)"
+                       r"(?:-96)?(?:-etm@openssh\.com)?)[\"']")
+_COMPARED = re.compile(r"(?:[=!]=\s*(?:\w+\s*\(\s*)?|\bcase|\bin|\w*cmp\s*\([^)]*|\w*[aA]ssert\w*\W[^)]*|equals\s*\(|\.\w+\s*\()\s*$")
+
+
+def _ssh_names(text: str, code: str) -> list[dict[str, Any]]:
+    rows = []
+    for m in _SSH_NAME.finditer(text):
+        if "-" not in m[1] or code[m.start()] != text[m.start()]:     # a comment
+            continue
+        before, after = code[max(0, m.start() - 80):m.start()], code[m.end():m.end() + 20]
+        if (re.search(r"(?:[=\[({,:]|=>)\s*$", before) and re.match(r"\s*[,\])}:;\n]", after)
+                and not _COMPARED.search(before) and not re.match(r"\s*[=!]=", after)):
+            rows.append({"at": m.start(), "how": "configured", "symbol": "registered SSH name",
+                         "named": m[1], **named(m[1])})
+    return rows
+
+
 _REGISTERED = re.compile(r"\b(rsa-sha2-(?:256|512)|ecdsa-sha2-\w+|hmac-(?:sha1|sha2-\d+|md5)|"
                          r"(?:SHA\d+|MD5)with(?:RSA|ECDSA)\w*|(?:ecdh|diffie-hellman)[\w-]+)", re.I)
 
@@ -622,11 +672,18 @@ def section(files_read: list[str], root: Path) -> dict[str, Any]:
             for row in () if _NOT_CONFIG.search(path) else _config(text):
                 keep(path, row, lines)
             continue
+        if lang == "SQL":
+            for row in _sql(text, lang):
+                keep(path, {**row, "line": text.count("\n", 0, row["at"]) + 1}, lines)
+            continue
         constants = _constants(text, lang)
         for key, values in constants.items():
             everywhere.setdefault(key, set()).update(values)
         found, open_ = (_python(text, constants) if lang == "Python"
                         else _others(lang, text, constants))
+        found += _sql(text, lang)
+        if _SSH_NAME.search(text):
+            found += _ssh_names(text, _clean(text, lang))
         for row in [*found, *open_]:
             row.setdefault("line", text.count("\n", 0, row["at"]) + 1)
         for row in found:
