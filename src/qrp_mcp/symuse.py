@@ -182,17 +182,19 @@ def _call_end(code: str, at: int, limit: int = 1500) -> int:
     return min(len(code), at + limit)
 
 
-_CONST = re.compile(r"\b([A-Za-z_]\w*)\s*(?::\s*&?(?:'static\s+)?[\w.<>]+\s*)?(?::=|=(?!=)|:)\s*"
-                    r"[\"'`]([\w./@-]{2,40})[\"'`]")
-_DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\"([\w./@-]{2,40})\"", re.M)
+_VALUE = re.compile(r"[\"'`]([\w./@-]{2,40})[\"'`]")
+_GIVEN = re.compile(r"\b([A-Za-z_]\w*)\s*(?::\s*&?(?:'static\s+)?[\w.<>]+\s*)?(?::=|=(?!=)|:)\s*$")
+_DEFINED = re.compile(r"#[ \t]*define[ \t]+(\w+)[ \t]+$")
 
 
 def _constants(text: str, lang: str) -> dict[str, set[str]]:
     """The names given a string that is wholly an algorithm's name."""
     out: dict[str, set[str]] = {}
-    for m in (_DEFINE if lang == "C" else _CONST).finditer(text):
-        if named(m[2]):
-            out.setdefault(m[1], set()).add(m[2])
+    for m in _VALUE.finditer(text):
+        if named(m[1]):
+            to = (_DEFINED if lang == "C" else _GIVEN).search(text[max(0, m.start() - 80):m.start()])
+            if to:
+                out.setdefault(to[1], set()).add(m[1])
     return out
 
 
@@ -214,6 +216,20 @@ def _from_arguments(raw: str, constants: dict[str, set[str]]) -> dict[str, str] 
             value = next(iter(values))
             return {**named(value), "named": value}
     return names
+
+
+# A file without one of these words can hold no name of the table: not read further.
+_HINT = {lang: re.compile(rx) for lang, rx in {
+    "Python": r"hashlib|hmac|cryptography|Crypto|nacl|bcrypt|passlib|argon2|scrypt",
+    "Go": r"\"(?:crypto|golang\.org/x/crypto)[/\"]",
+    "Java": r"java\.security|javax\.crypto|codec\.digest|common\.hash|bouncycastle|jbcrypt|security\.crypto",
+    "JS": r"[cC]rypt|argon2|md5|sha1|sha256|subtle|@noble",
+    "C#": r"Cryptography|BCrypt",
+    "Rust": r"md5|md_5|sha\d|blake|ripemd|hmac|aes|chacha|des::|blowfish|rc4|salsa|kdf|scrypt|bcrypt|argon2"
+            r"|ring::|aws_lc_rs|openssl",
+    "C": r"EVP_|HMAC|CMAC|PBKDF2|_Init|MD5|SHA\d|_set_\w+_key|RC4|mbedtls_|MBEDTLS_|PSA_ALG_|GCRY_|BCRYPT_"
+         r"|CALG_|CC_|crypto_|bcrypt_pbkdf",
+}.items()}
 
 
 # Local name -> the name it was imported from, by language.
@@ -252,7 +268,7 @@ def _imports(lang: str, text: str, code: str) -> dict[str, str]:
                 out[m[1] or m[2].rsplit(".", 1)[-1]] = m[2]
     elif lang == "Rust":
         for m in re.finditer(r"\buse\s+([^;]+);", code):
-            for local, path in _rust_use(m[1]):
+            for local, path in _rust_use(m[1]):           # the line itself is no use: _others
                 out[local] = path
         for crate in ("sha1", "sha2", "sha3", "md5", "hmac", "blake3", "ring", "openssl", "bcrypt",
                       "argon2", "pbkdf2", "aes_gcm", "chacha20poly1305"):
@@ -294,10 +310,12 @@ def _star_classes(lang: str, package: str) -> frozenset[str]:
     return frozenset(out)
 
 
-_NAME = {"Rust": re.compile(r"(?<![\w.])[A-Za-z_]\w*(?:\s*::\s*(?:<[^<>()]*(?:<[^<>()]*>)?[^<>()]*>\s*::\s*)?[A-Za-z_]\w*)*")}
+_NAME = {"C": re.compile(r"\b(?:EVP|HMAC|CMAC|PKCS5|mbedtls|MBEDTLS|PSA_ALG|GCRY|BCRYPT|CALG|CC|crypto|bcrypt|MD\d|SHA"
+                         r"|AES|DES|RC\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\d|WHIRLPOOL)\w*"),
+         "Rust": re.compile(r"(?<![\w.])[A-Za-z_]\w*(?:\s*::\s*(?:<[^<>()]*(?:<[^<>()]*>)?[^<>()]*>\s*::\s*)?[A-Za-z_]\w*)*")}
 _NAME_OTHER = re.compile(r"(?<![\w.$])[A-Za-z_$][\w$]*(?:\s*\??\.\s*[A-Za-z_]\w*)*")
-_NOT_AFTER = re.compile(r"(?:[=!]=|\bcase|\binstanceof|\bis|\btypeof|\bfunc|\bfunction|\bdef|\bfn"
-                        r"|\bclass|\bnameof\s*\(|\btypeof\s*\()\s*\(?\s*&?$")
+_NOT_AFTER = re.compile(r"(?:[=!]=\s*(?:\(\w+\)\s*)?|\bcase|\binstanceof|\bis|\btypeof|\bfunc|\bfunction|\bdef|\bfn"
+                        r"|\bclass|EVP_MD_(?:get_)?(?:size|nid|type|name|block_size)\s*\(|\bnameof\s*\(|\btypeof\s*\()\s*\(?\s*&?$")
 _NOT_BEFORE = re.compile(r"\s*(?:\(\s*\))?\s*(?:[=!]=|\.\s*(?:digest_size|block_size|Size|BlockSize|"
                          r"output_len|Available|HashFunc|name|Name)\b)")
 
@@ -333,18 +351,17 @@ def _others(lang: str, text: str, constants: dict[str, set[str]]) -> tuple[list[
     hits: list[dict[str, Any]] = []
     open_: list[dict[str, Any]] = []
     modules = {v for v in imports.values()}
+    if lang == "Rust":
+        code = re.sub(r"\buse\s+[^;]+;", lambda m: _KEEP_LINES.sub(" ", m[0]), code)
     if lang not in ("C", "JS") and not modules:
         return [], []
     for m in _NAME.get(lang, _NAME_OTHER).finditer(code):
         name = m[0]
-        if lang == "C":
-            if "." in name or len(name) < 3 or not (name.isupper() or "_" in name):
-                continue
-        elif lang == "Rust":
+        if lang == "Rust":
             head = re.match(r"\w+", name)[0]
             name = alias.get(head, head) + name[len(head):]
             name = re.sub(r"\s", "", re.sub(r"(?:::)?<.*?>+", "", name, flags=re.S)).replace("::", ".")
-        else:
+        elif lang != "C":
             name = re.sub(r"[\s?]", "", name)
         found = None
         for q in _resolved(lang, name, imports):
@@ -514,8 +531,10 @@ def _python(text: str, constants: dict[str, set[str]]) -> tuple[list[dict], list
         if called and any(k.arg == "usedforsecurity" and isinstance(k.value, ast.Constant)
                           and k.value.value is False for k in up.keywords):
             row["role"], row["role_basis"] = "not security", "usedforsecurity=False"
-        if isinstance(up if not called else parent[up], ast.Call):
-            outer = up if not called else parent[up]
+        outer = up if not called else parent[up]
+        if isinstance(outer, ast.keyword):               # sign(algorithm=hashes.SHA256())
+            outer = parent[outer]
+        if isinstance(outer, ast.Call):
             to = outer.func.attr if isinstance(outer.func, ast.Attribute) else getattr(
                 outer.func, "id", "")
             if to in ("sign", "verify", "ECDSA", "PSS", "PKCS1v15"):
@@ -679,8 +698,8 @@ def section(files_read: list[str], root: Path) -> dict[str, Any]:
         constants = _constants(text, lang)
         for key, values in constants.items():
             everywhere.setdefault(key, set()).update(values)
-        found, open_ = (_python(text, constants) if lang == "Python"
-                        else _others(lang, text, constants))
+        found, open_ = (([], []) if not _HINT[lang].search(text) else _python(text, constants)
+                        if lang == "Python" else _others(lang, text, constants))
         found += _sql(text, lang)
         if _SSH_NAME.search(text):
             found += _ssh_names(text, _clean(text, lang))
