@@ -220,11 +220,11 @@ def _from_arguments(raw: str, constants: dict[str, set[str]]) -> dict[str, str] 
 
 # A file without one of these words can hold no name of the table: not read further.
 _HINT = {lang: re.compile(rx) for lang, rx in {
-    "Python": r"hashlib|hmac|cryptography|Crypto|nacl|bcrypt|passlib|argon2|scrypt",
+    "Python": r"hashlib|hmac|cryptography|Crypto|nacl|blake3|bcrypt|passlib|argon2|scrypt",
     "Go": r"\"(?:crypto|golang\.org/x/crypto)[/\"]",
     "Java": r"java\.security|javax\.crypto|codec\.digest|common\.hash|bouncycastle|jbcrypt|security\.crypto",
     "JS": r"[cC]rypt|argon2|md5|sha1|sha256|subtle|@noble",
-    "C#": r"Cryptography|BCrypt",
+    "C#": r"Cryptography|BCrypt|BouncyCastle",
     "Rust": r"md5|md_5|sha\d|blake|ripemd|hmac|aes|chacha|des::|blowfish|rc4|salsa|kdf|scrypt|bcrypt|argon2"
             r"|ring::|aws_lc_rs|openssl",
     "C": r"EVP_|HMAC|CMAC|PBKDF2|_Init|MD5|SHA\d|_set_\w+_key|RC4|mbedtls_|MBEDTLS_|PSA_ALG_|GCRY_|BCRYPT_"
@@ -314,9 +314,11 @@ _NAME = {"C": re.compile(r"\b(?:EVP|HMAC|CMAC|PKCS5|mbedtls|MBEDTLS|PSA_ALG|GCRY
                          r"|AES|DES|RC\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\d|WHIRLPOOL)\w*"),
          "Rust": re.compile(r"(?<![\w.])[A-Za-z_]\w*(?:\s*::\s*(?:<[^<>()]*(?:<[^<>()]*>)?[^<>()]*>\s*::\s*)?[A-Za-z_]\w*)*")}
 _NAME_OTHER = re.compile(r"(?<![\w.$])[A-Za-z_$][\w$]*(?:\s*\??\.\s*[A-Za-z_]\w*)*")
-_NOT_AFTER = re.compile(r"(?:[=!]=\s*(?:\(\w+\)\s*)?|\bcase|\binstanceof|\bis|\btypeof|\bfunc|\bfunction|\bdef|\bfn"
+_EQUAL_BEFORE = re.compile(r"[=!]=\s*(?:\(\w+\)\s*)?\(?\s*&?$")
+_EQUAL_AFTER = re.compile(r"\s*(?:\(\s*\))?\s*[=!]=")
+_NOT_AFTER = re.compile(r"(?:\bcase|\binstanceof|\bis(?:\s+not)?|\btypeof|\bfunc|\bfunction|\bdef|\bfn"
                         r"|\bclass|EVP_MD_(?:get_)?(?:size|nid|type|name|block_size)\s*\(|\bnameof\s*\(|\btypeof\s*\()\s*\(?\s*&?$")
-_NOT_BEFORE = re.compile(r"\s*(?:\(\s*\))?\s*(?:[=!]=|\.\s*(?:digest_size|block_size|Size|BlockSize|"
+_NOT_BEFORE = re.compile(r"\s*(?:\(\s*\))?\s*(?:\.\s*(?:digest_size|block_size|Size|BlockSize|"
                          r"output_len|Available|HashFunc|name|Name)\b)")
 
 
@@ -376,8 +378,12 @@ def _others(lang: str, text: str, constants: dict[str, set[str]]) -> tuple[list[
         before = code[max(0, m.start() - 60):m.start()]
         if lang == "C" and not depth_at(m.start()):
             continue
-        if _NOT_AFTER.search(before) or _NOT_BEFORE.match(code, _call_end(code, end + called.end() - 1)
-                                                          if called else end):
+        after = _call_end(code, end + called.end() - 1) if called else end
+        if _NOT_AFTER.search(before) or _NOT_BEFORE.match(code, after):
+            continue
+        # `md == EVP_sha256()` asks which one it is; `x === hash('sha256', y)` computes.
+        if (not called or lang == "C") and (_EQUAL_BEFORE.search(before)
+                                            or _EQUAL_AFTER.match(code, after)):
             continue
         new = bool(re.search(r"\bnew\s*$", before))
         # A class is a use where it is constructed; its bare name is a type.
@@ -390,7 +396,7 @@ def _others(lang: str, text: str, constants: dict[str, set[str]]) -> tuple[list[
             continue
         if lang == "C" and not called and re.match(r"(?:HMAC|\w+_Init)", name):
             continue
-        stop = _call_end(code, end + called.end() - 1) if called else end
+        stop = after
         row: dict[str, Any] = {"at": m.start(), "stop": stop, "symbol": q,
                                "how": "call" if called else "selected"}
         if by_argument:

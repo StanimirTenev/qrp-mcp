@@ -34,7 +34,8 @@
   "passlib.hash.(pbkdf2_sha256|pbkdf2_sha512).(hash|verify|using)": "PBKDF2",
   "argon2.PasswordHasher": "Argon2",
   "argon2.low_level.(hash_secret|hash_secret_raw|verify_secret)": "Argon2",
-  "scrypt.(hash|encrypt|decrypt)": "scrypt"
+  "scrypt.(hash|encrypt|decrypt)": "scrypt",
+  "blake3.blake3": "BLAKE3"
  },
  "Go": {
   "crypto/md5.(New|Sum)": "MD5",
@@ -123,8 +124,11 @@
  "C#": {
   "System.Security.Cryptography.HMAC{}.(Create|HashData|HashDataAsync|TryHashData)": "HMAC-{}",
   "System.Security.Cryptography.HMAC{}": "HMAC-{}",
-  "System.Security.Cryptography.{}.(Create|HashData|HashDataAsync|TryHashData)": "{}",
-  "System.Security.Cryptography.{}": "constructor {}",
+  "System.Security.Cryptography.(MD5|SHA1|SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|Shake128|Shake256|RIPEMD160|Aes|AesGcm|AesCcm|DES|TripleDES|RC2|Rijndael|ChaCha20Poly1305).(Create|HashData|HashDataAsync|TryHashData)": "{}",
+  "System.Security.Cryptography.(MD5|SHA1|SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|Shake128|Shake256|RIPEMD160|Aes|AesGcm|AesCcm|DES|TripleDES|RC2|Rijndael|ChaCha20Poly1305)(Managed|CryptoServiceProvider|Cng)?": "constructor {}",
+  "Org.BouncyCastle.Crypto.Digests.{}": "constructor {}",
+  "Org.BouncyCastle.Crypto.Engines.{}": "constructor {}",
+  "Org.BouncyCastle.Crypto.Macs.HMac": "constructor HMAC",
   "System.Security.Cryptography.HashAlgorithmName.{}": "{}",
   "System.Security.Cryptography.IncrementalHash.(CreateHash|CreateHMAC)": "@",
   "System.Security.Cryptography.HashAlgorithm.Create": "@",
@@ -150,6 +154,7 @@
   "(ring|aws_lc_rs).aead.{}": "{}",
   "(ring|aws_lc_rs).pbkdf2.{}": "{}",
   "(ring|aws_lc_rs).hkdf.HKDF_{}": "HKDF-{}",
+  "(ring|aws_lc_rs).cipher.{}": "{}",
   "openssl.hash.MessageDigest.{}": "{}",
   "openssl.(symm|cipher).Cipher.{}": "{}",
   "openssl.pkcs5.pbkdf2_hmac": "PBKDF2",

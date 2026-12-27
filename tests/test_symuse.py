@@ -89,3 +89,5 @@ def test_found_on_unseen_trees(tmp_path):
     assert rows(tmp_path, "a.rs", "use ring::digest::{digest, SHA256};\nfn f() { digest(&SHA256, b); }\n") \
         == [(2, "SHA-256", None)]
     assert rows(tmp_path, "a.c", "void f(void) {\n n = EVP_MD_size(EVP_sha1());\n}\n") == []
+    assert rows(tmp_path, "b.js", "if (a !== crypto.hash('sha256', t)) {}\n") == [(1, "SHA-256", None)]
+    assert rows(tmp_path, "A.cs", "using System.Security.Cryptography;\nclass A { object d = new Sha1Digest (); }\n") == []
