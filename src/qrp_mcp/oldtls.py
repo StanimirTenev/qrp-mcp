@@ -30,6 +30,11 @@ Sources (read 29.12.2026):
   Terraform: aws cloudfront_distribution, api_gateway_domain_name, opensearch_domain; azurerm 3.116 and
     current storage_account, mssql_server, *_web_app, mysql/postgresql_server, application_gateway,
     api_management; google compute_ssl_policy; cloudflare zone settings.
+  Row 1015, the services closed as an operation (data/operations/protover.toml has page and quote of
+  each): Redis tls-protocols, Mosquitto tls_version, MongoDB disabledProtocols, stunnel options,
+  lighttpd ssl-conf-cmd, Grafana min_tls_version, Prometheus min_version, Kubernetes
+  --tls-min-version, Consul's JSON, NATS min_version, CouchDB tls_versions, Hitch tls-protos,
+  HAProxy force-tlsv1N and no-tlsv1N, ejabberd protocol_options.
 """
 
 from __future__ import annotations
@@ -67,6 +72,32 @@ _LISTS = {
     "cloudfront": re.compile(r"^[ \t]*(origin_ssl_protocols)[ \t]*=[ \t]*\[([^\]]{0,4000})\]", re.M),
     "app_gateway": re.compile(r"^[ \t]*(disabled_protocols)[ \t]*=[ \t]*\[([^\]]{0,4000})\]", re.M),
 }
+# Row 1015. Lists of the versions that are on, of those that are off, and the lowest one.
+_LISTS_1015 = {
+    "tls-protocols": re.compile(r"^[ \t]*(tls-protocols)[ \t]+([^\n]*)", re.M),
+    "tls-protos": re.compile(r"^[ \t]*(tls-protos)[ \t]*=([^\n]*)", re.M),
+    "tls_versions": re.compile(r"^[ \t]*(tls_versions)[ \t]*=[ \t]*\[([^\]]{0,4000})\]", re.M),
+    "bridge_tls_version": re.compile(r"^[ \t]*(bridge_tls_version)[ \t]+(tlsv1(?:\.[0-3])?)[ \t]*$", re.M),
+}
+_BANS_1015 = {
+    "disabledprotocols": re.compile(r"(?<![\w-])((?:--(?:tls|ssl)D|d)isabledProtocols)[\"']?[ \t]*[:= ][ \t]*[\"']?((?:TLS1_[0-3][ \t]*,?[ \t]*)+)"),
+    "options": re.compile(r"^[ \t]*(options)[ \t]*=[ \t]*NO_((?:SSLv[23]|TLSv1(?:[._][1-3])?))[ \t]*$", re.M),
+}
+_MINIMUM = re.compile(r"^[ \t]*(tls_version)[ \t]+(tlsv1(?:\.[0-3])?)[ \t]*$|"
+                      r"^[ \t]*(min_tls_version)[ \t]*=[ \t]*\"?(TLS1\.[0-3])\"?[ \t]*$|"
+                      r"^[ \t-]*(min_version)[ \t]*:[ \t]*[\"']?(TLS1[0-3]|SSL30)[\"']?[ \t]*$|"
+                      r"(--tls-min-version)[\"']?[=, \t]\s*[\"']?Version(TLS1[0-3])(?!\w)|"
+                      r"\"(tls_min_version)\"\s*:\s*\"(tls1[0-3]|TLSv1_[0-3])\"", re.M)
+_MAXIMUM = re.compile(r"^[ \t-]*(max_version)[ \t]*:[ \t]*[\"']?(TLS1[0-3]|SSL30)[\"']?[ \t]*$", re.M)
+_NATS = re.compile(r"(?<![\w-])tls[ \t]*[:=]?[ \t]*\{([^{}]{0,4000})\}")
+_NATS_MIN = re.compile(r"(?<![\w-])(min_version)[ \t]*[:=]?[ \t]*[\"']?1\.([0-3])(?![\w.])")
+_LIGHTTPD = re.compile(r"(?<![\w.-])ssl\.openssl\.ssl-conf-cmd\s*\+?=\s*\(([^)]{0,4000})\)")
+_LIGHTTPD_ITEM = re.compile(r"\"(MinProtocol|MaxProtocol|Protocol)\"\s*=>\s*\"([^\"]*)\"", re.I)
+_LIGHTTPD_SWITCH = re.compile(r"^[ \t]*(ssl\.use-sslv([23]))[ \t]*=[ \t]*\"(enable|disable)\"", re.M)
+_HAPROXY = re.compile(r"^[ \t]*(bind|server|default-server|ssl-default-bind-options|ssl-default-server-options)[ \t]+([^\n]*)", re.M)
+_HAPROXY_ITEM = re.compile(r"(?<!\S)(force|no)-(sslv3|tlsv1[0-3])(?!\S)")
+_EJABBERD = re.compile(r"^([ \t-]*)(?:\w+_)?protocol_options:([^\n]*(?:\n[ \t]*-[^\n]*)*)", re.M)
+_EJABBERD_ITEM = re.compile(r"(?<!\w)no_(sslv[23]|tlsv1(?:_[1-3])?)(?!\w)")
 _PROFTPD = re.compile(r"^[ \t]*(TLSProtocol)[ \t]+([^\n]*)", re.M | re.I)
 _SIGNED = re.compile(r"([+-]?)([A-Za-z][\w.]*)")
 _EXIM = re.compile(r"^[ \t]*(openssl_options)[ \t]*=" + _BODY, re.M)
@@ -245,6 +276,48 @@ def scan(lines: list[str], suffix: str) -> tuple[list[dict[str, Any]], list[tupl
                 for m in _PJSIP_METHOD.finditer(section.group(1)):
                     if m.group(2).lower() not in ("default", "unspecified"):
                         listed(m, section.start(1))
+    for word, pattern in _LISTS_1015.items():
+        if word in low:
+            for m in pattern.finditer(text):
+                listed(m)
+    for word, pattern in _BANS_1015.items():
+        if word in low and (word != "options" or "no_sslv" in low or "no_tlsv" in low):
+            for m in pattern.finditer(text):
+                listed(m, banned=True)
+    if "min_" in low or "tls_version" in low or "tls-min-version" in low:
+        for m in _MINIMUM.finditer(text):
+            i = next(i for i in range(1, 11, 2) if m.group(i))
+            minimum(m.start(i), version(m.group(i + 1)), m.group(i), m.group(0))
+        if suffix == ".conf":
+            for block in _NATS.finditer(text):
+                for m in _NATS_MIN.finditer(block.group(1)):
+                    minimum(block.start(1) + m.start(1), f"TLSv1.{m.group(2)}", "tls min_version", m.group(0))
+    if "max_version" in low:
+        for m in _MAXIMUM.finditer(text):
+            add(m.start(1), version(m.group(2)), m.group(1), m.group(0))
+    if "ssl-conf-cmd" in low:
+        for block in _LIGHTTPD.finditer(text):
+            for m in _LIGHTTPD_ITEM.finditer(block.group(1)):
+                start, setting = block.start(1) + m.start(2), f"ssl-conf-cmd {m.group(1)}"
+                if m.group(1).lower() == "minprotocol" and version(m.group(2)) in ORDER:
+                    minimum(start, version(m.group(2)), setting, m.group(0))
+                    continue
+                for i in _SIGNED.finditer(m.group(2)):
+                    if name := version(i.group(2)):
+                        add(start + i.start(), name, setting, m.group(0), i.group(1) == "-")
+    if "ssl.use-sslv" in low:
+        for m in _LIGHTTPD_SWITCH.finditer(text):
+            add(m.start(1), f"SSLv{m.group(2)}", m.group(1), m.group(0), m.group(3) == "disable")
+    if any(word in low for word in ("force-sslv3", "force-tlsv1", "no-sslv3", "no-tlsv1")):
+        for m in _HAPROXY.finditer(text):
+            for i in _HAPROXY_ITEM.finditer(m.group(2)):
+                word = i.group(2)
+                add(m.start(2) + i.start(), "SSLv3" if word == "sslv3" else f"TLSv1.{word[-1]}", f"{m.group(1)} {i.group(0)}",
+                    i.group(0), i.group(1) == "no")
+    if "protocol_options:" in low:
+        for m in _EJABBERD.finditer(text):
+            for i in _EJABBERD_ITEM.finditer(m.group(2)):
+                add(m.start(2) + i.start(), version(i.group(1)), "protocol_options", i.group(0), True)
     if suffix == ".reg":
         _registry(text, add, at, unread)
     return rows, sorted(set(unread))
@@ -290,9 +363,8 @@ def _registry(text: str, add, at, unread: list[tuple[int, str]]) -> None:
         offset += len(line) + 1
 
 
-def report(rel_path: str, suffix: str, lines: list[str], protocols: list[dict[str, Any]], problems: list[dict[str, Any]]) -> None:
-    """Adds the file's rows. A row another reader gave for the same version of the line stays, unless it says the opposite."""
-    rows, unread = scan(lines, suffix)
+def merge(rel_path: str, rows: list[dict[str, Any]], protocols: list[dict[str, Any]]) -> None:
+    """A row another reader gave for the same version of the line stays, unless it says the opposite."""
     if rows:
         held = {(p.get("line"), p.get("version")): p for p in protocols if p.get("path") == rel_path}
         for item in rows:
@@ -302,4 +374,10 @@ def report(rel_path: str, suffix: str, lines: list[str], protocols: list[dict[st
             elif bool(other.get("banned")) != item["banned"]:
                 other.clear()
                 other.update(item, path=rel_path)
+
+
+def report(rel_path: str, suffix: str, lines: list[str], protocols: list[dict[str, Any]], problems: list[dict[str, Any]]) -> None:
+    """Adds the file's rows, and its settings that were not decoded."""
+    rows, unread = scan(lines, suffix)
+    merge(rel_path, rows, protocols)
     problems.extend({"path": rel_path, "line": n, "label": setting, "reason": "setting_not_decoded"} for n, setting in unread)

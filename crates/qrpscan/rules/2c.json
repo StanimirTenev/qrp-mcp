@@ -10061,6 +10061,12 @@
     },
     {
      "operation": "keysize",
+     "ecosystem": "JS",
+     "spellings_count": 39,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "keysize",
      "ecosystem": "Py",
      "spellings_count": 16,
      "catalogue_version": "1"
@@ -10105,6 +10111,18 @@
      "operation": "pqc_standalone",
      "ecosystem": "Go",
      "spellings_count": 8,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "protover",
+     "ecosystem": "C",
+     "spellings_count": 100,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "protover",
+     "ecosystem": "services",
+     "spellings_count": 78,
      "catalogue_version": "1"
     },
     {

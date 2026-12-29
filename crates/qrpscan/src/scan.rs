@@ -1099,6 +1099,8 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     policies_and_profiles(r, &sfx, &rel_path, &raw, &lines, in_test);
     if !c.source_ext.contains(&sfx) {
         crate::oldtls::report(&rel_path, &sfx, &lines, &mut r.protocols, &mut r.material_problems); // row 1020
+    } else if crate::protover::EXTENSIONS.contains(&sfx.as_str()) {
+        crate::protover::report(&rel_path, &lines, &mut r.protocols); // row 1015
     }
     if !c.source_ext.contains(&sfx) {
         crate::keydetails::report(&rel_path, in_test, &raw, &mut r.source_findings, &mut r.embedded_keys); // row 1023

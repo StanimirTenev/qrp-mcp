@@ -23,7 +23,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
-               linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
+               jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -5452,6 +5452,9 @@ def scan_source_file(path: Path, rel_path: str,
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
     findings = keycalls.read(findings, lines, rel_path, ext, in_test_code,   # row 1018
                              lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
+    if ext in _NODE_EXT:
+        findings = jskeys.read(findings, lines, rel_path, in_test_code,  # row 1015
+                               lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
     findings = _schnorr_not_ecdsa(findings, lines, rel_path)
     if ext in _NODE_EXT:
         findings = _node_ec_keys(findings, lines)
@@ -10341,6 +10344,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
     if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1020
         oldtls.report(rel_path, pathname.suffix(path).lower(), lines, protocol_findings, material_problems)
+    elif pathname.suffix(path).lower() in protover.EXTENSIONS:  # row 1015
+        protover.report(rel_path, lines, protocol_findings)
     if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1023
         keydetails.report(rel_path, in_test_code(rel_path), raw, decode_text, source_findings, embedded_key_findings)
     if xml_settings:  # row 1022

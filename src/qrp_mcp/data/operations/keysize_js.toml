@@ -1,0 +1,1024 @@
+# Operation `keysize`, ecosystem JS (row 1015): the size of a key made in JavaScript or TypeScript.
+# `expect`: the family on the call's line, as a call, with its size.
+# Pages read 29.12.2026, each at the commit in its address; each quote was compared with the page's text.
+
+operation = "keysize"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "JS"
+scope = "The size of a key made in JavaScript or TypeScript: Node.js generateKeyPair(Sync) modulusLength for rsa, rsa-pss and dsa, primeLength and groupName for dh, namedCurve for ec, createDiffieHellman(bits), getDiffieHellman, createDiffieHellmanGroup and DiffieHellmanGroup by name; WebCrypto modulusLength and namedCurve; node-forge rsa.generateKeyPair and createKeyPairGenerationState; node-rsa; jsencrypt default_key_size; jsrsasign KEYUTIL.generateKeypair; node-jose generate and createKey; jose generateKeyPair modulusLength. The size may be a number, a constant the file sets once, or an option of an object the file names once. Not covered: a size from a parameter, an import or an expression, the default when no size is given, divisorLength, the bits of an explicit prime, a spread object, openpgp.js rsaBits, sshpk, ursa, the size of a parsed key; createECDH (read as a name with its curve, not as a call, and over several lines without the curve)."
+
+[[ecosystems.spellings]]
+id = "node-generatekeypairsync-rsa"
+spelling = "generateKeyPairSync('rsa', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPairSync } from "crypto";
+generateKeyPairSync("rsa", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPairSync('rsa', options);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypair-rsa"
+spelling = "generateKeyPair('rsa', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPair('rsa', { modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPair } from "crypto";
+generateKeyPair("rsa", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPair('rsa', options, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypairsync-rsa-pss"
+spelling = "generateKeyPairSync('rsa-pss', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPairSync('rsa-pss', { modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPairSync } from "crypto";
+generateKeyPairSync("rsa-pss", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPairSync('rsa-pss', options);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypair-rsa-pss"
+spelling = "generateKeyPair('rsa-pss', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPair('rsa-pss', { modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPair } from "crypto";
+generateKeyPair("rsa-pss", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPair('rsa-pss', options, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypairsync-dsa"
+spelling = "generateKeyPairSync('dsa', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPairSync('dsa', { modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPairSync } from "crypto";
+generateKeyPairSync("dsa", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPairSync('dsa', options);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypair-dsa"
+spelling = "generateKeyPair('dsa', { modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`modulusLength`: {number} Key size in bits (RSA, DSA)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPair('dsa', { modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPair } from "crypto";
+generateKeyPair("dsa", { publicKeyEncoding: { type: 'spki', format: 'pem' }, modulusLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.mjs"
+snippet = '''
+import crypto from 'node:crypto';
+const options = {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  modulusLength: 2048,
+};
+crypto.generateKeyPair('dsa', options, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.mjs", line = 6, algorithm = "DSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypairsync-dh-prime"
+spelling = "generateKeyPairSync('dh', { primeLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`primeLength`: {number} Prime length in bits (DH)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPairSync('dh', { primeLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPairSync } from "crypto";
+generateKeyPairSync("dh", { publicKeyEncoding: { type: 'spki', format: 'pem' }, generator: 2, primeLength: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const PRIME = 2048;
+crypto.generateKeyPairSync('dh', { primeLength: PRIME });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 3, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypairsync-ec"
+spelling = "generateKeyPairSync('ec', { namedCurve: 'P-384' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`namedCurve`: {string} Name of the curve to use (EC)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPairSync('ec', { namedCurve: 'P-384' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "EC", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPairSync } from "crypto";
+generateKeyPairSync("ec", { publicKeyEncoding: { type: 'spki', format: 'pem' }, namedCurve: "secp384r1" });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "EC", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypair-dh-prime"
+spelling = "generateKeyPair('dh', { primeLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`primeLength`: {number} Prime length in bits (DH)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPair('dh', { primeLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPair } from "crypto";
+generateKeyPair("dh", { publicKeyEncoding: { type: 'spki', format: 'pem' }, generator: 2, primeLength: 2048 }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const PRIME = 2048;
+crypto.generateKeyPair('dh', { primeLength: PRIME }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 3, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-generatekeypair-ec"
+spelling = "generateKeyPair('ec', { namedCurve: 'P-384' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`namedCurve`: {string} Name of the curve to use (EC)."
+file = "keys.js"
+snippet = '''
+const crypto = require('node:crypto');
+const pair = crypto.generateKeyPair('ec', { namedCurve: 'P-384' }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.js", line = 2, algorithm = "EC", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.ts"
+snippet = '''
+import { generateKeyPair } from "crypto";
+generateKeyPair("ec", { publicKeyEncoding: { type: 'spki', format: 'pem' }, namedCurve: "secp384r1" }, (err, pub, key) => done(key));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.ts", line = 2, algorithm = "EC", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp1"
+spelling = "createDiffieHellmanGroup('modp1')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp1'` (768 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 768, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp1"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 768, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 768, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp1' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 768, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp2"
+spelling = "createDiffieHellmanGroup('modp2')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp2'` (1024 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp2');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1024, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp2"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1024, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp2');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 1024, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp2' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1024, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp5"
+spelling = "createDiffieHellmanGroup('modp5')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp5'` (1536 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp5');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1536, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp5"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1536, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp5');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 1536, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp5' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 1536, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp14"
+spelling = "createDiffieHellmanGroup('modp14')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp14'` (2048 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp14');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 2048, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp14"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 2048, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp14');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 2048, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp14' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 2048, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp15"
+spelling = "createDiffieHellmanGroup('modp15')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp15'` (3072 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp15');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 3072, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp15"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 3072, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp15');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 3072, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp15' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 3072, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp16"
+spelling = "createDiffieHellmanGroup('modp16')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp16'` (4096 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp16');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 4096, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp16"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 4096, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp16');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 4096, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp16' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 4096, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp17"
+spelling = "createDiffieHellmanGroup('modp17')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp17'` (6144 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp17');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 6144, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp17"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 6144, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp17');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 6144, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp17' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 6144, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-group-modp18"
+spelling = "createDiffieHellmanGroup('modp18')"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "`'modp18'` (8192 bits"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.createDiffieHellmanGroup('modp18');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 8192, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const dh = crypto.getDiffieHellman(
+  "modp18"
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 8192, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.ts"
+snippet = '''
+import { DiffieHellmanGroup } from 'crypto';
+const dh = new DiffieHellmanGroup('modp18');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.ts", line = 2, algorithm = "DH", key_size = 8192, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+crypto.generateKeyPairSync('dh', { groupName: 'modp18' });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", key_size = 8192, evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "node-creatediffiehellman"
+spelling = "createDiffieHellman(2048)"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/crypto.md"
+quote = "crypto.createDiffieHellman(primeLength[, generator])"
+file = "dh.js"
+snippet = '''
+const crypto = require('node:crypto');
+const alice = crypto.createDiffieHellman(2048);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.js", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "dh.mts"
+snippet = '''
+import { createDiffieHellman } from "node:crypto";
+const alice = createDiffieHellman(2048, 5);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "dh.mts", line = 2, algorithm = "DH", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-rsassa-pkcs1-v1_5"
+spelling = "subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "The length in bits of the RSA modulus."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: e, hash: 'SHA-256' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await window.crypto.subtle.generateKey({ modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-384", name: "RSASSA-PKCS1-v1_5" }, false, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-rsa-pss"
+spelling = "subtle.generateKey({ name: 'RSA-PSS', modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "The length in bits of the RSA modulus."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'RSA-PSS', modulusLength: 2048, publicExponent: e, hash: 'SHA-256' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await window.crypto.subtle.generateKey({ modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-384", name: "RSA-PSS" }, false, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-rsa-oaep"
+spelling = "subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048 })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "The length in bits of the RSA modulus."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048, publicExponent: e, hash: 'SHA-256' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await window.crypto.subtle.generateKey({ modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-384", name: "RSA-OAEP" }, false, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdsa-p-256"
+spelling = "subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 256, curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-256", name: "ECDSA" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 256, curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdsa-p-384"
+spelling = "subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-384", name: "ECDSA" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdsa-p-521"
+spelling = "subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-521' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-521' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 521, curve = "P-521"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-521", name: "ECDSA" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDSA", evidence_kind = "call", key_size = 521, curve = "P-521"}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdh-p-256"
+spelling = "subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 256, curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-256", name: "ECDH" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 256, curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdh-p-384"
+spelling = "subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-384", name: "ECDH" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 384, curve = "P-384"}}]}
+
+[[ecosystems.spellings]]
+id = "webcrypto-ecdh-p-521"
+spelling = "subtle.generateKey({ name: 'ECDH', namedCurve: 'P-521' })"
+source = "https://github.com/nodejs/node/blob/cf6b5c25129e1fd54af06fad477db3681f4ddc29/doc/api/webcrypto.md"
+quote = "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+file = "web.js"
+snippet = '''
+const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-521' }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.js", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 521, curve = "P-521"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web.ts"
+snippet = '''
+const k = await globalThis.crypto.subtle.generateKey({ namedCurve: "P-521", name: "ECDH" }, true, use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "web.ts", line = 1, algorithm = "ECDH", evidence_kind = "call", key_size = 521, curve = "P-521"}}]}
+
+[[ecosystems.spellings]]
+id = "forge-number"
+spelling = "pki.rsa.generateKeyPair(2048)"
+source = "https://github.com/digitalbazaar/forge/blob/e64c76b7722860509a075912e8b2699e47b565f4/README.md"
+quote = "var keys = pki.rsa.generateKeyPair(2048);"
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+const keys = forge.pki.rsa.generateKeyPair(2048);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+const pki = forge.pki;
+const BITS = 2048;
+var keys = pki.rsa.generateKeyPair(BITS);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 4, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "forge-bits"
+spelling = "rsa.generateKeyPair({bits: 2048, e: 0x10001})"
+source = "https://github.com/digitalbazaar/forge/blob/e64c76b7722860509a075912e8b2699e47b565f4/README.md"
+quote = "var keypair = rsa.generateKeyPair({bits: 2048, e: 0x10001});"
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+var rsa = forge.pki.rsa;
+var keypair = rsa.generateKeyPair({bits: 2048, e: 0x10001});
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+forge.pki.rsa.generateKeyPair({ workers: -1, bits: 2048 }, function (err, keypair) {
+  done(keypair);
+});
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "forge.ts"
+snippet = '''
+import * as forge from "node-forge";
+forge.rsa.generateKeyPair({ bits: 2048, workers: 2 }, (err, pair) => done(pair));
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "forge-state"
+spelling = "rsa.createKeyPairGenerationState(2048, 0x10001)"
+source = "https://github.com/digitalbazaar/forge/blob/e64c76b7722860509a075912e8b2699e47b565f4/README.md"
+quote = "var state = rsa.createKeyPairGenerationState(2048, 0x10001);"
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+var rsa = forge.pki.rsa;
+var state = rsa.createKeyPairGenerationState(2048, 0x10001);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "forge.js"
+snippet = '''
+const forge = require('node-forge');
+const state = forge.pki.rsa.createKeyPairGenerationState(
+  2048,
+  0x10001);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "forge.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-rsa-new"
+spelling = "new NodeRSA({ b: 2048 })"
+source = "https://github.com/rzcoder/node-rsa/blob/becc9f6933cdbe9e5ea21b39dc873d1e0864d74d/README.md"
+quote = "const key = new NodeRSA({ b: 2048 });"
+file = "nodersa.js"
+snippet = '''
+const NodeRSA = require('node-rsa');
+const key = new NodeRSA({ b: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "nodersa.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nodersa.ts"
+snippet = '''
+import RSA from "node-rsa";
+const key = new RSA({ e: 65537, b: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "nodersa.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-rsa-generate"
+spelling = "key.generateKeyPair([bits], [exp])"
+source = "https://github.com/rzcoder/node-rsa/blob/becc9f6933cdbe9e5ea21b39dc873d1e0864d74d/README.md"
+quote = "key.generateKeyPair([bits], [exp]);"
+file = "nodersa.js"
+snippet = '''
+const NodeRSA = require('node-rsa');
+const key = new NodeRSA();
+key.generateKeyPair(2048, 65537);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "nodersa.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nodersa.ts"
+snippet = '''
+import NodeRSA from "node-rsa";
+let pair: NodeRSA = new NodeRSA();
+pair.generateKeyPair(2048);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "nodersa.ts", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "jsencrypt"
+spelling = "new JSEncrypt({ default_key_size: 2048 })"
+source = "https://github.com/travist/jsencrypt/blob/a0ae319f4011d90ec7dc15192c0f7be1f3946ee0/README.md"
+quote = "const crypt = new JSEncrypt({ default_key_size: 2048 });"
+file = "enc.js"
+snippet = '''
+const JSEncrypt = require('jsencrypt');
+const crypt = new JSEncrypt({ default_key_size: 2048 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "enc.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "enc.ts"
+snippet = '''
+import { JSEncrypt } from "jsencrypt";
+const crypt = new JSEncrypt({
+  log: true,
+  default_key_size: "2048",
+});
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "enc.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "jsrsasign-rsa"
+spelling = "KEYUTIL.generateKeypair(\"RSA\", 2048)"
+source = "https://github.com/kjur/jsrsasign/blob/46a646144a81bb0e9e5ae22a12745fc968c03cea/src/keyutil-1.0.js"
+quote = "KEYUTIL.generateKeypair(\"RSA\", 2048);"
+file = "sig.js"
+snippet = '''
+const { KEYUTIL } = require('jsrsasign');
+const kp = KEYUTIL.generateKeypair('RSA', 2048);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sig.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "sig.js"
+snippet = '''
+const rs = require("jsrsasign");
+const kp = rs.KEYUTIL.generateKeypair(
+  "RSA",
+  2048
+);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sig.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "jsrsasign-ec"
+spelling = "KEYUTIL.generateKeypair(\"EC\", \"secp256r1\")"
+source = "https://github.com/kjur/jsrsasign/blob/46a646144a81bb0e9e5ae22a12745fc968c03cea/src/keyutil-1.0.js"
+quote = "KEYUTIL.generateKeypair(\"EC\", \"secp256r1\");"
+file = "sig.js"
+snippet = '''
+const { KEYUTIL } = require('jsrsasign');
+const kp = KEYUTIL.generateKeypair('EC', 'secp256r1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sig.js", line = 2, algorithm = "EC", evidence_kind = "call", key_size = 256, curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "node-jose-generate"
+spelling = "keystore.generate(\"RSA\", 2048)"
+source = "https://github.com/cisco/node-jose/blob/37db9e5371dc9a0557767a6a0190e2b0ab5cf3b6/README.md"
+quote = "second is the key size (in bits)"
+file = "jwk.js"
+snippet = '''
+const { JWK } = require('node-jose');
+const keystore = JWK.createKeyStore();
+keystore.generate('RSA', 2048).then(use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jwk.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "jwk.js"
+snippet = '''
+const jose = require("node-jose");
+const keystore = jose.JWK.createKeyStore();
+keystore.generate("RSA", 2048, { alg: "RS256", use: "sig" });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jwk.js", line = 3, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "node-jose-createkey"
+spelling = "jose.JWK.createKey(\"RSA\", 2048, props)"
+source = "https://github.com/cisco/node-jose/blob/37db9e5371dc9a0557767a6a0190e2b0ab5cf3b6/README.md"
+quote = "jose.JWK.createKey(\"oct\", 256, { alg: \"A256GCM\" })"
+file = "jwk.js"
+snippet = '''
+const jose = require("node-jose");
+jose.JWK.createKey("RSA", 2048, { alg: "RS256" }).then(use);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jwk.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "jwk.js"
+snippet = '''
+const { JWK } = require('node-jose');
+const key = await JWK.createKey('RSA', 2048);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jwk.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "jose-modulus"
+spelling = "generateKeyPair('RS256', { modulusLength: 3072 })"
+source = "https://github.com/panva/jose/blob/58bb92ae61193d83eb6cb7dc4a538b435d9eb822/docs/key/generate_key_pair/interfaces/GenerateKeyPairOptions.md"
+quote = "**modulusLength?**: `number`"
+file = "jose.js"
+snippet = '''
+const jose = require('jose');
+const pair = await jose.generateKeyPair('RS256', { modulusLength: 3072 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jose.js", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 3072}}]}
+
+[[ecosystems.spellings.variants]]
+file = "jose.ts"
+snippet = '''
+import { generateKeyPair } from "jose";
+const pair = await generateKeyPair("RS256", { extractable: true, modulusLength: 3072 });
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "jose.ts", line = 2, algorithm = "RSA", evidence_kind = "call", key_size = 3072}}]}

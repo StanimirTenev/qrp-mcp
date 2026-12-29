@@ -1303,6 +1303,14 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         let one = vec![text];
         scan_source_file(&FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &one, raw: one[0].as_bytes() }, cipher_exclusions)
     });
+    let findings = if NODE_EXT.contains(&ext) {
+        crate::jskeys::read(findings, ctx, |text| {
+            let one = vec![text]; // row 1015
+            scan_source_file(&FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &one, raw: one[0].as_bytes() }, cipher_exclusions)
+        })
+    } else {
+        findings
+    };
     let findings = sp::schnorr_not_ecdsa(findings, ctx.lines, ctx.rel_path);
     let mut findings = if NODE_EXT.contains(&ext) { sp::node_ec_keys(findings, ctx.lines) } else { findings };
     sp::pyspx_alias(&mut findings, ctx.lines);

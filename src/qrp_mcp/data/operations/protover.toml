@@ -1,0 +1,5413 @@
+# Operation `protover` (row 1015): a protocol version that code or a service's settings turn on or off.
+# `expect`: a protocol row with the version, on the line that names it, and whether it is forbidden.
+# Pages read 29.12.2026, each at the commit in its address; each quote was compared with the page's text.
+
+operation = "protover"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "C"
+scope = "The calls of a TLS library that set a protocol version, over any number of lines, in .c .h .cc .cpp .cxx .hh .hpp: OpenSSL 3.5 SSL_CTX_/SSL_set_min|max_proto_version, set_options and clear_options with SSL_OP_NO_*, the version-specific methods, SSL_CONF_cmd MinProtocol, MaxProtocol, Protocol, -min_protocol, -max_protocol, -no_*; curl CURLOPT_SSLVERSION; Mbed TLS 2.28 and 3.6 conf_min|max version; GnuTLS VERS- items of a priority string; wolfSSL SetMinVersion, SetVersion and methods. A minimum is reported as the version it names. Not covered: a version or an option mask held in a variable or passed as a parameter, 0 and None (the library's own limits), the prefix an application gives SSL_CONF_cmd, ALL in Protocol, VERS-ALL, VERS-TLS-ALL, VERS-DTLS-ALL and VERS-DTLS0.9, the version-flexible methods (TLS_method, SSLv23_method, DTLS_method), getters, Boost.Asio and Poco (row 819), NSS SSL_VersionRangeSet, BoringSSL's own names."
+
+[[ecosystems.spellings]]
+id = "min-ssl3"
+spelling = "SSL_CTX_set_min_proto_version(ctx, SSL3_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<SSL3_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, SSL3_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            SSL3_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, SSL3_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-tls1"
+spelling = "SSL_CTX_set_min_proto_version(ctx, TLS1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<TLS1_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, TLS1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            TLS1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, TLS1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-tls1_1"
+spelling = "SSL_CTX_set_min_proto_version(ctx, TLS1_1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<TLS1_1_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, TLS1_1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            TLS1_1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, TLS1_1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-tls1_2"
+spelling = "SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<TLS1_2_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            TLS1_2_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, TLS1_2_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-tls1_3"
+spelling = "SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<TLS1_3_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            TLS1_3_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, TLS1_3_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-dtls1"
+spelling = "SSL_CTX_set_min_proto_version(ctx, DTLS1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<DTLS1_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, DTLS1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            DTLS1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, DTLS1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "min-dtls1_2"
+spelling = "SSL_CTX_set_min_proto_version(ctx, DTLS1_2_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "B<DTLS1_2_VERSION>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_min_proto_version(ctx, DTLS1_2_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_min_proto_version(
+            ctx,
+            DTLS1_2_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_min_proto_version (ctx, DTLS1_2_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "ssl-ctx-set-max-proto-version"
+spelling = "SSL_CTX_set_max_proto_version(x, TLS1_1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "int SSL_CTX_set_max_proto_version("
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_max_proto_version(SSL_get0(ssl, 1), TLS1_1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_CTX_set_max_proto_version(
+            SSL_get0(ssl, 1),
+            TLS1_1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_CTX_set_max_proto_version (SSL_get0(ssl, 1), TLS1_1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "ssl-set-min-proto-version"
+spelling = "SSL_set_min_proto_version(x, TLS1_1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "int SSL_set_min_proto_version("
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_set_min_proto_version(SSL_get0(ssl, 1), TLS1_1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_set_min_proto_version(
+            SSL_get0(ssl, 1),
+            TLS1_1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_set_min_proto_version (SSL_get0(ssl, 1), TLS1_1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "ssl-set-max-proto-version"
+spelling = "SSL_set_max_proto_version(x, TLS1_1_VERSION)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_min_proto_version.pod"
+quote = "int SSL_set_max_proto_version("
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_set_max_proto_version(SSL_get0(ssl, 1), TLS1_1_VERSION);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!SSL_set_max_proto_version(
+            SSL_get0(ssl, 1),
+            TLS1_1_VERSION  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) SSL_set_max_proto_version (SSL_get0(ssl, 1), TLS1_1_VERSION); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "no-sslv3"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv3)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_SSLv3"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_SSLv3);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_SSLv3);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-tlsv1"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_TLSv1"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_TLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_TLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-tlsv1_1"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_1)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_TLSv1_1"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_TLSv1_1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_TLSv1_1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-tlsv1_2"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_2)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_TLSv1_2"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_TLSv1_2);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_TLSv1_2);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-tlsv1_3"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_3)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_TLSv1_3"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_TLSv1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_TLSv1_3);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_TLSv1_3);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-dtlsv1"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_DTLSv1)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_DTLSv1"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_DTLSv1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_DTLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_DTLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "no-dtlsv1_2"
+spelling = "SSL_CTX_set_options(ctx, SSL_OP_NO_DTLSv1_2)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_OP_NO_DTLSv1_2"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_set_options(ctx, SSL_OP_NO_DTLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_set_options(ctx,
+        SSL_OP_ALL |
+        SSL_OP_NO_DTLSv1_2);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_set_options(ssl, SSL_OP_CIPHER_SERVER_PREFERENCE | SSL_OP_NO_DTLSv1_2);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "clear-no-tlsv1"
+spelling = "SSL_CTX_clear_options(ctx, SSL_OP_NO_TLSv1)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_set_options.pod"
+quote = "SSL_CTX_clear_options()"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_CTX_clear_options(ctx, SSL_OP_NO_TLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    SSL_clear_options(
+        ssl,
+        SSL_OP_NO_TLSv1);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-sslv3_method"
+spelling = "SSL_CTX_new(SSLv3_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "SSLv3_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(SSLv3_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        SSLv3_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-sslv3_server_method"
+spelling = "SSL_CTX_new(SSLv3_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "SSLv3_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(SSLv3_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        SSLv3_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-sslv3_client_method"
+spelling = "SSL_CTX_new(SSLv3_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "SSLv3_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(SSLv3_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        SSLv3_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_method"
+spelling = "SSL_CTX_new(TLSv1_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_server_method"
+spelling = "SSL_CTX_new(TLSv1_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_client_method"
+spelling = "SSL_CTX_new(TLSv1_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_1_method"
+spelling = "SSL_CTX_new(TLSv1_1_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_1_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_1_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_1_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_1_server_method"
+spelling = "SSL_CTX_new(TLSv1_1_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_1_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_1_client_method"
+spelling = "SSL_CTX_new(TLSv1_1_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_1_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_2_method"
+spelling = "SSL_CTX_new(TLSv1_2_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_2_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_2_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_2_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_2_server_method"
+spelling = "SSL_CTX_new(TLSv1_2_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_2_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_2_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_2_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-tlsv1_2_client_method"
+spelling = "SSL_CTX_new(TLSv1_2_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "TLSv1_2_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(TLSv1_2_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        TLSv1_2_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_method"
+spelling = "SSL_CTX_new(DTLSv1_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_server_method"
+spelling = "SSL_CTX_new(DTLSv1_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_client_method"
+spelling = "SSL_CTX_new(DTLSv1_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_2_method"
+spelling = "SSL_CTX_new(DTLSv1_2_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_2_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_2_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_2_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_2_server_method"
+spelling = "SSL_CTX_new(DTLSv1_2_server_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_2_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_2_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_2_server_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-dtlsv1_2_client_method"
+spelling = "SSL_CTX_new(DTLSv1_2_client_method())"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CTX_new.pod"
+quote = "DTLSv1_2_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CTX_new(DTLSv1_2_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    const SSL_METHOD *meth =
+        DTLSv1_2_client_method();
+    return SSL_CTX_new(meth) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf-minprotocol-tlsv1"
+spelling = "SSL_CONF_cmd(cctx, \"MinProtocol\", \"TLSv1\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "SSL_CONF_cmd(ctx, \"MinProtocol\", \"TLSv1\");"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "MinProtocol", "TLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "MinProtocol",
+        "TLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf-maxprotocol-tlsv1.1"
+spelling = "SSL_CONF_cmd(cctx, \"MaxProtocol\", \"TLSv1.1\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "=item B<MaxProtocol>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "MaxProtocol", "TLSv1.1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "MaxProtocol",
+        "TLSv1.1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf-protocol-all--sslv3"
+spelling = "SSL_CONF_cmd(cctx, \"Protocol\", \"ALL,-SSLv3\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "SSL_CONF_cmd(ctx, \"Protocol\", \"ALL,-SSLv3\");"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "Protocol", "ALL,-SSLv3");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "Protocol",
+        "ALL,-SSLv3");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "conf-protocol--all-tlsv1.2"
+spelling = "SSL_CONF_cmd(cctx, \"Protocol\", \"-ALL,TLSv1.2\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "SSL_CONF_cmd(ctx, \"Protocol\", \"-ALL,TLSv1.2\");"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "Protocol", "-ALL,TLSv1.2");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "Protocol",
+        "-ALL,TLSv1.2");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf-minprotocol-dtlsv1"
+spelling = "SSL_CONF_cmd(cctx, \"MinProtocol\", \"DTLSv1\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<DTLSv1>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "MinProtocol", "DTLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "MinProtocol",
+        "DTLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf--min_protocol-tlsv1"
+spelling = "SSL_CONF_cmd(cctx, \"-min_protocol\", \"TLSv1\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "=item B<-min_protocol>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-min_protocol", "TLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "-min_protocol",
+        "TLSv1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf--max_protocol-tlsv1.1"
+spelling = "SSL_CONF_cmd(cctx, \"-max_protocol\", \"TLSv1.1\")"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-max_protocol>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-max_protocol", "TLSv1.1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(
+        ctx,
+        "-max_protocol",
+        "TLSv1.1");
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "conf-no_ssl3"
+spelling = "SSL_CONF_cmd(cctx, \"-no_ssl3\", NULL)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-no_ssl3>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-no_ssl3", NULL);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx,
+        "-no_ssl3", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "conf-no_tls1"
+spelling = "SSL_CONF_cmd(cctx, \"-no_tls1\", NULL)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-no_tls1>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-no_tls1", NULL);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx,
+        "-no_tls1", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "conf-no_tls1_1"
+spelling = "SSL_CONF_cmd(cctx, \"-no_tls1_1\", NULL)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-no_tls1_1>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-no_tls1_1", NULL);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx,
+        "-no_tls1_1", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "conf-no_tls1_2"
+spelling = "SSL_CONF_cmd(cctx, \"-no_tls1_2\", NULL)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-no_tls1_2>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-no_tls1_2", NULL);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx,
+        "-no_tls1_2", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "conf-no_tls1_3"
+spelling = "SSL_CONF_cmd(cctx, \"-no_tls1_3\", NULL)"
+source = "https://github.com/openssl/openssl/blob/4ec9ca5712f071224c6acc9a14a0dc8eadb363e0/doc/man3/SSL_CONF_cmd.pod"
+quote = "B<-no_tls1_3>"
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx, "-no_tls1_3", NULL);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <openssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return SSL_CONF_cmd(ctx,
+        "-no_tls1_3", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "curl-sslv2"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_SSLv2)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_SSLv2"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_SSLv2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "SSLv2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_SSLv2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "SSLv2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-sslv3"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_SSLv3)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_SSLv3"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_SSLv3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_SSLv3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-tlsv1"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_TLSv1"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_TLSv1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_TLSv1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-tlsv1_0"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_0)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_TLSv1_0"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_TLSv1_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_TLSv1_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-tlsv1_1"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_1)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_TLSv1_1"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_TLSv1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_TLSv1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-tlsv1_2"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_TLSv1_2"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_TLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_TLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-tlsv1_3"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_3)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_TLSv1_3"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_TLSv1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_TLSv1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-max_tlsv1_0"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_MAX_TLSv1_0)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_MAX_TLSv1_0"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_MAX_TLSv1_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_MAX_TLSv1_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-max_tlsv1_1"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_MAX_TLSv1_1)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_MAX_TLSv1_1"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_MAX_TLSv1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_MAX_TLSv1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-max_tlsv1_2"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_MAX_TLSv1_2)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_MAX_TLSv1_2"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_MAX_TLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_MAX_TLSv1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "curl-max_tlsv1_3"
+spelling = "curl_easy_setopt(h, CURLOPT_SSLVERSION, CURL_SSLVERSION_MAX_TLSv1_3)"
+source = "https://github.com/curl/curl/blob/b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a/docs/libcurl/opts/CURLOPT_SSLVERSION.md"
+quote = "## CURL_SSLVERSION_MAX_TLSv1_3"
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx, CURLOPT_SSLVERSION, (long)CURL_SSLVERSION_MAX_TLSv1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "fetch.c"
+snippet = '''
+#include <curl/curl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return curl_easy_setopt(ctx,
+        CURLOPT_SSLVERSION,
+        CURL_SSLVERSION_MAX_TLSv1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "fetch.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-minor-0"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_min_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_0  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-minor-1"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_min_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_1  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-minor-2"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_min_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_2  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-minor-3"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_min_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_3  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-tls1_2"
+spelling = "mbedtls_ssl_conf_min_tls_version(conf, MBEDTLS_SSL_VERSION_TLS1_2)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/107ea89daaefb9867ea9121002fbbdf926780e98/include/mbedtls/ssl.h"
+quote = "MBEDTLS_SSL_VERSION_TLS1_2"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_tls_version(ctx, MBEDTLS_SSL_VERSION_TLS1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_tls_version(
+            ctx,
+            MBEDTLS_SSL_VERSION_TLS1_2  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_tls_version (ctx, MBEDTLS_SSL_VERSION_TLS1_2); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-min-tls1_3"
+spelling = "mbedtls_ssl_conf_min_tls_version(conf, MBEDTLS_SSL_VERSION_TLS1_3)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/107ea89daaefb9867ea9121002fbbdf926780e98/include/mbedtls/ssl.h"
+quote = "MBEDTLS_SSL_VERSION_TLS1_3"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_min_tls_version(ctx, MBEDTLS_SSL_VERSION_TLS1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_min_tls_version(
+            ctx,
+            MBEDTLS_SSL_VERSION_TLS1_3  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_min_tls_version (ctx, MBEDTLS_SSL_VERSION_TLS1_3); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-minor-0"
+spelling = "mbedtls_ssl_conf_max_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_max_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_0  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_0); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-minor-1"
+spelling = "mbedtls_ssl_conf_max_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_max_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_1  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_1); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-minor-2"
+spelling = "mbedtls_ssl_conf_max_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_max_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_2  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-minor-3"
+spelling = "mbedtls_ssl_conf_max_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "void mbedtls_ssl_conf_max_version(mbedtls_ssl_config *conf, int major, int minor);"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_version(
+            ctx,
+            MBEDTLS_SSL_MAJOR_VERSION_3,
+            MBEDTLS_SSL_MINOR_VERSION_3  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 8, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_version (ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-tls1_2"
+spelling = "mbedtls_ssl_conf_max_tls_version(conf, MBEDTLS_SSL_VERSION_TLS1_2)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/107ea89daaefb9867ea9121002fbbdf926780e98/include/mbedtls/ssl.h"
+quote = "MBEDTLS_SSL_VERSION_TLS1_2"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_tls_version(ctx, MBEDTLS_SSL_VERSION_TLS1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_tls_version(
+            ctx,
+            MBEDTLS_SSL_VERSION_TLS1_2  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_tls_version (ctx, MBEDTLS_SSL_VERSION_TLS1_2); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-max-tls1_3"
+spelling = "mbedtls_ssl_conf_max_tls_version(conf, MBEDTLS_SSL_VERSION_TLS1_3)"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/107ea89daaefb9867ea9121002fbbdf926780e98/include/mbedtls/ssl.h"
+quote = "MBEDTLS_SSL_VERSION_TLS1_3"
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return mbedtls_ssl_conf_max_tls_version(ctx, MBEDTLS_SSL_VERSION_TLS1_3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!mbedtls_ssl_conf_max_tls_version(
+            ctx,
+            MBEDTLS_SSL_VERSION_TLS1_3  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) mbedtls_ssl_conf_max_tls_version (ctx, MBEDTLS_SSL_VERSION_TLS1_3); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-dtls-minor-2"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2) with DTLS"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "With DTLS, use MBEDTLS_SSL_MINOR_VERSION_2 for DTLS 1.0"
+file = "dtls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    mbedtls_ssl_config_defaults(ctx, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_DATAGRAM, 0);
+    mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_2);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "dtls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mbedtls-dtls-minor-3"
+spelling = "mbedtls_ssl_conf_min_version(conf, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3) with DTLS"
+source = "https://github.com/Mbed-TLS/mbedtls/blob/5e146adef63b326b04282252639bebc2730939c6/include/mbedtls/ssl.h"
+quote = "With DTLS, use MBEDTLS_SSL_MINOR_VERSION_2 for DTLS 1.0"
+file = "dtls.c"
+snippet = '''
+#include <mbedtls/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    mbedtls_ssl_config_defaults(ctx, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_DATAGRAM, 0);
+    mbedtls_ssl_conf_min_version(ctx, MBEDTLS_SSL_MAJOR_VERSION_3, MBEDTLS_SSL_MINOR_VERSION_3);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "dtls.c", line = 6, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-tls1.0"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-TLS1.0\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-TLS1.0"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-TLS1.0", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-TLS1.0",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-TLS1.0", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-tls1.1"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-TLS1.1\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-TLS1.1"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-TLS1.1", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-TLS1.1",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-TLS1.1", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-tls1.2"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-TLS1.2\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-TLS1.2"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-TLS1.2", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-TLS1.2",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-TLS1.2", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-tls1.3"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-TLS1.3\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-TLS1.3"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-TLS1.3", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-TLS1.3",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-TLS1.3", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-dtls1.0"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-DTLS1.0\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-DTLS1.0"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-DTLS1.0", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-DTLS1.0",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-DTLS1.0", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-dtls1.2"
+spelling = "gnutls_priority_set_direct(s, \"NONE:+VERS-DTLS1.2\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "VERS-DTLS1.2"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-ALL:+VERS-DTLS1.2", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init(ctx,
+        "NORMAL:"
+        "+VERS-DTLS1.2",
+        0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_set_default_priority_append(ssl, "+VERS-DTLS1.2", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "gnutls-removed"
+spelling = "gnutls_priority_set_direct(s, \"SECURE128:-VERS-TLS1.0\", 0)"
+source = "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+quote = "SECURE128:-VERS-TLS1.0"
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_set_direct(ssl, "SECURE128:-VERS-TLS1.0", 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <gnutls/gnutls.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return gnutls_priority_init2(ctx, "NORMAL:!VERS-TLS1.0", 0, 0);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "wolfssl-min-sslv3"
+spelling = "wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_SSLV3)"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "WOLFSSL_SSLV3 ="
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_SSLV3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!wolfSSL_CTX_SetMinVersion(
+            ctx,
+            WOLFSSL_SSLV3  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) wolfSSL_CTX_SetMinVersion (ctx, WOLFSSL_SSLV3); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_SetMinVersion(ssl, WOLFSSL_SSLV3);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "wolfssl-min-tlsv1"
+spelling = "wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1)"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "WOLFSSL_TLSV1 ="
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!wolfSSL_CTX_SetMinVersion(
+            ctx,
+            WOLFSSL_TLSV1  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) wolfSSL_CTX_SetMinVersion (ctx, WOLFSSL_TLSV1); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_SetMinVersion(ssl, WOLFSSL_TLSV1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "wolfssl-min-tlsv1_1"
+spelling = "wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1_1)"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "WOLFSSL_TLSV1_1 ="
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!wolfSSL_CTX_SetMinVersion(
+            ctx,
+            WOLFSSL_TLSV1_1  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) wolfSSL_CTX_SetMinVersion (ctx, WOLFSSL_TLSV1_1); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_SetMinVersion(ssl, WOLFSSL_TLSV1_1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "wolfssl-min-tlsv1_2"
+spelling = "wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1_2)"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "WOLFSSL_TLSV1_2 ="
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!wolfSSL_CTX_SetMinVersion(
+            ctx,
+            WOLFSSL_TLSV1_2  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) wolfSSL_CTX_SetMinVersion (ctx, WOLFSSL_TLSV1_2); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_SetMinVersion(ssl, WOLFSSL_TLSV1_2);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "wolfssl-setversion"
+spelling = "wolfSSL_SetVersion(ssl, WOLFSSL_TLSV1)"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "ret = wolfSSL_SetVersion(ssl, WOLFSSL_TLSV1);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_SetVersion(ssl, WOLFSSL_TLSV1);
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    if (!wolfSSL_SetVersion(
+            ssl,
+            WOLFSSL_TLSV1  /* set here */
+        ))
+        return -1;
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 7, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.hpp"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    /* the oldest peer */ (void) wolfSSL_SetVersion (ssl, WOLFSSL_TLSV1); // see the manual
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.hpp", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfsslv3_server_method"
+spelling = "wolfSSL_CTX_new(wolfSSLv3_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfSSLv3_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfSSLv3_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfSSLv3_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfsslv3_client_method"
+spelling = "wolfSSL_CTX_new(wolfSSLv3_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfSSLv3_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfSSLv3_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfSSLv3_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_server_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_client_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_1_server_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_1_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_1_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_1_client_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_1_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_1_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_2_server_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_2_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_2_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_2_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_2_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_2_client_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_2_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_2_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_2_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_2_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_3_server_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_3_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_3_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_3_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_3_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolftlsv1_3_client_method"
+spelling = "wolfSSL_CTX_new(wolfTLSv1_3_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfTLSv1_3_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfTLSv1_3_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfTLSv1_3_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfdtlsv1_server_method"
+spelling = "wolfSSL_CTX_new(wolfDTLSv1_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfDTLSv1_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfDTLSv1_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfDTLSv1_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfdtlsv1_client_method"
+spelling = "wolfSSL_CTX_new(wolfDTLSv1_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfDTLSv1_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfDTLSv1_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfDTLSv1_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfdtlsv1_2_server_method"
+spelling = "wolfSSL_CTX_new(wolfDTLSv1_2_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfDTLSv1_2_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfDTLSv1_2_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfDTLSv1_2_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfdtlsv1_3_server_method"
+spelling = "wolfSSL_CTX_new(wolfDTLSv1_3_server_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfDTLSv1_3_server_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfDTLSv1_3_server_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfDTLSv1_3_server_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "method-wolfdtlsv1_3_client_method"
+spelling = "wolfSSL_CTX_new(wolfDTLSv1_3_client_method())"
+source = "https://github.com/wolfSSL/wolfssl/blob/bdd62314f00fca0e216bf8c963c8eeff6327e0cb/doc/dox_comments/header_files/ssl.h"
+quote = "wolfDTLSv1_3_client_method(void);"
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    return wolfSSL_CTX_new(wolfDTLSv1_3_client_method()) != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 5, version = "DTLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "tls.c"
+snippet = '''
+#include <wolfssl/ssl.h>
+
+int configure(void *ctx, void *ssl)
+{
+    WOLFSSL_METHOD *meth =
+        wolfDTLSv1_3_client_method();
+    return meth != 0;
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "tls.c", line = 6, version = "DTLSv1.3", banned = false}}]}
+
+[[ecosystems]]
+ecosystem = "services"
+scope = "The protocol version in the settings of services that have a grammar of their own: Redis tls-protocols, Mosquitto tls_version and bridge_tls_version, MongoDB disabledProtocols and its command line form, stunnel sslVersion* and options = NO_*, lighttpd ssl-conf-cmd and use-sslv3, Grafana min_tls_version, Prometheus and its exporters min_version and max_version, Kubernetes --tls-min-version and tlsMinVersion, Consul tls_min_version in JSON and HCL, NATS min_version, CouchDB tls_versions, Hitch tls-protos, HAProxy force-* and no-* and ssl-min-ver, ejabberd protocol_options, PostgreSQL ssl_min|max_protocol_version. A minimum gives the version it names and the deprecated ones above it. Read as well, by row 1020, with its tests and not here: vsftpd, Cyrus, Squid, SCHANNEL, .NET, Cassandra, RabbitMQ, Exim, ProFTPD, Asterisk, OpenLDAP, Terraform; nginx, Apache, Postfix, Dovecot, Envoy, Traefik. Not covered: MySQL tls-version with a hyphen and admin_tls_version (no page could be read), a flag in a shell script, a systemd unit (not opened), a value from the environment, Apache Traffic Server records.config and FreeRADIUS files without an extension (not opened), the default when nothing is set."
+
+[[ecosystems.spellings]]
+id = "redis-tlsv1"
+spelling = "tls-protocols \"TLSv1\""
+source = "https://github.com/redis/redis/blob/74b289a0e12f9f65a6daeec6a66cadc76792f644/redis.conf"
+quote = "\"TLSv1\""
+file = "redis.conf"
+snippet = '''
+tls-port 6379
+tls-protocols "TLSv1"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "redis.conf"
+snippet = '''
+# TLS
+tls-protocols tlsv1
+tls-ciphers DEFAULT
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "redis-tlsv1.1"
+spelling = "tls-protocols \"TLSv1.1\""
+source = "https://github.com/redis/redis/blob/74b289a0e12f9f65a6daeec6a66cadc76792f644/redis.conf"
+quote = "\"TLSv1.1\""
+file = "redis.conf"
+snippet = '''
+tls-port 6379
+tls-protocols "TLSv1.1"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "redis.conf"
+snippet = '''
+# TLS
+tls-protocols tlsv1.1
+tls-ciphers DEFAULT
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "redis-tlsv1.2"
+spelling = "tls-protocols \"TLSv1.2\""
+source = "https://github.com/redis/redis/blob/74b289a0e12f9f65a6daeec6a66cadc76792f644/redis.conf"
+quote = "\"TLSv1.2\""
+file = "redis.conf"
+snippet = '''
+tls-port 6379
+tls-protocols "TLSv1.2"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "redis.conf"
+snippet = '''
+# TLS
+tls-protocols tlsv1.2
+tls-ciphers DEFAULT
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "redis-tlsv1.3"
+spelling = "tls-protocols \"TLSv1.3\""
+source = "https://github.com/redis/redis/blob/74b289a0e12f9f65a6daeec6a66cadc76792f644/redis.conf"
+quote = "\"TLSv1.3\""
+file = "redis.conf"
+snippet = '''
+tls-port 6379
+tls-protocols "TLSv1.3"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "redis.conf"
+snippet = '''
+# TLS
+tls-protocols tlsv1.3
+tls-ciphers DEFAULT
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "redis-two"
+spelling = "tls-protocols \"TLSv1.2 TLSv1.3\""
+source = "https://github.com/redis/redis/blob/74b289a0e12f9f65a6daeec6a66cadc76792f644/redis.conf"
+quote = "tls-protocols \"TLSv1.2 TLSv1.3\""
+file = "redis.conf"
+snippet = '''
+tls-protocols "TLSv1.2 TLSv1.3"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 1, version = "TLSv1.2", banned = false}}, {at = "evidence.protocols", match = {path = "redis.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "redis.conf"
+snippet = '''
+port 0
+tls-protocols 'TLSv1.3 TLSv1.2'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.2", banned = false}}, {at = "evidence.protocols", match = {path = "redis.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-1.1"
+spelling = "tls_version tlsv1.1"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the minimum version of the TLS protocol to be used for this listener."
+file = "mosquitto.conf"
+snippet = '''
+listener 8883
+certfile /c.pem
+tls_version tlsv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+tls_version   tlsv1.1
+listener 8883
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-bridge-1.1"
+spelling = "bridge_tls_version tlsv1.1"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the version of the TLS protocol to be used for this bridge."
+file = "mosquitto.conf"
+snippet = '''
+connection up
+address a.example:8883
+bridge_tls_version tlsv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+bridge_tls_version tlsv1.1
+connection up
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-1.2"
+spelling = "tls_version tlsv1.2"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the minimum version of the TLS protocol to be used for this listener."
+file = "mosquitto.conf"
+snippet = '''
+listener 8883
+certfile /c.pem
+tls_version tlsv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+tls_version   tlsv1.2
+listener 8883
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-bridge-1.2"
+spelling = "bridge_tls_version tlsv1.2"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the version of the TLS protocol to be used for this bridge."
+file = "mosquitto.conf"
+snippet = '''
+connection up
+address a.example:8883
+bridge_tls_version tlsv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+bridge_tls_version tlsv1.2
+connection up
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-1.3"
+spelling = "tls_version tlsv1.3"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the minimum version of the TLS protocol to be used for this listener."
+file = "mosquitto.conf"
+snippet = '''
+listener 8883
+certfile /c.pem
+tls_version tlsv1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+tls_version   tlsv1.3
+listener 8883
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mosquitto-bridge-1.3"
+spelling = "bridge_tls_version tlsv1.3"
+source = "https://github.com/eclipse-mosquitto/mosquitto/blob/a196c2b244f248072a6b3ac8fb3f00ce0ff63dea/man/mosquitto.conf.5.xml"
+quote = "Configure the version of the TLS protocol to be used for this bridge."
+file = "mosquitto.conf"
+snippet = '''
+connection up
+address a.example:8883
+bridge_tls_version tlsv1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mosquitto.conf"
+snippet = '''
+bridge_tls_version tlsv1.3
+connection up
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mosquitto.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "mongodb-tls1_0"
+spelling = "disabledProtocols: TLS1_0"
+source = "https://www.mongodb.com/docs/manual/reference/configuration-options/"
+quote = "Prevents a MongoDB server running with TLS from accepting incoming connections that use a specific protocol or protocols."
+file = "mongod.conf"
+snippet = '''
+net:
+  tls:
+    mode: requireTLS
+    disabledProtocols: TLS1_0
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.conf", line = 4, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mongod.yaml"
+snippet = '''
+net:
+  tls:
+    disabledProtocols: "TLS1_0"
+    mode: requireTLS
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.yaml", line = 3, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "compose.yaml"
+snippet = '''
+services:
+  db:
+    command: mongod --tlsMode requireTLS --tlsDisabledProtocols TLS1_0
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "compose.yaml", line = 3, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "mongodb-tls1_1"
+spelling = "disabledProtocols: TLS1_1"
+source = "https://www.mongodb.com/docs/manual/reference/configuration-options/"
+quote = "Prevents a MongoDB server running with TLS from accepting incoming connections that use a specific protocol or protocols."
+file = "mongod.conf"
+snippet = '''
+net:
+  tls:
+    mode: requireTLS
+    disabledProtocols: TLS1_1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.conf", line = 4, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mongod.yaml"
+snippet = '''
+net:
+  tls:
+    disabledProtocols: "TLS1_1"
+    mode: requireTLS
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.yaml", line = 3, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "compose.yaml"
+snippet = '''
+services:
+  db:
+    command: mongod --tlsMode requireTLS --tlsDisabledProtocols TLS1_1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "compose.yaml", line = 3, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "mongodb-tls1_2"
+spelling = "disabledProtocols: TLS1_2"
+source = "https://www.mongodb.com/docs/manual/reference/configuration-options/"
+quote = "Prevents a MongoDB server running with TLS from accepting incoming connections that use a specific protocol or protocols."
+file = "mongod.conf"
+snippet = '''
+net:
+  tls:
+    mode: requireTLS
+    disabledProtocols: TLS1_2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.conf", line = 4, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mongod.yaml"
+snippet = '''
+net:
+  tls:
+    disabledProtocols: "TLS1_2"
+    mode: requireTLS
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.yaml", line = 3, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "compose.yaml"
+snippet = '''
+services:
+  db:
+    command: mongod --tlsMode requireTLS --tlsDisabledProtocols TLS1_2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "compose.yaml", line = 3, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "mongodb-tls1_3"
+spelling = "disabledProtocols: TLS1_3"
+source = "https://www.mongodb.com/docs/manual/reference/configuration-options/"
+quote = "Prevents a MongoDB server running with TLS from accepting incoming connections that use a specific protocol or protocols."
+file = "mongod.conf"
+snippet = '''
+net:
+  tls:
+    mode: requireTLS
+    disabledProtocols: TLS1_3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.conf", line = 4, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "mongod.yaml"
+snippet = '''
+net:
+  tls:
+    disabledProtocols: "TLS1_3"
+    mode: requireTLS
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "mongod.yaml", line = 3, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "compose.yaml"
+snippet = '''
+services:
+  db:
+    command: mongod --tlsMode requireTLS --tlsDisabledProtocols TLS1_3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "compose.yaml", line = 3, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "stunnel-no-sslv2"
+spelling = "options = NO_SSLv2"
+source = "https://github.com/mtrojnar/stunnel/blob/1c06022093a4eb60aa1754fecbc68b37610d4b4d/doc/stunnel.pod.in"
+quote = "options = NO_SSLv2"
+file = "stunnel.conf"
+snippet = '''
+[imaps]
+accept = 993
+options = NO_SSLv2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 3, version = "SSLv2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "stunnel.conf"
+snippet = '''
+options=NO_SSLv2
+options = SINGLE_DH_USE
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 1, version = "SSLv2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "stunnel-no-sslv3"
+spelling = "options = NO_SSLv3"
+source = "https://github.com/mtrojnar/stunnel/blob/1c06022093a4eb60aa1754fecbc68b37610d4b4d/doc/stunnel.pod.in"
+quote = "options = NO_SSLv3"
+file = "stunnel.conf"
+snippet = '''
+[imaps]
+accept = 993
+options = NO_SSLv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 3, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "stunnel.conf"
+snippet = '''
+options=NO_SSLv3
+options = SINGLE_DH_USE
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 1, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "stunnel-sslversion"
+spelling = "sslVersion = TLSv1.1"
+source = "https://github.com/mtrojnar/stunnel/blob/1c06022093a4eb60aa1754fecbc68b37610d4b4d/doc/stunnel.pod.in"
+quote = "=item B<sslVersion> = SSL_VERSION"
+file = "stunnel.conf"
+snippet = '''
+[imaps]
+accept = 993
+sslVersion = TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "stunnel.conf"
+snippet = '''
+sslVersion=TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "stunnel-sslversionmin"
+spelling = "sslVersionMin = TLSv1.1"
+source = "https://github.com/mtrojnar/stunnel/blob/1c06022093a4eb60aa1754fecbc68b37610d4b4d/doc/stunnel.pod.in"
+quote = "=item B<sslVersionMin> = SSL_VERSION"
+file = "stunnel.conf"
+snippet = '''
+[imaps]
+accept = 993
+sslVersionMin = TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "stunnel.conf"
+snippet = '''
+sslVersionMin=TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "stunnel-sslversionmax"
+spelling = "sslVersionMax = TLSv1.1"
+source = "https://github.com/mtrojnar/stunnel/blob/1c06022093a4eb60aa1754fecbc68b37610d4b4d/doc/stunnel.pod.in"
+quote = "=item B<sslVersionMax> = SSL_VERSION"
+file = "stunnel.conf"
+snippet = '''
+[imaps]
+accept = 993
+sslVersionMax = TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "stunnel.conf"
+snippet = '''
+sslVersionMax=TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "stunnel.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "lighttpd-min"
+spelling = "ssl.openssl.ssl-conf-cmd = (\"MinProtocol\" => \"TLSv1.2\")"
+source = "https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL"
+quote = "ssl.openssl.ssl-conf-cmd = (\"MinProtocol\" => \"TLSv1.2\""
+file = "lighttpd.conf"
+snippet = '''
+ssl.openssl.ssl-conf-cmd = ("MinProtocol" => "TLSv1.2")
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "lighttpd.conf"
+snippet = '''
+$SERVER["socket"] == ":443" {
+  ssl.openssl.ssl-conf-cmd = (
+    "CipherString" => "HIGH",
+    "MinProtocol" => "TLSv1.2"
+  )
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 4, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "lighttpd-protocol"
+spelling = "ssl.openssl.ssl-conf-cmd = (\"Protocol\" => \"-ALL, TLSv1.2\")"
+source = "https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL"
+quote = "\"Protocol\" => \"-ALL, TLSv1.2\""
+file = "lighttpd.conf"
+snippet = '''
+ssl.openssl.ssl-conf-cmd = ("Protocol" => "-ALL, TLSv1.2")
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "lighttpd.conf"
+snippet = '''
+ssl.openssl.ssl-conf-cmd += ("Options" => "-ServerPreference",
+  "Protocol" => "-ALL, TLSv1.2")
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "lighttpd-sslv3"
+spelling = "ssl.use-sslv3 = \"enable\""
+source = "https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL"
+quote = "enable/disable use of SSL version 3"
+file = "lighttpd.conf"
+snippet = '''
+ssl.engine = "enable"
+ssl.use-sslv3 = "enable"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "lighttpd-sslv3-off"
+spelling = "ssl.use-sslv3 = \"disable\""
+source = "https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL"
+quote = "enable/disable use of SSL version 3"
+file = "lighttpd.conf"
+snippet = '''
+ssl.engine = "enable"
+ssl.use-sslv3 = "disable"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "lighttpd.conf", line = 2, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "grafana-1.2"
+spelling = "min_tls_version = \"TLS1.2\""
+source = "https://github.com/grafana/grafana/blob/b58701869e1a11b696010a6f28bd96b68a2cf0d0/conf/defaults.ini"
+quote = "Accepted values are: TLS1.2, TLS1.3."
+file = "grafana.ini"
+snippet = '''
+[server]
+protocol = https
+min_tls_version = "TLS1.2"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "grafana.ini", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "grafana.ini"
+snippet = '''
+[server]
+min_tls_version=TLS1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "grafana.ini", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "grafana-1.3"
+spelling = "min_tls_version = \"TLS1.3\""
+source = "https://github.com/grafana/grafana/blob/b58701869e1a11b696010a6f28bd96b68a2cf0d0/conf/defaults.ini"
+quote = "Accepted values are: TLS1.2, TLS1.3."
+file = "grafana.ini"
+snippet = '''
+[server]
+protocol = https
+min_tls_version = "TLS1.3"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "grafana.ini", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "grafana.ini"
+snippet = '''
+[server]
+min_tls_version=TLS1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "grafana.ini", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-min-10"
+spelling = "min_version: TLS10"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS10 (TLS 1.0)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      min_version: TLS10
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  min_version: "TLS10"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-max-10"
+spelling = "max_version: TLS10"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS10 (TLS 1.0)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      max_version: TLS10
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  max_version: "TLS10"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-flag-10"
+spelling = "--tls-min-version=VersionTLS10"
+source = "https://github.com/kubernetes/website/blob/81debb72f289c738b6324427c7337265b8f4686d/content/en/docs/reference/command-line-tools-reference/kube-apiserver.md"
+quote = "VersionTLS10"
+file = "kube-apiserver.yaml"
+snippet = '''
+spec:
+  containers:
+  - command:
+    - kube-apiserver
+    - --tls-min-version=VersionTLS10
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kube-apiserver.yaml", line = 5, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "kube-apiserver.yaml", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pod.json"
+snippet = '''
+{"spec": {"containers": [{"args": [
+  "--tls-min-version", "VersionTLS10"]}]}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "pod.json", line = 2, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "pod.json", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "node.yaml"
+snippet = '''
+files:
+- content: kubelet --tls-min-version VersionTLS10 --v=2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "node.yaml", line = 2, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "node.yaml", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "consul-1_0"
+spelling = "\"tls_min_version\": \"TLSv1_0\""
+source = "https://github.com/hashicorp/consul/blob/cddc6181264ad5909e2795ec5cd68a89fa3b2c99/website/content/docs/agent/config/config-files.mdx"
+quote = "`TLSv1_0`"
+file = "consul.json"
+snippet = '''
+{"tls": {"defaults": {
+  "tls_min_version": "TLSv1_0"
+}}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.json", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "consul.hcl"
+snippet = '''
+tls {
+  defaults {
+    tls_min_version = "TLSv1_0"
+  }
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.hcl", line = 3, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-min-11"
+spelling = "min_version: TLS11"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS11 (TLS"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      min_version: TLS11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  min_version: "TLS11"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-max-11"
+spelling = "max_version: TLS11"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS11 (TLS"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      max_version: TLS11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  max_version: "TLS11"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-flag-11"
+spelling = "--tls-min-version=VersionTLS11"
+source = "https://github.com/kubernetes/website/blob/81debb72f289c738b6324427c7337265b8f4686d/content/en/docs/reference/command-line-tools-reference/kube-apiserver.md"
+quote = "VersionTLS11"
+file = "kube-apiserver.yaml"
+snippet = '''
+spec:
+  containers:
+  - command:
+    - kube-apiserver
+    - --tls-min-version=VersionTLS11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kube-apiserver.yaml", line = 5, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pod.json"
+snippet = '''
+{"spec": {"containers": [{"args": [
+  "--tls-min-version", "VersionTLS11"]}]}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "pod.json", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "node.yaml"
+snippet = '''
+files:
+- content: kubelet --tls-min-version VersionTLS11 --v=2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "node.yaml", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "consul-1_1"
+spelling = "\"tls_min_version\": \"TLSv1_1\""
+source = "https://github.com/hashicorp/consul/blob/cddc6181264ad5909e2795ec5cd68a89fa3b2c99/website/content/docs/agent/config/config-files.mdx"
+quote = "`TLSv1_1`"
+file = "consul.json"
+snippet = '''
+{"tls": {"defaults": {
+  "tls_min_version": "TLSv1_1"
+}}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.json", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "consul.hcl"
+snippet = '''
+tls {
+  defaults {
+    tls_min_version = "TLSv1_1"
+  }
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.hcl", line = 3, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-min-12"
+spelling = "min_version: TLS12"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS12 (TLS 1.2)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      min_version: TLS12
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  min_version: "TLS12"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-max-12"
+spelling = "max_version: TLS12"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS12 (TLS 1.2)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      max_version: TLS12
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  max_version: "TLS12"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-flag-12"
+spelling = "--tls-min-version=VersionTLS12"
+source = "https://github.com/kubernetes/website/blob/81debb72f289c738b6324427c7337265b8f4686d/content/en/docs/reference/command-line-tools-reference/kube-apiserver.md"
+quote = "VersionTLS12"
+file = "kube-apiserver.yaml"
+snippet = '''
+spec:
+  containers:
+  - command:
+    - kube-apiserver
+    - --tls-min-version=VersionTLS12
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kube-apiserver.yaml", line = 5, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pod.json"
+snippet = '''
+{"spec": {"containers": [{"args": [
+  "--tls-min-version", "VersionTLS12"]}]}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "pod.json", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "node.yaml"
+snippet = '''
+files:
+- content: kubelet --tls-min-version VersionTLS12 --v=2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "node.yaml", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "consul-1_2"
+spelling = "\"tls_min_version\": \"TLSv1_2\""
+source = "https://github.com/hashicorp/consul/blob/cddc6181264ad5909e2795ec5cd68a89fa3b2c99/website/content/docs/agent/config/config-files.mdx"
+quote = "`TLSv1_2`"
+file = "consul.json"
+snippet = '''
+{"tls": {"defaults": {
+  "tls_min_version": "TLSv1_2"
+}}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.json", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "consul.hcl"
+snippet = '''
+tls {
+  defaults {
+    tls_min_version = "TLSv1_2"
+  }
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.hcl", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-min-13"
+spelling = "min_version: TLS13"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS13 (TLS 1.3)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      min_version: TLS13
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  min_version: "TLS13"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "prometheus-max-13"
+spelling = "max_version: TLS13"
+source = "https://github.com/prometheus/prometheus/blob/7086161a93b262aa0949dbf2aba15a5a7b13e0a3/docs/configuration/configuration.md"
+quote = "TLS13 (TLS 1.3)"
+file = "prometheus.yml"
+snippet = '''
+scrape_configs:
+  - job_name: a
+    tls_config:
+      max_version: TLS13
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "prometheus.yml", line = 4, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "web-config.yml"
+snippet = '''
+tls_server_config:
+  cert_file: a.pem
+  max_version: "TLS13"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "web-config.yml", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-flag-13"
+spelling = "--tls-min-version=VersionTLS13"
+source = "https://github.com/kubernetes/website/blob/81debb72f289c738b6324427c7337265b8f4686d/content/en/docs/reference/command-line-tools-reference/kube-apiserver.md"
+quote = "VersionTLS13"
+file = "kube-apiserver.yaml"
+snippet = '''
+spec:
+  containers:
+  - command:
+    - kube-apiserver
+    - --tls-min-version=VersionTLS13
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kube-apiserver.yaml", line = 5, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "pod.json"
+snippet = '''
+{"spec": {"containers": [{"args": [
+  "--tls-min-version", "VersionTLS13"]}]}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "pod.json", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "node.yaml"
+snippet = '''
+files:
+- content: kubelet --tls-min-version VersionTLS13 --v=2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "node.yaml", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "consul-1_3"
+spelling = "\"tls_min_version\": \"TLSv1_3\""
+source = "https://github.com/hashicorp/consul/blob/cddc6181264ad5909e2795ec5cd68a89fa3b2c99/website/content/docs/agent/config/config-files.mdx"
+quote = "`TLSv1_3`"
+file = "consul.json"
+snippet = '''
+{"tls": {"defaults": {
+  "tls_min_version": "TLSv1_3"
+}}}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.json", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "consul.hcl"
+snippet = '''
+tls {
+  defaults {
+    tls_min_version = "TLSv1_3"
+  }
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "consul.hcl", line = 3, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "kubelet-config"
+spelling = "tlsMinVersion: VersionTLS11"
+source = "https://github.com/kubernetes/website/blob/81debb72f289c738b6324427c7337265b8f4686d/content/en/docs/reference/config-api/kubelet-config.v1beta1.md"
+quote = "tlsMinVersion"
+file = "kubelet-config.yaml"
+snippet = '''
+kind: KubeletConfiguration
+tlsMinVersion: VersionTLS11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kubelet-config.yaml", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "kubelet-config.yaml"
+snippet = '''
+tlsMinVersion: "VersionTLS11"
+kind: KubeletConfiguration
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "kubelet-config.yaml", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "nats-1.0"
+spelling = "tls { min_version: \"1.0\" }"
+source = "https://github.com/nats-io/nats.docs/blob/f115becf6563e3bbe16bb94cbf87bfceb84199c1/running-a-nats-service/configuration/securing_nats/tls.md"
+quote = "Minimum TLS version. Default is `\"1.2\"`."
+file = "nats-server.conf"
+snippet = '''
+port: 4222
+tls {
+  cert_file: "a.pem"
+  min_version: "1.0"
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 4, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "nats-server.conf", line = 4, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nats-server.conf"
+snippet = '''
+tls: { min_version: '1.0', cert_file: "a.pem" }
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 1, version = "TLSv1.0", banned = false}}, {at = "evidence.protocols", match = {path = "nats-server.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "nats-1.1"
+spelling = "tls { min_version: \"1.1\" }"
+source = "https://github.com/nats-io/nats.docs/blob/f115becf6563e3bbe16bb94cbf87bfceb84199c1/running-a-nats-service/configuration/securing_nats/tls.md"
+quote = "Minimum TLS version. Default is `\"1.2\"`."
+file = "nats-server.conf"
+snippet = '''
+port: 4222
+tls {
+  cert_file: "a.pem"
+  min_version: "1.1"
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 4, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nats-server.conf"
+snippet = '''
+tls: { min_version: '1.1', cert_file: "a.pem" }
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "nats-1.2"
+spelling = "tls { min_version: \"1.2\" }"
+source = "https://github.com/nats-io/nats.docs/blob/f115becf6563e3bbe16bb94cbf87bfceb84199c1/running-a-nats-service/configuration/securing_nats/tls.md"
+quote = "Minimum TLS version. Default is `\"1.2\"`."
+file = "nats-server.conf"
+snippet = '''
+port: 4222
+tls {
+  cert_file: "a.pem"
+  min_version: "1.2"
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 4, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nats-server.conf"
+snippet = '''
+tls: { min_version: '1.2', cert_file: "a.pem" }
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "nats-1.3"
+spelling = "tls { min_version: \"1.3\" }"
+source = "https://github.com/nats-io/nats.docs/blob/f115becf6563e3bbe16bb94cbf87bfceb84199c1/running-a-nats-service/configuration/securing_nats/tls.md"
+quote = "Minimum TLS version. Default is `\"1.2\"`."
+file = "nats-server.conf"
+snippet = '''
+port: 4222
+tls {
+  cert_file: "a.pem"
+  min_version: "1.3"
+}
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 4, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "nats-server.conf"
+snippet = '''
+tls: { min_version: '1.3', cert_file: "a.pem" }
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "nats-server.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "couchdb"
+spelling = "tls_versions = ['tlsv1.2']"
+source = "https://github.com/apache/couchdb/blob/6e5ad2a5c5479cb09722b4a7d13b3d59b7bb2a23/src/docs/src/config/http.rst"
+quote = "tls_versions = ['tlsv1.2']"
+file = "local.ini"
+snippet = '''
+[ssl]
+tls_versions = ['tlsv1.2']
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "local.ini", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "local.ini"
+snippet = '''
+[ssl]
+enable = true
+tls_versions = [ tlsv1, 'tlsv1.2' ]
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "local.ini", line = 3, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "hitch-sslv3"
+spelling = "tls-protos = SSLv3"
+source = "https://github.com/varnish/hitch/blob/c5c2e758508741e374164bd8c88b418d83b42706/hitch.conf.man.rst"
+quote = "Available tokens are SSLv3, TLSv1.0, TLSv1.1, TLSv1.2 and TLSv1.3."
+file = "hitch.conf"
+snippet = '''
+backend = "[127.0.0.1]:80"
+tls-protos = SSLv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "hitch.conf"
+snippet = '''
+tls-protos=SSLv3 TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 1, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-force-sslv3"
+spelling = "force-sslv3"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "force-sslv3 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem force-sslv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options force-sslv3 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl force-sslv3 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-no-sslv3"
+spelling = "no-sslv3"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "no-sslv3 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem no-sslv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options no-sslv3 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl no-sslv3 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-min-sslv3"
+spelling = "ssl-min-ver SSLv3"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "ssl-min-ver [ SSLv3 | TLSv1.0 | TLSv1.1 | TLSv1.2 | TLSv1.3 ]"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem ssl-min-ver SSLv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options ssl-min-ver SSLv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "SSLv3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "hitch-tlsv1.0"
+spelling = "tls-protos = TLSv1.0"
+source = "https://github.com/varnish/hitch/blob/c5c2e758508741e374164bd8c88b418d83b42706/hitch.conf.man.rst"
+quote = "Available tokens are SSLv3, TLSv1.0, TLSv1.1, TLSv1.2 and TLSv1.3."
+file = "hitch.conf"
+snippet = '''
+backend = "[127.0.0.1]:80"
+tls-protos = TLSv1.0
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "hitch.conf"
+snippet = '''
+tls-protos=TLSv1.0 TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 1, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-force-tlsv10"
+spelling = "force-tlsv10"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "force-tlsv10 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem force-tlsv10
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options force-tlsv10 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl force-tlsv10 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-no-tlsv10"
+spelling = "no-tlsv10"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "no-tlsv10 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem no-tlsv10
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options no-tlsv10 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl no-tlsv10 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-min-tlsv10"
+spelling = "ssl-min-ver TLSv1.0"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "ssl-min-ver [ SSLv3 | TLSv1.0 | TLSv1.1 | TLSv1.2 | TLSv1.3 ]"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem ssl-min-ver TLSv1.0
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options ssl-min-ver TLSv1.0
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "hitch-tlsv1.1"
+spelling = "tls-protos = TLSv1.1"
+source = "https://github.com/varnish/hitch/blob/c5c2e758508741e374164bd8c88b418d83b42706/hitch.conf.man.rst"
+quote = "Available tokens are SSLv3, TLSv1.0, TLSv1.1, TLSv1.2 and TLSv1.3."
+file = "hitch.conf"
+snippet = '''
+backend = "[127.0.0.1]:80"
+tls-protos = TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "hitch.conf"
+snippet = '''
+tls-protos=TLSv1.1 TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-force-tlsv11"
+spelling = "force-tlsv11"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "force-tlsv11 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem force-tlsv11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options force-tlsv11 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl force-tlsv11 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-no-tlsv11"
+spelling = "no-tlsv11"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "no-tlsv11 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem no-tlsv11
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options no-tlsv11 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl no-tlsv11 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-min-tlsv11"
+spelling = "ssl-min-ver TLSv1.1"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "ssl-min-ver [ SSLv3 | TLSv1.0 | TLSv1.1 | TLSv1.2 | TLSv1.3 ]"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem ssl-min-ver TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options ssl-min-ver TLSv1.1
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "hitch-tlsv1.2"
+spelling = "tls-protos = TLSv1.2"
+source = "https://github.com/varnish/hitch/blob/c5c2e758508741e374164bd8c88b418d83b42706/hitch.conf.man.rst"
+quote = "Available tokens are SSLv3, TLSv1.0, TLSv1.1, TLSv1.2 and TLSv1.3."
+file = "hitch.conf"
+snippet = '''
+backend = "[127.0.0.1]:80"
+tls-protos = TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "hitch.conf"
+snippet = '''
+tls-protos=TLSv1.2 TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-force-tlsv12"
+spelling = "force-tlsv12"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "force-tlsv12 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem force-tlsv12
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options force-tlsv12 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl force-tlsv12 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-no-tlsv12"
+spelling = "no-tlsv12"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "no-tlsv12 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem no-tlsv12
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options no-tlsv12 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl no-tlsv12 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-min-tlsv12"
+spelling = "ssl-min-ver TLSv1.2"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "ssl-min-ver [ SSLv3 | TLSv1.0 | TLSv1.1 | TLSv1.2 | TLSv1.3 ]"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem ssl-min-ver TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options ssl-min-ver TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "hitch-tlsv1.3"
+spelling = "tls-protos = TLSv1.3"
+source = "https://github.com/varnish/hitch/blob/c5c2e758508741e374164bd8c88b418d83b42706/hitch.conf.man.rst"
+quote = "Available tokens are SSLv3, TLSv1.0, TLSv1.1, TLSv1.2 and TLSv1.3."
+file = "hitch.conf"
+snippet = '''
+backend = "[127.0.0.1]:80"
+tls-protos = TLSv1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "hitch.conf"
+snippet = '''
+tls-protos=TLSv1.3 TLSv1.2
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "hitch.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-force-tlsv13"
+spelling = "force-tlsv13"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "force-tlsv13 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem force-tlsv13
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options force-tlsv13 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl force-tlsv13 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-no-tlsv13"
+spelling = "no-tlsv13"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "no-tlsv13 This"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem no-tlsv13
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options no-tlsv13 no-tls-tickets
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+backend b
+    server s 10.0.0.1:443 ssl no-tlsv13 verify none
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "haproxy-min-tlsv13"
+spelling = "ssl-min-ver TLSv1.3"
+source = "https://github.com/haproxy/haproxy/blob/f2b97918e80b2f4df1da751a44fe6e323c6e4b9e/doc/configuration.txt"
+quote = "ssl-min-ver [ SSLv3 | TLSv1.0 | TLSv1.1 | TLSv1.2 | TLSv1.3 ]"
+file = "haproxy.cfg"
+snippet = '''
+frontend a
+    bind :443 ssl crt /a.pem ssl-min-ver TLSv1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "haproxy.cfg"
+snippet = '''
+global
+    ssl-default-bind-options ssl-min-ver TLSv1.3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "haproxy.cfg", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "ejabberd-list"
+spelling = "c2s_protocol_options: [no_sslv3]"
+source = "https://github.com/processone/docs.ejabberd.im/blob/f9e954523a966ecd020ccffd8e0dc733fb641354/content/admin/configuration/toplevel.md"
+quote = "c2s_protocol_options: - no_sslv3 - cipher_server_preference"
+file = "ejabberd.yml"
+snippet = '''
+c2s_protocol_options:
+  - cipher_server_preference
+  - no_sslv3
+  - no_compression
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "ejabberd.yml", line = 3, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "ejabberd.yml"
+snippet = '''
+listen:
+  -
+    port: 5222
+    protocol_options:
+      - no_sslv3
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "ejabberd.yml", line = 5, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "ejabberd-bars"
+spelling = "protocol_options: \"no_sslv3|no_compression\""
+source = "https://github.com/processone/docs.ejabberd.im/blob/f9e954523a966ecd020ccffd8e0dc733fb641354/content/admin/configuration/listen-options.md"
+quote = "\"no_sslv3|cipher_server_preference|no_compression\""
+file = "ejabberd.yml"
+snippet = '''
+listen:
+  - port: 5222
+    protocol_options: "no_sslv3|cipher_server_preference|no_compression"
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "ejabberd.yml", line = 3, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings.variants]]
+file = "ejabberd.yml"
+snippet = '''
+s2s_protocol_options: 'no_compression|no_sslv3'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "ejabberd.yml", line = 1, version = "SSLv3", banned = true}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-min-tlsv1"
+spelling = "ssl_min_protocol_version = 'TLSv1'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_min_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_min_protocol_version = 'TLSv1'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_min_protocol_version='TLSv1'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-max-tlsv1"
+spelling = "ssl_max_protocol_version = 'TLSv1'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_max_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_max_protocol_version = 'TLSv1'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_max_protocol_version='TLSv1'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.0", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-min-tlsv1.1"
+spelling = "ssl_min_protocol_version = 'TLSv1.1'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_min_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_min_protocol_version = 'TLSv1.1'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_min_protocol_version='TLSv1.1'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-max-tlsv1.1"
+spelling = "ssl_max_protocol_version = 'TLSv1.1'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_max_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_max_protocol_version = 'TLSv1.1'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_max_protocol_version='TLSv1.1'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.1", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-min-tlsv1.2"
+spelling = "ssl_min_protocol_version = 'TLSv1.2'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_min_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_min_protocol_version = 'TLSv1.2'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_min_protocol_version='TLSv1.2'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-max-tlsv1.2"
+spelling = "ssl_max_protocol_version = 'TLSv1.2'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_max_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_max_protocol_version = 'TLSv1.2'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_max_protocol_version='TLSv1.2'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.2", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-min-tlsv1.3"
+spelling = "ssl_min_protocol_version = 'TLSv1.3'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_min_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_min_protocol_version = 'TLSv1.3'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_min_protocol_version='TLSv1.3'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings]]
+id = "postgresql-max-tlsv1.3"
+spelling = "ssl_max_protocol_version = 'TLSv1.3'"
+source = "https://github.com/postgres/postgres/blob/6304632eaa2107bb1763d29e213ff166ff6104c0/doc/src/sgml/config.sgml"
+quote = "ssl_max_protocol_version"
+file = "postgresql.conf"
+snippet = '''
+ssl = on
+ssl_max_protocol_version = 'TLSv1.3'
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 2, version = "TLSv1.3", banned = false}}]}
+
+[[ecosystems.spellings.variants]]
+file = "postgresql.conf"
+snippet = '''
+ssl_max_protocol_version='TLSv1.3'  # the oldest client
+ssl = on
+'''
+expect = {rows = [{at = "evidence.protocols", match = {path = "postgresql.conf", line = 1, version = "TLSv1.3", banned = false}}]}

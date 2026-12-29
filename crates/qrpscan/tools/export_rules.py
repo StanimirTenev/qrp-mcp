@@ -15,7 +15,9 @@ import qrp_mcp.dnssec as dnssec
 import qrp_mcp.libcalls as libcalls
 import qrp_mcp.registry as registry
 import qrp_mcp.secsettings as ss
+import qrp_mcp.jskeys as jskeys
 import qrp_mcp.oldtls as oldtls
+import qrp_mcp.protover as protover
 import qrp_mcp.serverxml as serverxml
 
 
@@ -50,7 +52,10 @@ out = {
                     "usm_priv": ss._USM_PRIV, "mq_ssl3": ss._MQ_SSL3},
     # Row 1020: oldtls.py's patterns.
     "oldtls": {**{n: rx(p) for n, p in vars(oldtls).items() if isinstance(p, re.Pattern)},
-               **{n: rx(p) for n, p in oldtls._LISTS.items()}},
+               **{n: rx(p) for n, p in {**oldtls._LISTS, **oldtls._LISTS_1015, **oldtls._BANS_1015}.items()}},
+    # Row 1015: the patterns of protover.py and jskeys.py.
+    "protover": {n: rx(p) for n, p in vars(protover).items() if isinstance(p, re.Pattern)},
+    "jskeys": {n: rx(p) for n, p in vars(jskeys).items() if isinstance(p, re.Pattern)},
     # Row 1022: serverxml.py's patterns and the settings it reads.
     "serverxml": {"attributes": serverxml.ATTRIBUTES, "texts": serverxml.TEXTS,
                   "patterns": {n: rx(p) for n, p in vars(serverxml).items() if isinstance(p, re.Pattern)}},

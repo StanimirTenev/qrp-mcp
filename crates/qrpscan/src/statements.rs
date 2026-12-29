@@ -107,7 +107,7 @@ pub fn groups(lines: &[String], ext: &str) -> Vec<(usize, usize)> {
     out
 }
 
-fn joined(lines: &[String], span: (usize, usize), ext: &str) -> String {
+pub(crate) fn joined(lines: &[String], span: (usize, usize), ext: &str) -> String {
     let mut text = crate::text::py_rstrip(&shown(&lines[span.0], ext)).to_string();
     for line in &lines[span.0 + 1..=span.1] {
         let code = shown(line, ext);
