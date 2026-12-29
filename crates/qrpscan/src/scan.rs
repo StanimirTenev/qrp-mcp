@@ -621,7 +621,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     let ctx = detect::FileCtx { rel_path: &rel_path, ext: &sfx, in_test_code: in_test, lines: &lines, raw: &raw };
     // qrp-mcp 0.61.0 (`_lines_in_prose`): lines in a docstring or a block comment set nothing.
     let prose = crate::detect::lines_in_prose(&lines, &sfx);
-    for mut a in crate::assets::line_assets(&rel_path, &lines, &prose) {
+    for mut a in crate::assets::line_assets(&rel_path, &sfx, &lines, &prose) {
         a.insert("in_test_code".into(), Value::Bool(in_test));
         r.protocols.push(a);
     }

@@ -237,7 +237,7 @@ impl<'a> File<'a> {
     }
 
     /// The position of the bracket that closes this one, or the end of the file.
-    fn closer(&self, opener: usize) -> usize {
+    pub(crate) fn closer(&self, opener: usize) -> usize {
         let (places, tops) = self.brackets();
         let i = places.partition_point(|p| *p < opener);
         let around = if i == 0 { None } else { tops[i - 1] };

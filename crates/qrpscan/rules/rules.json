@@ -6266,6 +6266,13 @@
    "bytes": false
   }
  },
+ "versionrole": {
+  "_NAME": {
+   "pattern": "^[-+!]?(?:no[_-]?)?(?:(?:d?tls|ssl)[ _-]?v?[0-9]?|v?[0-9])(?:[._-]?[0-9])?$",
+   "flags": "i",
+   "bytes": false
+  }
+ },
  "protover": {
   "_HINT": {
    "pattern": "_proto_version|SSL_(?:CTX_)?(?:set|clear)_options|v[13](?:_[1-3])?_(?:client_|server_)?method|SSL_CONF_cmd|CURL_SSLVERSION|mbedtls_ssl_conf_m|gnutls_(?:priority|set_default)|_Set(?:Min)?Version",

@@ -129,3 +129,6 @@ mod testtree;
 pub mod text;
 pub mod tlspolicy;
 pub mod walk;
+pub mod versionrole;
+#[cfg(test)]
+mod tests063e_1074;

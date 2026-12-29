@@ -23,7 +23,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
-               jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
+               jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -43,6 +43,7 @@ from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_priv
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
+from .declared import _File
 
 SOURCE_EXTENSIONS = {
     ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".sh",
@@ -9961,6 +9962,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         markers.extend(found)
 
     hot = hot_lines(lines, pathname.suffix(path).lower())
+    code: _File | None = None
     # Batch 0.61.0: lines in a docstring or a block comment set nothing, as a `#` line does not.
     prose = _lines_in_prose(lines, pathname.suffix(path).lower()) if hot is None or hot.lines else set()
     # The rules below are gated by linegate's words and parts, never by the algorithm
@@ -9976,7 +9978,12 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
                                        "statement": oids.NOT_KNOWN,
                                        "in_test_code": in_test_code(rel_path)})
             continue
-        for asset in scan_protocols(text_line) + scan_security_level(text_line):
+        named = scan_protocols(text_line)
+        if any(asset["protocol"] == "tls" for asset in named) and versionrole.reads(pathname.suffix(path).lower()):
+            # Row 1074: a comparison, a label, a table of names or a log sets no version.
+            code = code or _File("\n".join(lines), pathname.suffix(path).lower())
+            named = versionrole.rows(code, number, text_line, named)
+        for asset in named + scan_security_level(text_line):
             if hop:
                 asset.update(hop)
             asset["path"] = rel_path
