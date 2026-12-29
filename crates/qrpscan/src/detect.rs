@@ -10,7 +10,7 @@ use crate::components;
 use crate::pyre;
 use crate::rules::tables;
 use crate::text::{py_strip, take_chars};
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -550,7 +550,7 @@ pub(crate) fn prose_spans(code: &str) -> Spans {
 
 /// `_message_spans` (Python files): `error=`, `match=`, `msg=` ... and the literal after it.
 pub(crate) fn message_spans(code: &str) -> Spans {
-    static R: OnceLock<fancy_regex::Regex> = OnceLock::new();
+    static R: OnceLock<crate::pyre::Regex> = OnceLock::new();
     let r = R.get_or_init(|| {
         pyre::compile(r#"(?<![\w.])(?:error|match|msg|message|expected_error|expected_message)\s*=\s*[rRbBuU]{0,2}(?=[\"'])"#, "").unwrap()
     });
@@ -567,7 +567,7 @@ pub(crate) fn message_spans(code: &str) -> Spans {
 /// 0.59.1): also C's and the embedded SDKs' loggers (wpa_printf, ESP_LOGE, LOG_ERR, pr_err,
 /// WOLFSSL_MSG, DBG1 ...) and an error's message (`raise X(...)`, `throw new X(...)`, errors.New, panic).
 pub(crate) fn logged_spans(code: &str) -> Spans {
-    static R: OnceLock<fancy_regex::Regex> = OnceLock::new();
+    static R: OnceLock<crate::pyre::Regex> = OnceLock::new();
     let r = R.get_or_init(|| {
         pyre::compile(
             r"(?<![\w.$])(?:log|logger|logging|LOG|LOGGER|Log|Logger|console|tracing|slog|klog|glog|self\.log(?:ger)?|this\.log(?:ger)?)\s*(?:\.|::|->)\s*\w+\s*!?\s*\(|\$\w*[Ll]og\w*\s*->\s*\w+\s*\(|(?<![\w.])(?:println|eprintln|print|eprint|info|warn|error|debug|trace|panic)!\s*\(|(?<![\w.])fmt\.(?:Print|Println|Printf|Fprint|Fprintln|Fprintf|Errorf)\s*\(|(?<![\w.])System\.(?:out|err)\.print\w*\s*\(|(?<![\w.])print\s*\(|(?<![\w.>$])(?:printf|fprintf|vprintf|vfprintf|dprintf|printk|puts|fputs|perror|syslog|wpa_printf|wpa_msg\w*|wpa_dbg|ESP_(?:EARLY_|DRAM_)?LOG[EWIDV]|LOG_(?:ERR|WRN|INF|DBG)|pr_(?:emerg|alert|crit|err|warn|warning|notice|info|debug|devel|cont)|dev_(?:emerg|alert|crit|err|warn|notice|info|dbg)|WOLFSSL_MSG|WOLFSSL_ERROR_MSG|DBG[0-4]|errors\.New|panic)\s*\(|(?<![\w.])(?:raise|throw(?:\s+new)?)\s+[\w.]+\s*\(",

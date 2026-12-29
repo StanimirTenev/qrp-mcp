@@ -20,11 +20,11 @@ pub fn test_code(rows: &[&crate::detect::Finding]) -> Value {
 
 /// `oids.not_known`: (OID, arc) for each OID one component under a watched arc the table lacks.
 pub fn oids_not_known(line: &str) -> Vec<(String, String)> {
-    static W: OnceLock<fancy_regex::Regex> = OnceLock::new();
+    static W: OnceLock<crate::pyre::Regex> = OnceLock::new();
     if !line.contains("5.5.7.6.") && !line.contains("101.3.4.3.") {
         return vec![];
     }
-    let w = W.get_or_init(|| fancy_regex::Regex::new(r"(?<![\d.])(1\.3\.6\.1\.5\.5\.7\.6|2\.16\.840\.1\.101\.3\.4\.3)\.(\d+)(?![\d.])").unwrap());
+    let w = W.get_or_init(|| crate::pyre::Regex::new(r"(?<![\d.])(1\.3\.6\.1\.5\.5\.7\.6|2\.16\.840\.1\.101\.3\.4\.3)\.(\d+)(?![\d.])").unwrap());
     let oids = &crate::certificates::pki_tables()["oids"];
     w.captures_iter(line)
         .filter_map(Result::ok)

@@ -2,7 +2,7 @@
 //! half of `registry.py` (`identifiers`, `_carried`, `stands_alone`, `CRYPTO_IMPORT`).
 
 use crate::pyre;
-use fancy_regex::Regex as FRegex;
+use crate::pyre::Regex as FRegex;
 use regex::Regex;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;

@@ -6,7 +6,7 @@
 use crate::signkeys::{at_start, rx, search};
 use crate::text::{py_rstrip, py_strip, take_chars};
 use crate::tlsnames::t2c;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;

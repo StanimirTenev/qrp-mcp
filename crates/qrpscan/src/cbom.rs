@@ -290,7 +290,7 @@ fn pqc_lookup_oid(family: &str, set: Option<&str>) -> Option<String> {
 
 /// `_group_size`
 fn group_size(name: &str) -> Option<String> {
-    static R: std::sync::OnceLock<fancy_regex::Regex> = std::sync::OnceLock::new();
+    static R: std::sync::OnceLock<crate::pyre::Regex> = std::sync::OnceLock::new();
     let r = R.get_or_init(|| {
         let p = &t()["group_size"];
         crate::pyre::compile(p["pattern"].as_str().unwrap(), p["flags"].as_str().unwrap()).unwrap()

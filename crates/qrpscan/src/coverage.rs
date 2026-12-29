@@ -289,6 +289,7 @@ fn excluded_directories(by_path: &[(String, Vec<String>)], listed: usize) -> Vec
 
 /// The result document, with qrp-mcp's key names for what is ported.
 pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
+    crate::pyre::take_gave_up();
     crate::srcpasses::join_properties(r);
     crate::libsupport::link_kms_keys(&mut r.hybrid_names, &r.kms_refs);
     r.library_support = crate::libsupport::library_support(&r.pinned_images, &r.hybrid_places, &r.files_read);
@@ -344,8 +345,16 @@ pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
     if let Some(ev) = doc.get_mut("evidence") {
         in_order(ev, EVIDENCE_ORDER);
     }
+    // Row 1036: a search that gave up in a pass over the files already read (read_one says the same
+    // of the reading itself). Which file is not known here, so the scan says it as a whole.
+    if crate::pyre::take_gave_up() {
+        doc["coverage"]["passes_not_finished"] = json!(PASS_GAVE_UP);
+        doc["verdict"] = json!(format!("{} {PASS_GAVE_UP}", doc["verdict"].as_str().unwrap_or("")));
+    }
     doc
 }
+
+const PASS_GAVE_UP: &str = "A pass over the files already read gave up on a line too long for one of its searches; what it would have said of that line may be missing.";
 
 /// scan.py's key order for the result and for `evidence` (keys not named keep their order, last).
 const TOP_ORDER: &[&str] = &["target", "verdict", "coverage", "files_scanned", "files_present", "files_left_out", "files_skipped_by_type",
@@ -490,13 +499,16 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     crate::coverage::stamp("5");
     // The sections below read the finished document and the files; they are independent of one
     // another (adaptive reads trust_stores), so they are built side by side.
+    let carry = crate::pyre::Carry::default();
+    let of = &carry;
     let (client_groups, trust, randomness) = std::thread::scope(|scope| {
         let d: &Value = doc;
-        let a = scope.spawn(move || crate::tlsclients::tls_client_groups(d, root));
-        let b = scope.spawn(move || crate::tlsclients::trust_stores(d, root));
-        let c = scope.spawn(move || crate::randomness::section(d, root));
+        let a = scope.spawn(move || of.run(|| crate::tlsclients::tls_client_groups(d, root)));
+        let b = scope.spawn(move || of.run(|| crate::tlsclients::trust_stores(d, root)));
+        let c = scope.spawn(move || of.run(|| crate::randomness::section(d, root)));
         (a.join().unwrap(), b.join().unwrap(), c.join().unwrap())
     });
+    carry.join();
     doc["tls_client_groups"] = client_groups;
     crate::coverage::stamp("6");
     doc["trust_stores"] = trust;
@@ -539,6 +551,7 @@ fn unparsed_reason(r: &str) -> &'static str {
         "password_protected" => "encrypted under a password, or damaged: it did not open without one",
         "format_not_parsed" => "a format `cryptography` does not read (a Java keystore)",
         "grammar_not_parsed" => "a device configuration recognised by its form (FortiOS, Cisco IOS, Junos), read by the words it names and by some of its settings; each entry says in `read` which, and in `not_read` what is not parsed, such as which proposal a tunnel uses",
+        "line_not_searched_whole" => "a line so long that a rule's search gave up on it: what that rule would have found in the file may be missing",
         _ => "",
     }
 }

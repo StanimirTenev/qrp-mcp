@@ -13,7 +13,7 @@ struct P {
     kid: regex::Regex,
     kty_rsa: regex::Regex,
     n: regex::Regex,
-    ssh_rsa_blob: fancy_regex::Regex,
+    ssh_rsa_blob: crate::pyre::Regex,
 }
 
 fn p() -> &'static P {

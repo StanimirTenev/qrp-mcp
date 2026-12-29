@@ -3,7 +3,7 @@
 //! occurrence is in and call it (or, where no call is seen, the import), by import and name.
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::OnceLock;
@@ -216,6 +216,8 @@ pub fn annotate(texts_read: &Texts, files_read: &[String], items: &mut [Value]) 
     let jobs = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(8);
     let size = paths.len().div_ceil(jobs).max(1);
     let mut reached: Reached = HashMap::new();
+    let carry = crate::pyre::Carry::default();
+    let c = &carry;
     let parts: Vec<Reached> = std::thread::scope(|scope| {
         let handles: Vec<_> = paths
             .chunks(size)
@@ -224,15 +226,18 @@ pub fn annotate(texts_read: &Texts, files_read: &[String], items: &mut [Value]) 
                 scope.spawn(move || {
                     let mut out: Reached = HashMap::new();
                     let mut compiled: HashMap<String, Regex> = HashMap::new();
-                    for rel in part {
-                        one_file(rel, &mut out, &mut compiled);
-                    }
+                    c.run(|| {
+                        for rel in part {
+                            one_file(rel, &mut out, &mut compiled);
+                        }
+                    });
                     out
                 })
             })
             .collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
+    carry.join();
     for part in parts {
         for (k, v) in part {
             reached.entry(k).or_default().extend(v);

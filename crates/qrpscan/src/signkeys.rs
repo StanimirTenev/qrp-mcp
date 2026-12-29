@@ -4,7 +4,7 @@
 //! `_link_recipient_key` and `_recipient_file` (row 479).
 
 use crate::tlsnames::t2c;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;

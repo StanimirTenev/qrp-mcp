@@ -2,7 +2,7 @@
 //! configures, and what an absent one does (the API default, ELBSecurityPolicy-2016-08).
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 

@@ -2,7 +2,7 @@
 //! for) and `_trust_stores` (rows 517, 556: the places that load a trust store).
 
 use crate::tlsnames::t2c;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;

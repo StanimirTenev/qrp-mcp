@@ -4,7 +4,7 @@
 //! name implies. `rules/registry_names.json` is qrp-mcp's own
 //! `data/registry_names.json`, copied unchanged. The PEM-label part is `suites::pem_labels`.
 
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::sync::OnceLock;

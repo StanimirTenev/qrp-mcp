@@ -2,7 +2,7 @@
 //! can have, registry._SIZES), and the rule loop's curve tables (DNSSEC_CURVES, PAIRING_CURVES).
 
 use crate::certificates::pki_tables;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::Value;
 use std::sync::OnceLock;
 

@@ -5,7 +5,7 @@
 
 use crate::certificates::pki_tables;
 use crate::text::{py_lstrip, take_chars, py_strip};
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 

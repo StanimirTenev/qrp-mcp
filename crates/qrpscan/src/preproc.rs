@@ -9,7 +9,7 @@
 
 use crate::detect::Finding;
 use crate::pyre;
-use fancy_regex::Regex as FRegex;
+use crate::pyre::Regex as FRegex;
 use regex::Regex;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};

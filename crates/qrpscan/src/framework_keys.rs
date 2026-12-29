@@ -4,7 +4,7 @@
 //! The patterns are qrp-mcp's, compiled through `pyre`.
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 

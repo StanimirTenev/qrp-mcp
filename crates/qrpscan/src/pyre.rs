@@ -4,7 +4,89 @@
 //! pattern that then fails to compile is reported by `compile` (and by the test that compiles
 //! every exported pattern).
 
-use fancy_regex::{Regex, RegexBuilder};
+use fancy_regex::RegexBuilder;
+use std::cell::Cell;
+
+/// The steps back one search may take before it gives up. The count grows with the line: at the
+/// 10 000 000 of 0.62.0 (1 000 000 for the patterns built elsewhere) a search of an ordinary
+/// minified line ended at about 131 KB, its error was read as "no match", and the finding after
+/// it was lost with nothing said (row 1036). Kept so that a search ends.
+const BACKTRACK_LIMIT: usize = 1_000_000_000;
+
+thread_local! {
+    static GAVE_UP: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Whether a search on this thread gave up since the last call.
+pub fn take_gave_up() -> bool {
+    GAVE_UP.with(|c| c.replace(false))
+}
+
+fn mark_gave_up() {
+    GAVE_UP.with(|c| c.set(true));
+}
+
+/// The mark of the threads one thread starts, handed back to it: `run` in each, `join` after.
+#[derive(Default)]
+pub struct Carry(std::sync::atomic::AtomicBool);
+
+impl Carry {
+    pub fn run<T>(&self, f: impl FnOnce() -> T) -> T {
+        let out = f();
+        if take_gave_up() {
+            self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+        out
+    }
+    pub fn join(self) {
+        if self.0.into_inner() {
+            mark_gave_up();
+        }
+    }
+}
+
+fn noted<T>(r: fancy_regex::Result<T>) -> fancy_regex::Result<T> {
+    if r.is_err() {
+        mark_gave_up();
+    }
+    r
+}
+
+/// `fancy_regex::Regex`, with every search that gives up marked (`take_gave_up`): its callers
+/// read an error as no match, and the file is then one read in part.
+#[derive(Clone, Debug)]
+pub struct Regex(fancy_regex::Regex);
+
+impl Regex {
+    pub fn new(pattern: &str) -> fancy_regex::Result<Regex> {
+        RegexBuilder::new(pattern).backtrack_limit(BACKTRACK_LIMIT).build().map(Regex)
+    }
+    pub fn is_match(&self, s: &str) -> fancy_regex::Result<bool> {
+        noted(self.0.is_match(s))
+    }
+    pub fn find<'t>(&self, s: &'t str) -> fancy_regex::Result<Option<fancy_regex::Match<'t>>> {
+        noted(self.0.find(s))
+    }
+    pub fn find_from_pos<'t>(&self, s: &'t str, pos: usize) -> fancy_regex::Result<Option<fancy_regex::Match<'t>>> {
+        noted(self.0.find_from_pos(s, pos))
+    }
+    pub fn captures<'t>(&self, s: &'t str) -> fancy_regex::Result<Option<fancy_regex::Captures<'t, str>>> {
+        noted(self.0.captures(s))
+    }
+    pub fn captures_from_pos<'t>(&self, s: &'t str, pos: usize) -> fancy_regex::Result<Option<fancy_regex::Captures<'t, str>>> {
+        noted(self.0.captures_from_pos(s, pos))
+    }
+    pub fn find_iter<'r, 't>(&'r self, s: &'t str) -> impl Iterator<Item = fancy_regex::Result<fancy_regex::Match<'t>>> + use<'r, 't> {
+        self.0.find_iter(s).map(noted)
+    }
+    pub fn captures_iter<'r, 't>(&'r self, s: &'t str) -> impl Iterator<Item = fancy_regex::Result<fancy_regex::Captures<'t, str>>> + use<'r, 't> {
+        self.0.captures_iter(s).map(noted)
+    }
+    /// The text as it is where the search gives up (fancy-regex's own `replace_all` panics).
+    pub fn replace_all<'t, R: fancy_regex::Replacer>(&self, s: &'t str, rep: R) -> std::borrow::Cow<'t, str> {
+        noted(self.0.try_replacen(s, 0, rep)).unwrap_or(std::borrow::Cow::Borrowed(s))
+    }
+}
 
 /// Translate a Python pattern: `\Z` -> `\z`, `{,n}` -> `{0,n}`, a literal `[` or a doubled
 /// `&&`/`~~`/`--` inside a class escaped, and the flags as a leading inline group.
@@ -79,9 +161,7 @@ pub fn translate(pattern: &str, flags: &str) -> String {
 /// Compile a Python pattern with its flags (`i`, `m`, `s`).
 pub fn compile(pattern: &str, flags: &str) -> Result<Regex, String> {
     let translated = translate(pattern, flags);
-    RegexBuilder::new(&translated)
-        .backtrack_limit(10_000_000)
-        .build()
+    Regex::new(&translated)
         .map_err(|e| format!("{e}"))
 }
 
@@ -190,9 +270,7 @@ impl PyRe {
         let search = compile(pattern, flags)?;
         let body = translate(pattern, "");
         let prefix = if flags.is_empty() { String::new() } else { format!("(?{flags})") };
-        let at_start = RegexBuilder::new(&format!("{prefix}\\A(?:{body})"))
-            .backtrack_limit(10_000_000)
-            .build()
+        let at_start = Regex::new(&format!("{prefix}\\A(?:{body})"))
             .map_err(|e| format!("{e}"))?;
         Ok(PyRe { search, at_start })
     }

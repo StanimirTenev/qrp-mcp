@@ -463,6 +463,12 @@ fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
             crate::samples::take(r, part, &of);
         }
     }
+    // Row 1036: a search that gave up is read as no match; the file is then read in part, and said.
+    if crate::pyre::take_gave_up() {
+        let lines = std::fs::read(&f.abs).map(|raw| splitlines(&decode_text(&raw))).unwrap_or_default();
+        let (at, len) = lines.iter().map(|l| l.chars().count()).enumerate().max_by_key(|(i, n)| (*n, std::cmp::Reverse(*i))).unwrap_or((0, 0));
+        r.material_problems.push(json!({"path": f.rel, "line": at + 1, "label": format!("a line of {len} characters"), "reason": "line_not_searched_whole"}));
+    }
 }
 
 /// `_claimed_by_type`: whether the file's name or extension is one the scan reads.

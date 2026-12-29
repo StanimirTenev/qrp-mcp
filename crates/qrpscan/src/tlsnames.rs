@@ -3,7 +3,7 @@
 //! hybrids a line names with their two halves, rows 548, 608, 637).
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 use std::sync::OnceLock;

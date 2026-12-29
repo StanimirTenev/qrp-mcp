@@ -6,7 +6,7 @@
 use crate::claim::claim;
 use crate::pyre;
 use crate::text::{decode_text, py_strip, splitlines};
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

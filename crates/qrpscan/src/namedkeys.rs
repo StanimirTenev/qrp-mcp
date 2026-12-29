@@ -2,7 +2,7 @@
 //! name that says so, in JSON or YAML. The value is never quoted.
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 

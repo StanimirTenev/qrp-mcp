@@ -53,4 +53,48 @@ mod tests {
         assert_eq!(doc["coverage"]["scope"]["coverage_pct"], json!(100.0));
         assert!(doc["coverage"]["scope"].get("coverage_pct_not_established").is_none());
     }
+
+    #[test]
+    fn r1036_a_search_goes_on_past_the_old_limit_and_says_when_it_gives_up() {
+        use crate::pyre::{take_gave_up, Regex};
+        // A step back at every position: 0.62.0 ended at 1 000 000 of them and read "no match".
+        let re = Regex::new(r"(?<!y)x+(?=\()").unwrap();
+        let text = format!("{}x(", "x ".repeat(3_000_000));
+        take_gave_up();
+        assert_eq!(re.find(&text).unwrap().map(|m| m.start()), Some(6_000_000));
+        assert!(!take_gave_up());
+        // fancy-regex holds at most 1 000 000 open choices, and has no setting for it.
+        let deep = Regex::new(r"(?:(a)|b)*(?=c)\1c").unwrap();
+        assert!(deep.is_match(&"a".repeat(1_500_000)).is_err());
+        assert_eq!(deep.replace_all(&"a".repeat(1_500_000), "").len(), 1_500_000);
+        assert!(take_gave_up());
+        assert!(!take_gave_up(), "taken once");
+    }
+
+    #[test]
+    fn r1036_a_file_a_search_gave_up_on_is_read_in_part() {
+        let dir = tree("gave-up", &[("a.py", "x = 1\nlonger = 2\n")]);
+        // A line that long takes minutes here: the search gives up first, the file is read after.
+        let deep = crate::pyre::Regex::new(r"(?:(a)|b)*(?=c)\1c").unwrap();
+        assert!(deep.is_match(&"a".repeat(1_500_000)).is_err());
+        let doc = scan(&dir);
+        let again = scan(&dir);
+        let _ = std::fs::remove_dir_all(&dir);
+        let partly = &doc["coverage"]["examined_partly"];
+        assert_eq!(partly["items"], json!([{"path": "a.py", "line": 2, "label": "a line of 10 characters", "reason": "line_not_searched_whole"}]));
+        assert!(partly["reasons"]["line_not_searched_whole"].as_str().unwrap().contains("gave up"));
+        assert!(doc["verdict"].as_str().unwrap().contains("read only in part"));
+        assert_eq!(again["coverage"]["scope"]["read_in_part"], json!(0));
+    }
+
+    #[test]
+    fn r1036_a_finding_far_into_a_line() {
+        let line = "crypto.generateKeyPairSync(\"rsa\",{modulusLength:1024});\n";
+        let dir = tree("long", &[("x.js", &format!("{}{line}", "x=1;".repeat(40_000)))]);
+        let doc = scan(&dir);
+        let _ = std::fs::remove_dir_all(&dir);
+        let rows = doc["evidence"]["source_code"].as_array().unwrap();
+        assert_eq!(rows.iter().map(|r| (&r["line"], &r["algorithm"])).collect::<Vec<_>>(), [(&json!(1), &json!("RSA"))]);
+        assert_eq!(doc["coverage"]["scope"]["read_in_part"], json!(0));
+    }
 }

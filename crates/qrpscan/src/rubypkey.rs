@@ -7,7 +7,8 @@
 use crate::detect::{FileCtx, Finding};
 use crate::pyre;
 use crate::text::{py_strip, take_chars};
-use fancy_regex::{Captures, Regex};
+use crate::pyre::Regex;
+use fancy_regex::Captures;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;

@@ -3,7 +3,7 @@
 
 use crate::components;
 use crate::pyre;
-use fancy_regex::Regex as FRegex;
+use crate::pyre::Regex as FRegex;
 use regex::Regex;
 use std::sync::OnceLock;
 

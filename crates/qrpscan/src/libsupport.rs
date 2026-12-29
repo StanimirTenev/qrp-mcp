@@ -2,7 +2,7 @@
 //! a pinned TLS server image and whether it can negotiate the hybrid groups the tree configures.
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::sync::OnceLock;

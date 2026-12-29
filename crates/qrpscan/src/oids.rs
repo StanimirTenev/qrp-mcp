@@ -2,7 +2,7 @@
 //! code, dotted or comma-separated inside braces. Only the well-known OIDs of the exported
 //! table (`rules/oids.json`, tools/export_oids.py); any other is left alone.
 
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::OnceLock;

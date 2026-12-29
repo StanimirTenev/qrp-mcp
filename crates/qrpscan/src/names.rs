@@ -4,7 +4,7 @@
 //! `_settle_names_defined_here`. The patterns are exported from qrp-mcp (`identifiers`).
 
 use crate::detect::Finding;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::Value;
 use std::collections::HashSet;
 use std::sync::OnceLock;

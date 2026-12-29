@@ -3,7 +3,7 @@
 //! `operations.closure_section` (`operation_closure`).
 
 use crate::tlsnames::t2c;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -372,8 +372,8 @@ fn glob_case(root: &Path, pattern: &str) -> bool {
 }
 
 /// `_INJECTED_ECC`, `_FUNCTION_DEFINITION` (row 784, batch 0.59.0).
-fn injected() -> &'static (fancy_regex::Regex, fancy_regex::Regex) {
-    static R: std::sync::OnceLock<(fancy_regex::Regex, fancy_regex::Regex)> = std::sync::OnceLock::new();
+fn injected() -> &'static (crate::pyre::Regex, crate::pyre::Regex) {
+    static R: std::sync::OnceLock<(crate::pyre::Regex, crate::pyre::Regex)> = std::sync::OnceLock::new();
     R.get_or_init(|| {
         (
             crate::pyre::compile(r"(?<![\w$.])(?:[\w$]+\.)?initEccLib\s*\(\s*([A-Za-z_$][\w$.]*)\s*[,)]", "").unwrap(),
@@ -889,12 +889,15 @@ pub fn where_to_look(ecosystems: &Value, angles: &Value, leads: &Value, doc: &Va
 
 /// `adaptive.annotate`: the four sections on the finished document.
 pub fn annotate(doc: &mut Value, root: &Path) {
+    let carry = crate::pyre::Carry::default();
+    let c = &carry;
     let (leads, ecosystems) = std::thread::scope(|scope| {
         let d: &Value = doc;
-        let a = scope.spawn(move || { let t = std::time::Instant::now(); let x = leads(d, root); if std::env::var_os("QRPSCAN_TIMING").is_some() { eprintln!("  leads {:.3}s", t.elapsed().as_secs_f64()); } x });
-        let b = scope.spawn(move || { let t = std::time::Instant::now(); let x = ecosystems(d, root); if std::env::var_os("QRPSCAN_TIMING").is_some() { eprintln!("  ecosystems {:.3}s", t.elapsed().as_secs_f64()); } x });
+        let a = scope.spawn(move || { let t = std::time::Instant::now(); let x = c.run(|| leads(d, root)); if std::env::var_os("QRPSCAN_TIMING").is_some() { eprintln!("  leads {:.3}s", t.elapsed().as_secs_f64()); } x });
+        let b = scope.spawn(move || { let t = std::time::Instant::now(); let x = c.run(|| ecosystems(d, root)); if std::env::var_os("QRPSCAN_TIMING").is_some() { eprintln!("  ecosystems {:.3}s", t.elapsed().as_secs_f64()); } x });
         (a.join().unwrap(), b.join().unwrap())
     });
+    carry.join();
     let t = std::time::Instant::now();
     let angles = angles(doc, root, leads["items"].as_array().unwrap());
     if std::env::var_os("QRPSCAN_TIMING").is_some() { eprintln!("  angles {:.3}s", t.elapsed().as_secs_f64()); }

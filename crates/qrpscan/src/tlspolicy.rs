@@ -5,7 +5,7 @@
 
 use crate::pyre;
 use crate::text::{py_rstrip, py_strip, take_chars};
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 

@@ -4,7 +4,7 @@
 use crate::detect::Finding;
 use crate::pyre;
 use crate::text::py_strip;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::OnceLock;

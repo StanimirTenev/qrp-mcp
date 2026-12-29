@@ -7,7 +7,7 @@ use crate::certificates::pki_tables;
 use crate::detect::{FileCtx, Finding, scan_source_file};
 use crate::pyre;
 use crate::text::{decode_text_replace, py_strip, splitlines, take_chars};
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 
 /// A match's groups, owned.
 type Caps = Vec<Option<String>>;

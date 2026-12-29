@@ -5,7 +5,7 @@ use crate::detect::Finding;
 use crate::pyre;
 use crate::rules::tables;
 use crate::text::{py_lstrip, py_strip, take_chars};
-use fancy_regex::Regex as FRegex;
+use crate::pyre::Regex as FRegex;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeSet, HashMap, HashSet};

@@ -14,12 +14,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 struct RolePatterns {
-    signature: fancy_regex::Regex,
-    key_establishment: fancy_regex::Regex,
-    ike_proposal_line: fancy_regex::Regex,
-    generic_rsa: fancy_regex::Regex,
-    cipher_list: fancy_regex::Regex,
-    operation: fancy_regex::Regex,
+    signature: crate::pyre::Regex,
+    key_establishment: crate::pyre::Regex,
+    ike_proposal_line: crate::pyre::Regex,
+    generic_rsa: crate::pyre::Regex,
+    cipher_list: crate::pyre::Regex,
+    operation: crate::pyre::Regex,
 }
 
 fn roles_t() -> &'static Value {
@@ -129,21 +129,21 @@ fn tags() -> &'static Value {
     &pki_tables()["tags"]
 }
 
-fn tag_re(v: &Value) -> fancy_regex::Regex {
+fn tag_re(v: &Value) -> crate::pyre::Regex {
     crate::pyre::compile(v["pattern"].as_str().unwrap(), v["flags"].as_str().unwrap()).unwrap()
 }
 
 struct TagPatterns {
-    sets: Vec<(String, fancy_regex::Regex)>,
-    nist: fancy_regex::Regex,
-    nist_oid: fancy_regex::Regex,
-    secp256k1: fancy_regex::Regex,
-    secp256k1_only: fancy_regex::Regex,
-    brainpool: fancy_regex::Regex,
-    ecdsa_size: fancy_regex::Regex,
-    dotnet: fancy_regex::Regex,
-    acme: fancy_regex::Regex,
-    ike: fancy_regex::Regex,
+    sets: Vec<(String, crate::pyre::Regex)>,
+    nist: crate::pyre::Regex,
+    nist_oid: crate::pyre::Regex,
+    secp256k1: crate::pyre::Regex,
+    secp256k1_only: crate::pyre::Regex,
+    brainpool: crate::pyre::Regex,
+    ecdsa_size: crate::pyre::Regex,
+    dotnet: crate::pyre::Regex,
+    acme: crate::pyre::Regex,
+    ike: crate::pyre::Regex,
 }
 
 fn tp() -> &'static TagPatterns {
@@ -165,7 +165,7 @@ fn tp() -> &'static TagPatterns {
     })
 }
 
-fn groups(re: &fancy_regex::Regex, s: &str) -> Vec<Vec<Option<String>>> {
+fn groups(re: &crate::pyre::Regex, s: &str) -> Vec<Vec<Option<String>>> {
     re.captures_iter(s)
         .filter_map(Result::ok)
         .map(|c| (0..c.len()).map(|i| c.get(i).map(|m| m.as_str().to_string())).collect())
@@ -190,7 +190,7 @@ pub(crate) fn curves_named(excerpt: &str) -> Vec<String> {
     let p = tp();
     let t = tags();
     let mut found: Vec<(usize, String)> = vec![];
-    let starts = |re: &fancy_regex::Regex| -> Vec<(usize, Vec<Option<String>>)> {
+    let starts = |re: &crate::pyre::Regex| -> Vec<(usize, Vec<Option<String>>)> {
         re.captures_iter(excerpt)
             .filter_map(Result::ok)
             .map(|c| (c.get(0).unwrap().start(), (0..c.len()).map(|i| c.get(i).map(|m| m.as_str().to_string())).collect()))
@@ -600,13 +600,17 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
         let rows: Vec<&Finding> = r.source_findings.iter().chain(r.ci_findings.iter()).chain(r.iac_findings.iter()).collect();
         let jobs = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(8);
         let size = rows.len().div_ceil(jobs).max(1);
-        std::thread::scope(|scope| {
+        let carry = crate::pyre::Carry::default();
+        let c = &carry;
+        let worked = std::thread::scope(|scope| {
             let parts: Vec<_> = rows
                 .chunks(size)
-                .map(|part| scope.spawn(move || part.iter().map(|f| (operation_of(f), role_of(f))).collect::<Vec<_>>()))
+                .map(|part| scope.spawn(move || c.run(|| part.iter().map(|f| (operation_of(f), role_of(f))).collect::<Vec<_>>())))
                 .collect();
             parts.into_iter().flat_map(|h| h.join().unwrap()).collect()
-        })
+        });
+        carry.join();
+        worked
     };
     // Row 692: the classical half of a hybrid named on its own line (strongSwan
     // `ecp521-ke1_mlkem768`, whose row is EC) is read for its role but not counted.

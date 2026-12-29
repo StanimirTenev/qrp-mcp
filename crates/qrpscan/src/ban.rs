@@ -5,7 +5,7 @@
 //! The patterns are exported from qrp-mcp (`ban`).
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 

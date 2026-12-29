@@ -20,7 +20,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use fancy_regex::{Captures, Regex, RegexBuilder};
+use crate::pyre::Regex;
+use fancy_regex::Captures;
 use serde_json::{Map, Value};
 
 use crate::text::{is_py_space, py_lstrip, py_rstrip, py_strip, splitlines};
@@ -83,9 +84,7 @@ fn py_whitespace(p: &str) -> String {
 }
 
 fn build(pattern: &str) -> Regex {
-    RegexBuilder::new(pattern)
-        .backtrack_limit(10_000_000)
-        .build()
+    Regex::new(pattern)
         .unwrap_or_else(|e| panic!("deps pattern {pattern:?}: {e}"))
 }
 

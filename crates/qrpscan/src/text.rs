@@ -141,6 +141,7 @@ pub fn par_map<T: Send, F: Fn(&String) -> T + Sync>(items: &[String], f: F) -> V
     let size = items.len().div_ceil(jobs * 4).max(1);
     let next = std::sync::atomic::AtomicUsize::new(0);
     let chunks: Vec<&[String]> = items.chunks(size).collect();
+    let carry = crate::pyre::Carry::default();
     let mut parts: Vec<(usize, Vec<T>)> = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..jobs)
             .map(|_| {
@@ -151,7 +152,7 @@ pub fn par_map<T: Send, F: Fn(&String) -> T + Sync>(items: &[String], f: F) -> V
                         if i >= chunks.len() {
                             break;
                         }
-                        done.push((i, chunks[i].iter().map(&f).collect::<Vec<T>>()));
+                        done.push((i, carry.run(|| chunks[i].iter().map(&f).collect::<Vec<T>>())));
                     }
                     done
                 })
@@ -159,6 +160,7 @@ pub fn par_map<T: Send, F: Fn(&String) -> T + Sync>(items: &[String], f: F) -> V
             .collect();
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
+    carry.join();
     parts.sort_by_key(|p| p.0);
     parts.into_iter().flat_map(|p| p.1).collect()
 }

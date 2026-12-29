@@ -7,7 +7,7 @@
 //! so a column in one is a column in the other.
 
 use crate::tlsnames::t2c;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;

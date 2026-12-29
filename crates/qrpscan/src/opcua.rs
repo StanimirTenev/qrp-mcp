@@ -2,7 +2,7 @@
 //! Foundation profile database), and where a configuration or code names one.
 
 use crate::pyre;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use std::sync::OnceLock;
 
 const DEPRECATED: &str = "deprecated";
