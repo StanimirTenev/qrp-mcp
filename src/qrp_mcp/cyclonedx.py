@@ -51,7 +51,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import assets, baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
+from . import (assets, baseline as baseline_mod, confidence, implied, oids, preproc, remediation,
+               standards, subject, symuse)
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import (PQ_OPERATION_FAMILIES, PROVIDER_PACKAGES, SOURCE_EXTENSIONS, in_test_code,
@@ -575,6 +576,38 @@ def _named_properties(components: list[dict[str, Any]]) -> None:
                 {"name": f"{NS}named_not_used",
                  "value": json.dumps(named[:_NAMED_LISTED], ensure_ascii=False)},
                 {"name": f"{NS}named_not_used:count", "value": str(len(named))}]
+
+
+# What a reader who knows none of our properties sees on an asset that is only named (loss 5 of W3).
+NAMED_ONLY = "Named in the files read; no place that uses it was found."
+
+
+def _refs(value: Any) -> set[str]:
+    """Every string inside: the refs among them are what the component points to."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    return set().union(*map(_refs, value)) if isinstance(value, list) else {value} if isinstance(
+        value, str) else set()
+
+
+def _named_only(components: list[dict[str, Any]], dependencies: list[dict[str, Any]]) -> None:
+    """An asset with no place of use, only names, is `scope: excluded` with a description, both the
+    schema's own fields ("not reachable within a call graph at runtime"). Not one that an asset in
+    use points to: a protocol's cipher suite, a certificate's key, a hybrid's half."""
+    by_ref = {c["bom-ref"]: c for c in components}
+    depends = {d["ref"]: d["dependsOn"] for d in dependencies}
+    waiting = [ref for ref, c in by_ref.items() if c.get("evidence") or not c.get("_named")]
+    used = set(waiting)
+    while waiting:
+        ref = waiting.pop()
+        for to in _refs(by_ref[ref].get("cryptoProperties")) | set(depends.get(ref, ())):
+            if to in by_ref and to not in used:
+                used.add(to)
+                waiting.append(to)
+    for ref, component in by_ref.items():
+        if ref not in used:
+            component["scope"] = "excluded"
+            component["description"] = NAMED_ONLY
 
 
 def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -1120,7 +1153,7 @@ def _parameter_components(family: str, finding: dict[str, Any],
         sizes = [fields["key_size"]] if "key_size" in fields else []
         m4, oid, _ = _m4_fields(family, _primitive(family, items), sizes, items)
         identifier = fields.get("parameter_set") or (str(fields["key_size"]) if sizes else None)
-        name = f"{family}-{label}"
+        name = fields.get("name") or f"{family}-{label}"
         component: dict[str, Any] = {
             "type": "cryptographic-asset",
             "bom-ref": _ref("crypto", name),
@@ -1509,38 +1542,49 @@ def _library_links(components: list[dict[str, Any]],
     return [{"ref": ref, "provides": sorted(refs)} for ref, refs in sorted(given.items())]
 
 
-# The modes CycloneDX 1.6 has a word for (algorithmProperties.mode).
-_SYMMETRIC_MODES = ("cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr")
+def _symmetric_variants(scan_result: dict[str, Any]) -> dict[tuple, tuple[str, str]]:
+    """(path, line, family) of a place the `symmetric` section names more closely than the family's
+    own component does -> (label, name) of that variant: `3DES` in CBC mode is `3DES-CBC`. The
+    core's row of the line goes to that component, as an RSA row goes to `RSA-2048`."""
+    out = {}
+    for row in (scan_result.get("symmetric") or {}).get("places") or []:
+        name = standards.variant(row)
+        for family in (row["algorithm"], *(["AES-ECB"] if row.get("mode") == "ecb" else [])):
+            if name != family:
+                out[row["path"], row["line"], family] = (name.removeprefix(family + "-"), name)
+    return out
 
 
 def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str, Any]]) -> None:
-    """The `symmetric` section (symuse.py): one component per algorithm. A family that has a
-    component already (MD5, SHA1, 3DES, DES, RC4) gets the proven places added to it; an occurrence
-    the core wrote stays as it is, and what the module knows of that line is a property."""
+    """The `symmetric` section (symuse.py): one component per variant (standards.variant), the
+    algorithm's own for the places that name none. A component the core has written already (MD5,
+    SHA1, 3DES-CBC) gets the proven places added to it; an occurrence the core wrote stays as it
+    is, and what the module knows of that line is a property."""
     held = {c["bom-ref"]: c for c in components}
     grouped: dict[str, list[dict[str, Any]]] = {}
     for row in (scan_result.get("symmetric") or {}).get("places") or []:
-        grouped.setdefault(row["algorithm"], []).append(row)
+        grouped.setdefault(standards.variant(row), []).append(row)
     primitives = symuse.table()["primitives"]
+    findings = {f["algorithm_family"]: f for f in scan_result["findings"]}
     for name, rows in sorted(grouped.items()):
-        component = held.get(_ref("crypto", name))
+        component, algorithm = held.get(_ref("crypto", name)), rows[0]["algorithm"]
+        fields = standards.fields(name, primitives["algorithms"].get(
+            algorithm, primitives["kinds"][rows[0]["kind"]]), rows)
         if component is None:
-            fields: dict[str, Any] = {"primitive": primitives["algorithms"].get(
-                name, primitives["kinds"][rows[0]["kind"]])}
-            # A size or a mode is the component's only where every place says the same one.
-            size = re.fullmatch(r"SHA3?-(?:512/)?(\d{3})", name)
-            sizes, modes = {r.get("bits") for r in rows}, {r.get("mode") for r in rows}
-            if size:
-                fields["parameterSetIdentifier"] = size[1]
-            elif len(sizes) == 1 and None not in sizes:
-                fields["parameterSetIdentifier"] = rows[0]["bits"]
-            if len(modes) == 1 and rows[0].get("mode") in _SYMMETRIC_MODES:
-                fields["mode"] = rows[0]["mode"]
+            finding = findings.get(algorithm)
             component = {
                 "type": "cryptographic-asset", "bom-ref": _ref("crypto", name), "name": name,
                 "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": fields},
+                "properties": ([{"name": f"{NS}classification", "value": finding["classification"]},
+                                {"name": f"{NS}quantum_vulnerable",
+                                 "value": "true" if finding["quantum_vulnerable"] else "false"}]
+                               if finding else []) + (
+                    [{"name": f"{NS}family", "value": algorithm}] if name != algorithm else []),
                 "evidence": {"occurrences": []}}
             components.append(component)
+        else:
+            own = component["cryptoProperties"]["algorithmProperties"]
+            own.update({k: v for k, v in fields.items() if k not in own})
         occurrences = component.setdefault("evidence", {}).setdefault("occurrences", [])
         at = {(o["location"], o.get("line")) for o in occurrences}
         roles: dict[str, int] = {}
@@ -1548,8 +1592,8 @@ def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str
         for row in rows:
             roles[row["role"]] = roles.get(row["role"], 0) + 1
             said = f"[{row['how']}][role: {row['role']}, {row['role_basis']}]"
-            said += "".join(f"[{k}: {row[k]}]" for k in ("digest", "named", "mode", "bits")
-                            if k in row) + ("[test code]" if row.get("in_test_code") else "")
+            said += "".join(f"[{k}: {row[k]}]" for k in ("digest", "named", "mode", "bits", "padding")
+                            if k in row) + (f"[variants: {', '.join(row['variants'])}]" if "variants" in row else "") + ("[test code]" if row.get("in_test_code") else "")
             o = {"location": row["path"], "line": row["line"], "symbol": row["symbol"],
                  "additionalContext": said}
             if (row["path"], row["line"]) in at:
@@ -1628,6 +1672,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                                 and not cert["public_key"].get("composite")):
                 signed_unsized.add(signers[0])
 
+    variant_at = _symmetric_variants(scan_result)
+    general = {r["algorithm"] for r in (scan_result.get("symmetric") or {}).get("places") or []
+               if standards.variant(r) == r["algorithm"]}
     components: list[dict[str, Any]] = []
     family_by_ref: dict[str, str] = {}
     for family in sorted(by_family):
@@ -1641,7 +1688,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         by_parameter: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]] = {}
         for item in in_use:
             # A fixed-size family (Ed25519, MD5) has no second size to keep apart.
-            said = None if family in _FIXED_SIZE else _parameter(item)
+            closer = variant_at.get((item["path"], item["line"], family))
+            said = (closer[0], {"name": closer[1]}) if closer else \
+                None if family in _FIXED_SIZE else _parameter(item)
             if said:
                 by_parameter.setdefault(said[0], (said[1], []))[1].append(item)
         routed = {id(item) for _, items in by_parameter.values() for item in items}
@@ -1717,8 +1766,8 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         # The rows of this component the scan counts, a use or not: with none, it is not written.
         counted = [item for item in rest if item.get("evidence_kind") not in _NOT_A_USE]
         children = _parameter_components(family, finding, by_parameter, family_by_ref, scan_result,
-                                         bool(counted) or family in signed_unsized)
-        if children and not counted and family not in signed_unsized:
+                                         bool(counted) or family in signed_unsized or family in general)
+        if children and not counted and family not in signed_unsized and family not in general:
             # Every sighting names its parameter set, curve or size (release 3d, M4c): the
             # family's own component would be a sizeless asset with nothing in it. A comment or a
             # ban goes to the variant it names, else to the first.
@@ -2201,6 +2250,8 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # Row 429: the same across a CRLF and an LF checkout of one commit.
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
+    _named_only(components, hybrid_dependencies)
+    standards.describe(components + implied_components)
     _named_properties(components)
     _set_apart(components)
     _confidence_properties(components, family_by_ref)

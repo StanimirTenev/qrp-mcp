@@ -1,0 +1,1173 @@
+[
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\ndef f(iv):\n    k = os.urandom(32)\n    Cipher(algorithms.AES(k), modes.CBC(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nN = 256 // 8\nK = secrets.token_bytes(N)\ndef f(iv):\n    Cipher(algorithms.AES(K), modes.CBC(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 6,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\ndef f(iv):\n    k = os.urandom(64)\n    Cipher(algorithms.AES(k), modes.XTS(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "xts",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f() {\n\tk := make([]byte, 32)\n\tb, err := aes.NewCipher(k)\n\tg, err := cipher.NewGCM(b)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 9,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "symbol": "crypto/aes.NewCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 10,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "symbol": "crypto/cipher.NewGCM",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f() {\n\tvar k [16]byte\n\tb, err := aes.NewCipher(k[:])\n\tg, err := cipher.NewGCM(b)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 9,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "128",
+     "mode": "gcm",
+     "symbol": "crypto/aes.NewCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 10,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "128",
+     "mode": "gcm",
+     "symbol": "crypto/cipher.NewGCM",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f(k []byte) {\n\tb, _ := des.NewTripleDESCipher(k)\n\tcipher.NewCBCEncrypter(b, iv)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 8,
+     "kind": "cipher",
+     "algorithm": "3DES",
+     "mode": "cbc",
+     "symbol": "crypto/des.NewTripleDESCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 9,
+     "kind": "cipher",
+     "algorithm": "3DES",
+     "mode": "cbc",
+     "symbol": "crypto/cipher.NewCBCEncrypter",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.java",
+  "import javax.crypto.*;\nimport javax.crypto.spec.*;\nclass A { void f(byte[] p, boolean q) {\nbyte[] k = new byte[32];\nnew SecretKeySpec(k, \"AES\");\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.java",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "named": "AES",
+     "symbol": "javax.crypto.spec.SecretKeySpec",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.java",
+  "import javax.crypto.*;\nimport javax.crypto.spec.*;\nclass A { void f(byte[] p, boolean q) {\nKeyGenerator g = KeyGenerator.getInstance(\"AES\");\ng.init(256);\nSecretKey k = g.generateKey();\nCipher c = Cipher.getInstance(\"AES/GCM/NoPadding\");\nc.init(Cipher.ENCRYPT_MODE, k);\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "named": "AES",
+     "symbol": "javax.crypto.KeyGenerator.getInstance",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "A.java",
+     "line": 7,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "named": "AES/GCM/NoPadding",
+     "symbol": "javax.crypto.Cipher.getInstance",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.js",
+  "const crypto = require('crypto');\nfunction f() {\n const k = crypto.randomBytes(32);\n return crypto.subtle.importKey('raw', k, 'AES-GCM', true, []);\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.js",
+     "line": 3,
+     "kind": "random",
+     "algorithm": "CSPRNG",
+     "symbol": "crypto.randomBytes",
+     "how": "call",
+     "role": "random numbers",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "named": "AES-GCM",
+     "symbol": "crypto.subtle.importKey",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.cs",
+  "using System.Security.Cryptography;\nclass A { void F(byte[] p) {\nusing var a = Aes.Create();\na.KeySize = 256;\na.Mode = CipherMode.CBC;\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.cs",
+     "line": 3,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "cbc",
+     "symbol": "System.Security.Cryptography.Aes.Create",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.cs",
+  "using System.Security.Cryptography;\nclass A { void F(byte[] p) {\nvar k = RandomNumberGenerator.GetBytes(32);\nvar a = new AesGcm(k);\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.cs",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "symbol": "System.Security.Cryptography.AesGcm",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nk = os.urandom(32)\ndef f(k, iv):\n    Cipher(algorithms.AES(k), modes.CBC(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\ndef f(iv, q):\n    k = os.urandom(32)\n    if q:\n        k = os.urandom(16)\n    Cipher(algorithms.AES(k), modes.CBC(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 7,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\ndef f(iv):\n    k = load()\n    Cipher(algorithms.AES(k), modes.CBC(iv))\ndef g():\n    k = os.urandom(32)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import os, secrets\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\ndef f(iv):\n    k = os.urandom(20)\n    Cipher(algorithms.AES(k), modes.CBC(iv))\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "cbc",
+     "symbol": "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f(n int) {\n\tk := make([]byte, n)\n\tb, err := aes.NewCipher(k)\n\tg, err := cipher.NewGCM(b)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 9,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "gcm",
+     "symbol": "crypto/aes.NewCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 10,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "gcm",
+     "symbol": "crypto/cipher.NewGCM",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f() {\n\tk := make([]byte, 32)\n\tk = k[:n]\n\tb, err := aes.NewCipher(k)\n\treturn b\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 10,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "symbol": "crypto/aes.NewCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/aes\"\n\"crypto/cipher\"\n\"crypto/des\"\n)\nfunc f(k []byte) {\n\tb, _ := des.NewTripleDESCipher(k)\n\tcipher.NewCBCEncrypter(b, iv)\n\tuse(b)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 8,
+     "kind": "cipher",
+     "algorithm": "3DES",
+     "symbol": "crypto/des.NewTripleDESCipher",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 9,
+     "kind": "cipher",
+     "algorithm": "3DES",
+     "mode": "cbc",
+     "symbol": "crypto/cipher.NewCBCEncrypter",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.java",
+  "import javax.crypto.*;\nimport javax.crypto.spec.*;\nclass A { void f(byte[] p, boolean q) {\nnew SecretKeySpec(p, \"AES\");\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "named": "AES",
+     "symbol": "javax.crypto.spec.SecretKeySpec",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.java",
+  "import javax.crypto.*;\nimport javax.crypto.spec.*;\nclass A { void f(byte[] p, boolean q) {\nKeyGenerator g = KeyGenerator.getInstance(\"AES\");\ng.init(q ? 128 : 256);\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.java",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "named": "AES",
+     "symbol": "javax.crypto.KeyGenerator.getInstance",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "A.cs",
+  "using System.Security.Cryptography;\nclass A { void F(byte[] p) {\nusing var a = Aes.Create();\na.KeySize = 256;\na.Key = p;\n} }\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "A.cs",
+     "line": 3,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "symbol": "System.Security.Cryptography.Aes.Create",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import hashlib, hmac\nD = hashlib.sha256\ndef f(k, m):\n    return hmac.new(k, m, D)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 2,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "hashlib.sha256",
+     "how": "selected",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.py",
+     "line": 4,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-256",
+     "symbol": "hmac.new",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import hashlib, hmac\ndef f(k, m):\n    d = 'sha512'\n    return hmac.new(k, m, d)\ndef g(k):\n    d = 'md5'\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 4,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-512",
+     "symbol": "hmac.new",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.go",
+  "package a\nimport (\n\"crypto/hmac\"\n\"crypto/sha256\"\n)\nfunc f(k []byte) {\n\th := sha256.New\n\thmac.New(h, k)\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.go",
+     "line": 7,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "crypto/sha256.New",
+     "how": "selected",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.go",
+     "line": 8,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-256",
+     "symbol": "crypto/hmac.New",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.c",
+  "void f(void) {\n  const EVP_MD *md = EVP_sha256();\n  PKCS5_PBKDF2_HMAC(p, n, s, l, 9, md, 32, o);\n}\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.c",
+     "line": 2,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "EVP_sha256",
+     "how": "call",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.c",
+     "line": 3,
+     "kind": "kdf",
+     "algorithm": "PBKDF2",
+     "digest": "SHA-256",
+     "symbol": "PKCS5_PBKDF2_HMAC",
+     "how": "call",
+     "role": "key derivation",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.js",
+  "const crypto = require('crypto');\nconst h = 'sha512';\ncrypto.createHmac(h, k);\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.js",
+     "line": 3,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-512",
+     "symbol": "crypto.createHmac",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.php",
+  "<?php\n$a = 'sha384';\nhash_hmac($a, $d, $k);\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 1,
+   "places": [
+    {
+     "path": "a.php",
+     "line": 3,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-384",
+     "symbol": "hash_hmac",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.rb",
+  "d = OpenSSL::Digest.new('sha256')\nOpenSSL::HMAC.hexdigest(d, k, x)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.rb",
+     "line": 1,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "named": "sha256",
+     "symbol": "OpenSSL::Digest.new",
+     "how": "call",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.rb",
+     "line": 2,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-256",
+     "symbol": "OpenSSL::HMAC.hexdigest",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import hashlib, hmac\nD = hashlib.sha256\ndef f(k, m, D):\n    return hmac.new(k, m, D)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 2,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "hashlib.sha256",
+     "how": "selected",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.py",
+     "line": 4,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "symbol": "hmac.new",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import hashlib, hmac\ndef f(k, m, q):\n    d = hashlib.sha1 if q else hashlib.sha256\n    return hmac.new(k, m, d)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 3,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 3,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "hashlib.sha256",
+     "how": "selected",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.py",
+     "line": 3,
+     "kind": "hash",
+     "algorithm": "SHA1",
+     "symbol": "hashlib.sha1",
+     "how": "selected",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.py",
+     "line": 4,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "symbol": "hmac.new",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.py",
+  "import hashlib, hmac\ndef f(p, m, d):\n    k = hashlib.sha256(p).digest()\n    return hmac.new(k, m, d)\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "a.py",
+     "line": 3,
+     "kind": "hash",
+     "algorithm": "SHA-256",
+     "symbol": "hashlib.sha256",
+     "how": "call",
+     "role": "not established",
+     "role_basis": "the code does not say",
+     "in_test_code": false
+    },
+    {
+     "path": "a.py",
+     "line": 4,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "symbol": "hmac.new",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "a.js",
+  "const c = require('crypto');\nc.createCipheriv('aes-256-gcm', k, i);\nc.createCipheriv('aes-128-cbc', k, i);\nc.createCipheriv(name, k, i);\nc.createCipheriv('des-ede3-cbc', k, i);\nc.createHmac('sha256', k);\nc.pbkdf2Sync(p, s, 9, 32, 'sha256');\nc.createHmac(d, k);\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 7,
+   "places": [
+    {
+     "path": "a.js",
+     "line": 2,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "256",
+     "mode": "gcm",
+     "named": "aes-256-gcm",
+     "symbol": "crypto.createCipheriv",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 3,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "bits": "128",
+     "mode": "cbc",
+     "named": "aes-128-cbc",
+     "symbol": "crypto.createCipheriv",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 4,
+     "kind": "cipher",
+     "algorithm": "cipher",
+     "symbol": "crypto.createCipheriv",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 5,
+     "kind": "cipher",
+     "algorithm": "3DES",
+     "mode": "cbc",
+     "named": "des-ede3-cbc",
+     "symbol": "crypto.createCipheriv",
+     "how": "call",
+     "role": "encryption",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 6,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-256",
+     "symbol": "crypto.createHmac",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 7,
+     "kind": "kdf",
+     "algorithm": "PBKDF2",
+     "digest": "SHA-256",
+     "symbol": "crypto.pbkdf2Sync",
+     "how": "call",
+     "role": "key derivation",
+     "role_basis": "the function called",
+     "in_test_code": false
+    },
+    {
+     "path": "a.js",
+     "line": 8,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "symbol": "crypto.createHmac",
+     "how": "call",
+     "role": "MAC",
+     "role_basis": "the function called",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [
+    {
+     "path": "a.js",
+     "line": 4,
+     "symbol": "crypto.createCipheriv"
+    }
+   ],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ],
+ [
+  "sshd_config",
+  "Ciphers aes256-ctr,aes128-ctr\nMACs hmac-sha2-256\n",
+  {
+   "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+   "count": 2,
+   "places": [
+    {
+     "path": "sshd_config",
+     "line": 1,
+     "kind": "cipher",
+     "algorithm": "AES",
+     "mode": "ctr",
+     "named": "aes256-ctr",
+     "variants": [
+      "AES-128-CTR",
+      "AES-256-CTR"
+     ],
+     "symbol": "setting Ciphers",
+     "how": "configured",
+     "role": "encryption",
+     "role_basis": "the setting",
+     "in_test_code": false
+    },
+    {
+     "path": "sshd_config",
+     "line": 2,
+     "kind": "mac",
+     "algorithm": "HMAC",
+     "digest": "SHA-256",
+     "named": "hmac-sha2-256",
+     "symbol": "setting MACs",
+     "how": "configured",
+     "role": "MAC",
+     "role_basis": "the setting",
+     "in_test_code": false
+    }
+   ],
+   "algorithm_not_established": [],
+   "not_read": {
+    "languages_without_a_table": {},
+    "what": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table"
+   }
+  }
+ ]
+]

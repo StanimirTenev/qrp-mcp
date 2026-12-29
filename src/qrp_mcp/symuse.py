@@ -22,7 +22,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from . import detectors, pathname
+from . import detectors, pathname, standards
 
 Row = dict[str, Any]
 
@@ -80,6 +80,7 @@ def named(text: str) -> dict[str, str] | None:
                 bits = g.get("b1") or g.get("b2")
                 return {"algorithm": algorithm, **({"digest": digest} if digest else {}),
                         **({"mode": g["mode"]} if g.get("mode") else {}),
+                        **({"padding": g["pad"]} if g.get("pad") else {}),
                         **({"bits": bits} if bits else {})}
     return None
 
@@ -439,6 +440,352 @@ def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], w
     return dict(first), names
 
 
+# --- What a name holds -----------------------------------------------------------------------------
+#
+# The length of a key and the digest of a MAC are often in a name: `k := make([]byte, 32)`,
+# `h = hashlib.sha256`. The patterns are the table's `held`; its `about` is the rule.
+
+Span = tuple[int, int]
+
+
+def _h(name: str) -> re.Pattern[str]:
+    return _rx(table()["held"][name])
+
+
+@cache
+def _held_rules(lang: str, what: str) -> list[tuple[re.Pattern[str], Any]]:
+    """`key`, `calls` or `members` of a language: (the library name, what it says)."""
+    return [(_rx(key.replace(".", r"\.").replace("(|", "(?:|")), value)
+            for key, value in table()["held"]["languages"][lang].get(what, {}).items()]
+
+
+def _held_rule(lang: str, what: str, name: str) -> Any:
+    return next((value for rx, value in _held_rules(lang, what) if rx.fullmatch(name)), None)
+
+
+def _word_at(code: str, name: str, start: int, end: int) -> list[int]:
+    """Where `name` stands as a whole word."""
+    out, at = [], code.find(name, start, end)
+    while at >= 0:
+        a, b = code[at - 1:at], code[at + len(name):at + len(name) + 1]
+        if not (a.isalnum() or a in ("_", "$")) and not (b.isalnum() or b in ("_", "$")):
+            out.append(at)
+        at = code.find(name, at + 1, end)
+    return out
+
+
+class _Held:
+    """The names of one file. `code` and `said` are the lexed text, `hits` the rows found in it."""
+
+    def __init__(self, lang: str, code: str, said: str, imports: dict[str, str], hits: list[Row]):
+        self.lang, self.code, self.said, self.imports, self.hits = lang, code, said, imports, hits
+        self.spec = table()["held"]["languages"][lang]
+        self.known: list[tuple[int, int, int]] | None = None
+
+    # The functions: (start of the head, start of the body, end).
+    def functions(self) -> list[tuple[int, int, int]]:
+        if self.known is None:
+            scope = self.spec.get("scope", "braces")
+            self.known = [] if scope == "none" else self.indented() if scope == "indent" \
+                else self.braced(scope == "func")
+        return self.known
+
+    def indented(self) -> list[tuple[int, int, int]]:
+        code, out = self.code, []
+        for m in _rx(r"(?m)^([ \t]*)(?:async[ \t]+)?def\b[^(\n]*").finditer(code):
+            body = _call_end(code, m.end())
+            at, end = code.find("\n", body) + 1, len(code)
+            while 0 < at < len(code):
+                stop = code.find("\n", at)
+                line = code[at:stop if stop >= 0 else len(code)]
+                if line.strip() and len(line) - len(line.lstrip()) <= len(m[1]):
+                    end = at
+                    break
+                at = stop + 1
+            out.append((m.start(), body, end))
+        return out
+
+    def braced(self, keyword: bool) -> list[tuple[int, int, int]]:
+        code, out, open_at = self.code, [], []
+        for m in _rx(r"[{}]").finditer(code):
+            if m[0] == "{":
+                open_at.append(m.start())
+            elif open_at:
+                body = open_at.pop()
+                head = self.head(body)
+                said = code[head:body]
+                if _h("function").search(said) or not keyword and "(" in said \
+                        and not _h("control").match(said):
+                    out.append((head, body, m.end()))
+        return sorted(out)
+
+    def head(self, body: int) -> int:
+        """Where the statement that opens this brace begins."""
+        depth, at = 0, body
+        while at > max(0, body - 600):
+            c = self.code[at - 1]
+            if c in ")]" or depth and c == "}":
+                depth += 1
+            elif c in "([" or depth and c == "{":
+                if not depth:
+                    break
+                depth -= 1
+            elif not depth and c in ";{}":
+                break
+            at -= 1
+        return at
+
+    def around(self, at: int) -> list[tuple[int, int, int]]:
+        """The functions `at` is in, the innermost first."""
+        return [f for f in reversed(self.functions()) if f[0] <= at < f[2]]
+
+    def values(self, name: str, at: int) -> list[Span] | None:
+        """What is assigned to `name` as it is seen at `at`; None where that is not certain."""
+        if name.startswith(("this.", "self.")):
+            return self.assigned(name[5:], 0, len(self.code), True) or None
+        for head, body, end in self.around(at):
+            if _word_at(self.code, name, max(head, self.code.find("(", head, body)), body):
+                return None                              # a parameter
+            got = self.assigned(name, body, end, False)
+            if got is None or got:
+                return got
+        return self.assigned(name, 0, len(self.code), True) or None
+
+    def assigned(self, name: str, start: int, end: int, own: bool) -> list[Span] | None:
+        code, out = self.code, []
+        for at in _word_at(code, name, start, end):
+            left, after = code[code.rfind("\n", 0, at) + 1:at], at + len(name)
+            if left.rstrip().endswith((".", "->", "::", "?.")) \
+                    and not (own and _h("own").search(left)):
+                continue
+            declared = "declared" in self.spec and _rx(self.spec["declared"]).search(left) \
+                and _rx(self.spec["declared_as"]).match(code, after)
+            m = declared or _h("assigned").match(code, after) or _h("several").match(code, after)
+            if self.lang == "Python" and m:
+                bracket = _around(code, at)
+                if bracket and code[bracket[0]] == "(" and ":=" not in m[0]:
+                    continue                             # f(key=...): an argument
+            if _h("changed").match(code, after) or _h("changed_before").search(left) and (
+                    m or not left.rstrip().endswith(",")) or _h("loop_before").search(left) \
+                    and _h("loop_after").match(code, after) \
+                    or "pointer" in self.spec and _rx(self.spec["pointer"]).search(left):
+                return None
+            if m:
+                out.append((m.end(), self.expression(m.end())))
+        return out
+
+    def expression(self, start: int) -> int:
+        """The end of the expression that starts here."""
+        code, depth = self.code, 0
+        for i in range(start, min(len(code), start + 600)):
+            c = code[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                if not depth:
+                    return i
+                depth -= 1
+            elif not depth and (c in ";," or c == "\n" and not _rx(r"\s*\.").match(code, i)):
+                return i
+        return min(len(code), start + 600)
+
+    def trim(self, a: int, b: int) -> Span:
+        lead = _rx(r"\s*(?:await\s+)?").match(self.code, a, b)
+        return lead.end(), len(self.code[:b].rstrip()) if self.code[a:b].strip() else lead.end()
+
+    def number(self, a: int, b: int, at: int, deep: int = 0) -> int | None:
+        a, b = self.trim(a, b)
+        text = self.said[a:b]
+        if _h("number").fullmatch(text):
+            n, by = [*map(int, _rx(r"\d+").findall(text)), 1][:2]
+            return n * by if "*" in text else n // by if by else None
+        m = _rx(r"([A-Za-z_$][\w$]*)(?:[ \t]*(\*|//?)[ \t]*(\d{1,6}))?").fullmatch(text)
+        if not m or deep > 3:
+            return None
+        got = {self.number(x, y, x, deep + 1) for x, y in self.values(m[1], at) or ()}
+        value, by = got.pop() if len(got) == 1 else None, int(m[3] or 1)
+        return None if value is None or not by else value * by if m[2] == "*" else value // by
+
+    def arguments(self, bracket: int, end: int) -> list[tuple[str, int, int]]:
+        """(keyword or "", start, end) of each argument of the call whose bracket opens here."""
+        out, depth, start = [], 0, bracket + 1
+        for i in range(bracket + 1, end):
+            c = self.code[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}" and depth:
+                depth -= 1
+            elif c == "," and not depth or i == end - 1:
+                if self.code[start:i].strip():
+                    k = _rx(r"\s*(\w+)\s*(?:=(?!=)|:(?!:))\s*").match(self.code, start, i)
+                    out.append((k[1] if k else "", k.end() if k else start, i))
+                start = i + 1
+        return out
+
+    def argument(self, bracket: int, end: int, wanted: str) -> Span | None:
+        """`0`, `0|key` (a place, then a keyword) or `1/2` (the second of exactly two)."""
+        place, _, word = wanted.partition("|")
+        place, _, count = place.partition("/")
+        args = self.arguments(bracket, end)
+        if count and len(args) != int(count):
+            return None
+        if place and int(place) < len(args) and not args[int(place)][0]:
+            return args[int(place)][1:]
+        return next(((a, b) for k, a, b in args if word and k == word), None)
+
+    def size(self, a: int, b: int, at: int, deep: int = 0) -> int | None:
+        """The length in bits of what the expression gives, where the code says it."""
+        a, b = self.trim(a, b)
+        text = self.said[a:b]
+        if deep > 5 or not text:
+            return None
+        if _rx(r"(?:(?:this|self)\.)?[A-Za-z_$][\w$]*").fullmatch(text):
+            got = {self.size(x, y, x, deep + 1) for x, y in self.values(text, at) or ()}
+            return got.pop() if len(got) == 1 else None
+        for pattern, what in self.spec.get("forms", ()):
+            m = _rx(pattern).fullmatch(self.said, a, b)
+            if m:
+                return self.told(what, m.span(1) if m.re.groups else (a, b), at, deep)
+        m = _rx(r"(?:new\s+)?([\w$]+(?:\s*\??\.\s*[\w$]+)*)\s*\(").match(self.code, a, b)
+        if not m or _call_end(self.code, m.end() - 1) != b:
+            return None
+        name = _rx(r"[\s?]").sub("", m[1])
+        for symbol in _resolved(self.lang, name, self.imports):
+            for what in (_held_rule(self.lang, "calls", symbol) or "").split(","):
+                if what.startswith("="):
+                    return int(what[1:])
+                if what == "written":
+                    m2 = _rx(table()["languages"][self.lang]["bits"]).search(
+                        _flat(self.said[m.end() - 1:b], self.code[m.end() - 1:b]))
+                    return int(m2[1]) if m2 else None
+                kind_, _, place = what.partition(":")
+                found = self.argument(m.end() - 1, b, place) if place else None
+                if found:
+                    return self.told(kind_, found, at, deep)
+        return None
+
+    def told(self, what: str, span: Span, at: int, deep: int) -> int | None:
+        text = self.said[span[0]:span[1]]
+        if what.startswith("="):
+            return int(what[1:])
+        if what in ("bytes", "bits"):
+            n = self.number(*span, at)
+            return None if n is None else n * 8 if what == "bytes" else n
+        if what in ("text", "hex"):
+            return None if "\x01" in text else len(text) * (8 if what == "text" else 4)
+        if what == "made":                               # kg.generateKey(): what kg was made to give
+            made = {h.get("bits") for x, _ in self.values(text, at) or () for h in self.hits if h["at"] == x}
+            return int(next(iter(made))) if len(made) == 1 and None not in made else None
+        return self.size(*span, at, deep + 1)
+
+    def members(self, row: Row, of: list[Any]) -> dict[str, str]:
+        """What is set on the object this row makes: `aes.KeySize = 256`, `c.init(mode, key)`."""
+        code = self.code
+        out: dict[str, set[Any]] = {}
+        name = _made_as(code, row["at"])
+        places: list[tuple[int, int, bool]] = []
+        opened = _rx(r"\s*\{").match(code, row["stop"])
+        if opened:                                       # new AesManaged() { KeySize = 256 }
+            places.append((opened.end() - 1, _call_end(code, opened.end() - 1), False))
+        if name:
+            if len(self.values(name, row["at"]) or ()) != 1:
+                return {}
+            inside = next((f for f in self.around(row["at"]) if self.assigned(name, f[1], f[2], False)), None)
+            places += [(at + len(name), 0, True) for at in _word_at(
+                code, name, *(inside[1:] if inside else (0, len(code))))]
+        for pattern, what, place in of:
+            got: set[Any] = set()
+            for start, stop, dotted in places:
+                found = [_rx(pattern).match(code, start)] if dotted else list(
+                    _rx(pattern.replace(r"\.", r"\b", 1)).finditer(code, start, stop))
+                for m in (m for m in found if m):
+                    span = (m.end(), self.expression(m.end())) if place == "=" else self.argument(
+                        m.end() - 1, _call_end(code, m.end() - 1), place)
+                    if span is None:
+                        got.add(None)
+                    elif what in ("bits", "key"):
+                        got.add(self.number(*span, m.start()) if what == "bits" else self.size(*span, m.start()))
+                    else:
+                        v = _rx(self.spec[what]).fullmatch(self.said, *self.trim(*span))
+                        got.add(v[1].lower() if v else None)
+            field = "bits" if what == "key" else what
+            if got:
+                out.setdefault(field, set()).update(got)
+        return {k: str(next(iter(v))) for k, v in out.items() if len(v) == 1 and None not in v}
+
+    def describe(self, row: Row) -> None:
+        """The length, mode and padding the code says elsewhere than in the call."""
+        if kind(row["algorithm"]) != "cipher" or row["how"] != "call" or not self.spec:
+            return
+        lengths = table()["held"]["sizes"].get(row["algorithm"], "").split()
+        said: dict[str, str] = {}
+        of = _held_rule(self.lang, "members", row["symbol"])
+        if of:
+            said = self.members(row, of)
+        where = _held_rule(self.lang, "key", row["symbol"])
+        bracket = self.code.find("(", row["at"], row["stop"])
+        if where and bracket >= 0:
+            span = self.argument(bracket, row["stop"], where)
+            size = self.size(*span, row["at"]) if span else None
+            if size:
+                said["bits"] = str(size)
+        mode = row.get("mode") or said.get("mode")
+        if "bits" in said and mode == table()["held"]["halved"]:
+            said["bits"] = str(int(said["bits"]) // 2)   # XTS: two keys in one
+        for key, value in said.items():
+            if key not in row and (key != "bits" or value in lengths and mode != "siv") \
+                    and (key != "mode" or named("aes" + value)):
+                row[key] = value
+
+    def only_in(self, row: Row, calls: list[Row]) -> bool:
+        """Whether what this row makes is handed to these calls and to nothing else."""
+        name = _made_as(self.code, row["at"])
+        inside = next((f for f in self.around(row["at"]) if self.assigned(name, f[1], f[2], False)), None)
+        return bool(name and inside) and all(
+            at < row["at"] and "\n" not in self.code[at:row["at"]]
+            or any(h["at"] < at < h["stop"] for h in calls)
+            or _rx(r"\s*\.\s*BlockSize\b").match(self.code, at + len(name))
+            for at in _word_at(self.code, name, *inside[1:]))
+
+    def digest(self, row: Row) -> None:
+        """The digest handed to a MAC or a key derivation by a name."""
+        if "digest" in row or kind(row["algorithm"]) not in ("mac", "kdf") or row["how"] != "call":
+            return
+        bracket = self.code.find("(", row["at"], row["stop"])
+        if bracket < 0:
+            return
+        found = set()
+        for _, a, b in self.arguments(bracket, row["stop"]):
+            a, b = self.trim(a, b)
+            if _rx(r"[$&]*(?:(?:this|self)\.)?[A-Za-z_][\w$]*").fullmatch(self.code, a, b):
+                found.add(self.hash(self.code[a:b].lstrip("&"), a))
+        found.discard(None)
+        if len(found) == 1:
+            row["digest"] = found.pop()
+
+    def hash(self, name: str, at: int, deep: int = 0) -> str | None:
+        got = set()
+        for a, b in self.values(name, at) or ():
+            a, b = self.trim(a, b)
+            text = self.said[a:b]
+            word = _p("value").fullmatch(text)
+            f = named(word[1]) if word else None
+            value = f and (f.get("digest") or f["algorithm"])
+            if not word:
+                value = next((h["algorithm"] for h in self.hits if a <= h["at"] < b == h["stop"]
+                              and self.code[a:h["at"]].strip(" &") in ("", "new") and "names" not in h
+                              and not _computed(h)), None)
+            got.add(value if value and kind(value) == "hash" else None)
+        return got.pop() if len(got) == 1 else None
+
+
+def _made_as(code: str, at: int) -> str:
+    """The name a call's result is given to."""
+    m = _rx(r"([A-Za-z_$][\w$]*)(?:\s*,\s*\w+)?(?:[ \t]*:[ \t]*[\w.<>]+)?\s*:?=\s*(?:await\s+)?(?:new\s+)?\Z").search(
+        code[code.rfind("\n", 0, at) + 1:at])
+    return m[1] if m else ""
+
+
 # --- One file ----------------------------------------------------------------------------------------
 
 def _head(name: str) -> str:
@@ -639,13 +986,21 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
                 row["bits"] = g[1]
         _role(row, flags, code, flat, _line_of(said, start))
         hits.append(row)
-    return _absorb(_ciphers(hits, code))
+    held = _Held(lang, code, said, imports, hits)
+    for h in hits:
+        held.describe(h)
+    out = _absorb(_ciphers(hits, code, held))
+    for h in out:
+        held.digest(h)
+    return out
 
 
-def _ciphers(hits: list[Row], code: str) -> list[Row]:
+def _ciphers(hits: list[Row], code: str, held: _Held) -> list[Row]:
     """`NewGCM(block)` is the cipher `block` was made of: the one constructed inside it, or the one
-    its argument was assigned from, above in the file. Neither: "block cipher"."""
+    its argument was assigned from, above in the file. Neither: "block cipher". The key length goes
+    from the cipher to the mode, and the mode to the cipher, only where `block` is that one value."""
     gone = []
+    given: dict[int, list[Row]] = {}
     for n, h in enumerate(hits):
         if h["algorithm"] != "block cipher":
             continue
@@ -661,9 +1016,15 @@ def _ciphers(hits: list[Row], code: str) -> list[Row]:
             to = _rx(r"([A-Za-z_]\w*)(?:\s*,\s*\w+)?\s*:?=\s*(?:new\s+)?\Z").search(line)
             if to and to[1] in names and kind(x["algorithm"]) == "cipher" and x["algorithm"] != "block cipher":
                 h["algorithm"] = x["algorithm"]
-                if "bits" in x:
-                    h["bits"] = x["bits"]
+                if [a for a, _ in held.values(to[1], h["at"]) or ()] == [x["at"]]:
+                    if "bits" in x:
+                        h["bits"] = x["bits"]
+                    given.setdefault(x["at"], []).append(h)
                 break
+    for x in hits:
+        modes = {h.get("mode") for h in given.get(x["at"], ())}
+        if len(modes) == 1 and "mode" not in x and None not in modes and held.only_in(x, given[x["at"]]):
+            x["mode"] = modes.pop()
     return [h for n, h in enumerate(hits) if n not in gone]
 
 
@@ -687,6 +1048,11 @@ def _holders(hits: list[Row]) -> dict[int, Row]:
     return out
 
 
+def _computed(h: Row) -> bool:
+    """A digest that is computed here, not one handed on."""
+    return h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"]) is not None
+
+
 def _absorb(hits: list[Row]) -> list[Row]:
     """The digest handed to a MAC or a key derivation is its parameter, not a row; a hash that is
     itself computed there (`hmac.New(sha256.New, sha256.Sum256(k))`) stays one."""
@@ -694,8 +1060,7 @@ def _absorb(hits: list[Row]) -> list[Row]:
     holders = _holders(hits)
     for n, h in enumerate(hits):
         inside = holders.get(n)
-        if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not (
-                h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"])):
+        if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not _computed(h):
             inside.setdefault("digest", h["algorithm"])
             continue
         out.append(h)
@@ -811,6 +1176,21 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
     return rows, constants
 
 
+def _one(rows: list[Row]) -> Row:
+    """One place of one algorithm. What two names on the line say differently (`aes128-ctr,
+    aes256-ctr`) is said of neither; `variants` has them all."""
+    row, several = dict(rows[0]), False
+    for k in ("digest", "bits", "mode", "padding"):
+        said = {r[k] for r in rows if k in r}
+        row.pop(k, None)
+        if len(said) == 1:
+            row[k] = said.pop()
+        several = several or len(said) > 1 and k != "padding"
+    if several:
+        row["variants"] = sorted({standards.variant(r) for r in rows})
+    return row
+
+
 def section(files_read: list[str], read: Callable[[str], str | None] | Path,
             generators: Iterable[Row] = ()) -> dict[str, Any]:
     """The `symmetric` section: one row per proven place (path, line, algorithm). `read` gives the
@@ -848,7 +1228,8 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
             waiting.append({"path": g["path"], "line": g["line"], "algorithm": "CSPRNG",
                             "symbol": g["api"], "how": "call", "role": "random numbers",
                             "role_basis": "the function called"})
-    unresolved, seen = [], {}
+    unresolved: list[Row] = []
+    seen: dict[tuple, list[Row]] = {}
     for row in waiting:
         if "names" in row:
             # A constant of another file, where its name stands for one algorithm in the whole tree.
@@ -863,12 +1244,12 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
                 unresolved.append({"path": row["path"], "line": row["line"], "symbol": row["symbol"]})
                 if not row["general"]:
                     continue
-        seen.setdefault((row["path"], row["line"], row["algorithm"]), row)
+        seen.setdefault((row["path"], row["line"], row["algorithm"]), []).append(row)
     places = [{"path": r["path"], "line": r["line"], "kind": kind(r["algorithm"]),
-               **{k: r[k] for k in ("algorithm", "digest", "bits", "mode", "named", "symbol", "how",
-                                    "role", "role_basis") if k in r},
+               **{k: r[k] for k in ("algorithm", "digest", "bits", "mode", "padding", "named",
+                                    "variants", "symbol", "how", "role", "role_basis") if k in r},
                "in_test_code": detectors.in_test_code(r["path"])}
-              for _, r in sorted(seen.items())]
+              for r in (_one(rows) for _, rows in sorted(seen.items(), key=lambda x: x[0]))]
     unresolved.sort(key=lambda r: (r["path"], r["line"], r["symbol"]))
     return {"meaning": t["meaning"], "count": len(places), "places": places,
             "algorithm_not_established": unresolved,

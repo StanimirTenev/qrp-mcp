@@ -170,6 +170,7 @@ pub mod statements;
 pub mod step6;
 pub mod subject;
 pub mod suites;
+pub mod standards;
 pub mod symuse;
 pub mod tail;
 #[cfg(test)]

@@ -131,7 +131,15 @@ def test_the_module_takes_nothing_from_the_core_and_changes_nothing(tree):
     assert a["serialNumber"] != b["serialNumber"]
     own = ("qrp:proof", "qrp:roles", "qrp:proof:places_already_listed")
     new = {c["bom-ref"]: c for c in b["components"]}
+    # A place the module names more closely goes to its variant, with all the core says of it.
+    three = next(c for c in a["components"] if c["bom-ref"] == "crypto:3des")
+    now = new["crypto:3des-cbc"]
+    assert "crypto:3des" not in new and now["evidence"] == three["evidence"]
+    left = {(p["name"], p["value"]) for p in three["properties"]} - {(p["name"], p["value"]) for p in now["properties"]}
+    assert {name for name, _ in left} <= {"qrp:standard"}         # what a standard says is said per name
     for old in a["components"]:
+        if old is three:
+            continue
         now = new[old["bom-ref"]]
         assert old["evidence"]["occurrences"] == now["evidence"]["occurrences"][:len(old["evidence"]["occurrences"])] \
             if "evidence" in old else True
@@ -141,8 +149,8 @@ def test_the_module_takes_nothing_from_the_core_and_changes_nothing(tree):
     md5 = new["crypto:md5"]                          # its line was listed: once there, the proof beside it
     assert len({(o["location"], o["line"]) for o in md5["evidence"]["occurrences"]}) == len(md5["evidence"]["occurrences"])
     assert any(p["name"] == "qrp:proof:places_already_listed" for p in md5["properties"])
-    aes = new["crypto:aes"]["cryptoProperties"]["algorithmProperties"]
-    assert aes == {"primitive": "block-cipher", "parameterSetIdentifier": "256", "mode": "gcm"}
+    aes = new["crypto:aes-256-gcm"]["cryptoProperties"]["algorithmProperties"]
+    assert (aes["primitive"], aes["parameterSetIdentifier"], aes["mode"]) == ("ae", "256", "gcm")
 
 
 def test_the_cbom_of_every_project_is_valid():

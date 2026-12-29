@@ -184,6 +184,7 @@ pub struct Found {
     digest: Option<String>,
     mode: Option<String>,
     bits: Option<String>,
+    padding: Option<String>,
     named: Option<String>,
 }
 
@@ -242,6 +243,7 @@ fn read_name(text: &str) -> Option<Found> {
                 digest: get("digest").and_then(|d| hash_name(&d)),
                 mode: get("mode"),
                 bits: get("b1").or_else(|| get("b2")),
+                padding: get("pad"),
                 named: None,
             });
         }
@@ -780,6 +782,455 @@ fn from_arguments(raw: &str, spec: &Spec, constants: &BTreeMap<String, String>, 
     (Some(one), names)
 }
 
+// --- What a name holds -------------------------------------------------------------------------------------------
+//
+// The length of a key and the digest of a MAC are often in a name: `k := make([]byte, 32)`, `h = hashlib.sha256`.
+// The patterns are the table's `held`; its `about` is the rule. symuse.py's `_Held`, function by function.
+
+type Span = (usize, usize);
+/// The functions of a file: (start of the head, start of the body, end).
+type Function = (usize, usize, usize);
+
+fn held(name: &'static str) -> &'static Rx {
+    static ALL: OnceLock<HashMap<&'static str, Rx>> = OnceLock::new();
+    &ALL.get_or_init(|| {
+        table()["held"].as_object().unwrap().iter().filter(|(k, v)| v.is_string() && *k != "about").map(|(k, v)| (k.as_str(), Rx::new(st(v)))).collect()
+    })[name]
+}
+
+/// `key`, `calls` or `members` of a language: what the first name that fits says.
+fn held_rule(lang: &'static str, what: &'static str, name: &str) -> Option<&'static Value> {
+    type Rules = HashMap<(&'static str, &'static str), Vec<(Rx, &'static Value)>>;
+    static ALL: OnceLock<Rules> = OnceLock::new();
+    let all = ALL.get_or_init(|| {
+        let mut out = Rules::new();
+        for (lang, spec) in table()["held"]["languages"].as_object().unwrap() {
+            for what in ["key", "calls", "members"] {
+                let rules = spec.get(what).and_then(Value::as_object).into_iter().flatten();
+                out.insert((lang, what), rules.map(|(k, v)| (Rx::new(&k.replace('.', r"\.").replace("(|", "(?:|")), v)).collect());
+            }
+        }
+        out
+    });
+    all.get(&(lang, what))?.iter().find(|(r, _)| r.is_whole(name)).map(|(_, v)| *v)
+}
+
+/// Where `name` stands as a whole word.
+fn word_at(code: &str, name: &str, start: usize, end: usize) -> Vec<usize> {
+    let (b, mut out, mut from) = (code.as_bytes(), vec![], start);
+    let part = |i: Option<usize>| i.and_then(|i| b.get(i)).is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$'));
+    while from < end {
+        let Some(i) = memchr::memmem::find(&b[from..end], name.as_bytes()) else { break };
+        let at = from + i;
+        if !part(at.checked_sub(1)) && !part(Some(at + name.len())) {
+            out.push(at);
+        }
+        from = at + 1;
+    }
+    out
+}
+
+/// The one value of a set.
+fn only<T: Ord>(mut set: BTreeSet<Option<T>>) -> Option<T> {
+    if set.len() == 1 { set.pop_first().flatten() } else { None }
+}
+
+/// The name a call's result is given to.
+fn made_as(code: &str, at: usize) -> String {
+    let line = &code[code[..at].rfind('\n').map_or(0, |i| i + 1)..at];
+    re!(r"([A-Za-z_$][\w$]*)(?:\s*,\s*\w+)?(?:[ \t]*:[ \t]*[\w.<>]+)?\s*:?=\s*(?:await\s+)?(?:new\s+)?\Z").search(line).map_or(String::new(), |m| g(line, &m, 1).to_string())
+}
+
+/// A digest that is computed here, not one handed on.
+fn computed(h: &Row) -> bool {
+    h.how == "call" && rx(st(&table()["computes"])).is_whole(&h.symbol)
+}
+
+/// The names of one file. `code` and `said` are the lexed text; `hits` the rows found in it.
+struct Held<'a> {
+    spec: &'a Spec,
+    t: &'static Value,
+    code: &'a str,
+    said: &'a str,
+    imports: &'a HashMap<String, String>,
+    known: std::cell::OnceCell<Vec<Function>>,
+}
+
+impl Held<'_> {
+    fn rx(&self, name: &str) -> Option<&'static Rx> {
+        self.t.get(name).map(|v| rx(st(v)))
+    }
+
+    fn functions(&self) -> &[Function] {
+        self.known.get_or_init(|| match self.t.get("scope").map(st) {
+            Some("none") => vec![],
+            Some("indent") => self.indented(),
+            scope => self.braced(scope == Some("func")),
+        })
+    }
+
+    fn indented(&self) -> Vec<Function> {
+        let code = self.code;
+        re!(r"(?m)^([ \t]*)(?:async[ \t]+)?def\b[^(\n]*").all(code).iter().map(|m| {
+            let (start, head) = m[0].unwrap();
+            let body = call_end(code, head);
+            let mut end = code.len();
+            let mut at = code[body..].find('\n').map_or(0, |i| body + i + 1);
+            while 0 < at && at < code.len() {
+                let stop = code[at..].find('\n').map(|i| at + i);
+                let line = &code[at..stop.unwrap_or(code.len())];
+                if !line.trim().is_empty() && line.len() - line.trim_start().len() <= g(code, m, 1).len() {
+                    end = at;
+                    break;
+                }
+                at = stop.map_or(0, |s| s + 1);
+            }
+            (start, body, end)
+        }).collect()
+    }
+
+    fn braced(&self, keyword: bool) -> Vec<Function> {
+        let (code, mut out, mut open) = (self.code, vec![], vec![]);
+        for (i, c) in code.bytes().enumerate() {
+            if c == b'{' {
+                open.push(i);
+            } else if let Some(body) = (c == b'}').then(|| open.pop()).flatten() {
+                let head = self.head(body);
+                let said = &code[head..body];
+                if held("function").has(said) || !keyword && said.contains('(') && held("control").begins(said).is_none() {
+                    out.push((head, body, i + 1));
+                }
+            }
+        }
+        out.sort();
+        out
+    }
+
+    /// Where the statement that opens this brace begins.
+    fn head(&self, body: usize) -> usize {
+        let (b, mut depth, mut at) = (self.code.as_bytes(), 0, body);
+        while at > body.saturating_sub(600) {
+            match b[at - 1] {
+                b')' | b']' => depth += 1,
+                b'}' if depth > 0 => depth += 1,
+                b'(' | b'[' if depth == 0 => break,
+                b'(' | b'[' => depth -= 1,
+                b'{' if depth > 0 => depth -= 1,
+                b';' | b'{' | b'}' if depth == 0 => break,
+                _ => {}
+            }
+            at -= 1;
+        }
+        at
+    }
+
+    /// The functions `at` is in, the innermost first.
+    fn around(&self, at: usize) -> impl Iterator<Item = Function> + '_ {
+        self.functions().iter().rev().copied().filter(move |f| f.0 <= at && at < f.2)
+    }
+
+    /// What is assigned to `name` as it is seen at `at`; None where that is not certain.
+    fn values(&self, name: &str, at: usize) -> Option<Vec<Span>> {
+        let whole = |name: &str| self.assigned(name, 0, self.code.len(), true).filter(|v| !v.is_empty());
+        if let Some(own) = name.strip_prefix("this.").or_else(|| name.strip_prefix("self.")) {
+            return whole(own);
+        }
+        for (head, body, end) in self.around(at) {
+            let from = self.code[head..body].find('(').map_or(head, |i| head + i);
+            if !word_at(self.code, name, from, body).is_empty() {
+                return None; // a parameter
+            }
+            let got = self.assigned(name, body, end, false);
+            if got.as_ref().is_none_or(|v| !v.is_empty()) {
+                return got;
+            }
+        }
+        whole(name)
+    }
+
+    fn assigned(&self, name: &str, start: usize, end: usize, own: bool) -> Option<Vec<Span>> {
+        let (code, mut out) = (self.code, vec![]);
+        for at in word_at(code, name, start, end) {
+            let left = &code[code[..at].rfind('\n').map_or(0, |i| i + 1)..at];
+            let bare = left.trim_end();
+            if [".", "->", "::"].iter().any(|x| bare.ends_with(x)) && !(own && held("own").has(left)) {
+                continue;
+            }
+            let right = &code[at + name.len()..];
+            let declared = self.rx("declared").filter(|r| r.has(left)).and_then(|_| self.rx("declared_as")?.begins(right));
+            let m = declared.or_else(|| held("assigned").begins(right)).or_else(|| held("several").begins(right)).map(|m| m[0].unwrap().1);
+            if let Some(n) = m.filter(|_| self.spec.lang == "Python") {
+                if around(code, at).first().is_some_and(|&x| code.as_bytes()[x] == b'(') && !right[..n].contains(":=") {
+                    continue; // f(key=...): an argument
+                }
+            }
+            if held("changed").begins(right).is_some()
+                || held("changed_before").has(left) && (m.is_some() || !bare.ends_with(','))
+                || held("loop_before").has(left) && held("loop_after").begins(right).is_some()
+                || self.rx("pointer").is_some_and(|r| r.has(left))
+            {
+                return None;
+            }
+            if let Some(n) = m {
+                let a = at + name.len() + n;
+                out.push((a, self.expression(a)));
+            }
+        }
+        Some(out)
+    }
+
+    /// The end of the expression that starts here.
+    fn expression(&self, start: usize) -> usize {
+        let (b, end, mut depth) = (self.code.as_bytes(), self.code.len().min(start + 600), 0);
+        for i in start..end {
+            match b[i] {
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' if depth == 0 => return i,
+                b')' | b']' | b'}' => depth -= 1,
+                b';' | b',' if depth == 0 => return i,
+                b'\n' if depth == 0 && !self.code[i..].trim_start().starts_with('.') => return i,
+                _ => {}
+            }
+        }
+        end
+    }
+
+    fn trim(&self, (a, b): Span) -> Span {
+        let text = &self.code[a..b];
+        let lead = a + re!(r"\s*(?:await\s+)?").begins(text).map_or(0, |m| m[0].unwrap().1);
+        (lead, if text.trim().is_empty() { lead } else { lead.max(a + text.trim_end().len()) })
+    }
+
+    fn number(&self, span: Span, at: usize, deep: usize) -> Option<i64> {
+        let (a, b) = self.trim(span);
+        let text = &self.said[a..b];
+        let make = |n: i64, times: bool, by: i64| if times { Some(n * by) } else { n.checked_div(by) };
+        if held("number").is_whole(text) {
+            let n: Vec<i64> = re!(r"\d+").all(text).iter().map(|m| g(text, m, 0).parse().unwrap()).collect();
+            return make(n[0], text.contains('*'), n.get(1).copied().unwrap_or(1));
+        }
+        let m = re!(r"([A-Za-z_$][\w$]*)(?:[ \t]*(\*|//?)[ \t]*(\d{1,6}))?").fits(text).filter(|_| deep <= 3)?;
+        let got = self.values(g(text, &m, 1), at).unwrap_or_default().into_iter().map(|s| self.number(s, s.0, deep + 1)).collect();
+        make(only(got)?, g(text, &m, 2) == "*", g(text, &m, 3).parse().unwrap_or(1))
+    }
+
+    /// (keyword or "", start, end) of each argument of the call whose bracket opens here.
+    fn arguments(&self, bracket: usize, end: usize) -> Vec<(&str, usize, usize)> {
+        let (b, mut out, mut depth, mut start) = (self.code.as_bytes(), vec![], 0, bracket + 1);
+        for i in bracket + 1..end {
+            match b[i] {
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' if depth > 0 => depth -= 1,
+                c if c == b',' && depth == 0 || i == end - 1 => {
+                    let text = &self.code[start..i];
+                    if !text.trim().is_empty() {
+                        match re!(r"\s*(\w+)\s*(?:=(?!=)|:(?!:))\s*").begins(text) {
+                            Some(k) => out.push((g(text, &k, 1), start + k[0].unwrap().1, i)),
+                            None => out.push(("", start, i)),
+                        }
+                    }
+                    start = i + 1;
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// `0`, `0|key` (a place, then a keyword) or `1/2` (the second of exactly two).
+    fn argument(&self, bracket: usize, end: usize, wanted: &str) -> Option<Span> {
+        let (place, word) = wanted.split_once('|').unwrap_or((wanted, ""));
+        let (place, count) = place.split_once('/').unwrap_or((place, ""));
+        let args = self.arguments(bracket, end);
+        if !count.is_empty() && count.parse() != Ok(args.len()) {
+            return None;
+        }
+        if let Some(x) = place.parse().ok().and_then(|n: usize| args.get(n)).filter(|x| x.0.is_empty()) {
+            return Some((x.1, x.2));
+        }
+        args.iter().find(|x| !word.is_empty() && x.0 == word).map(|x| (x.1, x.2))
+    }
+
+    /// The length in bits of what the expression gives, where the code says it.
+    fn size(&self, span: Span, at: usize, hits: &[Row], deep: usize) -> Option<i64> {
+        let (a, b) = self.trim(span);
+        let text = &self.said[a..b];
+        if deep > 5 || text.is_empty() {
+            return None;
+        }
+        if re!(r"(?:(?:this|self)\.)?[A-Za-z_$][\w$]*").is_whole(text) {
+            return only(self.values(text, at).unwrap_or_default().into_iter().map(|s| self.size(s, s.0, hits, deep + 1)).collect());
+        }
+        for form in self.t.get("forms").and_then(Value::as_array).into_iter().flatten() {
+            if let Some(m) = rx(st(&form[0])).fits(text) {
+                let (x, y) = m.get(1).copied().flatten().unwrap_or((0, text.len()));
+                return self.told(st(&form[1]), (a + x, a + y), at, hits, deep);
+            }
+        }
+        let code = &self.code[a..b];
+        let m = re!(r"(?:new\s+)?([\w$]+(?:\s*\??\.\s*[\w$]+)*)\s*\(").begins(code)?;
+        let bracket = a + m[0].unwrap().1 - 1;
+        if call_end(self.code, bracket) != b {
+            return None;
+        }
+        let name = re!(r"[\s?]").strip(g(code, &m, 1), "");
+        for symbol in resolved(self.spec, &name, self.imports) {
+            for what in held_rule(self.spec.lang, "calls", &symbol).map_or("", st).split(',') {
+                if let Some(n) = what.strip_prefix('=') {
+                    return n.parse().ok();
+                }
+                if what == "written" {
+                    let args = flat(&self.said[bracket..b], &self.code[bracket..b]);
+                    return self.spec.rx("bits")?.search(&args).and_then(|m| g(&args, &m, 1).parse().ok());
+                }
+                let (kind, place) = what.split_once(':').unwrap_or((what, ""));
+                if let Some(found) = (!place.is_empty()).then(|| self.argument(bracket, b, place)).flatten() {
+                    return self.told(kind, found, at, hits, deep);
+                }
+            }
+        }
+        None
+    }
+
+    fn told(&self, what: &str, span: Span, at: usize, hits: &[Row], deep: usize) -> Option<i64> {
+        let text = &self.said[span.0..span.1];
+        let length = |unit: usize| (!text.contains('\x01')).then_some((text.len() * unit) as i64);
+        match what {
+            "bytes" => self.number(span, at, 0).map(|n| n * 8),
+            "bits" => self.number(span, at, 0),
+            "text" => length(8),
+            "hex" => length(4),
+            // kg.generateKey(): what kg was made to give
+            "made" => only(self.values(text, at).unwrap_or_default().iter().flat_map(|v| hits.iter().filter(|h| h.at == v.0)).map(|h| h.f.bits.clone()).collect())?.parse().ok(),
+            _ => match what.strip_prefix('=') {
+                Some(n) => n.parse().ok(),
+                None => self.size(span, at, hits, deep + 1),
+            },
+        }
+    }
+
+    /// The body of the function that assigns `name`, seen from `at`.
+    fn home(&self, name: &str, at: usize) -> Option<Span> {
+        self.around(at).find(|f| self.assigned(name, f.1, f.2, false).is_some_and(|v| !v.is_empty())).map(|f| (f.1, f.2))
+    }
+
+    /// What is set on the object this row makes: `aes.KeySize = 256`, `c.init(mode, key)`.
+    fn members(&self, row: &Row, of: &'static Value, hits: &[Row]) -> BTreeMap<&'static str, String> {
+        let (code, mut out, mut places) = (self.code, BTreeMap::<&str, BTreeSet<Option<String>>>::new(), vec![]);
+        if let Some(m) = re!(r"\s*\{").begins(&code[row.stop..]) {
+            let open = row.stop + m[0].unwrap().1 - 1; // new AesManaged() { KeySize = 256 }
+            places.push((open, call_end(code, open), false));
+        }
+        let name = made_as(code, row.at);
+        if !name.is_empty() {
+            if self.values(&name, row.at).is_none_or(|v| v.len() != 1) {
+                return BTreeMap::new();
+            }
+            let (a, b) = self.home(&name, row.at).unwrap_or((0, code.len()));
+            places.extend(word_at(code, &name, a, b).into_iter().map(|at| (at + name.len(), 0, true)));
+        }
+        for x in of.as_array().unwrap() {
+            let (pattern, what, place) = (st(&x[0]), st(&x[1]), st(&x[2]));
+            let mut got = BTreeSet::new();
+            for &(start, stop, dotted) in &places {
+                let found: Vec<Span> = if dotted {
+                    rx(pattern).begins(&code[start..]).map(|m| (start, start + m[0].unwrap().1)).into_iter().collect()
+                } else {
+                    rx(&pattern.replacen(r"\.", r"\b", 1)).all(&code[start..stop]).iter().map(|m| (start + m[0].unwrap().0, start + m[0].unwrap().1)).collect()
+                };
+                for (from, to) in found {
+                    let span = if place == "=" { Some((to, self.expression(to))) } else { self.argument(to - 1, call_end(code, to - 1), place) };
+                    got.insert(span.and_then(|span| match what {
+                        "bits" => self.number(span, from, 0).map(|n| n.to_string()),
+                        "key" => self.size(span, from, hits, 0).map(|n| n.to_string()),
+                        _ => {
+                            let (a, b) = self.trim(span);
+                            self.rx(what)?.fits(&self.said[a..b]).map(|m| g(&self.said[a..b], &m, 1).to_lowercase())
+                        }
+                    }));
+                }
+            }
+            if !got.is_empty() {
+                out.entry(if what == "key" { "bits" } else { what }).or_default().extend(got);
+            }
+        }
+        out.into_iter().filter_map(|(k, v)| only(v).map(|v| (k, v))).collect()
+    }
+
+    /// The length, mode and padding the code says elsewhere than in the call.
+    fn describe(&self, hits: &mut [Row], n: usize) {
+        let row = &hits[n];
+        if kind(&row.f.algorithm) != "cipher" || row.how != "call" || self.t.as_object().is_none_or(Map::is_empty) {
+            return;
+        }
+        let lengths = table()["held"]["sizes"].get(&row.f.algorithm).map_or("", st);
+        let mut said = held_rule(self.spec.lang, "members", &row.symbol).map_or_else(BTreeMap::new, |of| self.members(row, of, hits));
+        let bracket = self.code[row.at..row.stop].find('(').map(|i| row.at + i);
+        if let (Some(at), Some(place)) = (bracket, held_rule(self.spec.lang, "key", &row.symbol)) {
+            if let Some(size) = self.argument(at, row.stop, st(place)).and_then(|span| self.size(span, row.at, hits, 0)).filter(|n| *n != 0) {
+                said.insert("bits", size.to_string());
+            }
+        }
+        let mode = row.f.mode.clone().or_else(|| said.get("mode").cloned()).unwrap_or_default();
+        if mode == st(&table()["held"]["halved"]) {
+            if let Some(b) = said.get_mut("bits") {
+                *b = (b.parse::<i64>().unwrap() / 2).to_string(); // XTS: two keys in one
+            }
+        }
+        let f = &mut hits[n].f;
+        for (k, v) in said {
+            match k {
+                "bits" if f.bits.is_none() && mode != "siv" && lengths.split(' ').any(|x| x == v) => f.bits = Some(v),
+                "mode" if f.mode.is_none() && named(&format!("aes{v}")).is_some() => f.mode = Some(v),
+                "padding" if f.padding.is_none() => f.padding = Some(v),
+                _ => {}
+            }
+        }
+    }
+
+    /// Whether what this row makes is handed to these calls and to nothing else.
+    fn only_in(&self, row: &Row, calls: &[Span]) -> bool {
+        let name = made_as(self.code, row.at);
+        let Some((a, b)) = (!name.is_empty()).then(|| self.home(&name, row.at)).flatten() else { return false };
+        word_at(self.code, &name, a, b).into_iter().all(|at| {
+            at < row.at && !self.code[at..row.at].contains('\n')
+                || calls.iter().any(|c| c.0 < at && at < c.1)
+                || re!(r"\s*\.\s*BlockSize\b").begins(&self.code[at + name.len()..]).is_some()
+        })
+    }
+
+    /// The digest handed to a MAC or a key derivation by a name.
+    fn digest(&self, row: &Row, hits: &[Row]) -> Option<String> {
+        if row.f.digest.is_some() || !matches!(kind(&row.f.algorithm), "mac" | "kdf") || row.how != "call" {
+            return None;
+        }
+        let bracket = row.at + self.code[row.at..row.stop].find('(')?;
+        let mut found = BTreeSet::new();
+        for (_, a, b) in self.arguments(bracket, row.stop) {
+            let (a, b) = self.trim((a, b));
+            let text = &self.code[a..b];
+            if re!(r"[$&]*(?:(?:this|self)\.)?[A-Za-z_][\w$]*").is_whole(text) {
+                found.extend(self.hash(text.trim_start_matches('&'), a, hits).map(Some));
+            }
+        }
+        only(found)
+    }
+
+    fn hash(&self, name: &str, at: usize, hits: &[Row]) -> Option<String> {
+        only(self.values(name, at).unwrap_or_default().into_iter().map(|span| {
+            let (a, b) = self.trim(span);
+            let text = &self.said[a..b];
+            let value = match p("value").fits(text) {
+                Some(m) => named(g(text, &m, 1)).map(|f| f.digest.unwrap_or(f.algorithm)),
+                None => hits.iter().find(|h| {
+                    a <= h.at && h.at < b && b == h.stop && matches!(self.code[a..h.at].trim_matches([' ', '&']), "" | "new") && h.waits.is_none() && !computed(h)
+                }).map(|h| h.f.algorithm.clone()),
+            };
+            value.filter(|v| kind(v) == "hash")
+        }).collect())
+    }
+}
+
 // --- One file ---------------------------------------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default)]
@@ -801,7 +1252,7 @@ impl Row {
     /// `row.update(found)`
     fn take(&mut self, f: Found) {
         self.f.algorithm = f.algorithm;
-        for (to, from) in [(&mut self.f.digest, f.digest), (&mut self.f.mode, f.mode), (&mut self.f.bits, f.bits), (&mut self.f.named, f.named)] {
+        for (to, from) in [(&mut self.f.digest, f.digest), (&mut self.f.mode, f.mode), (&mut self.f.bits, f.bits), (&mut self.f.padding, f.padding), (&mut self.f.named, f.named)] {
             if from.is_some() {
                 *to = from;
             }
@@ -1038,7 +1489,18 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         role(&mut row, flags.get("role"), code, &flat, line_of(said, start));
         hits.push(row);
     }
-    absorb(ciphers(hits, code))
+    let held = Held { spec, t: &table()["held"]["languages"][spec.lang], code, said, imports: &from, known: Default::default() };
+    for n in 0..hits.len() {
+        held.describe(&mut hits, n);
+    }
+    let gone = ciphers(&mut hits, code, &held);
+    let mut out = absorb(hits.iter().enumerate().filter(|(n, _)| !gone.contains(n)).map(|(_, h)| h.clone()).collect());
+    for h in &mut out {
+        if let Some(digest) = held.digest(h, &hits) {
+            h.f.digest = Some(digest);
+        }
+    }
+    out
 }
 
 impl Engine {
@@ -1052,9 +1514,12 @@ impl Engine {
 }
 
 /// `NewGCM(block)` is the cipher `block` was made of: the one constructed inside it, or the one its
-/// argument was assigned from, above in the file. Neither: "block cipher".
-fn ciphers(mut hits: Vec<Row>, code: &str) -> Vec<Row> {
+/// argument was assigned from, above in the file. Neither: "block cipher". The key length goes from
+/// the cipher to the mode, and the mode to the cipher, only where `block` is that one value. Gives
+/// the rows that are said by another.
+fn ciphers(hits: &mut [Row], code: &str, held: &Held) -> HashSet<usize> {
     let mut gone = HashSet::new();
+    let mut given: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for n in 0..hits.len() {
         if hits[n].f.algorithm != "block cipher" {
             continue;
@@ -1074,14 +1539,23 @@ fn ciphers(mut hits: Vec<Row>, code: &str) -> Vec<Row> {
             let Some(to) = re!(r"([A-Za-z_]\w*)(?:\s*,\s*\w+)?\s*:?=\s*(?:new\s+)?\Z").search(line) else { continue };
             if names.contains(&g(line, &to, 1)) && kind(&hits[x].f.algorithm) == "cipher" && hits[x].f.algorithm != "block cipher" {
                 hits[n].f.algorithm = hits[x].f.algorithm.clone();
-                if hits[x].f.bits.is_some() {
-                    hits[n].f.bits = hits[x].f.bits.clone();
+                if held.values(g(line, &to, 1), hits[n].at).is_some_and(|v| v.len() == 1 && v[0].0 == hits[x].at) {
+                    if hits[x].f.bits.is_some() {
+                        hits[n].f.bits = hits[x].f.bits.clone();
+                    }
+                    given.entry(x).or_default().push(n);
                 }
                 break;
             }
         }
     }
-    hits.into_iter().enumerate().filter(|(n, _)| !gone.contains(n)).map(|(_, h)| h).collect()
+    for (x, calls) in given {
+        let mode = only(calls.iter().map(|&n| hits[n].f.mode.clone()).collect());
+        if hits[x].f.mode.is_none() && mode.is_some() && held.only_in(&hits[x], &calls.iter().map(|&n| (hits[n].at, hits[n].stop)).collect::<Vec<_>>()) {
+            hits[x].f.mode = mode;
+        }
+    }
+    gone
 }
 
 /// For each hit inside the call of a MAC or a key derivation, the last such in `hits`. In the order
@@ -1117,10 +1591,9 @@ fn holders(hits: &[Row]) -> std::collections::HashMap<usize, usize> {
 fn absorb(mut hits: Vec<Row>) -> Vec<Row> {
     let holders = holders(&hits);
     let mut gone = HashSet::new();
-    let computes = rx(st(&table()["computes"]));
     for n in 0..hits.len() {
         let h = &hits[n];
-        if kind(&h.f.algorithm) != "hash" || h.waits.is_some() || (h.how == "call" && computes.is_whole(&h.symbol)) {
+        if kind(&h.f.algorithm) != "hash" || h.waits.is_some() || computed(h) {
             continue;
         }
         if let Some(&i) = holders.get(&n) {
@@ -1274,6 +1747,20 @@ fn file(path: &str, lang: &'static str, raw: &str) -> (Vec<Row>, BTreeMap<String
     (rows, given)
 }
 
+/// One place of one algorithm. What two names on the line say differently (`aes128-ctr, aes256-ctr`)
+/// is said of neither; the second part has them all.
+fn one(mut rows: Vec<Row>) -> (Row, BTreeSet<String>) {
+    let names = rows.iter().map(|r| crate::standards::name(&r.f.algorithm, r.f.digest.as_deref(), r.f.bits.as_deref(), r.f.mode.as_deref())).collect();
+    let mut several = false;
+    let fields: [(fn(&mut Found) -> &mut Option<String>, bool); 4] = [(|f| &mut f.digest, true), (|f| &mut f.bits, true), (|f| &mut f.mode, true), (|f| &mut f.padding, false)];
+    for (field, counts) in fields {
+        let mut said: BTreeSet<String> = rows.iter_mut().filter_map(|r| field(&mut r.f).clone()).collect();
+        several |= counts && said.len() > 1;
+        *field(&mut rows[0].f) = if said.len() == 1 { said.pop_first() } else { None };
+    }
+    (rows.swap_remove(0), if several { names } else { BTreeSet::new() })
+}
+
 /// The `symmetric` section: one row per proven place (path, line, algorithm). `read` gives the text
 /// of a path (the core's reader); `generators` are the core's own rows of named random generators.
 pub fn section(files_read: &[String], read: impl Fn(&str) -> Option<String> + Sync, generators: &[Value]) -> Value {
@@ -1312,7 +1799,7 @@ pub fn section(files_read: &[String], read: impl Fn(&str) -> Option<String> + Sy
         }
     }
     let mut unresolved: Vec<(&str, usize, String)> = vec![];
-    let mut seen: BTreeMap<(&str, usize, String), Row> = BTreeMap::new();
+    let mut seen: BTreeMap<(&str, usize, String), Vec<Row>> = BTreeMap::new();
     for (path, mut row) in waiting {
         if let Some((names, wanted, general)) = row.waits.take() {
             // A constant of another file, where its name stands for one algorithm in the whole tree.
@@ -1333,18 +1820,22 @@ pub fn section(files_read: &[String], read: impl Fn(&str) -> Option<String> + Sy
                 }
             }
         }
-        seen.entry((path, row.line, row.f.algorithm.clone())).or_insert(row);
+        seen.entry((path, row.line, row.f.algorithm.clone())).or_default().push(row);
     }
-    let places: Vec<Value> = seen.into_iter().map(|((path, line, algorithm), r)| {
+    let places: Vec<Value> = seen.into_iter().map(|((path, line, algorithm), rows)| {
+        let (r, variants) = one(rows);
         let mut m = Map::new();
         m.insert("path".into(), json!(path));
         m.insert("line".into(), json!(line));
         m.insert("kind".into(), json!(kind(&algorithm)));
         m.insert("algorithm".into(), json!(algorithm));
-        for (k, v) in [("digest", r.f.digest), ("bits", r.f.bits), ("mode", r.f.mode), ("named", r.f.named)] {
+        for (k, v) in [("digest", r.f.digest), ("bits", r.f.bits), ("mode", r.f.mode), ("padding", r.f.padding), ("named", r.f.named)] {
             if let Some(v) = v {
                 m.insert(k.into(), json!(v));
             }
+        }
+        if !variants.is_empty() {
+            m.insert("variants".into(), json!(variants));
         }
         for (k, v) in [("symbol", r.symbol.as_str()), ("how", r.how), ("role", r.role.as_str()), ("role_basis", r.role_basis.as_str())] {
             m.insert(k.into(), json!(v));
