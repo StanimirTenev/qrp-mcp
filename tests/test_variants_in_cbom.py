@@ -214,18 +214,37 @@ def test_what_gives_the_size_is_no_place_of_its_own():
 
 # --- 4. The digest by a name ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("name,text,line,wanted", [
+DIGESTS = [
     ("a.py", "import hashlib, hmac\nD = hashlib.sha256\ndef f(k, m):\n    return hmac.new(k, m, D)\n", 4, "HMAC-SHA-256"),
     ("a.py", "import hashlib, hmac\ndef f(k, m):\n    d = 'sha512'\n    return hmac.new(k, m, d)\ndef g(k):\n    d = 'md5'\n", 4, "HMAC-SHA-512"),
     ("a.go", 'package a\nimport (\n"crypto/hmac"\n"crypto/sha256"\n)\nfunc f(k []byte) {\n\th := sha256.New\n\thmac.New(h, k)\n}\n', 8, "HMAC-SHA-256"),
     ("a.c", "void f(void) {\n  const EVP_MD *md = EVP_sha256();\n  PKCS5_PBKDF2_HMAC(p, n, s, l, 9, md, 32, o);\n}\n", 3, "PBKDF2-HMAC-SHA-256"),
+    ("a.js", "const crypto = require('crypto');\nconst h = 'sha512';\ncrypto.createHmac(h, k);\n", 3, "HMAC-SHA-512"),
+    ("a.php", "<?php\n$a = 'sha384';\nhash_hmac($a, $d, $k);\n", 3, "HMAC-SHA-384"),
+    ("a.rb", "d = OpenSSL::Digest.new('sha256')\nOpenSSL::HMAC.hexdigest(d, k, x)\n", 2, "HMAC-SHA-256"),
     # The twins: a parameter, two values, a key that is itself a digest.
     ("a.py", "import hashlib, hmac\nD = hashlib.sha256\ndef f(k, m, D):\n    return hmac.new(k, m, D)\n", 4, "HMAC"),
     ("a.py", "import hashlib, hmac\ndef f(k, m, q):\n    d = hashlib.sha1 if q else hashlib.sha256\n    return hmac.new(k, m, d)\n", 4, "HMAC"),
     ("a.py", "import hashlib, hmac\ndef f(p, m, d):\n    k = hashlib.sha256(p).digest()\n    return hmac.new(k, m, d)\n", 4, "HMAC"),
-])
+]
+
+
+@pytest.mark.parametrize("name,text,line,wanted", DIGESTS)
 def test_the_digest_through_a_name(name, text, line, wanted):
     assert said(name, text)[line] == wanted
+
+
+# The same programs for the Rust engine: `python tests/test_variants_in_cbom.py` (PYTHONPATH=src) writes them.
+ANSWERS = ROOT / "crates/qrpscan/tests/fixtures/symuse_variants.json"
+
+
+def answers() -> list:
+    return [[name, text, symuse.section([name], lambda _, t=text: t)] for name, text, *_ in
+            [*SIZES, *NOT_CERTAIN, *DIGESTS, ("a.js", JS), ("sshd_config", "Ciphers aes256-ctr,aes128-ctr\nMACs hmac-sha2-256\n")]]
+
+
+def test_the_rust_fixture_holds_todays_answers():
+    assert json.loads(ANSWERS.read_text(encoding="utf-8")) == answers()
 
 
 # --- 5. Named and not used -------------------------------------------------------------------------------
@@ -247,3 +266,7 @@ def test_an_asset_that_a_used_one_points_to_is_not_excluded():
         "protocolProperties": {"cipherSuites": [{"name": "s", "algorithms": ["crypto:a"]}]}}}
     cyclonedx._named_only([named, other, used], [])
     assert "scope" not in named and other["scope"] == "excluded"
+
+
+if __name__ == "__main__":
+    ANSWERS.write_text(json.dumps(answers(), indent=1) + "\n", encoding="utf-8", newline="\n")

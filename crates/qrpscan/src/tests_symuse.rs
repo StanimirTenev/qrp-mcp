@@ -51,6 +51,18 @@ mod tests {
         assert_eq!(cases.as_object().unwrap().len(), 9);
     }
 
+    /// The size, the mode and the digest out of a name (tests/test_variants_in_cbom.py writes the answers).
+    #[test]
+    fn symuse_a_name_answers_as_in_python() {
+        let cases: Value = serde_json::from_str(include_str!("../tests/fixtures/symuse_variants.json")).unwrap();
+        for case in cases.as_array().unwrap() {
+            let files = [case[0].as_str().unwrap().to_string()];
+            let got = crate::symuse::section(&files, |_| case[1].as_str().map(str::to_string), &[]);
+            assert_eq!(serde_json::to_string(&got).unwrap(), serde_json::to_string(&case[2]).unwrap(), "{}", case[1]);
+        }
+        assert!(cases.as_array().unwrap().len() > 30);
+    }
+
     #[test]
     fn symuse_one_table_for_both_engines() {
         let ours = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/qrp_mcp/data/symuse.json");
