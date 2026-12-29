@@ -50,6 +50,8 @@ fn s() -> &'static S {
 }
 
 const SUITE_CIPHER: &[&str] = &["AES", "CAMELLIA", "CHACHA", "SEED", "IDEA", "RC4", "DES", "3DES", "NULL", "ARIA", "RC2", "SM4"];
+/// The same as `names_none_of` takes them, in lower case.
+const SUITE_CIPHER_LOW: &[&str] = &["aes", "camellia", "chacha", "seed", "idea", "rc4", "des", "3des", "null", "aria", "rc2", "sm4"];
 const SUITE_MODE_OR_MAC: &[&str] = &["CBC", "GCM", "CCM", "POLY1305", "SHA", "MD5", "UMAC"];
 const ARIA_RSA: &[&str] = &["ECDHE-ARIA256-GCM-SHA384", "ECDH-ARIA256-GCM-SHA384", "ECDHE-ARIA128-GCM-SHA256", "ECDH-ARIA128-GCM-SHA256"];
 const GNUTLS_KEYWORD: &[&str] = &["SIGN-", "KX-", "GROUP-", "CURVE-"];
@@ -74,13 +76,12 @@ fn component(p: &str) -> Option<&'static str> {
     })
 }
 
-/// `assets.names_none_of`: the line holds none of the words in any case (ASCII lines only).
+/// `assets.names_none_of`: the line holds none of the lower-case words in any case (ASCII lines only).
 fn names_none_of(line: &str, words: &[&str]) -> bool {
     if !line.is_ascii() {
         return false;
     }
-    let low = line.to_ascii_lowercase();
-    !words.iter().any(|w| low.contains(&w.to_ascii_lowercase()))
+    crate::text::with_low(line, |low| !words.iter().any(|w| low.contains(w)))
 }
 
 pub fn suite_families<S: AsRef<str>>(parts: &[S]) -> Vec<&'static str> {
@@ -158,7 +159,7 @@ pub fn scan_cipher_suites(line: &str) -> Vec<(&'static str, usize)> {
     let mut out = vec![];
     let none = !line.contains("TLS")
         && !line.contains("SSL")
-        && names_none_of(line, SUITE_CIPHER);
+        && names_none_of(line, SUITE_CIPHER_LOW);
     if !none {
         for (pos, end) in x.token.spans(line) {
             let text = &line[pos..end];

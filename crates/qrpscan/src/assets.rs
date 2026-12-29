@@ -54,8 +54,7 @@ pub fn names_none_of(line: &str, words: &[&str]) -> bool {
     if !line.is_ascii() {
         return false;
     }
-    let low = line.to_lowercase();
-    !words.iter().any(|w| low.contains(w))
+    crate::text::with_low(line, |low| !words.iter().any(|w| low.contains(w)))
 }
 
 fn commented(line: &str) -> bool {

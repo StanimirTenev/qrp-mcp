@@ -176,3 +176,19 @@ pub fn par_map<T: Send, F: Fn(&String) -> T + Sync>(items: &[String], f: F) -> V
     parts.sort_by_key(|p| p.0);
     parts.into_iter().flat_map(|p| p.1).collect()
 }
+
+thread_local! {
+    static LOWERED: std::cell::RefCell<(String, String)> = const { std::cell::RefCell::new((String::new(), String::new())) };
+}
+
+/// `use_low` over the line in lower case, which is made once for the many checks made of one line.
+pub fn with_low<T>(line: &str, use_low: impl FnOnce(&str) -> T) -> T {
+    LOWERED.with_borrow_mut(|(last, low)| {
+        if last != line {
+            *low = line.to_lowercase();
+            last.clear();
+            last.push_str(line);
+        }
+        use_low(low)
+    })
+}

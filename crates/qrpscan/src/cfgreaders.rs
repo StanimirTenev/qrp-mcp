@@ -45,9 +45,8 @@ fn place(setting: &str, said: &str, flag: (&str, Value)) -> Map<String, Value> {
 
 /// `switches.scan`: (TLS places, static-RSA findings) a switch on this line sets.
 pub fn switches_scan(line: &str) -> (Vec<Map<String, Value>>, Vec<Map<String, Value>>) {
-    let low = line.to_lowercase();
     let s = line.trim_start();
-    if !["tls_disable", "dontenableschusestrongcrypto", "strong-crypto", "ssl-static-key-ciphers", "ssl.endpoint.identification.algorithm", "hostnameverification"].iter().any(|w| low.contains(w))
+    if !crate::text::with_low(line, |low| ["tls_disable", "dontenableschusestrongcrypto", "strong-crypto", "ssl-static-key-ciphers", "ssl.endpoint.identification.algorithm", "hostnameverification"].iter().any(|w| low.contains(w)))
         || s.starts_with('#') || s.starts_with("//") || s.starts_with("<!--")
     {
         return (vec![], vec![]);
