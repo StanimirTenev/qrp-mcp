@@ -86,7 +86,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -247,7 +252,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -408,7 +418,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -569,7 +584,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -730,7 +750,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -891,7 +916,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -3182,7 +3212,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -3277,7 +3312,9 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
-    "deprecated_protocols": [],
+    "deprecated_protocols": [
+     "TLSv1.0"
+    ],
     "by_role": {
      "key_establishment": {
       "families": [
@@ -3399,7 +3436,25 @@
     "ci_pipeline": [],
     "iac": [],
     "embedded_keys": [],
-    "protocols": [],
+    "protocols": [
+     {
+      "line": 4,
+      "excerpt": "method=tlsv1",
+      "protocol": "tls",
+      "version": "TLSv1.0",
+      "banned": false,
+      "basis": "configured_protocol",
+      "setting": "method",
+      "deprecated": true,
+      "description": "TLSv1.0 is enabled here (method). Which algorithms it negotiates is not stated by the version.",
+      "path": "pjsip.conf",
+      "in_test_code": false,
+      "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "confidence": "high",
+      "confidence_basis": "protocol version set by a setting the scan parsed",
+      "key_exchange": "library default, not resolved: no group is set in the files read"
+     }
+    ],
     "dependencies": [],
     "tls_groups": [],
     "ssh_kex": [],
@@ -4485,7 +4540,9 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
-    "deprecated_protocols": [],
+    "deprecated_protocols": [
+     "TLSv1.0"
+    ],
     "by_role": {
      "key_establishment": {
       "families": [
@@ -4607,7 +4664,25 @@
     "ci_pipeline": [],
     "iac": [],
     "embedded_keys": [],
-    "protocols": [],
+    "protocols": [
+     {
+      "line": 4,
+      "excerpt": "method=tlsv1",
+      "protocol": "tls",
+      "version": "TLSv1.0",
+      "banned": false,
+      "basis": "configured_protocol",
+      "setting": "method",
+      "deprecated": true,
+      "description": "TLSv1.0 is enabled here (method). Which algorithms it negotiates is not stated by the version.",
+      "path": "sample.conf",
+      "in_test_code": false,
+      "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "confidence": "high",
+      "confidence_basis": "protocol version set by a setting the scan parsed",
+      "key_exchange": "library default, not resolved: no group is set in the files read"
+     }
+    ],
     "dependencies": [],
     "tls_groups": [],
     "ssh_kex": [],
@@ -5176,7 +5251,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
@@ -5528,7 +5608,9 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
-    "deprecated_protocols": [],
+    "deprecated_protocols": [
+     "TLSv1.0"
+    ],
     "by_role": {
      "key_establishment": {
       "families": [
@@ -5675,7 +5757,25 @@
     "ci_pipeline": [],
     "iac": [],
     "embedded_keys": [],
-    "protocols": [],
+    "protocols": [
+     {
+      "line": 4,
+      "excerpt": "method=tlsv1",
+      "protocol": "tls",
+      "version": "TLSv1.0",
+      "banned": false,
+      "basis": "configured_protocol",
+      "setting": "method",
+      "deprecated": true,
+      "description": "TLSv1.0 is enabled here (method). Which algorithms it negotiates is not stated by the version.",
+      "path": "pjsip.conf",
+      "in_test_code": false,
+      "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "confidence": "high",
+      "confidence_basis": "protocol version set by a setting the scan parsed",
+      "key_exchange": "library default, not resolved: no group is set in the files read"
+     }
+    ],
     "dependencies": [],
     "tls_groups": [],
     "ssh_kex": [],
@@ -5696,7 +5796,12 @@
        "DH",
        "SHA1"
       ],
-      "settings": []
+      "settings": [
+       {
+        "kind": "protocols",
+        "line": 4
+       }
+      ]
      }
     ]
    },
