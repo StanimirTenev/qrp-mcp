@@ -655,8 +655,11 @@ def _public_key(cert: Any) -> tuple[dict[str, Any], list[str]]:
     if not info:
         entry = _find_oid_family(oid)
         info = {"algorithm": entry[1] if entry else None}
+        read = derread.ec_key(derread.subject_key(cert), public=True) if info["algorithm"] == "EC" else {}
         curve = keydetails.curve_of(cert.public_bytes(serialization.Encoding.DER)) if info["algorithm"] == "EC" else None
-        if curve:
+        if read:
+            info.update(read)
+        elif curve:
             info.update(size=curve[1], curve=curve[0])
     info["oid"] = oid
     return info, [info["algorithm"]] if info["algorithm"] else []
@@ -983,6 +986,19 @@ def _pem_der(pem: bytes) -> bytes:
         return b""
 
 
+def _der_key_info(der: bytes, public: bool) -> dict[str, Any]:
+    """`_key_info` of a DER key; row 1024: an EC key the library refuses is read by its structure."""
+    from cryptography.hazmat.primitives import serialization
+    try:
+        key = serialization.load_der_public_key(der) if public else serialization.load_der_private_key(der, None)
+    except Exception:  # noqa: BLE001 -- raised again where the structure is not an EC key either
+        info = derread.ec_key(der, public)
+        if not info:
+            raise
+        return info
+    return _key_info(key)
+
+
 def _load_public_key(pem: bytes) -> dict[str, Any]:
     from cryptography.hazmat.primitives import serialization
     if pem.startswith(b"-----BEGIN PUBLIC KEY-----"):
@@ -992,7 +1008,8 @@ def _load_public_key(pem: bytes) -> dict[str, Any]:
     try:
         return _key_fields(_key_info(serialization.load_pem_public_key(pem)))
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
-        return {}
+        info = derread.ec_key(_pem_der(pem), public=True)
+        return _key_fields(info) if info else {}
 
 
 def _load_private_key(pem: bytes) -> dict[str, Any]:
@@ -1006,19 +1023,19 @@ def _load_private_key(pem: bytes) -> dict[str, Any]:
     except TypeError:
         return {"key_unread": "password_protected"}
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
-        return {"key_unread": "body_not_a_key"}
+        info = derread.ec_key(_pem_der(pem), public=False)
+        return _key_fields(info) if info else {"key_unread": "body_not_a_key"}
     return _key_fields(_key_info(key))
 
 
 def _load_der_private_key(raw: bytes) -> dict[str, Any]:
     """A private key in DER (openssl pkey -outform DER: PKCS#8 or the traditional form), read
     as its PEM is. Nothing for anything else, a password-protected key included."""
-    from cryptography.hazmat.primitives import serialization
     pqc = _pqc_key_fields(raw, public=False)
     if pqc is not None:
         return pqc if "key_algorithm" in pqc else {}
     try:
-        return _key_fields(_key_info(serialization.load_der_private_key(raw, None)))
+        return _key_fields(_der_key_info(raw, public=False))
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
         return {}
 
@@ -1044,8 +1061,7 @@ def byte_array_public_keys(raw: bytes) -> list[tuple[dict[str, Any], int]]:
             break
         end = head[1] + head[0]
         try:
-            from cryptography.hazmat.primitives import serialization
-            fields = _key_fields(_key_info(serialization.load_der_public_key(der[i:end])))
+            fields = _key_fields(_der_key_info(der[i:end], public=True))
         except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
             break
         if "key_algorithm" not in fields:
@@ -1070,8 +1086,7 @@ def c_array_private_keys(raw: bytes) -> list[tuple[dict[str, Any], int]]:
         if head is None or head[1] + head[0] != len(der):
             continue
         try:
-            from cryptography.hazmat.primitives import serialization
-            fields = _key_fields(_key_info(serialization.load_der_private_key(der, None)))
+            fields = _key_fields(_der_key_info(der, public=False))
         except Exception:  # noqa: BLE001 -- never raises: a table of bytes is not a key
             continue
         if "key_algorithm" in fields:
@@ -1082,8 +1097,7 @@ def c_array_private_keys(raw: bytes) -> list[tuple[dict[str, Any], int]]:
 def vboot_private_key(raw: bytes) -> dict[str, Any] | None:
     """The fields of a Chromium vboot private key (.vbprivk); None where it does not parse."""
     try:
-        from cryptography.hazmat.primitives import serialization
-        fields = _key_fields(_key_info(serialization.load_der_private_key(raw[8:], None)))
+        fields = _key_fields(_der_key_info(raw[8:], public=False))
     except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
         return None
     return fields if "key_algorithm" in fields else None

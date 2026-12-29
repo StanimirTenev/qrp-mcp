@@ -33,66 +33,75 @@ pub struct KeyInfo {
     pub parameter_set: Option<String>,
 }
 
-/// The named curves `cryptography` loads, by OID: (its name, key size). `_CURVE_NAMES` maps the
-/// NIST three to P-256 / P-384 / P-521 afterwards.
-fn named_curve(oid: &str) -> Option<(&'static str, u64)> {
-    Some(match oid {
-        "1.2.840.10045.3.1.1" => ("secp192r1", 192),
-        "1.3.132.0.33" => ("secp224r1", 224),
-        "1.2.840.10045.3.1.7" => ("secp256r1", 256),
-        "1.3.132.0.34" => ("secp384r1", 384),
-        "1.3.132.0.35" => ("secp521r1", 521),
-        "1.3.132.0.10" => ("secp256k1", 256),
-        "1.3.36.3.3.2.8.1.1.7" => ("brainpoolP256r1", 256),
-        "1.3.36.3.3.2.8.1.1.11" => ("brainpoolP384r1", 384),
-        "1.3.36.3.3.2.8.1.1.13" => ("brainpoolP512r1", 512),
-        "1.3.132.0.1" => ("sect163k1", 163),
-        "1.3.132.0.15" => ("sect163r2", 163),
-        "1.3.132.0.26" => ("sect233k1", 233),
-        "1.3.132.0.27" => ("sect233r1", 233),
-        "1.3.132.0.16" => ("sect283k1", 283),
-        "1.3.132.0.17" => ("sect283r1", 283),
-        "1.3.132.0.36" => ("sect409k1", 409),
-        "1.3.132.0.37" => ("sect409r1", 409),
-        "1.3.132.0.38" => ("sect571k1", 571),
-        "1.3.132.0.39" => ("sect571r1", 571),
-        _ => return None,
-    })
+/// The curve of an EC key: its name where the parameters name one the table knows or spell out one
+/// of the four in `ec::curves()`, and its size.
+struct EcCurve {
+    name: Option<&'static str>,
+    size: Option<u64>,
 }
 
-fn curve_display(name: &str) -> String {
-    match name {
-        "secp256r1" => "P-256",
-        "secp384r1" => "P-384",
-        "secp521r1" => "P-521",
-        other => other,
+impl EcCurve {
+    /// The arithmetic, for a curve this module can check points on.
+    fn arith(&self) -> Option<&'static ec::Curve> {
+        self.name.and_then(ec::any_curve)
     }
-    .to_string()
+    fn info(&self) -> KeyInfo {
+        KeyInfo { algorithm: "EC".into(), size: self.size, curve: self.name.map(str::to_string), parameter_set: None }
+    }
 }
 
-/// The arithmetic for a curve this module can check points on.
-fn arith(name: &str) -> Option<&'static ec::Curve> {
-    ec::any_curve(match name {
-        "secp256r1" => "P-256",
-        "secp384r1" => "P-384",
-        "secp521r1" => "P-521",
-        "secp256k1" => "secp256k1",
-        "secp192r1" | "secp224r1" | "brainpoolP256r1" | "brainpoolP384r1" | "brainpoolP512r1" => name,
-        _ => return None,
-    })
+/// ECParameters (RFC 3279 2.3.5): a named curve, or a curve spelled out (derread.py `_curve`).
+fn ec_curve(p: &Tlv) -> Option<EcCurve> {
+    if p.tag == 0x06 {
+        let named = crate::certificates::curve_oid(&oid_of(p)?);
+        return Some(EcCurve { name: named.map(|c| c.0), size: named.map(|c| c.1) });
+    }
+    if p.tag != 0x30 {
+        return None;
+    }
+    let mut r = Reader::new(p.content);
+    r.expect(0x02)?;
+    let (field, equation, base) = (r.expect(0x30)?, r.expect(0x30)?, r.expect(0x04)?);
+    r.expect(0x02)?;
+    let mut f = Reader::new(field.content);
+    let kind = oid_of(&f.expect(0x06)?)?;
+    let value = f.any()?;
+    if kind == "1.2.840.10045.1.1" && value.tag == 0x02 {
+        let prime = BigUint::from_bytes_be(value.content);
+        let mut e = Reader::new(equation.content);
+        let a = BigUint::from_bytes_be(e.expect(0x04)?.content);
+        e.expect(0x04)?;
+        let width = (prime.bits() as usize).div_ceil(8);
+        // The field, a and the base point fix b, and with it the curve.
+        let same = |c: &&ec::Curve| {
+            c.p == prime && c.a == a && base.content.len() == 1 + 2 * width && base.content[0] == 4 && BigUint::from_bytes_be(&base.content[1..1 + width]) == c.gx && BigUint::from_bytes_be(&base.content[1 + width..]) == c.gy
+        };
+        return Some(EcCurve { name: ec::curves().iter().find(same).map(|c| c.name), size: Some(prime.bits()) });
+    }
+    if value.tag != 0x30 {
+        return None;
+    }
+    let degree = Reader::new(value.content).expect(0x02)?.content.iter().try_fold(0u64, |n, b| n.checked_mul(256).map(|n| n + *b as u64))?;
+    Some(EcCurve { name: None, size: Some(degree) })
 }
 
-fn ec_info(curve_oid: &str) -> Option<KeyInfo> {
-    let (name, size) = named_curve(curve_oid)?;
-    Some(KeyInfo { algorithm: "EC".into(), size: Some(size), curve: Some(curve_display(name)), parameter_set: None })
+/// The point where the curve's arithmetic is here (None inside where only its presence is known);
+/// for any other curve the form and length of SEC 1 2.3.3 alone.
+fn ec_point(curve: &EcCurve, point: &[u8]) -> Option<Option<(BigUint, BigUint)>> {
+    if let Some(c) = curve.arith() {
+        return ec_point_ok(c, point);
+    }
+    let width = curve.size.map(|s| (s as usize).div_ceil(8));
+    let ok = match point.first()? {
+        2 | 3 => width.is_none_or(|w| point.len() == 1 + w),
+        4 => width.is_none_or(|w| point.len() == 1 + 2 * w),
+        _ => false,
+    };
+    ok.then_some(None)
 }
 
 /// An uncompressed or compressed point that OpenSSL would accept on this curve.
-fn ec_point_ok(curve_name: &str, point: &[u8]) -> Option<Option<(BigUint, BigUint)>> {
-    let Some(c) = arith(curve_name) else {
-        // A curve whose arithmetic is not here: accepted as `cryptography` would a valid one.
-        return (!point.is_empty()).then_some(None);
-    };
+fn ec_point_ok(c: &ec::Curve, point: &[u8]) -> Option<Option<(BigUint, BigUint)>> {
     let size = c.size();
     match point.first()? {
         0x04 if point.len() == 1 + 2 * size => {
@@ -223,12 +232,9 @@ fn public_key_info(alg: &AlgId, key: &[u8]) -> Option<KeyInfo> {
         RSA => null_or_absent(&alg.params).then(|| rsa_public(key)).flatten(),
         RSA_PSS => rsa_public(key),
         EC_PUBLIC_KEY => {
-            let p = alg.params.as_ref()?;
-            let curve_oid = oid_of(p)?;
-            let info = ec_info(&curve_oid)?;
-            let (name, _) = named_curve(&curve_oid)?;
-            ec_point_ok(name, key)?;
-            Some(info)
+            let curve = ec_curve(alg.params.as_ref()?)?;
+            ec_point(&curve, key)?;
+            Some(curve.info())
         }
         DSA => {
             let (p, _, _) = dsa_params(alg.params.as_ref()?)?;
@@ -796,10 +802,8 @@ fn verify_self(cert: &Certificate) -> Option<bool> {
             Some(sigcheck::pkcs1_block(name, &hash, size).is_some_and(|want| em == want))
         }
         EC_PUBLIC_KEY if is_ecdsa_sig => {
-            let curve_oid = oid_of(alg.params.as_ref()?)?;
-            let (name, _) = named_curve(&curve_oid)?;
-            let c = arith(name)?;
-            let q = ec_point_ok(name, key)??;
+            let c = ec_curve(alg.params.as_ref()?)?.arith()?;
+            let q = ec_point_ok(c, key)??;
             let Some(sig) = single(cert.signature, 0x30) else { return Some(false) };
             let mut s = Reader::new(sig.content);
             let (Some(rt), Some(st)) = (s.expect(0x02), s.expect(0x02)) else { return Some(false) };
@@ -975,46 +979,46 @@ fn rsa_private(der: &[u8]) -> Option<KeyInfo> {
     Some(KeyInfo { algorithm: "RSA".into(), size: Some(n.bits()), ..Default::default() })
 }
 
-fn sec1_private(der: &[u8], curve_from_alg: Option<&str>) -> Option<KeyInfo> {
+fn sec1_private(der: &[u8], given: Option<&Tlv>) -> Option<KeyInfo> {
     let t = single(der, 0x30)?;
     let mut r = Reader::new(t.content);
     if r.expect(0x02)?.content != [1] {
         return None;
     }
     let k = r.expect(0x04)?;
-    let mut curve_oid = curve_from_alg.map(str::to_string);
-    if let Some(p) = r.optional(0xa0)? {
-        let o = single(p.content, 0x06)?;
-        let named = oid_of(&o)?;
-        if curve_oid.as_ref().is_some_and(|c| c != &named) {
+    let inside = match r.optional(0xa0)? {
+        Some(p) => Some(read_tlv(p.content).filter(|(_, rest)| rest.is_empty())?.0),
+        None => None,
+    };
+    if let (Some(a), Some(b)) = (given, &inside) {
+        if a.raw != b.raw {
             return None;
         }
-        curve_oid = Some(named);
     }
     let public = r.optional(0xa1)?;
     if !r.is_empty() {
         return None;
     }
-    let curve_oid = curve_oid?;
-    let (name, _) = named_curve(&curve_oid)?;
-    let info = ec_info(&curve_oid)?;
+    let curve = ec_curve(given.or(inside.as_ref())?)?;
     let scalar = BigUint::from_bytes_be(k.content);
-    if let Some(c) = arith(name) {
-        if scalar.is_zero() || scalar >= c.n {
+    let point = match public {
+        Some(p) => Some(ec_point(&curve, whole_bits(&single(p.content, 0x03)?)?)?),
+        None => None,
+    };
+    if scalar.is_zero() || curve.size.is_some_and(|s| scalar.bits() > s + 1) {
+        return None;
+    }
+    if let Some(c) = curve.arith() {
+        if scalar >= c.n {
             return None;
         }
         // EC_KEY_check_key: the public point, given or computed, is the private scalar times G.
-        let g = (c.gx.clone(), c.gy.clone());
-        let computed = c.mul(&scalar, &g)?;
-        if let Some(p) = public {
-            let bits = whole_bits(&single(p.content, 0x03)?)?;
-            let given = ec_point_ok(name, bits)??;
-            if given != computed {
-                return None;
-            }
+        let computed = c.mul(&scalar, &(c.gx.clone(), c.gy.clone()))?;
+        if point.flatten().is_some_and(|p| p != computed) {
+            return None;
         }
     }
-    Some(info)
+    Some(curve.info())
 }
 
 fn dsa_private(der: &[u8]) -> Option<KeyInfo> {
@@ -1052,8 +1056,7 @@ fn pkcs8_private(der: &[u8]) -> Option<KeyInfo> {
     match alg.oid.as_str() {
         RSA | RSA_PSS => rsa_private(key.content),
         EC_PUBLIC_KEY => {
-            let curve = oid_of(alg.params.as_ref()?)?;
-            sec1_private(key.content, Some(&curve))
+            sec1_private(key.content, Some(alg.params.as_ref()?))
         }
         DSA => {
             let (p, _, _) = dsa_params(alg.params.as_ref()?)?;

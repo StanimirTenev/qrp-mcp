@@ -39,6 +39,11 @@ mod tests {
     }
 
     #[test]
+    fn r1024_the_same_ec_as_python() {
+        same("ec", include_str!("../tests/fixtures/row1024_ec.json"), 17);
+    }
+
+    #[test]
     fn r1024_the_hashes() {
         let hex = |name: &str| crate::pki::hex(&crate::sigcheck::hash(name, b"abc"));
         assert_eq!(hex("MD5"), "900150983cd24fb0d6963f7d28e17f72");
