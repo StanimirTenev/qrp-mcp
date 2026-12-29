@@ -945,7 +945,8 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             if let Some(curve) = crate::sizes::pairing_curve(desc) {
                 item.extra.insert("curve".into(), serde_json::json!(curve));
             }
-            let said_only = evidence == "comment";
+            // A whole line that is a comment has no code another rule could find its word in.
+            let said_only = evidence == "comment" && kind != "comment";
             let at = put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, item);
             if let Some(at) = at {
                 if said_only {

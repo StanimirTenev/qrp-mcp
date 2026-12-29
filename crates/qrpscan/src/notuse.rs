@@ -2350,12 +2350,18 @@ fn in_class(p: &Places, start: i64) -> bool {
 }
 
 /// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
-fn calls_dotnet(line: &str, family: &str) -> bool {
+fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
+    // .NET types that only hold a key's numbers: made, but nothing is computed.
+    let holds_numbers = |t: &str| t.ends_with("parameters") || t.ends_with("ecpoint");
+    let mut holds = false;
     let (low, b) = (line.to_lowercase(), line.as_bytes());
     if let Some(made) = low.find("new-object ").filter(|_| !family.is_empty()) {
         let start = low.trim_start_matches([' ', '\t']);
         if !start.starts_with("write-") && !start.starts_with("echo ") && hits(line, &low, made, line.len(), family).iter().any(|h| *h >= 0) {
-            return true; // New-Object Namespace.Type 1024
+            if !low[made + 11..].split_whitespace().take(2).any(holds_numbers) {
+                return Some("command"); // New-Object Namespace.Type 1024
+            }
+            holds = true;
         }
     }
     let mut from = 0;
@@ -2368,13 +2374,16 @@ fn calls_dotnet(line: &str, family: &str) -> bool {
             if let Some(start) = line[..at].rfind('[') {
                 let close = line[end..].find(')').map_or(line.len(), |i| i + end);
                 if hits(line, &low, start, close, family).iter().any(|h| *h >= 0) {
-                    return true;
+                    if !line[at + 3..end].eq_ignore_ascii_case("new") || !holds_numbers(&line[..at].to_lowercase()) {
+                        return Some("command");
+                    }
+                    holds = true;
                 }
             }
         }
         from = end;
     }
-    false
+    holds.then_some("creates")
 }
 
 /// A row of a file that is no source code: a setting, a command, a list of files.
@@ -2404,8 +2413,10 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
         return ("mention", "build");
     }
-    if matches!(ext, ".ps1" | ".psm1") && calls_dotnet(line, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
-        return ("use", "command");
+    if matches!(ext, ".ps1" | ".psm1") {
+        if let Some(called) = calls_dotnet(line, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+            return (if called == "command" { "use" } else { "not_established" }, called);
+        }
     }
     if is_in(SCRIPT, ext) {
         if line.contains(" == ") || line.contains(" = ") && line.contains('[') || low.starts_with("case ") || (low.ends_with(')') || low.ends_with(";;")) && !low.contains('(') || low.contains("-eq ") {

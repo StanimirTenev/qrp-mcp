@@ -19,6 +19,8 @@ BYTES = b"Secret"
 _KIND = re.compile(r"([ \t]*(?:-[ \t]+)?)[\"']?kind[\"']?[ \t]*:[ \t]*[\"']?Secret[\"']?[ \t]*(?:#.*)?")
 _ENTRY = re.compile(r"([ \t]*(?:-[ \t]+)?)[\"']?([\w./-]+)[\"']?[ \t]*:(?:[ \t]+(.*))?")
 _BLOCK = re.compile(r"[|>][-+0-9]{0,2}")
+# A placeholder: the frame of a key with nothing in it. No key, here as in a plain file.
+_EMPTY_FRAME = re.compile(rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----\s*-----END ")
 _LONGEST, _SHORTEST = 1 << 20, 40
 
 
@@ -125,6 +127,8 @@ def scan(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]], list[dict[str
         if found["pkcs12_key"]:
             opened.append(found["pkcs12_key"])
         for fields in opened:
+            if fields.get("key_unread") == "body_not_a_key" and _EMPTY_FRAME.search(inner):
+                continue
             keys.append({"path": rel_path, "line": line, "type": "private key in a Kubernetes Secret",
                          "name": name[:60],
                          "description": "private key material: a base64 value of a Kubernetes Secret's data (`name`) "

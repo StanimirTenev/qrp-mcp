@@ -32,6 +32,11 @@ def test_the_case(tmp_path, step, name):
     assert not used & set(never), rows
 
 
+def test_a_definition_of_newkeys_and_its_name_in_a_list_give_no_row(tmp_path):
+    cases.write(tmp_path, cases.STEPS["s4"]["python_rsa_itself"][0])
+    assert [r["line"] for r in scan_directory(tmp_path)["evidence"]["source_code"]] == [1]
+
+
 @pytest.mark.parametrize("name", cases.KEY_LINES)
 def test_the_keys_of_a_kubernetes_secret(tmp_path, name):
     cases.write(tmp_path, cases.STEPS["m7"][name][0])

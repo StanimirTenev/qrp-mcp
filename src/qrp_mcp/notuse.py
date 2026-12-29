@@ -1785,13 +1785,22 @@ def _header_end(self: _Places, statement: int) -> int:
 _Places.header_end = _header_end        # type: ignore[attr-defined]
 
 
-def _calls_dotnet(line: str, family: str) -> bool:
-    """PowerShell: `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family."""
+# .NET types that only hold a key's numbers: made, but nothing is computed (as `new ECPoint()` in C#).
+_HOLDS_NUMBERS = ("parameters", "ecpoint")
+
+
+def _calls_dotnet(line: str, family: str) -> str:
+    """PowerShell: `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family:
+    "command", "creates" where the type only holds numbers, or ""."""
+    holds = False
     low, at = line.lower(), line.find("]::")
     made = low.find("new-object ")                                      # New-Object Namespace.Type 1024
     if made >= 0 and family and not low.lstrip(" \t").startswith(("write-", "echo ")) \
             and any(h >= 0 for h in _hits(line, low, made, len(line), family)):
-        return True
+        kind = low[made + 11:].split()
+        if not any(word.endswith(_HOLDS_NUMBERS) for word in kind[:2]):
+            return "command"
+        holds = True
     while at >= 0:
         end = at + 3
         while end < len(line) and line[end] in _WORD:
@@ -1799,9 +1808,11 @@ def _calls_dotnet(line: str, family: str) -> bool:
         start, close = line.rfind("[", 0, at), line.find(")", end)
         if end > at + 3 and line[end:end + 1] == "(" and start >= 0 and family \
                 and any(h >= 0 for h in _hits(line, low, start, len(line) if close < 0 else close, family)):
-            return True
+            if line[at + 3:end].lower() != "new" or not line[:at].lower().endswith(_HOLDS_NUMBERS):
+                return "command"
+            holds = True
         at = line.find("]::", end)
-    return False
+    return "creates" if holds else ""
 
 
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
@@ -1820,8 +1831,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             return "use", "setting"
     if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
-    if ext in (".ps1", ".psm1") and _calls_dotnet(line, str(row.get("algorithm") or "")):
-        return "use", "command"
+    if ext in (".ps1", ".psm1") and (called := _calls_dotnet(line, str(row.get("algorithm") or ""))):
+        return ("use" if called == "command" else "not_established"), called
     if ext in _SCRIPT:
         if " == " in line or " = " in line and "[" in line or low.startswith("case ") or low.endswith((")", ";;")) and "(" not in low or "-eq " in low:
             return "mention", "comparison"

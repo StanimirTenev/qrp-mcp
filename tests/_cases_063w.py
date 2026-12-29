@@ -59,6 +59,7 @@ STEPS["s2"] = {
     "alias_of_something_else": _one("a.py", "from tools import RSAish as Keys\nd = Keys.generate(1024)\nfrom Crypto.PublicKey import RSA\n", never=((2, "RSA"),)),
     "comment_alone": _one("a.py", "x = 1  # an RSA key\n", never=((1, "RSA"),)),
     "rust_cast": _one("a.rs", "use rsa::RsaPrivateKey;\nfn main() { let z = x as u32; let n = z::new(1024); }\n", never=((2, "RSA"),)),
+    "a_comment_where_the_language_is_unknown": _one("authorized_keys", "#   `ssh-ed25519`, `ssh-dss` or `ssh-rsa`\n", (1, "RSA", {"use": "mention"}), (1, "DSA", {"use": "mention"})),
     "sodium_and_oqs": _one("a.c", "#include <sodium.h>\n#include <oqs/oqs.h>\nvoid f(void) { OQS_SIG *s = OQS_SIG_new(OQS_SIG_alg_ml_dsa_65); }\n",
                            never=((3, "Ed25519"),)),
 }
@@ -98,6 +99,10 @@ STEPS["s4"] = {
                         "openssl enc -aes-128-ecb -in a\nopenssl enc -rc4 -in a\nopenssl enc -e -salt -desx3 -in a\n",
                         (1, "3DES", USE), (2, "3DES", USE), (3, "DES", USE), (4, "DES", USE), (5, "3DES", USE), (6, "RC2", USE), (8, "AES-ECB", USE), (9, "RC4", USE),
                         never=((7, "AES-ECB"), (7, "DES"), (10, "3DES"), (10, "DES"))),
+    "powershell_a_holder_of_numbers": _one("a.ps1", "$p = [Security.Cryptography.RSAParameters]::new()\n$q = New-Object System.Security.Cryptography.RSAParameters\n",
+                                           (1, "RSA", {"use": "not_established", "use_reason": "creates"}), (2, "RSA", {"use": "not_established", "use_reason": "creates"})),
+    "python_rsa_itself": _one("key.py", "import rsa.prime\ndef newkeys(nbits):\n    pass\n__all__ = ['newkeys']\nif __name__ == '__main__':\n    print(1)\n", never=((2, "RSA"), (4, "RSA"))),
+    "python_rsa_by_its_module": _one("a.py", "import rsa.key\np, q = rsa.key.newkeys(1024)\n", (2, "RSA", _size(1024))),
     "python_rsa": _one("a.py", "import rsa\n(pub, priv) = rsa.newkeys(512)\n(pub, priv) = rsa.newkeys(nbits=1024)\nrsa.sign(m, priv, 'SHA-1')\nrsa.encrypt(m, pub)\n",
                        (2, "RSA", _size(512)), (3, "RSA", _size(1024)), (4, "RSA", USE), (5, "RSA", USE)),
     "sizes_python": _one("a.py", "from Crypto.PublicKey import RSA\na = RSA.generate(1 << 10)\nb = RSA.generate(0x400)\nB = 2 * 1024\nc = RSA.generate(B)\n",
@@ -130,10 +135,11 @@ STEPS["m7"] = {
     "json_list": ({"a.json": '{"kind": "List", "items": [\n {"kind": "Secret", "data": {\n  "k": "@PEM@"}},\n {"kind": "ConfigMap", "data": {"k": "@PEM@"}}]}\n'}, (), ()),
     "list_item": ({"a.yaml": "kind: List\nitems:\n- data:\n    k: @PEM@\n  kind: Secret\n- kind: ConfigMap\n  data:\n    k: @PEM@\n"}, (), ()),
     "not_a_secret": ({"a.yaml": "kind: ConfigMap\ndata:\n  k: @PEM@\n---\nkind: SealedSecret\ndata:\n  k: @KEY@\n"}, (), ()),
+    "an_empty_frame": ({"a.yaml": "kind: Secret\ndata:\n  tls.key: LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCi0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0=\n"}, (), ()),
     "not_a_key": ({"a.yaml": "kind: Secret\ndata:\n  a: YSBwbGFpbiBsb25nIHZhbHVlIHRoYXQgaXMgbm9ib2R5J3Mga2V5IGF0IGFsbA==\n"}, (), ()),
 }
 # The line of each key that must be there; the rest of the file must give none.
-KEY_LINES = {"tls_key": [5], "der_under_any_name": [3], "json_list": [3], "list_item": [4], "not_a_secret": [], "not_a_key": []}
+KEY_LINES = {"tls_key": [5], "der_under_any_name": [3], "json_list": [3], "list_item": [4], "not_a_secret": [], "an_empty_frame": [], "not_a_key": []}
 
 # ---- M10: a function of the project with an algorithm's name -------------------------------------
 _OWN = {"use": "mention", "use_reason": "own_function"}

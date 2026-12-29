@@ -5180,7 +5180,9 @@ def scan_source_file(path: Path, rel_path: str,
             if description in PAIRING_CURVES:
                 item["curve"] = PAIRING_CURVES[description]
             _put(item)
-            if evidence == "comment" and algorithm not in only_said:
+            # A whole line that is a comment (`#   `ssh-rsa`` of an authorized_keys file) has no code
+            # another rule could find its word in.
+            if evidence == "comment" and kind != "comment" and algorithm not in only_said:
                 only_said[algorithm] = len(findings) - 1
             if pattern in _NAMES_A_PIECE and (algorithm not in only_said or findings[only_said[algorithm]] is item):
                 by_pattern[algorithm] = (item, [(m.start(), m.end()) for m in matches])
@@ -6954,7 +6956,7 @@ _PY_KEYGEN_CALLS = (
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
     (r"\.generate_key(?=\s*\((?:[^)]*?)\bTYPE_DSA\b)", "DSA", "bits", 1, None, None,
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
-    (r"(?<![\w.])(?:rsa\.)?newkeys", "RSA", "nbits", 0, None, None, "python-rsa rsa.newkeys",
+    (r"(?<![\w.])(?<!def )(?:rsa\.(?:key\.)?)?newkeys(?=\s*\()", "RSA", "nbits", 0, None, None, "python-rsa rsa.newkeys",
      r"(?m)^[ \t]*(?:import[ \t]+rsa\b|from[ \t]+rsa[ \t]+import\b)"),
     (r"\bRSA\.gen_key", "RSA", "bits", 0, None, None, "M2Crypto RSA.gen_key", r"\bM2Crypto\b"),
     (r"\bDSA\.gen_params", "DSA", "bits", 0, None, None, "M2Crypto DSA.gen_params", r"\bM2Crypto\b"),

@@ -15,6 +15,7 @@ struct P {
     kind: Regex,
     entry: Regex,
     block: Regex,
+    empty_frame: Regex,
 }
 
 fn p() -> &'static P {
@@ -25,6 +26,8 @@ fn p() -> &'static P {
             kind: c(r#"\A([ \t]*(?:-[ \t]+)?)["']?kind["']?[ \t]*:[ \t]*["']?Secret["']?[ \t]*(?:#.*)?\Z"#),
             entry: c(r#"\A([ \t]*(?:-[ \t]+)?)["']?([\w./-]+)["']?[ \t]*:(?:[ \t]+(.*))?\Z"#),
             block: c(r"\A[|>][-+0-9]{0,2}\Z"),
+            // A placeholder: the frame of a key with nothing in it. No key, here as in a plain file.
+            empty_frame: c(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[ \t\n\r\f\v]*-----END "),
         }
     })
 }
@@ -143,6 +146,9 @@ pub fn scan(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Value>) {
             opened.push(m.pkcs12_key);
         }
         for fields in opened {
+            if fields.get("key_unread").and_then(Value::as_str) == Some("body_not_a_key") && p().empty_frame.is_match(&String::from_utf8_lossy(&inner)).unwrap_or(false) {
+                continue;
+            }
             let mut row = Map::new();
             row.insert("path".into(), json!(rel_path));
             row.insert("line".into(), json!(line));
