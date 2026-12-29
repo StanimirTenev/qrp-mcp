@@ -570,9 +570,8 @@ def pin_expiry(result: dict[str, Any], as_of: Any) -> None:
             cert = item.get("certificate") if isinstance(item, dict) else None
             if not isinstance(cert, dict) or not cert.get("not_after"):
                 continue
-            not_after = datetime.strptime(cert["not_after"], "%Y-%m-%dT%H:%M:%SZ").replace(
-                tzinfo=timezone.utc)
-            cert.update(expired=moment > not_after, expired_as_of=_iso(moment),
+            # Compared as written, which orders the same: `datetime` has no year 0 (row 1024).
+            cert.update(expired=_iso(moment) > cert["not_after"], expired_as_of=_iso(moment),
                         expired_basis="--as-of")
 
 
@@ -758,6 +757,10 @@ def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any
                        else "algorithm_not_verifiable_here")
     now, basis = _as_of()
     try:
+        not_before, not_after = _iso(cert.not_valid_before_utc), _iso(cert.not_valid_after_utc)
+    except ValueError:
+        not_before, not_after = derread.validity(cert)
+    try:
         subject, issuer = cert.subject.rfc4514_string(), cert.issuer.rfc4514_string()
     except Exception:  # noqa: BLE001
         subject, issuer = "", ""
@@ -774,10 +777,10 @@ def describe_certificate(cert: Any, fmt: str, index: int) -> tuple[dict[str, Any
         "subject_cn": _cn(cert.subject),
         "issuer_cn": _cn(cert.issuer),
         "serial": format(cert.serial_number, "x"),
-        "not_before": _iso(cert.not_valid_before_utc),
-        "not_after": _iso(cert.not_valid_after_utc),
+        "not_before": not_before,
+        "not_after": not_after,
         # Relative to a stated moment. Kept out of the CBOM: there validity is data.
-        "expired": now > cert.not_valid_after_utc,
+        "expired": _iso(now) > not_after,
         "expired_as_of": _iso(now),
         "expired_basis": basis,
         "self_signed": self_signed,
@@ -974,6 +977,17 @@ def _pqc_key_fields(der: bytes, public: bool) -> dict[str, Any] | None:
     if not ok:
         return {"key_unread": "body_not_a_key"}
     return {"key_algorithm": family, "parameter_set": f"{family}-{level}"}
+
+
+def _load_pkcs7(der: bytes) -> list[Any]:
+    from cryptography.hazmat.primitives.serialization import pkcs7
+    try:
+        return pkcs7.load_der_pkcs7_certificates(der)
+    except Exception:  # noqa: BLE001 -- row 1024: the certificates may be read all the same
+        found = derread.pkcs7_certificates(der)
+        if not found:
+            raise
+        return found
 
 
 def _pem_der(pem: bytes) -> bytes:
@@ -1189,7 +1203,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
     """Parse what `cryptography` can: certificates by line, private keys by line, the
     blocks that did not parse, and which PEM blocks were certificates read in full."""
     from cryptography import x509
-    from cryptography.hazmat.primitives.serialization import pkcs7, pkcs12
+    from cryptography.hazmat.primitives.serialization import pkcs12
 
     certs: list[tuple[int, str, dict[str, Any], list[str]]] = []
     keys: dict[int, dict[str, Any]] = {}
@@ -1227,9 +1241,9 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             try:
                 body = base64.b64decode(_bare_body(match.group(2)), validate=False)
                 if label == "PKCS7":
-                    found = pkcs7.load_der_pkcs7_certificates(body)
+                    found = _load_pkcs7(body)
                 else:
-                    found = [x509.load_der_x509_certificate(
+                    found = [derread.load_certificate(
                         _first_tlv(body) if label == "TRUSTED CERTIFICATE" else body)]
             except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
                 problem(line, label, "not_parsed_as_pkcs7" if label == "PKCS7"
@@ -1276,7 +1290,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             if label not in _CERTIFICATE_LABELS:
                 continue
             try:
-                found = [x509.load_der_x509_certificate(
+                found = [derread.load_certificate(
                     base64.b64decode(_bare_body(match.group(2)), validate=False))]
             except Exception:  # noqa: BLE001
                 problem(line, label, "not_parsed_as_certificate")
@@ -1294,7 +1308,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             if head is None or head[1] + head[0] != len(der):
                 continue
             try:
-                found = [x509.load_der_x509_certificate(der)]
+                found = [derread.load_certificate(der)]
             except Exception:  # noqa: BLE001 -- a table of bytes is not a certificate
                 continue
             add(raw.count(b"\n", 0, m.start()) + 1, "a certificate written as a C byte array (DER)",
@@ -1307,14 +1321,14 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             ders, _, whole = keydetails.java_keystore(raw)
             for der in ders:
                 try:
-                    add(1, "a certificate of a Java keystore", "JKS", [x509.load_der_x509_certificate(der)])
+                    add(1, "a certificate of a Java keystore", "JKS", [derread.load_certificate(der)])
                 except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
                     problem(1, "JKS", "not_parsed_as_certificate")
             if not whole:
                 problem(1, "JKS", "format_not_parsed")
         elif raw[:1] == b"\x30":
-            for fmt, load in (("DER", lambda b: [x509.load_der_x509_certificate(b)]),
-                              ("PKCS#7", pkcs7.load_der_pkcs7_certificates)):
+            for fmt, load in (("DER", lambda b: [derread.load_certificate(b)]),
+                              ("PKCS#7", _load_pkcs7)):
                 try:
                     found = load(raw)
                 except Exception:  # noqa: BLE001

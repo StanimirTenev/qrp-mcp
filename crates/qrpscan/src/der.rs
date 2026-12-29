@@ -219,6 +219,61 @@ pub fn read_tlv(data: &[u8]) -> Option<(Tlv<'_>, &[u8])> {
 }
 
 /// A cursor over the elements of a constructed value.
+/// Row 1024: the leading BER element as DER, so far as PKCS#7 and PKCS#12 files need it: definite
+/// lengths, and an OCTET STRING sent in pieces in one. None where it does not end where it says.
+pub fn ber_to_der(data: &[u8]) -> Option<Vec<u8>> {
+    ber_element(data, 0).map(|e| e.0)
+}
+
+fn ber_element(data: &[u8], depth: usize) -> Option<(Vec<u8>, usize)> {
+    let (&tag, &first) = (data.first()?, data.get(1)?);
+    if tag & 0x1f == 0x1f || depth > 60 {
+        return None;
+    }
+    let (mut at, mut end) = (2, None);
+    if first < 0x80 {
+        end = Some(2 + first as usize);
+    } else if first > 0x80 {
+        let count = (first & 0x7f) as usize;
+        let size = data.get(2..2 + count).filter(|_| count <= 4)?.iter().fold(0usize, |n, b| n << 8 | *b as usize);
+        at = 2 + count;
+        end = Some(at + size);
+    }
+    if end.is_some_and(|e| e > data.len()) || (end.is_none() && tag & 0x20 == 0) {
+        return None;
+    }
+    let mut body: Vec<u8> = vec![];
+    if let (Some(e), 0) = (end, tag & 0x20) {
+        body.extend(&data[at..e]);
+        at = e;
+    } else {
+        loop {
+            if end == Some(at) {
+                break;
+            }
+            if end.is_none() && data.get(at..at + 2)? == [0, 0] {
+                at += 2;
+                break;
+            }
+            let (part, size) = ber_element(&data[at..end.unwrap_or(data.len())], depth + 1)?;
+            // A piece of an OCTET STRING gives its contents, not itself.
+            body.extend(if tag == 0x24 { read_tlv(&part)?.0.content } else { &part[..] });
+            at += size;
+        }
+    }
+    let mut out = vec![if tag == 0x24 { 0x04 } else { tag }];
+    if body.len() < 0x80 {
+        out.push(body.len() as u8);
+    } else {
+        let size = body.len().to_be_bytes();
+        let from = size.iter().position(|b| *b != 0).unwrap();
+        out.push(0x80 | (size.len() - from) as u8);
+        out.extend(&size[from..]);
+    }
+    out.extend(body);
+    Some((out, at))
+}
+
 pub struct Reader<'a> {
     pub rest: &'a [u8],
 }

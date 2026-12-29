@@ -881,9 +881,10 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
         let line = places.at(b.start);
         if CERTIFICATE_LABELS.contains(&label) || label == "PKCS7" {
             let body = b64decode(&bare);
+            let ber = body.as_ref().filter(|_| label == "PKCS7").and_then(|b| crate::der::ber_to_der(b));
             let found = body.as_ref().and_then(|body| {
                 if label == "PKCS7" {
-                    pki::load_pkcs7_certificates(body)
+                    pki::load_pkcs7_certificates(body).or_else(|| pki::load_pkcs7_certificates(ber.as_ref()?))
                 } else {
                     let der: &[u8] = if label == "TRUSTED CERTIFICATE" { first_tlv(body) } else { body };
                     pki::load_certificate(der).map(|c| vec![c])
@@ -961,9 +962,13 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
                 problem(&mut m, 1, "JKS", "format_not_parsed");
             }
         } else if raw.first() == Some(&0x30) {
+            // An indefinite length, or a string in pieces: `cryptography` and OpenSSL read both as BER.
+            let ber = crate::der::ber_to_der(raw).filter(|der| der != raw);
             if let Some(c) = pki::load_certificate(raw) {
                 add(&mut m, 1, "DER certificate file".into(), "DER", vec![c]);
             } else if let Some(cs) = pki::load_pkcs7_certificates(raw) {
+                add(&mut m, 1, "PKCS#7 certificate file".into(), "PKCS#7", cs);
+            } else if let Some(cs) = ber.as_deref().and_then(pki::load_pkcs7_certificates) {
                 add(&mut m, 1, "PKCS#7 certificate file".into(), "PKCS#7", cs);
             } else if let Some(k) = Some(der_private_key_fields(raw)).filter(|k| !k.is_empty()).or_else(|| {
                 // Row 775(a) (qrp-mcp 0.60.0): a key the file starts with, other bytes after it.
@@ -975,7 +980,7 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
                 m.keys.insert(1, k);
             } else if iter_oids(raw).iter().any(|o| pkcs12_marker(o)) {
                 // Row 1024: pkcs12.load_pkcs12(raw, None), the bags in clear or under the empty password.
-                let opened = crate::pkcs12::open(raw);
+                let opened = crate::pkcs12::open(raw).or_else(|| ber.as_deref().and_then(crate::pkcs12::open));
                 match opened.as_ref().and_then(|b| b.certificates.iter().map(|c| pki::load_certificate(c)).collect::<Option<Vec<_>>>()) {
                     None => problem(&mut m, 1, "PKCS#12", "password_protected"),
                     Some(found) => {
