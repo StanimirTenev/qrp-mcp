@@ -523,6 +523,9 @@ UNPARSED_REASONS = {
                            "Junos), read by the words it names and by some of its settings; "
                            "each entry says in `read` which, and in `not_read` what is not "
                            "parsed, such as which proposal a tunnel uses"),
+    # Row 1021; see secsettings.py.
+    "setting_not_decoded": ("a recognised security setting (`label`) whose value this tool does not "
+                            "decode into an algorithm, and no other row on its line"),
 }
 
 

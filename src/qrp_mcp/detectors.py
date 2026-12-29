@@ -23,7 +23,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
-               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, snk, statements, suppression,
+               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, secsettings, snk, statements, suppression,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -10225,6 +10225,10 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
                 protocol_findings.append(asset)
         wg_rows, wg_keys = wireguard.scan(lines)
         ike_rows += wg_rows
+        # Row 1021: settings read by their own grammar, and the recognised ones not decoded.
+        set_rows, set_protocols, not_decoded = secsettings.scan(lines, pathname.suffix(path).lower())
+        ike_rows += set_rows
+        protocol_findings.extend({**asset, "path": rel_path} for asset in set_protocols)
         embedded_key_findings.extend({**k, "path": rel_path} for k in wg_keys)
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
         if ike.may_hold_ppk(lines):  # row 752
@@ -10243,6 +10247,9 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         for item in ike_rows:
             item.update(path=rel_path, in_test_code=in_test_code(rel_path))
             src.append(item)
+        said = {f["line"] for f in src}
+        material_problems.extend({"path": rel_path, "line": n, "label": setting, "reason": secsettings.REASON}
+                                 for n, setting in not_decoded if n not in said)
         firmware_defaults = fortios.defaults(lines)
         if firmware_defaults:
             for item in firmware_defaults["source"] + firmware_defaults["static_rsa"]:

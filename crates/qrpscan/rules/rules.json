@@ -5837,6 +5837,168 @@
    ]
   }
  ],
+ "secsettings": {
+  "_WIFI": {
+   "pattern": "^\\s*(?:network=\\{|(?:wpa_pairwise|rsn_pairwise|wpa_key_mgmt|wep_key[0-3]|wep_default_key)\\s*=)",
+   "flags": "",
+   "bytes": false
+  },
+  "_WIFI_SETTING": {
+   "pattern": "^\\s*(pairwise|group|group_cipher|wpa_pairwise|rsn_pairwise|key_mgmt|wpa_key_mgmt|wep_key[0-3])\\s*=\\s*([^#]*)",
+   "flags": "",
+   "bytes": false
+  },
+  "_SNMP": {
+   "pattern": "^\\s*(?:createUser\\s+(.+)|def(Auth|Priv)Type\\s+(\\S+)|usmUser\\s+(.+))$",
+   "flags": "",
+   "bytes": false
+  },
+  "_WORD": {
+   "pattern": "\"[^\"]*\"|\\S+",
+   "flags": "",
+   "bytes": false
+  },
+  "_USM": {
+   "pattern": "(?<![\\d.])\\.?1\\.3\\.6\\.1\\.6\\.3\\.10\\.1\\.([12])\\.(\\d+)(?![\\d.])",
+   "flags": "",
+   "bytes": false
+  },
+  "_SMB_GLOBAL": {
+   "pattern": "^\\s*\\[global\\]\\s*$",
+   "flags": "i",
+   "bytes": false
+  },
+  "_SMB_SETTING": {
+   "pattern": "^\\s*([A-Za-z][A-Za-z0-9 ]*?)\\s*=\\s*([^#;]*)",
+   "flags": "",
+   "bytes": false
+  },
+  "_CHANNEL": {
+   "pattern": "\\bSSLCIPH\\s*\\(\\s*'?([^')\\s]+)'?\\s*\\)",
+   "flags": "i",
+   "bytes": false
+  },
+  "_SSH1": {
+   "pattern": "(?:^|\\s)([0-9]{3,5}) ([0-9]{1,10}) ([0-9]{90,})(?=\\s|$)",
+   "flags": "",
+   "bytes": false
+  },
+  "_ANY": {
+   "pattern": "^\\s*(?:[-*]\\s+)?[\\\"']?([\\w.-]*?(?:cipher[-_]?(?:suites?|specs?|list|s)?|(?:encryption|signature|signing|digest|hash|mac|key[-_]?exchange)[-_]?alg(?:orithm)?s?))[\\\"']?\\s*(?:[:=]\\s*|\\s)[\\\"']?([A-Za-z][\\w.:+!@/-]*)[\\\"']?\\s*[,;]?\\s*(?:#.*)?$",
+   "flags": "i",
+   "bytes": false
+  },
+  "_STRONG": {
+   "pattern": "(?:aes|rijndael|camellia|aria|sm4|seed|x?chacha|poly|gcm|ccm|cbc|ctr|cfb|ofb|ecb|xts|siv|gmac|cmac|umac|hmac|mac|etm|openssh|com|sha|blake|bcrypt|scrypt|argon|pbkdf|none|null|no|yes|true|false|on|off)?[\\d]*[a-z]?",
+   "flags": "i",
+   "bytes": false
+  },
+  "wifi_known": [
+   "CCMP",
+   "CCMP-256",
+   "FT-PSK",
+   "FT-PSK-SHA384",
+   "GCMP",
+   "GCMP-256",
+   "NONE",
+   "WPA-NONE",
+   "WPA-PSK",
+   "WPA-PSK-SHA256",
+   "WPA-PSK-SHA384"
+  ],
+  "auth": {
+   "MD5": "MD5",
+   "SHA": "SHA1",
+   "SHA1": "SHA1",
+   "SHA-1": "SHA1",
+   "SHA-224": "SHA224",
+   "SHA224": "SHA224",
+   "NONE": null,
+   "SHA-256": null,
+   "SHA256": null,
+   "SHA-384": null,
+   "SHA384": null,
+   "SHA-512": null,
+   "SHA512": null
+  },
+  "priv": {
+   "DES": "DES",
+   "3DES": "3DES",
+   "NONE": null,
+   "AES": null,
+   "AES-128": null,
+   "AES128": null,
+   "AES-192": null,
+   "AES192": null,
+   "AES-256": null,
+   "AES256": null
+  },
+  "usm_auth": {
+   "1": "NONE",
+   "2": "MD5",
+   "3": "SHA",
+   "4": "SHA-224",
+   "5": "SHA-256",
+   "6": "SHA-384",
+   "7": "SHA-512"
+  },
+  "usm_priv": {
+   "1": "NONE",
+   "2": "DES",
+   "4": "AES"
+  },
+  "mq_ssl3": {
+   "AES_SHA_US": [
+    "SHA1"
+   ],
+   "DES_SHA_EXPORT": [
+    "DES",
+    "SHA1"
+   ],
+   "DES_SHA_EXPORT1024": [
+    "DES",
+    "SHA1"
+   ],
+   "FIPS_WITH_DES_CBC_SHA": [
+    "DES",
+    "SHA1"
+   ],
+   "FIPS_WITH_3DES_EDE_CBC_SHA": [
+    "3DES",
+    "SHA1"
+   ],
+   "NULL_MD5": [
+    "MD5"
+   ],
+   "NULL_SHA": [
+    "SHA1"
+   ],
+   "RC2_MD5_EXPORT": [
+    "RC2",
+    "MD5"
+   ],
+   "RC4_MD5_EXPORT": [
+    "RC4",
+    "MD5"
+   ],
+   "RC4_MD5_US": [
+    "RC4",
+    "MD5"
+   ],
+   "RC4_SHA_US": [
+    "RC4",
+    "SHA1"
+   ],
+   "RC4_56_SHA_EXPORT1024": [
+    "RC4",
+    "SHA1"
+   ],
+   "TRIPLE_DES_SHA_US": [
+    "3DES",
+    "SHA1"
+   ]
+  }
+ },
  "owner_names": [
   {
    "pattern": "(?:github\\.com|gitlab\\.com|bitbucket\\.org|codeberg\\.org|gitee\\.com|git\\.sr\\.ht|raw\\.githubusercontent\\.com|codeload\\.github\\.com|api\\.github\\.com/repos|jitpack\\.io|gopkg\\.in|ghcr\\.io|quay\\.io|docker\\.io|hub\\.docker\\.com/r)[/:]~?([\\w.-]+)/",

@@ -32,8 +32,11 @@ mod tests {
                 .iter()
                 .map(|e| Value::Object(fields.iter().filter_map(|k| e.get(k).map(|v| (k.to_string(), v.clone()))).collect::<Map<_, _>>()))
                 .collect();
-            let got = json!({"rows": rows, "dependencies": doc["evidence"]["dependencies"], "not_decoded": doc["coverage"]["not_decoded"]});
-            for k in ["rows", "dependencies", "not_decoded"] {
+            let got = json!({"rows": rows, "dependencies": doc["evidence"]["dependencies"], "not_decoded": doc["coverage"]["examined_partly"]["items"],
+                "protocols": doc["evidence"]["protocols"].as_array().unwrap().iter()
+                    .map(|p| json!({"line": p["line"], "protocol": p["protocol"], "version": p["version"], "setting": p["setting"], "deprecated": p["deprecated"]}))
+                    .collect::<Vec<_>>()});
+            for k in ["rows", "dependencies", "not_decoded", "protocols"] {
                 if got[k] != case[k] {
                     wrong.push(format!("{name} {k}:\n  got  {}\n  want {}", got[k], case[k]));
                 }
@@ -60,5 +63,10 @@ mod tests {
     #[test]
     fn r1025_the_same_answers_as_python() {
         same(include_str!("../tests/fixtures/row1025b.json"), 17);
+    }
+
+    #[test]
+    fn r1021_the_same_answers_as_python() {
+        same(include_str!("../tests/fixtures/row1021b.json"), 28);
     }
 }

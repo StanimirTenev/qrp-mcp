@@ -963,6 +963,13 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
             k.insert("path".into(), Value::from(rel_path.clone()));
             r.embedded_keys.push(k);
         }
+        // Row 1021: settings read by their own grammar, and the recognised ones not decoded.
+        let settings = crate::secsettings::scan(&lines, &sfx);
+        ike_rows.extend(settings.rows);
+        for mut asset in settings.protocols {
+            asset.insert("path".into(), Value::from(rel_path.clone()));
+            r.protocols.push(asset);
+        }
         let replaced: std::collections::HashSet<(u64, String)> =
             ike_rows.iter().map(|i| (i["line"].as_u64().unwrap(), i["algorithm"].as_str().unwrap().to_string())).collect();
         src.retain(|f| !replaced.contains(&(f.line as u64, f.algorithm.clone())));
@@ -970,6 +977,11 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
             item.insert("path".into(), Value::from(rel_path.clone()));
             item.insert("in_test_code".into(), Value::Bool(in_test));
             src.push(finding(item, in_test));
+        }
+        for (n, setting) in &settings.unread {
+            if !src.iter().any(|f| f.line == *n) {
+                r.material_problems.push(json!({"path": rel_path, "line": n, "label": setting, "reason": "setting_not_decoded"}));
+            }
         }
         // FortiOS firmware defaults a backup leaves out (fortios.defaults).
         if let Some(fd) = crate::cfgreaders::fortios_defaults(&lines) {

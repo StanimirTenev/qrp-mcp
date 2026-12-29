@@ -158,6 +158,47 @@ ROWS[1025] = {
 # Never one of several: no family stands on the call's line, and the arrays' own rows are not calls of it.
 NEVER_PICKED = ("array", "list_get", "for_each", "assigned_twice", "ternary", "parameter", "not_visible", "kotlin")
 
+_N = 2 ** 1023 + 12345678901234567891234567891
+_WPA = 'network={\n ssid="a"\n%s\n}\n'
+_HOSTAPD = "interface=wlan0\nwpa_key_mgmt=%s\n%s\n"
+_SMB = "[global]\n workgroup = X\n %s\n"
+_MQ = "DEFINE CHANNEL('A.B') CHLTYPE(SDR) SSLCIPH(%s)\n"
+_PUBLIC = ("RSA", "DSA", "EC", "ECDSA", "ECDH", "DH")
+_WEAK = ("DES", "3DES", "RC4", "MD5", "MD4", "SHA1")
+ROWS[1021] = {
+    "ssh1_authorized_keys": _one("authorized_keys", f"no-pty,command=\"x\" 1024 65537 {_N} a@b\n", (1, "RSA", {"key_size": 1024})),
+    "ssh1_known_hosts": _one("known_hosts", f"h1,192.0.2.1 1024 35 {_N}\n", (1, "RSA", {"key_size": 1024})),
+    "wpa_wep": _one("wpa_supplicant.conf", _WPA % ' key_mgmt=NONE\n wep_key0="abcde"', (4, "RC4", {})),
+    "wpa_tkip": _one("wpa_supplicant.conf", _WPA % " pairwise=CCMP TKIP\n group=WEP104", (3, "RC4", {}), (4, "RC4", {})),
+    "hostapd_tkip": _one("hostapd.conf", _HOSTAPD % ("WPA-PSK", "wpa_pairwise=TKIP"), (3, "RC4", {})),
+    "hostapd_owe": _one("hostapd.conf", _HOSTAPD % ("OWE", "rsn_pairwise=CCMP"), (2, "ECDH", {}), absent=_WEAK),
+    "snmp_user": _one("snmpd.conf", 'createUser old MD5 "pass one" DES "pass two"\ncreateUser -e 0x80 u SHA pw\n', (1, "MD5", {}), (1, "DES", {}), (2, "SHA1", {})),
+    "snmp_client": _one("snmp.conf", "defAuthType MD5\ndefPrivType DES\n", (1, "MD5", {}), (2, "DES", {})),
+    "snmp_usm": _one("snmpd.conf", 'usmUser 1 3 0x80 "u" "u" NULL .1.3.6.1.6.3.10.1.1.2 0xab .1.3.6.1.6.3.10.1.2.2 0xcd 0x\n', (1, "MD5", {}), (1, "DES", {})),
+    "smb_lanman": _one("smb.conf", _SMB % "lanman auth = yes", (3, "DES", {})),
+    "smb_ntlmv1": _one("smb.conf", _SMB % "ntlm auth = ntlmv1-permitted", (3, "DES", {}), (3, "MD4", {})),
+    "smb_client": _one("smb.conf", _SMB % "client NTLMv2 auth = no", (3, "DES", {}), (3, "MD4", {})),
+    "smb_nt1": _one("smb.conf", _SMB % "server min protocol = NT1"),
+    "mq_3des": _one("c.mqsc", _MQ % "TRIPLE_DES_SHA_US", (1, "3DES", {}), (1, "SHA1", {})),
+    "mq_rc4": _one("c.mqsc", _MQ % "'RC4_MD5_US'", (1, "RC4", {}), (1, "MD5", {})),
+    "mq_ecdhe": _one("c.mqsc", _MQ % "ECDHE_RSA_AES_256_GCM_SHA384", (1, "ECDH", {})),
+    # Recognised and not decoded.
+    "partly_wpa": _one("wpa_supplicant.conf", _WPA % " key_mgmt=SAE", absent=_PUBLIC),
+    "partly_snmp": _one("snmpd.conf", "createUser u GOST pw\n", absent=_WEAK),
+    "partly_smb": _one("smb.conf", _SMB % "kerberos encryption types = legacy"),
+    "partly_mq": _one("c.mqsc", _MQ % "ANY_TLS12_OR_HIGHER"),
+    "partly_any": _one("app.yaml", "server:\n  cipher: KUZNYECHIK\n  signature_algorithm: house-special\n"),
+    # Controls: understood, and nothing the scan reports; nothing is said to be missing.
+    "strong_wpa": _one("wpa_supplicant.conf", _WPA % " key_mgmt=WPA-PSK\n pairwise=CCMP\n group=CCMP", absent=_WEAK),
+    "strong_snmp": _one("snmpd.conf", "createUser u SHA-256 pw AES pw2\nrocommunity public\n", absent=_WEAK),
+    "strong_smb": _one("smb.conf", _SMB % "ntlm auth = ntlmv2-only\n server min protocol = SMB3\n lanman auth = no", absent=_WEAK),
+    "strong_mq": _one("c.mqsc", _MQ % "TLS_AES_256_GCM_SHA384", absent=_WEAK),
+    "strong_any": _one("app.yaml", "cipher: AES-256-GCM\ndigest_algorithm: sha256\nciphers: aes256-gcm@openssh.com\nmy_group: TKIP\npairwise: TKIP\n", absent=_WEAK),
+    "comments": _one("smb.conf", "[global]\n# lanman auth = yes\n; ntlm auth = yes\n", absent=_WEAK),
+    "not_a_key_long": _one("numbers.conf", "limits 1024 65537 " + "9" * 5000 + "\n", absent=("RSA",)),
+    "not_a_key": _one("numbers.conf", "limits 1024 65537 " + "9" * 200 + "\n", absent=("RSA",)),
+}
+
 
 def write(directory: Path, files: dict[str, str]) -> None:
     for name, text in files.items():
@@ -169,7 +210,8 @@ def said(result: dict) -> dict:
     """What the Rust twin is compared on."""
     return {"rows": [{k: e[k] for k in FIELDS if k in e} for e in result["evidence"]["source_code"]],
             "dependencies": result["evidence"]["dependencies"],
-            "not_decoded": result["coverage"].get("not_decoded")}
+            "not_decoded": result["coverage"]["examined_partly"]["items"],
+            "protocols": [{k: p.get(k) for k in ("line", "protocol", "version", "setting", "deprecated")} for p in result["evidence"]["protocols"]]}
 
 
 def answers(row: int) -> dict:

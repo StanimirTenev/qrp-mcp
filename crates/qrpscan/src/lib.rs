@@ -80,6 +80,7 @@ pub mod rusttests;
 pub mod samples;
 pub mod rubypkey;
 pub mod scan;
+pub mod secsettings;
 pub mod signkeys;
 pub mod sizes;
 pub mod srcpasses;
