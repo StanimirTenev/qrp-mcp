@@ -53,7 +53,7 @@ from typing import Any
 
 from . import confidence, implied, oids, remediation, subject
 from .classifier import SIZED_FAMILIES, classical_status
-from .assets import TLS_SETTING_NOTE
+from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
 from .classifier import known_algorithms
 from . import pathname
@@ -1180,6 +1180,34 @@ _TLS_HYBRIDS = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
                 "SecP256r1MLKEM512", "MLKEM512X25519", "MLKEM1024X448"}
 
 
+# Rows 1027, 1028: what a protocol supports, as the PKI Consortium's profile reads it: "Services and
+# other protocols have no `cipherSuites`. They declare the supported sets as repeated properties
+# `pkic:profile:keyExchangeSupported` and `pkic:profile:authenticationSupported`" (pkic/cbom at
+# 216dc19e, docs/methodology/mapping-cyclonedx-spdx.md, "Supported and in use").
+def _supported(protocol: dict[str, Any], what: str, names: list[str]) -> None:
+    protocol["properties"] += [{"name": f"pkic:profile:{what}Supported", "value": name}
+                               for name in dict.fromkeys(names)]
+
+
+# IANA, TLS Supported Groups (tls-parameters-8, updated 2026-12-23): the registry's spelling of the
+# groups of assets.CLASSICAL_GROUPS where it is not the lower-cased one, and other names of its curves
+# (SEC 2 / FIPS 186-4; Go's CurveP256).
+_IANA_GROUPS = {
+    **{f"{prefix}{bits}": f"secp{bits}r1" for prefix in ("p", "curvep") for bits in (256, 384, 521)},
+    "prime256v1": "secp256r1", "curvesm2": "curveSM2",
+    **{f"brainpoolp{bits}r1{tls13}": f"brainpoolP{bits}r1{tls13}"
+       for bits in (256, 384, 512) for tls13 in ("", "tls13")},
+    **{f"gc{n}": f"GC{n.upper()}" for n in ("256a", "256b", "256c", "256d", "512a", "512b", "512c")},
+}
+
+
+def _iana_group(written: str) -> str:
+    """A classical TLS group by its IANA name; as written where the registry has none."""
+    constant = GROUP_CONSTANT.fullmatch(written)
+    key = (constant.group(1) if constant else written).lower().replace("-", "").replace("_", "")
+    return _IANA_GROUPS.get(key) or (key if key in CLASSICAL_GROUPS else written)
+
+
 def _tls_links(scan_result: dict[str, Any], hybrid_built) -> dict[str, dict[str, Any]]:
     """Rows 465, 475: by file, the TLS groups and the cipher suites the file configures.
 
@@ -1587,7 +1615,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("tls_groups", []):
         by_group.setdefault(_ref("tls-group", f"{item['group']}-offered-alone"),
                             []).append(item)
+    # The name each group or key exchange is offered by, for `keyExchangeSupported`.
+    offered_as: dict[str, str] = {}
     for ref, group in sorted(by_group.items()):
+        offered_as[ref] = _iana_group(group[0]["group"])
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1776,6 +1807,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for name, group in sorted(by_hybrid.items()):
         halves = group[0]["halves"]
         ref = _ref("hybrid", name)
+        offered_as[ref] = name
         held = [half_ref(family, pset) for family, pset in halves if half_ref(family, pset)]
         missing = [family for family, pset in halves if not half_ref(family, pset)]
         composite = _COMPOSITES.get(name)
@@ -1873,8 +1905,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     digests: dict[str, str] = scan_result.get("evidence_file_sha256") or {}
     folded: dict[str, str] = scan_result.get("evidence_file_sha256_crlf_as_lf") or {}
     # Rows 465, 475: the links of each TLS pin, now that every component they may name exists,
-    # in the schema's own fields: the groups as `cryptoRefArray`, the suites as `cipherSuites`
-    # with the families each one names. A ref the document does not hold is left out.
+    # in the schema's own field for what is supported, `cipherSuites`: each suite with the families
+    # it names, then the groups, which belong to no suite, under the pin's name (row 1027). Not
+    # `cryptoRefArray`, which says what is in use. A ref the document does not hold is left out.
     # Rows 531, 539: a named CSPRNG is a `drbg` component only where its DRBG family is read on the
     # line (OpenSSL's EVP_RAND_fetch with CTR-DRBG, HASH-DRBG or HMAC-DRBG, the registry's names).
     # Every other generator row -- a weak one above all -- stays in the qrp:randomness properties.
@@ -1903,11 +1936,12 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 wanted.append(_ref("tls-kex", "RSA-static"))
             algorithms = _resolve_refs(wanted, held_refs)
             suites.append({"name": name, **({"algorithms": algorithms} if algorithms else {})})
-        if suites:
-            pp["cipherSuites"] = suites
         groups = _resolve_refs(link.get("groups", []), held_refs)
         if groups:
-            pp["cryptoRefArray"] = groups
+            suites.append({"name": component["name"], "algorithms": groups})
+            _supported(component, "keyExchange", [offered_as[r] for r in groups])
+        if suites:
+            pp["cipherSuites"] = suites
     _link_same_line(line_protocols, components, family_by_ref, in_use_at)
     implied_components = _implied_components(named_protocols, held_refs)
     cited = sorted({o["location"] for c in components

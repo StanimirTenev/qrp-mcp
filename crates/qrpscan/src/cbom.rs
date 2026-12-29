@@ -883,6 +883,30 @@ struct Links {
     suites: Vec<Value>,
 }
 
+/// `_supported` (rows 1027, 1028): what a protocol supports, as the PKI Consortium's profile reads it.
+fn supported(protocol: &mut Value, what: &str, names: &[String]) {
+    let props = protocol["properties"].as_array_mut().unwrap();
+    let mut seen: Vec<&String> = vec![];
+    for name in names {
+        if !seen.contains(&name) {
+            seen.push(name);
+            props.push(json!({"name": format!("pkic:profile:{what}Supported"), "value": name}));
+        }
+    }
+}
+
+/// `_iana_group`: a classical TLS group by its IANA name; as written where the registry has none.
+fn iana_group(written: &str) -> String {
+    let constant = ["MBEDTLS_SSL_IANA_TLS_GROUP_", "WOLFSSL_ECC_", "SSL_GROUP_", "kx_group::"].iter().find_map(|p| written.strip_prefix(p));
+    let key = constant.unwrap_or(written).to_lowercase().replace(['-', '_'], "");
+    let tables = &t()["tls_groups"];
+    match tables["iana"].get(&key).and_then(Value::as_str) {
+        Some(name) => name.into(),
+        None if tables["classical"].as_array().unwrap().iter().any(|k| *k == key.as_str()) => key,
+        None => written.into(),
+    }
+}
+
 /// `_tls_links`
 fn tls_links(scan: &Value, hybrid_built: impl Fn(&Value) -> bool) -> BTreeMap<String, Links> {
     let mut out: BTreeMap<String, Links> = BTreeMap::new();
@@ -1651,9 +1675,12 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             c["scope"] = json!("excluded");
         }
     };
+    // The name each group or key exchange is offered by, for `keyExchangeSupported`.
+    let mut offered_as: HashMap<String, String> = HashMap::new();
     // TLS groups offered alone.
     for (r, group) in grouped(ev("tls_groups"), &|i| ref_("tls-group", &format!("{}-offered-alone", py_str(&i["group"])))) {
         let g0 = py_str(&group[0]["group"]);
+        offered_as.insert(r.clone(), iana_group(&g0));
         let mut ap = Map::new();
         ap.insert("primitive".into(), json!("key-agree"));
         if let Some(sz) = group_size(&g0) {
@@ -1769,6 +1796,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         let halves: Vec<(String, Option<String>)> =
             group[0]["halves"].as_array().into_iter().flatten().map(|h| (py_str(&h[0]), h.get(1).filter(|v| !v.is_null()).map(py_str))).collect();
         let r = ref_("hybrid", name);
+        offered_as.insert(r.clone(), name.clone());
         let held: Vec<String> = halves.iter().filter_map(|(f, p)| half_ref(f, p.as_deref())).collect();
         let missing: Vec<String> = halves.iter().filter(|(f, p)| half_ref(f, p.as_deref()).is_none()).map(|(f, _)| f.clone()).collect();
         let composite = composites.get(name.as_str());
@@ -1899,14 +1927,14 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             }
             suites.push(Value::Object(sm));
         }
-        let pp = components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap();
-        if !suites.is_empty() {
-            pp["cipherSuites"] = json!(suites);
-        }
         let wanted: Vec<String> = link.get("groups").and_then(Value::as_array).into_iter().flatten().map(py_str).collect();
         let groups = resolve_refs(&wanted, &held_refs);
         if !groups.is_empty() {
-            pp["cryptoRefArray"] = json!(groups);
+            suites.push(json!({"name": components[*index]["name"], "algorithms": groups}));
+            supported(&mut components[*index], "keyExchange", &groups.iter().map(|r| offered_as[r].clone()).collect::<Vec<_>>());
+        }
+        if !suites.is_empty() {
+            components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap()["cipherSuites"] = json!(suites);
         }
     }
     link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at);

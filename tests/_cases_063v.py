@@ -40,6 +40,17 @@ TREES: dict[str, dict[str, str]] = {
                           "b.conf": "ssl_ecdh_curve X25519MLKEM768:secp384r1;\n"},
     "test_code_beside": {"a.py": PY_RSA.format(2048),
                          "tests/test_a.py": "from Crypto.PublicKey import RSA\nk = RSA.import_key(open(p).read())\n"},
+    # -- 1027
+    "tls_groups": {"nginx.conf": (
+        "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.2 TLSv1.3;\n"
+        "  ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;\n"
+        "  ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:P-256:brainpoolP384r1:ffdhe2048;\n}\n")},
+    "tls_go": {"a.go": (
+        'package p\nimport "crypto/tls"\nvar c = &tls.Config{\n  MinVersion: tls.VersionTLS13,\n'
+        "  CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.CurveP256},\n}\n")},
+    "tls_no_group": {"nginx.conf": (
+        "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.2;\n"
+        "  ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;\n}\n")},
 }
 
 

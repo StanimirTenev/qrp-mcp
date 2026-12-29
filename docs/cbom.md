@@ -85,13 +85,16 @@ A TLS version a file pins (`ssl_protocols TLSv1.3`, `MinProtocol`) is linked to 
 cipher suites **the same file** sets, in the schema's own fields, so a reader that skips `qrp:`
 properties can resolve the key exchange (rows 465, 475):
 
-- `protocolProperties.cryptoRefArray` — the bom-refs of the TLS groups: a hybrid such as
-  `hybrid:x25519mlkem768` (whose `dependencies` point at its two halves) and each classical group
-  offered alone (`tls-group:x25519-offered-alone`).
 - `protocolProperties.cipherSuites[]` — each suite the file enables, `name` its IANA name where
   OpenSSL's table gives one (openssl-ciphers(1), "CIPHER SUITE NAMES", OpenSSL 3.6.5:
   `ECDHE-RSA-AES128-GCM-SHA256` is `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`), and `algorithms` the
   bom-refs of the families it names (ECDH, RSA, 3DES, ...).
+- One more entry of `cipherSuites[]`, under the name of the version, with the bom-refs of the TLS groups,
+  which belong to no suite: a hybrid such as `hybrid:x25519mlkem768` (whose `dependencies` point at its two
+  halves) and each classical group offered alone (`tls-group:x25519-offered-alone`). And one property
+  `pkic:profile:keyExchangeSupported` per group, with its IANA name (`secp256r1` for nginx's `prime256v1`).
+  Until 0.62.0 the groups stood in `cryptoRefArray`, which says what is in use; a setting says what is
+  offered (row 1027).
 
 The rules: the link is by file, and `qrp:linked_by` says so; it does not say which group or suite a
 connection negotiates. A hybrid (a TLS 1.3 group) goes to TLS 1.3 or an unversioned pin, a

@@ -125,3 +125,64 @@ def test_1043_test_code_is_said_of_the_component_it_is_true_of(tmp_path):
     assert _places(found["crypto:rsa"]) == {"tests/test_a.py:2"}
     assert found["crypto:rsa"].get("scope") == "excluded"
     assert "scope" not in found["crypto:rsa-2048"]            # control
+
+
+# --- 1027 -----------------------------------------------------------------------------------
+
+def _protocols(tmp_path, name: str) -> dict[str, dict]:
+    return {c["name"]: c for c in _by_ref(tmp_path, name).values()
+            if (c.get("cryptoProperties") or {}).get("assetType") == "protocol"}
+
+
+def _supported(protocol: dict, what: str) -> list[str]:
+    return [p["value"] for p in protocol["properties"]
+            if p["name"] == f"pkic:profile:{what}Supported"]
+
+
+def _entry(protocol: dict) -> list[str] | None:
+    """The refs under the protocol's own name in `cipherSuites`."""
+    pp = protocol["cryptoProperties"]["protocolProperties"]
+    assert "cryptoRefArray" not in pp
+    return next((s["algorithms"] for s in pp.get("cipherSuites", [])
+                 if s["name"] == protocol["name"]), None)
+
+
+def test_1027_configured_groups_are_supported_and_not_in_use(tmp_path):
+    found = _protocols(tmp_path, "tls_groups")
+    tls13, tls12 = found["TLSv1.3"], found["TLSv1.2"]
+    # By IANA's names, one per group whatever the file calls it.
+    classical = ["x25519", "secp256r1", "brainpoolP384r1", "ffdhe2048"]
+    assert _supported(tls13, "keyExchange") == ["X25519MLKEM768", *classical]
+    assert _supported(tls12, "keyExchange") == classical
+    assert _entry(tls13)[0] == "hybrid:x25519mlkem768"
+    assert "tls-group:x25519-offered-alone" in _entry(tls12)
+    # Control: a suite keeps its own entry, and its links say nothing about a group.
+    assert [s["name"] for s in tls12["cryptoProperties"]["protocolProperties"]["cipherSuites"]] == [
+        "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLSv1.2"]
+
+
+def test_1027_the_same_from_code_and_nothing_where_no_group_is_set(tmp_path):
+    [go] = _protocols(tmp_path, "tls_go").values()
+    assert _supported(go, "keyExchange") == ["X25519MLKEM768", "secp256r1"]
+    [plain] = _protocols(tmp_path, "tls_no_group").values()
+    assert _entry(plain) is None and _supported(plain, "keyExchange") == []
+
+
+def test_1027_the_iana_names():
+    from qrp_mcp.assets import CLASSICAL_GROUPS
+    from qrp_mcp.cyclonedx import _iana_group
+    # tls-parameters-8, the registry's own spelling.
+    registry = {"x25519", "x448", "secp256r1", "secp384r1", "secp521r1", "brainpoolP256r1",
+                "brainpoolP384r1", "brainpoolP512r1", "brainpoolP256r1tls13",
+                "brainpoolP384r1tls13", "brainpoolP512r1tls13", "curveSM2", "sect571r1",
+                "secp256k1", "secp224r1", "ffdhe2048", "ffdhe8192", "GC256A", "GC512C"}
+    names = {_iana_group(g) for g in CLASSICAL_GROUPS}
+    assert registry <= names
+    assert {n for n in names if n not in registry} <= {
+        *(f"sect{n}" for n in ("163k1", "163r1", "163r2", "193r1", "193r2", "233k1", "233r1",
+                               "239k1", "283k1", "283r1", "409k1", "409r1", "571k1")),
+        *(f"secp{n}" for n in ("160k1", "160r1", "160r2", "192k1", "192r1", "224k1")),
+        "ffdhe3072", "ffdhe4096", "ffdhe6144", "GC256B", "GC256C", "GC256D", "GC512A", "GC512B"}
+    assert _iana_group("SSL_GROUP_SECP384R1") == "secp384r1"
+    assert _iana_group("CurveP521") == "secp521r1"
+    assert _iana_group("some-curve") == "some-curve"         # never a guess
