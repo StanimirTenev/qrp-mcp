@@ -512,6 +512,39 @@ fn evidence(component: &mut Value, group: &[&Value], text: impl Fn(&Value) -> Op
 /// `_NAMED_LISTED`: how many entries the property spells out; `qrp:named_not_used:count` has the whole number.
 const NAMED_LISTED: usize = 50;
 
+/// `NAMED_ONLY`: what a reader who knows none of our properties sees on an asset that is only named.
+const NAMED_ONLY: &str = "Named in the files read, and not used there: no place that uses it was found.";
+
+/// `_named_only`: an asset with no place of use, only names, is `scope: excluded` with a description,
+/// both the schema's own fields. Not one that an asset in use points to.
+fn named_only(components: &mut [Value], dependencies: &[Value]) {
+    fn strings<'a>(v: &'a Value, out: &mut Vec<&'a str>) {
+        match v {
+            Value::String(x) => out.push(x),
+            Value::Array(a) => a.iter().for_each(|x| strings(x, out)),
+            Value::Object(o) => o.values().for_each(|x| strings(x, out)),
+            _ => {}
+        }
+    }
+    let at: HashMap<&str, &Value> = components.iter().map(|c| (s(&c["bom-ref"]), c)).collect();
+    let mut waiting: Vec<&str> = components.iter().filter(|c| c.get("evidence").is_some() || c.get("_named").and_then(Value::as_array).is_none_or(Vec::is_empty)).map(|c| s(&c["bom-ref"])).collect();
+    let mut used: BTreeSet<String> = waiting.iter().map(|r| r.to_string()).collect();
+    while let Some(r) = waiting.pop() {
+        let mut to = vec![];
+        strings(&at[r]["cryptoProperties"], &mut to);
+        dependencies.iter().filter(|d| d["ref"] == r).for_each(|d| strings(&d["dependsOn"], &mut to));
+        for x in to.into_iter().filter(|x| at.contains_key(x)) {
+            if used.insert(x.to_string()) {
+                waiting.push(x);
+            }
+        }
+    }
+    for c in components.iter_mut().filter(|c| !used.contains(s(&c["bom-ref"]))) {
+        c["scope"] = json!("excluded");
+        c["description"] = json!(NAMED_ONLY);
+    }
+}
+
 /// `_named_properties`: the two properties of a component's places that name and do not use (`_named`).
 fn named_properties(components: &mut [Value]) {
     for c in components.iter_mut() {
@@ -2184,6 +2217,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             json!({"type": "file", "bom-ref": format!("file:{p}"), "name": p, "hashes": [{"alg": "SHA-256", "content": digests[p]}], "properties": props})
         })
         .collect();
+    named_only(&mut components, &hybrid_dependencies);
     crate::standards::describe(components.iter_mut().chain(implied.iter_mut()));
     named_properties(&mut components);
     confidence_properties(&mut components, &family_by_ref);

@@ -577,6 +577,37 @@ def _named_properties(components: list[dict[str, Any]]) -> None:
 
 
 # What a reader who knows none of our properties sees on an asset that is only named (loss 5 of W3).
+NAMED_ONLY = "Named in the files read, and not used there: no place that uses it was found."
+
+
+def _refs(value: Any) -> set[str]:
+    """Every string inside: the refs among them are what the component points to."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    return set().union(*map(_refs, value)) if isinstance(value, list) else {value} if isinstance(
+        value, str) else set()
+
+
+def _named_only(components: list[dict[str, Any]], dependencies: list[dict[str, Any]]) -> None:
+    """An asset with no place of use, only names, is `scope: excluded` with a description, both the
+    schema's own fields ("not reachable within a call graph at runtime"). Not one that an asset in
+    use points to: a protocol's cipher suite, a certificate's key, a hybrid's half."""
+    by_ref = {c["bom-ref"]: c for c in components}
+    depends = {d["ref"]: d["dependsOn"] for d in dependencies}
+    waiting = [ref for ref, c in by_ref.items() if c.get("evidence") or not c.get("_named")]
+    used = set(waiting)
+    while waiting:
+        ref = waiting.pop()
+        for to in _refs(by_ref[ref].get("cryptoProperties")) | set(depends.get(ref, ())):
+            if to in by_ref and to not in used:
+                used.add(to)
+                waiting.append(to)
+    for ref, component in by_ref.items():
+        if ref not in used:
+            component["scope"] = "excluded"
+            component["description"] = NAMED_ONLY
+
+
 def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     """The one parameter set, curve or key size an occurrence names (release 3b, M4c), as
     (label, fields); None where it names none or more than one. A parameter set first (the
@@ -2121,6 +2152,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # Row 429: the same across a CRLF and an LF checkout of one commit.
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
+    _named_only(components, hybrid_dependencies)
     standards.describe(components + implied_components)
     _named_properties(components)
     _confidence_properties(components, family_by_ref)

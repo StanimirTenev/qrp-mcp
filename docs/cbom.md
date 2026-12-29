@@ -275,12 +275,35 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   them, speaks for the rows left to it; only its `qrp:build_states` counts the whole family.
 
 From 0.63.0 hashes, MACs, ciphers, key derivation, password functions and random generators are
-components too, one per algorithm. Each place is proven by its import and its syntax
+components too, one per variant: `AES-256-GCM`, `3DES-CBC`,
+`HMAC-SHA-256`, `PBKDF2-HMAC-SHA-256`. Each place is proven by its import and its syntax
 (`qrp:proof`), and the use it has is in `qrp:roles`. MD5, SHA-1, DES, 3DES and RC4 had a component
 already: a place both name is one occurrence, and `qrp:proof:places_already_listed` holds the proof.
 What was not read is in `qrp:symmetric:not_read`. The findings, the summary, the readiness and the
 gates are the same with them and without. `--no-symmetric` (`symmetric: false` in the MCP tools)
 leaves them out.
+
+What a variant says stands in the schema's own fields: `parameterSetIdentifier`, `mode`, `padding`,
+`cryptoFunctions`, `oid`, `classicalSecurityLevel`, `nistQuantumSecurityLevel`.
+
+- Names follow the CycloneDX cryptography registry, except `PBKDF2-HMAC-<digest>` (there `PBKDF2-<digest>`).
+- A size, a mode or a digest the code does not say is not written. Those places stay in the general
+  component (`AES`, `AES-GCM`, `HMAC`), which can stand beside the variants. No place is in two of them. A
+  line that names several variants is in the component of what they share, with `[variants: ...]` in its
+  occurrence.
+- The size can come from the key (`os.urandom(32)`, `aes.NewCipher(make([]byte, 32))`,
+  `KeyGenerator.init(256)`) and the digest from a name, if every assignment in that scope agrees.
+- An identifier and a level come from one table with its sources; `qrp:standard` on the component names
+  the source of each. Where the standard gives no number (MD5, SHA-1, DES, 3DES, RC4, a hybrid),
+  `not_stated` in that property says what it says instead. **A level is a maximum**: that of an HMAC or a
+  key derivation holds for a key at least as strong, and PBKDF2 and the password functions have none,
+  because a password sets theirs.
+- `qrp:family` on a variant is the algorithm's name without its size, mode and digest.
+
+**An asset that is only named** (`Pairing` in a comment, no place that uses it) has `scope: excluded` and
+a `description` that says so, for a reader who does not know `qrp:named_not_used`. It keeps all else.
+Not one that an asset in use points to. `scope: excluded` also stands on what only test code uses; the
+description tells the two apart.
 
 ⚠️ A banned algorithm is not marked, it is **absent**: `!RC4` in a cipher list never
 becomes a component. What the line forbids is not inventory; what it enables is.

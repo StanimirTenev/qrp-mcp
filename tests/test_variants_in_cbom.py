@@ -224,3 +224,24 @@ def test_what_gives_the_size_is_no_place_of_its_own():
 ])
 def test_the_digest_through_a_name(name, text, line, wanted):
     assert said(name, text)[line] == wanted
+
+
+# --- 5. Named and not used -------------------------------------------------------------------------------
+
+def test_an_asset_that_is_only_named_does_not_look_used(tmp_path):
+    bom = build(tmp_path, {"a.py": "from cryptography.hazmat.primitives.asymmetric import rsa, x25519\n"
+                                   "k = rsa.generate_private_key(65537, 2048)\n"})
+    got = {c["name"]: c for c in bom["components"] if c["type"] == "cryptographic-asset"}
+    assert got["RSA-2048"].get("scope") is None and "description" not in got["RSA-2048"]
+    named = got["X25519"]
+    assert not places(named) and named["scope"] == "excluded" and "not used" in named["description"]
+    assert any(p["name"] == "qrp:named_not_used" for p in named["properties"])
+
+
+def test_an_asset_that_a_used_one_points_to_is_not_excluded():
+    named = {"bom-ref": "crypto:a", "name": "A", "_named": [{}], "cryptoProperties": {"assetType": "algorithm"}}
+    other = {**named, "bom-ref": "crypto:b"}
+    used = {"bom-ref": "protocol:p", "name": "P", "evidence": {"occurrences": [{}]}, "cryptoProperties": {
+        "protocolProperties": {"cipherSuites": [{"name": "s", "algorithms": ["crypto:a"]}]}}}
+    cyclonedx._named_only([named, other, used], [])
+    assert "scope" not in named and other["scope"] == "excluded"
