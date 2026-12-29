@@ -2648,7 +2648,7 @@
     "excerpt": "const SSH_ED25519 = 'ssh-ed25519';",
     "evidence_kind": "declaration",
     "in_test_code": false,
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -2664,7 +2664,7 @@
     "curve": "P-256",
     "key_size": 256,
     "key_size_status": "meets_minimum_length",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -2681,7 +2681,7 @@
     "key_size": 256,
     "role": "signature",
     "key_size_status": "meets_minimum_length",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -3061,7 +3061,7 @@
     "curve": "P-256",
     "key_size": 256,
     "key_size_status": "meets_minimum_length",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -3078,7 +3078,7 @@
     "key_size": 256,
     "role": "signature",
     "key_size_status": "meets_minimum_length",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
