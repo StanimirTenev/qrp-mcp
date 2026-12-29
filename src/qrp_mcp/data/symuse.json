@@ -5,7 +5,7 @@
   "tail": "(?:hex|managed|cryptoserviceprovider|cng|digest|fastengine|lightengine|engine|legacysha1|forlegacyuseonly|oneshot|noncryptographic)\\Z",
   "macros": {
    "HASH": "(?:md[245]|sha1|sha|sha2|sha3|sha2?(?:512)?(?:224|256)|sha2?(?:384|512)|sha3(?:224|256|384|512)|shake(?:128|256)?|keccak(?:224|256|384|512)?|ripemd(?:128|160|256|320)?|rmd160|blake2[bsx]p?\\d*|blake3|sm3|whirlpool|tiger|gost3411\\w*|streebog\\d*)",
-   "SUF": "(?P<b1>40|64|128|192|256)?(?:ede3?|ede)?(?P<mode>ecb|cbc|ctr|gcmsiv|gcm|ccm8?|cfb\\d*|ofb\\d*|xts|ocb|siv|kwp?|wrap|cts|eax)?\\d{0,2}(?P<b2>128|192|256)?(?:hmacsha(?:1|256|512)|cts|pad)*(?:nopadding|pkcs[57](?:padding)?|iso10126padding|noiv|tls1[23]|kwp?)?"
+   "SUF": "(?P<b1>40|64|128|192|256)?(?:ede3?|ede)?(?P<mode>ecb|cbccts|cbc|ctr|gcmsiv|gcm|ccm8?|cfb\\d*|ofb\\d*|xts|ocb|siv|kwp?|wrappad|wrap|cts|eax)?\\d{0,2}(?P<b2>128|192|256)?(?:hmacsha(?:1|256|512)|cts|pad)*(?:nopadding|(?P<pad>pkcs[57])(?:padding)?|iso10126padding|noiv|tls1[23]|kwp?)?"
   },
   "hashes": [
    [
@@ -171,7 +171,7 @@
     "GMAC"
    ],
    [
-    "kmac(?:128|256)?",
+    "kmac(?P<b1>128|256)?",
     "KMAC"
    ],
    [
@@ -366,12 +366,14 @@
     "cryptography.hazmat.primitives.kdf.scrypt.Scrypt": "scrypt | call",
     "cryptography.hazmat.primitives.kdf.argon2.(Argon2id|Argon2i|Argon2d)": "Argon2 | call",
     "cryptography.hazmat.primitives.kdf.(concatkdf|x963kdf|kbkdf).\\w+": "KDF | call",
-    "cryptography.hazmat.primitives.keywrap.(aes_key_wrap|aes_key_unwrap|aes_key_wrap_with_padding|aes_key_unwrap_with_padding)": "AES | mode=wrap",
+    "cryptography.hazmat.primitives.keywrap.(aes_key_wrap|aes_key_unwrap)": "AES | mode=wrap",
+    "cryptography.hazmat.primitives.keywrap.(aes_key_wrap_with_padding|aes_key_unwrap_with_padding)": "AES | mode=kwp",
     "cryptography.fernet.(Fernet|MultiFernet|Fernet.generate_key)": "Fernet | call",
     "(Crypto|Cryptodome).Hash.HMAC.new": "HMAC",
     "(Crypto|Cryptodome).Hash.CMAC.new": "CMAC",
     "(Crypto|Cryptodome).Hash.Poly1305.new": "Poly1305",
-    "(Crypto|Cryptodome).Hash.(KMAC128|KMAC256).new": "KMAC",
+    "(Crypto|Cryptodome).Hash.KMAC128.new": "KMAC128",
+    "(Crypto|Cryptodome).Hash.KMAC256.new": "KMAC256",
     "(Crypto|Cryptodome).Hash.{}.new": "{}",
     "(Crypto|Cryptodome).Hash.{}": "{}",
     "(Crypto|Cryptodome).Cipher.{}.new": "{}",
@@ -394,7 +396,8 @@
     "bcrypt.kdf": "bcrypt-pbkdf",
     "passlib.hash.(bcrypt|bcrypt_sha256).(hash|verify|using|encrypt)": "bcrypt",
     "passlib.hash.argon2.(hash|verify|using|encrypt)": "Argon2 | role=password storage",
-    "passlib.hash.(pbkdf2_sha256|pbkdf2_sha512|pbkdf2_sha1|django_pbkdf2_sha256).(hash|verify|using|encrypt)": "PBKDF2 | role=password storage",
+    "passlib.hash.(pbkdf2_sha256|pbkdf2_sha512|pbkdf2_sha1).(hash|verify|using|encrypt)": "$1 | role=password storage",
+    "passlib.hash.django_pbkdf2_sha256.(hash|verify|using|encrypt)": "PBKDF2-SHA256 | role=password storage",
     "passlib.hash.scrypt.(hash|verify|using|encrypt)": "scrypt | role=password storage",
     "passlib.hash.(sha256_crypt|sha512_crypt|md5_crypt|apr_md5_crypt|phpass|pbkdf2_\\w+|django_\\w+|ldap_\\w+).(hash|verify|using|encrypt)": "password hash",
     "passlib.context.CryptContext": "@password | role=password storage",
@@ -462,7 +465,7 @@
     "golang.org/x/crypto/salsa20.XORKeyStream": "Salsa20",
     "golang.org/x/crypto/poly1305.(New|Sum|Verify)": "Poly1305",
     "golang.org/x/crypto/nacl/secretbox.(Seal|Open)": "XSalsa20-Poly1305",
-    "golang.org/x/crypto/nacl/auth.(Sum|Verify)": "HMAC",
+    "golang.org/x/crypto/nacl/auth.(Sum|Verify)": "HMAC-SHA512",
     "(golang.org/x/crypto|crypto)/pbkdf2.Key": "PBKDF2",
     "(golang.org/x/crypto|crypto)/hkdf.(New|Key|Extract|Expand)": "HKDF",
     "golang.org/x/crypto/scrypt.Key": "scrypt",
@@ -580,7 +583,7 @@
     "(js-sha1|sha1)": "SHA1 | call",
     "(js-sha256|sha256)": "SHA-256 | call",
     "js-sha256.sha256(.create|.hex)?": "SHA-256 | call",
-    "js-sha256.sha256.hmac": "HMAC | call",
+    "js-sha256.sha256.hmac": "HMAC-SHA256 | call",
     "js-sha512.{}": "{} | call",
     "js-sha3.{}": "{} | call",
     "sha.js": "@hash",
@@ -850,7 +853,8 @@
     "OpenSSL::Cipher.new": "@cipher",
     "OpenSSL::Cipher::Cipher.new": "@cipher",
     "OpenSSL::Cipher::{}.new": "{}",
-    "OpenSSL::PKCS5.(pbkdf2_hmac|pbkdf2_hmac_sha1)": "PBKDF2",
+    "OpenSSL::PKCS5.pbkdf2_hmac": "PBKDF2",
+    "OpenSSL::PKCS5.pbkdf2_hmac_sha1": "PBKDF2-SHA1",
     "OpenSSL::KDF.pbkdf2_hmac": "PBKDF2",
     "OpenSSL::KDF.scrypt": "scrypt",
     "OpenSSL::KDF.hkdf": "HKDF",
@@ -968,6 +972,253 @@
   ".fs": "F#",
   ".zig": "Zig"
  },
+ "held": {
+  "about": "What a name holds, read from its assignments in the same function, or in the whole file where it has none there: the length of a key and the digest handed to a MAC or a key derivation. Every assignment must say the same; a parameter, a value of another kind or a second value says nothing. sizes: the algorithms whose key length names the variant, with the lengths they have. languages.*: key = the argument of a rule's call that is the key (a place, then the keyword); calls = library calls that give key bytes, with the argument that counts them (bytes:, bits:, =N fixed, same: the argument is the key itself); forms = the expressions of the language that do; members = what a call or an assignment on the object sets. Sources: the pages named in languages.*.source, Go's spec (array types, make), java.lang and java.util API, Node's Buffer, .NET's SymmetricAlgorithm.",
+  "sizes": {
+   "AES": "128 192 256"
+  },
+  "halved": "xts",
+  "assigned": "[ \\t]*(?::[ \\t]*[\\w.<>\\[\\]&'| ?]+?)?[ \\t]*(?::=|=(?![=>]))[ \\t]*(?:\\n[ \\t]*)?",
+  "several": "(?:[ \\t]*,[ \\t]*[\\w$.]+)+[ \\t]*(?::=|=(?![=>]))[ \\t]*",
+  "changed": "[ \\t]*(?:\\+|-|\\*|/|%|&|\\||\\^|<<|>>|\\?\\?|\\|\\||&&)=(?!=)|\\s*\\.\\s*(?:extend|append|pop|push|insert|remove|clear|resize)\\s*\\(|[^\\n;(){}=]*[}\\]][ \\t]*=(?![=>])|[ \\t]*=>|[^()\\n]*\\)[ \\t]*(?::[^=\\n]*)?=>",
+  "loop_before": "\\b(?:for|foreach)\\b[^\\n;{]*\\Z",
+  "loop_after": "[^\\n;{]*?(?:\\b(?:in|of)\\b|:)",
+  "changed_before": "(?:\\b(?:as|out|ref|global|nonlocal)\\s+(?:[\\w\\[\\]<>]+\\s+)?|\\blambda\\b[^:\\n]*|,[ \\t]*)\\Z",
+  "own": "\\b(?:this|self)\\s*\\.\\s*\\Z",
+  "function": "\\b(?:function|func|fn|def|fun)\\b|=>\\s*\\Z",
+  "control": "\\s*(?:\\}\\s*)?(?:else\\s+)?(?:if|for|foreach|while|switch|catch|do|else|try|using|lock|synchronized|with|fixed|select|match|unless|return|case)\\b",
+  "number": "\\d{1,6}(?:[ \\t]*(?:\\*|//?)[ \\t]*\\d{1,6})?",
+  "languages": {
+   "Python": {
+    "scope": "indent",
+    "key": {
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES": "0|key",
+     "cryptography.hazmat.primitives.ciphers.aead.(AESGCM|AESCCM|AESOCB3|AESGCMSIV)": "0|key",
+     "(Crypto|Cryptodome).Cipher.AES.new": "0|key"
+    },
+    "calls": {
+     "os.urandom": "bytes:0",
+     "secrets.token_bytes": "bytes:0|nbytes",
+     "(Crypto|Cryptodome).Random.get_random_bytes": "bytes:0|N",
+     "nacl.utils.random": "bytes:0|size",
+     "cryptography.hazmat.primitives.ciphers.aead.(AESGCM|AESCCM|AESOCB3|AESGCMSIV).generate_key": "bits:0|bit_length",
+     "hashlib.pbkdf2_hmac": "bytes:4|dklen",
+     "hashlib.scrypt": "bytes:|dklen",
+     "(Crypto|Cryptodome).Protocol.KDF.PBKDF2": "bytes:2|dkLen",
+     "cryptography.hazmat.primitives.kdf.(pbkdf2.PBKDF2HMAC|scrypt.Scrypt)": "bytes:|length",
+     "cryptography.hazmat.primitives.kdf.hkdf.(HKDF|HKDFExpand)": "bytes:1|length"
+    },
+    "forms": [
+     [
+      "(?:bytes|bytearray)\\(\\s*([^\\s\\\"'(),]+)\\s*\\)",
+      "bytes"
+     ],
+     [
+      "[bB][\\\"']([^\\\"'\\\\\\n]*)[\\\"']",
+      "text"
+     ],
+     [
+      "[bB][\\\"'](?:\\\\x[0-9a-fA-F]{2}|[^\\\"'\\\\\\n])[\\\"']\\s*\\*\\s*(\\w+)",
+      "bytes"
+     ],
+     [
+      "hashlib\\.sha256\\(.*\\)\\.digest\\(\\s*\\)",
+      "=256"
+     ],
+     [
+      "(\\w+)\\.derive\\(.*\\)",
+      "same"
+     ]
+    ]
+   },
+   "Go": {
+    "scope": "func",
+    "key": {
+     "crypto/aes.NewCipher": "0"
+    },
+    "calls": {
+     "golang.org/x/crypto/pbkdf2.Key": "bytes:3",
+     "crypto/pbkdf2.Key": "bytes:4",
+     "golang.org/x/crypto/scrypt.Key": "bytes:5",
+     "golang.org/x/crypto/argon2.(IDKey|Key)": "bytes:5",
+     "crypto/sha256.Sum256": "=256"
+    },
+    "forms": [
+     [
+      "make\\(\\s*\\[\\]byte\\s*,\\s*([^\\s,()]+)\\s*(?:,.*)?\\)",
+      "bytes"
+     ],
+     [
+      "\\[(\\w+)\\]byte(?:\\{.*\\})?",
+      "bytes"
+     ],
+     [
+      "\\[\\]byte\\(\\s*\\\"([^\\\"\\\\\\n]*)\\\"\\s*\\)",
+      "text"
+     ],
+     [
+      "\\w+\\[:(\\d+)\\]",
+      "bytes"
+     ],
+     [
+      "(\\w+)\\[:\\]",
+      "same"
+     ]
+    ],
+    "declared": "\\bvar[ \\t]+\\Z",
+    "declared_as": "[ \\t]+(?=\\[\\w+\\]byte\\b)",
+    "pointer": "(?:^|[^&])&\\Z"
+   },
+   "Java": {
+    "key": {
+     "javax.crypto.spec.SecretKeySpec": "0"
+    },
+    "calls": {
+     "javax.crypto.spec.SecretKeySpec": "bytes:2/4,same:0/2",
+     "javax.crypto.spec.PBEKeySpec": "bits:3/4",
+     "java.util.Arrays.copyOf": "bytes:1/2",
+     "java.security.SecureRandom.getSeed": "bytes:0"
+    },
+    "forms": [
+     [
+      "new\\s+byte\\s*\\[\\s*([^\\[\\]]+?)\\s*\\]",
+      "bytes"
+     ],
+     [
+      "\\\"([^\\\"\\\\\\n]*)\\\"\\s*\\.getBytes\\(.*\\)",
+      "text"
+     ],
+     [
+      "(\\w+)\\.generateKey\\(\\s*\\)",
+      "made"
+     ],
+     [
+      "\\w+\\.generateSecret\\(\\s*(\\w+)\\s*\\)(?:\\.getEncoded\\(\\s*\\))?",
+      "same"
+     ],
+     [
+      "(\\w+)\\.(?:getEncoded|clone)\\(\\s*\\)",
+      "same"
+     ]
+    ],
+    "members": {
+     "javax.crypto.KeyGenerator.getInstance": [
+      [
+       "\\.\\s*init\\s*\\(",
+       "bits",
+       "0"
+      ]
+     ],
+     "javax.crypto.Cipher.getInstance": [
+      [
+       "\\.\\s*init\\s*\\(",
+       "key",
+       "1"
+      ]
+     ]
+    }
+   },
+   "JS": {
+    "key": {
+     "@noble/ciphers(/[\\w-]+)?(.js)?.(gcm|cbc|ctr|ecb|gcmsiv|cfb)": "0",
+     "crypto.subtle.importKey": "1",
+     "crypto.subtle.(encrypt|decrypt)": "1"
+    },
+    "calls": {
+     "crypto.randomBytes": "bytes:0/1",
+     "crypto.scryptSync": "bytes:2",
+     "crypto.pbkdf2Sync": "bytes:3",
+     "crypto.getRandomValues": "same:0",
+     "@noble/ciphers(/[\\w-]+)?(.js)?.randomBytes": "bytes:0",
+     "crypto.subtle.importKey": "same:1",
+     "crypto.subtle.(generateKey|deriveKey)": "written"
+    },
+    "forms": [
+     [
+      "Buffer\\.alloc(?:Unsafe)?\\(\\s*([^\\s,()]+)\\s*(?:,.*)?\\)",
+      "bytes"
+     ],
+     [
+      "new\\s+Uint8Array\\(\\s*([^\\s,()]+)\\s*\\)",
+      "bytes"
+     ],
+     [
+      "Buffer\\.from\\(\\s*[\\\"']([0-9a-fA-F]*)[\\\"']\\s*,\\s*[\\\"']hex[\\\"']\\s*\\)",
+      "hex"
+     ],
+     [
+      "Buffer\\.from\\(\\s*[\\\"']([^\\\"'\\\\\\n]*)[\\\"']\\s*(?:,\\s*[\\\"']utf-?8[\\\"']\\s*)?\\)",
+      "text"
+     ],
+     [
+      "(?:\\w+\\.)?createHash\\(\\s*[\\\"'](?:sha256|SHA256|sha-256|SHA-256)[\\\"']\\s*\\)\\s*\\.update\\(.*\\)\\s*\\.digest\\(\\s*\\)",
+      "=256"
+     ]
+    ]
+   },
+   "C#": {
+    "key": {
+     "System.Security.Cryptography.(AesGcm|AesCcm)": "0|key"
+    },
+    "calls": {
+     "System.Security.Cryptography.RandomNumberGenerator.GetBytes": "bytes:0/1",
+     "System.Security.Cryptography.SHA256.HashData": "=256",
+     "System.Security.Cryptography.Rfc2898DeriveBytes.Pbkdf2": "bytes:4|outputLength"
+    },
+    "forms": [
+     [
+      "new\\s+byte\\s*\\[\\s*([^\\[\\]]+?)\\s*\\]",
+      "bytes"
+     ],
+     [
+      "\\w+\\.GetBytes\\(\\s*(\\d+(?:\\s*/\\s*8)?)\\s*\\)",
+      "bytes"
+     ],
+     [
+      "(?:System\\.Text\\.)?Encoding\\.(?:UTF8|ASCII)\\.GetBytes\\(\\s*\\\"([^\\\"\\\\\\n]*)\\\"\\s*\\)",
+      "text"
+     ]
+    ],
+    "members": {
+     "System.Security.Cryptography.(AesCng|AesManaged|AesCryptoServiceProvider|Aes|Rijndael|RijndaelManaged|DES|DESCryptoServiceProvider|TripleDES|TripleDESCng|TripleDESCryptoServiceProvider|RC2|RC2CryptoServiceProvider)(.Create)?": [
+      [
+       "\\.\\s*KeySize\\s*=(?!=)\\s*",
+       "bits",
+       "="
+      ],
+      [
+       "\\.\\s*Key\\s*=(?!=)\\s*",
+       "key",
+       "="
+      ],
+      [
+       "\\.\\s*(?:CreateEncryptor|CreateDecryptor)\\s*\\((?!\\s*\\))",
+       "key",
+       "0"
+      ],
+      [
+       "\\.\\s*Mode\\s*=(?!=)\\s*",
+       "mode",
+       "="
+      ],
+      [
+       "\\.\\s*Padding\\s*=(?!=)\\s*",
+       "padding",
+       "="
+      ]
+     ]
+    },
+    "mode": "(?:\\w+\\.)*CipherMode\\.(\\w+)",
+    "padding": "(?:\\w+\\.)*PaddingMode\\.(PKCS7)"
+   },
+   "Rust": {},
+   "C": {},
+   "Ruby": {
+    "scope": "none"
+   },
+   "PHP": {}
+  }
+ },
  "primitives": {
   "kinds": {
    "hash": "hash",
@@ -1000,8 +1251,7 @@
   "ofb128": "ofb",
   "unwrap": "wrap",
   "aeskw": "wrap",
-  "aeskwp": "wrap",
-  "kwp": "wrap",
+  "aeskwp": "kwp",
   "kw": "wrap"
  },
  "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+"

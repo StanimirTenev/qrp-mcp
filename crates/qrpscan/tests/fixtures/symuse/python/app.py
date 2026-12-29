@@ -72,7 +72,7 @@ ar = nacl.pwhash.argon2id.str(p)  #~ Argon2
 at = nacl.hash.sha512(b"x")  #~ SHA-512
 au = bcrypt.hashpw(p, bcrypt.gensalt())  #~ bcrypt;role=password storage
 av = pb.hash(p)  #~ bcrypt
-aw = pbkdf2_sha256.verify(p, h)  #~ PBKDF2;role=password storage
+aw = pbkdf2_sha256.verify(p, h)  #~ PBKDF2;digest=SHA-256;role=password storage
 ax = CryptContext(schemes=["bcrypt"], deprecated="auto")  #~ bcrypt
 ay = PasswordHasher().hash(p)  #~ Argon2;role=password storage
 az = sc.hash(p, s)  #~ scrypt
