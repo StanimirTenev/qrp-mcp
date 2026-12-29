@@ -276,6 +276,13 @@ fn constants(path: &Path, lines: &[String], ext: &str, root: &Path) -> Vec<Const
                     values.insert(g(&c, 1).unwrap().to_string());
                 }
             }
+            // Row 1025: assigned another name later (`if (b) a = "RSA";`), it is a choice of two.
+            let again = re(&format!(r#"(?:^|[;{{}})])\s*{}\s*=\s*"([^"\\]+)"\s*;"#, esc(&name)));
+            for text in lines.iter().filter(|t| t.contains(name.as_str())) {
+                for c in caps(&again, text) {
+                    values.insert(g(&c, 1).unwrap().to_string());
+                }
+            }
             if values.len() == 1 {
                 let value = values.into_iter().next().unwrap();
                 out.push(Constant {

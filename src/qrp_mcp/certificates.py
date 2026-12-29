@@ -535,6 +535,9 @@ UNPARSED_REASONS = {
     # Row 1036: the Rust engine's alone; its regular expressions have a limit Python's have not.
     "line_not_searched_whole": ("a line so long that a rule's search gave up on it: what that rule "
                                 "would have found in the file may be missing"),
+    # Row 1021; see secsettings.py.
+    "setting_not_decoded": ("a recognised security setting (`label`) whose value this tool does not "
+                            "decode into an algorithm, and no other row on its line"),
 }
 
 

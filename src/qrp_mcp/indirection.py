@@ -173,6 +173,9 @@ def _constants(path: Path, lines: list[str], ext: str, root: Path
                             for m in _JAVA_GETINSTANCE_NAME.finditer(text)}):
             assignment = re.compile(rf"\b(?:final\s+)?String\s+{re.escape(name)}\s*=\s*\"([^\"\\]+)\"\s*;")
             values = {m.group(1) for text in lines if name in text for m in assignment.finditer(text)}
+            # Row 1025: assigned another name later (`if (b) a = "RSA";`), it is a choice of two.
+            again = re.compile(rf"(?:^|[;{{}})])\s*{re.escape(name)}\s*=\s*\"([^\"\\]+)\"\s*;")
+            values |= {m.group(1) for text in lines if name in text for m in again.finditer(text)}
             value = values.pop() if len(values) == 1 else None
             if value:
                 out.append((re.compile(rf"(\bgetInstance\s*\(\s*){name}\b"), rf'\g<1>"{value}"',

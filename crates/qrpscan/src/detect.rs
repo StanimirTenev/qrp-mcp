@@ -880,6 +880,9 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             if alg == "Pairing" {
                 matches.retain(|&(s, en)| !in_base64_run(&searched, s, en));
             }
+            if !matches.is_empty() {
+                matches.retain(|&(s, en)| !crate::rows063b::names_an_owner(&searched, s, en)); // row 1048
+            }
             if matches.is_empty() {
                 continue;
             }
@@ -1089,7 +1092,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         // Library names with an algorithm component (components.scan).
         for (family, pos, said) in components::scan(&searched) {
             matched = true;
-            if in_spans(pos, &blobs) {
+            if in_spans(pos, &blobs) || crate::rows063b::names_an_owner(&searched, pos, pos + 1) {
                 continue;
             }
             if by_pattern_swap(&mut by_pattern, &mut findings, &searched, family, pos, &said) {
@@ -1107,7 +1110,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         // holds the identifier (`by_pattern`) is not ported, as for components above.
         for (family, pos, said) in crate::oids::scan(&searched) {
             matched = true;
-            if in_spans(pos, &blobs) {
+            if in_spans(pos, &blobs) || crate::rows063b::names_an_owner(&searched, pos, pos + 1) {
                 continue;
             }
             let family = intern(&family);
@@ -1138,7 +1141,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         for (family, pos, said, params) in hits {
             matched = true;
             let family = intern(&family);
-            if in_spans(pos, &blobs) {
+            if in_spans(pos, &blobs) || crate::rows063b::names_an_owner(&searched, pos, pos + 1) {
                 continue;
             }
             let on_line = |fam: &str, findings: &Vec<Finding>| findings[first_on_line..].iter().rposition(|f| f.algorithm == fam).map(|i| i + first_on_line);
@@ -1291,6 +1294,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     tick(4, t0);
+    let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
     let findings = crate::rubypkey::calls(findings, ctx); // row 1018
     let findings = crate::keycalls::read(findings, ctx, |text| {
         let one = vec![text];
@@ -1427,7 +1431,16 @@ fn attach_providers(findings: &mut [Finding], lines: &[String]) {
 fn drop_imports_covered_by_a_call(findings: Vec<Finding>) -> Vec<Finding> {
     let called: HashSet<String> =
         findings.iter().filter(|f| f.evidence_kind == "call").map(|f| f.algorithm.clone()).collect();
-    findings.into_iter().filter(|f| !(f.evidence_kind == "import" && called.contains(&f.algorithm))).collect()
+    // Row 1044: a pairing curve imported and not called keeps its import row beside another's call.
+    let curves: HashSet<Option<Value>> =
+        findings.iter().filter(|f| f.evidence_kind == "call" && f.algorithm == "Pairing").map(|f| f.extra.get("curve").cloned()).collect();
+    findings
+        .into_iter()
+        .filter(|f| {
+            !(f.evidence_kind == "import" && called.contains(&f.algorithm))
+                || (f.algorithm == "Pairing" && f.extra.contains_key("curve") && !curves.contains(&f.extra.get("curve").cloned()))
+        })
+        .collect()
 }
 
 

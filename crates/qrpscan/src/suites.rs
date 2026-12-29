@@ -254,6 +254,11 @@ fn named() -> &'static Named {
 }
 
 /// `scan_jca_names`: (family, position, the name used).
+/// A name of `_JCA_NAME_FAMILY`, in any case.
+pub fn is_jca_name(name: &str) -> bool {
+    named().jca_family.contains_key(&name.to_uppercase())
+}
+
 pub fn scan_jca_names(line: &str) -> Vec<(String, usize, String)> {
     let mut out = vec![];
     if !line.contains(".getInstance(") {

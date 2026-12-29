@@ -22,8 +22,8 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, keycalls, libcalls,
-               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, snk, statements, suppression,
+from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
+               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, secsettings, snk, statements, suppression,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -347,6 +347,44 @@ PAIRING_BN254 = "Pairing: the pairing-friendly curve BN254 (alt_bn128)"
 ACME_KEY_TYPE = "named as the key type of the certificates an ACME client requests"
 PAIRING_EIP4844_KZG = "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)"
 PAIRING_CURVES = {PAIRING_BN254: "BN254", PAIRING_EIP4844_KZG: "BLS12-381"}
+# Row 1044: a pairing-friendly curve named is a curve -- commitments, SNARKs, BBS+, IBE and BLS
+# signatures are all built on it -- and a signature only where a signing or verifying call stands.
+# The curves and their spellings, from the libraries' own lists (read 29.12.2026): gnark-crypto
+# ecc/ (bls12-377, bls12-381, bls24-315, bls24-317, bw6-633, bw6-761), arkworks algebra curves/
+# (bls12_377, bls12_381, bw6_761, bw6_767, cp6_782, mnt4_298, mnt4_753, mnt6_298, mnt6_753), mcl
+# curve_type.h (MCL_BN382, MCL_BN462, MCL_BLS12_461, MCL_BLS12_377), relic_ep.h (BN_P254, B12_P381,
+# B24_P315 ...), Apache Milagro AMCL (FP256BN, BLS381). blst is BLS12-381 only ("Multilingual
+# BLS12-381 signature library", README): its name alone is the curve, its sign and verify calls
+# are the signature.
+_PAIRING_FRIENDLY = (
+    ("BLS12-381", r"bls12[-_]?381|\bB12[-_]P381\b|\bBLS381\b|\bblst\b"),
+    ("BLS12-377", r"bls12[-_]?377|\bB12[-_]P377\b"),
+    ("BLS12-461", r"bls12[-_]?461|\bBLS461\b"),
+    ("BLS24-315", r"bls24[-_]?315|\bB24[-_]P315\b"),
+    ("BLS24-317", r"bls24[-_]?317|\bB24[-_]P317\b"),
+    ("BLS48-581", r"bls48[-_]?581"),
+    ("BW6-633", r"(?<![a-z0-9])bw6[-_]?633"),
+    ("BW6-761", r"(?<![a-z0-9])bw6[-_]?761"),
+    ("BW6-767", r"(?<![a-z0-9])bw6[-_]?767"),
+    ("CP6-782", r"(?<![a-z0-9])cp6[-_]?782"),
+    ("MNT4-298", r"(?<![a-z0-9])mnt4[-_]?298"),
+    ("MNT4-753", r"(?<![a-z0-9])mnt4[-_]?753"),
+    ("MNT6-298", r"(?<![a-z0-9])mnt6[-_]?298"),
+    ("MNT6-753", r"(?<![a-z0-9])mnt6[-_]?753"),
+    ("BN382", r"(?<![a-z0-9])bn_?382(?![0-9])|\bBN[-_]P382\b"),
+    ("BN462", r"(?<![a-z0-9])bn_?462(?![0-9])"),
+    ("FP256BN", r"(?<![a-z0-9])fp256bn(?![a-z0-9])"),
+)
+PAIRING_CURVE_RULE = "Pairing: the pairing-friendly curve %s"
+PAIRING_CURVES.update({PAIRING_CURVE_RULE % curve: curve for curve, _ in _PAIRING_FRIENDLY})
+# The curve with a signing word in the same name or call (`bls12381.Aggregate(parts)`,
+# `bls12381_min_sig_verify`, `Bls12381Signature`), not a proof system's verifier over it
+# (`groth16_bls12381.Verify`, `bls12_381_verify_proof`).
+_BLS12_SIGNS = (r"(?<!groth16[-_/])(?<!plonk[-_/])(?<!fflonk[-_/])(?<!kzg[-_/])bls12[-_]?381"
+                r"(?:\w|\.|::|->){0,40}?(?:sign(?!ed|um|if)|sig(?!(?-i:[a-z]))|aggregat|"
+                r"verif(?:y|ied|ication)(?![_.]?(?:ing|proof|kzg|groth|plonk|opening|pairing)))|"
+                r"(?<!(?-i:[a-z]))(?:sign|verify|aggregate)_?bls12[-_]?381"
+                r"(?!\w*(?:proof|kzg|groth|plonk|opening|pairing))")
 PAIRING_KZG_WORD = "Pairing: a KZG polynomial commitment (pairing-checked)"
 
 GENERALIZED_XMSS = ("Generalized XMSS (leanSig / hash-sig, ePrint 2025/055), not RFC 8391 / "
@@ -367,6 +405,12 @@ SHA1_COMPOUND_NAME = "SHA-1 named in a compound name"
 SECP256K1_RULE = "secp256k1 (ECDSA) usage"
 # The description of the CNG macro rule below (`BCRYPT_RSA_ALGORITHM`), read by _cng_key_pair_size.
 CNG_MACRO_RULE = "%s named by its CNG algorithm identifier macro"
+
+# Row 1049: what may follow `3DES` with no boundary between -- a cipher mode or an API word
+# (`3desede`, `3DESEDECBC`, `3deskey`) or a camelCase word (`3DESCipher`); any other lower-case
+# letter or run of capitals goes on an English word (3Destination, 3DESIGN).
+_GLUED_AFTER_DES = (r"(?:(?=ede|cbc|cfb|ofb|ecb|ctr|cmac|hmac|mac|enc|dec(?!e)|crypt|key|wrap|cipher|with|and|kek|"
+                    r"iv|lib|aes|md5|sha|rsa|x(?-i:[^a-z]))|(?!(?-i:[a-z]|[A-Z]{2}|K(?![a-z]))))")
 
 ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # Row 708 (06.12.2026): the key of the certificate an ACME client requests. Traefik's
@@ -897,7 +941,9 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("3DES", "3DES (triple DES) usage", re.compile(
         # No word boundaries: the real spellings are glued into identifiers
         # (OPT_3DES_WRAP, OIDEncryptionAlgorithmDESEDE3CBC, NewTripleDESCipher).
-        r"3DES|DES[-_]?EDE3?|TripleDES|EVP_des_ede3\w*|"
+        # But a name ends where a word begins: `group3DestinationCreated`, `step3Description`,
+        # `GROUP3DESIGN` and `nodesEden` name no cipher (row 1049; see _GLUED_AFTER_DES).
+        r"3DES" + _GLUED_AFTER_DES + r"|DES[-_]?EDE3?" + _GLUED_AFTER_DES + r"|TripleDES|EVP_des_ede3\w*|"
         # include/openssl/des.h: three-key DES in ECB, by its own name (row 65).
         r"\bDES_ecb3_encrypt\b|"
         # pycryptodome (Crypto/Cipher/DES3.py), row 71.
@@ -1046,7 +1092,14 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"\bschnorr\b|\bbip340\b|\btaproot\b", re.IGNORECASE,
     )),
     ("BLS", "BLS signature usage", re.compile(
-        r"bls12[-_]?381|\bblst\b|@chainsafe/bls|\bbls_sig\b", re.IGNORECASE,
+        # Row 1044: the signature's own names. `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_` is a
+        # ciphersuite of draft-irtf-cfrg-bls-signature; blst.h `blst_sign_pk_in_g1`,
+        # `blst_core_verify_pk_in_g2`, `blst_sk_to_pk_in_g1`, `blst_keygen`; relic_cp.h
+        # `cp_bls_gen`, `cp_bls_sig`, `cp_bls_ver`, `cp_bls_agg_*`.
+        _BLS12_SIGNS + r"|@chainsafe/bls|\bbls_(?:sig|pop)(?![a-z])|"
+        r"\bblst\b[^\n]{0,80}?[.)](?:\w*verify|sign|aggregate|keygen|sktopk)\w*\(|"
+        r"\bblst_(?:sign_pk_in|core_verify_pk_in|sk_to_pk_in|keygen)|"
+        r"\bcp_bls_(?:gen|sig|ver|agg)(?![a-z])", re.IGNORECASE,
     )),
     # Rows 562, 563: pairing-based cryptography (classifier.py, role `proof`). Only names that are
     # pairing-based wherever they stand: the Barreto-Naehrig curve (py_ecc's alt_bn128, snarkjs's
@@ -1059,6 +1112,13 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         # Row 721: ffjavascript's `buildBn128()` (snarkjs builds its curve with it); the name is
         # glued to `build`, which the look-behind above refuses.
         r"\bbuildBn128\s*\(", re.IGNORECASE)),
+    # Row 1044. arkworks' ed_on_bls12_381 (Jubjub) and its like are ordinary elliptic curves over
+    # the pairing curve's scalar field, not pairing curves.
+    *(("Pairing", PAIRING_CURVE_RULE % curve, re.compile(
+        r"(?<!ed[-_]on[-_])(?:" + spelled + ")", re.IGNORECASE))
+      for curve, spelled in _PAIRING_FRIENDLY),
+    ("EC", "EC: a twisted Edwards curve over a pairing curve's scalar field (arkworks ed_on_*)",
+     re.compile(r"\b(?:ark[-_])?ed[-_]on[-_](?:bls12|bn254|bw6|cp6|mnt4)", re.IGNORECASE)),
     ("Pairing", PAIRING_EIP4844_KZG, re.compile(
         r"(?<![A-Za-z0-9])c-?kzg(?:-4844)?(?![A-Za-z0-9])|\brust_eth_kzg\b|"
         r"\b(?:blob_to_kzg_commitment|compute_blob_kzg_proof|verify_blob_kzg_proof(?:_batch)?|"
@@ -1851,7 +1911,11 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("DH", "DH named by an XML-Enc URI, an SSH message or a DH-parameter call (release 3e)",
      re.compile(
         r"(?i:xmlenc(?:11)?#dh(?:-es)?(?![\w-])|xmlenc#DHKeyValue)|\.load_dh_params\s*\(|"
-        r"\.load_tmp_dh\s*\(|\bcrypto\.TYPE_DH\b|(?<![\w$.-])dhparam\s*:|"
+        r"\.load_tmp_dh\s*\(|\bcrypto\.TYPE_DH\b|"
+        # Row 1048: not where the option is only listed with the kind of value it takes, in a table
+        # or a type (nodemailer src/shared/config.ts, `dhparam: URL_ANY,`; `dhparam: string;`).
+        r"(?<![\w$.-])dhparam\s*:(?!\s*(?:(?!\w*(?:DH|PEM|PARAM))[A-Z][A-Z0-9_]+\s*(?:[,;}]|$)|"
+        r"(?:string|Buffer|any|unknown|boolean|undefined|null|false|true)\b(?!\s*\.)))|"
         r"\b(?:SSH_MSG_)?KEXDH_(?:INIT|REPLY)\b|"
         r"\b(?:SSH_MSG_)?KEX_DH_GEX_(?:REQUEST(?:_OLD)?|GROUP|INIT|REPLY)\b")),
     ("EdDSA", "EdDSA named by an XML-DSig URI or a COSE constant (release 3e)", re.compile(
@@ -3391,6 +3455,44 @@ def _in_blob(pos: int, spans: list[tuple[int, int]]) -> bool:
     return any(start <= pos < end for start, end in spans)
 
 
+# Row 1048: `github.com/x448/float16` is a floating-point library of a user called x448. Who owns a
+# module, and where it is served from, are names chosen by people, not algorithms; the module's own
+# name and the packages in it are read (`github.com/cloudflare/circl/dh/x448`, `@noble/ed25519`,
+# `github.com/someone/ed25519`). Group 1 is the owner, one pattern per place that names one:
+_OWNER_NAMES = (
+    # a code host's or a registry's OWNER/REPO: Go module paths, Cargo and pip git URLs, plain URLs
+    # (`git@github.com:owner/repo` too), GHCR, Quay, Docker Hub and gopkg.in's `user/pkg.v3`
+    re.compile(r"(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org|gitee\.com|git\.sr\.ht|"
+               r"raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com/repos|jitpack\.io|"
+               r"gopkg\.in|ghcr\.io|quay\.io|docker\.io|hub\.docker\.com/r)[/:]~?([\w.-]+)/", re.IGNORECASE),
+    # the host of a URL, and `owner.github.io`
+    re.compile(r"\b[a-z][a-z0-9+.-]*://(?:[^/\s\"'@]*@)?([\w.-]+)", re.IGNORECASE),
+    re.compile(r"([\w-]+)\.(?:github|gitlab)\.io\b", re.IGNORECASE),
+    # npm: "The name can optionally be scoped", `@scope/name` (docs.npmjs.com/cli/using-npm/scope)
+    re.compile(r"(?<![\w.])@([\w.-]+)/(?=[\w.-])"),
+    # GitHub Actions: `uses: {owner}/{repo}/{path}@{ref}` (workflow syntax, jobs.<id>.steps[*].uses)
+    re.compile(r"\buses:\s*[\"']?(?:docker://)?([\w.-]+)/"),
+    # Maven and Gradle: the groupId "is generally unique amongst an organization or a project"
+    # (maven.apache.org/pom.html); `group:artifact:version`; sbt `"group" % "artifact"`
+    re.compile(r"<groupId>([^<]*)</groupId>"),
+    re.compile(r"[\"']((?:[\w-]+\.)+[\w-]+):[A-Za-z][\w.-]*:[\w.${}+-]+[\"'@:]"),
+    re.compile(r"\b(?:implementation|api|compileOnly|runtimeOnly|testImplementation|classpath|kapt|"
+               r"annotationProcessor)\b\s*\(?\s*[\"']([\w.-]+):"),
+    re.compile(r"[\"']([\w-]+(?:\.[\w-]+)+)[\"']\s*%%?%?\s*[\"']"),
+    re.compile(r"\bgroup\s*[:=]\s*[\"']([\w.-]+)[\"']\s*,\s*(?:name|module)\b"),
+    # container images `[HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]` (docs.docker.com/reference/cli/
+    # docker/image/tag): every part before the repository
+    re.compile(r"(?:^\s*FROM\s+(?:--platform=\S+\s+)?|\bimage:\s*[\"']?|\bdocker\s+pull\s+)"
+               r"((?:[\w.-]+(?::\d+)?/)*[\w.-]+(?::\d+)?)/[\w.-]+", re.IGNORECASE),
+)
+
+
+def _names_an_owner(line: str, start: int, end: int) -> bool:
+    """The match is only (a part of) the name of an owner, a namespace or a host."""
+    return any(m.start(1) <= start and end <= m.end(1)
+               for pattern in _OWNER_NAMES for m in pattern.finditer(line))
+
+
 def _masked(line: str, spans: list[tuple[int, int]]) -> str:
     """The line with the inside of each blob blanked, for searching only.
 
@@ -4438,8 +4540,12 @@ def _drop_imports_covered_by_a_call(findings: list[dict[str, Any]]) -> list[dict
     in the build is evidence, and dropping it would trade a duplicate for a miss.
     """
     called = {f["algorithm"] for f in findings if f.get("evidence_kind") == "call"}
+    # Row 1044: a pairing curve imported and not called keeps its import row beside another's call.
+    curves = {f.get("curve") for f in findings
+              if f.get("evidence_kind") == "call" and f["algorithm"] == "Pairing"}
     return [f for f in findings
-            if not (f.get("evidence_kind") == "import" and f["algorithm"] in called)]
+            if not (f.get("evidence_kind") == "import" and f["algorithm"] in called)
+            or (f["algorithm"] == "Pairing" and f.get("curve") and f["curve"] not in curves)]
 
 
 # Which module implements the algorithm, where a line names it unambiguously. For a
@@ -4915,6 +5021,8 @@ def scan_source_file(path: Path, rel_path: str,
             if algorithm == "Pairing":
                 # `Kzg` inside a base64 run (a JWS in a fixture, a certificate bundle): not a name.
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
+            if matches:
+                matches = [m for m in matches if not _names_an_owner(searched, m.start(), m.end())]
             if not matches:
                 continue
             matched = True
@@ -5176,7 +5284,7 @@ def scan_source_file(path: Path, rel_path: str,
                 [(*hit, False) for hit in components.scan(searched)]
                 + [(*hit, True) for hit in oids.scan(searched)]):
             matched = True
-            if _in_blob(pos, blobs):
+            if _in_blob(pos, blobs) or _names_an_owner(searched, pos, pos + 1):
                 continue
             # Rows 136-143 name a piece; rows 131-135 read the identifier whole. Where the
             # piece lies inside it -- curve448 in wc_curve448_make_key, SHA_1 in
@@ -5217,7 +5325,7 @@ def scan_source_file(path: Path, rel_path: str,
         on_line = {f["algorithm"]: f for f in findings[first_on_line:]}
         for family, pos, said, params in registry.scan(searched):
             matched = True
-            if _in_blob(pos, blobs):
+            if _in_blob(pos, blobs) or _names_an_owner(searched, pos, pos + 1):
                 continue
             if family == "ECDSA" and _CREATE_ECDH.search(searched[max(0, pos - 16):pos]):
                 # Row 413: the curve of an ECDH object, not a signature; its size goes to ECDH.
@@ -5326,6 +5434,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
     findings = keycalls.read(findings, lines, rel_path, ext, in_test_code,   # row 1018
                              lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
@@ -5406,6 +5515,33 @@ _CALL_BEFORE = re.compile(r"(?:^|[=(,!{;?:&|.]|->|\breturn|\(\s*\w+\s*\**\s*\))$
 # A parameter: a type, then a name (`uint8_t *pk,`); a cast (`(const unsigned char *)m`) has none.
 _TYPED_ARGUMENT = re.compile(r"\b(?:u?int\d+_t|size_t|char|void|OQS_KEM|OQS_SIG|unsigned)\b"
                              r"[\s*]*\w+\s*[,)\[]|\b\w+\s+\*+\s*\w+\s*[,)]")
+
+
+# Row 1044: the curve BLS12-381 beside a BLS signature. On a line that signs, the curve is the
+# signature's; in a file that signs, so are the import and the types it names. A call that does
+# not sign (`bls12_381.pairing(p, q)`) keeps its own row.
+def _pairing_curve_or_signature(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rule = PAIRING_CURVE_RULE % "BLS12-381"
+
+    def is_curve(f):
+        return f["algorithm"] == "Pairing" and (
+            f.get("description") == rule or libcalls.NOBLE_BLS12 in f.get("description", ""))
+
+    if not any(is_curve(f) for f in findings):
+        return findings
+    signed = {f["line"]: f for f in findings if f["algorithm"] == "BLS"}
+    signs = any(f["algorithm"] == "BLS" and f.get("evidence_kind") == "call" for f in findings)
+    out = []
+    for f in findings:
+        if is_curve(f):
+            held = signed.get(f["line"])
+            if held is not None:
+                held.setdefault("curve", "BLS12-381")
+                continue
+            if signs and f.get("evidence_kind") in ("import", "declaration", "reference"):
+                f["algorithm"], f["description"] = "BLS", "BLS signature usage"
+        out.append(f)
+    return out
 
 
 # Libsodium's crypto_sign, crypto_sign_keypair and crypto_sign_open are Ed25519 ("Single-part
@@ -10019,8 +10155,11 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         _key_attributes(lines, found)
         source_findings.extend(found)
         # Uses reached through an alias, folded literals or another file's constant.
-        source_findings.extend(indirection.resolve(path, rel_path, lines, found,
-                                                   repo_path, scan_source_file))
+        through = indirection.resolve(path, rel_path, lines, found, repo_path, scan_source_file)
+        source_findings.extend(through)
+        # Row 1025: a JCA call whose algorithm the file does not settle.
+        source_findings.extend(jcachoice.calls(found + through, lines, rel_path,
+                                               pathname.suffix(path).lower(), in_test_code))
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)
@@ -10087,6 +10226,10 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
                 protocol_findings.append(asset)
         wg_rows, wg_keys = wireguard.scan(lines)
         ike_rows += wg_rows
+        # Row 1021: settings read by their own grammar, and the recognised ones not decoded.
+        set_rows, set_protocols, not_decoded = secsettings.scan(lines, pathname.suffix(path).lower())
+        ike_rows += set_rows
+        protocol_findings.extend({**asset, "path": rel_path} for asset in set_protocols)
         embedded_key_findings.extend({**k, "path": rel_path} for k in wg_keys)
         # Row 526: a PPK whose secret is written in a swanctl.conf `secrets` block.
         if ike.may_hold_ppk(lines):  # row 752
@@ -10105,6 +10248,9 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         for item in ike_rows:
             item.update(path=rel_path, in_test_code=in_test_code(rel_path))
             src.append(item)
+        said = {f["line"] for f in src}
+        material_problems.extend({"path": rel_path, "line": n, "label": setting, "reason": secsettings.REASON}
+                                 for n, setting in not_decoded if n not in said)
         firmware_defaults = fortios.defaults(lines)
         if firmware_defaults:
             for item in firmware_defaults["source"] + firmware_defaults["static_rsa"]:

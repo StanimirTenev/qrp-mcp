@@ -428,6 +428,9 @@ _ETHERS_METHODS = ("signMessage", "signMessageSync", "signTransaction", "signTyp
                    "sign", "signDigest")
 _BTC_SCHNORR = ("signSchnorr", "verifySchnorr", "xOnlyPointAddTweak", "xOnlyPointFromScalar",
                 "xOnlyPointFromPoint", "tweak")
+NOBLE_BLS12 = "noble-curves' BLS12-381"
+_NOBLE_BLS = ("getPublicKey", "sign", "verify", "aggregatePublicKeys", "aggregateSignatures",
+              "verifyBatch")
 register(
     # go-ethereum/crypto (pkg.go.dev): secp256k1 keys and signatures.
     # go-ethereum's crypto holds Keccak256 too: the import alone is no ECDSA row.
@@ -600,19 +603,23 @@ register(
     Lib("go", tuple(f"github.com/bnb-chain/tss-lib{v}/ecdsa/{p}" for v in ("", "/v2")
                     for p in ("keygen", "signing", "resharing")), "ECDSA", None,
         "tss-lib (threshold ECDSA)", functions=("NewLocalParty", "GeneratePreParams")),
-    # blst Rust (bindings/rust/README): BLS12-381 signatures.
-    Lib("rs", ("blst::min_pk", "blst::min_sig", "blst"), "BLS", "BLS12-381", "blst",
+    # blst Rust (bindings/rust/README): BLS12-381 signatures. Row 1044: the import alone is the curve
+    # (`use blst::{blst_p1, blst_miller_loop}` is a pairing or a commitment); the calls sign.
+    Lib("rs", ("blst::min_pk", "blst::min_sig", "blst"), "BLS", "BLS12-381", "blst", import_row=False,
         classes=("SecretKey", "PublicKey", "Signature", "AggregateSignature", "AggregatePublicKey"),
         methods=("sk_to_pk", "sign", "verify", "aggregate_verify", "fast_aggregate_verify",
                  "aggregate", "key_gen")),
     # py_ecc.bls (README): G2Basic, G2MessageAugmentation, G2ProofOfPossession.
     Lib("py", ("py_ecc.bls",), "BLS", "BLS12-381", "py_ecc.bls",
         classes=("G2Basic", "G2MessageAugmentation", "G2ProofOfPossession")),
-    # noble-curves bls12-381 (README): longSignatures / shortSignatures.
-    Lib("js", ("@noble/curves/bls12-381", "@noble/curves/bls12-381.js"), "BLS", "BLS12-381",
-        "noble-curves bls12-381",
-        classes=("bls12_381",), methods=("getPublicKey", "sign", "verify", "aggregatePublicKeys",
-                                         "aggregateSignatures", "verifyBatch")),
+    # noble-curves bls12-381 (README): longSignatures / shortSignatures. The same object is the
+    # curve (`bls12_381.pairing(p, q)`, `.G1`, `.fields.Fr`), so only its signing methods are read
+    # as the signature (row 1044).
+    Lib("js", ("@noble/curves/bls12-381", "@noble/curves/bls12-381.js", "@noble/bls12-381"), "BLS",
+        "BLS12-381", "noble-curves bls12-381", import_row=False, namespaces=("bls12_381",),
+        functions=_NOBLE_BLS, methods=_NOBLE_BLS),
+    Lib("js", ("@noble/curves/bls12-381", "@noble/curves/bls12-381.js", "@noble/bls12-381"), "Pairing",
+        "BLS12-381", NOBLE_BLS12, import_row=False, classes=("bls12_381",), functions=("pairing",)),
 )
 
 # FROST (ZcashFoundation/frost, book/src/tutorial: importing.md, dkg.md, signing.md): threshold
@@ -646,6 +653,7 @@ register(
 # Row 582: blst's Go binding (bindings/go/README) and herumi's bls-eth-go-binary (readme): BLS12-381.
 register(
     Lib("go", ("github.com/supranational/blst/bindings/go",), "BLS", "BLS12-381", "blst",
+        import_row=False,       # row 1044, as for Rust
         functions=("KeyGen", "KeyGenV3", "KeyGenV45", "KeyGenV5", "DeriveMasterEip2333"),
         methods=("From", "Sign", "Verify", "AggregateVerify", "FastAggregateVerify", "Aggregate",
                  "VerifyCompressed"), go_names={"github.com/supranational/blst/bindings/go": "blst"}),
