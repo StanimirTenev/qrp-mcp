@@ -270,8 +270,9 @@ def test_1030_a_line_switched_off_says_so_and_a_removal_is_no_occurrence(tmp_pat
         (1, "build"), (2, "ban"), (3, "constant")]
     # Control: the call is plain code.
     assert not said["key.c:2"].startswith("[")
-    assert _list(key, "occurrence_evidence")[-1] == {"evidence_kind": "call",
-                                                     "build_state": "active"}
+    assert _list(key, "occurrence_evidence")[-1] == {
+        "evidence_kind": "call", "build_state": "active", "use": "use",
+        "use_reason": "argument_of_an_operation"}
 
 
 def test_1030_a_hybrid_says_what_its_place_says(tmp_path):
