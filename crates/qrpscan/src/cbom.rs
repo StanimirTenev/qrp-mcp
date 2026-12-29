@@ -717,7 +717,7 @@ fn parameter_components(family: &str, finding: &Value, by_parameter: &ByParamete
         let prim = primitive(family, Some(items));
         let (m4, oid, _) = m4_fields(family, &prim, &sizes, items);
         let identifier = fields.get("parameter_set").map(py_str).or_else(|| (!sizes.is_empty()).then(|| sizes[0].to_string()));
-        let name = format!("{family}-{label}");
+        let name = fields.get("name").map_or_else(|| format!("{family}-{label}"), py_str);
         let mut ap = Map::new();
         ap.insert("primitive".into(), json!(prim));
         if let Some(i) = identifier {
@@ -1233,36 +1233,57 @@ fn or_reason(pin: &Value) -> String {
     }
 }
 
-/// `_symmetric_components`: one component per algorithm of the `symmetric` section. A family that
-/// has a component already gets the proven places added to it; an occurrence the core wrote stays
-/// as it is, and what the module knows of that line is a property.
+/// `_symmetric_variants`: a place the `symmetric` section names more closely than the family's own
+/// component does -> (label, name) of that variant.
+fn symmetric_variants(scan: &Value) -> HashMap<(String, String), (String, String)> {
+    let mut out = HashMap::new();
+    for row in scan.pointer("/symmetric/places").and_then(Value::as_array).into_iter().flatten() {
+        let name = crate::standards::variant(row);
+        let ecb = (row.get("mode").is_some_and(|m| m == "ecb")).then_some("AES-ECB");
+        for family in [Some(s(&row["algorithm"])), ecb].into_iter().flatten().filter(|f| *f != name) {
+            let label = name.strip_prefix(family).and_then(|x| x.strip_prefix('-')).unwrap_or(&name);
+            out.insert((place(row), family.to_string()), (label.to_string(), name.clone()));
+        }
+    }
+    out
+}
+
+/// `_symmetric_components`: one component per variant of the `symmetric` section, the algorithm's own
+/// for the places that name none. A component the core has written already gets the proven places
+/// added to it; an occurrence the core wrote stays as it is, and what the module knows of that line
+/// is a property.
 fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
     let mut grouped: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
     for row in scan.pointer("/symmetric/places").and_then(Value::as_array).into_iter().flatten() {
-        grouped.entry(py_str(&row["algorithm"])).or_default().push(row);
+        grouped.entry(crate::standards::variant(row)).or_default().push(row);
     }
     let primitives = &crate::symuse::table()["primitives"];
     for (name, rows) in grouped {
-        let wanted = ref_("crypto", &name);
-        let at = components.iter().rposition(|c| c["bom-ref"] == wanted).unwrap_or_else(|| {
-            let mut fields = Map::new();
-            fields.insert("primitive".into(), primitives["algorithms"].get(&name).unwrap_or(&primitives["kinds"][s(&rows[0]["kind"])]).clone());
-            // A size or a mode is the component's only where every place says the same one.
-            let same = |k: &str| rows[0].get(k).filter(|v| rows.iter().all(|r| r.get(k) == Some(*v))).cloned();
-            let size = name.strip_prefix("SHA3-").or_else(|| name.strip_prefix("SHA-")).map(|x| x.strip_prefix("512/").unwrap_or(x)).filter(|x| x.len() == 3 && x.bytes().all(|b| b.is_ascii_digit()));
-            if let Some(v) = size.map(|x| json!(x)).or_else(|| same("bits")) {
-                fields.insert("parameterSetIdentifier".into(), v);
+        let (wanted, algorithm) = (ref_("crypto", &name), s(&rows[0]["algorithm"]));
+        let primitive = primitives["algorithms"].get(algorithm).unwrap_or(&primitives["kinds"][s(&rows[0]["kind"])]);
+        let fields = crate::standards::fields(&name, primitive, &rows);
+        let at = if let Some(at) = components.iter().rposition(|c| c["bom-ref"] == wanted) {
+            let own = components[at]["cryptoProperties"]["algorithmProperties"].as_object_mut().unwrap();
+            for (k, v) in fields {
+                own.entry(k).or_insert(v);
             }
-            if let Some(v) = same("mode").filter(|m| ["cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr"].contains(&s(m))) {
-                fields.insert("mode".into(), v);
+            at
+        } else {
+            let mut props = vec![];
+            if let Some(f) = scan["findings"].as_array().into_iter().flatten().rfind(|f| f["algorithm_family"] == algorithm) {
+                props.push(prop("classification", s(&f["classification"])));
+                props.push(prop("quantum_vulnerable", if truthy(f.get("quantum_vulnerable")) { "true" } else { "false" }));
+            }
+            if name != algorithm {
+                props.push(prop("family", algorithm));
             }
             components.push(json!({
                 "type": "cryptographic-asset", "bom-ref": wanted, "name": name,
                 "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": fields},
-                "evidence": {"occurrences": []},
+                "properties": props, "evidence": {"occurrences": []},
             }));
             components.len() - 1
-        });
+        };
         let component = components[at].as_object_mut().unwrap();
         let evidence = component.entry("evidence").or_insert_with(|| json!({}));
         if evidence.get("occurrences").is_none() {
@@ -1275,10 +1296,13 @@ fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
         for row in rows {
             *roles.entry(s(&row["role"])).or_default() += 1;
             let mut said = format!("[{}][role: {}, {}]", s(&row["how"]), s(&row["role"]), s(&row["role_basis"]));
-            for k in ["digest", "named", "mode", "bits"] {
+            for k in ["digest", "named", "mode", "bits", "padding"] {
                 if let Some(v) = row.get(k) {
                     said.push_str(&format!("[{k}: {}]", s(v)));
                 }
+            }
+            if let Some(v) = row.get("variants").and_then(Value::as_array) {
+                said.push_str(&format!("[variants: {}]", v.iter().map(s).collect::<Vec<_>>().join(", ")));
             }
             if truthy(row.get("in_test_code")) {
                 said.push_str("[test code]");
@@ -1608,6 +1632,8 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
     }
     let fixed_size_family = |f: &str| fixed_size(f).is_some();
+    let variant_at = symmetric_variants(scan);
+    let general: BTreeSet<&str> = scan.pointer("/symmetric/places").and_then(Value::as_array).into_iter().flatten().map(|r| (s(&r["algorithm"]), crate::standards::variant(r))).filter(|(a, v)| a == v).map(|(a, _)| a).collect();
 
     let mut components: Vec<Value> = vec![];
     let mut family_by_ref: HashMap<String, String> = HashMap::new();
@@ -1621,7 +1647,11 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         let mut by_parameter: ByParameter = BTreeMap::new();
         let mut routed: Vec<*const Value> = vec![];
         for item in &in_use {
-            let said = if fixed_size_family(family) { None } else { parameter(item) };
+            let said = match variant_at.get(&(place(item), family.to_string())) {
+                Some((label, name)) => Some((label.clone(), Map::from_iter([("name".to_string(), json!(name))]))),
+                None if fixed_size_family(family) => None,
+                None => parameter(item),
+            };
             if let Some((label, fields)) = said {
                 by_parameter.entry(label).or_insert_with(|| (fields, vec![])).1.push(item);
                 routed.push(*item as *const Value);
@@ -1691,7 +1721,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         let occurrences: Vec<Value> = rest.iter().filter(|i| why_named(i).is_none()).map(|i| occurrence(i)).collect();
         // The rows of this component the scan counts, a use or not: with none, it is not written.
         let counted: Vec<&Value> = rest.iter().copied().filter(|i| !not_a_use(i)).collect();
-        let beside = !counted.is_empty() || signed_unsized.contains(family);
+        let beside = !counted.is_empty() || signed_unsized.contains(family) || general.contains(family);
         let mut children = parameter_components(family, finding, &by_parameter, &mut family_by_ref, scan, beside);
         if !children.is_empty() && !beside {
             // A comment or a ban goes to the variant it names, else to the first.
@@ -2135,7 +2165,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
     }
     link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at, &offered_as, &hybrid_dependencies);
-    let implied = implied_components(&named_protocols, &mut components, &held_refs);
+    let mut implied = implied_components(&named_protocols, &mut components, &held_refs);
     let digests = scan.get("evidence_file_sha256").and_then(Value::as_object).cloned().unwrap_or_default();
     let folded = scan.get("evidence_file_sha256_crlf_as_lf").and_then(Value::as_object).cloned().unwrap_or_default();
     let cited: BTreeSet<String> = components
@@ -2154,6 +2184,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             json!({"type": "file", "bom-ref": format!("file:{p}"), "name": p, "hashes": [{"alg": "SHA-256", "content": digests[p]}], "properties": props})
         })
         .collect();
+    crate::standards::describe(components.iter_mut().chain(implied.iter_mut()));
     named_properties(&mut components);
     confidence_properties(&mut components, &family_by_ref);
     reached_properties(&mut components);
