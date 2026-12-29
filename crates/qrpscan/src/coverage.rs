@@ -360,7 +360,7 @@ const PASS_GAVE_UP: &str = "A pass over the files already read gave up on a line
 const TOP_ORDER: &[&str] = &["target", "verdict", "coverage", "files_scanned", "files_present", "files_left_out", "files_skipped_by_type",
     "files_read", "templates", "test_code", "tls_termination", "codeowners", "weak_key_check", "named_but_not_used", "named_but_not_used_lines",
     "unreadable_files", "symlinks_not_followed", "claimed_but_not_decoded", "unreadable_directories", "detected_algorithms",
-    "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "hybrid_names",
+    "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "use_counts", "hybrid_names",
     "cipher_suites", "oids_not_known", "evidence_file_sha256", "evidence_file_sha256_crlf_as_lf", "suppressed", "dependencies_not_in_table",
     "chosen_outside_files", "tls_listeners", "tls_client_groups", "trust_stores", "layer_disagreements", "findings_fingerprint",
     "build_output", "operation_closure", "randomness", "ecosystems", "angles", "where_to_look", "excerpt_level"];
@@ -442,6 +442,8 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     if let Some(Value::Array(items)) = evidence.get_mut("source_code") {
         crate::rows060::row_key_size_status(items);
     }
+    // Row 1031: use or mention, one decision for every row; before confidence, which reads it.
+    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, root);
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);

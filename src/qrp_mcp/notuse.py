@@ -302,3 +302,1447 @@ def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], fil
             if rule and place in before and place not in without:
                 item["evidence_kind"] = "comment"
                 item["not_a_use_rule"] = rule
+
+
+# -- Row 1031: use or mention -----------------------------------------------------------------
+# Every located row says `use` (use, mention, not_established) and `use_reason`. The rows, their
+# `evidence_kind` and all that is counted from them stay as they are; the two fields are added last.
+# A row is (line, family), so each word of the family on the line is read in its own place and the
+# strongest reading wins: use, then not_established, then mention. What the grammar does not
+# settle is `not_established`. No regular expression here: the Rust twin compares the same bytes.
+
+_WORD = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$")
+_SPACE = " \t\r\n"
+_Said = tuple[str, str]
+_LABEL_CODE = frozenset(_TOKENS_OF) - {".json"} | _C_LIKE
+_CPP = _C | {".cxx"}
+
+# Words of a name (`_words_of`). What a function does is read from the words of its last segment.
+_OPERATES = frozenset("""generate gen keygen genkey keypair create make new build init setup begin start prepare load read parse
+import from open decode unmarshal sign signs signer signing signature verify verifies verifier verification check validate encrypt
+encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encaps decaps derive agree agreement
+exchange compute shared digest hash hmac mac update final finalize hexdigest instance recover
+connect accept handshake negotiate issue request multiply scalarmult mult""".split())
+_BEGINS = frozenset("generate gen keygen create make new load read parse import from decode unmarshal sign verify encrypt decrypt derive".split())
+_TEXT_TYPES = frozenset("buffer string bytes array uint8array bigint list set vec integer stringbuilder encoding utf8 path".split())
+# A constant with such a name is a text of the program's own, whatever it is handed to.
+_TEXT_NAME = frozenset("label info context prefix suffix domain magic header message msg banner title name desc description usage help".split())
+_MEASURES = frozenset("len length size sizes bytes max min count num offset magic prefix".split())
+# A key's check, a point or a message is no operation of its own.
+_DESCRIBES = frozenset("desc descriptor method ops impl vtable".split())
+_CHECKS = frozenset("validate check ensure valid".split())
+_PARTS = frozenset("point block message msg packet event args attribute".split())
+_CONVERTS = frozenset("algorithm algorithms alg type kind name id oid identifier".split())
+_ITERATES = frozenset("forEach shift pop map each iter stream entries items values keys filter some every flatMap each_with_index".split())
+_FACTORY = frozenset("signer cipher digest generator mac hash hasher encryptor decryptor verifier".split())
+_PICKS = frozenset("supported best default allowed preferred available expected valid known requested".split())
+_KEY_WORDS = frozenset("key keys priv pub private public sk pk signer keypair pkey".split())
+_KEYED = frozenset("sign verify encrypt decrypt derive agree exchange encapsulate decapsulate encaps decaps wrap unwrap seal".split())
+_FREES = frozenset("free destroy clear cleanup zero zeroize zeroise wipe dispose release delete cleanse memzero erase drop".split())
+_ACCESSES = frozenset("""size len length bits bytes name names string str tostring pem der hex type kind id curve params equals equal
+eq format clone copy describe info label comment fingerprint marshal serialize export dump dumps print is has supports supported public
+to text display repr index count hashcode json""".split())
+_COMPARE_CALLS = frozenset("""strcmp strncmp strcasecmp strncasecmp stricmp memcmp strstr equals equalsignorecase compare compareto
+startswith endswith hasprefix hassuffix includes contains indexof has isinstance assertequal assertequals assert assertthat asserttrue
+assertfalse assertin asserteq assertne expect expected toequal tobe toequals tostrictequal tocontain tomatch match matches equal notequal
+ismember inarray member assertisinstance issubclass require qcompare qverify haskey eq arrayequal streq strictequal deepequal
+deepstrictequal containskey should equalfold hasattr assertsame containsstring""".split())
+_LOGS = frozenset("""log debug info warn warning error err fatal trace print printf println eprintln eprint fprintf sprintf snprintf
+format puts echo panic bail throw raise exception write_line writeline logger console errorf infof debugf warnf fatalf fprintln sprint
+errornew strerror perror syslog nslog critical notice die abort usage help message msg describe todo unimplemented unreachable
+anyhow ensure write writeln""".split())
+_TESTS = frozenset("it describe test context specify run subtest displayname suite scenario xit fit feature".split())
+_HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box rc arc map dict
+tuple frozenset sorted hashset hashmap hashtable ordereddict slice text sizeof offsetof literal entry pair toarray into
+newhashset immutablelist immutableset buildlist""".split())
+_CONTAINS = frozenset("push append add insert extend put concat join unshift addall emplace pushback emplaceback".split())
+_MAKES_ONE = frozenset("make_unique make_shared make_optional unique_ptr shared_ptr allocate_shared emplace new".split())
+_CHOOSES = frozenset("""alg algs algo algos algorithm algorithms curve curves cipher ciphers ciphersuite ciphersuites suites kex kem kems
+hash digest digestmod kdf prf hmac mac macs padding scheme schemes mechanism group groups keytype crv kty signature sigalg sigalgs
+serverhostkey hostkeyalgorithms signingmethod type method""".split())
+_OPTION = frozenset("""alg algs algo algorithm algorithms curve namedcurve cipher ciphers ciphersuites kex kem digestmod padding prf kdf
+crv kty serverhostkey signaturealgorithm signaturealgorithms sigalg sigalgs keyalgorithm hostkeyalgorithms kexalgorithms
+curvepreferences publickeyalgorithm keytype signingmethod signingalgorithm""".split())
+_SHOWN = frozenset("desc description name title label help message text caption tooltip placeholder comment reason summary note usage".split())
+_TYPE_WORD = frozenset("class struct enum interface trait type typedef record object namespace module mod package impl union protocol extension actor".split())
+_FUNCTION_WORD = frozenset("def fn func fun function sub".split())
+_CONTROL = frozenset("if while for foreach switch match when unless until elif elsif else catch return and or not in do guard loop with".split())
+_NOT_TYPE = frozenset("""return else case throw goto new delete using not and or in is if while await yield move defer go typeof assert do
+extends implements instanceof as throws raise sizeof print echo when from import""".split())
+_MODIFIERS = frozenset("""pub public private protected internal static final const constexpr inline extern virtual abstract async unsafe
+override open export default readonly sealed synchronized native external suspend explicit friend mut volatile crate super let var val
+auto partial""".split())
+_ERRORS = frozenset("error exception err errors exceptions failure".split())
+_COMMANDS = ("openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign ", "cfssl", "certbot", "-newkey", "genrsa",
+             "ssh-keyscan", "dnssec-keygen", "New-SelfSignedCertificate", "minisign", "easyrsa", "step ca", "step certificate")
+_LOADS_FILE = ("hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile",
+               "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers",
+               "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command")
+_SCRIPT = frozenset({".sh", ".bash", ".zsh", ".ps1", ".psm1", ".bat", ".cmd", ".ksh", ".fish"})
+
+# The spellings of a family, lower case. A spelling of four letters or fewer must begin or end a word
+# of the name (`universal` holds no RSA); a longer one may stand anywhere.
+_SPELLED = {
+    "RSA": ("rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep",
+            "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"),
+    "DSA": ("dsa", "dss"),
+    "ECDSA": ("ecdsa", "es256", "es384", "es512", "nistp", "p256", "p384", "p521", "secp256", "prime256", "ecc", "ec"),
+    "ECDH": ("ecdh", "ecies", "x9_62", "nistp", "p256", "p384", "p521", "ec"),
+    "EC": ("ec", "ecc", "ecdsa", "ecdh", "ecies", "nistp", "p256", "p384", "p521", "secp", "prime256", "brainpool", "sect", "elliptic",
+           "es256", "es384", "es512", "1.3.132.0", "1.2.840.10045"),
+    "DH": ("dh", "dhe", "diffie", "hellman", "modp", "ffdhe"),
+    "Ed25519": ("ed25519", "eddsa", "1.3.101.112"), "Ed448": ("ed448", "eddsa"), "EdDSA": ("eddsa", "ed25519", "ed448"),
+    "X25519": ("x25519", "curve25519", "cv25519", "1.3.101.110", "crypto_box", "cryptobox"), "X448": ("x448", "curve448"),
+    "ML-KEM": ("mlkem", "ml_kem", "ml-kem", "kyber"), "ML-DSA": ("mldsa", "ml_dsa", "ml-dsa", "dilithium"),
+    "SLH-DSA": ("slhdsa", "slh_dsa", "slh-dsa", "sphincs"),
+    "SHA1": ("sha1", "sha-1", "sha_1", "ssha"), "MD5": ("md5",), "MD4": ("md4",), "MD2": ("md2",),
+    "RC4": ("rc4", "arcfour", "arc4"), "RC2": ("rc2",), "DES": ("des",),
+    "3DES": ("3des", "tripledes", "triple_des", "triple-des", "desede", "des_ede", "des-ede", "des3", "des_3"),
+    "NTRU": ("ntru", "sntrup"),
+    "Pairing": ("pairing", "bls12", "bn254", "bn256", "altbn", "miller"), "BLS": ("bls",),
+}
+
+
+def _words_of(name: str) -> list[str]:
+    """`getInstance` -> get, instance; `EVP_PKEY_get1_RSA` -> evp, pkey, get, rsa; `X25519Identity`."""
+    out, at = [], 0
+    for i in range(1, len(name) + 1):
+        if i < len(name):
+            a, b = name[i - 1], name[i]
+            cut = (b == "_" or a == "_" or b == "$" or (a.islower() or a.isdigit()) and b.isupper()
+                   or a.isupper() and b.isupper() and i + 1 < len(name) and name[i + 1].islower())
+            if not cut:
+                continue
+        word = name[at:i].strip("_$").lower()
+        if word:
+            out.append(word)
+            if word in ("get0", "get1", "set0", "set1"):
+                out.append(word[:3])
+        at = i
+    return out
+
+
+def _flat(name: str) -> str:
+    return name.replace("_", "").replace("-", "").replace("$", "").lower()
+
+
+class _Places:
+    """One source file, read for the place each word stands in."""
+
+    def __init__(self, text: str, ext: str):
+        self.f = f = _File(text, ext)
+        self.ext, self.bare, self.code = ext, f.bare, f.code
+        self.low = f.text.lower()
+        self.pair: dict[int, int] = {}
+        stack: list[int] = []
+        for i in f.brackets()[0]:
+            if f.bare[i] in "([{":
+                stack.append(i)
+            elif stack:
+                self.pair[stack.pop()] = i
+
+    def close(self, opener: int) -> int:
+        return self.pair.get(opener, len(self.bare))
+
+    def before(self, at: int) -> int:
+        """The position of the character of code before this one, or -1."""
+        at -= 1
+        while at >= 0 and self.bare[at] in _SPACE:
+            at -= 1
+        return at
+
+    def after(self, at: int) -> int:
+        while at < len(self.bare) and self.bare[at] in _SPACE:
+            at += 1
+        return at
+
+    def char(self, at: int) -> str:
+        return self.bare[at] if 0 <= at < len(self.bare) else ""
+
+    def word_before(self, at: int) -> str:
+        """The word that ends before this position, over white space."""
+        end = self.before(at) + 1
+        start = end
+        while start > 0 and self.bare[start - 1] in _WORD:
+            start -= 1
+        return self.bare[start:end]
+
+    def chain(self, at: int) -> tuple[int, int]:
+        """The qualified name this position is in: `Botan::RSA_PrivateKey`, `rsa.GenerateKey`."""
+        b, start, end = self.bare, at, at
+        while start > 0:
+            c = b[start - 1]
+            if c in _WORD:
+                start -= 1
+            elif c == "." and start > 2 and (b[start - 2] in _WORD or b[start - 2] in "?!" and b[start - 3] in _WORD):
+                start -= 1 if b[start - 2] in _WORD else 2
+            elif b[max(0, start - 2):start] in ("::", "->") and start > 2 and b[start - 3] in _WORD:
+                start -= 2
+            else:
+                break
+        while end < len(b):
+            c = b[end]
+            if c in _WORD:
+                end += 1
+                continue
+            go = end if c in ".:-?!" else self.after(end)
+            if go != end and self.ext in (".py", ".go", ".rb", ".rake"):
+                break
+            step = 1 if b[go:go + 1] == "." else 2 if b[go:go + 2] in ("::", "->", "?.", "!.") else 0
+            if not step or b[go + step:go + step + 1] not in _WORD or not b[go + step:go + step + 1]:
+                break
+            end = go + step
+        return start, end
+
+    def segments(self, start: int, end: int) -> list[str]:
+        out, at = [], start
+        for i in range(start, end + 1):
+            if i == end or self.bare[i] not in _WORD:
+                if i > at:
+                    out.append(self.bare[at:i])
+                at = i + 1
+        return out or [""]
+
+    def callee(self, opener: int) -> tuple[int, int] | None:
+        """The name called by this `(`, over a macro's `!` and type arguments."""
+        at = self.before(opener)
+        if self.char(at) == "!":
+            at -= 1
+        if self.char(at) == ">" and self.char(at - 1) not in ("-", "="):
+            depth = 0
+            while at >= 0:
+                c = self.bare[at]
+                depth += (c == ">") - (c == "<")
+                if depth == 0 or c in ";{}":
+                    break
+                at -= 1
+            at = self.before(at)
+            while self.char(at) == ":":
+                at -= 1
+        if self.char(at) not in _WORD or at < 0:
+            return None
+        return self.chain(at)
+
+    def statement(self, at: int) -> int:
+        """Where the statement around this position starts: after `;`, a brace or, where lines end
+        statements, the line's start outside brackets."""
+        opener = self.f.opener(at)
+        floor = opener + 1
+        i = at
+        while i > floor:
+            c = self.bare[i - 1]
+            if c == ";":
+                break
+            if c in "{}" and (c == "{" or not self.char(self.after(i)) in tuple(".,)")):
+                break
+            if c == "\n" and self.ext in (".py", ".go", ".rb", ".rake", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx",
+                                          ".mts", ".cts", ".kt", ".kts", ".scala", ".swift"):
+                before = self.char(self.before(i - 1))
+                if before not in tuple("=,+|&.(?:") or before == ":" and self.ext == ".py":
+                    if self.char(self.after(i)) not in tuple(".?|&"):
+                        break
+            i -= 1
+        return self.after(i)
+
+    def first_word(self, at: int) -> str:
+        """The first word of a statement after its modifiers: `pub(crate) enum` -> enum."""
+        for _ in range(12):
+            at = self.after(at)
+            if self.char(at) == "#" and self.char(at + 1) == "[":       # #[derive(Debug)]
+                at = self.close(at + 1) + 1
+                continue
+            if self.char(at) in "@#" and self.char(at):
+                while at < len(self.bare) and self.bare[at] not in "\n(":
+                    at += 1
+                if self.char(at) in ("(", "["):
+                    at = self.close(at) + 1
+                continue
+            end = at
+            while end < len(self.bare) and self.bare[end] in _WORD:
+                end += 1
+            word = self.bare[at:end]
+            if word not in _MODIFIERS or not word:
+                return word
+            at = end
+            if self.char(at) == "(":
+                at = self.close(at) + 1
+        return ""
+
+    def block(self, opener: int) -> str:
+        """What a `{` opens: `enum`, `type`, `function`, `control`, `scope` or `literal`."""
+        at = self.before(opener)
+        c = self.char(at)
+        opened = self.f.opener(at) if c == ")" else -1                  # switch (type) {: from its start, not from inside
+        start = self.statement(opened if opened > 0 else at if at > 0 else 0)
+        first = self.first_word(start)
+        if first in _TYPE_WORD or first == "template":
+            head = _split(self.bare[start:opener])
+            if "=" in self.bare[start:opener] and "enum" not in head:
+                return "literal"
+            if "(" in self.bare[start:opener] and first not in _TYPE_WORD:
+                return "function"
+            return "enum" if "enum" in head else "scope" if first in ("namespace", "module", "mod", "package") else "type"
+        if first in _FUNCTION_WORD:
+            return "function"
+        if c == "" or at < 0:
+            return "scope"
+        if c == ")":
+            opened = self.f.opener(at)
+            name = self.callee(opened) if opened >= 0 else None
+            word = self.segments(*name)[-1] if name else ""
+            return "control" if word in _CONTROL else "function"
+        if c == ">" and self.char(at - 1) == "=":
+            return "function"
+        if first in ("extern",) or self.f.previous_char(opener) == '"':
+            return "scope"
+        word = self.word_before(opener)
+        if word in _CONTROL | {"else", "try", "finally", "do", "unsafe", "loop", "default", "async", "move"} and word != "return":
+            return "control"
+        if first in _CONTROL and first != "return" and c in _WORD:
+            return "control"
+        if word in ("const", "noexcept", "override", "final"):
+            return "function"
+        if c in ("|",) and self.ext == ".rs":
+            return "function"
+        if self.ext == ".java" and first == "" or c in ";{}":
+            return "scope"
+        if "throws" in _split(self.bare[start:opener]):
+            return "function"
+        return "literal"
+
+    def in_function(self, at: int) -> bool:
+        opener = self.f.opener(at)
+        while opener >= 0:
+            if self.bare[opener] == "{":
+                what = self.block(opener)
+                if what == "function":
+                    return True
+                if what in ("type", "enum"):
+                    return False
+            opener = self.f.opener(opener)
+        return False
+
+    # -- what a call does ----------------------------------------------------------------------
+
+    def does(self, start: int, end: int) -> str:
+        """`use`, `free`, `accessor`, `cast`, `compare`, `log`, `test`, `holder`, `contain` or `` of
+        the function with this name."""
+        segments = self.segments(start, end)
+        last = segments[-1]
+        flat, words = _flat(last), _words_of(last)
+        if not words:
+            return ""
+        if flat in _LOGS or len(segments) > 1 and _flat(segments[-2]) in ("log", "logger", "logging", "console", "slog", "klog", "tracing", "fmt"):
+            return "log"
+        if flat in _COMPARE_CALLS or words[0] in ("assert", "expect"):
+            return "compare"
+        if flat in _TESTS:
+            return "test"
+        if set(words) & _ERRORS:
+            return "log"
+        if flat in _HOLDERS:
+            return "holder"
+        if flat in _CONTAINS:
+            return "contain"
+        if len(segments) > 1 and flat in ("from", "valueof", "getbytes") and _flat(segments[-2]) in _TEXT_TYPES:
+            return "holder"
+        if len(segments) > 1 and _words_of(segments[-2])[-1:] and _words_of(segments[-2])[-1] in _CONVERTS and (last[:1].isupper() or words[0] == "new"):
+            return "holder"                                             # KeyAlgorithm::MlDsa(...), ObjectIdentifier::new_unwrap("1.3.101.112")
+        if words[0] in _BEGINS:
+            return "use"
+        if "validate" in words and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
+            return ""
+        if words[0] in _CHECKS and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
+            return ""
+        if words[-1] in _CONVERTS and last[:1].isupper() and self.ext == ".go" and words[0] not in ("get", "set", "with") and not set(words) & _KEYED:
+            return "holder"                                             # SignatureAlgorithm("PS256"): a conversion
+        if "instance" in words or flat in ("setalgorithm", "setsignaturealgorithm", "withalgorithm"):
+            return "use"
+        if words[0] in _FREES or words[-1] in _FREES:
+            return "free"
+        if "get0" in words and not set(words) & _KEYED:
+            return "accessor"
+        if "set" in words and set(words) & {"key", "keys", "private", "public", "algorithm", "cipher", "ciphers", "curve", "curves", "group",
+                                            "groups", "ciphersuites", "sigalgs", "scheme", "kex", "padding", "md", "keygen"}:
+            return "use"
+        if flat in ("cast", "staticcast", "reinterpretcast", "dynamiccast", "constcast"):
+            return "cast"
+        if "get" in words and ("evp" in words or "pkey" in words) or words[0] == "as":
+            return "cast"
+        if words[0] == "get" and words[-1] in _FACTORY and len(segments) > 1:
+            return "use"
+        if words[0] == "set":
+            return ""
+        if words[0] in ("to", "is", "has", "supports") or words[-1] in _ACCESSES and not set(words) & (_KEYED | _BEGINS):
+            return "accessor"
+        if set(words) & _PICKS and not set(words) & (_KEYED | _BEGINS):
+            return ""
+        if set(words) & _OPERATES and not (words[0] == "get" and not set(words) & _KEYED):
+            return "use"
+        if words[-1] in _ACCESSES:
+            return "accessor"
+        return ""
+
+    # -- where an expression goes --------------------------------------------------------------
+
+    def goes(self, a: int, b: int, names: list[tuple[str, int]] | None, depth: int = 0) -> _Said:
+        """Where the value written at [a, b) goes. A name it is given to is added to `names`."""
+        f = self.f
+        if depth > 12:
+            return "not_established", "not_settled"
+        p, n = self.before(a), self.after(b)
+        while self.char(p) in ("&", "*") and self.char(p - 1) != self.char(p):
+            p = self.before(p)
+        two, next2 = self.bare[max(0, p - 1):p + 1], self.bare[n:n + 2]
+        if two in ("==", "!=", "=~", "<>") or next2 in ("==", "!=", "=~", "<>"):
+            return "mention", "comparison"
+        word = self.word_before(a)
+        if word == "in" and _split(self.bare[self.statement(a):a])[:1] == ["for"]:
+            return "not_established", "table"
+        if word in ("case", "when"):
+            return self.branch(b, names)
+        if word in ("instanceof", "is", "isa") or word == "in" and self.ext == ".py":
+            return "mention", "comparison"
+        if self.char(n) == "." and self.char(n + 1) in _WORD and self.char(n + 1):              # "ssh-rsa".equals(t), [...].freeze
+            to = self.chain(n + 1)
+            does = self.does(n + 1, to[1])
+            if does == "compare":
+                return "mention", "comparison"
+            if self.bare[n + 1:to[1]] in _ITERATES:
+                return "not_established", "table"
+            if self.char(to[1]) == "(":
+                return self.goes(a, self.close(to[1]) + 1, names, depth + 1) if does in ("holder", "accessor") else ("not_established", "argument")
+            if does == "holder":
+                return self.goes(a, to[1], names, depth + 1)
+        following = self.chain(n) if self.char(n) in _WORD and self.char(n) else (n, n)
+        if self.bare[following[0]:following[1]] in ("in", "is", "instanceof") and self.ext in (".py", *JS_OR_KT):
+            return "mention", "comparison"
+        if self.arm(a, b):
+            return self.branch(b, names)
+        opener = f.opener(a)
+        kind = self.bare[opener] if opener >= 0 else ""
+        if kind == "(" and not (self.ext == ".go" and self.word_before(opener) in ("const", "var")):
+            return self.argument(opener, a, b, names, depth)
+        if kind == "[" and self.char(self.before(opener)) in _WORD | {")", "]"} and self.word_before(opener) not in _NOT_TYPE \
+                and self.char(self.before(opener)) and not (self.ext == ".go" and self.char(self.close(opener) + 1) in _WORD):
+            if self.ext not in (".rb", ".rake") or self.before(opener) == opener - 1:
+                return "not_established", "lookup"
+        if kind == "[" or kind == "{" and self.block(opener) == "literal":
+            return self.element(opener, a, b, names, depth)
+        if kind == "{" and self.block(opener) == "enum":
+            return "mention", "type"
+        # A statement of its own: what is it given to?
+        start = self.statement(a)
+        head = self.bare[start:a]
+        words = _split(head)
+        if words and words[0] in ("case", "when", "default") and ":" not in head and "=>" not in head:
+            return self.branch(b, names)
+        if "return" in words[:2] or self.ext in (".rs", ".rb", ".rake", ".kt", ".scala") and not head.strip(_SPACE) and self.char(n) == "}":
+            return "not_established", "returned"
+        eq = _assigns(head)
+        if eq >= 0:
+            left = head[:eq].rstrip(" \t:?+|")
+            name = left
+            while name and name[-1] not in _WORD:
+                name = name[:-1] if name[-1] in "[]>0123456789 \t" else ""
+            i = len(name)
+            while i and name[i - 1] in _WORD:
+                i -= 1
+            whole, name = name, name[i:]
+            typed = _split(left)
+            if self.ext in (".rs", ".py", ".kt", ".kts", ".scala", ".swift", *JS_ONLY) and ":" in left:
+                before = left.split(":", 1)[0]
+                name = (_split(before) or [name])[-1]
+                whole = before
+            if i and whole[:i].rstrip(_SPACE)[-1:] in (".", ">") and self.ext != ".java" or whole.lstrip(_SPACE).startswith(("this.", "self.", "@")):
+                if _flat(name) in _OPTION:
+                    return "not_established", "field"
+                return "not_established", "field"
+            plain = [w for w in _split(left[left.rfind(")") + 1:]) if w not in _CONTROL]       # if (...) name = "x"
+            if depth == 0 and name and names is not None and len(plain) == 1 and self.ext in _CPP | {".java", ".cs", *JS_ONLY} and self.in_function(a):
+                names.append((name, 0))                                 # hash = "sha-1": declared elsewhere, `label` asks who reads it
+                return "mention", "assigned"
+            if set(_words_of(name)) & _TEXT_NAME:
+                return "mention", "constant"
+            if name and names is not None:
+                names.append((name, len(typed)))
+                return "mention", "constant"
+            return "not_established", "not_settled"
+        if words and words[0] in ("for", "foreach"):
+            return "not_established", "table"
+        if words and words[0] in _CONTROL and words[0] != "return":
+            return "mention", "passed_on"
+        return "not_established", "not_settled"
+
+    def arm(self, a: int, b: int) -> bool:
+        """Whether [a, b) is in the pattern of a match arm or a `case` label."""
+        n = self.after(b)
+        opener = self.f.opener(a)
+        while opener >= 0 and self.bare[opener] == "(" and self.ext in (".rs", ".scala"):   # Some(Alg::X) =>
+            n = self.after(self.close(opener) + 1)
+            opener = self.f.opener(opener)
+        if self.ext in (".rs", ".php", ".cs", ".scala", ".kt", ".kts", ".java") and opener >= 0 and self.bare[opener] == "{":
+            arrow = "->" if self.ext in (".kt", ".kts", ".java") else "=>"
+            i, limit = n, min(len(self.bare), n + 600)
+            while i < limit:
+                c = self.bare[i]
+                if self.bare[i:i + 2] == arrow:
+                    head = self.bare[max(opener + 1, self.arm_start(a, opener)):a]
+                    return arrow not in head and ";" not in head
+                if c in "([{":
+                    i = self.close(i) + 1
+                    continue
+                if c in ";)]}" or c == "=" and self.bare[i + 1:i + 2] not in ("=", ">"):
+                    break
+                if c == "," and self.ext == ".rs":
+                    break
+                i += 1
+        start = self.statement(a)
+        head = self.bare[start:a]
+        words = _split(head)
+        return bool(words) and words[0] in ("case", "when") and not _colon(head) and "=>" not in head and "->" not in head \
+            and (self.ext not in (".rb", ".rake") or "\n" not in head.strip(_SPACE) and "then" not in words)
+
+    def branch(self, b: int, names: list[tuple[str, int]] | None) -> _Said:
+        """A `case` label or a match arm: what its branch does. `names` is None where only a name is read."""
+        if names is None or self.ext not in _CPP | {".java", ".cs", ".go", ".php", ".js", ".ts", ".tsx", ".mjs", ".rs"}:
+            return "mention", "comparison"
+        around = self.f.opener(b)
+        while around >= 0 and self.bare[around] != "{":
+            around = self.f.opener(around)
+        if around < 0 or self.ext == ".go" and "(type)" in self.bare[self.statement(around):around]:
+            return "mention", "comparison"
+        i, close, ends = b, self.close(around), 0
+        while i < close:                                                # over the label and the labels it shares the branch with
+            c = self.bare[i]
+            if c in "([{":
+                i = self.close(i) + 1
+                continue
+            two = self.bare[i:i + 2]
+            if two == "::":
+                i += 2
+                continue
+            if c == ":" or two in ("=>", "->"):
+                i = self.after(i + (1 if c == ":" else 2))
+                ends = i
+                if c == ":" and self.bare[i:i + 5] in ("case ", "case(", "case\t"):
+                    continue
+                break
+            if c in ";}":
+                break
+            i += 1
+        if not ends:
+            return "mention", "comparison"
+        found = False
+        while i < close:
+            c = self.bare[i]
+            if c == "(":
+                called = self.callee(i)
+                if called and called[0] >= ends and self.segments(*called)[-1] not in _CONTROL and not _raised(self, called[0]) and (
+                        self.does(*called) == "use" or self.word_before(called[0]) == "new" and self.does(*called) not in ("log", "holder")):
+                    found = True
+            if c in _WORD and self.bare[i - 1] not in _WORD:
+                word = _split(self.bare[i:i + 9])[0]
+                if word in ("case", "default", "break") and self.f.opener(i) == around:
+                    break
+            if c == "," and self.ext in (".rs", ".php") and self.f.opener(i) == around:
+                break
+            i += 1
+        return ("not_established", "branch") if found else ("mention", "comparison")
+
+    def arm_start(self, a: int, opener: int) -> int:
+        i = a
+        while i > opener + 1 and self.bare[i - 1] not in ",;{}":
+            i -= 1
+        return i
+
+    def argument(self, opener: int, a: int, b: int, names: list[tuple[str, int]] | None, depth: int) -> _Said:
+        called = self.callee(opener)
+        if called is None or self.segments(*called)[-1] in _CONTROL:
+            word = self.segments(*called)[-1] if called else ""
+            if word in ("if", "while", "switch", "match", "when", "elif", "unless"):
+                return "mention", "passed_on"
+            return self.goes(opener, self.close(opener) + 1, names, depth + 1)
+        if self.defines(called[0], called[1], opener):
+            return "mention", "declaration"
+        does = self.does(*called)
+        made = _words_of(self.segments(*called)[-1])
+        if self.word_before(called[0]) == "new" and made and made[-1] in _CONVERTS:       # new SignatureAlgorithm(JCA_ML_DSA_65)
+            return self.goes(called[0], self.close(opener) + 1, names, depth + 1)
+        if does in ("", "accessor") and self.word_before(called[0]) == "new":
+            return "not_established", "argument"
+        key = self.key(opener, a)
+        if key and _flat(key) in _SHOWN and does != "use":
+            return "mention", "text"
+        if does == "use":
+            return "use", "argument_of_an_operation"
+        if does == "test" and self.char(a) not in ('"', "'", "`"):
+            return "not_established", "argument"
+        if does in ("compare", "log", "test", "free"):
+            return "mention", {"compare": "comparison", "log": "text", "test": "test_name", "free": "free"}[does]
+        if key and _flat(key) in _OPTION:
+            return "use", "option"
+        around = self.f.opener(called[0])
+        if around >= 0 and self.bare[around] == "{" and self.block(around) == "enum":
+            return "mention", "type"
+        if does != "holder" and _flat(self.segments(*called)[-1]) in _ALGORITHM_CALLS:
+            return "use", "argument_of_an_operation"
+        if does == "holder":
+            return self.goes(called[0], self.close(opener) + 1, names, depth + 1)
+        if does == "contain":
+            return "not_established", "passed_on"
+        if does in ("accessor", "cast"):
+            return "mention", does
+        return "not_established", "argument"
+
+    def key(self, opener: int, a: int) -> str:
+        """The key or the keyword the value at `a` is written under, or the empty string."""
+        i = self.before(a)
+        if self.char(i) == ">" and self.char(i - 1) == "=":
+            i = self.before(i - 1)
+        elif self.char(i) in (":", "=") and self.char(i - 1) not in ("=", "!", ":", "<", ">"):
+            i = self.before(i)
+        else:
+            return ""
+        if i <= opener:
+            return ""
+        string = self.f.string_at(i)
+        if string:
+            return self.f.text[string[0] + 1:string[1] - 1]
+        end = i + 1
+        while i >= 0 and self.bare[i] in _WORD:
+            i -= 1
+        return self.bare[i + 1:end]
+
+    def element(self, opener: int, a: int, b: int, names: list[tuple[str, int]] | None, depth: int) -> _Said:
+        """An element, a key or a value of a list, a dict or a composite literal."""
+        n = self.after(b)
+        if self.char(n) == ":" and self.char(n + 1) != ":" or self.bare[n:n + 2] == "=>":
+            return "mention", "table"                                   # the key of a table
+        key = self.key(opener, a)
+        if key and _flat(key) in _SHOWN:
+            return "mention", "test_name" if _flat(key) in ("desc", "name", "title", "description") else "text"
+        start = opener
+        if self.bare[opener] == "{" and self.char(self.before(opener)) in _WORD | {"]", ">"}:    # Type{...}, []string{...}
+            at = self.before(opener)
+            if self.char(at) in _WORD:
+                start = self.chain(at)[0]
+                at = self.before(start)
+            while self.char(at) == "]" or self.char(at) == "*":
+                at = self.f.opener(at) if self.char(at) == "]" else at
+                start = at
+                at = self.before(at)
+        given: list[tuple[str, int]] = []
+        verdict, reason = self.goes(start, self.close(opener) + 1, given, depth + 1)
+        chooses = bool(key) and _flat(key) in _OPTION and (verdict == "use" or _flat(key) not in ("crv", "kty"))
+        if verdict == "use" and (not key or chooses or _flat(key) in _CHOOSES):
+            return "use", "option"
+        if chooses and start < opener and self.char(start) in _WORD and reason in ("constant", "table"):   # Certificate{Algorithm: X}
+            return "use", "option"
+        if chooses and reason in ("argument", "returned", "field", "passed_on"):
+            return "use", "option"
+        if names is not None:
+            names.extend(given)
+        if verdict == "mention" and reason == "constant":
+            return "mention", "table"
+        if verdict == "use":
+            return "not_established", "option"
+        return verdict, reason
+
+    # -- a name that is declared ---------------------------------------------------------------
+
+    def defines(self, start: int, end: int, opener: int) -> bool:
+        """Whether `name(` is a function's own definition or prototype, not a call."""
+        first = self.first_word(self.statement(start))
+        before = self.word_before(start)
+        if before in _FUNCTION_WORD:
+            return True
+        if first in ("func",) and self.ext == ".go":
+            header = self.statement(start)
+            brace = self.bare.find("{", header)
+            return start < brace if brace >= 0 else False
+        if self.ext in (".py", ".rb", ".rake", ".go", ".rs", ".php", ".kt", ".kts", ".scala", ".swift"):
+            return False
+        close = self.close(opener)
+        n = self.after(close + 1)
+        if self.ext in JS_ONLY:
+            return self.char(n) == "{" and before not in _NOT_TYPE and self.char(self.before(start)) in ("{", "}", ";", "") \
+                and self.segments(start, end)[-1] not in _CONTROL
+        p = self.char(self.before(start))
+        typed = p in _WORD and p != "" and before not in _NOT_TYPE and not before.isdigit() or p in ("*", "&", ">", "]") and p != ""
+        if not typed:
+            return self.member(start)
+        tail = self.first_after(n)
+        inside = self.in_function(start)
+        if tail == "{" and not inside:
+            return True
+        if inside:
+            return self.parameters(opener)
+        return tail in (";", "{", "") and not self.values(opener) or self.parameters(opener) or tail not in (";", "{", "=", ":")
+
+    def member(self, start: int) -> bool:
+        """Whether the name stands where a class body declares a constructor or a destructor, or is
+        the class's own outside it: `Key::Key(...)`, `~Key()`."""
+        if self.ext not in _CPP | {".java", ".cs"}:
+            return False
+        if self.char(self.before(start)) == "~" and self.char(start).isupper():
+            return True
+        parts = self.segments(*self.chain(start))
+        if self.ext in _CPP and len(parts) > 1 and parts[-1] == parts[-2] and not self.in_function(start):
+            return True
+        opener = self.f.opener(start)
+        if opener < 0 or self.bare[opener] != "{" or self.block(opener) != "type":
+            return False
+        head = self.bare[self.statement(start):start]
+        return all(c in _WORD or c in " \t\r\n:~" for c in head) and set(_split(head)) <= _MODIFIERS
+
+    def first_after(self, n: int) -> str:
+        for _ in range(8):
+            c = self.char(n)
+            if c in _WORD and c:
+                end = n
+                while self.char(end) in _WORD and self.char(end):
+                    end += 1
+                if self.bare[n:end] == "throws":
+                    while self.char(end) not in ("{", ";", ""):
+                        end += 1
+                n = self.after(end)
+                if self.char(n) == "(":
+                    n = self.after(self.close(n) + 1)
+                continue
+            return c
+        return self.char(n)
+
+    def pieces(self, opener: int) -> list[str]:
+        out, at, i, close = [], opener + 1, opener + 1, self.close(opener)
+        while i < close:
+            if self.bare[i] in "([{":
+                i = self.close(i) + 1
+                continue
+            if self.bare[i] == ",":
+                out.append(self.bare[at:i])
+                at = i + 1
+            i += 1
+        out.append(self.bare[at:close])
+        return [p.strip(_SPACE) for p in out]
+
+    def parameters(self, opener: int) -> bool:
+        """Whether what is in the brackets declares parameters: `const Key& k, int n`."""
+        pieces = self.pieces(opener)
+        if pieces == [""]:
+            return False
+        for piece in pieces:
+            words = _split(piece)
+            if piece in ("void", "..."):
+                continue
+            if len(words) < 2 or '"' in piece or "(" in piece or words[0].isdigit() or words[0] in _NOT_TYPE:
+                return False
+            if any(c in piece for c in "+-/.") and "->" in piece:
+                return False
+        return True
+
+    def values(self, opener: int) -> bool:
+        """Whether an argument can only be a value: a number, a string, a dereference, a call."""
+        for piece in self.pieces(opener):
+            words = _split(piece)
+            if piece[:1] in ("*", '"', "&", "-") or words and words[0].isdigit() or "(" in piece:
+                return True
+        return False
+
+
+def _raised(p: _Places, at: int) -> bool:
+    """Whether the call only raises: `throw new X(...)`."""
+    return p.word_before(at) in ("throw", "raise") or p.word_before(at) == "new" and p.word_before(p.before(at) - 2) == "throw"
+
+
+JS_ONLY = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
+JS_OR_KT = (*JS_ONLY, ".kt", ".kts", ".java", ".php", ".cs")
+
+
+def _split(text: str) -> list[str]:
+    """The words of a piece of code."""
+    out, at = [], -1
+    for i, c in enumerate(text):
+        if c in _WORD:
+            if at < 0:
+                at = i
+        elif at >= 0:
+            out.append(text[at:i])
+            at = -1
+    if at >= 0:
+        out.append(text[at:])
+    return out
+
+
+def _assigns(head: str) -> int:
+    """The position of the assignment's `=` in the text before a value, or -1."""
+    depth = 0
+    for i in range(len(head) - 1, -1, -1):
+        c = head[i]
+        if c in ")]}":
+            depth += 1
+        elif c in "([{":
+            depth -= 1
+        elif c == "=" and depth == 0 and head[i + 1:i + 2] not in ("=", ">", "~") and head[max(0, i - 1):i] not in ("=", "!", "<", ">"):
+            return i
+    return -1
+
+
+def _colon(head: str) -> bool:
+    """Whether a `case` label's own colon is in this text (`::` is none)."""
+    i = 0
+    while i < len(head):
+        if head[i] == ":":
+            if head[i + 1:i + 2] != ":":
+                return True
+            i += 1
+        i += 1
+    return False
+
+
+def _hits(text: str, low: str, start: int, end: int, family: str) -> list[int]:
+    """Where a spelling of the family stands in this part of the text; negative (-1 - position)
+    where it is a neighbour's name (the DES of TripleDES)."""
+    out: list[int] = []
+    for spelled in _SPELLED.get(family, (family.lower(), family.lower().replace("-", ""), family.lower().replace("-", "_"))):
+        at = low.find(spelled, start, end)
+        while at >= 0:
+            to = at + len(spelled)
+            if spelled == "hellman" and low[max(0, at - 7):at].rstrip("-_ ").endswith("diffie"):
+                pass                                                    # read with its first half
+            elif len(spelled) > 4 or _word_edge(text, at) or _word_edge(text, to):
+                if family == "DSA" and (low[max(0, at - 3):at] == "red" or low[at:to + 12].startswith(("dsadigestsigner", "dsaencoding")) and low.find("ecdsa", start, end) >= 0) \
+                        or family == "DH" and low[max(0, at - 10):at].rstrip("_-").endswith(("x25519", "x448", "curve25519", "ec")):
+                    out.append(-1 - at)
+                elif family == "DSA" and low[max(0, at - 2):at] in ("ec", "ed", "ml") or family == "DSA" and low[max(0, at - 1):at] in ("_", "-") \
+                        and low[max(0, at - 4):at - 1].endswith(("ml", "slh", "fn")):
+                    pass
+                elif family == "DES" and _triple(low, at, to):
+                    out.append(-1 - at)
+                elif family == "DES" and low[to:to + 1].isalpha() and text[to:to + 1] == low[to:to + 1] and low[to:to + 3] not in ("cbc", "ecb", "key"):
+                    pass
+                elif spelled == "ec" and not (_word_edge(text, at) and _word_edge(text, to)):
+                    pass
+                else:
+                    out.append(at)
+            at = low.find(spelled, at + 1, end)
+    return sorted(set(out))
+
+
+def _word_edge(text: str, at: int) -> bool:
+    if at <= 0 or at >= len(text):
+        return True
+    a, b = text[at - 1], text[at]
+    return not a.isalnum() or not b.isalnum() or a.isdigit() != b.isdigit() or a.islower() and b.isupper() \
+        or a.isupper() and b.isupper() and text[at + 1:at + 2].islower()
+
+
+def _triple(low: str, at: int, to: int) -> bool:
+    """Whether the `des` at [at, to) is 3DES's: `3des`, `triple_des`, `desede`, `des-ede3`, `des3`."""
+    before, after = low[max(0, at - 7):at], low[to:to + 4]
+    return (before.endswith(("3", "3-", "3_", "triple", "triple_", "triple-", "triple "))
+            or after.startswith(("ede", "_ede", "-ede", "3", "_3")))
+
+
+def _random_text(value: str) -> bool:
+    """A string that is no language's words and no algorithm's name: a fixture of random characters."""
+    if len(value) < 24:
+        return False
+    odd = sum(1 for c in value if not (c.isalnum() or c in " _.,:;/+=-()'\\\n"))
+    return odd * 8 > len(value)
+
+
+def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]]) -> _Said:
+    f = p.f
+    value = f.text[a + 1:b - 1]
+    if _random_text(value):
+        return "mention", "text"
+    trimmed = value.strip(_SPACE)
+    opener = f.opener(a)
+    if f.ext == ".py" and f.text[a:a + 3] in ('"""', "'''"):
+        return "mention", "text"
+    line_head = p.bare[p.statement(a):a].strip(_SPACE)
+    if p.ext in _CPP | {".inc"} and line_head.startswith("#"):
+        return "mention", "declaration" if "include" in line_head else "constant"
+    said = p.goes(a, b, names)
+    if any(c in trimmed for c in _SPACE):
+        if said[0] == "use" and trimmed[:1] == "{":
+            return "use", "key_material"                                # from_jwk('{"kty": "RSA", ...}')
+        if any(command in value for command in _COMMANDS) and said[1] not in ("text", "comparison"):
+            return "use", "command"
+        if said[0] == "use" and said[1] == "argument_of_an_operation" and len(trimmed.split()) <= 3 and opener >= 0:
+            return said
+        return "mention", said[1] if said[1] in ("comparison", "test_name") else "text"
+    if any(k in value.lower() for k in ("algorithms=", "ciphers=")) and said[0] != "mention":
+        return "use", "option"
+    if value.rsplit(".", 1)[-1].lower() in ("pub", "pem", "key", "crt", "cer", "der", "p12", "pfx", "jks", "go", "py", "js", "c", "h"):
+        return ("mention", "file_name") if said[0] != "use" else ("not_established", "file_name")
+    return said
+
+
+def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_test: bool) -> _Said:
+    f = p.f
+    start, end = p.chain(at)
+    segments = p.segments(start, end)
+    # The last segment that holds the word; and whether the family is only the package of another one.
+    held = max([i for i, s in enumerate(segments) if _hits(s, s.lower(), 0, len(s), family)] or [0])
+    last = segments[-1]
+    if family in ("EC", "ECDH", "ECDSA") and held < len(segments) - 1 and "25519" in last and "25519" not in segments[held]:
+        return "mention", "wrong_family"
+    line_start, _ = f.span(f.line_of(at))
+    text = p.bare[line_start:at]
+    if text.lstrip(" \t").startswith("#") and p.ext in _CPP | {".inc", ".cs"}:
+        words = _split(text)
+        directive = words[0] if words else ""
+        if directive in ("if", "ifdef", "ifndef", "elif", "undef"):
+            return "mention", "build"
+        if directive in ("include", "import", "pragma", "error", "warning"):
+            return "mention", "declaration"
+        if directive == "define" and (len(words) == 1 or len(words) == 2 and words[1] and text.endswith(words[1])):
+            return "mention", "constant"
+        if directive == "define" and p.char(p.after(end)) != "(" and f.opener(at) == f.opener(line_start):
+            return "mention", "constant"
+    statement = p.statement(at)
+    first = p.first_word(statement)
+    head = p.bare[statement:start]
+    if first in ("import", "from", "use", "using", "package", "require", "include") and "{" not in head.split("import")[0]:
+        if not (first == "using" and ("(" in head or "=" in p.bare[statement:p.header_end(statement) + 1])) and not (first in ("require", "include") and "(" in head):
+            return "mention", "declaration"
+    before = p.word_before(start)
+    n = p.after(end)
+    around = f.opener(at)
+    if around >= 0 and p.first_word(p.statement(around)) in ("import", "from", "use", "require_once") and not (
+            p.ext in JS_ONLY and "=" in p.bare[p.statement(around):around]):
+        return "mention", "declaration"                                 # import ( ... ), from x import ( ... ), use x::{ ... }
+    if before in _TYPE_WORD or before in _FUNCTION_WORD:
+        return "mention", _named(p, start, before, last, in_test)
+    if first in _FUNCTION_WORD and (p.ext != ".py" or ":" not in head or f.opener(at) >= 0):
+        brace = p.header_end(statement)
+        if start < brace:
+            return "mention", "declaration"
+    if first in ("class", "interface", "impl", "struct", "trait", "typedef", "type", "enum", "extension") and start < p.header_end(statement):
+        return "mention", "type"
+    # make_unique<X>(...), new Foo<X>(...)
+    if p.char(n) in (">", ",") and p.char(n + 1) != "=":
+        i = start
+        while i > statement and p.bare[i - 1] not in ";{}<":
+            i -= 1
+        close = n
+        while close < len(p.bare) and p.bare[close] not in ">;{}(":
+            close += 1
+        if p.char(i - 1) == "<" and p.char(close) == ">":
+            maker = p.segments(*p.chain(p.before(i - 1)))[-1] if p.char(p.before(i - 1)) in _WORD else ""
+            if p.char(p.after(close + 1)) == "(":
+                if maker in _MAKES_ONE:
+                    return "use", "creates"
+                if set(_words_of(maker)) & _KEYED or p.does(*p.chain(p.before(i - 1))) == "use":
+                    return "use", "argument_of_an_operation"
+            return "mention", "type"
+    if p.char(n) == "<" and p.ext in (".rs", ".java", ".cs", ".kt", ".cpp", ".hpp", ".h", ".cc", ".ts"):
+        depth, i = 0, n
+        while i < len(p.bare) and p.bare[i] not in ";{}":
+            depth += (p.bare[i] == "<") - (p.bare[i] == ">")
+            i += 1
+            if depth == 0:
+                break
+        n = p.after(i) if depth == 0 else n
+        if p.bare[n:n + 2] == "::":
+            n = p.after(p.chain(n + 2)[1])
+            last = p.segments(*p.chain(p.before(n)))[-1]
+    if p.char(n) == "!" and p.char(n + 1) == "(":
+        n += 1
+    if set(_words_of(last)) & _ERRORS and held == len(segments) - 1:
+        return "mention", "type"
+    if p.char(n) == "(":
+        return _of_call(p, start, end, n, held, segments, family, names, in_test)
+    if p.ext in (".rb", ".rake") and p.char(n) in _WORD | {'"', "'", ":"} and p.char(n) and f.line_of(n) == f.line_of(end - 1) \
+            and p.does(start, end) == "use" and n > end:
+        return "use", "operation"
+    # A C++ or C# object built with arguments: Type name(args) or Type name{args}.
+    q = n
+    while p.char(q) in ("*", "&") and p.char(q):
+        q = p.after(q + 1)
+    if p.ext in _CPP | {".java", ".cs", ".php"} and p.char(q) in _WORD and p.char(q) and q > end:
+        to = p.chain(q)[1]
+        word = p.bare[q:to]
+        at_open = p.after(to)
+        if word not in _NOT_TYPE | _CONTROL:
+            if p.char(at_open) in ("(", "{") and p.char(at_open) and q == n and p.ext in _CPP:
+                args = p.pieces(at_open)
+                if args != [""] and not p.parameters(at_open) and (p.in_function(start) or p.values(at_open)):
+                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
+                return "mention", "declaration"
+            return "mention", "type"
+    if before == "new":
+        return "use", "creates"
+    if p.ext in _CPP and p.bare[n:n + 2] == "::" and p.char(n + 2) == "~":
+        return "mention", "declaration"
+    if p.ext == ".go" and p.char(start - 1) == "(" and p.char(start - 2) == "." and p.char(n) == ")":
+        return "mention", "cast"
+    if before == "as":
+        return "mention", "cast"
+    if p.char(p.before(start)) in ("(", "*") and p.char(p.after(n)) in (")", "*") and p.ext in _CPP | {".java", ".cs"}:
+        i = p.f.opener(at)
+        if i >= 0 and p.bare[i] == "(" and p.callee(i) is None and not p.bare[i + 1:p.close(i)].strip(" \t*&" + "".join(_WORD) + ".:"):
+            following = p.char(p.after(p.close(i) + 1))
+            if following in _WORD | {"(", "&", "*"} and following:
+                return "mention", "cast"
+    c = p.char(p.before(start))
+    if c in (":", ">") and p.char(start - 2) != ":" and _typed_here(p, start, statement):
+        return "mention", "type"
+    if p.ext == ".go" and p.char(n) == "{":
+        said = p.goes(start, p.close(n) + 1, None)
+        return ("mention", "type") if said[1] in ("constant", "comparison") and "_" in _split(head)[:2] else (
+            said if said[0] == "mention" and said[1] == "comparison" else ("not_established", "creates"))
+    opener = f.opener(at)
+    if opener >= 0 and p.bare[opener] == "{":
+        what = p.block(opener)
+        if what == "enum" or what == "type":
+            return "mention", "type"
+    # Given a value here: `rsaKey = ...`, `rsa_key: ...`
+    if p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~") or p.bare[n:n + 2] == ":=":
+        after = p.after(n + (1 if p.char(n) == "=" else 2))
+        i, stop = after, min(len(p.bare), after + 400)
+        while i < stop and p.bare[i] not in ";\n":
+            if p.bare[i] == "(":
+                name = p.callee(i)
+                if name and name[0] >= after and p.does(*name) == "use":
+                    return "not_established", "result_kept_under_the_name"
+            i += 1
+        return "mention", "constant" if last.isupper() or before in ("const", "final") else "passed_on"
+    if p.char(n) == ":" and p.char(n + 1) != ":" and (opener < 0 or p.bare[opener] == "{" and p.block(opener) == "literal"):
+        return "mention", "table"
+    verb = p.does(start, end)
+    said = p.goes(start, end, names)
+    if set(_words_of(last)) & _MEASURES:
+        if said[0] == "use":
+            return "not_established", "size"
+        names.clear()
+        return "mention", said[1] if said[1] in ("comparison", "table", "build") else "constant"
+    constant = last != last.lower() and (last.upper() == last or last[:1].isupper() or len(segments) > 1)
+    if p.ext in _CPP and not constant and said[1] in ("argument", "argument_of_an_operation") and _words_of(last)[-1:] \
+            and _words_of(last)[-1] in _DESCRIBES:
+        return "not_established", "argument"                            # register_cipher(&des3_desc)
+    if said[0] == "use":
+        if constant or verb == "use" or len(segments) > 1:
+            return said
+        words = set(_words_of(last))
+        called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+        if called and set(_words_of(p.segments(*called)[-1])) & _KEYED and words & _KEY_WORDS:
+            return "use", "key_of_an_operation"
+        if words == {family.lower()} or last.lower() in ("rsa", "ec", "ecdsa", "ed25519", "x25519", "dh", "dsa"):
+            return "not_established", "passed_on"
+        return "mention", "passed_on"
+    if verb == "use" and said[1] in ("table", "argument", "constant", "option", "returned", "field") and (len(segments) > 1 or _is_function(p, last)):
+        return ("use", "function_of_a_table") if said[1] == "table" and _table_called(p, start) else (
+            ("use", "callback") if said[1] == "argument" else ("not_established", "function_value"))
+    if p.ext in _CPP and p.char(p.before(start)) == "&" and said[0] == "mention" and said[1] in ("table", "argument", "constant"):
+        return "not_established", "function_value"                      # &sha1_done in a table of functions
+    if said[1] == "argument" and not constant:
+        if set(_words_of(last)) & _KEY_WORDS or last.lower() == family.lower():
+            return "not_established", "argument"
+        return "mention", "passed_on"
+    if said[1] in ("not_settled",):
+        return ("mention", "passed_on") if not constant else said
+    return said
+
+
+def _is_function(p: _Places, name: str) -> bool:
+    for word in ("def ", "fn ", "func ", "function ", "fun "):
+        if word + name in p.bare:
+            return True
+    return name + "(" in p.bare
+
+
+def _table_called(p: _Places, at: int) -> bool:
+    """Whether the table the value stands in is called through: `SIGN[alg](key)`, `SIGN.get(alg)(key)`."""
+    opener = p.f.opener(at)
+    while opener >= 0:
+        names: list[tuple[str, int]] = []
+        p.goes(opener, p.close(opener) + 1, names)
+        for name, _ in names:
+            i = p.bare.find(name)
+            while i >= 0:
+                j = i + len(name)
+                if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD:
+                    k = j
+                    if p.bare[k:k + 5] in (".get(",):
+                        k = p.close(k + 4) + 1
+                    elif p.char(k) == "[":
+                        k = p.close(k) + 1
+                    if k > j and (p.char(k) == "(" or p.bare[k:k + 5] in (".call",)):
+                        return True
+                    if k > j:
+                        return True if _assigns(p.bare[p.statement(i):i]) >= 0 else False
+                    if p.char(j) == ".":
+                        return True
+                i = p.bare.find(name, j)
+        opener = p.f.opener(opener)
+    return False
+
+
+def _typed_here(p: _Places, start: int, statement: int) -> bool:
+    """`name: Type` of a parameter, a field or a variable; not a key's value."""
+    if p.ext not in (".rs", ".ts", ".tsx", ".kt", ".kts", ".scala", ".swift", ".py", ".php", ".mts", ".cts"):
+        return False
+    i = p.before(start)
+    if p.char(i) == ">":
+        return p.char(i - 1) == "-"
+    opener = p.f.opener(start)
+    if opener >= 0 and p.bare[opener] == "(":
+        called = p.callee(opener)
+        return bool(called) and p.word_before(called[0]) in _FUNCTION_WORD
+    if opener >= 0 and p.bare[opener] == "{" and p.block(opener) == "literal" or opener >= 0 and p.bare[opener] == "[":
+        return False
+    return p.first_word(statement) not in ("case", "default", "if", "else", "return")
+
+
+def _named(p: _Places, start: int, word: str, name: str, in_test: bool) -> str:
+    words = _words_of(name)
+    above = p.bare[max(0, p.statement(start) - 120):start]
+    if in_test and ("test" in words or "tests" in words or "[test" in above or "rstest" in above or "@Test" in above) or words[:1] == ["test"]:
+        return "test_name"
+    return "type" if word in _TYPE_WORD else "declaration"
+
+
+def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments: list[str], family: str,
+             names: list[tuple[str, int]], in_test: bool) -> _Said:
+    f, last = p.f, segments[-1]
+    if p.arm(start, p.close(opener) + 1):
+        return p.branch(p.close(opener) + 1, names)
+    around = f.opener(start)
+    if around >= 0 and p.bare[around] == "{" and p.block(around) == "enum":
+        return "mention", "type"
+    if p.defines(start, end, opener):
+        return "mention", "test_name" if in_test and "test" in _words_of(last) else "declaration"
+    before = p.word_before(start)
+    does = p.does(start, end)
+    if does == "log" and set(_words_of(last)) & _ERRORS:
+        return "mention", "type"
+    if before == "new":
+        return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
+    if last in ("begin", "end") and p.pieces(opener) == [""] and p.ext in _CPP:
+        return "not_established", "unknown_function"
+    if does == "use" or "tocurve25519" in _flat(last) or "tox25519" in _flat(last):
+        return "use", "operation"
+    if does == "compare":
+        return "mention", "comparison"
+    if does in ("free", "accessor", "cast"):
+        return "mention", does
+    if does == "log":
+        return "mention", "text"
+    after = p.after(p.close(opener) + 1)
+    if does in ("holder", "contain", "test"):
+        return "mention", "passed_on"
+    if held == len(segments) - 1:
+        if p.char(after) == "." and p.char(after + 1) in _WORD:                   # MLKEM768().NewPrivateKey(
+            chained = p.chain(after + 1)
+            if p.char(p.after(chained[1])) == "(" and p.does(after + 1, chained[1]) == "use":
+                return "use", "operation"
+        if p.pieces(opener) == [""]:                                              # ecdh.P256(), hashes.SHA256()
+            said = p.goes(start, p.close(opener) + 1, names)
+            return said if said[1] != "constant" else ("not_established", "constant")
+        bare_name = last.lower().replace("_", "")
+        if p.ext == ".rs" and len(segments) > 1 and last[:1].isupper():           # Scheme::RSA_PSS(0): a variant with a value
+            said = p.goes(start, p.close(opener) + 1, names)
+            return said if said[0] == "use" else ("not_established", "creates")
+        if bare_name in _ALGORITHM_CALLS or last[:1].isupper() and p.ext not in _CPP | {".go", ".cs"}:
+            return "use", "operation" if bare_name in _ALGORITHM_CALLS else "creates"
+    return "not_established", "unknown_function"
+
+
+_ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 sha1 sha256 sha384 sha512 md5 md4 md2 des des3 tripledes
+rc4 arc4 arcfour rc2 aes dhkem hkdf pbkdf2 scrypt p256 p384 p521 secp256r1 secp256k1 mlkem mldsa pss oaep scalarmult rsapss sha1sum pairing""".split())
+
+
+def _header_end(self: _Places, statement: int) -> int:
+    """Where the body of the definition that starts here begins."""
+    i = statement
+    while i < len(self.bare):
+        c = self.bare[i]
+        if c in "([":
+            i = self.close(i) + 1
+            continue
+        if c == "{" or c == ";" or c == ":" and self.ext == ".py" or c == "=" and self.ext != ".py" and self.char(i + 1) != ">":
+            return i
+        if c == "\n" and self.ext in (".rb", ".rake"):
+            return i
+        i += 1
+    return i
+
+
+_Places.header_end = _header_end        # type: ignore[attr-defined]
+
+
+def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
+    """A row of a file that is no source code: a setting, a command, a list of files."""
+    low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
+    kind = row.get("evidence_kind")
+    if any(c.lower() in low for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help")):
+        return "use", "command"
+    if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
+        return "use", "key_material"
+    for k in _LOADS_FILE:
+        at = low.find(k)
+        if at >= 0 and low[at + len(k):at + len(k) + 1] in (" ", "=", ":", "\t", '"') and (at == 0 or low[at - 1] not in _WORD):
+            return "use", "setting"
+    if name == "cargo.toml" or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
+        return "mention", "build"
+    if ext in _SCRIPT:
+        if " == " in line or " = " in line and "[" in line or low.startswith("case ") or low.endswith((")", ";;")) and "(" not in low or "-eq " in low:
+            return "mention", "comparison"
+        if low.startswith("if (") and "sizeof" in low:                  # a C program written by the script
+            return "mention", "comparison"
+        if low.startswith(("echo ", "printf ", "log", "write-host")):
+            return "mention", "text"
+        return ("use", "command") if kind == "call" else ("not_established", "not_settled")
+    if ext in (".md", ".rst", ".adoc", ".txt", ".html", ".xml") and kind != "declaration":
+        return "not_established", "not_settled"
+    if '"enum"' in low or low.startswith("enum:"):
+        return "mention", "table"
+    for sep in (":", "="):
+        at = low.find(sep)
+        if at > 0:
+            key = _flat(low[:at].strip(" \t\"'-").rsplit(".", 1)[-1])
+            if key in _SHOWN:
+                return "mention", "text"
+            if low[at + 1:].strip(" \t\"',[{") and (key in _OPTION or key in _CHOOSES or any(w in _OPTION for w in _split(low[:at].replace("_", " ").replace("-", " ")))):
+                return "use", "setting"
+            break
+    return "not_established", "not_settled"
+
+
+_RANK = {"use": 0, "not_established": 1, "mention": 2}
+# What a category of evidence is, where it is no line of code.
+_CATEGORY = {"embedded_keys": ("use", "key_material"), "weak_keys": ("use", "key_material"), "tls_groups": ("use", "setting"),
+             "ssh_kex": ("use", "setting"), "ike_proposals": ("use", "setting"), "static_rsa_kex": ("use", "setting"),
+             "protocols": ("use", "setting"), "fips_provider": ("use", "setting"),
+             "dependencies": ("mention", "declaration"), "library_support": ("not_established", "not_settled")}
+
+
+def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any]) -> tuple[_Said, list[tuple[str, int]]]:
+    """The one decision: what this row's words do on their line, and the names their value is given to."""
+    kind, line = row.get("evidence_kind"), row.get("line")
+    if row.get("banned") or kind == "ban" and p is None:
+        return ("mention", "ban"), []
+    if kind == "ban":
+        # A denial word near the line closed the row; the line itself may still operate.
+        said, _ = _decide(p, path, lines, {**row, "evidence_kind": None})
+        return ("not_established" if said[0] == "use" else "mention", "ban"), []
+    if kind == "comment":
+        return ("mention", "text"), []
+    if row.get("certificate"):
+        return ("use", "key_material"), []
+    if kind == "import":
+        return ("mention", "declaration"), []
+    if not isinstance(line, int) or not 0 < line <= len(lines):
+        return ("not_established", "not_settled"), []
+    ext = pathname.suffix(path).lower()
+    if p is None:
+        return _of_setting(path, ext, lines[line - 1], row), []
+    f = p.f
+    start, end = f.span(line - 1)
+    family = str(row.get("algorithm") or "")
+    if not family or end - start > _LONGEST_LINE:
+        return ("not_established", "not_settled"), []
+    hits = _hits(f.text, p.low, start, end, family)
+    if hits and all(h < 0 for h in hits):
+        return ("mention", "wrong_family"), []
+    said: list[tuple[_Said, list[tuple[str, int]]]] = []
+    done: set[tuple[int, int]] = set()
+    for at in hits:
+        if at < 0:
+            continue
+        names: list[tuple[str, int]] = []
+        string = f.string_at(at)
+        if string:
+            if string in done:
+                continue
+            done.add(string)
+            said.append((_of_string(p, *string, names), names))
+        elif f.code[at] in _SPACE and f.text[at] not in _SPACE:
+            said.append((("mention", "text"), names))                    # in a comment
+        else:
+            chain = p.chain(at)
+            if chain in done:
+                continue
+            done.add(chain)
+            said.append((_of_name(p, at, family, names, bool(row.get("in_test_code"))), names))
+    if not said:
+        # The line spells no word of the family: the call itself is the evidence.
+        strings = [s for s in f.strings if s[0] < end and s[1] > start]
+        if strings and all(_random_text(f.text[a + 1:b - 1]) for a, b in strings if b - a > 8) and any(b - a > 26 for a, b in strings):
+            return ("mention", "text"), []
+        at = p.bare.find("(", start, end)
+        while at >= 0:
+            called = p.callee(at)
+            if called and p.does(*called) == "use" and not p.defines(called[0], called[1], at):
+                return ("use", "operation"), []
+            at = p.bare.find("(", at + 1, end)
+        return ("not_established", "not_settled"), []
+    best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on"))
+    if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
+        return ("not_established", "operation_beside_the_name"), []
+    given = [n for s, names in said if s[1] in ("constant", "table", "assigned") for n in names]
+    return said[best][0], given if said[best][0][0] == "mention" else []
+
+
+# Reasons that say where the word stands, not that the line does nothing.
+_ELSEWHERE = frozenset({"comparison", "passed_on", "text", "cast", "type", "accessor", "constant"})
+
+
+def _operates_here(p: _Places, start: int, end: int) -> bool:
+    """Whether the line signs, verifies, encrypts, derives or generates, whatever it names."""
+    at = p.bare.find("(", start, end)
+    while at >= 0:
+        called = p.callee(at)
+        if called and set(_words_of(p.segments(*called)[-1])) & (_KEYED | {"generate", "keygen", "genkey", "load", "parse", "import", "from", "prepare"}) \
+                and p.does(*called) == "use" and not p.defines(called[0], called[1], at):
+            return True
+        at = p.bare.find("(", at + 1, end)
+    return False
+
+
+def _read_as(p: _Places, name: str) -> str:
+    """How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a call it does not
+    know, or the empty string."""
+    found, i = "", p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""}:
+            start, end = p.chain(i)
+            if p.char(j) == "." and p.bare[j + 1:p.chain(j + 1)[1]] in _ITERATES:
+                found, end = "not_established", j
+            n = p.after(end)
+            if not (p.char(n) == "=" and p.char(n + 1) not in ("=", ">")) and p.char(n) != "(":
+                if p.char(n) == "[":
+                    end = p.close(n) + 1
+                said = p.goes(start, end, None)
+                if said[0] == "use":
+                    return "option" if said[1] == "option" else "use"
+                if said == ("not_established", "argument") or p.word_before(start) in ("of", "in", "range") :
+                    found = "not_established"
+        i = p.bare.find(name, j)
+    return found
+
+
+def _given_twice(p: _Places, name: str) -> bool:
+    """Whether the file gives this name more than one value: which one an operation reads is not settled."""
+    times, i = 0, p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""}:
+            n = p.after(j)
+            times += p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~")
+        i = p.bare.find(name, j)
+    return times > 1
+
+
+def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
+          lines_of: Callable[[str], list[str] | None]) -> dict[str, Any]:
+    """Set `use` and `use_reason` on every located row, and give the counts."""
+    by_file: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for category, items in evidence.items():
+        for row in items:
+            if isinstance(row, dict) and "path" in row:
+                by_file.setdefault(row["path"], []).append((category, row))
+    places: dict[str, _Places | None] = {}
+    waits: list[tuple[dict[str, Any], str, list[str]]] = []
+    for path, items in by_file.items():
+        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") for c, _ in items) else None
+        ext = pathname.suffix(path).lower()
+        p = None
+        if lines is not None and ext in _LABEL_CODE:
+            p = _Places("\n".join(lines), ext)
+        places[path] = p
+        for category, row in items:
+            if category in _CATEGORY:
+                said, names = (("mention", "ban") if row.get("banned") or row.get("evidence_kind") == "ban" else
+                               ("mention", "text") if row.get("evidence_kind") == "comment" else _CATEGORY[category]), []
+            else:
+                said, names = _decide(p, path, lines or [], row)
+            row["use"], row["use_reason"] = said
+            if names:
+                waits.append((row, path, [n for n, _ in names]))
+    _follow(waits, places, files_read, lines_of)
+    for items in by_file.values():
+        for _, row in items:
+            if row["use_reason"] == "assigned":                         # no reader found: the file does not settle it
+                row["use"], row["use_reason"] = "not_established", "field"
+    _only_defined(by_file)
+    counts: dict[str, dict[str, int]] = {}
+    totals = {"use": 0, "mention": 0, "not_established": 0}
+    for items in by_file.values():
+        for _, row in items:
+            totals[row["use"]] += 1
+            if row["use"] != "use":
+                part = counts.setdefault(row["use"], {})
+                part[row["use_reason"]] = part.get(row["use_reason"], 0) + 1
+    return {"meaning": USE_MEANING, "occurrences": totals,
+            "reasons": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
+
+
+USE_MEANING = ("use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a "
+               "setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what "
+               "it does instead; not_established: the file does not settle it")
+
+
+def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str, _Places | None],
+            files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> None:
+    """A constant or a table is a use where a call that operates reads its name, in its own file or,
+    for a name of eight letters or more, in another."""
+    read: dict[str, str] = {}
+    wanted: set[str] = set()
+    for row, path, names in waits:
+        p = places[path]
+        said = {_read_as(p, n) and ("not_established" if _given_twice(p, n) else _read_as(p, n))   # type: ignore[arg-type]
+                for n in names}
+        _settle(row, said)
+        if row["use"] != "use":
+            wanted |= {n for n in names if len(n) >= 8}
+    if not wanted:
+        return
+    for path in files_read:
+        ext = pathname.suffix(path).lower()
+        if ext not in _LABEL_CODE:
+            continue
+        p = places.get(path)
+        if p is None:
+            lines = lines_of(path)
+            if lines is None:
+                continue
+            text = "\n".join(lines)
+            if not any(n in text for n in wanted):
+                continue
+            p = _Places(text, ext)
+        for n in wanted:
+            if read.get(n) != "option" and n in p.bare:
+                said = _read_as(p, n)
+                if said:
+                    read[n] = max(said, read.get(n, said), key=("not_established", "use", "option").index)
+    for row, _, names in waits:
+        if row["use"] == "use":
+            continue
+        _settle(row, {read.get(n, "") for n in names})
+
+
+def _settle(row: dict[str, Any], said: set[str]) -> None:
+    """What the reads of a constant's name say of it. An operation that reads a table takes one of its
+    names; only a setting (`algorithms=ALGS`) takes them all."""
+    if "option" in said or "use" in said and row["use_reason"] in ("constant", "assigned"):
+        row["use"], row["use_reason"] = "use", "constant_of_an_operation"
+    elif said - {""}:
+        row["use"], row["use_reason"] = "not_established", row["use_reason"]
+
+
+def _only_defined(by_file: dict[str, list[tuple[str, dict[str, Any]]]]) -> None:
+    """A function named after an operation of the family, in a file with no other line of it that is
+    a use: its body may do the operation under another name, so the file does not settle it."""
+    for items in by_file.values():
+        rows = [r for c, r in items if c == "source_code"]
+        used = {r.get("algorithm") for r in rows if r["use"] != "mention"}
+        for row in rows:
+            if row["use_reason"] == "declaration" and row.get("evidence_kind") != "import" and row.get("algorithm") not in used:
+                if set(w for part in _split(str(row.get("excerpt", ""))) for w in _words_of(part)) & (_KEYED | {"generate", "keygen", "gen"}):
+                    if "{" in str(row.get("excerpt", "")) or str(row.get("excerpt", "")).rstrip().endswith(":"):
+                        row["use"], row["use_reason"] = "not_established", "defines_an_operation"
