@@ -69,6 +69,7 @@ mod tests063v;
 mod tests063z;
 mod tests063b_1031;
 mod tests063c_1031;
+mod tests063d_1031;
 mod tests063b_1056;
 pub mod keycalls;
 pub mod keygen;

@@ -429,6 +429,9 @@ const EXPORTS: &[&str] = &["export", "marshal", "serialize"];
 const FORMS: &[&str] = &["array", "base64", "bin", "blob", "buffer", "bytes", "der", "hex", "json", "jwk", "jwks", "mpint", "name", "nid", "oid", "pem", "slice", "str", "string", "text"];
 const RECORDS: &[&str] = &["attribute", "attributes", "capabilities", "capability", "descriptor", "entry", "info", "mechanism", "mechanisms"];
 const CHOSEN_BY: &[&str] = &["attribute", "attributes", "curve", "curves", "scheme", "schemes", "suite"];
+/// An object that only names an algorithm or holds its parameters: `RSA_SignMechanism(...)`, `MlDsaConstants mode(m)`.
+const ONLY_NAMES: &[&str] = &["algorithm", "algorithms", "constants", "identifier", "mechanism", "mechanisms", "oid"];
+const ONLY_NAMES_CPP: &[&str] = &["algorithm", "algorithms", "constants", "identifier", "info", "mechanism", "mechanisms", "mode", "oid", "parameters", "params", "traits"];
 const LOOKUPS: &[&str] = &["by", "create", "find", "for", "from", "get", "lookup", "new", "of", "parse", "try", "value"];
 const NUMBERED: &[&str] = &["message", "msg", "packet"];
 const CHECKS: &[&str] = &["check", "ensure", "valid", "validate"];
@@ -755,7 +758,8 @@ fn turns(segments: &[&str], words: &[String], ext: &str) -> Option<&'static str>
     if any_in(&words[rest..], EXPORTS) {
         return Some("accessor"); // sign_export_private_key(...)
     }
-    if (rest.max(1)..n).any(|i| words[i] == "to" && is_in(FORMS, word(i + 1))) {
+    let written = is_in(KEYED, first) && !any_in(words, KEY_WORDS) && !has("signature"); // encryptMD5ToString(data): it encrypts, and writes the result
+    if !written && (rest.max(1)..n).any(|i| words[i] == "to" && is_in(FORMS, word(i + 1))) {
         return Some("accessor"); // ed25519_signature_to_blob(sig)
     }
     if (1..n).any(|i| matches!(word(i), "from" | "into" | "as") && matches!(word(i - 1), "type" | "types" | "nid" | "oid" | "id" | "alg" | "algorithm" | "name" | "kind")) {
@@ -787,6 +791,9 @@ fn turns(segments: &[&str], words: &[String], ext: &str) -> Option<&'static str>
     if go && matches!(segments[0], "io" | "binary" | "bufio" | "bytes") {
         return Some("");
     }
+    if (go || ext == "go") && segments.len() > 1 && last.strip_prefix("Sum").is_some_and(|r| r.bytes().all(|c| c.is_ascii_digit())) {
+        return Some("use"); // sha1.Sum(data), sha256.Sum256(data)
+    }
     if go && first == "from" && has("key") && !any_in(words, FORMS) && !any_in(words, &["raw", "seed", "pkcs1", "pkcs8"]) {
         return Some("cast"); // fromRsaPublicKey(key): a key written as a JWK
     }
@@ -800,7 +807,9 @@ fn turns(segments: &[&str], words: &[String], ext: &str) -> Option<&'static str>
     }
     if segments.len() > 1 && is_in(LOOKUPS, first) && capital(segments[segments.len() - 2]) {
         let owner = words_of(segments[segments.len() - 2]);
-        if owner.last().is_some_and(|w| is_in(CHOSEN_BY, w)) || owner.ends_with(&["parameter".into(), "set".into()]) {
+        if owner.last().is_some_and(|w| is_in(CHOSEN_BY, w)) || owner.ends_with(&["parameter".into(), "set".into()])
+            || !has("instance") && owner.last().is_some_and(|w| is_in(ONLY_NAMES_CPP, w))
+        {
             return Some(""); // EcCurve::from_oid(oid), RsaAttributes::parse(...)
         }
     }
@@ -1169,6 +1178,9 @@ impl<'a> Places<'a> {
     fn does(&self, name: (i64, i64)) -> &'static str {
         let segments = self.segments(name.0, name.1);
         let verb = verb(&segments, self.ext());
+        if verb == "use" && self.names_only(segments[segments.len() - 1]) {
+            return ""; // RSA_SignMechanism(CKM_RSA_PKCS): what it holds is used elsewhere, or not
+        }
         if verb != "use" || self.by_name.get() {
             return verb;
         }
@@ -1182,6 +1194,12 @@ impl<'a> Places<'a> {
             }
         }
         self.settled(said)
+    }
+
+    /// Whether the call only makes an object that holds a name or parameters.
+    fn names_only(&self, name: &str) -> bool {
+        (cpp(self.ext()) || matches!(self.ext(), ".py" | ".cs" | ".kt" | ".kts")) && capital(name) && !upper(name)
+            && words_of(name).last().is_some_and(|w| is_in(if cpp(self.ext()) { ONLY_NAMES_CPP } else { ONLY_NAMES }, w))
     }
 
     fn settled(&self, said: &'static str) -> &'static str {
@@ -1251,8 +1269,12 @@ impl<'a> Places<'a> {
             return ("mention", "comparison");
         }
         let word = self.word_before(a);
-        if word == "in" && split(self.cut(self.statement(a), a)).first() == Some(&"for") {
-            return ("not_established", "table");
+        if word == "in" {
+            let before = split(self.cut(self.statement(a), a));
+            let n = before.len();
+            if before.first() == Some(&"for") || before[n.saturating_sub(4)..n.saturating_sub(1)].contains(&"for") {
+                return ("not_established", "table"); // x for x in (A, B)
+            }
         }
         if matches!(word, "case" | "when") {
             return self.branch(b, names.is_some());
@@ -1422,7 +1444,7 @@ impl<'a> Places<'a> {
         while around >= 0 && self.char(around) != b'{' {
             around = self.opener(around);
         }
-        if around < 0 || self.ext() == ".go" && self.cut(self.statement(around), around).contains("(type)") {
+        if around < 0 {
             return mention;
         }
         let (mut i, close, mut ends) = (b, self.close(around), 0);
@@ -2311,7 +2333,7 @@ fn made_with(p: &Places, name: &str, opener: i64) -> &'static str {
         "" => false,
         "material" if any_in(&words, &["sig", "enc", "signature", "encrypted"]) => true,
         "param" | "params" | "parameter" | "parameters" if given == [""] => true,
-        w => is_in(PARTS, w) || cpp(p.ext()) && given.len() == 1 && given[0].contains("*this"),
+        w => is_in(PARTS, w) || is_in(if cpp(p.ext()) { ONLY_NAMES_CPP } else { ONLY_NAMES }, w) || cpp(p.ext()) && given.len() == 1 && given[0].contains("*this"),
     };
     if empty { "not_established" } else { "use" }
 }
@@ -2385,7 +2407,7 @@ fn named(p: &Places, start: i64, word: &str, name: &str, in_test: bool) -> &'sta
 
 /// What creating a value of this type is: a point or a message is no key.
 fn made(name: &str) -> &'static str {
-    if words_of(name).last().is_some_and(|w| is_in(PARTS, w)) { "not_established" } else { "use" }
+    if words_of(name).last().is_some_and(|w| is_in(PARTS, w) || is_in(ONLY_NAMES_CPP, w)) { "not_established" } else { "use" }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2412,6 +2434,9 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
     }
     if p.word_before(start) == "new" {
         return (made_with(p, last, opener), "creates");
+    }
+    if held == count - 1 && p.names_only(last) {
+        return ("not_established", "creates");
     }
     if matches!(last, "begin" | "end") && p.pieces(opener) == [""] && cpp(p.ext()) {
         return ("not_established", "unknown_function");
@@ -2583,6 +2608,64 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
     (("not_established", if by_name.0 != "use" { by_name.1 } else { "unknown_function" }), vec![])
 }
 
+/// A row of the hash and cipher section (`symuse`), whose name is already resolved to a library. A name that stands for a
+/// value is read in its place, as a public-key name is.
+fn of_symmetric(p: &Places, start: i64, end: i64, how: &str, row: &Map<String, Value>, names: &mut Names) -> Said {
+    let mut said: Vec<(Said, Names)> = vec![];
+    let field = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("");
+    let places = |text: &str, word: &str| -> Vec<i64> {
+        let (mut out, mut at) = (vec![], start as usize);
+        while !word.is_empty() && let Some(i) = text.as_bytes().get(at..end as usize).and_then(|t| memchr::memmem::find(t, word.as_bytes())) {
+            out.push((at + i) as i64);
+            at += i + 1;
+        }
+        out
+    };
+    if how == "configured" {
+        // "aes128-ctr", quoted whole
+        for at in places(&p.low, &field("named").to_lowercase()) {
+            if let Some((a, b)) = p.f.string_at(at as usize) {
+                let mut given = vec![];
+                let s = of_string(p, a, b, &mut given, at as usize);
+                said.push((s, given));
+            }
+        }
+    } else {
+        let word = split(field("symbol")).last().copied().unwrap_or("");
+        for at in places(&p.f.bare, word) {
+            let to = at + word.len() as i64;
+            if at > 0 && p.word(at - 1) || to >= p.len() || p.word(to) {
+                continue;
+            }
+            let mut given = vec![];
+            let chain = p.chain(at);
+            let mut here = p.goes(chain.0, chain.1, None, 0);
+            if here.0 != "use" {
+                here = of_name(p, at, word, &mut given, row.get("in_test_code").and_then(Value::as_bool).unwrap_or(false));
+            }
+            if here.0 != "use" && given.iter().any(|n| called_here(p, &n.0)) {
+                (here, given) = (("use", "callback"), vec![]); // digest = hashlib.sha256, then digest(data)
+            }
+            said.push((here, given));
+        }
+    }
+    let Some(best) = said.iter().map(|s| s.0).min_by_key(|s| rank(*s).0) else { return ("not_established", "not_settled") };
+    let given = said.into_iter().find(|s| rank(s.0).0 == rank(best).0).unwrap().1;
+    if best.0 == "mention" && matches!(best.1, "constant" | "table" | "assigned" | "choices" | "passed_on") {
+        let any = !given.is_empty();
+        names.extend(given);
+        if how == "selected" {
+            return ("not_established", if any { best.1 } else { "function_value" }); // {"sha256": sha256}: the function itself, whoever calls it
+        }
+    }
+    best
+}
+
+/// Whether the file calls what this name holds.
+fn called_here(p: &Places, name: &str) -> bool {
+    p.f.bare.match_indices(&format!("{name}(")).any(|(i, _)| !p.word(i as i64 - 1) && !is_in(FUNCTION_WORD, p.word_before(i as i64)))
+}
+
 /// What this row's words do on their line, and the names their value is given to.
 fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map<String, Value>, closed: bool) -> (Said, Names) {
     let plain = |s: Said| (s, vec![]);
@@ -2603,14 +2686,30 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if kind == Some("import") {
         return plain(("mention", "declaration"));
     }
+    // A row of the hash and cipher section.
+    let how = row.get("how").and_then(Value::as_str).filter(|_| row.contains_key("symbol"));
+    if how == Some("call") {
+        return plain(("use", "operation"));
+    }
+    if how.is_some() && row["symbol"].as_str().is_some_and(|s| s.starts_with("setting ")) {
+        return plain(("use", "setting"));
+    }
     let Some(line) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else {
         return plain(("not_established", "not_settled"));
     };
+    if how.is_some() && p.is_none() {
+        return plain(("not_established", "not_settled"));
+    }
     let Some(p) = p else { return plain(of_setting(path, ext, &lines[line - 1], row)) };
     let (start, end) = p.f.span(line - 1);
     let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
     if family.is_empty() || end - start > LONGEST_LINE {
         return plain(("not_established", "not_settled"));
+    }
+    if let Some(how) = how {
+        let mut names = vec![];
+        let said = of_symmetric(p, start as i64, end as i64, how, row, &mut names);
+        return (said, names);
     }
     let found = hits(&p.f.text, &p.low, start, end, family);
     if !found.is_empty() && found.iter().all(|h| *h < 0) {
@@ -2802,6 +2901,13 @@ fn settle(reason: &'static str, said: &[&str], placed: bool) -> Option<Said> {
     }
 }
 
+/// The same label on the rows of the hash and cipher section, after they are made; the counts beside them.
+pub fn label_symmetric(section: &mut Value, files_read: &[String], files_skipped: &[String], root: &Path) {
+    let mut rows = Map::from_iter([("symmetric".to_string(), section["places"].take())]);
+    section["use_counts"] = label(&mut rows, files_read, files_skipped, root);
+    section["places"] = rows["symmetric"].take();
+}
+
 /// Set `use` and `use_reason` on every located row, and give the counts.
 /// `files_skipped` gives the component files (.vue and the like) that may read a constant.
 pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_skipped: &[String], root: &Path) -> Value {
@@ -2827,7 +2933,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     let answers: Vec<Vec<Answer>> = crate::text::par_map(&paths, |path| {
         let items = &by_file[index[path]].1;
         let ext = suffix_lower(path);
-        let lines = items.iter().any(|(c, _)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline")).then(|| read(path)).flatten();
+        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && evidence_ref[c][*i]["how"] != "call").then(|| read(path)).flatten();
         let p = lines.as_ref().filter(|_| label_code(&ext)).map(|l| Places::new(&l.join("\n"), &ext, path, &tree));
         let mut known = HashMap::new();
         items.iter().map(|(cat, i)| {

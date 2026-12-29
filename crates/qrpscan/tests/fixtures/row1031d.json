@@ -538,6 +538,97 @@
    ]
   ]
  },
+ "writes_result": {
+  "files": {
+   "A.java": "class A {\n    static String encryptMD5ToString(String s) {\n        return hex(encryptMD5(s.getBytes()));\n    }\n    static byte[] encryptMD5(byte[] b) throws Exception {\n        return MessageDigest.getInstance(\"MD5\").digest(b);\n    }\n    String f(String s) {\n        return encryptMD5ToString(s);\n    }\n}\n"
+  },
+  "file": "A.java",
+  "line": 9,
+  "family": "MD5",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "writes_result_twin": {
+  "files": {
+   "a.c": "void f(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    s = rsa_signature_to_string(sig);\n}\n"
+  },
+  "file": "a.c",
+  "line": 3,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ]
+ },
+ "go_key_type": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto\"\n\t\"crypto/rsa\"\n)\n\nfunc f(k any, d, s []byte) (name string, err error) {\n\tswitch pub := k.(type) {\n\tcase *rsa.PublicKey:\n\t\terr = rsa.VerifyPKCS1v15(pub, crypto.SHA256, d, s)\n\t}\n\treturn\n}\n"
+  },
+  "file": "a.go",
+  "line": 10,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "branch"
+   ]
+  ]
+ },
+ "go_key_type_twin": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto\"\n\t\"crypto/rsa\"\n)\n\nfunc f(k any, d, s []byte) (name string, err error) {\n\tswitch pub := k.(type) {\n\tcase *rsa.PublicKey:\n\t\tname = \"RSA\"\n\t}\n\treturn\n}\n"
+  },
+  "file": "a.go",
+  "line": 10,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "comparison"
+   ]
+  ]
+ },
+ "key_method": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nrsa_key = load()\ns = rsa_key.sign(data, pad, h)\n"
+  },
+  "file": "a.py",
+  "line": 3,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "key_method_twin": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nfrom keys import load\nrsa_key = load()\ns = rsa_key.sign(data)\n",
+   "keys.py": "class K:\n    def sign(self, data):\n        return self.agent.ask(data)\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
  "sym_call": {
   "files": {
    "a.py": "import hashlib\nimport hmac\nd = hashlib.sha256(b).digest()\n"

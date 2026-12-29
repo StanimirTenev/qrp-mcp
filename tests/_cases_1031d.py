@@ -16,6 +16,7 @@ M, U, N = "mention", "use", "not_established"
 JS = "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n"
 PY = "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n"
 KT = "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n"
+GO_TYPE = "package a\n\nimport (\n\t\"crypto\"\n\t\"crypto/rsa\"\n)\n\nfunc f(k any, d, s []byte) (name string, err error) {\n\tswitch pub := k.(type) {\n\tcase *rsa.PublicKey:\n\t\t%s\n\t}\n\treturn\n}\n"
 CIPHERS = "import hashlib\nimport hmac\n"
 
 
@@ -79,6 +80,14 @@ CASES = {
     "holds_mechanism_cpp": ({"a.cpp": "void f() {\n    auto m = RSA_SignMechanism(CKM_RSA_PKCS);\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n"}, "a.cpp", 2, "RSA", N),
     "holds_mechanism_cpp_twin": ({"a.cpp": "void f() {\n    RSA_sign(NID_sha256, m, 32, s, &n, k);\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n"}, "a.cpp", 2, "RSA", U),
     "holds_constants_cpp": ({"a.cpp": "void f() {\n    MlDsaConstants mode(m);\n    OQS_SIG *s = OQS_SIG_new(OQS_SIG_alg_ml_dsa_65);\n}\n"}, "a.cpp", 2, "ML-DSA", N),
+    # After round 1: an operation that writes its result as text, and a branch by the key's type
+    "writes_result": ({"A.java": "class A {\n    static String encryptMD5ToString(String s) {\n        return hex(encryptMD5(s.getBytes()));\n    }\n    static byte[] encryptMD5(byte[] b) throws Exception {\n        return MessageDigest.getInstance(\"MD5\").digest(b);\n    }\n    String f(String s) {\n        return encryptMD5ToString(s);\n    }\n}\n"}, "A.java", 9, "MD5", U),
+    "writes_result_twin": ({"a.c": "void f(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    s = rsa_signature_to_string(sig);\n}\n"}, "a.c", 3, "RSA", M),
+    "go_key_type": ({"a.go": GO_TYPE % "err = rsa.VerifyPKCS1v15(pub, crypto.SHA256, d, s)"}, "a.go", 10, "RSA", N),
+    "go_key_type_twin": ({"a.go": GO_TYPE % 'name = "RSA"'}, "a.go", 10, "RSA", M),
+    "key_method": ({"a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nrsa_key = load()\ns = rsa_key.sign(data, pad, h)\n"}, "a.py", 3, "RSA", U),
+    "key_method_twin": ({"a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nfrom keys import load\nrsa_key = load()\ns = rsa_key.sign(data)\n",
+                         "keys.py": "class K:\n    def sign(self, data):\n        return self.agent.ask(data)\n"}, "a.py", 4, "RSA", N),
     # The hash and cipher section
     "sym_call": (*_sym(CIPHERS + "d = hashlib.sha256(b).digest()\n", 3, "SHA-256"), U),
     "sym_option": (*_sym(CIPHERS + "m = make(b, digestmod=hashlib.sha256)\n", 3, "SHA-256"), U),

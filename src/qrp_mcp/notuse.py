@@ -504,7 +504,8 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     keyed = max([i for i, w in enumerate(words) if w in _KEYED] or [-1])
     if any(w in _EXPORTS and i > keyed for i, w in enumerate(words)):
         return "accessor"                                           # sign_export_private_key(...)
-    if any(w == "to" and i and i > keyed and words[i + 1:i + 2] and words[i + 1] in _FORMS for i, w in enumerate(words)):
+    written = words[0] in _KEYED and not set(words) & (_KEY_WORDS | {"signature"})      # encryptMD5ToString(data): it encrypts, and writes the result
+    if any(w == "to" and i and i > keyed and words[i + 1:i + 2] and words[i + 1] in _FORMS for i, w in enumerate(words)) and not written:
         return "accessor"                                           # ed25519_signature_to_blob(sig)
     if any(w in ("from", "into", "as") and words[i - 1] in ("type", "types", "nid", "oid", "id", "alg", "algorithm", "name", "kind")
            for i, w in enumerate(words) if i):
@@ -1035,7 +1036,7 @@ class _Places:
         around = self.f.opener(b)
         while around >= 0 and self.bare[around] != "{":
             around = self.f.opener(around)
-        if around < 0 or self.ext == ".go" and "(type)" in self.bare[self.statement(around):around]:
+        if around < 0:
             return "mention", "comparison"
         i, close, ends = b, self.close(around), 0
         while i < close:                                                # over the label and the labels it shares the branch with

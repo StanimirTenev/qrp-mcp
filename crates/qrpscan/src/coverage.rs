@@ -536,6 +536,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
         let generators = doc["randomness"]["calls"].as_array().cloned().unwrap_or_default();
         let mut section = crate::symuse::section(&read, text, &generators);
         section["places"].as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
+        crate::notuse::label_symmetric(&mut section, files_read, &r.skipped_files, root);
         doc["symmetric"] = section;
         if let Some(what) = doc["coverage"]["claims"]["out_of_scope_by_design"]["what"].as_array_mut() {
             what.retain(|w| !["symmetric ciphers", "hashes and MACs", "key derivation"].iter().any(|s| w.as_str().is_some_and(|w| w.starts_with(s))));

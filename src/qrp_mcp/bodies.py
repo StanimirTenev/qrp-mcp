@@ -69,6 +69,8 @@ _DEFINES = frozenset({"def", "function", "fun", "class"})
 _TYPED = ("rs", "js", "py", "kt")          # a type's functions are looked for in the files that define the type
 # Modular exponentiation by the language's own big numbers.
 _POWERS = ("modpow", "powm", "modexp", "expmod", "exptmod")
+_WITH_A_KEY = ("sign", "verif", "crypt", "exchange", "derive", "encaps", "decaps", "unwrap")
+_NO_KEYS = ("hashlib", "hmac", "secrets")          # libraries without keys: an object of theirs signs nothing
 
 def _unversioned(path: str) -> str:
     """A Go module's path without its major version: github.com/golang-jwt/jwt/v5."""
@@ -616,7 +618,18 @@ class Tree:
         if known and (lang != "c" or parts[-1] in _C_NAMES or not self.defined(lang, parts[-1])):
             return "use"
         said = self.body(parts, path, lang, _DEEP)
+        if not said and not known and self._of_the_import(parts, path, lang):
+            return "use"
         return "use" if known and said == "open" else "open" if known and said == "idle" else said or "open"
+
+    def _of_the_import(self, parts: list[str], path: str, lang: str) -> bool:
+        """Python and JavaScript write no types: `rsa_key.sign(data)` in a file that imports a known library with keys, where
+        the tree has no function of that name, is that library's."""
+        if lang not in ("py", "js") or len(parts) < 2 or not any(w in parts[-1].lower() for w in _WITH_A_KEY):
+            return False
+        of = self._imported(path, lang)
+        return parts[0] not in of and any(m.split(".")[0] not in _NO_KEYS and self._of_library(m, *((_PY_ROOTS, ".") if lang == "py" else (_JS_ROOTS, "/")))
+                                          for m in of.values() if isinstance(m, str))
 
     def reaches(self, parts: list[str], path: str, ext: str) -> bool:
         """Whether a call whose name says nothing is a function of the tree that reaches a known operation."""
@@ -705,9 +718,9 @@ class Tree:
 
 
 def _minified(text: str, at: int) -> bool:
-    start = text.rfind("\n", 0, at) + 1
-    end = text.find("\n", at)
-    return (end if end >= 0 else len(text)) - start > _MINIFIED
+    far = _MINIFIED + 1                                                 # no line's end within reach is answer enough
+    start, end = text.rfind("\n", max(0, at - far), at), text.find("\n", at, at + far)
+    return (end if end >= 0 else min(len(text), at + far)) - (start + 1 if start >= 0 else max(0, at - far)) > _MINIFIED
 
 
 def _stem(path: str) -> str:

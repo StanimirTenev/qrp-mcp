@@ -7,7 +7,8 @@
 //! `use`; one that computes itself is `own`; one that was read whole and does neither is `idle`; where
 //! definitions differ, or something in it cannot be followed, and anywhere else: `open`.
 //!
-//! C and C++, Go, Rust, Java and C#. The text is first made ASCII, one byte for one character, so that
+//! C and C++, Go, Rust, Java, C#, JavaScript and TypeScript, Python and Kotlin. A function on a line of more than
+//! 2,000 characters (a minified file) has no body here: `open`. The text is first made ASCII, one byte for one character, so that
 //! every length here is the one Python counts.
 
 use std::collections::{HashMap, HashSet};
@@ -23,6 +24,7 @@ pub const ROOTS: &str = include_str!("../rules/operation_roots.json");
 const DEEP: usize = 3;
 const MOST: usize = 40;
 const LONGEST: usize = 60_000;
+const MINIFIED: usize = 2_000;
 const SPACE: [char; 4] = [' ', '\t', '\r', '\n'];
 const NO_CALL: &[&str] = &[
     "if", "for", "while", "switch", "catch", "foreach", "using", "lock", "synchronized", "fixed", "return", "sizeof", "defined", "match", "loop", "else", "do",
@@ -34,6 +36,24 @@ const GO_BUILT_IN: &[&str] = &[
     "string", "byte", "rune", "error", "bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr", "float32",
     "float64",
 ];
+/// What the language itself brings and that is no cryptography, in the languages where every function may be a method.
+const PY_BUILT_IN: &[&str] = &[
+    "abs", "all", "any", "ascii", "bin", "bool", "bytearray", "bytes", "callable", "chr", "dict", "divmod", "enumerate", "filter", "float", "format",
+    "frozenset", "getattr", "hasattr", "hex", "id", "int", "isinstance", "issubclass", "iter", "len", "list", "map", "max", "memoryview", "min", "next",
+    "object", "oct", "ord", "print", "range", "repr", "reversed", "round", "set", "setattr", "slice", "sorted", "str", "sum", "super", "tuple", "type",
+    "vars", "zip", "if", "while", "for", "return", "assert", "not", "and", "or", "in", "is", "lambda", "with", "except", "elif", "yield", "await", "del",
+    "raise", "else", "pow",
+];
+const JS_BUILT_IN: &[&str] = &[
+    "parseInt", "parseFloat", "isNaN", "isFinite", "String", "Number", "Boolean", "BigInt", "Symbol", "Array", "Object", "Uint8Array", "Error", "TypeError",
+    "RangeError", "require", "super", "await", "yield", "async", "of", "typeof", "void", "encodeURIComponent", "decodeURIComponent", "atob", "btoa",
+];
+const KT_BUILT_IN: &[&str] = &[
+    "println", "print", "require", "requireNotNull", "check", "checkNotNull", "error", "listOf", "mutableListOf", "arrayOf", "setOf", "mapOf", "byteArrayOf",
+    "intArrayOf", "ByteArray", "IntArray", "String", "when", "lazy", "super", "this", "init",
+];
+const JS_HEADS: &[&str] = &["Math", "JSON", "Object", "Array", "Number", "String", "console"];
+const DEFINES: [&str; 4] = ["class", "def", "fun", "function"];
 /// Modular exponentiation by the language's own big numbers.
 const POWERS: [&str; 5] = ["modpow", "powm", "modexp", "expmod", "exptmod"];
 
@@ -47,6 +67,10 @@ struct Roots {
     packages: Vec<String>,
     classes: HashSet<String>,
     cs_classes: HashSet<String>,
+    cs_names: HashSet<String>,
+    python: Vec<String>,
+    js: Vec<String>,
+    js_globals: HashSet<String>,
     families: HashSet<String>,
 }
 
@@ -67,6 +91,10 @@ fn roots() -> &'static Roots {
             packages: list("java"),
             classes: set("java_classes"),
             cs_classes: set("cs_classes"),
+            cs_names: set("cs_names"),
+            python: list("python"),
+            js: list("js"),
+            js_globals: set("js_globals"),
             families: set("families"),
         }
     })
@@ -82,6 +110,18 @@ struct Re {
     java_import: Regex,
     rs_type: Regex,
     builds: Regex,
+    py: Regex,
+    kt: Regex,
+    js_head: Regex,
+    js_given: Regex,
+    js_arrow: Regex,
+    js_import: Regex,
+    js_require: Regex,
+    py_from: Regex,
+    py_import: Regex,
+    kt_import: Regex,
+    class: Regex,
+    py_power: Regex,
 }
 
 fn re() -> &'static Re {
@@ -98,6 +138,18 @@ fn re() -> &'static Re {
             java_import: r(r"(?m)^[ \t]*import[ \t]+(?:static[ \t]+)?([A-Za-z0-9_.]+)\.([A-Za-z0-9_]+|\*)[ \t]*;"),
             rs_type: r(r"\b(?:struct|enum|union|trait|type|for|impl(?:<[^<>{};]*>)?)[ \t]+([A-Za-z_][A-Za-z0-9_]*)"),
             builds: r(r"[A-Za-z0-9_\]]\{|\bnew\b|\breturn[ \t]+[|{(]*func\b"),
+            py: r(r"(?m)^[ \t]*(?:async[ \t]+)?def[ \t]+([A-Za-z_][A-Za-z0-9_]*)"),
+            kt: r(r"\bfun[ \t]+(?:<[^<>\n]*>[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_.<>?, ]*\.)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\("),
+            js_head: r(r"\)[ \t\r\n]*(?::[^{}();=\n]*)?\{"),
+            js_given: r(r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*[:=][ \t]*(?:async[ \t]+)?function\b[ \t]*\*?[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*)?[ \t]*\z"),
+            js_arrow: r(r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*[:=][ \t\r\n]*(?:async[ \t]+)?(?:\([^()]*\)|[A-Za-z_][A-Za-z0-9_]*)[ \t]*(?::[^=;(){}\n]*)?=>"),
+            js_import: r(r#"(?m)^[ \t]*(?:import|export)[ \t]+(?:type[ \t]+)?([^'"`;()=]*?)[ \t\r\n]*\bfrom[ \t]*['"]([^'"\n]+)['"]"#),
+            js_require: r(r#"\b(?:const|let|var|import)[ \t]+([A-Za-z_][A-Za-z0-9_]*|\{[^{}]*\})[ \t]*=[ \t]*(?:await[ \t]+import|(?:[A-Za-z_][A-Za-z0-9_]*[ \t]*\([ \t]*)?require)[ \t]*\([ \t]*['"]([^'"\n]+)['"]"#),
+            py_from: r(r"(?m)^[ \t]*from[ \t]+([A-Za-z0-9_.]+)[ \t]+import[ \t]+(\([^()]*\)|[^\n#;(]+)"),
+            py_import: r(r"(?m)^[ \t]*import[ \t]+([A-Za-z0-9_., \t]+)"),
+            kt_import: r(r"(?m)^[ \t]*import[ \t]+([A-Za-z0-9_.]+)\.([A-Za-z0-9_]+|\*)(?:[ \t]+as[ \t]+([A-Za-z0-9_]+))?[ \t]*;?[ \t]*$"),
+            class: r(r"\b(?:class|object|interface)[ \t]+([A-Za-z_][A-Za-z0-9_]*)"),
+            py_power: r(r"pow\((?:[^(),]|\([^()]*\))*,(?:[^(),]|\([^()]*\))*,"),
         }
     })
 }
@@ -109,6 +161,9 @@ fn lang_of(ext: &str) -> Option<&'static str> {
         ".rs" => "rs",
         ".java" => "java",
         ".cs" => "cs",
+        ".py" => "py",
+        ".kt" | ".kts" => "kt",
+        ".js" | ".mjs" | ".cjs" | ".jsx" | ".ts" | ".tsx" | ".mts" | ".cts" => "js",
         _ => return None,
     })
 }
@@ -180,10 +235,13 @@ fn definitions<'a>(text: &'a str, lang: &str) -> Vec<(&'a str, usize)> {
     match lang {
         "go" => return all(&re().go),
         "rs" => return all(&re().rs),
+        "py" => return all(&re().py),
+        "kt" => return all(&re().kt).into_iter().map(|(n, at)| (n, at - 1)).collect(),
         _ => {}
     }
-    let (b, mut out) = (text.as_bytes(), vec![]);
-    for m in re().head.find_iter(text) {
+    let (b, js) = (text.as_bytes(), lang == "js");
+    let mut out = if js { all(&re().js_arrow) } else { vec![] };
+    for m in (if js { &re().js_head } else { &re().head }).find_iter(text) {
         let stop = m.start().saturating_sub(3000);
         let (mut depth, mut open) = (0i64, None);
         for i in (stop..=m.start()).rev() {
@@ -209,8 +267,19 @@ fn definitions<'a>(text: &'a str, lang: &str) -> Vec<(&'a str, usize)> {
         while start > 0 && wordy(b[start - 1]) {
             start -= 1;
         }
-        let name = &text[start..end];
-        if !name.is_empty() && !b[start].is_ascii_digit() && !NO_CALL.contains(&name)
+        let mut name = &text[start..end];
+        let given = |from: usize| re().js_given.captures(&text[from..end]).map(|m| m.get(1).unwrap().as_str());
+        if js && matches!(name, "" | "function" | "async") {
+            name = given(end.saturating_sub(200)).unwrap_or(""); // exports.sign = function (key) {
+            if name.is_empty() {
+                continue;
+            }
+        } else if js && text[start.saturating_sub(12)..start].trim_end_matches([' ', '\t', '*']).ends_with("function")
+            && let Some(other) = given(start.saturating_sub(200)).filter(|g| *g != name)
+        {
+            out.push((other, i)); // sign: function sign2(key) {: both names
+        }
+        if !name.is_empty() && !name.as_bytes()[0].is_ascii_digit() && !NO_CALL.contains(&name)
             && !(lang == "c" && text[line_start(text, start)..start].trim_start_matches([' ', '\t']).starts_with('#'))
         {
             out.push((name, i));
@@ -224,13 +293,27 @@ fn definitions<'a>(text: &'a str, lang: &str) -> Vec<(&'a str, usize)> {
 
 /// The body that begins after `at`, its strings and comments blanked, or None where there is none.
 fn code_of(text: &str, at: usize, lang: &str, is_macro: bool) -> Option<String> {
+    if lang == "py" {
+        return python(text, at);
+    }
     let b = text.as_bytes();
     let find = |c: u8, from: usize| b.get(from..).and_then(|part| memchr::memchr(c, part)).map(|i| from + i);
     let (mut out, mut i, mut depth, mut round, mut began) = (String::new(), at, 0i64, 0i64, is_macro);
     if is_macro && b.get(i) == Some(&b'(') {
         i = find(b')', i)? + 1;
     }
-    while i < b.len() && out.len() < LONGEST {
+    let (js, kt) = (lang == "js", lang == "kt");
+    let mut short = js && at >= 2 && &b[at - 2..at] == b"=>"; // x => y(x), and Kotlin's fun f(x) = y(x)
+    if short {
+        while b.get(i).is_some_and(|c| blank(*c)) {
+            i += 1;
+        }
+        short = b.get(i) != Some(&b'{');
+        began = short;
+    }
+    // Python counts the pieces, not their characters: `$"` is one.
+    let mut doubled = 0;
+    while i < b.len() && out.len() - doubled < LONGEST {
         let (c, next) = (b[i], b.get(i + 1).copied().unwrap_or(0));
         if (c, next) == (b'/', b'/') {
             i = find(b'\n', i)?;
@@ -245,6 +328,17 @@ fn code_of(text: &str, at: usize, lang: &str, is_macro: bool) -> Option<String> 
             i = find(b'\n', i)?; // #if AT_LEAST(1, 1): no call of the body
             continue;
         }
+        if c == b'/' && js && regular(b, i) {
+            i = over_regular(b, i);
+            out.push('"');
+            continue;
+        }
+        if short {
+            if depth <= 0 && (matches!(c, b';' | b',' | b')' | b']' | b'}') || c == b'\n' && ends(b, i, &out)) {
+                return Some(out);
+            }
+            depth += matches!(c, b'(' | b'[' | b'{') as i64 - matches!(c, b')' | b']' | b'}') as i64;
+        }
         if c == b'\n' && is_macro {
             let mut back = i as i64 - 1;
             while back > at as i64 && b[back as usize] == b'\r' {
@@ -255,17 +349,34 @@ fn code_of(text: &str, at: usize, lang: &str, is_macro: bool) -> Option<String> 
             }
         }
         if matches!(c, b'"' | b'`') || c == b'\'' && (next == b'\\' || b.get(i + 2) == Some(&b'\'')) {
-            i += 1;
-            while i < b.len() && b[i] != c {
-                i += if b[i] == b'\\' && c != b'`' { 2 } else { 1 };
+            let from = i;
+            if kt && b[i..].starts_with(b"\"\"\"") {
+                i = memchr::memmem::find(b.get(i + 3..)?, b"\"\"\"")? + i + 6;
+            } else {
+                i += 1;
+                while i < b.len() && b[i] != c {
+                    i += if b[i] == b'\\' && (c != b'`' || js) { 2 } else { 1 };
+                }
+                i += 1;
             }
-            i += 1;
+            if (js || kt) && cut(text, from, i).contains("${") {
+                out.push('$'); // `${sign(x)}`: a call that is not read
+                doubled += 1;
+            }
             out.push('"');
             continue;
         }
         if !is_macro {
             if !began {
                 round += (c == b'(') as i64 - (c == b')') as i64;
+                if kt && round <= 0 && c == b'=' {
+                    (began, short) = (true, true);
+                    i += 1;
+                    continue;
+                }
+                if kt && round <= 0 && c == b'\n' && !matches!(first_of(b, i), b'{' | b'=' | b':') {
+                    return None; // an interface's function
+                }
                 if round <= 0 && (matches!(c, b';' | b'}') || c == b'\n' && lang == "go") {
                     return None; // a declaration
                 }
@@ -275,15 +386,117 @@ fn code_of(text: &str, at: usize, lang: &str, is_macro: bool) -> Option<String> 
                 i += 1;
                 continue;
             }
-            depth += (c == b'{') as i64 - (c == b'}') as i64;
-            if depth == 0 {
-                return Some(out);
+            if !short {
+                depth += (c == b'{') as i64 - (c == b'}') as i64;
+                if depth == 0 {
+                    return Some(out);
+                }
             }
         }
         out.push(c as char);
         i += 1;
     }
-    (is_macro && i >= b.len()).then_some(out)
+    ((is_macro || short) && i >= b.len()).then_some(out)
+}
+
+/// The next character that is no space, within 200, or 0.
+fn first_of(b: &[u8], at: usize) -> u8 {
+    b[at.min(b.len())..(at + 200).min(b.len())].iter().copied().find(|c| !blank(*c)).unwrap_or(0)
+}
+
+/// Whether the `/` begins a regular expression of JavaScript: where a value is expected.
+fn regular(b: &[u8], at: usize) -> bool {
+    let mut i = at;
+    while i > 0 && matches!(b[i - 1], b' ' | b'\t') {
+        i -= 1;
+    }
+    i == 0 || b"=(,:[!&|?{};\n".contains(&b[i - 1]) || b[..i].ends_with(b"return")
+}
+
+fn over_regular(b: &[u8], at: usize) -> usize {
+    let (mut i, mut inside) = (at + 1, false);
+    while i < b.len() && b[i] != b'\n' {
+        match b[i] {
+            b'\\' => i += 1,
+            b'[' => inside = true,
+            b']' => inside = false,
+            b'/' if !inside => return i + 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    at + 1
+}
+
+/// Whether the expression ends with this line: nothing before the line's end or after it carries on.
+fn ends(b: &[u8], at: usize, out: &str) -> bool {
+    let before = out[out.len().saturating_sub(40)..].trim_end_matches(SPACE).bytes().last();
+    before.is_some_and(|c| !b"=(,+-*/&|?:<>{[".contains(&c)) && !b".?:&|+-*/{=".contains(&first_of(b, at))
+}
+
+/// The body of the `def` whose parameters begin at `at`, its strings and comments blanked.
+fn python(text: &str, at: usize) -> Option<String> {
+    let b = text.as_bytes();
+    let head = &text[line_start(text, at)..at];
+    let indent = head.len() - head.trim_start_matches([' ', '\t']).len();
+    let (mut out, mut i, mut depth, mut began, mut block, mut doubled) = (String::new(), at, 0i64, false, true, 0);
+    while i < b.len() && out.len() - doubled < LONGEST {
+        let c = b[i];
+        if c == b'#' {
+            i = memchr::memchr(b'\n', &b[i..])? + i;
+            continue;
+        }
+        if matches!(c, b'"' | b'\'') {
+            let three = b[i..].starts_with(&[c, c, c]);
+            let close: &[u8] = if three { &[c, c, c] } else { &[c] };
+            let formatted = b[i.saturating_sub(2)..i].iter().any(|c| matches!(c, b'f' | b'F'));
+            let from = i;
+            i += close.len();
+            while i < b.len() && !b[i..].starts_with(close) && (three || b[i] != b'\n') {
+                i += if b[i] == b'\\' { 2 } else { 1 };
+            }
+            i += close.len();
+            if began {
+                if formatted && cut(text, from, i).contains('(') {
+                    out.push('$'); // f"{sign(x)}": a call that is not read
+                    doubled += 1;
+                }
+                out.push('"');
+            }
+            continue;
+        }
+        depth += matches!(c, b'(' | b'[' | b'{') as i64 - matches!(c, b')' | b']' | b'}') as i64;
+        if c == b'\n' && depth <= 0 && began {
+            let mut j = i + 1;
+            let k = loop {
+                // the next line that says something
+                let mut k = j;
+                while matches!(b.get(k), Some(b' ' | b'\t')) {
+                    k += 1;
+                }
+                if !matches!(b.get(k), Some(b'\n' | b'\r' | b'#')) {
+                    break k;
+                }
+                let Some(end) = memchr::memchr(b'\n', &b[k..]) else { return Some(out) };
+                j = k + end + 1;
+            };
+            if k >= b.len() || k - j <= indent || !block {
+                return Some(out);
+            }
+        }
+        if !began {
+            if c == b':' && depth <= 0 {
+                began = true;
+                let rest = cut(text, i + 1, i + 300);
+                block = rest.split('\n').next().unwrap_or("").split('#').next().unwrap_or("").trim_matches([' ', '\t', '\r']).is_empty(); // def f(x): return y
+            }
+            i += 1;
+            continue;
+        }
+        out.push(c as char);
+        i += 1;
+    }
+    (began && i >= b.len()).then_some(out)
 }
 
 /// Back from `end` to the bracket that opens what closes there, no further than 200.
@@ -343,7 +556,12 @@ fn calls(code: &str) -> (Vec<Vec<&str>>, bool) {
             }
         }
         parts.reverse();
-        if parts.last().is_some_and(|p| !NO_CALL.contains(p)) {
+        let defined = parts.len() == 1 && {
+            let start = parts[0].as_ptr() as usize - code.as_ptr() as usize;
+            let before = code[..start].trim_end_matches([' ', '\t', '\r', '\n', '*']);
+            DEFINES.contains(&&before[before.len() - before.bytes().rev().take_while(|c| wordy(*c)).count()..])
+        };
+        if parts.last().is_some_and(|p| !NO_CALL.contains(p)) && !defined {
             out.push(parts);
         }
     }
@@ -351,14 +569,32 @@ fn calls(code: &str) -> (Vec<Vec<&str>>, bool) {
 }
 
 /// Whether a body works on bits or modulo a number: two such operators or more.
-fn computes(code: &str) -> bool {
-    let (b, mut n) = (code.as_bytes(), 0);
+fn computes(code: &str, lang: &str) -> bool {
+    let (plain, mut n);
+    let mut code = code;
+    if lang == "py" {
+        plain = code.replace("\" %", "\" "); // "%s" % x: a text that is filled in
+        code = &plain;
+        // pow(m, e, n)
+        let mut at = 0;
+        n = 0;
+        while let Some(m) = re().py_power.find_at(code, at) {
+            let alone = m.start() == 0 || !(wordy(code.as_bytes()[m.start() - 1]) || code.as_bytes()[m.start() - 1] == b'.');
+            n += 2 * alone as i32;
+            at = if alone { m.end() } else { m.start() + 1 };
+        }
+    } else if lang == "kt" {
+        n = named(code).into_iter().filter(|w| matches!(*w, "xor" | "shl" | "shr" | "ushr")).count() as i32;
+    } else {
+        n = 0;
+    }
+    let b = code.as_bytes();
     for (i, c) in b.iter().enumerate() {
         if matches!(c, b'^' | b'%') {
             n += 1;
         } else if matches!(c, b'<' | b'>') && b.get(i + 1) == Some(c) && !(i > 0 && b[i - 1] == *c) {
             let mut at = i + 2;
-            while matches!(b.get(at), Some(b' ' | b'=')) {
+            while matches!(b.get(at), Some(b' ' | b'=' | b'>')) {
                 at += 1;
             }
             n += b.get(at).is_some_and(u8::is_ascii_digit) as i32;
@@ -391,6 +627,9 @@ fn writes(code: &str) -> bool {
     ["memcpy", "memset", "memmove"].iter().any(|w| code.contains(w))
 }
 
+/// A type's functions are looked for in the files that define the type.
+const TYPED: [&str; 4] = ["rs", "js", "py", "kt"];
+
 /// A definition: its file, where its parameters begin, whether it is a macro.
 type Def = (usize, usize, bool);
 /// Language, name, file (where that file defines it itself), what chose the definitions, how deep.
@@ -408,7 +647,7 @@ struct Index {
 struct Imported {
     /// The name a file uses -> the package or the crate.
     of: HashMap<String, String>,
-    /// Java: a class -> its packages.
+    /// Java and Kotlin: a class -> its packages.
     packages: HashMap<String, Vec<String>>,
 }
 
@@ -465,8 +704,10 @@ impl Tree {
             let found = crate::text::par_map(&files, |path| {
                 let lang = lang_of(&crate::preproc::suffix_lower(path)).unwrap();
                 let text = self.read(path);
-                let types: Vec<String> = if lang == "rs" { re().rs_type.captures_iter(&text).map(|m| m[1].to_string()).collect() } else { vec![] };
+                let class = if lang == "rs" { &re().rs_type } else { &re().class };
+                let types: Vec<String> = if TYPED.contains(&lang) { class.captures_iter(&text).map(|m| m[1].to_string()).collect() } else { vec![] };
                 let names: Vec<(String, usize, bool)> = definitions(&text, lang).into_iter()
+                    .filter(|(_, at)| !matches!(lang, "js" | "py" | "kt") || !minified(&text, *at))
                     .map(|(w, at)| (w.to_string(), at, lang == "c" && (text.as_bytes().get(at) != Some(&b'(') || defines_macro(&text, at, w.len()))))
                     .collect();
                 (lang, types, names)
@@ -512,8 +753,11 @@ impl Tree {
             let chosen = if outside { keep(&|f| last_of(dir_of(&self.files[f]), '/') == last) } else { vec![] };
             return (package, chosen);
         }
+        if matches!(lang, "js" | "py") {
+            return self.module(parts, path, lang, found);
+        }
         let capital = head.as_bytes().first().is_some_and(u8::is_ascii_uppercase);
-        if capital && lang != "rs" {
+        if capital && !TYPED.contains(&lang) {
             let stem = |f: usize| {
                 let file = last_of(&self.files[f], '/');
                 file.rfind('.').map_or(file, |i| &file[..i])
@@ -530,8 +774,49 @@ impl Tree {
         (String::new(), found.to_vec())
     }
 
+    /// Python and JavaScript: the definitions in the module a name is imported from, in this file, or of the class.
+    fn module(&self, parts: &[&str], path: &str, lang: &str, found: &[Def]) -> (String, Vec<Def>) {
+        let keep = |f: &dyn Fn(&str) -> bool| found.iter().filter(|d| f(&self.files[d.0])).copied().collect::<Vec<Def>>();
+        let (head, n) = (parts[0], parts.len());
+        if let Some(module) = self.imported(path, lang).of.get(head) {
+            let last = module_name(module, lang == "py", n > 1);
+            let near = keep(&|f| last.contains(&stem(f)));
+            let outside = if lang == "js" {
+                !module.starts_with(['.', '@', '~', '#', '/'])
+            } else {
+                let first = format!("{}/", module.split('.').next().unwrap_or(""));
+                let within = format!("/{first}");
+                !module.starts_with('.') && !self.files.iter().any(|p| p.ends_with(".py") && (p.starts_with(&first) || p.contains(&within)))
+            };
+            // A package from outside has no definition here.
+            return (module.clone(), if near.is_empty() && !outside { found.to_vec() } else { near });
+        }
+        let holder = if n > 1 { parts[n - 2] } else { "" };
+        if matches!(holder, "self" | "this" | "cls") {
+            let here = keep(&|f| f == path);
+            return (String::new(), if here.is_empty() { found.to_vec() } else { here });
+        }
+        if holder.as_bytes().first().is_some_and(u8::is_ascii_uppercase) {
+            let types = self.index().types.get(holder);
+            return (holder.to_string(), found.iter().filter(|d| types.is_some_and(|t| t.contains(&d.0))).copied().collect());
+        }
+        if n == 1 {
+            return (path.to_string(), keep(&|f| f == path)); // not imported: this file's, or nobody's we can see
+        }
+        (String::new(), found.to_vec())
+    }
+
     /// Go's own functions and the packages it comes with that are no cryptography: `len(x)`, `fmt.Errorf`.
     fn harmless(&self, parts: &[&str], path: &str, lang: &str) -> bool {
+        let of = match lang {
+            "py" => Some(PY_BUILT_IN),
+            "js" => Some(JS_BUILT_IN),
+            "kt" => Some(KT_BUILT_IN),
+            _ => None,
+        };
+        if let Some(of) = of {
+            return if parts.len() == 1 { of.contains(&parts[0]) } else { lang == "js" && JS_HEADS.contains(&parts[0]) };
+        }
         if lang != "go" {
             return false;
         }
@@ -573,6 +858,32 @@ impl Tree {
                     found.packages.entry(m[2].to_string()).or_default().push(m[1].to_string());
                 }
             }
+            "kt" => {
+                for m in re().kt_import.captures_iter(&text) {
+                    found.packages.entry(m.get(3).map_or(&m[2], |g| g.as_str()).to_string()).or_default().push(m[1].to_string());
+                }
+            }
+            "py" => {
+                for m in re().py_from.captures_iter(&text) {
+                    for (name, alias) in names_of(m[2].trim_matches(['(', ')'])) {
+                        let whole = format!("{}{}{name}", &m[1], if m[1].ends_with('.') { "" } else { "." });
+                        found.of.insert(if alias.is_empty() { name } else { alias }, whole);
+                    }
+                }
+                for m in re().py_import.captures_iter(&text) {
+                    for (name, alias) in names_of(&m[1]) {
+                        let first = name.split('.').next().unwrap_or("").to_string();
+                        if alias.is_empty() { found.of.insert(first.clone(), first) } else { found.of.insert(alias, name) };
+                    }
+                }
+            }
+            "js" => {
+                for m in re().js_import.captures_iter(&text).chain(re().js_require.captures_iter(&text)) {
+                    for (name, alias) in names_of(&m[1].replace(['{', '}'], ",").replace(':', " as ")) {
+                        found.of.insert(if alias.is_empty() { name } else { alias }, m[2].to_string());
+                    }
+                }
+            }
             _ => {}
         }
         let found = Arc::new(found);
@@ -597,7 +908,9 @@ impl Tree {
                     || !matches!(krate, "crate" | "self" | "super") && named_after(krate) && self.defined("rs", krate).is_empty()
                         && (found.of.contains_key(head) || head != head.to_ascii_uppercase() && small)
             }
-            "java" => {
+            "py" => found.of.get(head).is_some_and(|m| of_library(m, &r.python, '.')),
+            "js" => found.of.get(head).map_or_else(|| r.js_globals.contains(head), |m| of_library(m, &r.js, '/')),
+            "java" | "kt" => {
                 found.packages.get(head).is_some_and(|ps| ps.iter().any(|p| r.packages.iter().any(|k| p == k || p.strip_prefix(k.as_str()).is_some_and(|rest| rest.starts_with('.')))))
                     || r.classes.contains(head) && !found.packages.contains_key(head)
             }
@@ -610,7 +923,10 @@ impl Tree {
         if lang == "c" {
             return roots().c_names.contains(last) || roots().prefixes.iter().any(|p| last.starts_with(p.as_str()));
         }
-        if parts.len() == 1 && matches!(lang, "go" | "rs") && !self.imported(path, lang).of.contains_key(parts[0]) {
+        if lang == "cs" && roots().cs_names.contains(last) {
+            return true;
+        }
+        if parts.len() == 1 && matches!(lang, "go" | "rs" | "py" | "js") && !self.imported(path, lang).of.contains_key(parts[0]) {
             return false; // rsa(...): a function of that name, no package
         }
         // Builder::from_sha1_bytes: the call itself is no crate
@@ -650,10 +966,26 @@ impl Tree {
             return "use";
         }
         match (known, self.body(parts, path, lang, DEEP).0) {
+            (false, "") if self.of_the_import(parts, path, lang) => "use",
             (true, "open") => "use",
             (true, "idle") | (_, "") => "open",
             (_, said) => said,
         }
+    }
+
+    /// Python and JavaScript write no types: `rsa_key.sign(data)` in a file that imports a known library with keys, where the
+    /// tree has no function of that name, is that library's.
+    fn of_the_import(&self, parts: &[&str], path: &str, lang: &str) -> bool {
+        let low = parts[parts.len() - 1].to_ascii_lowercase();
+        if !matches!(lang, "py" | "js") || parts.len() < 2
+            || !["sign", "verif", "crypt", "exchange", "derive", "encaps", "decaps", "unwrap"].iter().any(|w| low.contains(w))
+        {
+            return false;
+        }
+        let (of, r) = (&self.imported(path, lang).of, roots());
+        !of.contains_key(parts[0]) && of.values().any(|m| {
+            !matches!(m.split('.').next(), Some("hashlib" | "hmac" | "secrets")) && if lang == "py" { of_library(m, &r.python, '.') } else { of_library(m, &r.js, '/') }
+        })
     }
 
     /// Whether a call whose name says nothing is a function of the tree that reaches a known operation.
@@ -702,18 +1034,21 @@ impl Tree {
             let low = last.to_ascii_lowercase();
             return verb == "use" || verb.is_empty() && !low.split("get").next().unwrap_or("").ends_with('_') && !low.contains("_get");
         }
-        verb == "use" && self.known(parts, path, lang) && (lang != "c" || self.defined(lang, last).is_empty())
+        (verb == "use" || verb.is_empty() && lang != "c" && computes_by_name(last)) && self.known(parts, path, lang) && (lang != "c" || self.defined(lang, last).is_empty())
     }
 
     fn reads(&self, code: &str, path: &str, lang: &'static str, deep: usize, given: &str) -> &'static str {
         let (mut made, mut unsettled) = calls(code);
+        let late = matches!(lang, "js" | "py" | "kt");
+        unsettled |= late && code.contains('$');
         if made.is_empty() {
             let word = code.trim_matches([' ', '\t', '\r', '\n', '(', ')', ';', '\\']);
             if !word.is_empty() && word.bytes().all(wordy) && !word.as_bytes()[0].is_ascii_digit() && (!self.defined(lang, word).is_empty() || self.known(&[word], path, lang)) {
                 made = vec![vec![word]]; // #define a_sign b_sign
             }
         }
-        let mut own = computes(code);
+        let mut own = computes(code, lang);
+        let mut settled = false;
         let verbs: Vec<&'static str> = made.iter().map(|parts| (self.verb)(parts, lang)).collect();
         for (parts, verb) in made.iter().zip(&verbs) {
             if self.operates(parts, verb, path, lang) {
@@ -726,6 +1061,7 @@ impl Tree {
             if matches!(*verb, "log" | "free" | "compare") || self.harmless(parts, path, lang) {
                 continue;
             }
+            settled = true;
             if self.find(parts, path, lang).1.is_empty() {
                 // ctx->compress(...), gen(...): a pointer, a method of another class, a function that was given
                 unsettled |= *verb == "use" || parts.len() > 1 || lang != "c" || named(given).contains(&parts[0]);
@@ -746,6 +1082,9 @@ impl Tree {
                 unsettled = true;
             }
         }
+        if late && !settled && !compares(code) {
+            unsettled = true; // raise NotImplementedError(): others say what it does
+        }
         if lang != "c" && re().builds.is_match(code) {
             unsettled = true; // return &rsaKeyGen{bits}: what it makes operates later
         }
@@ -757,6 +1096,56 @@ impl Tree {
             "idle"
         }
     }
+}
+
+fn minified(text: &str, at: usize) -> bool {
+    // no line's end within reach is answer enough
+    let (b, from, to) = (text.as_bytes(), at.saturating_sub(MINIFIED + 1), (at + MINIFIED + 1).min(text.len()));
+    memchr::memchr(b'\n', &b[at..to]).map_or(to, |i| at + i) - memchr::memrchr(b'\n', &b[from..at]).map_or(from, |i| from + i + 1) > MINIFIED
+}
+
+/// The module a file is: its name, or its folder's where the file only stands for it.
+fn stem(path: &str) -> &str {
+    let name = last_of(path, '/').split('.').next().unwrap_or("");
+    if matches!(name, "__init__" | "index") && path.contains('/') { last_of(dir_of(path), '/') } else { name }
+}
+
+/// The last part of a module's name; Python's `from a import b` may name the module b or a function of a.
+fn module_name(module: &str, python: bool, member: bool) -> Vec<&str> {
+    if python {
+        let parts: Vec<&str> = module.trim_matches('.').split('.').collect();
+        return if member && parts.len() < 2 { vec![parts[parts.len() - 1]] } else { parts[parts.len().saturating_sub(2)..].to_vec() };
+    }
+    vec![last_of(module.trim_end_matches('/'), '/').split('.').next().unwrap_or("")]
+}
+
+/// `a, b as c` -> (a, ""), (b, c).
+fn names_of(text: &str) -> Vec<(String, String)> {
+    let mut out = vec![];
+    for piece in text.replace('\\', " ").split(',') {
+        let words: Vec<&str> = piece.split('#').next().unwrap_or("").split_ascii_whitespace().filter(|w| !matches!(*w, "type" | "*" | "default")).collect();
+        let name = |w: &str| !w.as_bytes()[0].is_ascii_digit() && w.bytes().all(|c| wordy(c) || matches!(c, b'.' | b'$'));
+        if words.len() == 1 && name(words[0]) {
+            out.push((words[0].to_string(), String::new()));
+        } else if words.len() > 1 && words[..2].contains(&"as") {
+            out.push((words[0].to_string(), words[words.len() - 1].to_string()));
+        }
+    }
+    out
+}
+
+fn of_library(module: &str, roots: &[String], by: char) -> bool {
+    let module = module.strip_prefix("node:").unwrap_or(module);
+    roots.iter().any(|r| module.strip_prefix(r.as_str()).is_some_and(|rest| rest.is_empty() || rest.starts_with(by)))
+}
+
+/// A function of a library named after what it computes: hashlib.sha256(x), sha1.Sum(x).
+fn computes_by_name(name: &str) -> bool {
+    let low = name.to_ascii_lowercase();
+    let digit = |rest: &str| rest.as_bytes().first().is_some_and(u8::is_ascii_digit);
+    matches!(low.as_str(), "md2" | "md4" | "md5") || low.strip_prefix("sum").is_some_and(|r| r.bytes().all(|c| c.is_ascii_digit()))
+        || low.strip_prefix("sha").is_some_and(|r| digit(r.strip_prefix('_').unwrap_or(r)))
+        || ["blake", "ripemd", "hmac", "pbkdf2", "scrypt", "bcrypt", "hkdf", "argon2"].iter().any(|w| low.starts_with(w))
 }
 
 /// Whether the definition whose parameters begin at `at` is a macro's: `#define name(`.
@@ -781,6 +1170,9 @@ fn types_beside<'a>(text: &'a str, at: usize, end: usize, lang: &str) -> Vec<&'a
     }
     if lang == "rs" && first == b':' && rest.as_bytes().get(1) != Some(&b':') {
         out.extend(named(rest).into_iter().filter(|w| !matches!(*w, "mut" | "dyn" | "impl")).take(2));
+    }
+    if matches!(lang, "js" | "py" | "kt") && first == b':' && rest.as_bytes().get(1) != Some(&b':') {
+        out.extend(named(rest.split('=').next().unwrap_or("")).into_iter().take(3));
     }
     if let Some(eq) = after.find('=')
         && after.as_bytes().get(eq + 1) != Some(&b'=') && !after[..eq].contains('(') && !after[..eq].ends_with(['!', '<', '>'])
