@@ -3500,10 +3500,22 @@ _OWNER_NAMES = (
 )
 
 
+# Asked once per match, and a cipher list holds a thousand: the line is searched once, and kept by
+# the string object itself, as _LINE_FACTS is. One pattern's matches do not overlap, so of its
+# names only the last to start at or before the match can hold it.
+_OWNERS_ON_LINE: list[Any] = [None, []]
+
+
 def _names_an_owner(line: str, start: int, end: int) -> bool:
     """The match is only (a part of) the name of an owner, a namespace or a host."""
-    return any(m.start(1) <= start and end <= m.end(1)
-               for pattern in _OWNER_NAMES for m in pattern.finditer(line))
+    if _OWNERS_ON_LINE[0] is not line:
+        found = [[m.span(1) for m in pattern.finditer(line)] for pattern in _OWNER_NAMES]
+        _OWNERS_ON_LINE[:] = line, [([s for s, _ in spans], spans) for spans in found if spans]
+    for starts, spans in _OWNERS_ON_LINE[1]:
+        at = bisect.bisect_right(starts, start) - 1
+        if at >= 0 and end <= spans[at][1]:
+            return True
+    return False
 
 
 def _masked(line: str, spans: list[tuple[int, int]]) -> str:

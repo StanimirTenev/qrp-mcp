@@ -13,6 +13,7 @@ The module opens no file: the core hands it the text (`read`) and its generator 
 
 from __future__ import annotations
 
+import heapq
 import json
 import re
 from collections.abc import Callable, Iterable
@@ -665,13 +666,33 @@ def _ciphers(hits: list[Row], code: str) -> list[Row]:
     return [h for n, h in enumerate(hits) if n not in gone]
 
 
+def _holders(hits: list[Row]) -> dict[int, Row]:
+    """For each hit inside the call of a MAC or a key derivation, the last such in `hits`. In the
+    order of the text, so that a file of 8,000 calls is not 8,000 times 8,000 questions."""
+    keyed = sorted((p["at"], n) for n, p in enumerate(hits) if kind(p["algorithm"]) in ("mac", "kdf"))
+    if not keyed:
+        return {}
+    out: dict[int, Row] = {}
+    open_: list[int] = []       # a heap, the last in `hits` on top
+    k = 0
+    for at, n in sorted((h["at"], n) for n, h in enumerate(hits)):
+        while k < len(keyed) and keyed[k][0] < at:
+            heapq.heappush(open_, -keyed[k][1])
+            k += 1
+        while open_ and hits[-open_[0]]["stop"] <= at:
+            heapq.heappop(open_)
+        if open_:
+            out[n] = hits[-open_[0]]
+    return out
+
+
 def _absorb(hits: list[Row]) -> list[Row]:
     """The digest handed to a MAC or a key derivation is its parameter, not a row; a hash that is
     itself computed there (`hmac.New(sha256.New, sha256.Sum256(k))`) stays one."""
     out = []
-    for h in hits:
-        inside = [p for p in hits if p["at"] < h["at"] < p["stop"]
-                  and kind(p["algorithm"]) in ("mac", "kdf")]
+    holders = _holders(hits)
+    for n, h in enumerate(hits):
+        inside = holders.get(n)
         if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not (
                 h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"])):
             inside[-1].setdefault("digest", h["algorithm"])

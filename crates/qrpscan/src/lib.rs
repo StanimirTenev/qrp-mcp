@@ -100,6 +100,8 @@ mod tests063g;
 mod tests1024;
 #[cfg(test)]
 mod tests_speed;
+#[cfg(test)]
+mod tests_w6;
 pub mod signkeys;
 pub mod pkcs12;
 pub mod sigcheck;
