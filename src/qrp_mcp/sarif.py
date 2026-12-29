@@ -66,7 +66,8 @@ def _result(category: str, item: dict[str, Any], keys: dict[int, str]) -> dict[s
         "properties": {"evidence": category, "evidence_kind": kind,
                        **{k: item[k] for k in ("in_test_code", "role", "operation", "key_size", "mandates",
                                                "hndl_exposed", "hndl", "confidence",
-                                               "confidence_basis") if k in item}},
+                                               "confidence_basis", "use", "use_reason")
+                          if k in item}},
     }
     if item.get("confidence") in _RANK:
         out["rank"] = _RANK[item["confidence"]]

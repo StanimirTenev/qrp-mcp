@@ -103,6 +103,7 @@ def apply(result: dict[str, Any], doc: dict[str, Any], file: str | Path) -> dict
     for entry in doc.get("entries") or []:
         remaining[entry["key"]] = remaining.get(entry["key"], 0) + 1
     new_items, counts = [], {"new": 0, "baselined": 0}
+    doubt = {"new": 0, "baselined": 0}
     for evidence in (result["evidence"], (result.get("suppressed") or {}).get("evidence") or {}):
         for category, item in _occurrences(evidence):
             k = key(category, item)
@@ -117,12 +118,15 @@ def apply(result: dict[str, Any], doc: dict[str, Any], file: str | Path) -> dict
                                       "baseline_state": "new"})
             if "suppression" not in item:
                 counts[item["baseline_state"]] += 1
+                doubt[item["baseline_state"]] += item.get("use") == "not_established"
     return {
         "meaning": MEANING,
         "file": str(file),
         "entries": len(doc.get("entries") or []),
         "new": counts["new"],
         "baselined": counts["baselined"],
+        # Of these, the ones the file does not settle as a use or a mention.
+        "use_not_established": doubt,
         # In the baseline, not found by this run: fixed, moved out of what was read, or
         # the line changed. Counted, not claimed as fixed -- `prove_closure` says which.
         "absent": sum(remaining.values()),

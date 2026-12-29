@@ -143,6 +143,7 @@ def build(result: dict[str, Any]) -> str:
     groups: dict[str, dict[tuple[str, int, str], tuple[str, dict[str, Any]]]] = {
         key: {} for key, _, _ in GROUPS}
     test = 0
+    settled: set[tuple[str, tuple[str, int, str]]] = set()
     for category, items in sorted(result["evidence"].items()):
         for item in items:
             if not isinstance(item, dict) or "path" not in item or not failon.is_use(item):
@@ -153,8 +154,10 @@ def build(result: dict[str, Any]) -> str:
             if item.get("in_test_code", in_test_code(item["path"])):
                 test += 1
                 continue
-            groups[group].setdefault((item["path"], item.get("line") or 0, _name(category, item)),
-                                     (category, item))
+            place = (item["path"], item.get("line") or 0, _name(category, item))
+            groups[group].setdefault(place, (category, item))
+            if item.get("use") != "not_established":
+                settled.add((group, place))
     lines = ["# What first", "",
              f"qrp-mcp {result['coverage']['instrument']['version'].split()[0]}, a scan of "
              f"{_code(result['target'])}. Replacements follow the "
@@ -175,6 +178,10 @@ def build(result: dict[str, Any]) -> str:
     for key, title, meaning in GROUPS:
         held = groups[key]
         lines += [f"## {title}", "", f"{meaning} {len(held)} place(s).", ""]
+        doubt = {place for place in held if (key, place) not in settled}
+        if doubt:
+            lines += [f"In {len(doubt)} of them the file does not settle whether the line uses the "
+                      "algorithm; each says so.", ""]
         unsettled = _unsettled(result) if key == "not_established" else []
         if unsettled:
             lines += ["Said by the scan:", "", *unsettled, ""]
@@ -183,7 +190,8 @@ def build(result: dict[str, Any]) -> str:
         for where in sorted(held)[:SHOWN]:
             path, line, name = where
             why = failon.why_weak(*held[where], families) if key == "weak" else None
-            lines.append(f"- {_code(f'{path}:{line}')} {name}" + (f": {why}" if why else ""))
+            lines.append(f"- {_code(f'{path}:{line}')} {name}" + (f": {why}" if why else "")
+                         + (" (use not established)" if where in doubt else ""))
         if len(held) > SHOWN:
             lines.append(f"- and {len(held) - SHOWN} more; `--format json` lists every place")
         text = _replacements(key, [held[w] for w in sorted(held)], families)
