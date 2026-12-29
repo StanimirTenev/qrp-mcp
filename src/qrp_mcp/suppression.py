@@ -42,6 +42,11 @@ _MARKER = re.compile(r"qrp:ignore(?P<next>-next-line)?(?![\w-])(?P<rest>.*?)(?=\
 # What opens a comment on the line before the marker: #, //, /*, <!--, --, ;, %, REM, or a
 # line inside a block comment that starts with *.
 _OPENER = re.compile(r"(#|//|/\*|<!--|--|;|%|\bREM\b)")
+# A comment after code that held the marker and nothing else: its opener, at the end of what stands
+# before the marker, and its closer. S1: the `#` left behind made the quoted line another line,
+# and `closure` counted the suppressed use as closed.
+_BARE_OPENER = re.compile(r"(?<=\S)\s*(?:(?P<block>/\*+!?|<!--+)|#+|//+!?|--+|;+|%+|\bREM\b)\s*$")
+_CLOSER = re.compile(r"\s*(?:\*+/|--+>)")
 # `until=YYYY-MM-DD` and `owner=NAME`, anywhere after the family.
 _FIELD = re.compile(r"(?:^|\s)(?P<key>until|owner)=(?P<value>\S+)")
 # A reason that promises an end.
@@ -53,7 +58,8 @@ def _normal(name: str) -> str:
 
 
 def read_markers(rel_path: str, lines: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
-    """The markers in one file, and the lines with the marker text blanked out.
+    """The markers in one file, and the lines with the marker text blanked out, the signs of a
+    comment that held nothing else with it: what is left is the line as it was without a marker.
 
     Blanked to spaces of the same length, so a marker's own words (`qrp:ignore RSA ...`) do
     not become a comment occurrence of the family it names, and columns do not move."""
@@ -79,8 +85,12 @@ def read_markers(rel_path: str, lines: list[str]) -> tuple[list[dict[str, Any]],
             "target_line": number + 1 if match.group("next") else number,
             **{k: fields[k] for k in ("until", "owner") if k in fields},
         })
-        out[number - 1] = line[:match.start()] + " " * (match.end() - match.start()) \
-            + line[match.end():]
+        start, end = match.span()
+        opener, closer = _BARE_OPENER.search(before), _CLOSER.match(line, end)
+        # A block comment that goes on past the line keeps its opener.
+        if opener and bool(closer) == bool(opener.group("block")):
+            start, end = opener.start(), closer.end() if closer else end
+        out[number - 1] = line[:start] + " " * (end - start) + line[end:]
     return markers, out
 
 

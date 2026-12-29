@@ -106,21 +106,33 @@ def apply(result: dict[str, Any], doc: dict[str, Any], file: str | Path) -> dict
     remaining: dict[str, int] = {}
     for entry in doc.get("entries") or []:
         remaining[entry["key"]] = remaining.get(entry["key"], 0) + 1
-    new_items, counts = [], {"new": 0, "baselined": 0}
+    new_items, counts, other_line = [], {"new": 0, "baselined": 0}, []
     for evidence in (result["evidence"], (result.get("suppressed") or {}).get("evidence") or {}):
         for category, item in _occurrences(evidence):
             k = key(category, item)
             if remaining.get(k):
                 remaining[k] -= 1
                 item["baseline_state"] = "baselined"
+            elif "suppression" in item:
+                other_line.append(item)     # settled below
             else:
                 item["baseline_state"] = "new"
-                if "suppression" not in item:
-                    new_items.append({"category": category, "path": item["path"],
-                                      "line": item["line"], "family": family(item),
-                                      "baseline_state": "new"})
+                new_items.append({"category": category, "path": item["path"],
+                                  "line": item["line"], "family": family(item),
+                                  "baseline_state": "new"})
             if "suppression" not in item:
                 counts[item["baseline_state"]] += 1
+    # S1: a marker written beside other words changes the line. A suppressed row takes an entry of
+    # its family in its file that no line matched: suppressed, not `absent`.
+    unmatched: dict[tuple[str, str], list[str]] = {}
+    for entry in doc.get("entries") or []:
+        unmatched.setdefault((str(entry.get("path")), str(entry.get("family"))), []).append(entry["key"])
+    for item in other_line:
+        k = next((k for k in unmatched.get((str(item["path"]), family(item)), ())
+                  if remaining.get(k)), None)
+        item["baseline_state"] = "baselined" if k else "new"
+        if k:
+            remaining[k] -= 1
     return {
         "meaning": MEANING,
         "file": str(file),

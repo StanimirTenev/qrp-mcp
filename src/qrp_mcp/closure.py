@@ -307,6 +307,11 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
     for category, items in sorted((((after.get("suppressed") or {}).get("evidence")) or {}).items()):
         for item in items:
             held[_identity(category, item)].append(item)
+    # What the first run held suppressed already is not what a line that is gone turned into.
+    for category, items in sorted((((before.get("suppressed") or {}).get("evidence")) or {}).items()):
+        for item in items:
+            if held.get(_identity(category, item)):
+                held[_identity(category, item)].pop()
     # Row 1038: a file moved into build/ is in no list of files read and was called removed.
     out_before, sizes_before = _left_out(before)
     out_after, sizes_after = _left_out(after)
@@ -320,11 +325,26 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
     not_seen += [f"{d}, which the first run entered or did not see, was not entered"
                  for d in unread_dirs if d not in entered_before]
     closed, removed, unverifiable, suppressed, out_of_scope = [], [], [], [], []
+
+    def now_suppressed(cat: str, owner: dict[str, Any]) -> None:
+        suppressed.append({**_brief(cat, owner), "suppression": owner.get("suppression")})
+
+    not_the_same_line = []
     for cat, item in gone:
-        path = str(item.get("path") or "")
         if held.get(_identity(cat, item)):
-            owner = held[_identity(cat, item)].pop(0)
-            suppressed.append({**_brief(cat, owner), "suppression": owner.get("suppression")})
+            now_suppressed(cat, held[_identity(cat, item)].pop(0))
+        else:
+            not_the_same_line.append((cat, item))
+    # S1: a marker beside other words changes the line it suppresses. A use that is gone from a
+    # file where the owner has newly suppressed its family is that use, not a closed one.
+    in_file: dict[tuple[str, str, str], list] = defaultdict(list)
+    for key, items in held.items():
+        for item in items:
+            in_file[(key.split("|", 1)[0], str(item.get("path") or ""), _family(item))].append(item)
+    for cat, item in not_the_same_line:
+        path = str(item.get("path") or "")
+        if in_file.get((cat, path, _family(item))):
+            now_suppressed(cat, in_file[(cat, path, _family(item))].pop(0))
         elif path in unread_files or any(path.startswith(d) for d in unread_dirs):
             unverifiable.append({**_brief(cat, item),
                                  "why": "the second run did not read this file"})

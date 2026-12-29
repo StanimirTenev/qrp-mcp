@@ -19,6 +19,8 @@ pub const SUPPRESSION_MEANING: &str =
 struct Sp {
     marker: Regex,
     opener: Regex,
+    bare_opener: Regex,
+    closer: Regex,
     field: Regex,
     temporary: Regex,
 }
@@ -28,6 +30,9 @@ fn sp() -> &'static Sp {
     S.get_or_init(|| Sp {
         marker: pyre::compile(r"qrp:ignore(?P<next>-next-line)?(?![\w-])(?P<rest>.*?)(?=\*/|-->|$)", "").unwrap(),
         opener: pyre::compile(r"(#|//|/\*|<!--|--|;|%|\bREM\b)", "").unwrap(),
+        // S1: a comment after code that held the marker and nothing else.
+        bare_opener: pyre::compile(r"(?<=\S)\s*(?:(?P<block>/\*+!?|<!--+)|#+|//+!?|--+|;+|%+|\bREM\b)\s*$", "").unwrap(),
+        closer: pyre::compile(r"\A\s*(?:\*+/|--+>)", "").unwrap(),
         field: pyre::compile(r"(?:^|\s)(?P<key>until|owner)=(?P<value>\S+)", "").unwrap(),
         temporary: pyre::compile(r"\b(temporar(?:y|ily)|for now|interim)\b", "i").unwrap(),
     })
@@ -77,11 +82,18 @@ pub fn read_markers(rel_path: &str, lines: &[String]) -> (Vec<Map<String, Value>
             }
         }
         markers.push(mk);
-        let width = whole.end() - whole.start();
+        let (mut start, mut end) = (whole.start(), whole.end());
+        let closer = p.closer.captures(&line[end..]).ok().flatten().map(|c| end + c.get(0).unwrap().end());
+        if let Ok(Some(o)) = p.bare_opener.captures(before) {
+            // A block comment that goes on past the line keeps its opener.
+            if closer.is_some() == o.name("block").is_some() {
+                start = o.get(0).unwrap().start();
+                end = closer.unwrap_or(end);
+            }
+        }
         // Spaces of the same length in characters, so columns do not move.
-        let blanks = " ".repeat(line[whole.start()..whole.end()].chars().count());
-        let _ = width;
-        out[i] = format!("{}{}{}", &line[..whole.start()], blanks, &line[whole.end()..]);
+        let blanks = " ".repeat(line[start..end].chars().count());
+        out[i] = format!("{}{}{}", &line[..start], blanks, &line[end..]);
     }
     (markers, out)
 }

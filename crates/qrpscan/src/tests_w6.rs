@@ -56,3 +56,27 @@ fn a_deep_file_never_stops_the_scan() {
     let rows = doc["evidence"]["source_code"].as_array().unwrap();
     assert!(rows.len() == 1 && rows[0]["path"] == "z.py", "{rows:?}");
 }
+
+/// B1 S1: the signs of a comment that held a marker and nothing else go with it, so the line reads
+/// as it did; a comment with other words, or one that is not closed on the line, keeps them.
+#[test]
+fn a_marker_leaves_the_line_as_it_was() {
+    let cases = [
+        ("h = md5(p)  # qrp:ignore MD5 a", "h = md5(p)"),
+        ("h = md5(p); /* qrp:ignore MD5 a */", "h = md5(p);"),
+        ("h = md5(p) // qrp:ignore MD5 a", "h = md5(p)"),
+        ("<a md5=\"1\"/> <!-- qrp:ignore MD5 a -->", "<a md5=\"1\"/>"),
+        ("x = 1  # why # qrp:ignore MD5 a", "x = 1  # why"),
+        ("x = 1  # why, qrp:ignore MD5 a", "x = 1  # why,"),
+        ("f(); /* qrp:ignore MD5 a", "f(); /*"),
+        ("# qrp:ignore MD5 a", "#"),
+        ("/* qrp:ignore MD5 a */", "/*"),
+    ];
+    let lines: Vec<String> = cases.iter().map(|c| c.0.to_string()).collect();
+    let (_, out) = crate::tail::read_markers("a.py", &lines);
+    for ((line, left), out) in cases.iter().zip(&out) {
+        assert_eq!(out.len(), line.len(), "{line}");
+        let words: Vec<&str> = out.split_whitespace().filter(|w| *left != "/*" || *w != "*/").collect();
+        assert_eq!(words, left.split_whitespace().collect::<Vec<_>>(), "{line}");
+    }
+}
