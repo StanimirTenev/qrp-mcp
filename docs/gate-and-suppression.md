@@ -95,11 +95,33 @@ one place. The CHANGELOG entry named beside each item is the full text.
 - `--profile` (CLI) and `profile` (the `scan_repo` tool) choose whose words fill the
   `replacement` and the profile notes; see [closure, replacements and profiles](closure-and-profiles.md).
 
+## `--fail-on new` and `--fail-on weak` (0.63.0)
+
+Both read the finished result, exit 1 and name the places on stderr (five) and in the result's
+`fail_on` block (twenty, with the whole count). The option can be given twice.
+
+- `weak`: a use that is broken or too short today -- a family classified `deprecated_weak`, a key
+  below the classical minimum for its family, an EC key whose private half is recoverable, a
+  private key or shared secret in the tree, a protocol version that is enabled and deprecated. A digest declared `usedforsecurity=False` and a
+  token verified on a later line do not count.
+- `new`: a use of a finding that `--baseline` (or `baseline` in `.qrp.toml`) does not hold: weak as
+  above, broken by a quantum computer, or a signing or public-key encryption command in a pipeline or
+  script. A new post-quantum use does not trip it and is counted.
+- Neither counts a suppressed row, test code, a file read as a template, or a row that is not a use
+  (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.
+- A baseline says what it was made from (`scope`): the scanned directory's place in its repository
+  and the configured excludes. With `--fail-on new`, a baseline that cannot be read, says no scope
+  (written before 0.63.0), has another scope, or names no file of this tree is an error: exit 2.
+  Write it again with `--write-baseline`.
+- A baseline is keyed by the line's text. A line edited in place, or a rule of a later version that reads
+  more, gives a new row: write the baseline again with the version the gate runs.
+- Nothing found over files that were not read is `gate: not_established`, said on stderr; exit 0.
+
 ## `.qrp.toml`
 
 Read from the scanned tree unless `--no-config`: profile, level, exclude, baseline, mandate,
 lead_months. The command line wins. On Python 3.10 `tomli` is a dependency, so the file is read
-there too (0.37.0). `--min-coverage` is not read from it.
+there too (0.37.0). `--min-coverage` and `--fail-on` are not read from it.
 
 ## Suppression markers
 

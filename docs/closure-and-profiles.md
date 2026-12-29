@@ -201,3 +201,21 @@ accessor `group()`, which returns the curve's mathematical group, as a TLS group
 name inside. That narrows the rule and cannot add a role: on BoringSSL exactly 95 lines change, all
 from key establishment to undetermined, all `group()`. The seven are among them. The fix itself was
 not measured on a corpus it had not seen.
+
+## What first: `scan --format markdown` (0.63.0)
+
+The finished scan as one Markdown page, grouped by what there is to do: weak now, key
+establishment, certificates, signatures, not established, not read. Each group has its count, ten
+places and the replacement text the JSON findings carry (`findings[].replacement`), under the
+`--profile` asked for. Nothing is inferred for the page:
+
+- *Weak now* is what `--fail-on weak` counts ([the gate](gate-and-suppression.md)); a place stands
+  in one group, the first that takes it.
+- *Certificates* are the rows read from a certificate; the other groups follow the role the scan
+  gave the line, and *not established* holds the lines whose role it could not say, after the scan's own
+  statements of what it could not settle (a TLS library's default group, a certificate outside the files read).
+- *Not read* lists the files by reason, ten of each, with the count of the rest.
+- Test code and suppressed rows are counted and not listed.
+
+No quoted line, engine or time is on the page, so one tree gives the same bytes from both engines
+and at every `--level`.

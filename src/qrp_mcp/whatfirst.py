@@ -1,0 +1,203 @@
+"""`scan --format markdown`: the finished scan, grouped by what there is to do.
+
+Nothing is inferred here. A row's group comes from what the scan already said of it: weak today
+(failon.why_weak), read from a certificate, its role. The replacement is the finding's own
+(remediation.suggest), and what was not read is coverage's own list. A row stands in one group, the
+first that takes it; test code and suppressed rows are counted and not listed.
+
+No engine, no time of day and no quoted line is written, so the same tree gives the same bytes
+from both engines and at every --level.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from . import baseline as baseline_mod
+from . import failon
+from .classifier import known_algorithms
+from .detectors import in_test_code
+
+SHOWN = 10          # places listed in a group, and files under a reason
+GROUPS = (
+    ("weak", "Weak now", "Broken, too short or exposed today, without a quantum computer."),
+    ("key_establishment", "Key establishment", "Classical key exchange and key transport."),
+    ("certificates", "Certificates", "Classical keys and signatures read from certificates."),
+    ("signature", "Signatures", "Classical signatures, and signing steps in build pipelines."),
+    ("not_established", "Not established", "Classical public-key uses whose line does not say "
+     "whether the key signs or establishes keys, and what the scan says it could not settle."),
+)
+_ROLE = {"key_exchange": "key_establishment", "signature": "signature"}
+
+
+def _code(text: Any) -> str:
+    """Inline code, whatever the text holds: a file name can hold a backtick or a line break."""
+    said = "".join(c if c.isprintable() else f"\\x{ord(c):02x}" for c in str(text))
+    if "`" not in said:
+        return f"`{said}`"
+    run = max(len(r) for r in "".join(c if c == "`" else " " for c in said).split())
+    fence = "`" * (run + 1)
+    return f"{fence} {said} {fence}"
+
+
+def _name(category: str, item: dict[str, Any]) -> str:
+    if category == "protocols":
+        return str(item.get("version") or item.get("protocol"))
+    return str(item.get("algorithm") or item.get("family") or baseline_mod.family(item))
+
+
+def _group(category: str, item: dict[str, Any], families: failon.Families,
+           kinds: dict[str, str]) -> str | None:
+    if failon.why_weak(category, item, families):
+        return "weak"
+    if category in failon._CLASSICAL_BY_CATEGORY:
+        return "key_establishment"
+    if category == "ci_pipeline":
+        return ("key_establishment" if item.get("operation") == "public_key_encryption"
+                else "signature")
+    if category not in ("source_code", "iac"):
+        return None
+    finding = families.of(item)
+    if not finding or not finding.get("quantum_vulnerable"):
+        return None
+    if item.get("certificate"):
+        return "certificates"
+    role = item.get("role") or _ROLE.get(kinds.get(finding["algorithm_family"], ""))
+    return role if role in ("key_establishment", "signature") else "not_established"
+
+
+def _replacements(group: str, rows: list[tuple[str, dict[str, Any]]],
+                  families: failon.Families) -> list[str]:
+    """The findings' own replacement text, families with the same text together."""
+    said: dict[str, list[str]] = {}
+
+    def say(text: str, family: str) -> None:
+        if family not in said.setdefault(text, []):
+            said[text].append(family)
+
+    for category, item in rows:
+        family, finding = _name(category, item), families.of(item)
+        suggestion = (finding or {}).get("replacement")
+        if category == "protocols":
+            say("Enabled and deprecated; this version carries no replacement text for a protocol "
+                "version.", family)
+            continue
+        if category in ("embedded_keys", "weak_keys", "ci_pipeline"):
+            say(str((families.at(item) or {}).get("reason") or item.get("description")), family)
+            continue
+        if not suggestion:
+            continue
+        for option in suggestion["options"]:
+            if group == "key_establishment" and not option["for"].startswith("key establishment"):
+                continue
+            if group == "signature" and option["for"].startswith("key establishment"):
+                continue
+            cited = "; ".join(s.get("standard") or s.get("document") or s.get("url", "")
+                              for s in option["sources"])
+            say(f"{option['use']}, for {option['for']}" + (f" ({cited})" if cited else ""), family)
+        say(suggestion["note"], family)
+    return [f"- {', '.join(names)}: {text}" for text, names in said.items()]
+
+
+def _unsettled(result: dict[str, Any]) -> list[str]:
+    """The scan's own statements of what it did not establish, each once."""
+    summary = result["summary"]
+    said = list((summary.get("readiness_not_established") or {}).get("because") or [])
+    for part in (summary.get("by_role") or {}).values():
+        if isinstance(part, dict) and part.get("pqc_readiness") == "not_established":
+            said += part.get("because") or []
+    exchange = (result.get("tls_termination") or {}).get("key_exchange") or {}
+    if exchange.get("statement") and not any("tls_termination.key_exchange" in s for s in said):
+        said.append(exchange["statement"])
+    return [f"- {s}" for s in dict.fromkeys(map(str, said))]
+
+
+def _not_read(result: dict[str, Any]) -> list[str]:
+    cov = result["coverage"]
+    scope = cov["scope"]
+    lines = ["## Not read", "", result["verdict"], ""]
+    for entry in cov["not_examined"]:
+        if not entry["count"]:
+            continue
+        lines.append(f"- {_code(entry['reason'])}: {entry['count']}. {entry['meaning']}")
+        paths = entry.get("paths") or []
+        lines += [f"  - {_code(p)}" for p in paths[:SHOWN]]
+        if entry["count"] > len(paths[:SHOWN]):
+            lines.append(f"  - and {entry['count'] - len(paths[:SHOWN])} more")
+    folders = cov.get("directories_not_entered") or {}
+    if folders.get("count"):
+        lines.append(f"- directories that could not be entered: {folders['count']}. The files "
+                     "inside are unknown")
+        lines += [f"  - {_code(p)}" for p in (folders.get("paths") or [])[:SHOWN]]
+    left = (scope.get("files_excluded_before_counting") or {}).get("by_directory") or {}
+    lines += [f"- left out before counting: {n} file(s) in {_code(d + '/')}"
+              for d, n in sorted(left.items()) if d != ".git"]
+    if scope.get("read_in_part"):
+        lines.append(f"- read in part only: {scope['read_in_part']} file(s)")
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def build(result: dict[str, Any]) -> str:
+    families = failon.Families(result)
+    kinds = {a["family"]: a["kind"] for a in known_algorithms()}
+    groups: dict[str, dict[tuple[str, int, str], tuple[str, dict[str, Any]]]] = {
+        key: {} for key, _, _ in GROUPS}
+    test = 0
+    for category, items in sorted(result["evidence"].items()):
+        for item in items:
+            if not isinstance(item, dict) or "path" not in item or not failon.is_use(item):
+                continue
+            group = _group(category, item, families, kinds)
+            if group is None:
+                continue
+            if item.get("in_test_code", in_test_code(item["path"])):
+                test += 1
+                continue
+            groups[group].setdefault((item["path"], item.get("line") or 0, _name(category, item)),
+                                     (category, item))
+    lines = ["# What first", "",
+             f"qrp-mcp {result['coverage']['instrument']['version'].split()[0]}, a scan of "
+             f"{_code(result['target'])}. Replacements follow the "
+             f"{_code(result['replacement_profile'])} profile and are suggestions, not applied.", "",
+             "| Group | Places |", "|---|---|"]
+    lines += [f"| {title} | {len(groups[key])} |" for key, title, _ in GROUPS]
+    lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) |", ""]
+    # The scan's own verdict: a post-quantum name that is only declared or listed is set aside there.
+    said = result["summary"].get("readiness_by_role") or {}
+    lines += ["Post-quantum readiness, as the scan reads it: " + ", ".join(
+        f"{role.replace('_', ' ')} {_code(said[role])}"
+        for role in ("key_establishment", "signature") if said.get(role)) + ".", ""]
+    aside = [f"{test} row(s) in test code"] if test else []
+    if (result.get("suppressed") or {}).get("count"):
+        aside.append(f"{result['suppressed']['count']} suppressed row(s)")
+    if aside:
+        lines += [f"Not listed below: {' and '.join(aside)}.", ""]
+    for key, title, meaning in GROUPS:
+        held = groups[key]
+        lines += [f"## {title}", "", f"{meaning} {len(held)} place(s).", ""]
+        unsettled = _unsettled(result) if key == "not_established" else []
+        if unsettled:
+            lines += ["Said by the scan:", "", *unsettled, ""]
+        if not held:
+            continue
+        for where in sorted(held)[:SHOWN]:
+            path, line, name = where
+            why = failon.why_weak(*held[where], families) if key == "weak" else None
+            lines.append(f"- {_code(f'{path}:{line}')} {name}" + (f": {why}" if why else ""))
+        if len(held) > SHOWN:
+            lines.append(f"- and {len(held) - SHOWN} more; `--format json` lists every place")
+        text = _replacements(key, [held[w] for w in sorted(held)], families)
+        if text:
+            lines += ["", "What the scan suggests:", "", *text]
+        lines.append("")
+    lines += _not_read(result)
+    gates = [f"- {_code('--mandate ' + n)}: {_code(b.get('gate'))}"
+             for n, b in (result.get("mandates") or {}).items()]
+    gates += [f"- {_code('--fail-on ' + n)}: {_code(b['gate'])}, {b['count']} place(s)"
+              for n, b in (result.get("fail_on") or {}).items()]
+    if gates:
+        lines += ["", "## Gates", "", *gates]
+    digest = (result.get("findings_fingerprint") or {}).get("sha256")
+    if digest:
+        lines += ["", f"Findings sha256 {_code(digest)}, the same for every scan that finds the same."]
+    return "\n".join(lines) + "\n"
