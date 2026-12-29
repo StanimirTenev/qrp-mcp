@@ -209,7 +209,8 @@ fn rsa_public(key: &[u8]) -> Option<KeyInfo> {
     let mut r = Reader::new(t.content);
     let n = uint(r.expect(0x02)?.content)?;
     let e = uint(r.expect(0x02)?.content)?;
-    if !r.is_empty() || n.is_zero() || e.is_zero() {
+    // RFC 8017 3.1: 3 <= e < n, and e is prime to the even p - 1.
+    if !r.is_empty() || e < BigUint::from(3u8) || e >= n || !e.bit(0) {
         return None;
     }
     Some(KeyInfo { algorithm: "RSA".into(), size: Some(n.bits()), ..Default::default() })

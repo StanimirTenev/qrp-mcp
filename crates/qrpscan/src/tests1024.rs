@@ -53,6 +53,11 @@ mod tests {
         same("certificates", include_str!("../tests/fixtures/row1024_certificates.json"), 14);
     }
 
+    #[test]
+    fn r1024_the_same_rsa_as_python() {
+        same("rsa", include_str!("../tests/fixtures/row1024_rsa.json"), 5);
+    }
+
     /// RC2's table is a permutation, and the DES of FIPS 46-3's well-known example.
     #[test]
     fn r1024_the_tables_of_the_old_ciphers() {
