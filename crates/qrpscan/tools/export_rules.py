@@ -41,7 +41,8 @@ out = {
                       if getattr(lib, "family_in_file", ()) else {}),
                    **({"size_in_file": lib.size_in_file} if getattr(lib, "size_in_file", None) else {}),
                    # Row 894: ethers v5's `utils`.
-                   **({"namespaces": list(lib.namespaces)} if getattr(lib, "namespaces", ()) else {})}
+                   **({"namespaces": list(lib.namespaces)} if getattr(lib, "namespaces", ()) else {}),
+                   **({"dot_only": True} if getattr(lib, "dot_only", False) else {})}
                   for lib in libcalls.LIBRARIES],
     # Row 1021: secsettings.py's patterns and tables.
     "secsettings": {**{n: rx(getattr(ss, n)) for n in ("_WIFI", "_WIFI_SETTING", "_SNMP", "_WORD", "_USM", "_SMB_GLOBAL",

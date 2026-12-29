@@ -30,6 +30,8 @@ pub struct Lib {
     pub size_in_file: Option<String>,
     /// JS (row 894): names the library exports that hold the others (ethers v5 `utils`).
     pub namespaces: Vec<String>,
+    /// Go: read only where the file imports the package with a dot.
+    pub dot_only: bool,
 }
 
 fn strs(v: &Value) -> Vec<String> {
@@ -68,6 +70,7 @@ fn libraries() -> &'static [Lib] {
                     .unwrap_or_default(),
                 size_in_file: l.get("size_in_file").and_then(Value::as_str).map(String::from),
                 namespaces: l.get("namespaces").map(strs).unwrap_or_default(),
+                dot_only: l.get("dot_only").and_then(Value::as_bool).unwrap_or(false),
             })
             .collect()
     })
@@ -273,6 +276,15 @@ fn imports(lib: &Lib, text: &str) -> (BTreeSet<String>, Vec<(String, String)>, B
         }
         "go" => {
             for path in &lib.modules {
+                // Every exported name of a package imported with a dot is the file's own.
+                let r = fre(&format!(r#"(?m)^[ \t]*(?:import[ \t]+)?\.[ \t]+"{}""#, esc(path)));
+                caps(&r, &mut |c| {
+                    put(&mut named, lib.classes.iter().chain(&lib.functions).chain(&lib.binds).map(|n| (n.clone(), n.clone())).collect());
+                    lines.insert(line_at(text, c.get(0).unwrap().start()));
+                });
+                if lib.dot_only {
+                    continue;
+                }
                 let r = fre(&format!(r#"(?m)^[ \t]*(?:import[ \t]+)?(?:(\w+)[ \t]+)?"{}""#, esc(path)));
                 caps(&r, &mut |c| {
                     let alias = c.get(1).map(|a| a.as_str());
@@ -330,10 +342,52 @@ fn imports(lib: &Lib, text: &str) -> (BTreeSet<String>, Vec<(String, String)>, B
                 put(&mut named, all);
                 lines.insert(line_at(text, c.get(0).unwrap().start()));
             });
+            // `use p256::{ecdsa::{SigningKey as Key}, ecdh}`: a name inside brackets inside brackets.
+            for (path, bound) in use_trees(text) {
+                let (head, last) = path.rsplit_once("::").unwrap_or(("", &path));
+                if last != "*" && lib.modules.iter().any(|m| head.strip_prefix(m.as_str()).is_some_and(|r| r.is_empty() || r.starts_with("::"))) && !skipped(lib, head) && !named.iter().any(|(k, _)| *k == bound) {
+                    named.push((bound, last.to_string()));
+                }
+            }
         }
         _ => {}
     }
     (aliases, named, lines)
+}
+
+/// `_use_trees`: (the whole path, the name bound) of each leaf of the `use` statements that nest paths.
+fn use_trees(text: &str) -> Vec<(String, String)> {
+    static R: OnceLock<(Regex, Regex)> = OnceLock::new();
+    let (tree, comment) = R.get_or_init(|| (Regex::new(r"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+([\w:]+)::\{([^;]*)\}[ \t]*;").unwrap(), Regex::new(r"//[^\n]*").unwrap()));
+    let mut out = vec![];
+    for m in tree.captures_iter(text).filter(|m| m[2].contains("::")) {
+        let (mut prefix, mut stack, mut word) = (m[1].to_string(), vec![], String::new());
+        for c in format!("{{{}}}", comment.replace_all(&m[2], "")).chars() {
+            match c {
+                '{' => {
+                    stack.push(prefix.clone());
+                    if stack.len() > 1 {
+                        prefix = format!("{prefix}::{}", word.trim().trim_end_matches(':'));
+                    }
+                    word.clear();
+                }
+                ',' | '}' => {
+                    let parts: Vec<&str> = word.split_whitespace().collect();
+                    if let Some(first) = parts.first() {
+                        let path = if *first == "self" { prefix.clone() } else { format!("{prefix}::{first}") };
+                        let bound = if parts.len() == 3 && parts[1] == "as" { parts[2] } else { path.rsplit("::").next().unwrap() };
+                        out.push((path.clone(), bound.to_string()));
+                    }
+                    word.clear();
+                    if c == '}' {
+                        prefix = stack.pop().unwrap_or(prefix);
+                    }
+                }
+                _ => word.push(c),
+            }
+        }
+    }
+    out
 }
 
 /// `_code`: strings emptied, the line comment cut.

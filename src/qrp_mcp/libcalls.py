@@ -68,6 +68,9 @@ class Lib:
     # JS (row 894): names the library exports that hold the others (`import { utils } from
     # 'ethers'`, ethers v5), read under the name the file binds and where it is taken apart.
     namespaces: tuple[str, ...] = ()
+    # Go: read only where the file imports the package with a dot. The standard library's packages are
+    # read by their own names (`md5.Sum`) elsewhere; `. "crypto/md5"` leaves `Sum(...)` alone.
+    dot_only: bool = False
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
@@ -162,6 +165,12 @@ def _imports(lib: Lib, text: str) -> tuple[set[str], dict[str, str], list[int]]:
             at(m)
     elif lib.lang == "go":
         for path in lib.modules:
+            # Every exported name of a package imported with a dot is the file's own.
+            for m in re.finditer(r"(?m)^[ \t]*(?:import[ \t]+)?\.[ \t]+\"" + re.escape(path) + r"\"", text):
+                named.update({n: n for n in lib.classes + lib.functions + lib.binds})
+                at(m)
+            if lib.dot_only:
+                continue
             for m in re.finditer(r"(?m)^[ \t]*(?:import[ \t]+)?(?:(\w+)[ \t]+)?\"" + re.escape(path)
                                  + r"\"", text):
                 alias = m.group(1)
@@ -190,7 +199,41 @@ def _imports(lib: Lib, text: str) -> tuple[set[str], dict[str, str], list[int]]:
         for m in re.finditer(rf"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+({mod})::\*[ \t]*;", text):
             named.update({n: n for n in lib.classes + lib.functions + lib.binds})
             at(m)
+        # `use p256::{ecdsa::{SigningKey as Key}, ecdh}`: a name inside brackets inside brackets.
+        for path, bound in _use_trees(text):
+            head, _, last = path.rpartition("::")
+            if last != "*" and any(head == m or head.startswith(m + "::") for m in lib.modules) and not _skipped(lib, head):
+                named.setdefault(bound, last)
     return aliases, named, sorted(set(lines))
+
+
+_USE_TREE = re.compile(r"(?m)^[ \t]*(?:pub[ \t]+)?use[ \t]+([\w:]+)::\{([^;]*)\}[ \t]*;")
+
+
+def _use_trees(text: str) -> list[tuple[str, str]]:
+    """(the whole path, the name bound) of each leaf of the `use` statements that nest paths."""
+    out: list[tuple[str, str]] = []
+    for m in _USE_TREE.finditer(text):
+        if "::" not in m.group(2):
+            continue
+        prefix, stack, word = m.group(1), [], ""
+        for c in "{" + re.sub(r"//[^\n]*", "", m.group(2)) + "}":
+            if c == "{":
+                stack.append(prefix)
+                if len(stack) > 1:
+                    prefix += "::" + word.strip().rstrip(":")
+                word = ""
+            elif c in ",}":
+                parts = word.split()
+                if parts:
+                    path = prefix if parts[0] == "self" else prefix + "::" + parts[0]
+                    out.append((path, parts[2] if len(parts) == 3 and parts[1] == "as" else path.rsplit("::", 1)[-1]))
+                word = ""
+                if c == "}":
+                    prefix = stack.pop() if stack else prefix
+            else:
+                word += c
+    return out
 
 
 def _taken_apart(lib: Lib, text: str, aliases: set[str], named: dict[str, str]) -> None:
@@ -709,4 +752,66 @@ register(
         functions=("mbedtls_pk_verify", "mbedtls_pk_verify_ext", "mbedtls_pk_sign"),
         family_in_file=((r"\bMBEDTLS_PK_RSA\b|\bmbedtls_pk_rsa\s*\(", "RSA"),
                         (r"\bMBEDTLS_PK_EC(?:KEY|DSA)\b|\bmbedtls_pk_ec\s*\(", "ECDSA"))),
+)
+
+
+# A signing or key agreement object made from an imported type: the call names no family. The import has
+# its own row from the pattern table, so none is added here. Pages: docs.rs of ed25519-dalek 2, ecdsa 0.16
+# with p224/p256/p384/p521/k256 0.13, elliptic-curve 0.13 (ecdh), x25519-dalek 2, x448 0.6, rsa 0.9;
+# pynacl.readthedocs.io (signing, public); pkg.go.dev of golang.org/x/crypto/nacl/box and /sign, of
+# decred/dcrd/dcrec/secp256k1 v2 to v4 and of the standard library's packages named below.
+_ECDSA_METHODS = ("sign", "try_sign", "sign_with_rng", "sign_prehash", "sign_prehash_with_rng", "sign_prehash_recoverable",
+                  "sign_recoverable", "sign_digest", "verify", "verify_prehash", "verify_digest")
+_NIST = (("p224", "P-224"), ("p256", "P-256"), ("p384", "P-384"), ("p521", "P-521"))
+_DCREC = "github.com/decred/dcrd/dcrec/secp256k1"
+register(
+    Lib("rs", ("ed25519_dalek",), "Ed25519", None, "ed25519-dalek", import_row=False,
+        classes=("SigningKey", "VerifyingKey", "Keypair", "SecretKey", "PublicKey", "ExpandedSecretKey"),
+        functions=("verify_batch",),
+        methods=("sign", "try_sign", "sign_prehashed", "verify", "verify_strict", "verify_prehashed",
+                 "verify_prehashed_strict")),
+    *(Lib("rs", (f"{crate}::ecdsa",), "ECDSA", curve, f"RustCrypto's {crate}", import_row=False,
+          classes=("SigningKey", "VerifyingKey"), methods=_ECDSA_METHODS) for crate, curve in _NIST),
+    *(Lib("rs", (f"{crate}::ecdh",), "ECDH", curve, f"RustCrypto's {crate}", import_row=False,
+          classes=("EphemeralSecret",), functions=("diffie_hellman",), methods=("diffie_hellman",))
+      for crate, curve in (*_NIST, ("k256", _K1))),
+    Lib("rs", ("x25519_dalek",), "X25519", None, "x25519-dalek", import_row=False,
+        classes=("EphemeralSecret", "ReusableSecret", "StaticSecret", "PublicKey"), functions=("x25519",),
+        methods=("diffie_hellman",)),
+    Lib("rs", ("x448",), "X448", None, "the x448 crate", import_row=False, classes=("Secret", "PublicKey"),
+        functions=("x448",), methods=("as_diffie_hellman", "to_diffie_hellman")),
+    Lib("rs", ("rsa::pkcs1v15", "rsa::pss", "rsa::oaep"), "RSA", None, "RustCrypto's rsa", import_row=False,
+        classes=("SigningKey", "BlindedSigningKey", "VerifyingKey", "EncryptingKey", "DecryptingKey"),
+        methods=("sign", "try_sign", "sign_with_rng", "try_sign_with_rng", "verify", "encrypt_with_rng", "decrypt",
+                 "decrypt_with_rng")),
+    Lib("py", ("nacl.signing",), "Ed25519", None, "PyNaCl", import_row=False, classes=("SigningKey", "VerifyKey"),
+        methods=("sign", "verify")),
+    Lib("py", ("nacl.public",), "X25519", None, "PyNaCl", import_row=False, classes=("PrivateKey", "Box", "SealedBox"),
+        methods=("encrypt", "decrypt", "shared_key")),
+    Lib("go", ("golang.org/x/crypto/nacl/box",), "X25519", None, "Go's nacl/box", import_row=False,
+        functions=("GenerateKey", "Seal", "Open", "Precompute", "SealAnonymous", "OpenAnonymous")),
+    Lib("go", ("golang.org/x/crypto/nacl/sign",), "Ed25519", None, "Go's nacl/sign", import_row=False,
+        functions=("GenerateKey", "Sign", "Open")),
+    *(Lib("go", tuple(_DCREC + v for v in ("", "/v2", "/v3", "/v4")), family, _K1, "dcrec's secp256k1", import_row=False,
+          functions=functions, go_names={_DCREC + v: "secp256k1" for v in ("/v2", "/v3", "/v4")})
+      for family, functions in (("ECDSA", ("GeneratePrivateKey", "GeneratePrivateKeyFromRand", "PrivKeyFromBytes",
+                                           "ParsePubKey", "NewPrivateKey", "NewPublicKey")),
+                                ("ECDH", ("GenerateSharedSecret",)))),
+    Lib("go", tuple(_DCREC + v + "/ecdsa" for v in ("/v3", "/v4")), "ECDSA", _K1, "dcrec's ecdsa", import_row=False,
+        functions=("Sign", "SignCompact", "RecoverCompact", "ParseDERSignature", "NewSignature")),
+    Lib("go", tuple(_DCREC + v + "/schnorr" for v in ("/v3", "/v4")), "Schnorr", _K1, "dcrec's schnorr",
+        import_row=False, functions=("Sign", "ParseSignature", "NewSignature")),
+    # . "crypto/md5": the exported functions that make or do the operation.
+    *(Lib("go", (path,), family, None, f"Go's {path}", import_row=False, dot_only=True, functions=functions)
+      for path, family, functions in (
+          ("crypto/md5", "MD5", ("New", "Sum")), ("crypto/sha1", "SHA1", ("New", "Sum")),
+          ("crypto/rc4", "RC4", ("NewCipher",)), ("crypto/des", "DES", ("NewCipher",)),
+          ("crypto/des", "3DES", ("NewTripleDESCipher",)),
+          ("crypto/rsa", "RSA", ("GenerateKey", "GenerateMultiPrimeKey", "SignPKCS1v15", "SignPSS", "VerifyPKCS1v15",
+                                 "VerifyPSS", "EncryptOAEP", "DecryptOAEP", "EncryptPKCS1v15", "DecryptPKCS1v15",
+                                 "DecryptPKCS1v15SessionKey")),
+          ("crypto/ecdsa", "ECDSA", ("GenerateKey", "Sign", "SignASN1", "Verify", "VerifyASN1")),
+          ("crypto/ed25519", "Ed25519", ("GenerateKey", "NewKeyFromSeed", "Sign", "Verify", "VerifyWithOptions")),
+          ("crypto/ecdh", "X25519", ("X25519",)), ("crypto/ecdh", "ECDH", ("P256", "P384", "P521")),
+          ("crypto/dsa", "DSA", ("GenerateKey", "GenerateParameters", "Sign", "Verify")))),
 )
