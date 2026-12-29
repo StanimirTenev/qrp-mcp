@@ -218,6 +218,19 @@ def _unread_paths(result: dict[str, Any]) -> tuple[set[str], list[str]]:
     return files, dirs
 
 
+def _left_out(result: dict[str, Any]) -> tuple[dict[str, list[str]], dict[str, tuple[int, int]]]:
+    """What the run left out by a directory's name: the paths it listed, by file name, and for
+    each directory (files in it, how many of them were not listed)."""
+    scope = (result.get("coverage") or {}).get("scope") or {}
+    names: dict[str, list[str]] = defaultdict(list)
+    sizes: dict[str, tuple[int, int]] = {}
+    for entry in (scope.get("files_excluded_before_counting") or {}).get("directories") or []:
+        for path in entry.get("paths") or []:
+            names[path.rsplit("/", 1)[-1]].append(path)
+        sizes[entry["directory"]] = (entry.get("files") or 0, entry.get("paths_not_listed") or 0)
+    return names, sizes
+
+
 def _brief(category: str, item: dict[str, Any]) -> dict[str, Any]:
     keep = ("path", "line", "algorithm", "type", "protocol", "version", "package",
             "group", "setting", "offered",
@@ -294,7 +307,19 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
     for category, items in sorted((((after.get("suppressed") or {}).get("evidence")) or {}).items()):
         for item in items:
             held[_identity(category, item)].append(item)
-    closed, removed, unverifiable, suppressed = [], [], [], []
+    # Row 1038: a file moved into build/ is in no list of files read and was called removed.
+    out_before, sizes_before = _left_out(before)
+    out_after, sizes_after = _left_out(after)
+    # Directories that grew and name only some of their files: what came in is not known.
+    not_listed = [d for d, (files, hidden) in sorted(sizes_after.items())
+                  if hidden and files > sizes_before.get(d, (0, 0))[0]]
+    not_seen = [f"{d}/, left out by its name, holds files it did not hold in the first run and "
+                f"does not name them all" for d in not_listed]
+    # The same for a folder only the second run could not enter.
+    entered_before = _unread_paths(before)[1]
+    not_seen += [f"{d}, which the first run entered or did not see, was not entered"
+                 for d in unread_dirs if d not in entered_before]
+    closed, removed, unverifiable, suppressed, out_of_scope = [], [], [], [], []
     for cat, item in gone:
         path = str(item.get("path") or "")
         if held.get(_identity(cat, item)):
@@ -303,6 +328,17 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
         elif path in unread_files or any(path.startswith(d) for d in unread_dirs):
             unverifiable.append({**_brief(cat, item),
                                  "why": "the second run did not read this file"})
+        elif path not in read_after and (now_at := [
+                p for p in out_after.get(path.rsplit("/", 1)[-1], ())
+                if p not in out_before.get(path.rsplit("/", 1)[-1], ())]):
+            out_of_scope.append({**_brief(cat, item), "now_at": now_at,
+                                 "why": "a file of this name is now under a directory the scan "
+                                        "leaves out by its name, and was not there in the first "
+                                        "run; it was not read, so nothing in it is closed"})
+        elif path not in read_after and not_seen:
+            unverifiable.append({**_brief(cat, item),
+                                 "why": f"the file is not where it was, and {not_seen[0]}: "
+                                        f"whether this one moved there is not known"})
         elif path not in read_after:
             # The whole file is gone. Deleting code does remove it, but it is also the
             # cheapest way to make a finding disappear, and a rival tool counts it as
@@ -351,6 +387,7 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
             "moved_out_of_test_code": out_of_test,
             "new": new,
             "unverifiable": unverifiable,
+            "moved_out_of_scope": out_of_scope,
             "suppressed": suppressed,
             "per_family_before_after": per_family,
         },
@@ -362,7 +399,9 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
                       f"({moved_lines} of them only moved lines), {len(relocated)} relocated to "
                       f"another path, {len(new)} new, {len(unverifiable)} unverifiable"
                       + (f", {len(suppressed)} suppressed by the owner and not closed"
-                         if suppressed else "") + ". "
+                         if suppressed else "")
+                      + (f", {len(out_of_scope)} in a file moved out of scope, into a directory "
+                         f"left out by its name, and not closed" if out_of_scope else "") + ". "
                       f"Closed means present in the first tree and absent from every file "
                       f"the second run read, under the same instrument. Removed means the "
                       f"whole file is gone; whether its cryptography is still needed "
