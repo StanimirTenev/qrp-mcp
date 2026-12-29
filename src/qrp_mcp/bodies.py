@@ -251,7 +251,7 @@ class Tree:
         self.index: dict[str, dict[str, list[tuple[str, int, bool]]]] | None = None
         self.types: dict[str, set[str]] = {}
         self.said: dict[tuple[str, str, str, str, int], str] = {}
-        self.mixed: set[tuple[str, str, str, str]] = set()
+        self.mixed: set[tuple[str, str, str, str, int]] = set()
         self.imports: dict[str, Any] = {}
         self.kept: dict[str, str] = {}
 
@@ -390,7 +390,13 @@ class Tree:
         lang = _LANG.get(ext)
         if lang is None or self.known(parts, path, lang) or self.body(parts, path, lang, _DEEP) != "use":
             return False
-        return (lang, parts[-1], path, self.where(parts, path, lang)[0]) not in self.mixed
+        chose, found = self.where(parts, path, lang)
+        return self._key(lang, parts[-1], path, chose, found, _DEEP) not in self.mixed
+
+    @staticmethod
+    def _key(lang: str, name: str, path: str, chose: str, found: list[tuple[str, int, bool]], deep: int) -> tuple[str, str, str, str, int]:
+        """The file counts only where it holds a definition of its own: the same answer whichever file asks first."""
+        return lang, name, path if any(d[0] == path for d in found) else "", chose, deep
 
     def body(self, parts: list[str], path: str, lang: str, deep: int) -> str:
         """What the definitions of this name do, or the empty string where the tree has none."""
@@ -399,7 +405,7 @@ class Tree:
         if not found:
             return ""
         here = [d for d in found if d[0] == path]
-        key = (lang, name, path if here else "", chose, deep)
+        key = self._key(lang, name, path, chose, found, deep)
         if key in self.said:
             return self.said[key]
         said = set()
@@ -413,7 +419,7 @@ class Tree:
             next(s for s in ("use", "own", "open", "idle") if s in said)
         self.said[key] = answer
         if answer == "use" and len(said) > 1:                           # enough for a name that says it operates, not for another
-            self.mixed.add((lang, name, path, chose))
+            self.mixed.add(key)
         return answer
 
     def _operates(self, parts: list[str], verb: str, path: str, lang: str) -> bool:
