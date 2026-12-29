@@ -119,6 +119,16 @@ def scan_repo(
             )
         ),
     ] = "nist",
+    symmetric: Annotated[
+        bool,
+        Field(
+            description=(
+                "Add the section `symmetric`: hashes, MACs, ciphers, key derivation, password functions and random "
+                "generators, each place proven by its import and its syntax. They change no "
+                "finding, summary or fingerprint. False leaves them out."
+            )
+        ),
+    ] = True,
 ) -> dict[str, Any]:
     """Inventory the cryptography inside one local directory tree, file by file.
 
@@ -168,7 +178,7 @@ def scan_repo(
     call) and removes what nobody asked for. Pass `level="full"` when the line
     itself is the thing being examined.
     """
-    return _at_level(scan_directory(path, profile=profile, rust=True), level)
+    return _at_level(scan_directory(path, profile=profile, rust=True, symmetric=symmetric), level)
 
 
 @mcp.tool(annotations=_READ_ONLY)
@@ -224,6 +234,16 @@ def export_cbom(
             )
         ),
     ] = None,
+    symmetric: Annotated[
+        bool,
+        Field(
+            description=(
+                "Include hashes, MACs, ciphers, key derivation, password functions and random "
+                "generators, each place proven by its import and its syntax. They change no "
+                "finding, summary or fingerprint. False leaves them out."
+            )
+        ),
+    ] = True,
 ) -> dict[str, Any]:
     """Scan one directory and return a CycloneDX 1.6 CBOM that carries its own coverage.
 
@@ -255,7 +275,7 @@ def export_cbom(
     refused = subject.problem(subject_type, subject_identifier)
     if refused:
         raise ValueError(refused)
-    return cyclonedx.build(_at_level(scan_directory(path, rust=True), level),
+    return cyclonedx.build(_at_level(scan_directory(path, rust=True, symmetric=symmetric), level),
                            subject_type, subject_identifier)
 
 
@@ -601,9 +621,10 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                         "name starred out, 'trimmed' nothing. Files and line numbers "
                         "stay in all three. Default: the config file's, else "
                         "masked")
-    p.add_argument("--symmetric", action="store_true",
-                   help="also list hashes, MACs, ciphers, key derivation, password functions and "
-                        "random generators, each place proven by its import and its syntax")
+    p.add_argument("--symmetric", action=argparse.BooleanOptionalAction, default=True,
+                   help="list hashes, MACs, ciphers, key derivation, password functions and "
+                        "random generators, each place proven by its import and its syntax; on "
+                        "unless --no-symmetric. No finding, gate or fingerprint changes with it")
     if cbom:
         p.add_argument("--subject-type", choices=subject.TYPES, default=None,
                        help="what the CBOM describes, written to metadata.component as "

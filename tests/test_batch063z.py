@@ -153,3 +153,92 @@ def test_a_scan_without_the_field_is_read_as_before(tmp_path):
             row.pop("use", None)
             row.pop("use_reason", None)
     assert _places(_by_ref(cyclonedx.build(result))["crypto:x25519"]) == {"a.js:5"}
+
+
+# -- 3: hashes and ciphers on by default ---------------------------------------------------------------
+
+def _run(tmp_path, command: str, tree: Path, *options: str):
+    from qrp_mcp import server
+    out = tmp_path / "out"
+    code = server.scan_to_file([str(tree), "--out", str(out), *options], cbom=command == "cbom")
+    text = out.read_text(encoding="utf-8")
+    return code, text if "markdown" in options else json.loads(text)
+
+
+def _still(document: dict) -> dict:
+    """Without the moment of the run and what the section says of itself."""
+    return {k: v for k, v in document.items() if k not in ("symmetric", "coverage")}
+
+
+def test_the_section_is_there_unless_switched_off(tmp_path):
+    from qrp_mcp import server
+    tree = _cases().write(tmp_path / "t", _cases().TREES["module"])
+    _, on = _run(tmp_path, "scan", tree)
+    _, said = _run(tmp_path, "scan", tree, "--symmetric")
+    _, off = _run(tmp_path, "scan", tree, "--no-symmetric")
+    assert on["symmetric"] == said["symmetric"] and on["symmetric"]["count"] > 5
+    assert "symmetric" not in off
+    assert _still(on) == _still(off)                    # findings, fingerprint, summary, readiness
+    assert server.scan_repo(str(tree))["symmetric"] == on["symmetric"]
+    assert "symmetric" not in server.scan_repo(str(tree), symmetric=False)
+
+
+def test_the_cbom_has_them_unless_switched_off(tmp_path):
+    from qrp_mcp import cyclonedx, server
+    from qrp_mcp.scan import scan_directory
+    tree = _cases().write(tmp_path / "t", _cases().TREES["module"])
+    names = lambda d: {c["name"] for c in d["components"] if c["type"] == "cryptographic-asset"}  # noqa: E731
+    _, on = _run(tmp_path, "cbom", tree)
+    _, off = _run(tmp_path, "cbom", tree, "--no-symmetric")
+    assert {"SHA-256", "HMAC", "AES"} <= names(on) - names(off)
+    assert names(off) < names(on)
+    assert names(server.export_cbom(str(tree))) == names(on)
+    assert names(server.export_cbom(str(tree), symmetric=False)) == names(off)
+    # Off is the document of a scan that never had the section, field by field.
+    plain = cyclonedx.build(server._at_level(scan_directory(tree), "masked"))
+    assert off["components"] == plain["components"] and off["serialNumber"] == plain["serialNumber"]
+
+
+def test_a_weak_hash_or_cipher_is_counted_once(tmp_path):
+    """MD5, SHA-1, 3DES, DES and RC4 are rows of the core and of the module."""
+    tree = tmp_path / "t"
+    tree.mkdir()
+    (tree / "a.py").write_text("import hashlib\nhashlib.md5(b'')\nhashlib.sha1(b'')\n")
+    (tree / "b.js").write_text("const c = require('crypto');\nc.createCipheriv('des-ede3-cbc', k, i);\n"
+                               "c.createCipheriv('des-cbc', k, i);\nc.createCipheriv('rc4', k, null);\n")
+    code_on, on = _run(tmp_path, "scan", tree, "--fail-on", "weak")
+    code_off, off = _run(tmp_path, "scan", tree, "--no-symmetric", "--fail-on", "weak")
+    assert {r["algorithm"] for r in on["symmetric"]["places"]} == {"MD5", "SHA1", "3DES", "DES", "RC4"}
+    assert (code_on, on["fail_on"]) == (code_off, off["fail_on"]) and code_on == 1
+    pages = [_run(tmp_path, "scan", tree, "--format", "markdown", *more)[1] for more in ([], ["--no-symmetric"])]
+    assert pages[0].count("a.py:2") == pages[1].count("a.py:2") == 1
+    table = lambda page: [x for x in page.splitlines() if x.startswith("|") and "seconds" not in x]  # noqa: E731
+    assert table(pages[0]) == table(pages[1])
+    # And one place of the CBOM is one occurrence.
+    _, cbom = _run(tmp_path, "cbom", tree)
+    for component in cbom["components"]:
+        places = [(o["location"], o["line"]) for o in component.get("evidence", {}).get("occurrences", [])]
+        assert len(places) == len(set(places)), component["name"]
+
+
+def test_the_core_is_told_either_way(tmp_path, monkeypatch):
+    """The core's own default is True, so a run without the module says False."""
+    import sys
+    import types
+    import qrp_mcp
+    from qrp_mcp import engine
+    from qrp_mcp.scan import scan_directory
+    asked: list = []
+
+    def scan_repo(path, symmetric=True):
+        asked.append(symmetric)
+        return scan_directory(path, symmetric=symmetric)
+    core = types.SimpleNamespace(__version__="9.9.9", PORT_OF=f"qrp-mcp {qrp_mcp.__version__}",
+                                 SYMMETRIC=True, scan_repo=scan_repo)
+    monkeypatch.setitem(sys.modules, "qrpscan", core)
+    tree = _cases().write(tmp_path / "t", _cases().TREES["module"])
+    monkeypatch.delenv("QRP_ENGINE")
+    for symmetric in (False, True):
+        result = engine.rust_scan(tree, "nist", {}, None, [], symmetric)
+        assert ("symmetric" in result) == symmetric
+    assert asked == [False, True]

@@ -274,6 +274,14 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   from its own rows. The classification is the family's. The family's own component, where it stands beside
   them, speaks for the rows left to it; only its `qrp:build_states` counts the whole family.
 
+From 0.63.0 hashes, MACs, ciphers, key derivation, password functions and random generators are
+components too, one per algorithm. Each place is proven by its import and its syntax
+(`qrp:proof`), and the use it has is in `qrp:roles`. MD5, SHA-1, DES, 3DES and RC4 had a component
+already: a place both name is one occurrence, and `qrp:proof:places_already_listed` holds the proof.
+What was not read is in `qrp:symmetric:not_read`. The findings, the summary, the readiness and the
+gates are the same with them and without. `--no-symmetric` (`symmetric: false` in the MCP tools)
+leaves them out.
+
 ⚠️ A banned algorithm is not marked, it is **absent**: `!RC4` in a cipher list never
 becomes a component. What the line forbids is not inventory; what it enables is.
 
