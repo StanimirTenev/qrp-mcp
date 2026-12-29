@@ -144,7 +144,8 @@ qrp-mcp: passed, not judged: 12 file(s) were not read; 1 file(s) not decoded (k.
 
 Read from the scanned tree unless `--no-config`: profile, level, exclude, baseline, mandate,
 lead_months. The command line wins. On Python 3.10 `tomli` is a dependency, so the file is read
-there too (0.37.0). `--min-coverage` and `--fail-on` are not read from it.
+there too (0.37.0). `--min-coverage`, `--fail-on` and `--strict` are not read from it.
+`--lead-months` on the command line without a `--mandate`, there or in the file, is an error, and so is a negative one.
 
 ## Suppression markers
 

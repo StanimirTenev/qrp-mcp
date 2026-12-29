@@ -318,7 +318,7 @@ def export_cbom(
     refused = subject.problem(subject_type, subject_identifier)
     if refused:
         raise Refused(refused)
-    return cyclonedx.build(_at_level(scan_directory(_folder(path), rust=True, symmetric=symmetric), level),
+    cbom = cyclonedx.build(_at_level(scan_directory(_folder(path), rust=True, symmetric=symmetric), level),
                            subject_type, subject_identifier)
     # The root of a CycloneDX document takes no field of ours; its properties do.
     cbom["properties"] = [{"name": "qrp:values_from_files", "value": VALUES_ARE_DATA},
@@ -775,6 +775,11 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     profile = getattr(a, "profile", None) or values.get("profile") or "nist"
     wanted = (getattr(a, "mandate", None) or values.get("mandate") or []) if not cbom else []
     lead = getattr(a, "lead_months", None)
+    # B1 K1: without a mandate the option did nothing, and a negative one moved the date back.
+    if lead is not None and not wanted:
+        p.error("--lead-months needs --mandate: it is a condition of the mandate gate")
+    if lead is not None and lead < 0:
+        p.error("--lead-months is a whole number of months, 0 or more")
     lead = values.get("lead_months") if lead is None else lead
     min_coverage = getattr(a, "min_coverage", None)
     fail_on = getattr(a, "fail_on", None) or []

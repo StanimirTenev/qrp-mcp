@@ -7,7 +7,52 @@
 
 /// The one place for the qrp-mcp version this port follows (ZA-OPRAVYANE row 10, §5): the
 /// coverage block's `port_of`, the Python module's `PORT_OF` and the tools built on this crate read it here.
-pub const PORT_OF: &str = "qrp-mcp 0.62.0";
+/// It is this crate's own version, which a release sets with the rest (tests/test_versions_agree.py):
+/// written by hand it stayed at 0.62.0 in the 0.63.0-rc1 wheel, and qrp-mcp then never used the core.
+pub const PORT_OF: &str = match std::str::from_utf8(&PORT_OF_BYTES) {
+    Ok(s) => s,
+    Err(_) => panic!("a version is ASCII"),
+};
+const PACKAGE: &str = concat!("qrp-mcp ", env!("CARGO_PKG_VERSION"));
+const PORT_OF_BYTES: [u8; port_of_len(PACKAGE)] = port_of_bytes(PACKAGE);
+
+/// `0.63.0-rc.1` is written `0.63.0rc1` in Python (PEP 440): after a hyphen, neither it nor a dot.
+const fn port_of_len(s: &str) -> usize {
+    let (b, mut i, mut n, mut pre) = (s.as_bytes(), 0, 0, false);
+    while i < b.len() {
+        pre = pre || (b[i] == b'-' && i > 7);
+        if !(pre && (b[i] == b'-' || b[i] == b'.')) {
+            n += 1;
+        }
+        i += 1;
+    }
+    n
+}
+
+const fn port_of_bytes<const N: usize>(s: &str) -> [u8; N] {
+    let (b, mut i, mut n, mut pre, mut out) = (s.as_bytes(), 0, 0, false, [0u8; N]);
+    while i < b.len() {
+        pre = pre || (b[i] == b'-' && i > 7);
+        if !(pre && (b[i] == b'-' || b[i] == b'.')) {
+            out[n] = b[i];
+            n += 1;
+        }
+        i += 1;
+    }
+    out
+}
+
+#[cfg(test)]
+mod port_of {
+    #[test]
+    fn it_is_the_version_of_this_crate_as_python_writes_it() {
+        assert_eq!(super::PORT_OF.replace(' ', ""), format!("qrp-mcp{}", env!("CARGO_PKG_VERSION").replacen("-rc.", "rc", 1).replacen("-rc", "rc", 1)));
+        const RC: &str = "qrp-mcp 0.63.0-rc.1";
+        assert_eq!(&super::port_of_bytes::<{ super::port_of_len(RC) }>(RC), b"qrp-mcp 0.63.0rc1");
+        assert_eq!(&super::port_of_bytes::<{ super::port_of_len("qrp-mcp 1.2.3") }>("qrp-mcp 1.2.3"), b"qrp-mcp 1.2.3");
+    }
+}
+
 pub mod adaptive;
 pub mod assets;
 pub mod aws_tls;
