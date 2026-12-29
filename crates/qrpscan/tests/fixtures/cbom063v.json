@@ -67,6 +67,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -131,6 +135,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
       },
       {
        "name": "qrp:operation",
@@ -277,6 +285,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -341,6 +353,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
       },
       {
        "name": "qrp:operation",
@@ -486,6 +502,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -562,6 +582,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
       },
       {
        "name": "qrp:operation",
@@ -680,6 +704,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\", \"import\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}, {\"evidence_kind\": \"import\", \"provider\": \"pqcrypto\"}]"
       },
       {
        "name": "qrp:operation",
@@ -824,6 +852,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -900,6 +932,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1002,6 +1038,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -1080,6 +1120,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -1144,6 +1188,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1320,6 +1368,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"undetermined\"]"
       },
@@ -1392,6 +1444,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"undetermined\"]"
       },
@@ -1435,6 +1491,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\"}]"
       }
      ],
      "evidence": {
@@ -1594,6 +1654,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -1662,6 +1726,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1801,6 +1869,10 @@
        "value": "[\"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"key_establishment\"]"
       },
@@ -1870,6 +1942,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -1944,6 +2020,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2010,6 +2090,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2070,6 +2154,10 @@
        "value": "[\"declaration\", \"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\", \"not read\"]"
       },
@@ -2128,6 +2216,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2180,6 +2272,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -2227,6 +2323,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -2269,7 +2369,11 @@
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_group+declaration\", \"configured_group+declaration\"]"
+       "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2412,6 +2516,10 @@
        "value": "[\"call\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"in_test_code\": true}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"undetermined\"]"
       },
@@ -2492,6 +2600,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\"}]"
       },
       {
        "name": "qrp:role",
@@ -2626,6 +2738,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2689,6 +2805,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -2762,6 +2882,10 @@
        "value": "[\"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"key_establishment\"]"
       },
@@ -2823,6 +2947,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -2889,6 +3017,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -2955,6 +3087,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -3013,6 +3149,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -3082,6 +3222,10 @@
        "value": "[\"reference\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"signature\"]"
       },
@@ -3139,6 +3283,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -3225,6 +3373,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -3309,6 +3461,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -3356,6 +3512,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -3403,6 +3563,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -3450,6 +3614,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -3497,6 +3665,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -3544,6 +3716,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
       }
      ],
      "evidence": {
@@ -3586,7 +3762,11 @@
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_group+declaration\"]"
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -3708,6 +3888,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -3768,6 +3952,10 @@
        "value": "[\"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       },
@@ -3821,6 +4009,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -3889,6 +4081,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -3935,6 +4131,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_group\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"CurvePreferences\"}]"
       }
      ],
      "evidence": {
@@ -3973,11 +4173,15 @@
       },
       {
        "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "value": "[\"medium\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_group+declaration\"]"
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4084,6 +4288,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -4143,6 +4351,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       },
       {
        "name": "qrp:role",
@@ -4215,6 +4427,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\"}]"
       }
      ],
      "evidence": {
@@ -4311,6 +4527,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4375,6 +4595,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -4452,6 +4676,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -4532,6 +4760,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4604,6 +4836,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4676,6 +4912,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4748,6 +4988,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -4821,6 +5065,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -4900,6 +5148,10 @@
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\", \"not read\", \"not read\"]"
       }
@@ -4975,6 +5227,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5054,6 +5310,10 @@
        "value": "[\"declaration\", \"declaration\", \"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\", \"not read\", \"not read\"]"
       }
@@ -5114,6 +5374,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5181,6 +5445,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5259,6 +5527,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\", \"declaration\", \"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -5340,6 +5612,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -5392,6 +5668,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -5454,6 +5734,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\", \"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -5552,6 +5836,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -5635,6 +5923,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -5718,6 +6010,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -5801,6 +6097,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -5884,6 +6184,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -5966,6 +6270,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6049,6 +6357,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6131,6 +6443,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6214,6 +6530,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6297,6 +6617,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6381,6 +6705,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6464,6 +6792,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6548,6 +6880,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6630,6 +6966,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6712,6 +7052,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6794,6 +7138,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6876,6 +7224,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -6958,6 +7310,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7040,6 +7396,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7122,6 +7482,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7204,6 +7568,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7286,6 +7654,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7368,6 +7740,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7450,6 +7826,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7532,6 +7912,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7600,6 +7984,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7672,6 +8060,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7744,6 +8136,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7827,6 +8223,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -7910,6 +8310,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -8997,6 +9401,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -9099,6 +9507,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
       }
      ],
      "evidence": {
@@ -9161,6 +9573,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
       }
      ],
      "evidence": {
@@ -9224,6 +9640,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
       },
       {
        "name": "qrp:operation",
@@ -9291,6 +9711,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
       },
       {
        "name": "qrp:operation",
@@ -9370,6 +9794,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9456,6 +9884,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9542,6 +9974,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9618,6 +10054,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9712,6 +10152,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9788,6 +10232,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9842,6 +10290,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -9900,6 +10352,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
       }
      ],
      "evidence": {
@@ -10518,6 +10974,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -10574,6 +11034,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -10641,6 +11105,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:role",
@@ -10857,6 +11325,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -10994,6 +11466,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -11048,6 +11524,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -11575,6 +12055,10 @@
        "value": "[\"reference\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       }
@@ -11624,6 +12108,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -11667,6 +12155,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -11731,6 +12223,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\", \"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -11779,6 +12275,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_kex\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\"}]"
       }
      ],
      "evidence": {
@@ -11907,6 +12407,10 @@
        "value": "[\"declaration\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"key_establishment\"]"
       },
@@ -11971,6 +12475,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       },
       {
        "name": "qrp:operation",
@@ -12056,6 +12564,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -12102,7 +12614,11 @@
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -12165,62 +12681,6 @@
    "components": [
     {
      "type": "cryptographic-asset",
-     "bom-ref": "crypto:dh",
-     "name": "DH",
-     "cryptoProperties": {
-      "assetType": "algorithm",
-      "algorithmProperties": {
-       "primitive": "key-agree",
-       "cryptoFunctions": [
-        "keygen",
-        "keyderive"
-       ],
-       "nistQuantumSecurityLevel": 0
-      },
-      "oid": "1.2.840.10046.2.1"
-     },
-     "properties": [
-      {
-       "name": "qrp:classification",
-       "value": "classical_vulnerable"
-      },
-      {
-       "name": "qrp:quantum_vulnerable",
-       "value": "true"
-      },
-      {
-       "name": "qrp:key_size",
-       "value": "undetermined"
-      },
-      {
-       "name": "qrp:classical_status",
-       "value": "undetermined"
-      },
-      {
-       "name": "qrp:classical_status_source",
-       "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed) not applied"
-      },
-      {
-       "name": "qrp:confidence",
-       "value": "[\"low\"]"
-      },
-      {
-       "name": "qrp:evidence_kind",
-       "value": "[\"ban\"]"
-      }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "sshd_config",
-        "line": 3,
-        "additionalContext": "KexAlgorithms -diffie-hellman-group1-sha1"
-       }
-      ]
-     }
-    },
-    {
-     "type": "cryptographic-asset",
      "bom-ref": "crypto:dh-2048",
      "name": "DH-2048",
      "cryptoProperties": {
@@ -12267,12 +12727,20 @@
        "value": "[\"sshd_config:1\"]"
       },
       {
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"sshd_config\", \"line\": 3, \"rule\": \"removal list\", \"context\": \"KexAlgorithms -diffie-hellman-group1-sha1\", \"names\": \"DH-1024\"}]"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"medium\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -12337,6 +12805,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       },
       {
        "name": "qrp:role",
@@ -12410,6 +12882,10 @@
        "value": "[\"reference\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
+      },
+      {
        "name": "qrp:operation",
        "value": "[\"not read\"]"
       }
@@ -12470,6 +12946,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       },
       {
        "name": "qrp:operation",
@@ -12539,6 +13019,10 @@
        "value": "[\"reference\"]"
       },
       {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
+      },
+      {
        "name": "qrp:role",
        "value": "[\"signature\"]"
       },
@@ -12592,6 +13076,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -12669,6 +13157,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\", \"configured_protocol\", \"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -12722,6 +13214,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_kex\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\"}]"
       }
      ],
      "evidence": {
@@ -12760,11 +13256,15 @@
       },
       {
        "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "value": "[\"medium\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_kex+configured_protocol+reference\"]"
+       "value": "[\"reference\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"reference\"}]"
       }
      ],
      "evidence": {
@@ -12812,7 +13312,6 @@
     {
      "aggregate": "unknown",
      "assemblies": [
-      "crypto:dh",
       "crypto:dh-2048",
       "crypto:ec-p-256",
       "crypto:ecdsa-p-256",
@@ -12863,6 +13362,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
       }
      ],
      "evidence": {
@@ -12903,6 +13406,1166 @@
      "aggregate": "unknown",
      "assemblies": [
       "protocol:sshv2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "switched_off",
+   "files": {
+    "crypto_config.h": "#ifdef LIBSSH2_NO_ED25519\n#undef LIBSSH2_ED25519\n#define LIBSSH2_ED25519 0\n#endif\n",
+    "key.c": "int f(void) {\n  return EVP_PKEY_keygen_init(EVP_PKEY_CTX_new_id(EVP_PKEY_ED25519, NULL));\n}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ed25519",
+     "name": "Ed25519",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "signature",
+       "parameterSetIdentifier": "256",
+       "curve": "Ed25519",
+       "cryptoFunctions": [
+        "keygen",
+        "sign",
+        "verify"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.101.112"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:build_states",
+       "value": "{\"active\": 1, \"conditional\": 1, \"off\": 1}"
+      },
+      {
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"crypto_config.h\", \"line\": 2, \"rule\": \"switch off\", \"context\": \"#undef LIBSSH2_ED25519\"}]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"medium\", \"medium\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\", \"declaration\", \"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"conditional\"}, {\"evidence_kind\": \"declaration\", \"build_state\": \"off\"}, {\"evidence_kind\": \"call\", \"build_state\": \"active\"}]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:build_state",
+       "value": "[\"conditional\", \"off\", \"active\"]"
+      },
+      {
+       "name": "qrp:build_gate",
+       "value": "[\"1: #ifdef LIBSSH2_NO_ED25519\", \"3: #define LIBSSH2_ED25519 0\", null]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "crypto_config.h",
+        "line": 1,
+        "additionalContext": "[build: conditional] #ifdef LIBSSH2_NO_ED25519"
+       },
+       {
+        "location": "crypto_config.h",
+        "line": 3,
+        "additionalContext": "[build: off] #define LIBSSH2_ED25519 0"
+       },
+       {
+        "location": "key.c",
+        "line": 2,
+        "additionalContext": "return EVP_PKEY_keygen_init(EVP_PKEY_CTX_new_id(EVP_PKEY_ED25519, NULL));"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:crypto_config.h",
+     "name": "crypto_config.h",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b5fe0c04a0709992f08620106105ceaff71bc848b18063664e1b94d43856e12e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "b5fe0c04a0709992f08620106105ceaff71bc848b18063664e1b94d43856e12e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:key.c",
+     "name": "key.c",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ef7bb6e11b7cb7469314f2deb0f29af77f763096ffe48146a00fab8347bae64a"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "ef7bb6e11b7cb7469314f2deb0f29af77f763096ffe48146a00fab8347bae64a"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ed25519"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hybrid_left_out",
+   "files": {
+    "a.c": "#include <openssl/ssl.h>\nvoid f(SSL *s) {\n#if 0\n  SSL_set1_groups_list(s, \"X25519MLKEM768\");\n#endif\n}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:build_states",
+       "value": "{\"active\": 0, \"conditional\": 0, \"off\": 1}"
+      },
+      {
+       "name": "qrp:not_built_by_default",
+       "value": "ML-KEM is named only on lines the build leaves out or builds only under a condition nothing in the tree sets (0 conditional, 1 off: `#undef`, `#define … 0`, `#if 0`, `#ifdef X` with X unset, a Kconfig option with `default n` or no default, a CMake `if()` on such an option): not counted towards post-quantum readiness. Each row says its `build_state` and `build_gate`."
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:build_state",
+       "value": "[\"off\"]"
+      },
+      {
+       "name": "qrp:build_gate",
+       "value": "[\"3: #if 0\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.c",
+        "line": 4,
+        "additionalContext": "[build: off] SSL_set1_groups_list(s, \"X25519MLKEM768\");"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:x25519",
+     "name": "X25519",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "256",
+       "curve": "Curve25519",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.101.110"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:build_states",
+       "value": "{\"active\": 0, \"conditional\": 0, \"off\": 1}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
+      },
+      {
+       "name": "qrp:build_state",
+       "value": "[\"off\"]"
+      },
+      {
+       "name": "qrp:build_gate",
+       "value": "[\"3: #if 0\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.c",
+        "line": 4,
+        "additionalContext": "[build: off] SSL_set1_groups_list(s, \"X25519MLKEM768\");"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "hybrid:x25519mlkem768",
+     "name": "X25519MLKEM768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "combiner",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "named_hybrid"
+      },
+      {
+       "name": "qrp:halves",
+       "value": "X25519 + ML-KEM-768"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
+      },
+      {
+       "name": "qrp:build_state",
+       "value": "[\"off\"]"
+      },
+      {
+       "name": "qrp:build_gate",
+       "value": "[\"3: #if 0\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.c",
+        "line": 4,
+        "additionalContext": "[build: off] X25519MLKEM768: hybrid of X25519 and ML-KEM"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.c",
+     "name": "a.c",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d8b7b1e536a3e1a95cd585ab122c7df124465769869ce9f8541f4d27f22f001a"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "d8b7b1e536a3e1a95cd585ab122c7df124465769869ce9f8541f4d27f22f001a"
+      }
+     ]
+    }
+   ],
+   "dependencies": [
+    {
+     "ref": "hybrid:x25519mlkem768",
+     "dependsOn": [
+      "crypto:ml-kem-768",
+      "crypto:x25519"
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-768",
+      "crypto:x25519",
+      "hybrid:x25519mlkem768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "only_offered",
+   "files": {
+    "kem.h": "#define KEM_ALG_ML_KEM_768 \"ML-KEM-768\"\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:available_not_ready",
+       "value": "ML-KEM is only offered on the active lines the scan read (1 constant): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"medium\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"offered\": \"constant\"}]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "kem.h",
+        "line": 1,
+        "additionalContext": "[offered: constant] #define KEM_ALG_ML_KEM_768 \"ML-KEM-768\""
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:kem.h",
+     "name": "kem.h",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "bde2a3b81b781c9550186972504804398b45e5057069febb79c68eb14592b359"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "bde2a3b81b781c9550186972504804398b45e5057069febb79c68eb14592b359"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "test_places",
+   "files": {
+    "tests/nginx.conf": "ssl_protocols TLSv1.2;\n",
+    "tests/requirements.txt": "pycryptodome==3.20.0\n",
+    "tests/key.pem": "-----BEGIN RSA PRIVATE KEY-----\nMIIBCgKCAQEA0000000000000000000000000000000000000000000000000000\n-----END RSA PRIVATE KEY-----\n",
+    "nginx.conf": "ssl_protocols TLSv1.3;\n",
+    "requirements.txt": "rsa==4.9\n",
+    "key.pem": "-----BEGIN RSA PRIVATE KEY-----\nMIIBCgKCAQEA0000000000000000000000000000000000000000000000000000\n-----END RSA PRIVATE KEY-----\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:rsa",
+     "name": "RSA",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "cryptoFunctions": [
+        "keygen",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify"
+       ],
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "undetermined"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "undetermined"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\", \"in_test_code\": true}]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"undetermined\", \"undetermined\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "key.pem",
+        "line": 1,
+        "additionalContext": "-----BEGIN RSA PRIVATE KEY-----"
+       },
+       {
+        "location": "tests/key.pem",
+        "line": 1,
+        "additionalContext": "[test] -----BEGIN RSA PRIVATE KEY-----"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "private-key:key-pem-1-ead829e9",
+     "name": "Embedded private key material",
+     "cryptoProperties": {
+      "assetType": "related-crypto-material",
+      "relatedCryptoMaterialProperties": {
+       "type": "private-key"
+      }
+     },
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "key.pem",
+        "line": 1,
+        "additionalContext": "private key material in a rsa private key block"
+       }
+      ]
+     },
+     "properties": [
+      {
+       "name": "qrp:key_unread",
+       "value": "body_not_a_key"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"medium\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"key_material\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"key_material\"}]"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "private-key:tests-key-pem-1-e29b54e1",
+     "name": "Embedded private key material",
+     "cryptoProperties": {
+      "assetType": "related-crypto-material",
+      "relatedCryptoMaterialProperties": {
+       "type": "private-key"
+      }
+     },
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "tests/key.pem",
+        "line": 1,
+        "additionalContext": "[test] private key material in a rsa private key block"
+       }
+      ]
+     },
+     "scope": "excluded",
+     "properties": [
+      {
+       "name": "qrp:key_unread",
+       "value": "body_not_a_key"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"medium\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"key_material\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"key_material\", \"in_test_code\": true}]"
+      }
+     ]
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:tlsv1-2-31d34458",
+     "name": "TLSv1.2",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls",
+       "version": "TLSv1.2"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:key_exchange",
+       "value": "library default, not resolved: no group is set in the files read"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"in_test_code\": true, \"post_quantum_key_exchange\": \"not_negotiable\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "tests/nginx.conf",
+        "line": 1,
+        "additionalContext": "[test] ssl_protocols TLSv1.2;"
+       }
+      ]
+     },
+     "scope": "excluded"
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "protocol:tlsv1-3-31d34458",
+     "name": "TLSv1.3",
+     "cryptoProperties": {
+      "assetType": "protocol",
+      "protocolProperties": {
+       "type": "tls",
+       "version": "TLSv1.3"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_protocol"
+      },
+      {
+       "name": "qrp:deprecated",
+       "value": "false"
+      },
+      {
+       "name": "qrp:forbidden",
+       "value": "false"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:key_exchange",
+       "value": "library default, not resolved: no group is set in the files read"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "nginx.conf",
+        "line": 1,
+        "additionalContext": "ssl_protocols TLSv1.3;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-pycryptodome",
+     "name": "pycryptodome",
+     "version": "3.20.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"in_test_code\": true}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "tests/requirements.txt",
+        "line": 1,
+        "additionalContext": "[test] pycryptodome is declared in requirements.txt; it implements RSA, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     },
+     "scope": "excluded"
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-rsa",
+     "name": "rsa",
+     "version": "4.9",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 1,
+        "additionalContext": "rsa is declared in requirements.txt; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:key.pem",
+     "name": "key.pem",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "814ab2c69b6ddc54ca67cc1a0a108649b8c72e5cff2b9f7a0e27a9d2e7a3265e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "814ab2c69b6ddc54ca67cc1a0a108649b8c72e5cff2b9f7a0e27a9d2e7a3265e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:nginx.conf",
+     "name": "nginx.conf",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0b839b1b7a0978533211b4cb0bbde7228918a8cfbf659fc7d7d1a730580fecc7"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "0b839b1b7a0978533211b4cb0bbde7228918a8cfbf659fc7d7d1a730580fecc7"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:requirements.txt",
+     "name": "requirements.txt",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f4d410d1e2ffa5177b20ce278390128473d1b165107666fbd2d651cc508f8223"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "f4d410d1e2ffa5177b20ce278390128473d1b165107666fbd2d651cc508f8223"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:tests/key.pem",
+     "name": "tests/key.pem",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "814ab2c69b6ddc54ca67cc1a0a108649b8c72e5cff2b9f7a0e27a9d2e7a3265e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "814ab2c69b6ddc54ca67cc1a0a108649b8c72e5cff2b9f7a0e27a9d2e7a3265e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:tests/nginx.conf",
+     "name": "tests/nginx.conf",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6441f720ffe2042bdccc3fca7656ee96dc6abff653b45b8cc02cd6c2aec86461"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "6441f720ffe2042bdccc3fca7656ee96dc6abff653b45b8cc02cd6c2aec86461"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:tests/requirements.txt",
+     "name": "tests/requirements.txt",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fa2126f7ab5e09c72d2883a90a229be4a93c48e16d769b79b779e1a0fdb8e7c2"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "fa2126f7ab5e09c72d2883a90a229be4a93c48e16d769b79b779e1a0fdb8e7c2"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:rsa",
+      "private-key:key-pem-1-ead829e9",
+      "private-key:tests-key-pem-1-e29b54e1",
+      "protocol:tlsv1-2-31d34458",
+      "protocol:tlsv1-3-31d34458",
+      "dependency:pypi-pycryptodome",
+      "dependency:pypi-rsa"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "key_in_a_template",
+   "files": {
+    "server.key.example": "-----BEGIN RSA PRIVATE KEY-----\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9Oyu2rbT2Yhw/2fV2p45I3\n+o/2FtpRvs82KBJZ/M6xvXyJxPYPvTQRNZab5fSjKA8R1gcAKA9PCIlD8f3F5VeT\nkRlEJsKpAlH94oraJZOrXQz9Y+IPoqSI6AQC5Y80+9gH7McQMQ6TQE8ZPQIDAQAB\nAoGBAIIyD9AUoqq1nezVGPM5G1NvWUf4n48vs3AclHjHVaFc1nqoLfJ9dlFwzLnn\nIVFyNML2Aks8twxgvGgnLt0zYWYucbGAE6rXWDi6Oxmot6soIsXjncPFI9FZ8e9S\n0F/8zZNyErzCozf14wQnpxVPB2Hrs6T7xwBEHEThh5U3QGAhAkEA3CYxU2Yg4iqU\nvMIxrrE67C5MquZ+anJu9n9+InKsnsvHZOvCcvlpAjpVfZ65Y/VrrHDjuLJSkFkD\nTLS6aUrCRQJBAM36QcICxAI1peQepsQxpbgGIHBDM4tnf5nyxm2oJlLFw0RVzEMu\n4xvCo5eRajDd9B5PQQ0W3Bo5vaJT5BSr5pkCQAHKWbpY6UmNmRoT5j2KeXU0RzFY\noIyTE63ziX4UOq0r8Ro0BKfUuXLoMIvN/6n9c/u6C1AUOzGrV6iHC8ERd5UCQCr/\nkBShISvY6S2K3INeXdrhpInq7Wqvi2qmzJd9n6pt0EqGoqJvukdERYRRfdp/qwNc\nxhambAIphZXKb3WFQRkCQA0sqV1xQ41gVmqGz/lNTMJfhYrTbws+YoIENXBTkKZj\npqKhonyzlw3HkEpbUjotSmq2X6KtHc7AhoQaiZsZULw=\n-----END RSA PRIVATE KEY-----\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "private-key:server-key-example-1-b0082c82",
+     "name": "RSA-1024 private key",
+     "cryptoProperties": {
+      "assetType": "related-crypto-material",
+      "relatedCryptoMaterialProperties": {
+       "type": "private-key",
+       "size": 1024
+      }
+     },
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "server.key.example",
+        "line": 1,
+        "additionalContext": "[template] private key material in a rsa private key block"
+       }
+      ]
+     },
+     "properties": [
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"key_material\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"key_material\", \"in_a_template\": true}]"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:server.key.example",
+     "name": "server.key.example",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1fc7a6c3ff8058465d91eecb612a2c88fda41fa62334a10fc74c0c6d914fdf0d"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "1fc7a6c3ff8058465d91eecb612a2c88fda41fa62334a10fc74c0c6d914fdf0d"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "private-key:server-key-example-1-b0082c82"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "not_settled",
+   "files": {
+    "A.java": "import java.security.*;\nclass A { void f(boolean b) throws Exception {\n  String a = b ? \"RSA\" : \"EC\";\n  KeyPairGenerator g = KeyPairGenerator.getInstance(a);\n}}\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:unknown",
+     "name": "unknown",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "unknown"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "unknown"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"possible_algorithms\": [\"RSA\", \"EC\"]}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "A.java",
+        "line": 4,
+        "additionalContext": "KeyPairGenerator g = KeyPairGenerator.getInstance(a);"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:A.java",
+     "name": "A.java",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1f8f73bea096a3ed6f173549bc282b2d1e2c9761b0557360e47eb11e63f31ff3"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "1f8f73bea096a3ed6f173549bc282b2d1e2c9761b0557360e47eb11e63f31ff3"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:unknown"
      ]
     }
    ]

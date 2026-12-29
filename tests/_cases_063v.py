@@ -12,6 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from _cases_0816 import _pem
 from _cases_1012 import TREES as _1012
 
 FIXTURE = Path(__file__).parent.parent / "crates" / "qrpscan" / "tests" / "fixtures" / "cbom063v.json"
@@ -21,6 +22,8 @@ GO_1024 = 'package p\nimport "crypto/mlkem"\nvar k, _ = mlkem.GenerateKey1024()\
 PY_RSA = ("from cryptography.hazmat.primitives.asymmetric import rsa\n"
           "k = rsa.generate_private_key(public_exponent=65537, key_size={})\n")
 GO_RSA = 'package p\nimport ("crypto/rsa"; "crypto/rand")\nvar k, _ = rsa.GenerateKey(rand.Reader, {})\n'
+
+KEY = f"-----BEGIN RSA PRIVATE KEY-----\nMIIBCgKCAQEA{'0' * 52}\n-----END RSA PRIVATE KEY-----\n"
 
 TREES: dict[str, dict[str, str]] = {
     # -- 1043
@@ -60,6 +63,22 @@ TREES: dict[str, dict[str, str]] = {
                                   "HostKeyAlgorithms ssh-rsa,rsa-sha2-512,ecdsa-sha2-nistp256\n"
                                   "KexAlgorithms -diffie-hellman-group1-sha1\n"},
     "ssh_no_algorithm": {"sshd_config": "Protocol 2\nPort 22\n"},
+    # -- 1030
+    "switched_off": {"crypto_config.h": (
+        "#ifdef LIBSSH2_NO_ED25519\n#undef LIBSSH2_ED25519\n#define LIBSSH2_ED25519 0\n#endif\n"),
+        "key.c": "int f(void) {\n  return EVP_PKEY_keygen_init(EVP_PKEY_CTX_new_id(EVP_PKEY_ED25519, NULL));\n}\n"},
+    "hybrid_left_out": {"a.c": (
+        '#include <openssl/ssl.h>\nvoid f(SSL *s) {\n#if 0\n  SSL_set1_groups_list(s, "X25519MLKEM768");\n'
+        '#endif\n}\n')},
+    "only_offered": {"kem.h": '#define KEM_ALG_ML_KEM_768 "ML-KEM-768"\n'},
+    "test_places": {"tests/nginx.conf": "ssl_protocols TLSv1.2;\n",
+                    "tests/requirements.txt": "pycryptodome==3.20.0\n",
+                    "tests/key.pem": KEY, "nginx.conf": "ssl_protocols TLSv1.3;\n",
+                    "requirements.txt": "rsa==4.9\n", "key.pem": KEY},
+    "key_in_a_template": {"server.key.example": _pem()},
+    "not_settled": {"A.java": (
+        'import java.security.*;\nclass A { void f(boolean b) throws Exception {\n'
+        '  String a = b ? "RSA" : "EC";\n  KeyPairGenerator g = KeyPairGenerator.getInstance(a);\n}}\n')},
 }
 
 

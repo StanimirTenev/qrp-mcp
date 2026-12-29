@@ -242,6 +242,25 @@ From 0.54.0 a component also carries these:
 - `qrp:verified_after_only`: `JWT-unverified` where every row is a decode a verification follows
   in the same block; the summary does not count it (row 594).
 
+From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
+
+- `qrp:occurrence_evidence` on every component with occurrences: a JSON array, one object per occurrence in
+  order, with the fields its row has: `evidence_kind`, `not_a_use_rule`, `build_state`, `offered`,
+  `in_a_template`, `in_test_code`, `in_build_output`, `provider`, `possible_algorithms`, `verified_after`,
+  `setting`, `proposal`, `ike_group`, `post_quantum_key_exchange`, `baseline_state`. A field that is absent
+  was not found.
+- A place that is not the code doing the thing says so in `additionalContext` as well: `[build: off]` (after
+  `#define X 0` or in `#if 0`), `[build: conditional]`, `[offered: constant]` (and the other shapes),
+  `[template]`, beside `[identifier]` and `[test]`. A place without a tag is plain code in plain code.
+- A line that takes an algorithm out (`#undef LIBSSH2_ED25519`) is no occurrence. It is in
+  `qrp:named_not_used`, as a comment is.
+- `scope: excluded` stands on every kind of component whose places are all test code: also a protocol, a
+  key and a library.
+- `qrp:available_not_ready`: the family is only offered, not used, so the summary does not count it.
+- A component of one parameter set, curve or key size says its provider, version pin, places and build states
+  from its own rows. The classification is the family's. The family's own component, where it stands beside
+  them, speaks for the rows left to it; only its `qrp:build_states` counts the whole family.
+
 ⚠️ A banned algorithm is not marked, it is **absent**: `!RC4` in a cipher list never
 becomes a component. What the line forbids is not inventory; what it enables is.
 

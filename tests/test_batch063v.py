@@ -249,3 +249,87 @@ def test_1028_other_policies(tmp_path):
         "X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"]
     old = aws["ELBSecurityPolicy-2016-08"]
     assert _supported(old, "keyExchange") == _supported(old, "authentication") == []
+
+
+# --- 1030 -----------------------------------------------------------------------------------
+
+def _contexts(component: dict) -> dict[str, str]:
+    return {f"{o['location']}:{o['line']}": o.get("additionalContext", "")
+            for o in component["evidence"]["occurrences"]}
+
+
+def test_1030_a_line_switched_off_says_so_and_a_removal_is_no_occurrence(tmp_path):
+    key = _by_ref(tmp_path, "switched_off")["crypto:ed25519"]
+    said = _contexts(key)
+    assert said["crypto_config.h:3"].startswith("[build: off] ")
+    assert said["crypto_config.h:1"].startswith("[build: conditional] ")
+    # `#undef LIBSSH2_ED25519` takes it out: named, and not an occurrence.
+    assert "crypto_config.h:2" not in said
+    assert [(x["line"], x["rule"]) for x in _list(key, "named_not_used")] == [(2, "switch off")]
+    # Control: the call is plain code.
+    assert not said["key.c:2"].startswith("[")
+    assert _list(key, "occurrence_evidence")[-1] == {"evidence_kind": "call",
+                                                     "build_state": "active"}
+
+
+def test_1030_a_hybrid_says_what_its_place_says(tmp_path):
+    found = _by_ref(tmp_path, "hybrid_left_out")
+    for ref in ("hybrid:x25519mlkem768", "crypto:ml-kem-768", "crypto:x25519"):
+        assert _contexts(found[ref])["a.c:4"].startswith("[build: off] "), ref
+        assert _list(found[ref], "occurrence_evidence")[0]["build_state"] == "off"
+
+
+def test_1030_available_is_not_ready_in_the_cbom_too(tmp_path):
+    offered = _by_ref(tmp_path, "only_offered")["crypto:ml-kem-768"]
+    assert "only offered" in _props(offered)["available_not_ready"]
+    assert _contexts(offered)["kem.h:1"].startswith("[offered: constant] ")
+    used = _by_ref(tmp_path, "node_and_go")["crypto:ml-kem-768"]       # control
+    assert "available_not_ready" not in _props(used)
+    # A group offered alone is another sense of the word, and no tag.
+    group = _by_ref(tmp_path, "tls_groups")["tls-group:x25519-offered-alone"]
+    assert not any(c.startswith("[") for c in _contexts(group).values())
+
+
+def test_1030_test_code_is_said_of_every_kind_of_component(tmp_path):
+    found = _by_ref(tmp_path, "test_places")
+    seen = set()
+    for component in found.values():
+        places = _contexts(component) if component.get("evidence") else {}
+        if component["type"] == "file" or not places:
+            continue
+        for place, context in places.items():
+            assert context.startswith("[test]") == place.startswith("tests/"), context
+        only_tests = all(place.startswith("tests/") for place in places)
+        assert (component.get("scope") == "excluded") == only_tests, component["bom-ref"]
+        seen.add((component["bom-ref"].split(":")[0], only_tests))
+    assert seen >= {(kind, tests) for kind in ("protocol", "dependency", "private-key")
+                    for tests in (True, False)}
+
+
+def test_1030_a_key_in_a_template_and_a_choice_not_settled(tmp_path):
+    [key] = [c for r, c in _by_ref(tmp_path, "key_in_a_template").items()
+             if r.startswith("private-key:")]
+    assert all(c.startswith("[template] ") for c in _contexts(key).values())
+    [choice] = [c for c in _by_ref(tmp_path, "not_settled").values() if c["name"] == "unknown"]
+    assert _list(choice, "occurrence_evidence")[0]["possible_algorithms"] == ["RSA", "EC"]
+
+
+def test_1030_every_occurrence_carries_its_evidence(tmp_path):
+    for name in _cases().TREES:
+        for component in _by_ref(tmp_path, name).values():
+            places = component.get("evidence", {}).get("occurrences", [])
+            assert not any("_row" in o for o in places)
+            if places:
+                said = _list(component, "occurrence_evidence")
+                assert len(said) == len(places), (name, component["bom-ref"])
+                assert all(x["evidence_kind"] for x in said)
+                assert [x["evidence_kind"] for x in said] == _list(component, "evidence_kind")
+                assert not {"comment", "ban"} & {x.get("evidence_kind") for x in said}
+
+
+def test_1030_the_rust_table_is_this_one():
+    from qrp_mcp.cyclonedx import _IANA_GROUPS, _OCCURRENCE_FIELDS
+    rules = json.loads((Path(__file__).parent.parent / "crates" / "qrpscan" / "rules" /
+                        "pki.json").read_text(encoding="utf-8"))["cbom"]
+    assert rules["occurrence_fields"] == json.loads(json.dumps(_OCCURRENCE_FIELDS))
+    assert rules["tls_groups"]["iana"] == _IANA_GROUPS

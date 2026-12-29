@@ -148,6 +148,7 @@ out["cbom"] = {
     "provider_validation": X.PROVIDER_VALIDATION, "window_not_carried": X.WINDOW_NOT_CARRIED,
     "target_basis": X.TARGET_BASIS, "curve_bits": X._CURVE_BITS,
     "tls_hybrids": sorted(X._TLS_HYBRIDS),
+    "occurrence_fields": [list(f) for f in X._OCCURRENCE_FIELDS],
     "tls_groups": {"iana": X._IANA_GROUPS, "classical": sorted(X.CLASSICAL_GROUPS)}, "not_algorithms": sorted(X._NOT_ALGORITHMS),
     "composites": {k: list(v) for k, v in X._COMPOSITES.items()},
     "tls_setting_note": A2.TLS_SETTING_NOTE,
