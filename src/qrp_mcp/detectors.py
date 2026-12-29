@@ -316,6 +316,17 @@ def in_test_code(rel_path: str) -> bool:
     return bool(_TEST_FILE.search(stem))
 
 
+def text_reader(root: Path) -> Any:
+    """The core's reader for a module: the text of a path the scan read, or None. A module opens
+    no file itself."""
+    def read(rel: str) -> str | None:
+        try:
+            return decode_text((root / rel).read_bytes())
+        except OSError:
+            return None
+    return read
+
+
 # Description of the rule for "kyber" with no identifier around it.
 EXPERIMENTAL_SSH_MLDSA = ("OpenSSH 10.4 experimental ML-DSA-44-Ed25519 key type "
                           "(@openssh.com), not the one 10.6 enabled")

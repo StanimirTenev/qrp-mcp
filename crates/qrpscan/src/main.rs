@@ -19,6 +19,12 @@ fn main() {
     let mut args = args;
     let subject_type = take_option(&mut args, "--subject-type");
     let subject_identifier = take_option(&mut args, "--subject-identifier");
+    // --symmetric: the module of symuse.rs beside the scan, as qrp-mcp takes it.
+    let symmetric = args.iter().position(|a| a == "--symmetric").map(|i| args.remove(i)).is_some();
+    if symmetric && !matches!(args.first().map(String::as_str), Some("scan" | "cbom")) {
+        eprintln!("qrpscan: --symmetric belongs to scan and cbom");
+        std::process::exit(2);
+    }
     let subject = (subject_type.as_deref(), subject_identifier.as_deref());
     if subject != (None, None) && !matches!(args.first().map(String::as_str), Some("cbom" | "cbom-of")) {
         eprintln!("qrpscan: --subject-type and --subject-identifier belong to cbom and cbom-of");
@@ -44,7 +50,7 @@ fn main() {
     }
     let cbom = args.first().map(String::as_str) == Some("cbom");
     if !(cbom || args.first().map(String::as_str) == Some("scan")) || args.len() < 2 {
-        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
+        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed] [--symmetric]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
         std::process::exit(2);
     }
     let tree = PathBuf::from(&args[1]);
@@ -75,7 +81,7 @@ fn main() {
         eprintln!("outside readers (ms): runtime, remote_signing, go, timestamps: {:?}", qrpscan::detect::sub_ms());
     }
     let td = std::time::Instant::now();
-    let mut doc = qrpscan::coverage::document(&root.to_string_lossy(), &mut result, seconds);
+    let mut doc = qrpscan::coverage::document_with(&root.to_string_lossy(), &mut result, seconds, symmetric);
     // --level full | masked | trimmed (qrp-mcp's default: masked), applied last as _at_level.
     let level = args.iter().position(|a| a == "--level").and_then(|i| args.get(i + 1)).map(String::as_str).unwrap_or("masked");
     if !["full", "masked", "trimmed"].contains(&level) {

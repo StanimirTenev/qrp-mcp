@@ -1091,6 +1091,74 @@ fn or_reason(pin: &Value) -> String {
     }
 }
 
+/// `_symmetric_components`: one component per algorithm of the `symmetric` section. A family that
+/// has a component already gets the proven places added to it; an occurrence the core wrote stays
+/// as it is, and what the module knows of that line is a property.
+fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
+    let mut grouped: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    for row in scan.pointer("/symmetric/places").and_then(Value::as_array).into_iter().flatten() {
+        grouped.entry(py_str(&row["algorithm"])).or_default().push(row);
+    }
+    let primitives = &crate::symuse::table()["primitives"];
+    for (name, rows) in grouped {
+        let wanted = ref_("crypto", &name);
+        let at = components.iter().rposition(|c| c["bom-ref"] == wanted).unwrap_or_else(|| {
+            let mut fields = Map::new();
+            fields.insert("primitive".into(), primitives["algorithms"].get(&name).unwrap_or(&primitives["kinds"][s(&rows[0]["kind"])]).clone());
+            // A size or a mode is the component's only where every place says the same one.
+            let same = |k: &str| rows[0].get(k).filter(|v| rows.iter().all(|r| r.get(k) == Some(*v))).cloned();
+            let size = name.strip_prefix("SHA3-").or_else(|| name.strip_prefix("SHA-")).map(|x| x.strip_prefix("512/").unwrap_or(x)).filter(|x| x.len() == 3 && x.bytes().all(|b| b.is_ascii_digit()));
+            if let Some(v) = size.map(|x| json!(x)).or_else(|| same("bits")) {
+                fields.insert("parameterSetIdentifier".into(), v);
+            }
+            if let Some(v) = same("mode").filter(|m| ["cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr"].contains(&s(m))) {
+                fields.insert("mode".into(), v);
+            }
+            components.push(json!({
+                "type": "cryptographic-asset", "bom-ref": wanted, "name": name,
+                "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": fields},
+                "evidence": {"occurrences": []},
+            }));
+            components.len() - 1
+        });
+        let component = components[at].as_object_mut().unwrap();
+        let evidence = component.entry("evidence").or_insert_with(|| json!({}));
+        if evidence.get("occurrences").is_none() {
+            evidence["occurrences"] = json!([]);
+        }
+        let occurrences = evidence["occurrences"].as_array_mut().unwrap();
+        let held: BTreeSet<(String, String)> = occurrences.iter().map(|o| where_key(&o["location"], o.get("line"))).collect();
+        let mut roles: BTreeMap<&str, i64> = BTreeMap::new();
+        let mut listed = vec![];
+        for row in rows {
+            *roles.entry(s(&row["role"])).or_default() += 1;
+            let mut said = format!("[{}][role: {}, {}]", s(&row["how"]), s(&row["role"]), s(&row["role_basis"]));
+            for k in ["digest", "named", "mode", "bits"] {
+                if let Some(v) = row.get(k) {
+                    said.push_str(&format!("[{k}: {}]", s(v)));
+                }
+            }
+            if truthy(row.get("in_test_code")) {
+                said.push_str("[test code]");
+            }
+            let o = json!({"location": row["path"], "line": row["line"], "symbol": row["symbol"], "additionalContext": said});
+            if held.contains(&where_key(&row["path"], row.get("line"))) { listed.push(o) } else { occurrences.push(o) }
+        }
+        let mut more = vec![prop("proof", "name resolved to a library and using position"), prop("roles", dumps(&json!(roles), true, true))];
+        if !listed.is_empty() {
+            more.push(prop("proof:places_already_listed", dumps(&json!(listed), true, false)));
+        }
+        component.entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap().extend(more);
+    }
+}
+
+/// `_symmetric_digest`: what the section adds to the serial number.
+fn symmetric_digest(scan: &Value) -> Option<String> {
+    let section = scan.get("symmetric")?;
+    let rows = dumps(&json!([section["places"], section["algorithm_not_established"]]), true, false);
+    Some(format!("symmetric {}", sha256_hex(rows.as_bytes())))
+}
+
 /// `_serial`
 fn serial(coverage: &Value, findings_digest: &str) -> String {
     let empty = json!({});
@@ -1839,6 +1907,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             "properties": [prop("basis", "randomness")], "evidence": {"occurrences": occurrences},
         }));
     }
+    symmetric_components(scan, &mut components);
     let held_refs: BTreeSet<String> = components.iter().map(|c| py_str(&c["bom-ref"])).collect();
     for (index, link) in &linked_protocols {
         let mut suites: Vec<Value> = vec![];
@@ -2150,6 +2219,11 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             }
         }
     }
+    if let Some(section) = scan.get("symmetric") {
+        properties.push(prop("symmetric:meaning", py_str(&section["meaning"])));
+        properties.push(prop("symmetric:algorithm_not_established", dumps(&section["algorithm_not_established"], true, false)));
+        properties.push(prop("symmetric:not_read", dumps(&section["not_read"], true, false)));
+    }
     if let Some(check) = scan.get("weak_key_check").filter(|v| truthy(Some(v))) {
         properties.push(prop("weak_key_check:bound", py_str(&check["bound"])));
         properties.push(prop("weak_key_check:ec_public_keys_checked", py_str(&check["ec_public_keys_checked"])));
@@ -2161,7 +2235,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
     all.extend(implied);
     all.extend(evidence_files);
     // A document that also says what it describes is another document (row 1014).
-    let serial_of = [Some(findings_digest(scan).as_str()), subject_type, subject_identifier].into_iter().flatten().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("|");
+    let serial_of = [Some(findings_digest(scan).as_str()), subject_type, subject_identifier, symmetric_digest(scan).as_deref()].into_iter().flatten().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("|");
     let mut doc = Map::new();
     doc.insert("bomFormat".into(), json!("CycloneDX"));
     doc.insert("specVersion".into(), t()["spec_version"].clone());

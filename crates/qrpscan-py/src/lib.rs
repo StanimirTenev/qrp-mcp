@@ -42,8 +42,10 @@ fn to_py<'py>(py: Python<'py>, v: &Value) -> PyResult<Bound<'py, PyAny>> {
 
 /// scan_repo(path) -> dict: the scan result of the directory at `path`, as qrp-mcp 0.61.0's
 /// scan_directory(path) gives it (no profile but nist, no config file, no baseline).
+/// `symmetric=True` adds the `symmetric` section.
 #[pyfunction]
-fn scan_repo<'py>(py: Python<'py>, path: PathBuf) -> PyResult<Bound<'py, PyAny>> {
+#[pyo3(signature = (path, symmetric=false))]
+fn scan_repo<'py>(py: Python<'py>, path: PathBuf, symmetric: bool) -> PyResult<Bound<'py, PyAny>> {
     let root = std::fs::canonicalize(&path).map_err(|e| PyOSError::new_err(format!("{}: {e}", path.display())))?;
     let root = PathBuf::from(root.to_string_lossy().trim_start_matches("\u{5c}\u{5c}?\u{5c}").to_string());
     if !root.is_dir() {
@@ -53,7 +55,7 @@ fn scan_repo<'py>(py: Python<'py>, path: PathBuf) -> PyResult<Bound<'py, PyAny>>
         let clock = std::time::Instant::now();
         let mut result = qrpscan_core::scan::scan_repo(&root);
         let seconds = clock.elapsed().as_secs_f64();
-        qrpscan_core::coverage::document(&root.to_string_lossy(), &mut result, seconds)
+        qrpscan_core::coverage::document_with(&root.to_string_lossy(), &mut result, seconds, symmetric)
     });
     to_py(py, &doc)
 }
@@ -62,6 +64,7 @@ fn scan_repo<'py>(py: Python<'py>, path: PathBuf) -> PyResult<Bound<'py, PyAny>>
 fn qrpscan(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(scan_repo, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
+    m.add("SYMMETRIC", true)?;
     m.add("PORT_OF", qrpscan_core::PORT_OF)?;
     Ok(())
 }

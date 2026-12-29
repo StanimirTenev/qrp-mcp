@@ -1,0 +1,1008 @@
+{
+ "about": "The rules of the --symmetric module (symuse.py and symuse.rs read this one table): hashes, MACs, ciphers, key derivation, password hashing and random generators. languages.*.rules: a library name, after its import is resolved, -> the algorithm. {} = a part that names the algorithm itself; (a|b) = alternatives; '@' = the arguments name it ('@hash': only a hash counts, and where the code does not say which, the general name). After ' | ': new = only where constructed; call = only where called; value = a constant that may stand alone; id = such a constant, not counted in a table of names; mode=, role= as written ($1 = the key's first group). A name not here gives no row.",
+ "names": {
+  "strip": "@(?:openssh\\.com|libssh\\.org)\\Z|^id-|[-_/ .:]|\\(\\)",
+  "tail": "(?:hex|managed|cryptoserviceprovider|cng|digest|fastengine|lightengine|engine|legacysha1|forlegacyuseonly|oneshot|noncryptographic)\\Z",
+  "macros": {
+   "HASH": "(?:md[245]|sha1|sha|sha2|sha3|sha2?(?:512)?(?:224|256)|sha2?(?:384|512)|sha3(?:224|256|384|512)|shake(?:128|256)?|keccak(?:224|256|384|512)?|ripemd(?:128|160|256|320)?|rmd160|blake2[bsx]p?\\d*|blake3|sm3|whirlpool|tiger|gost3411\\w*|streebog\\d*)",
+   "SUF": "(?P<b1>40|64|128|192|256)?(?:ede3?|ede)?(?P<mode>ecb|cbc|ctr|gcmsiv|gcm|ccm8?|cfb\\d*|ofb\\d*|xts|ocb|siv|kwp?|wrap|cts|eax)?\\d{0,2}(?P<b2>128|192|256)?(?:hmacsha(?:1|256|512)|cts|pad)*(?:nopadding|pkcs[57](?:padding)?|iso10126padding|noiv|tls1[23]|kwp?)?"
+  },
+  "hashes": [
+   [
+    "sha1?",
+    "SHA1"
+   ],
+   [
+    "sha2",
+    "SHA-2"
+   ],
+   [
+    "sha3",
+    "SHA-3"
+   ],
+   [
+    "sha3(224|256|384|512)",
+    "SHA3-$1"
+   ],
+   [
+    "sha2?512(224|256)",
+    "SHA-512/$1"
+   ],
+   [
+    "sha2?(224|256|384|512)",
+    "SHA-$1"
+   ],
+   [
+    "shake(128|256)",
+    "SHAKE$1"
+   ],
+   [
+    "shake",
+    "SHAKE"
+   ],
+   [
+    "blake2b\\w*",
+    "BLAKE2b"
+   ],
+   [
+    "blake2s\\w*",
+    "BLAKE2s"
+   ],
+   [
+    "blake2x\\w*",
+    "BLAKE2X"
+   ],
+   [
+    "blake3",
+    "BLAKE3"
+   ],
+   [
+    "keccak\\d*",
+    "Keccak"
+   ],
+   [
+    "(?:ripemd|rmd)(\\d+)",
+    "RIPEMD-$1"
+   ],
+   [
+    "ripemd",
+    "RIPEMD-160"
+   ],
+   [
+    "md([245])",
+    "MD$1"
+   ],
+   [
+    "sm3",
+    "SM3"
+   ],
+   [
+    "whirlpool",
+    "Whirlpool"
+   ],
+   [
+    "tiger",
+    "Tiger"
+   ],
+   [
+    "gost3411\\w*|streebog\\d*",
+    "Streebog"
+   ]
+  ],
+  "forms": [
+   [
+    "hmac(?:with)?(?P<digest>{HASH})?(?:etm|96)*",
+    "HMAC"
+   ],
+   [
+    "(?P<digest>{HASH})hmac",
+    "HMAC"
+   ],
+   [
+    "hmacpbe(?P<digest>{HASH})",
+    "HMAC"
+   ],
+   [
+    "pbkdf2(?:(?:with)?(?:hmac)?(?P<digest>{HASH})(?:and8bit)?)?",
+    "PBKDF2"
+   ],
+   [
+    "hkdf(?:(?:with)?(?:hmac)?(?P<digest>{HASH}))?(?:expand|extract)?",
+    "HKDF"
+   ],
+   [
+    "scrypt",
+    "scrypt"
+   ],
+   [
+    "bcrypt(?:sha256)?",
+    "bcrypt"
+   ],
+   [
+    "argon2(?:id|i|d)?",
+    "Argon2"
+   ],
+   [
+    "pbewith(?:hmac)?(?P<digest>{HASH})and(?:128bit|256bit|192bit)?aes(?P<b1>128|192|256)?.*",
+    "AES"
+   ],
+   [
+    "pbewith(?P<digest>{HASH})and(?:desede|tripledes|3keytripledes|2keytripledes)\\w*",
+    "3DES"
+   ],
+   [
+    "pbewith(?P<digest>{HASH})anddes\\w*",
+    "DES"
+   ],
+   [
+    "pbewith(?P<digest>{HASH})andrc2\\w*",
+    "RC2"
+   ],
+   [
+    "pbewith(?P<digest>{HASH})and(?:128bit|40bit)?rc4\\w*",
+    "RC4"
+   ],
+   [
+    "x?chacha20(?:ietf)?poly1305(?:ietf)?|chachapoly(?:1305)?",
+    "ChaCha20-Poly1305"
+   ],
+   [
+    "x?chacha(?:20|12|8|7539)?(?:ietf|legacy)?",
+    "ChaCha20"
+   ],
+   [
+    "poly1305",
+    "Poly1305"
+   ],
+   [
+    "xsalsa20poly1305",
+    "XSalsa20-Poly1305"
+   ],
+   [
+    "x?salsa20",
+    "Salsa20"
+   ],
+   [
+    "(?:aes)?cmac(?:aes)?(?:128|192|256)?",
+    "CMAC"
+   ],
+   [
+    "(?:aes)?gmac",
+    "GMAC"
+   ],
+   [
+    "kmac(?:128|256)?",
+    "KMAC"
+   ],
+   [
+    "siphash(?:24)?",
+    "SipHash"
+   ],
+   [
+    "(?:aes|rijndael){SUF}",
+    "AES"
+   ],
+   [
+    "(?:3des|desede3?|tripledes|tdes|tdea|des3|desede|tdesede3)(?:ede3?)?{SUF}",
+    "3DES"
+   ],
+   [
+    "des{SUF}",
+    "DES"
+   ],
+   [
+    "(?:rc4|arcfour|arc4)(?:40|128|256)?",
+    "RC4"
+   ],
+   [
+    "rc2{SUF}",
+    "RC2"
+   ],
+   [
+    "rc5\\w*",
+    "RC5"
+   ],
+   [
+    "(?:blowfish|bf){SUF}",
+    "Blowfish"
+   ],
+   [
+    "camellia{SUF}",
+    "Camellia"
+   ],
+   [
+    "cast(?:5|128){SUF}",
+    "CAST5"
+   ],
+   [
+    "idea{SUF}",
+    "IDEA"
+   ],
+   [
+    "seed{SUF}",
+    "SEED"
+   ],
+   [
+    "aria{SUF}",
+    "ARIA"
+   ],
+   [
+    "sm4{SUF}",
+    "SM4"
+   ],
+   [
+    "twofish{SUF}",
+    "Twofish"
+   ],
+   [
+    "serpent{SUF}",
+    "Serpent"
+   ],
+   [
+    "fernet",
+    "Fernet"
+   ]
+  ],
+  "kinds": [
+   [
+    "mac",
+    "HMAC|CMAC|GMAC|KMAC|Poly1305|SipHash|MAC"
+   ],
+   [
+    "password",
+    "bcrypt|Argon2|scrypt|password hash"
+   ],
+   [
+    "kdf",
+    "PBKDF2|HKDF|bcrypt-pbkdf|KDF"
+   ],
+   [
+    "random",
+    "CSPRNG"
+   ],
+   [
+    "hash",
+    "hash|(?:SHA|MD\\d|BLAKE|RIPEMD|Keccak|SM3|Whirl|Tiger|Streebog).*"
+   ],
+   [
+    "cipher",
+    ".*"
+   ]
+  ],
+  "general": {
+   "hash": "hash",
+   "cipher": "cipher",
+   "mac": "MAC",
+   "kdf": "KDF",
+   "password": "password hash"
+  }
+ },
+ "roles": {
+  "kinds": {
+   "mac": "MAC",
+   "cipher": "encryption",
+   "kdf": "key derivation",
+   "password": "password storage or key derivation",
+   "random": "random numbers"
+  },
+  "algorithms": {
+   "bcrypt": "password storage",
+   "password hash": "password storage"
+  },
+  "passed_to": [
+   [
+    "(?:sign|verify|ECDSA|PSS|PKCS1v15|PKCS1_v1_5|Sign(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|Verify(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|EVP_Digest(?:Sign|Verify)Init(?:_ex)?|CertificateRequest|X509_sign|X509_REQ_sign|RSA_sign|RSA_verify)",
+    "signature"
+   ],
+   [
+    "(?:OAEP|MGF1|EncryptOAEP|DecryptOAEP|PKCS1_OAEP)",
+    "padding of a public-key operation"
+   ]
+  ],
+  "arguments": [
+   [
+    "usedforsecurity\\s*=\\s*False",
+    "not security"
+   ]
+  ],
+  "line": [
+   [
+    "\\bhmac-(?:sha1|sha2-\\d+|md5)",
+    "MAC"
+   ],
+   [
+    "\\b(?:ecdh|diffie-hellman)-[\\w-]+",
+    "key exchange"
+   ],
+   [
+    "\\b(?:rsa-sha2-(?:256|512)|ecdsa-sha2-\\w+|(?:SHA\\d+|MD5)with(?:RSA|ECDSA)\\w*)",
+    "signature"
+   ],
+   [
+    "\\b(?:Content-MD5|Content-Digest|Repr-Digest|x-amz-checksum-\\w+|x-amz-content-sha256)\\b",
+    "integrity"
+   ]
+  ]
+ },
+ "languages": {
+  "Python": {
+   "suffixes": ".py .pyi",
+   "imports": "python",
+   "source": [
+    "https://docs.python.org/3/library/hashlib.html",
+    "https://docs.python.org/3/library/hmac.html",
+    "https://cryptography.io/en/latest/hazmat/primitives/",
+    "https://pycryptodome.readthedocs.io/en/latest/src/api.html",
+    "https://pynacl.readthedocs.io/en/latest/",
+    "https://passlib.readthedocs.io/en/stable/lib/passlib.hash.html",
+    "https://argon2-cffi.readthedocs.io/en/stable/api.html"
+   ],
+   "blank": "(?P<c>#[^\\n]*)|(?:\\b[rRbBfFuU]{1,2})?(?:\"\"\".*?\"\"\"|'''.*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')",
+   "inter": [
+    "[rR]?[fF]",
+    "\\{[^{}]*\\}"
+   ],
+   "hint": "hashlib|hmac|cryptography|Crypto|nacl|blake3|bcrypt|passlib|argon2|scrypt|pyaes|Fernet",
+   "name": "[A-Za-z_]\\w*(?:[ \\t]*\\.\\s*[A-Za-z_]\\w*)*",
+   "select": ".*",
+   "mode": "MODE_(\\w+)|\\bmodes\\s*\\.\\s*(\\w+)",
+   "after": "\\s*,\\s*(?:mode\\s*=\\s*)?(?:[\\w.]*\\bmodes\\s*\\.\\s*)?(CBC|CTR|GCM|ECB|CFB8?|OFB|XTS)\\s*\\(",
+   "bits": "(?:bit_length|key_size)\\s*=\\s*(128|192|256)\\b",
+   "rules": {
+    "hashlib.new": "@hash",
+    "hashlib.file_digest": "@hash",
+    "hashlib.pbkdf2_hmac": "PBKDF2",
+    "hashlib.scrypt": "scrypt",
+    "hashlib.{}": "{}",
+    "hmac.(new|HMAC|digest)": "HMAC",
+    "cryptography.hazmat.primitives.hashes.{}": "{}",
+    "cryptography.hazmat.primitives.hmac.HMAC": "HMAC | call",
+    "cryptography.hazmat.primitives.cmac.CMAC": "CMAC | call",
+    "cryptography.hazmat.primitives.poly1305.Poly1305(.generate_tag|.verify_tag)?": "Poly1305 | call",
+    "cryptography.hazmat.(primitives|decrepit).ciphers.algorithms.{}": "{}",
+    "cryptography.hazmat.primitives.ciphers.aead.{}(.generate_key)?": "{}",
+    "cryptography.hazmat.primitives.kdf.pbkdf2.PBKDF2HMAC": "PBKDF2 | call",
+    "cryptography.hazmat.primitives.kdf.hkdf.(HKDF|HKDFExpand)": "HKDF | call",
+    "cryptography.hazmat.primitives.kdf.scrypt.Scrypt": "scrypt | call",
+    "cryptography.hazmat.primitives.kdf.argon2.(Argon2id|Argon2i|Argon2d)": "Argon2 | call",
+    "cryptography.hazmat.primitives.kdf.(concatkdf|x963kdf|kbkdf).\\w+": "KDF | call",
+    "cryptography.hazmat.primitives.keywrap.(aes_key_wrap|aes_key_unwrap|aes_key_wrap_with_padding|aes_key_unwrap_with_padding)": "AES | mode=wrap",
+    "cryptography.fernet.(Fernet|MultiFernet|Fernet.generate_key)": "Fernet | call",
+    "(Crypto|Cryptodome).Hash.HMAC.new": "HMAC",
+    "(Crypto|Cryptodome).Hash.CMAC.new": "CMAC",
+    "(Crypto|Cryptodome).Hash.Poly1305.new": "Poly1305",
+    "(Crypto|Cryptodome).Hash.(KMAC128|KMAC256).new": "KMAC",
+    "(Crypto|Cryptodome).Hash.{}.new": "{}",
+    "(Crypto|Cryptodome).Hash.{}": "{}",
+    "(Crypto|Cryptodome).Cipher.{}.new": "{}",
+    "(Crypto|Cryptodome).Protocol.KDF.PBKDF2": "PBKDF2",
+    "(Crypto|Cryptodome).Protocol.KDF.HKDF": "HKDF",
+    "(Crypto|Cryptodome).Protocol.KDF.scrypt": "scrypt",
+    "(Crypto|Cryptodome).Protocol.KDF.(bcrypt|bcrypt_check)": "bcrypt",
+    "(Crypto|Cryptodome).Protocol.KDF.PBKDF1": "KDF",
+    "(Crypto|Cryptodome).Random.(get_random_bytes|new)": "CSPRNG | call",
+    "nacl.secret.(SecretBox|SecretBox.generate)": "XSalsa20-Poly1305 | call",
+    "nacl.secret.Aead": "ChaCha20-Poly1305 | call",
+    "nacl.hash.{}": "{}",
+    "nacl.hash.generichash": "BLAKE2b",
+    "nacl.hashlib.{}": "{}",
+    "nacl.pwhash.(argon2id|argon2i).(kdf|str|verify)": "Argon2 | call",
+    "nacl.pwhash.(str|verify|kdf)": "Argon2 | call",
+    "nacl.pwhash.scrypt.(kdf|str|verify)": "scrypt | call",
+    "nacl.utils.random": "CSPRNG | call",
+    "bcrypt.(hashpw|checkpw)": "bcrypt",
+    "bcrypt.kdf": "bcrypt-pbkdf",
+    "passlib.hash.(bcrypt|bcrypt_sha256).(hash|verify|using|encrypt)": "bcrypt",
+    "passlib.hash.argon2.(hash|verify|using|encrypt)": "Argon2 | role=password storage",
+    "passlib.hash.(pbkdf2_sha256|pbkdf2_sha512|pbkdf2_sha1|django_pbkdf2_sha256).(hash|verify|using|encrypt)": "PBKDF2 | role=password storage",
+    "passlib.hash.scrypt.(hash|verify|using|encrypt)": "scrypt | role=password storage",
+    "passlib.hash.(sha256_crypt|sha512_crypt|md5_crypt|apr_md5_crypt|phpass|pbkdf2_\\w+|django_\\w+|ldap_\\w+).(hash|verify|using|encrypt)": "password hash",
+    "passlib.context.CryptContext": "@password | role=password storage",
+    "argon2.PasswordHasher": "Argon2 | call | role=password storage",
+    "argon2.(hash_password|verify_password|hash_password_raw)": "Argon2 | call | role=password storage",
+    "argon2.low_level.(hash_secret|hash_secret_raw|verify_secret)": "Argon2 | call",
+    "scrypt.(hash|encrypt|decrypt)": "scrypt | call",
+    "blake3.blake3": "BLAKE3"
+   }
+  },
+  "Go": {
+   "suffixes": ".go",
+   "imports": "go",
+   "source": [
+    "https://pkg.go.dev/crypto",
+    "https://pkg.go.dev/crypto/cipher",
+    "https://pkg.go.dev/golang.org/x/crypto"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|`[^`]*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
+   "hint": "\"(?:crypto|golang\\.org/x/crypto|github\\.com/minio/sha256-simd|github\\.com/zeebo/blake3|lukechampine\\.com/blake3|github\\.com/jzelinskie/whirlpool)[/\"]",
+   "name": "[A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*",
+   "select": ".*",
+   "rules": {
+    "crypto/md5.(New|Sum)": "MD5",
+    "crypto/sha1.(New|Sum)": "SHA1",
+    "(crypto/sha256|github.com/minio/sha256-simd).(New|Sum256)": "SHA-256",
+    "crypto/sha256.(New224|Sum224)": "SHA-224",
+    "crypto/sha512.(New|Sum512)": "SHA-512",
+    "crypto/sha512.(New384|Sum384)": "SHA-384",
+    "crypto/sha512.(New512_256|Sum512_256)": "SHA-512/256",
+    "crypto/sha512.(New512_224|Sum512_224)": "SHA-512/224",
+    "(golang.org/x/crypto|crypto)/sha3.(New224|Sum224)": "SHA3-224",
+    "(golang.org/x/crypto|crypto)/sha3.(New256|Sum256)": "SHA3-256",
+    "(golang.org/x/crypto|crypto)/sha3.(New384|Sum384)": "SHA3-384",
+    "(golang.org/x/crypto|crypto)/sha3.(New512|Sum512)": "SHA3-512",
+    "(golang.org/x/crypto|crypto)/sha3.(NewSHAKE128|NewCSHAKE128|NewShake128|NewCShake128|ShakeSum128|SumSHAKE128)": "SHAKE128",
+    "(golang.org/x/crypto|crypto)/sha3.(NewSHAKE256|NewCSHAKE256|NewShake256|NewCShake256|ShakeSum256|SumSHAKE256)": "SHAKE256",
+    "golang.org/x/crypto/sha3.NewLegacyKeccak(256|512)": "Keccak",
+    "golang.org/x/crypto/blake2b.(New256|New384|New512|New|NewXOF|Sum256|Sum384|Sum512)": "BLAKE2b",
+    "golang.org/x/crypto/blake2s.(New256|New128|NewXOF|Sum256)": "BLAKE2s",
+    "(github.com/zeebo/blake3|lukechampine.com/blake3).(New|NewKeyed|Sum256|Sum512)": "BLAKE3",
+    "golang.org/x/crypto/ripemd160.New": "RIPEMD-160",
+    "github.com/jzelinskie/whirlpool.New": "Whirlpool",
+    "golang.org/x/crypto/md4.New": "MD4",
+    "crypto.{}.New": "{} | call",
+    "crypto.{}": "{} | id",
+    "crypto/hmac.New": "HMAC | call",
+    "crypto/aes.NewCipher": "AES",
+    "crypto/des.NewCipher": "DES",
+    "crypto/des.NewTripleDESCipher": "3DES",
+    "crypto/rc4.NewCipher": "RC4",
+    "crypto/cipher.(NewGCM|NewGCMWithNonceSize|NewGCMWithTagSize|NewGCMWithRandomNonce)": "block cipher | call | mode=gcm",
+    "crypto/cipher.(NewCBCEncrypter|NewCBCDecrypter)": "block cipher | call | mode=cbc",
+    "crypto/cipher.NewCTR": "block cipher | call | mode=ctr",
+    "crypto/cipher.(NewCFBEncrypter|NewCFBDecrypter)": "block cipher | call | mode=cfb",
+    "crypto/cipher.NewOFB": "block cipher | call | mode=ofb",
+    "golang.org/x/crypto/xts.NewCipher": "block cipher | call | mode=xts",
+    "golang.org/x/crypto/blowfish.(NewCipher|NewSaltedCipher)": "Blowfish",
+    "golang.org/x/crypto/twofish.NewCipher": "Twofish",
+    "golang.org/x/crypto/cast5.NewCipher": "CAST5",
+    "golang.org/x/crypto/tea.(NewCipher|NewCipherWithRounds)": "TEA",
+    "golang.org/x/crypto/xtea.NewCipher": "XTEA",
+    "golang.org/x/crypto/chacha20poly1305.(New|NewX)": "ChaCha20-Poly1305",
+    "golang.org/x/crypto/chacha20.NewUnauthenticatedCipher": "ChaCha20",
+    "golang.org/x/crypto/salsa20.XORKeyStream": "Salsa20",
+    "golang.org/x/crypto/poly1305.(New|Sum|Verify)": "Poly1305",
+    "golang.org/x/crypto/nacl/secretbox.(Seal|Open)": "XSalsa20-Poly1305",
+    "golang.org/x/crypto/nacl/auth.(Sum|Verify)": "HMAC",
+    "(golang.org/x/crypto|crypto)/pbkdf2.Key": "PBKDF2",
+    "(golang.org/x/crypto|crypto)/hkdf.(New|Key|Extract|Expand)": "HKDF",
+    "golang.org/x/crypto/scrypt.Key": "scrypt",
+    "golang.org/x/crypto/argon2.(IDKey|Key)": "Argon2",
+    "golang.org/x/crypto/bcrypt.(GenerateFromPassword|CompareHashAndPassword)": "bcrypt"
+   }
+  },
+  "Java": {
+   "suffixes": ".java .kt .kts .groovy .scala",
+   "imports": "java",
+   "source": [
+    "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
+    "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html",
+    "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/",
+    "https://commons.apache.org/proper/commons-codec/apidocs/org/apache/commons/codec/digest/DigestUtils.html"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
+   "hint": "java\\.security|javax\\.crypto|codec\\.digest|common\\.hash|bouncycastle|jbcrypt|security\\.crypto|favre|password4j",
+   "name": "[A-Za-z_$][\\w$]*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*",
+   "arg": "(?:HmacAlgorithms|MessageDigestAlgorithms|SecretKeyFactoryAlgorithm)\\s*\\.\\s*(\\w+)",
+   "bare_new": ".kt .kts .scala",
+   "rules": {
+    "java.security.MessageDigest.getInstance": "@hash",
+    "javax.crypto.Mac.getInstance": "@mac",
+    "javax.crypto.(Cipher|SecretKeyFactory|KeyGenerator|KDF).getInstance": "@",
+    "javax.crypto.spec.SecretKeySpec": "@ | new",
+    "java.security.SecureRandom.getInstance": "CSPRNG",
+    "org.apache.commons.codec.digest.DigestUtils": "@hash | new",
+    "org.apache.commons.codec.digest.DigestUtils.(getDigest)": "@hash",
+    "org.apache.commons.codec.digest.DigestUtils.get{}Digest": "{}",
+    "org.apache.commons.codec.digest.DigestUtils.{}": "{}",
+    "org.apache.commons.codec.digest.HmacUtils": "HMAC | new",
+    "org.apache.commons.codec.digest.HmacUtils.(getInitializedMac)": "HMAC",
+    "org.apache.commons.codec.digest.HmacUtils.{}": "{}",
+    "com.google.common.hash.Hashing.{}": "{}",
+    "org.bouncycastle.crypto.digests.{}": "{} | new",
+    "org.bouncycastle.crypto.engines.{}": "{} | new",
+    "org.bouncycastle.crypto.engines.{}.newInstance": "{}",
+    "org.bouncycastle.crypto.digests.{}.newInstance": "{}",
+    "org.bouncycastle.crypto.macs.HMac": "HMAC | new",
+    "org.bouncycastle.crypto.macs.CMac": "CMAC | new",
+    "org.bouncycastle.crypto.macs.GMac": "GMAC | new",
+    "org.bouncycastle.crypto.macs.Poly1305": "Poly1305 | new",
+    "org.bouncycastle.crypto.modes.(GCM|CBC|CCM|EAX|OCB|SIC|CFB|OFB|GCMSIV)BlockCipher": "block cipher | new | mode=$1",
+    "org.bouncycastle.crypto.modes.(GCM|CBC|CCM|EAX|OCB|SIC|CFB|OFB|GCMSIV)BlockCipher.newInstance": "block cipher | mode=$1",
+    "org.bouncycastle.crypto.modes.ChaCha20Poly1305": "ChaCha20-Poly1305 | new",
+    "org.bouncycastle.crypto.generators.SCrypt.generate": "scrypt",
+    "org.bouncycastle.crypto.generators.(BCrypt|OpenBSDBCrypt).(generate|checkPassword)": "bcrypt",
+    "org.bouncycastle.crypto.generators.Argon2BytesGenerator": "Argon2 | new",
+    "org.bouncycastle.crypto.generators.HKDFBytesGenerator": "HKDF | new",
+    "org.bouncycastle.crypto.generators.PKCS5S2ParametersGenerator": "PBKDF2 | new",
+    "(org.mindrot.jbcrypt|at.favre.lib.crypto.bcrypt).BCrypt.(hashpw|checkpw|withDefaults|verifyer)": "bcrypt",
+    "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder": "bcrypt | new",
+    "org.springframework.security.crypto.bcrypt.BCrypt.(hashpw|checkpw)": "bcrypt",
+    "org.springframework.security.crypto.argon2.Argon2PasswordEncoder": "Argon2 | new | role=password storage",
+    "org.springframework.security.crypto.argon2.Argon2PasswordEncoder.defaultsForSpringSecurity_\\w+": "Argon2 | role=password storage",
+    "org.springframework.security.crypto.scrypt.SCryptPasswordEncoder": "scrypt | new | role=password storage",
+    "org.springframework.security.crypto.scrypt.SCryptPasswordEncoder.defaultsForSpringSecurity_\\w+": "scrypt | role=password storage",
+    "org.springframework.security.crypto.password.Pbkdf2PasswordEncoder": "PBKDF2 | new | role=password storage",
+    "org.springframework.security.crypto.password.Pbkdf2PasswordEncoder.defaultsForSpringSecurity_\\w+": "PBKDF2 | role=password storage",
+    "org.springframework.security.crypto.password.(MessageDigestPasswordEncoder)": "@hash | new | role=password storage",
+    "org.springframework.security.crypto.password.StandardPasswordEncoder": "SHA-256 | new | role=password storage",
+    "org.springframework.security.crypto.password.Md4PasswordEncoder": "MD4 | new | role=password storage",
+    "org.springframework.security.crypto.factory.PasswordEncoderFactories.createDelegatingPasswordEncoder": "bcrypt",
+    "org.springframework.security.crypto.encrypt.Encryptors.(stronger|delux)": "AES | mode=gcm",
+    "org.springframework.security.crypto.encrypt.Encryptors.(standard|text|queryableText)": "AES | mode=cbc",
+    "org.springframework.security.crypto.encrypt.AesBytesEncryptor": "AES | new",
+    "org.springframework.security.crypto.keygen.KeyGenerators.(secureRandom|string|shared)": "CSPRNG"
+   }
+  },
+  "JS": {
+   "skip": "\\.d\\.[cm]?ts\\Z",
+   "suffixes": ".js .mjs .cjs .jsx .ts .tsx .mts .cts",
+   "imports": "js",
+   "source": [
+    "https://nodejs.org/api/crypto.html",
+    "https://www.w3.org/TR/WebCryptoAPI/",
+    "https://github.com/paulmillr/noble-hashes",
+    "https://github.com/paulmillr/noble-ciphers",
+    "https://github.com/kelektiv/node.bcrypt.js"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|`(?:\\\\.|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|[=(,:\\[!&|?{;]\\s*/(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\\\n])*\\]|[^/*\\\\\\n\\[])(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\\\n])*\\]|[^/\\\\\\n\\[])*/[a-z]*",
+   "inter": [
+    "`",
+    "\\$\\{[^{}]*\\}"
+   ],
+   "hint": "[cC]rypt|argon2|md5|sha1|sha256|subtle|@noble|nacl",
+   "name": "[A-Za-z_$][\\w$]*(?:\\s*\\??\\.\\s*[A-Za-z_]\\w*)*",
+   "select": ".*",
+   "braces": true,
+   "mode": "\\bmode\\s*\\.\\s*(\\w+)",
+   "bits": "\\blength\\s*:\\s*(128|192|256)\\b",
+   "rules": {
+    "crypto.(randomBytes|randomInt|randomUUID|randomFill|randomFillSync|getRandomValues)": "CSPRNG | call",
+    "crypto.(createHash|hash)": "@hash",
+    "crypto.createHmac": "HMAC",
+    "crypto.(createCipheriv|createDecipheriv|createCipher|createDecipher)": "@cipher",
+    "crypto.(generateKey|generateKeySync)": "@",
+    "crypto.(pbkdf2|pbkdf2Sync)": "PBKDF2",
+    "crypto.(scrypt|scryptSync)": "scrypt",
+    "crypto.(hkdf|hkdfSync)": "HKDF",
+    "crypto.(argon2|argon2Sync)": "Argon2",
+    "crypto.subtle.digest": "@hash",
+    "crypto.subtle.(encrypt|decrypt|sign|verify|importKey|generateKey|deriveKey|deriveBits|wrapKey|unwrapKey)": "@",
+    "(bcrypt|bcryptjs|bcrypt-ts|bcrypt-nodejs|@node-rs/bcrypt).(hash|hashSync|compare|compareSync)": "bcrypt",
+    "(argon2|@node-rs/argon2).(hash|verify|hashSync|verifySync)": "Argon2 | role=password storage",
+    "(scryptjs|scrypt-js).(scrypt|syncScrypt)": "scrypt",
+    "crypto-js.(PBKDF2|EvpKDF)": "KDF",
+    "crypto-js.{}": "{} | call",
+    "crypto-js.{}.(encrypt|decrypt)": "{}",
+    "crypto-js.algo.{}.create": "{}",
+    "crypto-js/{}": "{} | call",
+    "crypto-js/{}.(encrypt|decrypt)": "{}",
+    "(md5|blueimp-md5|js-md5|spark-md5)": "MD5 | call",
+    "(js-sha1|sha1)": "SHA1 | call",
+    "(js-sha256|sha256)": "SHA-256 | call",
+    "js-sha256.sha256(.create|.hex)?": "SHA-256 | call",
+    "js-sha256.sha256.hmac": "HMAC | call",
+    "js-sha512.{}": "{} | call",
+    "js-sha3.{}": "{} | call",
+    "sha.js": "@hash",
+    "create-hash": "@hash",
+    "create-hmac": "HMAC | call",
+    "@noble/hashes/[\\w-]+(.js)?.(pbkdf2|pbkdf2Async)": "PBKDF2",
+    "@noble/hashes/[\\w-]+(.js)?.(scrypt|scryptAsync)": "scrypt",
+    "@noble/hashes/[\\w-]+(.js)?.(argon2id|argon2i|argon2d|argon2idAsync)": "Argon2",
+    "@noble/hashes/[\\w-]+(.js)?.(hkdf|extract|expand)": "HKDF",
+    "@noble/hashes/[\\w-]+(.js)?.hmac(.create)?": "HMAC",
+    "@noble/hashes/[\\w-]+(.js)?.randomBytes": "CSPRNG | call",
+    "@noble/hashes/[\\w-]+(.js)?.{}(.create)?": "{}",
+    "@noble/ciphers(/[\\w-]+)?(.js)?.(gcm|cbc|ctr|ecb|siv|gcmsiv|aeskw|aeskwp|cfb)": "AES | call | mode=$3",
+    "@noble/ciphers(/[\\w-]+)?(.js)?.{}": "{} | call",
+    "@noble/ciphers(/[\\w-]+)?(.js)?.randomBytes": "CSPRNG | call",
+    "tweetnacl.(secretbox|secretbox.open)": "XSalsa20-Poly1305 | call",
+    "tweetnacl.hash": "SHA-512 | call",
+    "tweetnacl.randomBytes": "CSPRNG | call"
+   }
+  },
+  "C#": {
+   "suffixes": ".cs",
+   "imports": "cs",
+   "source": [
+    "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography",
+    "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/consumer-apis/password-hashing",
+    "https://github.com/bcgit/bc-csharp"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\\$?@\\$?\"(?:[^\"]|\"\")*\"|\\$?\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
+   "inter": [
+    "\\$",
+    "\\{[^{}]*\\}"
+   ],
+   "hint": "Cryptography|BCrypt|BouncyCastle|Identity|Sodium|Argon2",
+   "name": "[A-Za-z_]\\w*(?:\\s*\\??\\.\\s*[A-Za-z_]\\w*)*",
+   "arg": "(?:HashAlgorithmName|KeyDerivationPrf)\\s*\\.\\s*(\\w+)",
+   "rules": {
+    "System.Security.Cryptography.HMAC{}.(Create|HashData|HashDataAsync|TryHashData)": "HMAC-{}",
+    "System.Security.Cryptography.HMAC{}": "HMAC-{} | new",
+    "System.Security.Cryptography.(AesCng|AesManaged|AesCryptoServiceProvider).Create": "AES",
+    "System.Security.Cryptography.(MD5|SHA1|SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|Shake128|Shake256|RIPEMD160|Aes|AesGcm|AesCcm|DES|TripleDES|RC2|Rijndael|ChaCha20Poly1305).(Create|HashData|HashDataAsync|TryHashData)": "$1",
+    "System.Security.Cryptography.(MD5|SHA1|SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|Shake128|Shake256|RIPEMD160|Aes|AesGcm|AesCcm|DES|TripleDES|RC2|Rijndael|ChaCha20Poly1305)(Managed|CryptoServiceProvider|Cng)?": "$1 | new",
+    "System.Security.Cryptography.HashAlgorithmName.{}": "{} | id",
+    "System.Security.Cryptography.IncrementalHash.CreateHash": "@hash",
+    "System.Security.Cryptography.IncrementalHash.CreateHMAC": "HMAC",
+    "System.Security.Cryptography.CryptographicOperations.HashData": "@hash",
+    "System.Security.Cryptography.CryptographicOperations.HmacData": "HMAC",
+    "System.Security.Cryptography.HashAlgorithm.Create": "@hash",
+    "System.Security.Cryptography.SymmetricAlgorithm.Create": "@cipher",
+    "System.Security.Cryptography.(KeyedHashAlgorithm|HMAC).Create": "@mac",
+    "System.Security.Cryptography.CryptoConfig.CreateFromName": "@",
+    "System.Security.Cryptography.Rfc2898DeriveBytes": "PBKDF2 | new",
+    "System.Security.Cryptography.Rfc2898DeriveBytes.Pbkdf2": "PBKDF2",
+    "System.Security.Cryptography.PasswordDeriveBytes": "KDF | new",
+    "System.Security.Cryptography.HKDF.(DeriveKey|Extract|Expand)": "HKDF",
+    "Org.BouncyCastle.Crypto.Digests.{}": "{} | new",
+    "Org.BouncyCastle.Crypto.Engines.{}": "{} | new",
+    "Org.BouncyCastle.Crypto.Macs.HMac": "HMAC | new",
+    "Org.BouncyCastle.Crypto.Macs.CMac": "CMAC | new",
+    "Org.BouncyCastle.Crypto.Modes.(Gcm|Cbc|Ccm|Eax|Ocb|Sic|Cfb|Ofb)BlockCipher": "block cipher | new | mode=$1",
+    "Org.BouncyCastle.Security.DigestUtilities.(GetDigest|CalculateDigest)": "@hash",
+    "Org.BouncyCastle.Security.CipherUtilities.GetCipher": "@",
+    "Org.BouncyCastle.Security.MacUtilities.GetMac": "@mac",
+    "Org.BouncyCastle.Crypto.Generators.Pkcs5S2ParametersGenerator": "PBKDF2 | new",
+    "Org.BouncyCastle.Crypto.Generators.HkdfBytesGenerator": "HKDF | new",
+    "Org.BouncyCastle.Crypto.Generators.SCrypt.Generate": "scrypt",
+    "Org.BouncyCastle.Crypto.Generators.(BCrypt|OpenBsdBCrypt).(Generate|CheckPassword)": "bcrypt",
+    "Org.BouncyCastle.Crypto.Generators.Argon2BytesGenerator": "Argon2 | new",
+    "Microsoft.AspNetCore.Cryptography.KeyDerivation.KeyDerivation.Pbkdf2": "PBKDF2",
+    "Microsoft.AspNetCore.Identity.PasswordHasher": "PBKDF2 | new | role=password storage",
+    "Konscious.Security.Cryptography.Argon2(id|i|d)": "Argon2 | new",
+    "BCrypt.Net.BCrypt.(HashPassword|Verify|EnhancedHashPassword|EnhancedVerify)": "bcrypt"
+   }
+  },
+  "Rust": {
+   "suffixes": ".rs",
+   "imports": "rust",
+   "source": [
+    "https://docs.rs/sha2",
+    "https://docs.rs/hmac",
+    "https://docs.rs/aes-gcm",
+    "https://docs.rs/ring",
+    "https://docs.rs/aws-lc-rs",
+    "https://docs.rs/openssl"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|r#\".*?\"#|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\\\n])'",
+   "hint": "md5|md_5|md4|sha\\d|blake|ripemd|hmac|cmac|aes|chacha|\\bdes\\b|blowfish|rc4|salsa|kdf|scrypt|bcrypt|argon2|ring::|aws_lc_rs|openssl|getrandom|OsRng|orion|sodiumoxide|poly1305",
+   "name": "[A-Za-z_]\\w*(?:\\s*::\\s*(?:<[^<>()]*(?:<[^<>()]*>)?[^<>()]*>\\s*::\\s*)?[A-Za-z_]\\w*)*",
+   "select": "(?:\\w+\\.)*[A-Z][A-Z0-9_]+",
+   "rules": {
+    "(md5|md_5|md4|md2|sha1|sha2|sha3|blake2|ripemd|sm3|whirlpool|tiger).{}.(new|digest|default|new_with_prefix|new_keyed)": "{}",
+    "md5.compute": "MD5",
+    "blake3.(hash|keyed_hash|derive_key|Hasher.new|Hasher.new_keyed|Hasher.new_derive_key)": "BLAKE3",
+    "hmac.(Hmac|SimpleHmac).(new|new_from_slice)": "HMAC",
+    "cmac.Cmac.(new|new_from_slice)": "CMAC",
+    "poly1305.Poly1305.(new|new_from_slice)": "Poly1305",
+    "aes_gcm.AesGcm.(new|new_from_slice)": "@generic | mode=gcm",
+    "(aes|aes_gcm|aes_gcm_siv|aes_siv|chacha20|chacha20poly1305|des|blowfish|rc4|salsa20|camellia|twofish|serpent|sm4).{}.(new|new_from_slice|new_from_slices|generate_key)": "{}",
+    "cbc.(Encryptor|Decryptor).(new|new_from_slices)": "@generic | mode=cbc",
+    "ctr.(Ctr128BE|Ctr128LE|Ctr64BE|Ctr32BE|Ctr32LE).(new|new_from_slices)": "@generic | mode=ctr",
+    "ecb.(Encryptor|Decryptor).(new|new_from_slice)": "@generic | mode=ecb",
+    "ccm.Ccm.(new|new_from_slice)": "@generic | mode=ccm",
+    "pbkdf2.(pbkdf2|pbkdf2_hmac|pbkdf2_hmac_array|pbkdf2_array)": "PBKDF2 | call",
+    "hkdf.(Hkdf|SimpleHkdf).(new|extract|from_prk)": "HKDF",
+    "scrypt.scrypt": "scrypt | call",
+    "scrypt.Scrypt.(hash_password|verify_password)": "scrypt",
+    "bcrypt.(hash|verify|hash_with_result|hash_with_salt)": "bcrypt | call",
+    "bcrypt_pbkdf.bcrypt_pbkdf": "bcrypt-pbkdf | call",
+    "argon2.Argon2.(new|default|new_with_secret)": "Argon2",
+    "argon2.(hash_encoded|hash_raw|verify_encoded|verify_raw)": "Argon2 | call",
+    "(ring|aws_lc_rs).digest.{}": "{} | value",
+    "(ring|aws_lc_rs).hmac.{}": "{} | value",
+    "(ring|aws_lc_rs).aead.(quic.)?{}": "{} | value",
+    "(ring|aws_lc_rs).pbkdf2.{}": "{} | value",
+    "(ring|aws_lc_rs).hkdf.HKDF_{}": "HKDF-{} | value",
+    "(ring|aws_lc_rs).cipher.{}": "{} | value",
+    "(ring|aws_lc_rs).rand.SystemRandom.new": "CSPRNG",
+    "(getrandom.getrandom|getrandom.fill)": "CSPRNG | call",
+    "openssl.hash.MessageDigest.{}": "{}",
+    "openssl.(symm|cipher).Cipher.{}": "{}",
+    "openssl.pkcs5.pbkdf2_hmac": "PBKDF2 | call",
+    "openssl.pkcs5.scrypt": "scrypt | call",
+    "openssl.sha.{}": "{} | call",
+    "openssl.sha.{}.new": "{}",
+    "openssl.rand.rand_bytes": "CSPRNG | call"
+   }
+  },
+  "C": {
+   "suffixes": ".c .h .cc .cpp .cxx .hh .hpp .m .mm",
+   "imports": "",
+   "bodies": true,
+   "source": [
+    "https://docs.openssl.org/3.0/man7/crypto/",
+    "https://docs.openssl.org/3.0/man3/EVP_EncryptInit/",
+    "https://mbed-tls.readthedocs.io/projects/api/en/development/",
+    "https://www.wolfssl.com/documentation/manuals/wolfssl/",
+    "https://doc.libsodium.org/",
+    "https://doc.qt.io/qt-6/qcryptographichash.html",
+    "https://github.com/P-H-C/phc-winner-argon2/blob/master/include/argon2.h",
+    "https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptgenrandom"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\\bR\"\\(.*?\\)\"|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
+   "hint": "EVP_|HMAC|CMAC|PBKDF2|_Init|MD\\d|SHA\\d|_set_\\w+_key|RC4|mbedtls_|MBEDTLS_|PSA_ALG_|GCRY_|gcry_|BCRYPT_|CALG_|CC_|crypto_|bcrypt|wc_|QCryptographicHash|RAND_|randombytes|argon2|GenRandom",
+   "name": "[A-Za-z_]\\w*(?:::\\w+)*",
+   "arg": "\\b(?:EVP_|MBEDTLS_MD_|MBEDTLS_CIPHER_ID_|WC_HASH_TYPE_|WC_|PSA_ALG_|kCCAlgorithm|kCCHmacAlg|QCryptographicHash::)(\\w+)",
+   "bits": ",\\s*(128|192|256)\\s*[,)]",
+   "only": "EVP_|HMAC|CMAC|PKCS5|mbedtls_|MBEDTLS_|PSA_ALG|GCRY|gcry|BCRYPT|CALG|CC|crypto_|bcrypt|MD\\d|SHA|AES|DES|RC\\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\\d|WHIRLPOOL|IDEA|SEED|wc_|QCrypto|QMessageAuth|randombytes|RAND_|CHACHA|argon2|CryptGenRandom|BCryptGenRandom",
+   "rules": {
+    "(EVP_get_digestbyname|EVP_MD_fetch|EVP_Q_digest)": "@hash | call",
+    "(EVP_get_cipherbyname|EVP_CIPHER_fetch)": "@cipher | call",
+    "(EVP_MAC_fetch|EVP_Q_mac)": "@mac | call",
+    "EVP_KDF_fetch": "@kdf | call",
+    "EVP_{}": "{} | call",
+    "argon2(id|i|d)?_(hash_encoded|hash_raw|hash|verify|ctx|verify_ctx)": "Argon2 | call",
+    "(CryptGenRandom|BCryptGenRandom|RAND_priv_bytes)": "CSPRNG | call",
+    "PKCS5_PBKDF2_HMAC": "PBKDF2 | call",
+    "PKCS5_PBKDF2_HMAC_SHA1": "PBKDF2-SHA1 | call",
+    "EVP_PBE_scrypt(_ex)?": "scrypt | call",
+    "HMAC(_Init|_Init_ex)?": "HMAC | call",
+    "CMAC_Init": "CMAC | call",
+    "EVP_PKEY_CTX_(set1|add1)_hkdf_\\w+": "HKDF | call",
+    "(MD2|MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|RIPEMD160|WHIRLPOOL|BLAKE2b|BLAKE2s|SM3)(_Init)?": "$1 | call",
+    "(AES|DES|DES_ede3|BF|CAST|Camellia|RC2|IDEA|SEED)_(set_key|set_encrypt_key|set_decrypt_key|set_key_checked|set_key_unchecked)": "$1 | call",
+    "RC4_set_key": "RC4 | call",
+    "AES_(cbc|ecb|ctr128|cfb128|ofb128|ige|wrap|unwrap)_(encrypt|key)": "AES | call | mode=$1",
+    "mbedtls_(md2|md4|md5|sha1|sha256|sha512|sha3|ripemd160)(_starts|_ret|_starts_ret)?": "$1 | call",
+    "mbedtls_(aes|des|des3|camellia|aria|blowfish)_(setkey_enc|setkey_dec|set2key_enc|set3key_enc|set3key_dec|setkey)": "$1 | call",
+    "mbedtls_aes_xts_setkey_(enc|dec)": "AES | call | mode=xts",
+    "mbedtls_arc4_setup": "RC4 | call",
+    "mbedtls_(gcm|ccm)_setkey": "@cipher | call | mode=$1",
+    "mbedtls_chachapoly_(setkey|encrypt_and_tag|auth_decrypt)": "ChaCha20-Poly1305 | call",
+    "mbedtls_chacha20_(setkey|crypt)": "ChaCha20 | call",
+    "mbedtls_poly1305_(mac|starts)": "Poly1305 | call",
+    "mbedtls_md_(hmac|hmac_starts)": "HMAC | call",
+    "mbedtls_md_info_from_string": "@hash | call",
+    "mbedtls_cipher_info_from_string": "@cipher | call",
+    "mbedtls_(cipher_cmac|cipher_cmac_starts|aes_cmac_prf_128)": "CMAC | call",
+    "MBEDTLS_MD_{}": "{} | id",
+    "MBEDTLS_CIPHER_{}": "{} | id",
+    "mbedtls_pkcs5_pbkdf2_hmac(_ext)?": "PBKDF2 | call",
+    "mbedtls_hkdf(_extract|_expand)?": "HKDF | call",
+    "mbedtls_(ctr_drbg|hmac_drbg)_(random|random_with_add|seed)": "CSPRNG | call",
+    "PSA_ALG_{}": "{} | id",
+    "GCRY_MD_{}": "{} | id",
+    "GCRY_CIPHER_{}": "{} | id",
+    "BCRYPT_{}_ALGORITHM": "{} | id",
+    "CALG_{}": "{} | id",
+    "CC_{}(_Init)?": "{} | call",
+    "CCHmac(Init)?": "HMAC | call",
+    "CCCrypt": "@cipher | call",
+    "CCKeyDerivationPBKDF": "PBKDF2 | call",
+    "wc_(Md5|Sha|Sha224|Sha256|Sha384|Sha512|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Shake128|Shake256|RipeMd|Blake2b|Blake2s|Sm3)Hash": "$1 | call",
+    "wc_Init(Md5|Sha|Sha224|Sha256|Sha384|Sha512|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Shake128|Shake256|RipeMd|Blake2b|Blake2s|Sm3)(_ex)?": "$1 | call",
+    "wc_(HashInit|Hash)": "@hash | call",
+    "wc_HmacSetKey": "HMAC | call",
+    "wc_(InitCmac|AesCmacGenerate|AesCmacVerify)\\w*": "CMAC | call",
+    "wc_AesSetKey": "AES | call",
+    "wc_Aes(Gcm|Ccm|Cbc|Ctr|Cfb|Ofb|Ecb|Xts|Eax|Siv)(SetKey|Encrypt|Decrypt)\\w*": "AES | call | mode=$1",
+    "wc_Des3_SetKey": "3DES | call",
+    "wc_Des_SetKey": "DES | call",
+    "wc_Arc4SetKey": "RC4 | call",
+    "wc_CamelliaSetKey": "Camellia | call",
+    "wc_(ChaCha20Poly1305|XChaCha20Poly1305)_(Encrypt|Decrypt|Init)\\w*": "ChaCha20-Poly1305 | call",
+    "wc_Chacha_SetKey": "ChaCha20 | call",
+    "wc_Poly1305SetKey": "Poly1305 | call",
+    "wc_PBKDF2(_ex)?": "PBKDF2 | call",
+    "wc_(HKDF|HKDF_Extract|HKDF_Expand)(_ex)?": "HKDF | call",
+    "wc_scrypt(_ex)?": "scrypt | call",
+    "wc_(PBKDF1|PKCS12_PBKDF)(_ex)?": "KDF | call",
+    "wc_RNG_(GenerateBlock|GenerateByte)": "CSPRNG | call",
+    "crypto_hash": "SHA-512 | call",
+    "crypto_hash_(sha256|sha512)(_init)?": "$1 | call",
+    "crypto_generichash(_blake2b)?(_init)?": "BLAKE2b | call",
+    "crypto_kdf_derive_from_key": "KDF | call",
+    "crypto_kdf_hkdf_(sha256|sha512)_(extract|expand)": "HKDF-$1 | call",
+    "crypto_shorthash": "SipHash | call",
+    "crypto_auth(_verify)?": "HMAC-SHA512 | call",
+    "crypto_auth_hmacsha512256(_init|_verify)?": "HMAC-SHA512 | call",
+    "crypto_auth_hmac(sha256|sha512)(_init|_verify)?": "HMAC-$1 | call",
+    "crypto_onetimeauth(_init|_verify)?": "Poly1305 | call",
+    "crypto_pwhash_(str|str_verify|str_alg)": "Argon2 | call | role=password storage",
+    "crypto_pwhash(_argon2id|_argon2i)?": "Argon2 | call",
+    "crypto_pwhash_scryptsalsa208sha256(_str|_str_verify|_ll)?": "scrypt | call",
+    "crypto_secretbox(_easy|_open_easy|_detached|_open_detached|_open)?": "XSalsa20-Poly1305 | call",
+    "crypto_secretbox_xchacha20poly1305_\\w*(easy|detached)": "ChaCha20-Poly1305 | call",
+    "crypto_aead_x?chacha20poly1305_(ietf_)?(encrypt|decrypt)(_detached)?": "ChaCha20-Poly1305 | call",
+    "crypto_aead_aes256gcm_(encrypt|decrypt)(_detached|_afternm)?": "aes-256-gcm | call",
+    "crypto_secretstream_xchacha20poly1305_(init_push|init_pull)": "ChaCha20-Poly1305 | call",
+    "crypto_stream_x?chacha20(_ietf)?(_xor|_xor_ic)?": "ChaCha20 | call",
+    "crypto_stream_x?salsa20(_xor|_xor_ic)?": "Salsa20 | call",
+    "crypto_stream(_xor)?": "Salsa20 | call",
+    "randombytes_(buf|uniform|random|buf_deterministic)": "CSPRNG | call",
+    "bcrypt_pbkdf": "bcrypt-pbkdf | call",
+    "(bcrypt_hashpass|bcrypt_newhash|bcrypt_checkpass)": "bcrypt | call",
+    "QCryptographicHash::hash": "@hash | call",
+    "QCryptographicHash::{}": "{} | id",
+    "QMessageAuthenticationCode::hash": "HMAC | call"
+   }
+  },
+  "Ruby": {
+   "suffixes": ".rb .rake .gemspec",
+   "imports": "",
+   "source": [
+    "https://docs.ruby-lang.org/en/3.3/OpenSSL.html",
+    "https://docs.ruby-lang.org/en/3.3/Digest.html",
+    "https://github.com/bcrypt-ruby/bcrypt-ruby"
+   ],
+   "blank": "(?m)(?P<c>^=begin\\b.*?^=end\\b|#(?!\\{)[^\\n]*)|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'",
+   "inter": [
+    "\"",
+    "#\\{[^{}]*\\}"
+   ],
+   "hint": "Digest|OpenSSL|SecureRandom|BCrypt|RbNaCl|SCrypt|Argon2",
+   "name": "(?:::)?[A-Z]\\w*(?:::\\w+)*(?:\\s*&?\\.\\s*[a-z_]\\w*[?!]?)?",
+   "line_args": true,
+   "arg": "Digest(?:::|\\s*\\.\\s*new\\s*\\(?\\s*['\\\"])(\\w+)",
+   "mode": ":(CBC|GCM|CTR|ECB|CFB|OFB|cbc|gcm|ctr|ecb)\\b",
+   "bits": "\\(?\\s*(128|192|256|384|512)\\b",
+   "rules": {
+    "Digest::SHA2.(new|hexdigest|digest|base64digest|file)": "SHA-2",
+    "Digest::{}.(new|hexdigest|digest|base64digest|file|update)": "{}",
+    "Digest.(hexdigest|digest)": "@hash",
+    "OpenSSL::Digest.(new|digest|hexdigest|base64digest)": "@hash",
+    "OpenSSL::Digest::Digest.new": "@hash",
+    "OpenSSL::Digest::{}.(new|hexdigest|digest|base64digest)": "{}",
+    "OpenSSL::HMAC.(new|digest|hexdigest|base64digest)": "HMAC",
+    "OpenSSL::Cipher.new": "@cipher",
+    "OpenSSL::Cipher::Cipher.new": "@cipher",
+    "OpenSSL::Cipher::{}.new": "{}",
+    "OpenSSL::PKCS5.(pbkdf2_hmac|pbkdf2_hmac_sha1)": "PBKDF2",
+    "OpenSSL::KDF.pbkdf2_hmac": "PBKDF2",
+    "OpenSSL::KDF.scrypt": "scrypt",
+    "OpenSSL::KDF.hkdf": "HKDF",
+    "OpenSSL::Random.(random_bytes)": "CSPRNG",
+    "SecureRandom.(hex|bytes|random_bytes|base64|urlsafe_base64|uuid|random_number|alphanumeric|rand)": "CSPRNG",
+    "BCrypt::Password.(create|new)": "bcrypt",
+    "BCrypt::Engine.hash_secret": "bcrypt",
+    "SCrypt::Password.(create|new)": "scrypt | role=password storage",
+    "Argon2::Password.(new|create|verify_password)": "Argon2 | role=password storage",
+    "RbNaCl::(SimpleBox|SecretBox|SecretBoxes::XSalsa20Poly1305).(new|from_secret_key)": "XSalsa20-Poly1305",
+    "RbNaCl::Hash.(sha256|sha512|blake2b)": "$1",
+    "RbNaCl::AEAD::\\w+.new": "ChaCha20-Poly1305",
+    "RbNaCl::Random.random_bytes": "CSPRNG"
+   }
+  },
+  "PHP": {
+   "suffixes": ".php .phtml .inc",
+   "imports": "php",
+   "source": [
+    "https://www.php.net/manual/en/ref.hash.php",
+    "https://www.php.net/manual/en/ref.openssl.php",
+    "https://www.php.net/manual/en/function.password-hash.php",
+    "https://www.php.net/manual/en/ref.sodium.php"
+   ],
+   "blank": "(?P<c>\\A.*?(?:<\\?|\\Z)|\\?>.*?(?:<\\?|\\Z)|//[^\\n]*?(?=\\?>|\\n|\\Z)|#(?!\\[)[^\\n]*?(?=\\?>|\\n|\\Z)|/\\*.*?\\*/)|<<<[ ]*[\"']?(\\w+)[\"']?\\n.*?\\n\\s*\\2\\b|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'",
+   "hint": "(?i)hash|md5|sha1|openssl_|sodium_|crypt|random_",
+   "name": "\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::\\w+)?",
+   "arg": "\\b(?:PASSWORD_|MCRYPT_|CRYPT_|MHASH_)(\\w+)",
+   "mode": "['\\\"](ctr|cbc|gcm|ecb|cfb|ofb)['\\\"]",
+   "rules": {
+    "(hash|hash_init|hash_file)": "@hash | call",
+    "(hash_hmac|hash_hmac_file)": "HMAC | call",
+    "hash_pbkdf2": "PBKDF2 | call",
+    "hash_hkdf": "HKDF | call",
+    "openssl_digest": "@hash | call",
+    "openssl_pbkdf2": "PBKDF2 | call",
+    "(md5|md5_file)": "MD5 | call",
+    "(sha1|sha1_file)": "SHA1 | call",
+    "(openssl_encrypt|openssl_decrypt|openssl_cipher_iv_length|openssl_cipher_key_length)": "@cipher | call",
+    "(mcrypt_encrypt|mcrypt_decrypt|mcrypt_module_open)": "@cipher | call",
+    "mhash": "@hash | call",
+    "password_hash": "@password | call",
+    "password_verify": "password hash | call",
+    "crypt": "@password | call",
+    "openssl_random_pseudo_bytes": "CSPRNG | call",
+    "sodium_crypto_pwhash_(str|str_verify)": "Argon2 | call | role=password storage",
+    "sodium_crypto_pwhash": "Argon2 | call",
+    "sodium_crypto_pwhash_scryptsalsa208sha256(_str|_str_verify)?": "scrypt | call",
+    "sodium_crypto_secretbox(_open)?": "XSalsa20-Poly1305 | call",
+    "sodium_crypto_aead_x?chacha20poly1305_(ietf_)?(encrypt|decrypt)": "ChaCha20-Poly1305 | call",
+    "sodium_crypto_aead_aes256gcm_(encrypt|decrypt)": "aes-256-gcm | call",
+    "sodium_crypto_secretstream_xchacha20poly1305_(init_push|init_pull)": "ChaCha20-Poly1305 | call",
+    "sodium_crypto_generichash(_init)?": "BLAKE2b | call",
+    "sodium_crypto_auth(_verify)?": "HMAC-SHA512 | call",
+    "sodium_crypto_shorthash": "SipHash | call",
+    "sodium_crypto_kdf_derive_from_key": "KDF | call",
+    "sodium_crypto_stream(_xor)?": "Salsa20 | call",
+    "(phpseclib|phpseclib3).Crypt.{}": "{} | new",
+    "(phpseclib|phpseclib3).Crypt.Hash": "@hash | new"
+   }
+  }
+ },
+ "places": {
+  "called": "[ \\t]*(?:::)?[ \\t]*(?:<[^()<>]*(?:<[^()<>]*>)?>)?[ \\t]*\\(",
+  "not_after": "(?:\\bcase\\b[^\\n:]*|\\binstanceof|\\bis(?:[ \\t]+not)?|\\btypeof|\\bfunc|\\bfunction|\\bdef|\\bfn|\\bclass|\\bextends|\\bimplements|\\bsizeof[ \\t]*\\(|\\bEVP_MD_(?:get_)?(?:size|nid|type|name|block_size)[ \\t]*\\(|\\bnameof[ \\t]*\\(|\\btypeof[ \\t]*\\()[ \\t]*\\(?[ \\t]*&?\\Z",
+  "not_before": "\\s*(?:\\(\\s*\\))?\\s*\\.\\s*(?:digest_size|block_size|Size|BlockSize|output_len|Available|HashFunc|name|Name|getDigestSize|getAlgorithmName|class|BYTES|blockLen|outputLen)\\b",
+  "equal_before": "[=!]=\\s*(?:\\(\\w+\\)\\s*)?\\(?\\s*&?\\Z",
+  "equal_after": "\\s*(?:\\(\\s*\\))?\\s*[=!]=",
+  "declared": "(?:^|[^\\w$>.])([A-Za-z_]\\w*(?:::\\w+)*)(?:<[^<>()]*>)?[ \\t]*[*&]*[ \\t]+[*&]*\\Z",
+  "words": "return new await in and or not else yield throw if elif assert lambda raise defer go do echo print while puts unless when then case from co_return const move unsafe ref out mut is as with del begin rescue until delete match of void",
+  "selected_after": "(?:[=(\\[{,:?&|]|=>|\\breturn|\\bor|\\belse|\\byield|\\bawait|\\bfrom|\\band)\\s*&?\\s*\\Z",
+  "selected_before": "[ \\t]*(?:[,)\\]};|\\n\\\\]|\\.[a-z]|\\Z|if\\b|else\\b|or\\b|for\\b)",
+  "asks": "(?:isinstance|issubclass|hasattr|cast|typeof|nameof|sizeof|assertIs|assertIsInstance)",
+  "key": "(?:\\w\\s*(?::=|:|=)|\\breturn)\\s*&?\\Z",
+  "new": "\\bnew\\s+[\\\\\\w.]*\\Z",
+  "word": "[\\\"'`]([A-Za-z0-9][\\w./@ -]{1,40})[\\\"'`]",
+  "public_key": "[\\\"'`](?:RSA|ECDSA|ECDH|ECIES|EC\\b|Ed25519|X25519|DSA|DH\\b)",
+  "given": "([A-Za-z_]\\w*)[ \\t]*(?::[ \\t]*&?(?:'static[ \\t]+)?[\\w.<>]+[ \\t]*)?(?::=|=|:|\\[\\][ \\t]*=)[ \\t]*\\Z|#[ \\t]*define[ \\t]+(\\w+)[ \\t]+\\Z|\\bdefine\\([ \\t]*['\\\"](\\w+)['\\\"][ \\t]*,[ \\t]*\\Z",
+  "value": "[\\\"'`]([\\w./@-]{2,40})[\\\"'`]"
+ },
+ "config": {
+  "suffixes": ".yml .yaml .toml .ini .conf .cfg .properties .env .json .config .cnf",
+  "names": "sshd_config ssh_config",
+  "not": "(?i)(?:^|/)(?:package-lock|yarn|composer|poetry|cargo|pnpm-lock|[\\w.-]*\\.lock)",
+  "setting": "(?i)^\\s*(?:-\\s+)?[\\\"']?([\\w.-]*?(?:ciphers?|macs?|digest|hash|algorithms?|algo|prf|kdf|encryption|hashing|encoder))[\\\"']?\\s*[:=\\s]\\s*[\\\"']?([\\w@.,/+ -]{2,300}?)[\\\"']?\\s*[,;]?\\s*(?:[#;].*)?\\Z"
+ },
+ "sql": {
+  "suffixes": ".sql",
+  "hint": "md5 sha1 sha2 sha3 sha5 digest hmac aes_ gen_salt",
+  "blank": "(?P<c>--[^\\n]*|/\\*.*?\\*/)",
+  "statement": "(?i)\\b(?:select\\s|insert\\s+into\\s|update\\s+\\S+\\s+set\\s|delete\\s+from\\s|on\\s+conflict\\s|(?:create|alter)\\s+(?:unique\\s+)?(?:table|index|function|view)\\s|where\\s)",
+  "call": "(?i)(?:^|[^\\w.])((?:(md5|sha1|sha224|sha256|sha384|sha512)|(aes)_(?:en|de)crypt)\\s*\\(\\s*[^)\\s]|(?:digest|hmac)\\s*\\([^;]{1,200}?,\\s*'(\\w+)'\\s*\\)|gen_salt\\s*\\(\\s*'(bf|md5)')"
+ },
+ "ssh": {
+  "name": "[\\\"']((?:aes(?:128|192|256)|3des|blowfish|cast128|arcfour)(?:-cbc|-ctr|-gcm@openssh\\.com|128|256)|chacha20-poly1305@openssh\\.com|hmac-(?:sha1|md5|sha2-256|sha2-512|ripemd160)(?:-96)?(?:-etm@openssh\\.com)?)[\\\"']",
+  "after": "(?:[=\\[({,:]|=>)\\s*\\Z",
+  "before": "\\s*(?:[,\\])}:;\\n]|\\Z)",
+  "not_after": "(?:[=!]=\\s*(?:\\w+\\s*\\(\\s*)?|\\bcase|\\bin|\\w*cmp\\s*\\([^)]*|\\w*[aA]ssert\\w*\\W[^)]*|equals\\s*\\(|\\.\\w+\\s*\\()\\s*\\Z",
+  "not_before": "\\s*[=!]="
+ },
+ "no_table": {
+  ".swift": "Swift",
+  ".vb": "Visual Basic",
+  ".pl": "Perl",
+  ".pm": "Perl",
+  ".dart": "Dart",
+  ".ex": "Elixir",
+  ".exs": "Elixir",
+  ".erl": "Erlang",
+  ".lua": "Lua",
+  ".sh": "shell",
+  ".ps1": "PowerShell",
+  ".pyx": "Cython",
+  ".pxd": "Cython",
+  ".fs": "F#",
+  ".zig": "Zig"
+ },
+ "primitives": {
+  "kinds": {
+   "hash": "hash",
+   "mac": "mac",
+   "kdf": "kdf",
+   "password": "kdf",
+   "random": "drbg",
+   "cipher": "block-cipher"
+  },
+  "algorithms": {
+   "ChaCha20-Poly1305": "ae",
+   "XSalsa20-Poly1305": "ae",
+   "Fernet": "ae",
+   "ChaCha20": "stream-cipher",
+   "Salsa20": "stream-cipher",
+   "RC4": "stream-cipher",
+   "SHAKE128": "xof",
+   "SHAKE256": "xof",
+   "SHAKE": "xof",
+   "cipher": "unknown",
+   "CSPRNG": "drbg"
+  }
+ },
+ "meaning": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is",
+ "not_read": "a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table",
+ "modes": {
+  "sic": "ctr",
+  "ctr128": "ctr",
+  "cfb128": "cfb",
+  "ofb128": "ofb",
+  "unwrap": "wrap",
+  "aeskw": "wrap",
+  "aeskwp": "wrap",
+  "kwp": "wrap",
+  "kw": "wrap"
+ },
+ "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+"
+}

@@ -59,6 +59,7 @@ mod tests062b;
 mod tests062c;
 mod tests063a;
 mod tests063b;
+mod tests_symuse;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;
@@ -89,6 +90,7 @@ pub mod statements;
 pub mod step6;
 pub mod subject;
 pub mod suites;
+pub mod symuse;
 pub mod tail;
 #[cfg(test)]
 mod testtree;
