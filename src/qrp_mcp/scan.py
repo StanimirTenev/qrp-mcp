@@ -959,7 +959,7 @@ def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
     # A named vendor policy (AWS) decides its listener's groups: not a library default.
     for asset in result["evidence"]["protocols"]:
         if (asset.get("protocol") == "tls" and asset.get("tls_termination")
-                and not asset.get("policy") and (not in_part or any(
+                and not asset.get("policy") and (not in_part or not asset.get("banned") and any(
                     x["path"] == asset["path"] and x["line"] <= asset["line"] <= x["end"]
                     for x in open_at))):
             asset["key_exchange"] = KEY_EXCHANGE_NOT_SET_HERE if in_part else KEY_EXCHANGE_NOT_SET

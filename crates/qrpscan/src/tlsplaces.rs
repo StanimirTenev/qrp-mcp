@@ -141,7 +141,7 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
     if let Some(items) = doc["evidence"]["protocols"].as_array_mut() {
         for a in items.iter_mut() {
             let line = a["line"].as_u64().unwrap_or(0) as usize;
-            if unpoliced(a) && (!group_set || open_at.iter().any(|x| a["path"] == x.path.as_str() && x.line <= line && line <= x.end)) {
+            if unpoliced(a) && (!group_set || !truthy(a.get("banned")) && open_at.iter().any(|x| a["path"] == x.path.as_str() && x.line <= line && line <= x.end)) {
                 a["key_exchange"] = json!(text(if group_set { "KEY_EXCHANGE_NOT_SET_HERE" } else { "KEY_EXCHANGE_NOT_SET" }));
             }
         }

@@ -294,6 +294,15 @@ def test_the_cbom_does_not_give_a_server_the_group_of_another(tmp_path):
     assert linked == {"a.conf:3": True, "a.conf:8": False}
 
 
+def test_a_forbidden_version_says_nothing_of_the_key_exchange(tmp_path):
+    from qrp_mcp.scan import scan_directory
+    files = {"a.conf": _cases().SERVERS["nginx_beside"][0]["b.conf"],
+             "b.conf": "<VirtualHost *:443>\nSSLEngine on\nSSLProtocol all -SSLv3\n</VirtualHost>\n"}
+    rows = scan_directory(_cases().write(tmp_path / "t", files))["evidence"]["protocols"]
+    said = {p["version"]: "key_exchange" in p for p in rows if p["path"] == "b.conf"}
+    assert said["SSLv3"] is False and said["TLSv1.2"] is True
+
+
 # -- 5: the neighbour's name --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("line, families", [
