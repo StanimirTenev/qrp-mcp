@@ -83,7 +83,7 @@ one place. The CHANGELOG entry named beside each item is the full text.
   and its words (`document_says`) -- and a gate that would pass reads `not_established` with that
   reason; a fail stays a fail and the exit code is unchanged. The other documents date public-key
   cryptography only and pass as before.
-- `--min-coverage PERCENT` (with `--mandate`) makes it a failure: when fewer than PERCENT of the
+- `--min-coverage PERCENT` (with `--mandate` or `--fail-on`) makes it a failure: when fewer than PERCENT of the
   files present were read (`coverage.scope.coverage_pct`), the gate is `fail`, exit 1, and
   `gate_failed_because` says how many files were not read. It measures files opened; a file read
   only in part counts as opened (`read_in_full_pct` is reported beside it, see
@@ -107,21 +107,46 @@ Both read the finished result, exit 1 and name the places on stderr (five) and i
 - `new`: a use of a finding that `--baseline` (or `baseline` in `.qrp.toml`) does not hold: weak as
   above, broken by a quantum computer, or a signing or public-key encryption command in a pipeline or
   script. A new post-quantum use does not trip it and is counted.
-- Neither counts a suppressed row, test code, a file read as a template, or a row that is not a use
-  (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.
+- Neither counts a suppressed row, test code, a file read as a template (`*.sample`, `*.example`,
+  `*.dist`, `*.template`, `*.tmpl`; a Jinja `*.j2` and a file in `templates/` hold what a deployment
+  runs, and count), a row no build holds (`build_state: off`: a line under `#if 0`; a key written
+  there still counts), or a row that is not a use (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.
 - A baseline says what it was made from (`scope`): the scanned directory's place in its repository
   and the configured excludes. With `--fail-on new`, a baseline that cannot be read, says no scope
   (written before 0.63.0), has another scope, or names no file of this tree is an error: exit 2.
   Write it again with `--write-baseline`.
 - A baseline is keyed by the line's text. A line edited in place, or a rule of a later version that reads
   more, gives a new row: write the baseline again with the version the gate runs.
-- Nothing found over files that were not read is `gate: not_established`, said on stderr; exit 0.
+- An entry of a baseline says `weak` where its row was weak that day. A row that is weak now and was
+  not then is new, though its line reads the same (a constant fell from 4096 to 1024): `because`
+  says `not weak at the baseline`. A baseline written before 0.63.0 answers without this.
+- Nothing found over files that were not read is `gate: not_established`; exit 0.
+
+## What a pass did not judge, and `--strict` (0.63.0)
+
+A `--mandate` or `--fail-on` gate that passes says in one line on stderr, and in `not_judged` of the
+result, what it did not judge. The exit code stays 0.
+
+```
+qrp-mcp: passed, not judged: 12 file(s) were not read; 1 file(s) not decoded (k.pem); 40 file(s) in folders left out by name (vendor/, build/); 2 row(s) of test code that would have failed; 1 key size(s) not determined (keys.py:3) (--strict fails on this)
+```
+
+- Folders left out by name (`vendor/`, `build/`, `node_modules/`, ...; `.git` is not the tree), files
+  not read, and files read and not decoded: a broken `k.pem`, a JSON nested too deep.
+- Rows of test code that `--fail-on` would have failed on in product code.
+- RSA, DSA, DH and EC uses in product code whose line gave no key size (`key_size=1 << 10`, a size
+  from the environment). A line that only signs or verifies gets its key from another and is not
+  counted.
+- `--strict` makes any of these exit 1. Text for people (`.md`, `.rst`, `LICENSE`), pictures, fonts and
+  files such as `.gitignore` run nothing and are not counted here; they stay in `coverage` as not read.
+  A `.txt` counts: keys are left in notes.
 
 ## `.qrp.toml`
 
 Read from the scanned tree unless `--no-config`: profile, level, exclude, baseline, mandate,
 lead_months. The command line wins. On Python 3.10 `tomli` is a dependency, so the file is read
-there too (0.37.0). `--min-coverage` and `--fail-on` are not read from it.
+there too (0.37.0). `--min-coverage`, `--fail-on` and `--strict` are not read from it.
+`--lead-months` on the command line without a `--mandate`, there or in the file, is an error, and so is a negative one.
 
 ## Suppression markers
 

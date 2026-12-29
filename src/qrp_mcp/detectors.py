@@ -12,6 +12,7 @@ import posixpath
 import re
 import subprocess
 import stat
+import sys
 from itertools import accumulate
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,7 @@ from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirec
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
-from . import grammar, notuse, rust_tests
+from . import grammar, nesting, notuse, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -39,7 +40,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
                      scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, upstream_hop, scan_ssh_kex, scan_static_rsa_kex,
                      scan_tls_groups,
                      scan_tls_listeners, static_rsa_positions, yaml_list_settings)
-from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source, key_body_follows, KEY_BLOCK_NOT_WHOLE,
+from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source, key_body_follows, not_text, KEY_BLOCK_NOT_WHOLE,
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
@@ -3168,7 +3169,10 @@ def iter_repo_files(repo_path: Path, excluded_counter: dict[str, int] | None = N
                 continue
             try:
                 regular = path.is_file()
-                broken = not regular and (path.is_symlink() or not path.exists())
+                # A file a checkout or an archive named `con.py` or `nul.py` opens the device on
+                # Windows: it is in the folder and cannot be read (B1 M9).
+                broken = not regular and (path.is_symlink() or not path.exists()
+                                          or path.is_char_device())
             except OSError:
                 # Listed but not stat-able: a directory that can be read but not entered.
                 regular, broken = False, True
@@ -3319,7 +3323,13 @@ def _read_within(root: Path, path: Path) -> bytes | None | object:
 
 
 def _read_file(path: Path, root: Path | None = None) -> tuple[bytes, list[str]] | None:
-    """The file's bytes and its lines, read once, or None when it could not be read.
+    """The file's bytes and its lines, read once (_read_bytes), or None when it could not be read."""
+    raw = _read_bytes(path, root)
+    return None if raw is None else (raw, _decode(raw))
+
+
+def _read_bytes(path: Path, root: Path | None = None) -> bytes | None:
+    """The file's bytes, read once, or None when it could not be read.
 
     One snapshot, two uses. The text scan, the binary parsers and the corpus digest
     all have to describe the same read: taking the bytes twice let a file change
@@ -3345,7 +3355,7 @@ def _read_file(path: Path, root: Path | None = None) -> tuple[bytes, list[str]] 
         elif raw is None:
             return None  # the chained open refused. It does not get a second try.
         else:
-            return raw, _decode(raw)
+            return raw
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     try:
         descriptor = os.open(path, flags)
@@ -3359,7 +3369,7 @@ def _read_file(path: Path, root: Path | None = None) -> tuple[bytes, list[str]] 
             raw = handle.read()
     except OSError:
         return None
-    return raw, _decode(raw)
+    return raw
 
 
 def _opened_within(descriptor: int, root: Path) -> bool:
@@ -3500,10 +3510,22 @@ _OWNER_NAMES = (
 )
 
 
+# Asked once per match, and a cipher list holds a thousand: the line is searched once, and kept by
+# the string object itself, as _LINE_FACTS is. One pattern's matches do not overlap, so of its
+# names only the last to start at or before the match can hold it.
+_OWNERS_ON_LINE: list[Any] = [None, []]
+
+
 def _names_an_owner(line: str, start: int, end: int) -> bool:
     """The match is only (a part of) the name of an owner, a namespace or a host."""
-    return any(m.start(1) <= start and end <= m.end(1)
-               for pattern in _OWNER_NAMES for m in pattern.finditer(line))
+    if _OWNERS_ON_LINE[0] is not line:
+        found = [[m.span(1) for m in pattern.finditer(line)] for pattern in _OWNER_NAMES]
+        _OWNERS_ON_LINE[:] = line, [([s for s, _ in spans], spans) for spans in found if spans]
+    for starts, spans in _OWNERS_ON_LINE[1]:
+        at = bisect.bisect_right(starts, start) - 1
+        if at >= 0 and end <= spans[at][1]:
+            return True
+    return False
 
 
 def _masked(line: str, spans: list[tuple[int, int]]) -> str:
@@ -7637,7 +7659,7 @@ def _named_key_row(number: int, name: str, raw: bytes, beside: str | None,
 def _json_named_keys(lines: list[str]) -> list[dict[str, Any]] | None:
     """JSON parsed, so a minified file is read as one written over lines; None if it is not JSON."""
     try:
-        doc = json.loads("\n".join(lines))
+        doc = nesting.loads("\n".join(lines))
     except ValueError:
         return None
     out: list[dict[str, Any]] = []
@@ -9691,7 +9713,7 @@ def report_document(raw: bytes) -> str | None:
                                      and b'"runs"' not in body):
         return None
     try:
-        document = json.loads(body.decode("utf-8"))
+        document = nesting.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return None
     if not isinstance(document, dict):
@@ -9756,8 +9778,46 @@ _SAMPLE_KEPT = ("unreadable", "reports", "declarations", "undecoded", "content_p
                 "material_problems", *_READING_COUNTS, "file_digests", "file_digests_lf")
 
 
+_READ_AS_BYTES = {".plist", ".snk", *openpgp.KEY_EXTENSIONS, *VBOOT_KEY_EXTENSIONS}
+
+
 def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: set[Path],
               config_excludes: list[str] | None) -> None:
+    """One file of the walk. An error while it is read costs that file, never the others (S5): it
+    is named as not decoded, with nothing of what it gave before the error."""
+    part = _new_reading()
+    try:
+        _read_whole(part, path, repo_path, resolved_exclude, config_excludes)
+    except Exception as exc:  # noqa: BLE001 -- whatever it is, the scan goes on
+        part = _failed_reading(path, repo_path, exc)
+    _join_reading(r, part)
+
+
+def _failed_reading(path: Path, repo_path: Path, exc: Exception) -> dict[str, Any]:
+    rel_path = display_path(_relative_posix(path, repo_path))
+    # The type only: a message can quote a line of the file, which --level masks.
+    print(f"qrp-mcp: {rel_path} could not be decoded ({type(exc).__name__}); the scan goes on",
+          file=sys.stderr)
+    part = _new_reading()
+    part["files_present"] = 1
+    part["present_kinds"][pathname.suffix(path).lower() or "(no extension)"] = 1
+    raw = _read_bytes(path, repo_path)
+    if raw is None:
+        part["unreadable"].append(rel_path)
+        part["content_parts"].append(f"{rel_path}\0unread")
+        return part
+    digest = hashlib.sha256(raw).hexdigest()
+    part["content_parts"].append(rel_path + "\0" + digest)
+    part["file_digests"][rel_path] = digest
+    part["file_digests_lf"][rel_path] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    part["files_scanned"]["config"] = 1
+    part["files_read"].append(rel_path)
+    part["undecoded"].append(rel_path)
+    return part
+
+
+def _read_whole(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: set[Path],
+                config_excludes: list[str] | None) -> None:
     """One file of the walk: read as what it is, or, a template of a file the scan claims, as
     that file, with nothing in it taken for what runs (row 816)."""
     of = _sample_of(rendered_path(path), repo_path)
@@ -9928,6 +9988,12 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     # on both; a file without a CR is its raw digest.
     file_digests_lf[rel_path] = (hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
                                  if b"\r\n" in raw else digest)
+    # B1 M8: bytes that are no text gave nothing, and were counted as read. A key, a certificate
+    # and a property list are read from their bytes.
+    if not (peeked_key or is_certificate_file(path) or path.name == "KEYS"
+            or pathname.suffix(path).lower() in _READ_AS_BYTES) and not_text(raw):
+        unreadable.append(rel_path)
+        return
     report = report_document(raw)
     if report:
         # Named under its own reason in the coverage block (row 144), never matched.
@@ -9936,6 +10002,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
             declarations.append(rel_path)
         return
     files_read.append(rel_path)
+    if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS and nesting.json_too_deep("\n".join(lines)):
+        undecoded.append(rel_path)      # S5: its lines are read, its structure is not
     terraform = pathname.suffix(path).lower() in (".tf", ".tfvars")
     if b"alias/" in raw or (terraform and b"aws_kms_key" in raw):
         kms_refs.extend(kms_references(rel_path, lines, terraform))
@@ -10652,7 +10720,6 @@ def _read_files(r: dict[str, Any], paths: list[Path], repo_path: Path,
     jobs = _jobs(len(paths))
     if jobs > 1:
         import multiprocessing
-        import sys
         import threading
         from concurrent.futures import ProcessPoolExecutor
         from concurrent.futures.process import BrokenProcessPool
@@ -10712,6 +10779,39 @@ def _read_files(r: dict[str, Any], paths: list[Path], repo_path: Path,
             return
     for path in paths:
         _read_one(r, path, repo_path, resolved_exclude, config_excludes)
+
+
+def _mark_not_a_use(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str],
+                    skipped_files: list[str], undecoded: list[str]) -> None:
+    """notuse.mark over the tree. Where a file makes it raise, file by file, so that only that
+    file's rows stay as they were read, and it is named (S5)."""
+    def mark(some: list[dict[str, Any]]) -> None:
+        notuse.mark(repo_path, some, files_read, skipped_files, _PQC_SCHEMES,
+                    functools.partial(_named_in, repo_path),
+                    lambda rel: _read_lines(repo_path / rel))
+    before = [dict(row) for row in rows]
+    try:
+        mark(rows)
+        return
+    except Exception:  # noqa: BLE001 -- found again below, by file
+        pass
+    by_file: dict[str, list[dict[str, Any]]] = {}
+    for row, was in zip(rows, before):
+        row.clear()
+        row.update(was)
+        by_file.setdefault(row["path"], []).append(row)
+    for path, some in by_file.items():
+        held = [dict(row) for row in some]
+        try:
+            mark(some)
+        except Exception as exc:  # noqa: BLE001
+            for row, was in zip(some, held):
+                row.clear()
+                row.update(was)
+            print(f"qrp-mcp: {path} could not be read in full ({type(exc).__name__}); the scan "
+                  "goes on", file=sys.stderr)
+            if path not in undecoded:
+                undecoded.append(path)
 
 
 def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
@@ -10918,9 +11018,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         + dependency_findings + tls_group_findings + static_rsa_findings + ssh_kex_findings
         + ike_proposal_findings + weak_key_findings + cipher_suite_findings + oids_not_known)
     # Row 1019: a word in a list, a description or a name is not a use.
-    notuse.mark(repo_path, source_findings + iac_findings, files_read, skipped_files, _PQC_SCHEMES,
-                functools.partial(_named_in, repo_path),
-                lambda rel: _read_lines(repo_path / rel))
+    _mark_not_a_use(repo_path, source_findings + iac_findings, files_read, skipped_files, undecoded)
     _join_pins(source_findings + iac_findings, pins)
     _split_named_values(source_findings)  # row 794
     _split_named_values(iac_findings)

@@ -130,7 +130,7 @@ pub fn report_document(raw: &[u8]) -> Option<&'static str> {
         return None;
     }
     let text = std::str::from_utf8(body).ok()?;
-    let doc: Value = serde_json::from_str(text).ok()?;
+    let doc = crate::nesting::loads(text)?;
     let doc = doc.as_object()?;
     if doc.get("bomFormat").and_then(Value::as_str) == Some("CycloneDX") {
         let tools = doc.get("metadata").and_then(Value::as_object).and_then(|m| m.get("tools"));
@@ -452,7 +452,41 @@ fn resolve_lax(path: &Path) -> Option<std::path::PathBuf> {
     Some(out)
 }
 
+/// One file of the walk. A panic while it is read costs that file, never the others (S5): it is
+/// named as not decoded, with nothing of what it gave before.
 fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
+    guarded(r, f, |part| read_whole(part, f, root));
+}
+
+fn guarded(r: &mut ScanResult, f: &walk::WalkedFile, read: impl FnOnce(&mut ScanResult)) {
+    let mut part = ScanResult::default();
+    if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(&mut part))).is_err() {
+        crate::pyre::take_gave_up();
+        eprintln!("qrpscan: {} could not be decoded (panic); the scan goes on", f.rel);
+        part = failed_reading(f);
+    }
+    join(r, part);
+}
+
+fn failed_reading(f: &walk::WalkedFile) -> ScanResult {
+    let mut part = ScanResult { files_present: 1, ..Default::default() };
+    let kind = lower(suffix(f.rel.rsplit('/').next().unwrap_or(&f.rel)));
+    bump(&mut part.present_kinds, if kind.is_empty() { "(no extension)" } else { &kind });
+    let Ok(raw) = std::fs::read(&f.abs) else {
+        part.content_parts.push(format!("{}\0unread", f.rel));
+        part.unreadable.push(f.rel.clone());
+        return part;
+    };
+    let digest = crate::pki::sha256_hex(&raw);
+    part.content_parts.push(format!("{}\0{digest}", f.rel));
+    part.file_digests.push((f.rel.clone(), digest, crate::pki::sha256_hex(&crate::text::fold_crlf(&raw))));
+    part.files_scanned.config = 1;
+    part.files_read.push(f.rel.clone());
+    part.undecoded.push(f.rel.clone());
+    part
+}
+
+fn read_whole(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
     // Row 816: a template of a file the scan claims is read as that file, and nothing in it is
     // taken for what runs.
     match crate::samples::sample_of(f) {
@@ -590,6 +624,14 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     };
     r.content_parts.push(format!("{rel_path}\0{digest}"));
     r.file_digests.push((rel_path.clone(), digest, digest_lf));
+    // B1 M8: bytes that are no text gave nothing, and were counted as read. A key, a certificate
+    // and a property list are read from their bytes.
+    let as_bytes = peeked_key || c.is_certificate_file(&file) || name == "KEYS" || sfx == ".plist" || sfx == ".snk"
+        || c.openpgp_ext.contains(&sfx) || c.vboot_ext.contains(&sfx);
+    if !as_bytes && crate::text::not_text(&raw) {
+        r.unreadable.push(rel_path);
+        return;
+    }
     if let Some(report) = report_document(&raw) {
         r.reports.push(rel_path.clone());
         if report == SUPPLIER_DOCUMENT {
@@ -599,6 +641,9 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     }
     r.files_read.push(rel_path.clone());
     let mut lines = splitlines(&decode_text(&raw));
+    if !c.source_ext.contains(&sfx) && crate::nesting::json_too_deep(&lines.join("\n")) {
+        r.undecoded.push(rel_path.clone()); // S5: its lines are read, its structure is not
+    }
     let mut xml_settings = server_xml.map(|product| crate::serverxml::read(&lines, product));
     if let Some(xml) = &mut xml_settings {
         lines = std::mem::take(&mut xml.lines); // its settings alone: no password reaches a reader

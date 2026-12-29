@@ -273,7 +273,7 @@ fn cfn_yaml(lines: &[String]) -> Vec<usize> {
 }
 
 fn cfn_json(lines: &[String]) -> Vec<usize> {
-    let Ok(doc) = serde_json::from_str::<Value>(&lines.join("\n")) else { return vec![] };
+    let Some(doc) = crate::nesting::loads(&lines.join("\n")) else { return vec![] };
     let Some(resources) = doc.get("Resources").and_then(Value::as_object) else { return vec![] };
     let mut found = vec![];
     for (name, resource) in resources {

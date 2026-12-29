@@ -1103,6 +1103,9 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   `not_a_use_rule: template` and in no finding; its settings are listed by kind and line in
   `templates`, not in `evidence`. A post-quantum headline beside one that names cryptography is
   withheld. A private key in one that parsed stays an `embedded_keys` row (`in_a_template`).
+  A Jinja file (`nginx.conf.j2`, `*.jinja`) and a folder called `templates/` are not that: what they
+  hold is what a deployment runs once its values are filled in, so they are read as the
+  configuration they render and their rows are findings, in the CBOM and for the gate.
 - **A word in a list, a description or a name** (row 1019): `not_a_use_rule` is `word_list`
   (`stopwords = ["and", "ecdsa"]`), `display_text` (Terraform's `description` and `error_message`,
   a display key in code, JSON, YAML or TOML) or `name_of_a_text` (`rsaToken = "user-session"`, a

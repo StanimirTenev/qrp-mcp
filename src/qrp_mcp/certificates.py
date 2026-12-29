@@ -20,6 +20,7 @@ block that did not parse is named, with its reason, in the coverage (`unparsed_m
 from __future__ import annotations
 
 import base64
+import codecs
 import re
 import os
 from collections.abc import Iterator
@@ -274,6 +275,35 @@ def decode_text(raw: bytes) -> str:
         if even >= 0.1 * pairs and odd == 0:
             return raw.decode("utf-16-be", errors="ignore")
     return raw.decode("utf-8", errors="ignore")
+
+
+_CONTROLS = bytes(b for b in range(32) if b not in b"\t\n\v\f\r\x1b")
+
+
+def not_text(raw: bytes) -> bool:
+    """Whether the start of a file is no text decode_text can give: UTF-32, EBCDIC, or bytes that
+    are no text at all (B1 M8). Such a file was counted as read and gave nothing. A file in Latin-1
+    or another one-byte page keeps its ASCII, so it is read, and so is one whose tail is binary."""
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        return True
+    head = raw[:4096]
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")) or (head.isascii() and 0 not in head):
+        return False
+    pairs, odd, even = len(head) // 2, head[1::2].count(0), head[0::2].count(0)
+    if pairs >= 4 and max(odd, even) >= 0.1 * pairs and min(odd, even) == 0:
+        return False        # UTF-16 without its mark
+    if odd + even >= 0.1 * len(head):
+        return True
+    try:
+        codecs.getincrementaldecoder("utf-8")().decode(head, len(raw) <= 4096)
+        return False
+    except UnicodeDecodeError:
+        pass
+    if len(head) - len(head.translate(None, _CONTROLS)) >= 0.05 * len(head):
+        return True
+    # EBCDIC: the letters lie above 0x80, the space is 0x40 and no line ends in 0x0A.
+    return (2 * len(head.translate(None, bytes(range(128)))) > len(head)
+            and b"\n" not in head and head.count(0x40) > head.count(0x20))
 
 
 def small_scalar_keys(rel_path: str, raw: bytes,

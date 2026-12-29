@@ -8,7 +8,9 @@ both, plus what the baseline held that this run did not find (`absent`).
 The key is path + family + the line's text with its whitespace collapsed, never the line
 number: an edit above a known finding moves it down without making it new. It is stored as a
 digest, because a baseline gets committed and the line it stands for can hold more than the
-algorithm. Two identical lines in one file are two entries; one baseline entry matches one
+algorithm. An entry says `weak` where the row was weak that day: a line that reads the same can
+stand for less, when a constant it names falls from 4096 to 1024, and what is weak now and was not
+then is new. Two identical lines in one file are two entries; one baseline entry matches one
 occurrence.
 """
 
@@ -27,6 +29,7 @@ MEANING = ("occurrences already recorded in the baseline file, told apart from n
 _NOT_IDENTITY = {"line", "in_test_code", "role", "provider", "tls_termination", "signing_key",
                  "provider_pin", "fips_provider_configured_in", "group_places", "serves",
                  "serves_group_places", "owners", "owners_source", "baseline_state",
+                 "weak_since_baseline",
                  "mandates", "hndl_exposed", "suppression", "path", "confidence",
                  "key_exchange", "unowned_by", "imported_in", "imported_count", "imported",
                  "confidence_basis", "curve",
@@ -69,32 +72,75 @@ def _occurrences(evidence: dict[str, list[dict[str, Any]]]):
                 yield category, item
 
 
+def _weak(result: dict[str, Any]):
+    """Whether a row of this result is weak today, as --fail-on weak reads it."""
+    from . import failon
+    families = failon.Families(result)
+    return lambda category, item: bool(failon.is_use(item) and failon.is_built(category, item)
+                                       and failon.why_weak(category, item, families))
+
+
 def document(result: dict[str, Any]) -> dict[str, Any]:
     """The baseline file for one full-level result: every occurrence, suppressed ones too."""
     from . import failon
     entries = []
+    weak = _weak(result)
     for evidence in (result["evidence"], (result.get("suppressed") or {}).get("evidence") or {}):
         for category, item in _occurrences(evidence):
             entries.append({"key": key(category, item), "path": item["path"],
-                            "family": family(item)})
+                            "family": family(item),
+                            **({"weak": True} if weak(category, item) else {})})
     entries.sort(key=lambda e: (e["path"], e["family"], e["key"]))
     return {"format": FORMAT, "tool": "qrp-mcp", "version": result["coverage"]["instrument"]
             ["version"], "target": result["target"],
             # What the run read, for --fail-on new, which refuses a baseline of another scope.
-            "scope": failon.scope_of(result), "entries": entries}
+            "scope": failon.scope_of(result),
+            # That an entry without `weak` was not: a baseline of before 0.63.0 does not know.
+            "says_weak": True, "entries": entries}
+
+
+class BaselineError(ValueError):
+    """The baseline file is not one. The message is ours: it names the file, never its text."""
 
 
 def read(path: str | Path) -> dict[str, Any]:
     p = Path(path).expanduser()
     if not p.is_file():
-        raise ValueError(f"no baseline file at {path}")
+        raise BaselineError(f"no baseline file at {path}")
     try:
         doc = json.loads(p.read_text(encoding="utf-8"))
     except ValueError:
-        raise ValueError(f"not a JSON baseline: {path}") from None
+        raise BaselineError(f"not a JSON baseline: {path}") from None
     if not isinstance(doc, dict) or doc.get("format") != FORMAT:
-        raise ValueError(f"not a qrp-mcp baseline ({FORMAT!r}): {path}")
+        raise BaselineError(f"not a qrp-mcp baseline ({FORMAT!r}): {path}")
     return doc
+
+
+def _weak_since(result: dict[str, Any], doc: dict[str, Any]) -> set[int]:
+    """The rows whose line the baseline holds, weak now and not then. Of identical lines the weak
+    entries go to the weak rows first."""
+    if doc.get("says_weak") is not True:
+        return set()
+    lines: dict[str, int] = {}
+    strong: dict[str, int] = {}
+    for entry in doc.get("entries") or []:
+        lines[entry["key"]] = lines.get(entry["key"], 0) + 1
+        strong[entry["key"]] = strong.get(entry["key"], 0) + (entry.get("weak") is not True)
+    weak, out = _weak(result), set()
+    rows: dict[str, list[tuple[bool, int]]] = {}
+    for category, item in _occurrences(result["evidence"]):
+        k = key(category, item)
+        if k in lines and len(rows.setdefault(k, [])) < lines[k]:
+            rows[k].append((weak(category, item), id(item)))
+    for k, held in rows.items():
+        weak_rows = [n for is_weak, n in held if is_weak]
+        out.update(weak_rows[lines[k] - strong[k]:])
+    return out
+
+
+def _brief(category: str, item: dict[str, Any]) -> dict[str, Any]:
+    return {"category": category, "path": item["path"], "line": item["line"],
+            "family": family(item), "baseline_state": "new"}
 
 
 def apply(result: dict[str, Any], doc: dict[str, Any], file: str | Path) -> dict[str, Any]:
@@ -102,23 +148,38 @@ def apply(result: dict[str, Any], doc: dict[str, Any], file: str | Path) -> dict
     remaining: dict[str, int] = {}
     for entry in doc.get("entries") or []:
         remaining[entry["key"]] = remaining.get(entry["key"], 0) + 1
-    new_items, counts = [], {"new": 0, "baselined": 0}
+    grown = _weak_since(result, doc)
+    new_items, counts, other_line = [], {"new": 0, "baselined": 0}, []
     doubt = {"new": 0, "baselined": 0}
     for evidence in (result["evidence"], (result.get("suppressed") or {}).get("evidence") or {}):
         for category, item in _occurrences(evidence):
             k = key(category, item)
             if remaining.get(k):
                 remaining[k] -= 1
-                item["baseline_state"] = "baselined"
+                if id(item) not in grown:
+                    item["baseline_state"] = "baselined"
+                else:
+                    item["baseline_state"], item["weak_since_baseline"] = "new", True
+                    new_items.append({**_brief(category, item), "weak_since_baseline": True})
+            elif "suppression" in item:
+                other_line.append(item)     # settled below
             else:
                 item["baseline_state"] = "new"
-                if "suppression" not in item:
-                    new_items.append({"category": category, "path": item["path"],
-                                      "line": item["line"], "family": family(item),
-                                      "baseline_state": "new"})
+                new_items.append(_brief(category, item))
             if "suppression" not in item:
                 counts[item["baseline_state"]] += 1
                 doubt[item["baseline_state"]] += item.get("use") == "not_established"
+    # S1: a marker written beside other words changes the line. A suppressed row takes an entry of
+    # its family in its file that no line matched: suppressed, not `absent`.
+    unmatched: dict[tuple[str, str], list[str]] = {}
+    for entry in doc.get("entries") or []:
+        unmatched.setdefault((str(entry.get("path")), str(entry.get("family"))), []).append(entry["key"])
+    for item in other_line:
+        k = next((k for k in unmatched.get((str(item["path"]), family(item)), ())
+                  if remaining.get(k)), None)
+        item["baseline_state"] = "baselined" if k else "new"
+        if k:
+            remaining[k] -= 1
     return {
         "meaning": MEANING,
         "file": str(file),

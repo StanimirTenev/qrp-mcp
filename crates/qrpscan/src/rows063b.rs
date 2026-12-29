@@ -44,5 +44,21 @@ pub fn names_an_owner(line: &str, start: usize, end: usize) -> bool {
         let table = crate::rules::tables()["owner_names"].as_array().unwrap();
         table.iter().map(|p| crate::pyre::compile(p["pattern"].as_str().unwrap(), p["flags"].as_str().unwrap()).unwrap()).collect()
     });
-    patterns.iter().any(|p| p.captures_iter(line).filter_map(Result::ok).any(|c| c.get(1).is_some_and(|g| g.start() <= start && end <= g.end())))
+    // Asked once per match, and a cipher list holds a thousand: the line is searched once. One
+    // pattern's matches do not overlap, so of its names only the last to start at or before the
+    // match can hold it.
+    type Owners = (String, Vec<Vec<(usize, usize)>>);
+    thread_local! {
+        static ON_LINE: std::cell::RefCell<Option<Owners>> = const { std::cell::RefCell::new(None) };
+    }
+    ON_LINE.with_borrow_mut(|held| {
+        if held.as_ref().is_none_or(|(of, _)| of != line) {
+            let spans = |p: &Regex| p.captures_iter(line).filter_map(Result::ok).filter_map(|c| c.get(1).map(|g| (g.start(), g.end()))).collect::<Vec<_>>();
+            *held = Some((line.to_string(), patterns.iter().map(spans).filter(|s| !s.is_empty()).collect()));
+        }
+        held.as_ref().unwrap().1.iter().any(|spans| {
+            let after = spans.partition_point(|&(s, _)| s <= start);
+            after > 0 && end <= spans[after - 1].1
+        })
+    })
 }

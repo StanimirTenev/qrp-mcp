@@ -13,8 +13,10 @@ The module opens no file: the core hands it the text (`read`) and its generator 
 
 from __future__ import annotations
 
+import heapq
 import json
 import re
+import sys
 from collections.abc import Callable, Iterable
 from functools import cache
 from pathlib import Path
@@ -665,16 +667,36 @@ def _ciphers(hits: list[Row], code: str) -> list[Row]:
     return [h for n, h in enumerate(hits) if n not in gone]
 
 
+def _holders(hits: list[Row]) -> dict[int, Row]:
+    """For each hit inside the call of a MAC or a key derivation, the last such in `hits`. In the
+    order of the text, so that a file of 8,000 calls is not 8,000 times 8,000 questions."""
+    keyed = sorted((p["at"], n) for n, p in enumerate(hits) if kind(p["algorithm"]) in ("mac", "kdf"))
+    if not keyed:
+        return {}
+    out: dict[int, Row] = {}
+    open_: list[int] = []       # a heap, the last in `hits` on top
+    k = 0
+    for at, n in sorted((h["at"], n) for n, h in enumerate(hits)):
+        while k < len(keyed) and keyed[k][0] < at:
+            heapq.heappush(open_, -keyed[k][1])
+            k += 1
+        while open_ and hits[-open_[0]]["stop"] <= at:
+            heapq.heappop(open_)
+        if open_:
+            out[n] = hits[-open_[0]]
+    return out
+
+
 def _absorb(hits: list[Row]) -> list[Row]:
     """The digest handed to a MAC or a key derivation is its parameter, not a row; a hash that is
     itself computed there (`hmac.New(sha256.New, sha256.Sum256(k))`) stays one."""
     out = []
-    for h in hits:
-        inside = [p for p in hits if p["at"] < h["at"] < p["stop"]
-                  and kind(p["algorithm"]) in ("mac", "kdf")]
+    holders = _holders(hits)
+    for n, h in enumerate(hits):
+        inside = holders.get(n)
         if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not (
                 h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"])):
-            inside[-1].setdefault("digest", h["algorithm"])
+            inside.setdefault("digest", h["algorithm"])
             continue
         out.append(h)
     return out
@@ -800,6 +822,7 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
     waiting: list[Row] = []
     everywhere: dict[str, set[str]] = {}
     not_read: dict[str, int] = {}
+    failed: list[str] = []
     for path in files_read:
         lang = _language(path)
         if lang is None:
@@ -810,7 +833,13 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
         raw = read(path)
         if raw is None:
             continue
-        rows, constants = _file(path, lang, raw)
+        try:
+            rows, constants = _file(path, lang, raw)
+        except Exception as exc:  # noqa: BLE001 -- one file, never the others (S5)
+            print(f"qrp-mcp: {path} could not be read for the symmetric section "
+                  f"({type(exc).__name__}); the scan goes on", file=sys.stderr)
+            failed.append(path)
+            continue
         for key, value in constants.items():
             everywhere.setdefault(key, set()).add(value)
         waiting += [{"path": path, **row} for row in rows]
@@ -844,4 +873,4 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
     return {"meaning": t["meaning"], "count": len(places), "places": places,
             "algorithm_not_established": unresolved,
             "not_read": {"languages_without_a_table": dict(sorted(not_read.items())),
-                         "what": t["not_read"]}}
+                         "what": t["not_read"], **({"files_that_failed": failed} if failed else {})}}

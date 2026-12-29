@@ -6,12 +6,14 @@ Both are read from the finished result; nothing is detected here.
          a broken post-quantum scheme), a key below the classical minimum for its family
          (classifier.classical_status), an EC key whose private half is recoverable
          (evidence.weak_keys), a private key or shared secret in the tree, a protocol version that is enabled and deprecated.
-  new    a use of a finding that the baseline does not hold: weak as above, broken by a quantum
+  new    a use of a finding that the baseline does not hold, or holds as not weak: weak as above, broken by a quantum
          computer, or a signing or public-key encryption command in a pipeline or script.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
-use (a comment, a ban, an identifier, a row labelled `use: mention`). The block counts them, so the reader sees what was set
-aside. A row whose use is not established counts, as it always did, and says so (`use_not_established`). A new post-quantum use does not trip `new` and is counted.
+use (a comment, a ban, an identifier, a row labelled `use: mention`), and a row no build holds
+(`build_state: off`: `#if 0`). The block counts them, so the reader sees what was set aside. A row
+whose use is not established counts, as it always did, and says so (`use_not_established`). A new
+post-quantum use does not trip `new` and is counted.
 
 A baseline that does not say its scope, or was written for another one, cannot answer `new`:
 read_baseline and check_baseline raise, and the command exits 2, never 0.
@@ -25,6 +27,7 @@ from typing import Any
 from . import baseline as baseline_mod
 from .classifier import SIZED_FAMILIES, classical_status
 from .detectors import in_test_code
+from .mandates import below_minimum
 
 VALUES = ("new", "weak")
 SHOWN = 20          # places in the result's block
@@ -65,6 +68,12 @@ class Families:
 def is_use(item: dict[str, Any]) -> bool:
     return (item.get("evidence_kind") not in _NOT_USE and not item.get("banned")
             and item.get("use") != "mention")
+
+
+def is_built(category: str, item: dict[str, Any]) -> bool:
+    """False for a row under `#if 0`, of an `#undef X` or of a `#define X 0` (preproc.py): no build
+    holds it. A key in the text is in the tree whatever is built."""
+    return item.get("build_state") != "off" or category in ("embedded_keys", "weak_keys")
 
 
 def why_weak(category: str, item: dict[str, Any], families: Families) -> str | None:
@@ -149,17 +158,18 @@ def check_baseline(result: dict[str, Any], doc: dict[str, Any], file: str) -> No
                          f"was made from another one; {again}")
 
 
-def apply(result: dict[str, Any], values: list[str]) -> bool:
+def apply(result: dict[str, Any], values: list[str], min_coverage: float | None = None) -> bool:
     """Write `fail_on` into the result; True when a value asked for tripped."""
     families = Families(result)
     templates = {f["path"] for f in (result.get("templates") or {}).get("files") or []}
     unread = result["coverage"]["scope"].get("files_not_examined") or 0
     unknown = result["coverage"]["scope"].get("coverage_pct_not_established")
+    short = below_minimum(result["coverage"]["scope"], min_coverage)
     out: dict[str, Any] = {}
     for value in [v for v in VALUES if v in values]:
         why = why_weak if value == "weak" else why_counts_as_new
         places: dict[tuple[str, int, str], dict[str, Any]] = {}
-        aside = {"suppressed": 0, "test_code": 0, "template": 0, "mention": 0}
+        aside = {"suppressed": 0, "test_code": 0, "template": 0, "mention": 0, "not_built": 0}
         if value == "new":
             aside["post_quantum"] = 0
 
@@ -181,6 +191,9 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
                         aside["mention"] += 1
                     continue
                 because = why(category, item, families)
+                if because is not None and not is_built(category, item):
+                    aside["not_built"] += 1
+                    continue
                 if because is None:
                     if value == "new" and category in ("source_code", "iac") and str(
                             (families.of(item) or {}).get("classification")).startswith("pqc_"):
@@ -194,6 +207,8 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
                 else:
                     name = item.get("version") if category == "protocols" else None
                     name = str(name or baseline_mod.family(item))
+                    if value == "new" and item.get("weak_since_baseline"):
+                        because += "; not weak at the baseline"
                     place = places.setdefault((path, item.get("line") or 0, name),
                                               {"path": path, "line": item.get("line"),
                                                "family": name, "because": because,
@@ -208,8 +223,13 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
         if len(listed) > SHOWN:
             block["places_not_shown"] = len(listed) - SHOWN
         block["not_counted"] = aside
-        # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0.
-        if not listed and (unread or unknown):
+        # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0,
+        # unless fewer were read than --min-coverage asks for.
+        if min_coverage is not None:
+            block["min_coverage"] = min_coverage
+        if short:
+            block["gate"], block["gate_failed_because"] = "fail", short
+        elif not listed and (unread or unknown):
             block["gate"] = "not_established"
             block["gate_not_established_because"] = unknown or (
                 f"{unread} file(s) were not read (coverage.not_examined)")
@@ -219,10 +239,10 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
 
 
 def messages(result: dict[str, Any]) -> list[str]:
-    """One line per value: why it failed and where, or what a pass does not cover."""
+    """One line per value that failed: why, and where. What a pass does not cover is notjudged's."""
     lines = []
     for value, block in result["fail_on"].items():
-        if block["gate"] == "fail":
+        if block["count"]:
             said = ", ".join(f"{p['path']}:{p['line']} {p['family']} ({p['because']})"
                              for p in block["places"][:SAID])
             more = block["count"] - SAID
@@ -230,7 +250,6 @@ def messages(result: dict[str, Any]) -> list[str]:
             lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}"
                          + (f" ({doubt} whose use is not established)" if doubt else "") + f": {said}"
                          + (f", and {more} more (fail_on.{value})" if more > 0 else ""))
-        elif block["gate"] == "not_established":
-            lines.append(f"--fail-on {value}: none found, and not a pass: "
-                         f"{block['gate_not_established_because']}")
+        if block.get("gate_failed_because"):
+            lines.append(f"--fail-on {value}: {block['gate_failed_because']}")
     return lines

@@ -1084,9 +1084,38 @@ fn ciphers(mut hits: Vec<Row>, code: &str) -> Vec<Row> {
     hits.into_iter().enumerate().filter(|(n, _)| !gone.contains(n)).map(|(_, h)| h).collect()
 }
 
+/// For each hit inside the call of a MAC or a key derivation, the last such in `hits`. In the order
+/// of the text, so that a file of 8,000 calls is not 8,000 times 8,000 questions.
+fn holders(hits: &[Row]) -> std::collections::HashMap<usize, usize> {
+    let mut out = std::collections::HashMap::new();
+    let mut keyed: Vec<(usize, usize)> =
+        hits.iter().enumerate().filter(|(_, p)| matches!(kind(&p.f.algorithm), "mac" | "kdf")).map(|(n, p)| (p.at, n)).collect();
+    if keyed.is_empty() {
+        return out;
+    }
+    keyed.sort_unstable();
+    let mut order: Vec<(usize, usize)> = hits.iter().enumerate().map(|(n, h)| (h.at, n)).collect();
+    order.sort_unstable();
+    let (mut open, mut k) = (std::collections::BinaryHeap::new(), 0);
+    for (at, n) in order {
+        while k < keyed.len() && keyed[k].0 < at {
+            open.push(keyed[k].1);
+            k += 1;
+        }
+        while open.peek().is_some_and(|&p: &usize| hits[p].stop <= at) {
+            open.pop();
+        }
+        if let Some(&p) = open.peek() {
+            out.insert(n, p);
+        }
+    }
+    out
+}
+
 /// The digest handed to a MAC or a key derivation is its parameter, not a row; a hash that is
 /// itself computed there (`hmac.New(sha256.New, sha256.Sum256(k))`) stays one.
 fn absorb(mut hits: Vec<Row>) -> Vec<Row> {
+    let holders = holders(&hits);
     let mut gone = HashSet::new();
     let computes = rx(st(&table()["computes"]));
     for n in 0..hits.len() {
@@ -1094,8 +1123,7 @@ fn absorb(mut hits: Vec<Row>) -> Vec<Row> {
         if kind(&h.f.algorithm) != "hash" || h.waits.is_some() || (h.how == "call" && computes.is_whole(&h.symbol)) {
             continue;
         }
-        let at = h.at;
-        if let Some(i) = hits.iter().rposition(|x| x.at < at && at < x.stop && matches!(kind(&x.f.algorithm), "mac" | "kdf")) {
+        if let Some(&i) = holders.get(&n) {
             if hits[i].f.digest.is_none() {
                 hits[i].f.digest = Some(hits[n].f.algorithm.clone());
             }

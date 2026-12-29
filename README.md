@@ -236,7 +236,8 @@ uvx qrp-mcp scan . --write-baseline .qrp-baseline.json --out result.json
 ```
 
 It stands after the upload, so the results are in the Security tab when it fails. The message names
-the places. Suppressed rows, test code and templates do not trip it, and a baseline that cannot be
+the places. Suppressed rows, test code, lines under `#if 0` and sample files (`*.sample`, `*.example`, `*.dist`,
+`*.template`, `*.tmpl`) do not trip it; a Jinja `*.j2` and a file in `templates/` hold what a deployment runs, and do, and a baseline that cannot be
 read or was made with another scope is an error (exit 2). `--fail-on weak` needs no baseline
 ([the gate](docs/gate-and-suppression.md)). Every file not read is in the SARIF as a tool execution notification with its
 reason. Locations are relative to `path`, and code scanning reads them from the repository

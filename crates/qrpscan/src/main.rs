@@ -1,7 +1,15 @@
 //! `qrpscan scan <tree> [--out FILE]`: the result as JSON, with qrp-mcp's key names.
 use std::path::PathBuf;
 
+/// A run that broke exits 2, as one that was refused: 1 is a gate's answer (B1 S5).
 fn main() {
+    if std::panic::catch_unwind(run).is_err() {
+        eprintln!("qrpscan: the run did not finish");
+        std::process::exit(2);
+    }
+}
+
+fn run() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     // `qrpscan pyspans <file>...`: one JSON line per file, the row-690 spans (for the oracle).
     if args.first().map(String::as_str) == Some("pyspans") {
@@ -143,7 +151,7 @@ fn write_out(doc: &serde_json::Value, out: Option<&PathBuf>) {
     match out {
         Some(p) => std::fs::write(p, text).unwrap_or_else(|e| {
             eprintln!("qrpscan: {}: {e}", p.display());
-            std::process::exit(1);
+            std::process::exit(2);
         }),
         None => print!("{text}"),
     }
