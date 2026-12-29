@@ -63,6 +63,8 @@ mod tests_symuse;
 mod tests063_1031;
 #[cfg(test)]
 mod tests063v;
+#[cfg(test)]
+mod tests063z;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

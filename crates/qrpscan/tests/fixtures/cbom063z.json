@@ -1,0 +1,579 @@
+{
+ "trees": [
+  {
+   "name": "module",
+   "files": {
+    "a.py": "import hashlib, hmac\nh = hashlib.md5(b'')\ns = hashlib.sha256(b'')\nm = hmac.new(k, b'', 'sha256')\n",
+    "b.js": "const c = require('crypto');\nc.createCipheriv('aes-256-gcm', k, i);\nc.createCipheriv('des-ede3-cbc', k, i);\n",
+    "C.java": "import org.apache.commons.codec.digest.DigestUtils;\nclass C { String f(byte[] b) { return DigestUtils.md5Hex(b); } }\n",
+    "tests/test_a.py": "import hashlib\nhashlib.sha512(b'')\n"
+   },
+   "core": {
+    "components": [
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:3des",
+      "name": "3DES",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "block-cipher",
+        "cryptoFunctions": [
+         "encrypt",
+         "decrypt"
+        ]
+       }
+      },
+      "properties": [
+       {
+        "name": "qrp:classification",
+        "value": "deprecated_weak"
+       },
+       {
+        "name": "qrp:quantum_vulnerable",
+        "value": "false"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ],
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "b.js",
+         "line": 3,
+         "additionalContext": "c.createCipheriv('des-ede3-cbc', k, i);"
+        }
+       ]
+      }
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:md5",
+      "name": "MD5",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "hash",
+        "parameterSetIdentifier": "128",
+        "cryptoFunctions": [
+         "digest"
+        ]
+       },
+       "oid": "1.2.840.113549.2.5"
+      },
+      "properties": [
+       {
+        "name": "qrp:classification",
+        "value": "deprecated_weak"
+       },
+       {
+        "name": "qrp:quantum_vulnerable",
+        "value": "false"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ],
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "a.py",
+         "line": 2,
+         "additionalContext": "h = hashlib.md5(b'')"
+        }
+       ]
+      }
+     },
+     {
+      "type": "file",
+      "bom-ref": "file:a.py",
+      "name": "a.py",
+      "hashes": [
+       {
+        "alg": "SHA-256",
+        "content": "d1385558c19a92e0bda7b92ccb7f700de3b6f206914b71b4d216761d5ffc8a6f"
+       }
+      ],
+      "properties": [
+       {
+        "name": "qrp:basis",
+        "value": "evidence_file"
+       },
+       {
+        "name": "qrp:sha256_crlf_as_lf",
+        "value": "d1385558c19a92e0bda7b92ccb7f700de3b6f206914b71b4d216761d5ffc8a6f"
+       }
+      ]
+     },
+     {
+      "type": "file",
+      "bom-ref": "file:b.js",
+      "name": "b.js",
+      "hashes": [
+       {
+        "alg": "SHA-256",
+        "content": "0823dee76c2d63c282cacfd8a1cd70637e677d0f369f11a2158ece1d0632a295"
+       }
+      ],
+      "properties": [
+       {
+        "name": "qrp:basis",
+        "value": "evidence_file"
+       },
+       {
+        "name": "qrp:sha256_crlf_as_lf",
+        "value": "0823dee76c2d63c282cacfd8a1cd70637e677d0f369f11a2158ece1d0632a295"
+       }
+      ]
+     }
+    ],
+    "dependencies": null,
+    "compositions": [
+     {
+      "aggregate": "unknown",
+      "assemblies": [
+       "crypto:3des",
+       "crypto:md5"
+      ]
+     }
+    ],
+    "summary": {
+     "total_findings": 2,
+     "quantum_vulnerable_count": 0,
+     "pqc_ready_count": 0,
+     "pqc_pre_standard_count": 0,
+     "broken_pqc_count": 0,
+     "weak_count": 2,
+     "highest_severity": "high",
+     "pqc_readiness": "no_quantum_vulnerable_detected",
+     "readiness_by_role": {
+      "key_establishment": "none_found",
+      "signature": "none_found",
+      "roles_differ": false
+     },
+     "readiness_not_established": null,
+     "deprecated_protocols": [],
+     "by_role": {
+      "key_establishment": {
+       "families": [],
+       "pqc_readiness": "none_found"
+      },
+      "signature": {
+       "families": [],
+       "pqc_readiness": "none_found"
+      },
+      "role_not_determined": []
+     }
+    },
+    "key_exchange": null
+   },
+   "symmetric": {
+    "components": [
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:3des",
+      "name": "3DES",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "block-cipher",
+        "cryptoFunctions": [
+         "encrypt",
+         "decrypt"
+        ]
+       }
+      },
+      "properties": [
+       {
+        "name": "qrp:classification",
+        "value": "deprecated_weak"
+       },
+       {
+        "name": "qrp:quantum_vulnerable",
+        "value": "false"
+       },
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"encryption\": 1}"
+       },
+       {
+        "name": "qrp:proof:places_already_listed",
+        "value": "[{\"location\": \"b.js\", \"line\": 3, \"symbol\": \"crypto.createCipheriv\", \"additionalContext\": \"[call][role: encryption, the function called][named: des-ede3-cbc][mode: cbc]\"}]"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ],
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "b.js",
+         "line": 3,
+         "additionalContext": "c.createCipheriv('des-ede3-cbc', k, i);"
+        }
+       ]
+      }
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:md5",
+      "name": "MD5",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "hash",
+        "parameterSetIdentifier": "128",
+        "cryptoFunctions": [
+         "digest"
+        ]
+       },
+       "oid": "1.2.840.113549.2.5"
+      },
+      "properties": [
+       {
+        "name": "qrp:classification",
+        "value": "deprecated_weak"
+       },
+       {
+        "name": "qrp:quantum_vulnerable",
+        "value": "false"
+       },
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"not established\": 2}"
+       },
+       {
+        "name": "qrp:proof:places_already_listed",
+        "value": "[{\"location\": \"a.py\", \"line\": 2, \"symbol\": \"hashlib.md5\", \"additionalContext\": \"[call][role: not established, the code does not say]\"}]"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\", \"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\", \"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
+       }
+      ],
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "a.py",
+         "line": 2,
+         "additionalContext": "h = hashlib.md5(b'')"
+        },
+        {
+         "location": "C.java",
+         "line": 2,
+         "symbol": "org.apache.commons.codec.digest.DigestUtils.md5Hex",
+         "additionalContext": "[call][role: not established, the code does not say]"
+        }
+       ]
+      }
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes",
+      "name": "AES",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "block-cipher",
+        "parameterSetIdentifier": "256",
+        "mode": "gcm"
+       }
+      },
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "b.js",
+         "line": 2,
+         "symbol": "crypto.createCipheriv",
+         "additionalContext": "[call][role: encryption, the function called][named: aes-256-gcm][mode: gcm][bits: 256]"
+        }
+       ]
+      },
+      "properties": [
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"encryption\": 1}"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ]
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac",
+      "name": "HMAC",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "mac"
+       }
+      },
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "a.py",
+         "line": 4,
+         "symbol": "hmac.new",
+         "additionalContext": "[call][role: MAC, the function called][digest: SHA-256]"
+        }
+       ]
+      },
+      "properties": [
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"MAC\": 1}"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ]
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "hash",
+        "parameterSetIdentifier": "256"
+       }
+      },
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "a.py",
+         "line": 3,
+         "symbol": "hashlib.sha256",
+         "additionalContext": "[call][role: not established, the code does not say]"
+        }
+       ]
+      },
+      "properties": [
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"not established\": 1}"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\"}]"
+       }
+      ]
+     },
+     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-512",
+      "name": "SHA-512",
+      "cryptoProperties": {
+       "assetType": "algorithm",
+       "algorithmProperties": {
+        "primitive": "hash",
+        "parameterSetIdentifier": "512"
+       }
+      },
+      "evidence": {
+       "occurrences": [
+        {
+         "location": "tests/test_a.py",
+         "line": 2,
+         "symbol": "hashlib.sha512",
+         "additionalContext": "[call][role: not established, the code does not say][test code]"
+        }
+       ]
+      },
+      "properties": [
+       {
+        "name": "qrp:proof",
+        "value": "name resolved to a library and using position"
+       },
+       {
+        "name": "qrp:roles",
+        "value": "{\"not established\": 1}"
+       },
+       {
+        "name": "qrp:confidence",
+        "value": "[\"high\"]"
+       },
+       {
+        "name": "qrp:evidence_kind",
+        "value": "[\"call\"]"
+       },
+       {
+        "name": "qrp:occurrence_evidence",
+        "value": "[{\"evidence_kind\": \"call\", \"in_test_code\": true}]"
+       }
+      ]
+     },
+     {
+      "type": "file",
+      "bom-ref": "file:a.py",
+      "name": "a.py",
+      "hashes": [
+       {
+        "alg": "SHA-256",
+        "content": "d1385558c19a92e0bda7b92ccb7f700de3b6f206914b71b4d216761d5ffc8a6f"
+       }
+      ],
+      "properties": [
+       {
+        "name": "qrp:basis",
+        "value": "evidence_file"
+       },
+       {
+        "name": "qrp:sha256_crlf_as_lf",
+        "value": "d1385558c19a92e0bda7b92ccb7f700de3b6f206914b71b4d216761d5ffc8a6f"
+       }
+      ]
+     },
+     {
+      "type": "file",
+      "bom-ref": "file:b.js",
+      "name": "b.js",
+      "hashes": [
+       {
+        "alg": "SHA-256",
+        "content": "0823dee76c2d63c282cacfd8a1cd70637e677d0f369f11a2158ece1d0632a295"
+       }
+      ],
+      "properties": [
+       {
+        "name": "qrp:basis",
+        "value": "evidence_file"
+       },
+       {
+        "name": "qrp:sha256_crlf_as_lf",
+        "value": "0823dee76c2d63c282cacfd8a1cd70637e677d0f369f11a2158ece1d0632a295"
+       }
+      ]
+     }
+    ],
+    "dependencies": null,
+    "compositions": [
+     {
+      "aggregate": "unknown",
+      "assemblies": [
+       "crypto:3des",
+       "crypto:md5",
+       "crypto:aes",
+       "crypto:hmac",
+       "crypto:sha-256",
+       "crypto:sha-512"
+      ]
+     }
+    ],
+    "summary": {
+     "total_findings": 2,
+     "quantum_vulnerable_count": 0,
+     "pqc_ready_count": 0,
+     "pqc_pre_standard_count": 0,
+     "broken_pqc_count": 0,
+     "weak_count": 2,
+     "highest_severity": "high",
+     "pqc_readiness": "no_quantum_vulnerable_detected",
+     "readiness_by_role": {
+      "key_establishment": "none_found",
+      "signature": "none_found",
+      "roles_differ": false
+     },
+     "readiness_not_established": null,
+     "deprecated_protocols": [],
+     "by_role": {
+      "key_establishment": {
+       "families": [],
+       "pqc_readiness": "none_found"
+      },
+      "signature": {
+       "families": [],
+       "pqc_readiness": "none_found"
+      },
+      "role_not_determined": []
+     }
+    },
+    "key_exchange": null
+   }
+  }
+ ]
+}

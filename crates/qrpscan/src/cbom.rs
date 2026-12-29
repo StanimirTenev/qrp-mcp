@@ -1209,7 +1209,7 @@ fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
             evidence["occurrences"] = json!([]);
         }
         let occurrences = evidence["occurrences"].as_array_mut().unwrap();
-        let held: BTreeSet<(String, String)> = occurrences.iter().map(|o| where_key(&o["location"], o.get("line"))).collect();
+        let held: BTreeSet<String> = occurrences.iter().map(|o| format!("{}:{}", py_str(&o["location"]), py_str(&o["line"]))).collect();
         let mut roles: BTreeMap<&str, i64> = BTreeMap::new();
         let mut listed = vec![];
         for row in rows {
@@ -1223,8 +1223,14 @@ fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
             if truthy(row.get("in_test_code")) {
                 said.push_str("[test code]");
             }
-            let o = json!({"location": row["path"], "line": row["line"], "symbol": row["symbol"], "additionalContext": said});
-            if held.contains(&where_key(&row["path"], row.get("line"))) { listed.push(o) } else { occurrences.push(o) }
+            let mut o = json!({"location": row["path"], "line": row["line"], "symbol": row["symbol"], "additionalContext": said});
+            if held.contains(&place(row)) {
+                listed.push(o)
+            } else {
+                // `confidence_properties` has one entry per occurrence, this one's too.
+                o["_row"] = json!({"basis": row["how"], "in_test_code": row.get("in_test_code"), "confidence": if row["how"] == "selected" { "medium" } else { "high" }});
+                occurrences.push(o)
+            }
         }
         let mut more = vec![prop("proof", "name resolved to a library and using position"), prop("roles", dumps(&json!(roles), true, true))];
         if !listed.is_empty() {

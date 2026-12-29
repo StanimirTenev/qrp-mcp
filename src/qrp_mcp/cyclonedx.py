@@ -1412,7 +1412,13 @@ def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str
                             if k in row) + ("[test code]" if row.get("in_test_code") else "")
             o = {"location": row["path"], "line": row["line"], "symbol": row["symbol"],
                  "additionalContext": said}
-            (listed if (row["path"], row["line"]) in at else occurrences).append(o)
+            if (row["path"], row["line"]) in at:
+                listed.append(o)
+            else:
+                # `_confidence_properties` has one entry per occurrence, this one's too.
+                occurrences.append({**o, "_row": {
+                    "basis": row["how"], "in_test_code": row.get("in_test_code"),
+                    "confidence": "medium" if row["how"] == "selected" else "high"}})
         component.setdefault("properties", []).extend([
             {"name": f"{NS}proof", "value": "name resolved to a library and using position"},
             {"name": f"{NS}roles", "value": json.dumps(roles, sort_keys=True)},
