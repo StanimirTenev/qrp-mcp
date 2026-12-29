@@ -624,6 +624,7 @@ system_crypto_policy` for `/etc/crypto-policies/config`. `aead` and `bulk_mode` 
 - [What it looks at](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/what-it-reads.md) — the rules, file types and formats, and their limits
 - [What the coverage block says](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/coverage.md) — `coverage_pct`, `read_in_part`,
   `read_in_full_pct`, `examined_partly`, concentration
+- [With cdxgen](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/with-cdxgen.md) — an SBOM and a CBOM in one document (draft)
 - [The CBOM it emits](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/cbom.md) — CycloneDX 1.6 fields, the kind of place a finding sits in,
   how sure the scan is of each occurrence
 - [What a TLS line does not establish](https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/tls.md) — TLS places, classical groups and SSH key
