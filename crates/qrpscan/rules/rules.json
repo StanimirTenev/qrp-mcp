@@ -6607,6 +6607,7 @@
    ".crt",
    ".csr",
    ".der",
+   ".jceks",
    ".jks",
    ".key",
    ".keystore",

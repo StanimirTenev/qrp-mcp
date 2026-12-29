@@ -86,3 +86,29 @@ def test_a_private_key_in_the_xml_is_a_key_and_is_not_shown(tmp_path):
     output = json.dumps(result)
     for body in (cases.KEY.split("\n")[1], cases.base64.b64encode(cases.KEY.encode()).decode()):
         assert body[4:24] not in output
+
+
+@pytest.mark.parametrize("name", cases.ROWS[1023])
+def test_the_details_of_a_key(tmp_path, name):
+    files, rows, absent = cases.ROWS[1023][name]
+    cases.write(tmp_path, files)
+    result = scan_directory(tmp_path)
+    found = [(r["line"], r["algorithm"], r.get("key_size"), r.get("curve")) for r in result["evidence"]["source_code"]]
+    assert not set(rows) - set(found), found
+    assert not set(absent) & {f[1] for f in found}, found
+    assert "sesame" not in json.dumps(result)
+
+
+@pytest.mark.parametrize("name,partly", [("jks", []), ("jceks", []), ("jceks_secret", ["format_not_parsed"]), ("jks_cut", ["format_not_parsed"])])
+def test_a_keystore_read_in_part_is_said(tmp_path, name, partly):
+    cases.write(tmp_path, cases.ROWS[1023][name][0])
+    result = scan_directory(tmp_path)
+    assert [i["reason"] for i in result["coverage"]["examined_partly"]["items"]] == partly
+    assert [k["type"] for k in result["evidence"]["embedded_keys"]] == ["Java keystore private key entry"]
+
+
+def test_a_real_keystore_with_a_secret_first_is_named(tmp_path):
+    (tmp_path / "a.jceks").write_bytes(b"\xce\xce\xce\xce\0\0\0\x02\0\0\0\x01\0\0\0\x03\0\x01z" + b"\0" * 60)
+    result = scan_directory(tmp_path)
+    assert result["evidence"]["source_code"] == []
+    assert "format_not_parsed" in json.dumps(result["coverage"])

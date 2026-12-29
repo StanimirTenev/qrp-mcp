@@ -22,7 +22,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
+from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
                linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
@@ -10311,6 +10311,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
     if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1020
         oldtls.report(rel_path, pathname.suffix(path).lower(), lines, protocol_findings, material_problems)
+    if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1023
+        keydetails.report(rel_path, in_test_code(rel_path), raw, decode_text, source_findings, embedded_key_findings)
     if xml_settings:  # row 1022
         serverxml.report(rel_path, in_test_code(rel_path), xml_settings, source_findings, protocol_findings, embedded_key_findings,
                          material_problems)

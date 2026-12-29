@@ -1100,6 +1100,9 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     if !c.source_ext.contains(&sfx) {
         crate::oldtls::report(&rel_path, &sfx, &lines, &mut r.protocols, &mut r.material_problems); // row 1020
     }
+    if !c.source_ext.contains(&sfx) {
+        crate::keydetails::report(&rel_path, in_test, &raw, &mut r.source_findings, &mut r.embedded_keys); // row 1023
+    }
     if let Some(xml) = xml_settings {
         crate::serverxml::report(r, &rel_path, in_test, xml); // row 1022
     }

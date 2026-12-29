@@ -114,14 +114,9 @@ fn ml_dsa_set(oid: &str) -> Option<&'static str> {
     }
 }
 
-fn curve_oid(oid: &str) -> Option<(&'static str, u64)> {
-    match oid {
-        "1.2.840.10045.3.1.7" => Some(("P-256", 256)),
-        "1.3.132.0.34" => Some(("P-384", 384)),
-        "1.3.132.0.35" => Some(("P-521", 521)),
-        "1.3.132.0.10" => Some(("secp256k1", 256)),
-        _ => None,
-    }
+pub fn curve_oid(oid: &str) -> Option<(&'static str, u64)> {
+    let entry = pki_tables()["curve_oids"].get(oid)?;
+    Some((entry[0].as_str()?, entry[1].as_u64()?))
 }
 
 /// `_oid_name`
@@ -156,11 +151,11 @@ pub struct PemMatch<'a> {
 
 /// A PEM label at `at`: its end, where `-----` follows it.
 fn pem_label(bytes: &[u8], at: usize) -> Option<usize> {
-    let n = bytes[at..].iter().take_while(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || **b == b' ').count();
+    let n = bytes[at..].iter().take_while(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || **b == b' ' || **b == b'.').count();
     (n > 0 && bytes[at + n..].starts_with(b"-----")).then_some(at + n)
 }
 
-/// `_PEM_BLOCK.finditer`: `-----BEGIN ([A-Z0-9 ]+?)-----(.*?)-----END \1-----`, DOTALL.
+/// `_PEM_BLOCK.finditer`: `-----BEGIN ([A-Z0-9 .]+?)-----(.*?)-----END \1-----`, DOTALL.
 pub fn pem_blocks(text: &str) -> Vec<PemMatch<'_>> {
     let mut out = vec![];
     let mut pos = 0;
@@ -601,6 +596,11 @@ fn describe(cert: &pki::Certificate, fmt: &str, index: usize) -> Option<Describe
             }
         } else {
             m.insert("algorithm".into(), find_oid_family(&oid).map(|e| json!(e[1])).unwrap_or(Value::Null));
+            // Row 1023: a named curve the key reader does not load.
+            if let Some((curve, size)) = Some(()).filter(|_| m["algorithm"] == "EC").and_then(|_| crate::keydetails::curve_of(cert.raw)) {
+                m.insert("size".into(), json!(size));
+                m.insert("curve".into(), json!(curve));
+            }
         }
         m.insert("oid".into(), json!(oid));
         let fam: Vec<String> = m["algorithm"].as_str().map(|s| vec![s.to_string()]).unwrap_or_default();
@@ -946,7 +946,17 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
         let name = rel_path.rsplit('/').next().unwrap_or(rel_path);
         let suffix = splitext_lower(name);
         if raw.len() >= 4 && (raw[..4] == [0xfe, 0xed, 0xfe, 0xed] || raw[..4] == [0xce, 0xce, 0xce, 0xce]) {
-            problem(&mut m, 1, "JKS", "format_not_parsed");
+            // Row 1023: the certificates of a Java keystore are in clear.
+            let (ders, _, whole) = crate::keydetails::java_keystore(raw);
+            for der in ders {
+                match pki::load_certificate(der) {
+                    Some(c) => add(&mut m, 1, "a certificate of a Java keystore".into(), "JKS", vec![c]),
+                    None => problem(&mut m, 1, "JKS", "not_parsed_as_certificate"),
+                }
+            }
+            if !whole {
+                problem(&mut m, 1, "JKS", "format_not_parsed");
+            }
         } else if raw.first() == Some(&0x30) {
             if let Some(c) = pki::load_certificate(raw) {
                 add(&mut m, 1, "DER certificate file".into(), "DER", vec![c]);

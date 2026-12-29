@@ -19,8 +19,8 @@ import re
 # key wrap).
 OIDS: dict[str, tuple[tuple[str, ...], str]] = {
     "1.2.840.113549.1.1.1": (("RSA",), "rsaEncryption"),
-    "1.2.840.113549.1.1.2": (("RSA",), "md2WithRSAEncryption"),
-    "1.2.840.113549.1.1.3": (("RSA",), "md4WithRSAEncryption"),
+    "1.2.840.113549.1.1.2": (("RSA", "MD2"), "md2WithRSAEncryption"),
+    "1.2.840.113549.1.1.3": (("RSA", "MD4"), "md4WithRSAEncryption"),
     "1.2.840.113549.1.1.4": (("RSA", "MD5"), "md5WithRSAEncryption"),
     "1.2.840.113549.1.1.5": (("RSA", "SHA1"), "sha1WithRSAEncryption"),
     "1.2.840.113549.1.1.7": (("RSA",), "id-RSAES-OAEP"),

@@ -180,6 +180,63 @@ NOT_CLAIMED = {
 }
 
 
+# Throwaway keys, keystores and parameters: openssl 3.0.13, ssh-keygen, keytool; password "sesame" or "sesame1".
+KEYS = {n: base64.b64decode(b) for n, b in json.loads((Path(__file__).parent / "_keys_063g.json").read_text()).items()}
+
+
+def _k(file: str, key, *rows, absent=()) -> tuple:
+    """({file: content}, [(line, family, key size, curve)], families that must not be there)."""
+    return {file: KEYS[key] if isinstance(key, str) else key[0]}, list(rows), absent
+
+
+_WEAK_LOCK = ("DES", "3DES", "RC2", "RC4", "MD5", "MD2", "SHA1")
+_INDENTED = "tls:\n  key: |\n" + "".join(f"    {line}\n" for line in KEYS["pbe_PBE-MD5-DES"].decode().splitlines())
+ROWS[1023] = {
+    # DEK-Info.
+    "dek_des": _k("k.pem", "dek_des", (1, "DES", None, None), (1, "RSA", "undetermined", None), absent=("3DES",)),
+    "dek_3des": _k("k.pem", "dek_3des", (1, "3DES", None, None), absent=("DES",)),
+    "dek_rc2": _k("k.pem", "dek_rc2", (1, "RC2", None, None)),
+    "dek_aes": _k("k.pem", "dek_aes", (1, "RSA", "undetermined", None), absent=_WEAK_LOCK),
+    # PBES1 and the PKCS #12 schemes.
+    "pbes1_md5_des": _k("k.p8", "pbe_PBE-MD5-DES", (1, "MD5", None, None), (1, "DES", None, None)),
+    "pbes1_md2_des": _k("k.pem", "pbe_MD2-DES", (1, "MD2", None, None), (1, "DES", None, None)),
+    "pbes1_sha1_rc2": _k("k.pem", "pbe_PBE-SHA1-RC2-64", (1, "SHA1", None, None), (1, "RC2", None, None)),
+    "pkcs12_3des": _k("k.pem", "pbe_PBE-SHA1-3DES", (1, "SHA1", None, None), (1, "3DES", None, None)),
+    "pkcs12_rc4": _k("k.pem", "pbe_PBE-SHA1-RC4-128", (1, "SHA1", None, None), (1, "RC4", None, None)),
+    # PBES2.
+    "pbes2_3des": _k("k.pem", "pbes2_3des", (1, "3DES", None, None), absent=("DES",)),
+    "pbes2_des": _k("k.pem", "pbes2_des", (1, "DES", None, None)),
+    "pbes2_der": _k("k.key", "pbes2_3des_der", (1, "3DES", None, None)),
+    "pbes2_aes": _k("k.pem", "pbes2_aes", absent=_WEAK_LOCK),
+    "in_a_configuration": _k("values.yaml", (_INDENTED.encode(),), (3, "MD5", None, None), (3, "DES", None, None)),
+    # OpenSSH.
+    "openssh_3des": _k("id_ecdsa", "ssh_3des", (1, "3DES", None, None), (1, "EC", 256, "P-256")),
+    "openssh_aes": _k("id_ecdsa", "ssh_aes", (1, "EC", 256, "P-256"), absent=_WEAK_LOCK),
+    "ssh_dss": _k("authorized_keys", (b"# old\n" + KEYS["ssh_dss"],), (2, "DSA", 1024, None)),
+    "ssh_dss_pub": _k("id_dsa.pub", "ssh_dss", (1, "DSA", 1024, None)),
+    # Java keystores.
+    "jks": _k("a.jks", "jks", (1, "RSA", 1024, None), (1, "SHA1", None, None), absent=("MD5", "3DES")),
+    "jks_sha1": _k("a.jks", "jks_sha1", (1, "RSA", 1024, None), (1, "SHA1", None, None)),
+    "jceks": _k("a.jceks", "jceks", (1, "RSA", 1024, None), (1, "MD5", None, None), (1, "3DES", None, None), absent=("SHA1",)),
+    "jceks_secret": _k("a.jceks", "jceks_secret", (1, "RSA", 1024, None)),
+    "jks_cut": _k("a.jks", (KEYS["jks"][:-200],), (1, "SHA1", None, None)),
+    # Signatures and curves.
+    "md2": _k("a.cer", "cert_md2", (1, "MD2", None, None), (1, "RSA", 1024, None)),
+    "md4": _k("a.cer", "cert_md4", (1, "MD4", None, None), (1, "RSA", 1024, None)),
+    "secp160r1": _k("a.pem", "ec_secp160r1", (1, "EC", 160, "secp160r1")),
+    "sect163k1": _k("a.pem", "ec_sect163k1", (1, "EC", 163, "sect163k1")),
+    "secp160r1_certificate": _k("a.crt", "cert_secp160r1", (1, "EC", 160, "secp160r1"), (1, "ECDSA", "undetermined", None)),
+    # Parameters.
+    "x942": _k("a.pem", "dhx", (1, "DH", 1024, None)),
+    "dh": _k("a.pem", "dh", (1, "DH", 1024, None)),
+    "dsa_parameters": _k("a.pem", "dsaparam", (1, "DSA", 1024, None)),
+}
+
+# What `cryptography` does with these depends on the OpenSSL inside it (50.0.1 has 4.0.2, which has neither
+# this curve nor SHA-1 signatures), and the Rust engine reads both: the rows agree, the key's fields do not.
+NOT_COMPARED = ("jks_sha1", "sect163k1")
+
+
 def write(directory: Path, files: dict) -> None:
     for name, content in files.items():
         (directory / name).parent.mkdir(parents=True, exist_ok=True)
@@ -200,6 +257,8 @@ def answers(row: int) -> dict:
     from qrp_mcp.scan import scan_directory
     out = []
     for name, (files, *_) in ROWS[row].items():
+        if name in NOT_COMPARED:
+            continue
         with tempfile.TemporaryDirectory() as d:
             write(Path(d), files)
             out.append({"name": name, "files": {k: v if isinstance(v, str) else {"base64": base64.b64encode(v).decode()} for k, v in files.items()},
