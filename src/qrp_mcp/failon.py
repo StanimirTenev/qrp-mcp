@@ -5,9 +5,9 @@ Both are read from the finished result; nothing is detected here.
   weak   a use that is broken or too short today: a family classified `deprecated_weak` (MD5, RC4,
          a broken post-quantum scheme), a key below the classical minimum for its family
          (classifier.classical_status), an EC key whose private half is recoverable
-         (evidence.weak_keys), a protocol version that is enabled and deprecated.
+         (evidence.weak_keys), a private key or shared secret in the tree, a protocol version that is enabled and deprecated.
   new    a use of a finding that the baseline does not hold: weak as above, or broken by a
-         quantum computer, or key material in the tree.
+         quantum computer.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
 use (a comment, a ban, an identifier). The block counts them, so the reader sees what was set
@@ -64,6 +64,8 @@ def why_weak(category: str, item: dict[str, Any], families: Families) -> str | N
     """Why this row is weak today, or None. The caller has asked is_use."""
     if category == "weak_keys":
         return "the private key is recoverable from the public one"
+    if category == "embedded_keys":         # weak_key and critical in the findings, and counted
+        return "key material in the tree"
     if category == "protocols":
         return "deprecated protocol version" if item.get("deprecated") else None
     # Declared not for security (row 147), or verified on a later line (row 594).
@@ -85,8 +87,6 @@ def why_counts_as_new(category: str, item: dict[str, Any], families: Families) -
     weak = why_weak(category, item, families)
     if weak:
         return weak
-    if category == "embedded_keys":
-        return "key material in the tree"
     if category in _CLASSICAL_BY_CATEGORY:
         return "classical key exchange offered"
     finding = families.of(item) if category in ("source_code", "iac") else None

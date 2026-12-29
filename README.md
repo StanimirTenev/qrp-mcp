@@ -8,7 +8,7 @@
 
 | Who you are | First command, in your project | What you get |
 |---|---|---|
-| Developer | `uvx qrp-mcp scan . --out result.json` | Each place with its file, line, algorithm family and, where one is due, a replacement with the document it comes from; and the files that were not read, with the reason |
+| Developer | `uvx qrp-mcp scan . --format markdown --out what-first.md` | One page, grouped by what to do: weak now, key establishment, certificates, signatures, not established. Each group with its places, the replacement and the document it comes from; then what was not read, with the reason (from 0.63.0) |
 | Security team | `uvx qrp-mcp cbom . --out cbom.json` | A CycloneDX 1.6 CBOM with the coverage of the scan inside it |
 | Compliance | `uvx qrp-mcp scan . --mandate eu-pqc-roadmap --out result.json` | The dated clause of the document you name beside each quantum-vulnerable place, and the next deadline; exit 1 when one has passed |
 | CI | `uvx qrp-mcp scan . --fail-on weak --out result.json` | Exit 1, with the places on stderr, when product code uses something broken or too short today (from 0.63.0) |

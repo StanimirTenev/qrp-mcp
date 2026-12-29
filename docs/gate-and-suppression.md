@@ -102,10 +102,10 @@ Both read the finished result, exit 1 and name the places on stderr (five) and i
 
 - `weak`: a use that is broken or too short today -- a family classified `deprecated_weak`, a key
   below the classical minimum for its family, an EC key whose private half is recoverable, a
-  protocol version that is enabled and deprecated. A digest declared `usedforsecurity=False` and a
+  private key or shared secret in the tree, a protocol version that is enabled and deprecated. A digest declared `usedforsecurity=False` and a
   token verified on a later line do not count.
 - `new`: a use of a finding that `--baseline` (or `baseline` in `.qrp.toml`) does not hold: weak as
-  above, broken by a quantum computer, or key material in the tree. A new post-quantum use does not
+  above, or broken by a quantum computer. A new post-quantum use does not
   trip it; nor does a signing command whose key algorithm the line does not say. Both are counted.
 - Neither counts a suppressed row, test code, a file read as a template, or a row that is not a use
   (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.

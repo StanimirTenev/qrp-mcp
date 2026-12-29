@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, profiles, sarif, subject
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, profiles, sarif, subject, whatfirst
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -615,8 +615,9 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         p.add_argument("--profile", choices=profiles.names(), default=None,
                        help="whose rules each replacement follows (default: the config "
                             "file's, else nist)")
-        p.add_argument("--format", choices=("json", "sarif"), default="json",
-                       help="json (default) or SARIF 2.1.0 for code scanning")
+        p.add_argument("--format", choices=("json", "sarif", "markdown"), default="json",
+                       help="json (default), SARIF 2.1.0 for code scanning, or markdown: the "
+                            "scan grouped by what to do, with what was not read")
         p.add_argument("--mandate", action="append", choices=sorted(mandates.MANDATES),
                        help="give each quantum-vulnerable occurrence the dated clause of "
                             "this mandate (repeatable)")
@@ -700,10 +701,10 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level, --no-config, the subject and --fail-on, which reads the finished
-    # result, keeps the whole run in Python (--fail-on new does so by its baseline).
+    # the path, --out, --level, --no-config, the subject and --fail-on and --format markdown,
+    # which read the finished result, keeps the whole run in Python (--fail-on new does so by its baseline).
     defaults = vars(p.parse_args([a.path]))
-    rust = all(v == defaults[k] for k, v in vars(a).items()
+    rust = all(v == defaults[k] or (k, v) == ("format", "markdown") for k, v in vars(a).items()
                if k not in ("path", "out", "level", "no_config", "subject_type",
                             "subject_identifier", "fail_on"))
     try:
@@ -750,6 +751,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         result = cyclonedx.build(result, a.subject_type, a.subject_identifier)
     elif a.format == "sarif":
         result = sarif.build(result, keys)
+    elif a.format == "markdown":
+        result = whatfirst.build(result)
     code = _write(result, out_path, level, fingerprint)
     if failed:
         print("qrp-mcp: a mandate deadline has passed or falls within --lead-months, or "
@@ -760,10 +763,11 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     return code or int(failed or tripped)
 
 
-def _write(result: dict[str, Any], out_path: Path | None, label: str,
+def _write(result: dict[str, Any] | str, out_path: Path | None, label: str,
            fingerprint: str | None = None) -> int:
     # json.dumps(result, indent=2, ensure_ascii=False), byte for byte (jsonout).
-    data = (jsonout.dumps(result) + "\n").encode()
+    data = (result if isinstance(result, str) else jsonout.dumps(result) + "\n").encode(
+        "utf-8", "surrogatepass")
     if out_path is not None:
         try:
             out_path.write_bytes(data)
@@ -935,11 +939,12 @@ def algorithms_command(argv: list[str]) -> int:
 
 USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MCP clients run)
        qrp-mcp scan PATH [--out FILE] [--level full|masked|trimmed] [--profile NAME]
-                    [--format json|sarif] [--mandate NAME]
+                    [--format json|sarif|markdown] [--mandate NAME]
                     [--lead-months N] [--min-coverage PERCENT] [--as-of YYYY-MM-DD]
                     [--config FILE | --no-config] [--baseline FILE] [--write-baseline FILE]
                     [--fail-on new|weak] [--control-seed N]
-                               scan a directory and write the result as JSON or SARIF;
+                               scan a directory and write the result as JSON, SARIF
+                               or Markdown grouped by what to do;
                                exit 1 when a --mandate deadline has passed or falls
                                within --lead-months, or coverage is below --min-coverage,
                                or --fail-on finds one: new (not in --baseline) or weak

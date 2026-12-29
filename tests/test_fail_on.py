@@ -17,6 +17,16 @@ RSA3072 = "k = rsa.generate_private_key(public_exponent=65537, key_size=3072)\n"
 EC = "e = ec.generate_private_key(ec.SECP256R1())\n"
 
 
+def _key():
+    from cryptography.hazmat.primitives import serialization as s
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    return ed25519.Ed25519PrivateKey.generate().private_bytes(
+        s.Encoding.PEM, s.PrivateFormat.PKCS8, s.NoEncryption()).decode()
+
+
+KEY = _key()
+
+
 @pytest.fixture(params=["python", "rust"])
 def engine(request, monkeypatch):
     if request.param == "rust":
@@ -62,6 +72,7 @@ def _places(doc, value):
     ({"a.py": IMPORT + MD5}, [("a.py", "MD5")]),
     ({"a.py": IMPORT + RSA1024}, [("a.py", "RSA")]),
     ({"nginx.conf": "ssl_protocols TLSv1 TLSv1.3;\n"}, [("nginx.conf", "TLSv1.0")]),
+    ({"config/master.key": KEY}, [("config/master.key", "PRIVATE KEY")]),
     # controls: large enough, not for security, a comment, a protocol switched off
     ({"a.py": IMPORT + RSA3072 + EC}, []),
     ({"a.py": IMPORT + "a = hashlib.md5(b'x', usedforsecurity=False)\n"}, []),
