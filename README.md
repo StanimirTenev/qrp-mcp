@@ -213,8 +213,24 @@ jobs:
           category: qrp-mcp
 ```
 
-The inputs are only those `scan` already has; there is no "fail on" switch, and the step exits 0
-on findings. Every file not read is in the SARIF as a tool execution notification with its
+The action's inputs are the path, the level and the output file, and its step exits 0 on findings.
+To stop a build on something new, commit a baseline once and add a last step (from 0.63.0):
+
+```
+uvx qrp-mcp scan . --write-baseline .qrp-baseline.json --out result.json
+```
+
+```yaml
+      - name: Fail on a new finding
+        run: >-
+          uvx "qrp-mcp>=0.63.0" scan .
+          --baseline .qrp-baseline.json --fail-on new --out qrp-mcp.json
+```
+
+It stands after the upload, so the results are in the Security tab when it fails. The message names
+the places. Suppressed rows, test code and templates do not trip it, and a baseline that cannot be
+read or was made with another scope is an error (exit 2). `--fail-on weak` needs no baseline
+([the gate](docs/gate-and-suppression.md)). Every file not read is in the SARIF as a tool execution notification with its
 reason. Locations are relative to `path`, and code scanning reads them from the repository
 root, so keep `path` at `.` when uploading.
 

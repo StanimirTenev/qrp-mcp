@@ -1,0 +1,215 @@
+"""`scan --fail-on new|weak`: exit 1 for what is new since a baseline, or weak today.
+
+Both are read from the finished result; nothing is detected here.
+
+  weak   a use that is broken or too short today: a family classified `deprecated_weak` (MD5, RC4,
+         a broken post-quantum scheme), a key below the classical minimum for its family
+         (classifier.classical_status), an EC key whose private half is recoverable
+         (evidence.weak_keys), a protocol version that is enabled and deprecated.
+  new    a use of a finding that the baseline does not hold: weak as above, or broken by a
+         quantum computer, or key material in the tree.
+
+What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
+use (a comment, a ban, an identifier). The block counts them, so the reader sees what was set
+aside. A new post-quantum use does not trip `new` and is counted; so is a signing command whose
+key algorithm the line does not say, which is no finding.
+
+A baseline that does not say its scope, or was written for another one, cannot answer `new`:
+read_baseline and check_baseline raise, and the command exits 2, never 0.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from . import baseline as baseline_mod
+from .classifier import SIZED_FAMILIES, classical_status
+from .detectors import in_test_code
+
+VALUES = ("new", "weak")
+SHOWN = 20          # places in the result's block
+SAID = 5            # places on stderr
+_NOT_USE = {"comment", "ban", "named_but_not_used", "identifier"}
+# Rows that are a use of a finding by construction, whatever family they carry.
+_CLASSICAL_BY_CATEGORY = ("tls_groups", "ssh_kex", "ike_proposals", "static_rsa_kex")
+
+MEANING = {
+    "weak": "uses that are broken or too short today, in product code",
+    "new": "uses of a finding that the baseline does not hold, in product code",
+}
+
+
+class Families:
+    """The result's findings, by the family name a row carries."""
+
+    def __init__(self, result: dict[str, Any]):
+        self._by: dict[str, dict[str, Any]] = {}
+        for f in result["findings"]:
+            self._by.setdefault(f["algorithm_family"], f)
+            self._by.setdefault(str(f.get("raw_value")), f)
+
+    def of(self, item: dict[str, Any]) -> dict[str, Any] | None:
+        name = baseline_mod.family(item)
+        if name in self._by:
+            return self._by[name]
+        return next((f for raw, f in self._by.items() if raw.startswith(name + "-")), None)
+
+
+def is_use(item: dict[str, Any]) -> bool:
+    return item.get("evidence_kind") not in _NOT_USE and not item.get("banned")
+
+
+def why_weak(category: str, item: dict[str, Any], families: Families) -> str | None:
+    """Why this row is weak today, or None. The caller has asked is_use."""
+    if category == "weak_keys":
+        return "the private key is recoverable from the public one"
+    if category == "protocols":
+        return "deprecated protocol version" if item.get("deprecated") else None
+    # Declared not for security (row 147), or verified on a later line (row 594).
+    if item.get("role") == "non_security_use" or item.get("verified_after"):
+        return None
+    size, family = item.get("key_size"), item.get("algorithm")
+    if isinstance(size, int) and family in SIZED_FAMILIES:
+        status = classical_status(family, size)
+        if status and status["status"] in ("disallowed", "broken_in_public"):
+            return f"{size}-bit key, below the minimum"
+    finding = families.of(item)
+    if category in ("source_code", "iac") and finding \
+            and finding["classification"] == "deprecated_weak":
+        return "broken or withdrawn"
+    return None
+
+
+def why_counts_as_new(category: str, item: dict[str, Any], families: Families) -> str | None:
+    weak = why_weak(category, item, families)
+    if weak:
+        return weak
+    if category == "embedded_keys":
+        return "key material in the tree"
+    if category in _CLASSICAL_BY_CATEGORY:
+        return "classical key exchange offered"
+    finding = families.of(item) if category in ("source_code", "iac") else None
+    if finding and finding["classification"] == "deprecated_weak":
+        return "broken or withdrawn"
+    if finding and finding.get("quantum_vulnerable"):
+        return "broken by a quantum computer"
+    return None
+
+
+def scope_of(result: dict[str, Any]) -> dict[str, Any]:
+    """What a run read, as far as two checkouts can be compared: the place of the scanned
+    directory in its repository, and the configured excludes."""
+    target = Path(result["coverage"]["corpus"]["target"])
+    inside = ""
+    for parent in (target, *target.parents):
+        if (parent / ".git").exists():
+            inside = "" if parent == target else target.relative_to(parent).as_posix()
+            break
+    return {"directory_in_repository": inside,
+            "exclude": sorted((result["coverage"].get("config") or {}).get("exclude") or [])}
+
+
+def read_baseline(file: str) -> dict[str, Any]:
+    """The baseline, or ValueError where its entries cannot be read. Asked before the scan."""
+    doc = baseline_mod.read(file)
+    entries = doc.get("entries")
+    if not isinstance(entries, list) or not all(
+            isinstance(e, dict) and isinstance(e.get("key"), str) and isinstance(e.get("path"), str)
+            for e in entries):
+        raise ValueError(f"--fail-on new: the baseline {file} has no readable list of entries")
+    return doc
+
+
+def check_baseline(result: dict[str, Any], doc: dict[str, Any], file: str) -> None:
+    """Raise ValueError where `doc` cannot say what is new in `result`."""
+    then, now = doc.get("scope"), scope_of(result)
+    again = "write it again with --write-baseline, from the same directory and configuration"
+    if not isinstance(then, dict):
+        raise ValueError(f"--fail-on new: the baseline {file} does not say what it was made from "
+                         f"(written by qrp-mcp {doc.get('version')}); {again}")
+    if then != now:
+        said = "; ".join(f"{k}: baseline {then.get(k)!r}, this run {now[k]!r}"
+                         for k in now if then.get(k) != now[k]) or "unknown fields"
+        raise ValueError(f"--fail-on new: the baseline {file} was made with another scope "
+                         f"({said}); {again}")
+    root = Path(result["coverage"]["corpus"]["target"])
+    if doc["entries"] and not any((root / e["path"]).exists() for e in doc["entries"]):
+        raise ValueError(f"--fail-on new: no file the baseline {file} names is in this tree, so it "
+                         f"was made from another one; {again}")
+
+
+def apply(result: dict[str, Any], values: list[str]) -> bool:
+    """Write `fail_on` into the result; True when a value asked for tripped."""
+    families = Families(result)
+    templates = {f["path"] for f in (result.get("templates") or {}).get("files") or []}
+    unread = result["coverage"]["scope"].get("files_not_examined") or 0
+    unknown = result["coverage"]["scope"].get("coverage_pct_not_established")
+    out: dict[str, Any] = {}
+    for value in [v for v in VALUES if v in values]:
+        why = why_weak if value == "weak" else why_counts_as_new
+        places: dict[tuple[str, int, str], dict[str, Any]] = {}
+        aside = {"suppressed": 0, "test_code": 0, "template": 0}
+        if value == "new":
+            aside |= {"post_quantum": 0, "signing_command": 0}
+
+        def due(item: dict[str, Any]) -> bool:
+            return is_use(item) and (value != "new" or item.get("baseline_state") == "new")
+
+        for category, items in sorted(((result.get("suppressed") or {}).get("evidence")
+                                       or {}).items()):
+            aside["suppressed"] += sum(1 for i in items if due(i) and why(category, i, families))
+        for category, items in sorted(result["evidence"].items()):
+            for item in items:
+                if not isinstance(item, dict) or "path" not in item or not due(item):
+                    continue
+                because = why(category, item, families)
+                if because is None:
+                    if value == "new" and category == "ci_pipeline":
+                        aside["signing_command"] += 1
+                    elif value == "new" and category in ("source_code", "iac") and str(
+                            (families.of(item) or {}).get("classification")).startswith("pqc_"):
+                        aside["post_quantum"] += 1
+                    continue
+                path = item["path"]
+                if item.get("in_test_code", in_test_code(path)):
+                    aside["test_code"] += 1
+                elif path in templates:
+                    aside["template"] += 1
+                else:
+                    name = item.get("version") if category == "protocols" else None
+                    name = str(name or baseline_mod.family(item))
+                    places.setdefault((path, item.get("line") or 0, name),
+                                      {"path": path, "line": item.get("line"), "family": name,
+                                       "because": because})
+        listed = [places[k] for k in sorted(places)]
+        block: dict[str, Any] = {"meaning": MEANING[value], "count": len(listed),
+                                 "gate": "fail" if listed else "pass",
+                                 "places": listed[:SHOWN]}
+        if len(listed) > SHOWN:
+            block["places_not_shown"] = len(listed) - SHOWN
+        block["not_counted"] = aside
+        # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0.
+        if not listed and (unread or unknown):
+            block["gate"] = "not_established"
+            block["gate_not_established_because"] = unknown or (
+                f"{unread} file(s) were not read (coverage.not_examined)")
+        out[value] = block
+    result["fail_on"] = out
+    return any(b["gate"] == "fail" for b in out.values())
+
+
+def messages(result: dict[str, Any]) -> list[str]:
+    """One line per value: why it failed and where, or what a pass does not cover."""
+    lines = []
+    for value, block in result["fail_on"].items():
+        if block["gate"] == "fail":
+            said = ", ".join(f"{p['path']}:{p['line']} {p['family']} ({p['because']})"
+                             for p in block["places"][:SAID])
+            more = block["count"] - SAID
+            lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}: {said}"
+                         + (f", and {more} more (fail_on.{value})" if more > 0 else ""))
+        elif block["gate"] == "not_established":
+            lines.append(f"--fail-on {value}: none found, and not a pass: "
+                         f"{block['gate_not_established_because']}")
+    return lines

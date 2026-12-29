@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, jsonout, mandates, profiles, sarif, subject
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, mandates, profiles, sarif, subject
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -627,6 +627,10 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                        help="with --mandate: exit 1 when fewer than PERCENT of the files "
                             "present were read (coverage.scope.coverage_pct); without it a "
                             "gate over unread files reads not_established and exits 0")
+        p.add_argument("--fail-on", action="append", choices=failon.VALUES,
+                       help="exit 1 on a finding that is not in --baseline (new), or on a use "
+                            "that is broken or too short today (weak), in product code; "
+                            "suppressed rows, test code and templates do not count (repeatable)")
         p.add_argument("--as-of", type=date.fromisoformat, metavar="YYYY-MM-DD", default=None,
                        help="the date a certificate's `expired` is relative to and, with "
                             "--mandate, the deadlines are counted from (default: today)")
@@ -681,6 +685,14 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     if min_coverage is not None and not 0 <= min_coverage <= 100:
         p.error("--min-coverage is a percentage, 0 to 100")
 
+    fail_on = getattr(a, "fail_on", None) or []
+    known = a.baseline or values.get("baseline")
+    if "new" in fail_on and write_baseline is not None:
+        p.error("--fail-on new compares with a baseline and --write-baseline replaces it: "
+                "run them apart")
+    if "new" in fail_on and not known:
+        p.error("--fail-on new needs --baseline FILE (or `baseline` in the config file)")
+
     # The result must not become part of the next run's input. Writing it inside
     # the scanned tree made a second run see one more file, quote the findings out
     # of its own output and produce a different corpus digest for an unchanged
@@ -688,15 +700,19 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level, --no-config and the subject keeps the whole run in Python.
+    # the path, --out, --level, --no-config, the subject and --fail-on, which reads the finished
+    # result, keeps the whole run in Python (--fail-on new does so by its baseline).
     defaults = vars(p.parse_args([a.path]))
     rust = all(v == defaults[k] for k, v in vars(a).items()
                if k not in ("path", "out", "level", "no_config", "subject_type",
-                            "subject_identifier"))
+                            "subject_identifier", "fail_on"))
     try:
+        held = failon.read_baseline(str(known)) if "new" in fail_on else None
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,
                                 use_baseline=write_baseline is None, rust=rust)
+        if held is not None:
+            failon.check_baseline(result, held, str(known))
     except ValueError as err:
         p.error(str(err))
     if a.control_seed is not None:
@@ -726,6 +742,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         for name in mandates.stale(result):
             print(f"qrp-mcp: --mandate {name}: {result['mandates'][name]['stale_because']}",
                   file=sys.stderr)
+    tripped = bool(fail_on) and failon.apply(result, fail_on)
+    said = failon.messages(result) if fail_on else []
     result = _at_level(result, level)
     fingerprint = (result.get("findings_fingerprint") or {}).get("sha256")
     if cbom:
@@ -737,8 +755,9 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         print("qrp-mcp: a mandate deadline has passed or falls within --lead-months, or "
               "fewer files were read than --min-coverage, or how many there are is not known; "
               "see mandates.*.gate", file=sys.stderr)
-        return code or 1
-    return code
+    for line in said:
+        print(f"qrp-mcp: {line}", file=sys.stderr)
+    return code or int(failed or tripped)
 
 
 def _write(result: dict[str, Any], out_path: Path | None, label: str,
@@ -893,10 +912,12 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
                     [--format json|sarif] [--mandate NAME]
                     [--lead-months N] [--min-coverage PERCENT] [--as-of YYYY-MM-DD]
                     [--config FILE | --no-config] [--baseline FILE] [--write-baseline FILE]
-                    [--control-seed N]
+                    [--fail-on new|weak] [--control-seed N]
                                scan a directory and write the result as JSON or SARIF;
                                exit 1 when a --mandate deadline has passed or falls
-                               within --lead-months, or coverage is below --min-coverage;
+                               within --lead-months, or coverage is below --min-coverage,
+                               or --fail-on finds one: new (not in --baseline) or weak
+                               (broken or too short today), in product code;
                                NAME: cnsa-2.0, nist-ir-8547, eu-pqc-roadmap, uk-ncsc,
                                ca-cccs, au-ism, nl-rqs, se-ncsc, jp-gov, sg-csa-cii,
                                in-dst, de-bsi (repeatable); a mandate read from
