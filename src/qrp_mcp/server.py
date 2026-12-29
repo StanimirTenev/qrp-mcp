@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, profiles, sarif, subject, whatfirst
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, notjudged, profiles, sarif, subject, whatfirst
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -682,13 +682,18 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                        help="with --mandate: exit 1 when a deadline falls within N months "
                             "(a deadline already passed exits 1 without it)")
         p.add_argument("--min-coverage", type=float, metavar="PERCENT", default=None,
-                       help="with --mandate: exit 1 when fewer than PERCENT of the files "
-                            "present were read (coverage.scope.coverage_pct); without it a "
+                       help="with --mandate or --fail-on: exit 1 when fewer than PERCENT of the "
+                            "files present were read (coverage.scope.coverage_pct); without it a "
                             "gate over unread files reads not_established and exits 0")
         p.add_argument("--fail-on", action="append", choices=failon.VALUES,
                        help="exit 1 on a finding that is not in --baseline (new), or on a use "
                             "that is broken or too short today (weak), in product code; "
                             "suppressed rows, test code and templates do not count (repeatable)")
+        p.add_argument("--strict", action="store_true",
+                       help="with --mandate or --fail-on: exit 1 also when the gate passes and "
+                            "something was not judged: a folder left out by name, a file not read "
+                            "or not decoded, a row of test code that would have failed, a key size "
+                            "not determined. Without it one line on stderr says so")
         p.add_argument("--as-of", type=date.fromisoformat, metavar="YYYY-MM-DD", default=None,
                        help="the date a certificate's `expired` is relative to and, with "
                             "--mandate, the deadlines are counted from (default: today)")
@@ -738,12 +743,13 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     lead = getattr(a, "lead_months", None)
     lead = values.get("lead_months") if lead is None else lead
     min_coverage = getattr(a, "min_coverage", None)
-    if min_coverage is not None and not wanted:
-        p.error("--min-coverage needs --mandate: it is a condition of the mandate gate")
+    fail_on = getattr(a, "fail_on", None) or []
+    strict = getattr(a, "strict", False)
+    for option, given in (("--min-coverage", min_coverage is not None), ("--strict", strict)):
+        if given and not wanted and not fail_on:
+            p.error(f"{option} needs --mandate or --fail-on: it is a condition of a gate")
     if min_coverage is not None and not 0 <= min_coverage <= 100:
         p.error("--min-coverage is a percentage, 0 to 100")
-
-    fail_on = getattr(a, "fail_on", None) or []
     known = a.baseline or values.get("baseline")
     if "new" in fail_on and write_baseline is not None:
         p.error("--fail-on new compares with a baseline and --write-baseline replaces it: "
@@ -758,13 +764,13 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level, --no-config, --symmetric, the subject and --fail-on and --format
+    # the path, --out, --level, --no-config, --symmetric, the subject and --fail-on, --strict and --format
     # markdown, which read the finished result, keeps the whole run in Python (--fail-on new does
     # so by its baseline).
     defaults = vars(p.parse_args([a.path]))
     rust = all(v == defaults[k] or (k, v) == ("format", "markdown") for k, v in vars(a).items()
                if k not in ("path", "out", "level", "no_config", "subject_type",
-                            "subject_identifier", "symmetric", "fail_on"))
+                            "subject_identifier", "symmetric", "fail_on", "strict"))
     try:
         held = failon.read_baseline(str(known)) if "new" in fail_on else None
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
@@ -802,8 +808,15 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         for name in mandates.stale(result):
             print(f"qrp-mcp: --mandate {name}: {result['mandates'][name]['stale_because']}",
                   file=sys.stderr)
-    tripped = bool(fail_on) and failon.apply(result, fail_on)
+    tripped = bool(fail_on) and failon.apply(result, fail_on, min_coverage)
     said = failon.messages(result) if fail_on else []
+    if (wanted or fail_on) and not (failed or tripped):
+        missed = notjudged.block(result)
+        if missed:
+            result["not_judged"] = {"meaning": notjudged.MEANING, "strict": strict, **missed}
+            said.append(f"--strict: {notjudged.said(missed)}" if strict else
+                        f"passed, not judged: {notjudged.said(missed)} (--strict fails on this)")
+            tripped = strict
     result = _at_level(result, level)
     fingerprint = (result.get("findings_fingerprint") or {}).get("sha256")
     if cbom:
@@ -1001,13 +1014,15 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
                     [--format json|sarif|markdown] [--mandate NAME]
                     [--lead-months N] [--min-coverage PERCENT] [--as-of YYYY-MM-DD]
                     [--config FILE | --no-config] [--baseline FILE] [--write-baseline FILE]
-                    [--fail-on new|weak] [--control-seed N]
+                    [--fail-on new|weak] [--strict] [--control-seed N]
                                scan a directory and write the result as JSON, SARIF
                                or Markdown grouped by what to do;
                                exit 1 when a --mandate deadline has passed or falls
                                within --lead-months, or coverage is below --min-coverage,
                                or --fail-on finds one: new (not in --baseline) or weak
                                (broken or too short today), in product code;
+                               a gate that passes says on stderr what it did not judge,
+                               and with --strict that is exit 1 too;
                                NAME: cnsa-2.0, nist-ir-8547, eu-pqc-roadmap, uk-ncsc,
                                ca-cccs, au-ism, nl-rqs, se-ncsc, jp-gov, sg-csa-cii,
                                in-dst, de-bsi (repeatable); a mandate read from

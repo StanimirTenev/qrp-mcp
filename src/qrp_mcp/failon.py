@@ -25,6 +25,7 @@ from typing import Any
 from . import baseline as baseline_mod
 from .classifier import SIZED_FAMILIES, classical_status
 from .detectors import in_test_code
+from .mandates import below_minimum
 
 VALUES = ("new", "weak")
 SHOWN = 20          # places in the result's block
@@ -149,12 +150,13 @@ def check_baseline(result: dict[str, Any], doc: dict[str, Any], file: str) -> No
                          f"was made from another one; {again}")
 
 
-def apply(result: dict[str, Any], values: list[str]) -> bool:
+def apply(result: dict[str, Any], values: list[str], min_coverage: float | None = None) -> bool:
     """Write `fail_on` into the result; True when a value asked for tripped."""
     families = Families(result)
     templates = {f["path"] for f in (result.get("templates") or {}).get("files") or []}
     unread = result["coverage"]["scope"].get("files_not_examined") or 0
     unknown = result["coverage"]["scope"].get("coverage_pct_not_established")
+    short = below_minimum(result["coverage"]["scope"], min_coverage)
     out: dict[str, Any] = {}
     for value in [v for v in VALUES if v in values]:
         why = why_weak if value == "weak" else why_counts_as_new
@@ -206,8 +208,13 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
         if len(listed) > SHOWN:
             block["places_not_shown"] = len(listed) - SHOWN
         block["not_counted"] = aside
-        # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0.
-        if not listed and (unread or unknown):
+        # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0,
+        # unless fewer were read than --min-coverage asks for.
+        if min_coverage is not None:
+            block["min_coverage"] = min_coverage
+        if short:
+            block["gate"], block["gate_failed_because"] = "fail", short
+        elif not listed and (unread or unknown):
             block["gate"] = "not_established"
             block["gate_not_established_because"] = unknown or (
                 f"{unread} file(s) were not read (coverage.not_examined)")
@@ -217,16 +224,15 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
 
 
 def messages(result: dict[str, Any]) -> list[str]:
-    """One line per value: why it failed and where, or what a pass does not cover."""
+    """One line per value that failed: why, and where. What a pass does not cover is notjudged's."""
     lines = []
     for value, block in result["fail_on"].items():
-        if block["gate"] == "fail":
+        if block["count"]:
             said = ", ".join(f"{p['path']}:{p['line']} {p['family']} ({p['because']})"
                              for p in block["places"][:SAID])
             more = block["count"] - SAID
             lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}: {said}"
                          + (f", and {more} more (fail_on.{value})" if more > 0 else ""))
-        elif block["gate"] == "not_established":
-            lines.append(f"--fail-on {value}: none found, and not a pass: "
-                         f"{block['gate_not_established_because']}")
+        if block.get("gate_failed_because"):
+            lines.append(f"--fail-on {value}: {block['gate_failed_because']}")
     return lines

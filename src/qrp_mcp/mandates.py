@@ -651,10 +651,7 @@ def apply(result: dict[str, Any], names: list[str], day: date,
     # Row 204, decided 04.11.2026: `--min-coverage` makes too few files read a failure of its
     # own, whatever the deadlines say. Without it the pass over unread files is withheld only.
     scope = (result.get("coverage") or {}).get("scope") or {}
-    pct = scope.get("coverage_pct")
-    short = min_coverage is not None and pct is not None and pct < min_coverage
-    # Row 1035: no percentage, because a folder was not entered, reaches no minimum above 0.
-    unknown = scope.get("coverage_pct_not_established")
+    short = below_minimum(scope, min_coverage)
     left_out = _left_out(scope)
     for block in blocks.values():
         if min_coverage is not None:
@@ -663,15 +660,7 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             block["left_out_before_counting"] = left_out
         if short:
             block["gate"] = "fail"
-            block["gate_failed_because"] = (
-                f"coverage {pct}% is below --min-coverage {min_coverage:g}%: "
-                f"{scope.get('files_not_examined')} of {scope.get('files_present')} files were "
-                f"not read (coverage.not_examined)")
-            failed = True
-        elif unknown and min_coverage:
-            block["gate"] = "fail"
-            block["gate_failed_because"] = (
-                f"--min-coverage {min_coverage:g}% cannot be shown to be met: {unknown}")
+            block["gate_failed_because"] = short
             failed = True
         elif unread and block["gate"] == "pass":
             block["gate"] = "not_established"
@@ -726,6 +715,22 @@ def _count_date(block: dict[str, Any], clause: dict[str, Any], item: dict[str, A
             block["gate"] = "fail"
             return True
     return False
+
+
+def below_minimum(scope: dict[str, Any], min_coverage: float | None) -> str | None:
+    """Why the files read do not reach `--min-coverage`, or None."""
+    if min_coverage is None:
+        return None
+    pct = scope.get("coverage_pct")
+    if pct is not None and pct < min_coverage:
+        return (f"coverage {pct}% is below --min-coverage {min_coverage:g}%: "
+                f"{scope.get('files_not_examined')} of {scope.get('files_present')} files were "
+                f"not read (coverage.not_examined)")
+    # Row 1035: no percentage, because a folder was not entered, reaches no minimum above 0.
+    unknown = scope.get("coverage_pct_not_established")
+    if unknown and min_coverage:
+        return f"--min-coverage {min_coverage:g}% cannot be shown to be met: {unknown}"
+    return None
 
 
 def _left_out(scope: dict[str, Any]) -> dict[str, Any] | None:
