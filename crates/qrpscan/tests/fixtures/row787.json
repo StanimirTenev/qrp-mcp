@@ -2393,8 +2393,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
-    "use": "use",
-    "use_reason": "operation",
+    "use": "not_established",
+    "use_reason": "unknown_function",
     "confidence": "high",
     "confidence_basis": "call"
    }
