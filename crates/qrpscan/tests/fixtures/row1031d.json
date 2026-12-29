@@ -1,0 +1,646 @@
+{
+ "js_reaches": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "import crypto from 'crypto'\nexport function rsaVerify(k, s) {\n  return crypto.verify('sha256', data, k, s)\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "js_reaches_twin": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export function rsaVerify(k, s) {\n  return other.verify(k, s)\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "js_arrow": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "const { createVerify } = require('crypto')\nexport const rsaVerify = (k, s) => createVerify('RSA-SHA256').verify(k, s)\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "js_arrow_twin": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export const rsaVerify = (k, s) => sent.push(k, s)\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "js_given": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "const c = require('crypto')\nexports.rsaVerify = function (k, s) {\n  return c.createVerify('RSA-SHA256').verify(k, s)\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "js_two_deep": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "import { createVerify } from 'node:crypto'\nfunction inner(k, s) { return createVerify('RSA-SHA256').verify(k, s) }\nexport async function rsaVerify(k, s) {\n  return inner(k, s)\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "ts_reaches": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.ts'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.ts": "import * as jose from 'jose'\nexport async function rsaVerify(k: Key, s: string): Promise<boolean> {\n  return jose.jwtVerify(s, k)\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "js_computes": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export function rsaVerify(k, s) {\n  let r = 1n\n  for (let e = k.e; e > 0n; e >>= 1n) { if (e & 1n) r = (r * s) % k.n; s = (s * s) % k.n }\n  return r\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "js_idle": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export function rsaVerify(k, s) {\n  return k !== null && s !== null\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "js_throws": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export function rsaVerify(k, s) {\n  throw new Error('not here')\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "js_template": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "export function rsaVerify(k, s) {\n  return s === `${sign(k)}`\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "js_minified": {
+  "files": {
+   "a.js": "import { rsaVerify } from './keys.js'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "keys.js": "const c=require('crypto');var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;var a=1;function rsaVerify(k,s){return k===s}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "js_outside": {
+  "files": {
+   "a.js": "import { rsaVerify } from 'some-package'\nimport { generateKeyPairSync } from 'crypto'\ngenerateKeyPairSync('rsa', { modulusLength: 2048 })\nexport const ok = rsaVerify(key, sig)\n",
+   "b.js": "export function rsaVerify(k, s) {\n  return k === s\n}\n"
+  },
+  "file": "a.js",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "py_reaches": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "from cryptography.hazmat.primitives.asymmetric import padding\nimport jwt\n\n\ndef rsa_verify(k, s):\n    \"\"\"Whether it holds.\"\"\"\n    return jwt.decode(s, k, algorithms=['RS256'])\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "py_reaches_twin": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "import other\n\n\ndef rsa_verify(k, s):\n    return other.decode(s, k)\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "py_computes": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "def rsa_verify(k, s):\n    m = pow(s, k.e, k.n)\n    return m == k.m\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "py_formats": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "def rsa_verify(k, s):\n    a = '%s' % k\n    b = '%s' % s\n    return a == b\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "py_idle": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "def rsa_verify(k, s):\n    # signs nothing: rsa.sign(k)\n    return k is not None and len(s) == 256\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "py_abstract": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "def rsa_verify(k, s):\n    raise NotImplementedError\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "py_one_line": {
+  "files": {
+   "a.py": "from keys import rsa_verify\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(65537, 2048)\nok = rsa_verify(k, sig)\n",
+   "keys.py": "import jwt\n\n\ndef rsa_verify(k, s): return jwt.decode(s, k)\n\n\ndef after():\n    return 1\n"
+  },
+  "file": "a.py",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "kt_reaches": {
+  "files": {
+   "a.kt": "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n",
+   "b.kt": "import java.security.Signature\n\nfun rsaVerify(k: Key): Boolean {\n    val s = Signature.getInstance(\"SHA256withRSA\")\n    return s.verify(k)\n}\n"
+  },
+  "file": "a.kt",
+  "line": 5,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "kt_expression": {
+  "files": {
+   "a.kt": "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n",
+   "b.kt": "import java.security.Signature\n\nfun rsaVerify(k: Key): Boolean = Signature.getInstance(\"SHA256withRSA\").verify(k)\n"
+  },
+  "file": "a.kt",
+  "line": 5,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "kt_expression_twin": {
+  "files": {
+   "a.kt": "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n",
+   "b.kt": "fun rsaVerify(k: Key): Boolean = sent.add(k)\n"
+  },
+  "file": "a.kt",
+  "line": 5,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "kt_idle": {
+  "files": {
+   "a.kt": "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n",
+   "b.kt": "fun rsaVerify(k: Key): Boolean {\n    return k != null\n}\n"
+  },
+  "file": "a.kt",
+  "line": 5,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "kt_declared": {
+  "files": {
+   "a.kt": "import java.security.KeyPairGenerator\n\nfun f(k: Key): Boolean {\n    val g = KeyPairGenerator.getInstance(\"RSA\")\n    return rsaVerify(k)\n}\n",
+   "b.kt": "interface V {\n    fun rsaVerify(k: Key): Boolean\n}\n"
+  },
+  "file": "a.kt",
+  "line": 5,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "lib_nkeys": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n\t\"github.com/nats-io/nkeys\"\n)\n\nfunc f() {\n\tkp, _ := nkeys.CreatePairWithAlg(p, nkeys.AlgEd25519)\n\ted25519.GenerateKey(nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 9,
+  "family": "Ed25519",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "lib_nkeys_twin": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n\t\"example.com/x/pairs\"\n)\n\nfunc f() {\n\tkp, _ := pairs.CreatePairWithAlg(p, pairs.AlgEd25519)\n\ted25519.GenerateKey(nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 9,
+  "family": "Ed25519",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "argument"
+   ]
+  ]
+ },
+ "lib_age": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n\t\"filippo.io/age\"\n)\n\nfunc f() {\n\tid, _ := age.GenerateX25519Identity()\n\ted25519.GenerateKey(nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 9,
+  "family": "X25519",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "lib_age_twin": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n\t\"example.com/x/old\"\n)\n\nfunc f() {\n\tid, _ := old.GenerateX25519Identity()\n\ted25519.GenerateKey(nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 9,
+  "family": "X25519",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "lib_openiddict": {
+  "files": {
+   "A.cs": "class A {\n  void F(RSA key) {\n    options.AddSigningKey(new RsaSecurityKey(key));\n    var k = RSA.Create(2048);\n  }\n}\n"
+  },
+  "file": "A.cs",
+  "line": 3,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "creates"
+   ]
+  ]
+ },
+ "lib_go_sum": {
+  "files": {
+   "a.go": "package a\n\nimport \"crypto/sha1\"\n\nfunc f(b []byte) [20]byte {\n\treturn sha1.Sum(b)\n}\n"
+  },
+  "file": "a.go",
+  "line": 6,
+  "family": "SHA1",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ],
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "holds_mechanism_cpp": {
+  "files": {
+   "a.cpp": "void f() {\n    auto m = RSA_SignMechanism(CKM_RSA_PKCS);\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n"
+  },
+  "file": "a.cpp",
+  "line": 2,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "creates"
+   ]
+  ]
+ },
+ "holds_mechanism_cpp_twin": {
+  "files": {
+   "a.cpp": "void f() {\n    RSA_sign(NID_sha256, m, 32, s, &n, k);\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n"
+  },
+  "file": "a.cpp",
+  "line": 2,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "holds_constants_cpp": {
+  "files": {
+   "a.cpp": "void f() {\n    MlDsaConstants mode(m);\n    OQS_SIG *s = OQS_SIG_new(OQS_SIG_alg_ml_dsa_65);\n}\n"
+  },
+  "file": "a.cpp",
+  "line": 2,
+  "family": "ML-DSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "creates"
+   ]
+  ]
+ },
+ "sym_call": {
+  "files": {
+   "a.py": "import hashlib\nimport hmac\nd = hashlib.sha256(b).digest()\n"
+  },
+  "file": "a.py",
+  "line": 3,
+  "family": "SHA-256",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "sym_option": {
+  "files": {
+   "a.py": "import hashlib\nimport hmac\nm = make(b, digestmod=hashlib.sha256)\n"
+  },
+  "file": "a.py",
+  "line": 3,
+  "family": "SHA-256",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ]
+ },
+ "sym_table": {
+  "files": {
+   "a.py": "import hashlib\nimport hmac\nHASHES = {'a': hashlib.sha256}\n"
+  },
+  "file": "a.py",
+  "line": 3,
+  "family": "SHA-256",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ]
+ },
+ "sym_called_later": {
+  "files": {
+   "a.py": "import hashlib\nimport hmac\ndigest = hashlib.sha256\nx = digest(b)\n"
+  },
+  "file": "a.py",
+  "line": 3,
+  "family": "SHA-256",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "callback"
+   ]
+  ]
+ },
+ "sym_ssh_table": {
+  "files": {
+   "a.js": "const NAMES = {\n  'aes128-cbc': info('aes-128-cbc', 16),\n}\nshow(NAMES)\n"
+  },
+  "file": "a.js",
+  "line": 2,
+  "family": "AES",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "table"
+   ]
+  ]
+ },
+ "sym_ssh_option": {
+  "files": {
+   "a.js": "connect({\n  algorithms: { cipher: ['aes128-cbc'] },\n})\n"
+  },
+  "file": "a.js",
+  "line": 2,
+  "family": "AES",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ]
+ },
+ "sym_setting": {
+  "files": {
+   "sshd.conf": "Ciphers aes256-ctr\n"
+  },
+  "file": "sshd.conf",
+  "line": 1,
+  "family": "AES",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "setting"
+   ]
+  ]
+ }
+}

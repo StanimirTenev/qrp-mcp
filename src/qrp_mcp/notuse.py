@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import bisect
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -314,6 +315,7 @@ def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], fil
 
 _WORD = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$")
 _SPACE = " \t\r\n"
+_SOMETHING = re.compile(r"[^ \t\r\n]")
 _Said = tuple[str, str]
 _LABEL_CODE = frozenset(_TOKENS_OF) - {".json"} | _C_LIKE
 _CPP = _C | {".cxx"}
@@ -339,6 +341,9 @@ _EXPORTS = frozenset("export serialize marshal".split())
 _FORMS = frozenset("blob bytes string str der pem hex json jwk jwks bin mpint slice base64 array buffer oid nid name text".split())
 _RECORDS = frozenset("mechanism mechanisms descriptor entry attribute attributes capability capabilities info".split())
 _CHOSEN_BY = frozenset("curve curves scheme schemes suite attributes attribute".split())
+# An object that only names an algorithm or holds its parameters: `RSA_SignMechanism(...)`, `MlDsaConstants mode(m)`.
+_ONLY_NAMES = frozenset("constants mechanism mechanisms oid identifier algorithm algorithms".split())
+_ONLY_NAMES_CPP = _ONLY_NAMES | frozenset("parameters params mode info traits".split())
 _LOOKUPS = frozenset("from try parse create of new get value for by lookup find".split())
 _NUMBERED = frozenset("msg message packet".split())
 _CONVERTS = frozenset("algorithm algorithms alg type kind name id oid identifier".split())
@@ -413,8 +418,9 @@ _SPELLED = {
 }
 
 
+@lru_cache(maxsize=1 << 16)
 def _words_of(name: str) -> list[str]:
-    """`getInstance` -> get, instance; `EVP_PKEY_get1_RSA` -> evp, pkey, get, rsa; `X25519Identity`."""
+    """(Kept for the next caller: read it, do not change it.) `getInstance` -> get, instance; `EVP_PKEY_get1_RSA` -> evp, pkey, get, rsa; `X25519Identity`."""
     out, at = [], 0
     for i in range(1, len(name) + 1):
         if i < len(name):
@@ -442,6 +448,11 @@ def _number(word: str) -> bool:
 
 
 def _verb(segments: list[str], ext: str) -> str:
+    return _verb_of(tuple(segments), ext)
+
+
+@lru_cache(maxsize=1 << 16)
+def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     """`use`, `free`, `accessor`, `cast`, `compare`, `log`, `test`, `holder`, `contain` or `` of
     the function with this name."""
     last = segments[-1]
@@ -514,6 +525,8 @@ def _verb(segments: list[str], ext: str) -> str:
         return "compare"
     if ext == ".go" and segments[0] in ("io", "binary", "bufio", "bytes"):
         return ""
+    if ext in (".go", "go") and len(segments) > 1 and last[:3] == "Sum" and last[3:].isdigit() | (last == "Sum"):
+        return "use"                                                # sha1.Sum(data), sha256.Sum256(data)
     if ext == ".go" and words[0] == "from" and "key" in words and not set(words) & (_FORMS | {"raw", "seed", "pkcs1", "pkcs8"}):
         return "cast"                                               # fromRsaPublicKey(key): a key written as a JWK
     if words[-1] in _RECORDS and set(words) & {"new", "create", "make", "build", "add", "register", "init"} and keyed < 0:
@@ -523,7 +536,7 @@ def _verb(segments: list[str], ext: str) -> str:
         return ""
     if len(segments) > 1 and words[0] in _LOOKUPS and segments[-2][:1].isupper():
         owner = _words_of(segments[-2])
-        if owner[-1] in _CHOSEN_BY or owner[-2:] == ["parameter", "set"]:
+        if owner[-1] in _CHOSEN_BY or owner[-2:] == ["parameter", "set"] or "instance" not in words and owner[-1] in _ONLY_NAMES_CPP:
             return ""                                               # EcCurve::from_oid(oid), RsaAttributes::parse(...)
     if ext == ".go" and words[0] == "new" and words[-1] in _CONVERTS and len(words) > 2 and keyed < 0:
         return ""                                                   # NewSignatureAlgorithm("ES256"): a name of the library's own table
@@ -578,6 +591,8 @@ class _Places:
         self.path, self.tree, self.doubted = path, tree, False
         self.ext, self.bare, self.code = ext, f.bare, f.code
         self.low = f.text.lower()
+        self.starts_at: dict[int, int] = {}
+        self.blocks: dict[int, str] = {}
         self.pair: dict[int, int] = {}
         self.ends: dict[int, int] = {}                                  # Python: the line of a definition -> where it ends
         stack: list[int] = []
@@ -598,9 +613,8 @@ class _Places:
         return at
 
     def after(self, at: int) -> int:
-        while at < len(self.bare) and self.bare[at] in _SPACE:
-            at += 1
-        return at
+        found = _SOMETHING.search(self.bare, at)
+        return found.start() if found else max(at, len(self.bare))
 
     def char(self, at: int) -> str:
         return self.bare[at] if 0 <= at < len(self.bare) else ""
@@ -670,6 +684,11 @@ class _Places:
         return self.chain(at)
 
     def statement(self, at: int) -> int:
+        if at not in self.starts_at:
+            self.starts_at[at] = self._statement(at)
+        return self.starts_at[at]
+
+    def _statement(self, at: int) -> int:
         """Where the statement around this position starts: after `;`, a brace or, where lines end
         statements, the line's start outside brackets."""
         opener = self.f.opener(at)
@@ -715,6 +734,11 @@ class _Places:
         return ""
 
     def block(self, opener: int) -> str:
+        if opener not in self.blocks:
+            self.blocks[opener] = self._block(opener)
+        return self.blocks[opener]
+
+    def _block(self, opener: int) -> str:
         """What a `{` opens: `enum`, `type`, `function`, `control`, `scope` or `literal`."""
         at = self.before(opener)
         c = self.char(at)
@@ -821,6 +845,8 @@ class _Places:
         nothing; `open`: only the name says that it operates."""
         segments = self.segments(start, end)
         verb = _verb(segments, self.ext)
+        if verb == "use" and self.names_only(segments[-1]):
+            return ""                                                   # RSA_SignMechanism(CKM_RSA_PKCS): what it holds is used elsewhere, or not
         if verb != "use" or self.tree is None:
             return verb
         said = self.tree.says(self.holder(start) + segments, self.path, self.ext)
@@ -828,6 +854,11 @@ class _Places:
             return verb                                                 # setAlgorithm("..."): a setting says it itself
         self.doubted |= said in ("idle", "open")
         return said if said in ("idle", "open") else "use"
+
+    def names_only(self, name: str) -> bool:
+        """Whether the call only makes an object that holds a name or parameters."""
+        return self.ext in _CPP | {".py", ".cs", ".kt", ".kts"} and name[:1].isupper() and name != name.upper() \
+            and _words_of(name)[-1:] != [] and _words_of(name)[-1] in (_ONLY_NAMES_CPP if self.ext in _CPP else _ONLY_NAMES)
 
     def holder(self, start: int) -> list[str]:
         """What a call is made on, where the name alone does not show it: `ecdh.P256().GenerateKey`, `Groth16::<C>::prove`."""
@@ -879,7 +910,7 @@ class _Places:
         if two in ("==", "!=", "=~", "<>") or next2 in ("==", "!=", "=~", "<>"):
             return "mention", "comparison"
         word = self.word_before(a)
-        if word == "in" and _split(self.bare[self.statement(a):a])[:1] == ["for"]:
+        if word == "in" and ((before := _split(self.bare[self.statement(a):a]))[:1] == ["for"] or "for" in before[-4:-1]):     # x for x in (A, B)
             return "not_established", "table"
         if word in ("case", "when"):
             return self.branch(b, names)
@@ -1512,7 +1543,7 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
                 if maker.endswith("_cast"):
                     return "mention", "cast"
                 if maker in _MAKES_ONE:
-                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
+                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS | _ONLY_NAMES_CPP else "use", "creates"
                 if set(_words_of(maker)) & _KEYED or p.does(*p.chain(p.before(i - 1))) == "use":
                     return "use", "argument_of_an_operation"
             called = p.chain(p.after(close + 1) + 2) if p.bare[p.after(close + 1):p.after(close + 1) + 2] == "::" else None
@@ -1553,7 +1584,7 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
             if p.char(at_open) in ("(", "{") and p.char(at_open) and q == n and p.ext in _CPP:
                 args = p.pieces(at_open)
                 if args != [""] and not p.parameters(at_open) and (p.in_function(start) or p.char(p.after(p.close(at_open) + 1)) != "{") and (p.in_function(start) or p.values(at_open)):
-                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
+                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS | _ONLY_NAMES_CPP else "use", "creates"
                 return "mention", "declaration"
             return "mention", "type"
     if before == "new":
@@ -1698,7 +1729,7 @@ def _empty(p: _Places, name: str, opener: int) -> bool:
     """Whether the object made here is no key and no operation: a message, a point, parameters to be filled in, a copy."""
     word = _words_of(name)[-1:]
     given = p.pieces(opener)
-    return bool(word) and (word[0] in _PARTS or word[0] == "material" and bool(set(_words_of(name)) & {"sig", "enc", "signature", "encrypted"}) or word[0] in ("param", "params", "parameter", "parameters") and given == [""]
+    return bool(word) and (word[0] in _PARTS or word[0] in (_ONLY_NAMES_CPP if p.ext in _CPP else _ONLY_NAMES) or word[0] == "material" and bool(set(_words_of(name)) & {"sig", "enc", "signature", "encrypted"}) or word[0] in ("param", "params", "parameter", "parameters") and given == [""]
                            or p.ext in _CPP and len(given) == 1 and "*this" in given[0])
 
 
@@ -1790,6 +1821,8 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         return "mention", "type"
     if before == "new":
         return "not_established" if _empty(p, last, opener) else "use", "creates"
+    if held == len(segments) - 1 and p.names_only(last):
+        return "not_established", "creates"
     if last in ("begin", "end") and p.pieces(opener) == [""] and p.ext in _CPP:
         return "not_established", "unknown_function"
     if p.ext in _CPP and does == "use" and last == last.upper() and _words_of(last)[-1:] == ["verify"] and len(p.pieces(opener)) == 1:
@@ -1863,6 +1896,54 @@ def _header_end(self: _Places, statement: int) -> int:
 
 
 _Places.header_end = _header_end        # type: ignore[attr-defined]
+
+
+def _of_symmetric(p: _Places | None, start: int, end: int, row: dict[str, Any], names: list[tuple[str, int]]) -> _Said:
+    """A row of the hash and cipher section (`symuse`), whose name is already resolved to a library. A call computes;
+    a name that stands for a value is read in its place, as a public-key name is."""
+    if p is None:
+        return "not_established", "not_settled"
+    said: list[tuple[_Said, list[tuple[str, int]]]] = []
+    if row["how"] == "configured":                                      # "aes128-ctr", quoted whole
+        word = str(row.get("named") or "").lower()
+        at = p.low.find(word, start, end) if word else -1
+        while at >= 0:
+            string = p.f.string_at(at)
+            if string:
+                given: list[tuple[str, int]] = []
+                said.append((_of_string(p, *string, given, at), given))
+            at = p.low.find(word, at + 1, end)
+    else:
+        word = (_split(str(row["symbol"])) or [""])[-1]
+        at = p.bare.find(word, start, end) if word else -1
+        while at >= 0:
+            if (at == 0 or p.bare[at - 1] not in _WORD) and p.char(at + len(word)) not in _WORD | {""}:
+                given = []
+                here = p.goes(*p.chain(at), None)
+                if here[0] != "use":
+                    here = _of_name(p, at, word, given, bool(row.get("in_test_code")))
+                if here[0] != "use" and any(_called(p, n) for n, _ in given):
+                    here, given = ("use", "callback"), []               # digest = hashlib.sha256, then digest(data)
+                said.append((here, given))
+            at = p.bare.find(word, at + 1, end)
+    if not said:
+        return "not_established", "not_settled"
+    best, given = min(said, key=lambda x: _RANK[x[0][0]])
+    if best[0] == "mention" and best[1] in ("constant", "table", "assigned", "choices", "passed_on"):
+        names += given
+        if row["how"] == "selected":                                    # {"sha256": sha256}: the function itself, whoever calls it
+            return "not_established", best[1] if given else "function_value"
+    return best
+
+
+def _called(p: _Places, name: str) -> bool:
+    """Whether the file calls what this name holds."""
+    i = p.bare.find(name + "(")
+    while i >= 0:
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.word_before(i) not in _FUNCTION_WORD:
+            return True
+        i = p.bare.find(name + "(", i + 1)
+    return False
 
 
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
@@ -1949,9 +2030,14 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("use", "key_material"), []
     if kind == "import":
         return ("mention", "declaration"), []
+    resolved = "how" in row and "symbol" in row                         # a row of the hash and cipher section
+    if resolved and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
+        return ("use", "operation" if row["how"] == "call" else "setting"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
     ext = pathname.suffix(path).lower()
+    if resolved and p is None:
+        return ("not_established", "not_settled"), []
     if p is None:
         return _of_setting(path, ext, lines[line - 1], row), []
     f = p.f
@@ -1959,6 +2045,9 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     family = str(row.get("algorithm") or "")
     if not family or end - start > _LONGEST_LINE:
         return ("not_established", "not_settled"), []
+    if resolved:
+        given: list[tuple[str, int]] = []
+        return _of_symmetric(p, start, end, row, given), given
     hits = _hits(f.text, p.low, start, end, family)
     if hits and all(h < 0 for h in hits):
         return ("mention", "wrong_family"), []
@@ -2110,7 +2199,8 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
     tree = Tree(files_read, lambda path: _text(lines_of(path)), _verb)
     waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
-        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") for c, _ in items) else None
+        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and r["how"] != "call"
+                                      for c, r in items) else None
         ext = pathname.suffix(path).lower()
         p = None
         if lines is not None and ext in _LABEL_CODE:
@@ -2143,6 +2233,11 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
                 part[row["use_reason"]] = part.get(row["use_reason"], 0) + 1
     return {"meaning": USE_MEANING, "occurrences": totals,
             "reasons": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
+
+
+def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> None:
+    """The same label on the rows of the hash and cipher section, after they are made; the counts beside them."""
+    section["use_counts"] = label({"symmetric": section["places"]}, files_read, lines_of)
 
 
 USE_MEANING = ("use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a "

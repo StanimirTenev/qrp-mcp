@@ -1,0 +1,90 @@
+{
+ "about": "Public libraries of cryptography that no other table of the scanner names, for tools/gen_operation_roots.py. Chosen by a count: over 62 public trees, the libraries whose calls the label could not place (row 1031, fourth part). `why` is the operation the documentation describes; `source` is the page.",
+ "go": [
+  {"name": "github.com/nats-io/nkeys", "why": "CreatePair makes an Ed25519 key pair; KeyPair.Sign and Verify", "source": "https://pkg.go.dev/github.com/nats-io/nkeys"},
+  {"name": "filippo.io/age", "why": "GenerateX25519Identity, Encrypt, Decrypt", "source": "https://pkg.go.dev/filippo.io/age"},
+  {"name": "filippo.io/age/agessh", "why": "encrypts to an ssh-rsa or ssh-ed25519 key", "source": "https://pkg.go.dev/filippo.io/age/agessh"},
+  {"name": "filippo.io/hpke", "why": "Seal, Open, GenerateKey of RFC 9180", "source": "https://pkg.go.dev/filippo.io/hpke"},
+  {"name": "github.com/lestrrat-go/jwx/jws", "why": "Sign, Verify", "source": "https://pkg.go.dev/github.com/lestrrat-go/jwx/v3/jws"},
+  {"name": "github.com/lestrrat-go/jwx/jwe", "why": "Encrypt, Decrypt", "source": "https://pkg.go.dev/github.com/lestrrat-go/jwx/v3/jwe"},
+  {"name": "github.com/lestrrat-go/jwx/jwt", "why": "Sign, Parse with a key", "source": "https://pkg.go.dev/github.com/lestrrat-go/jwx/v3/jwt"},
+  {"name": "github.com/lestrrat-go/jwx/jwk", "why": "Import, ParseKey", "source": "https://pkg.go.dev/github.com/lestrrat-go/jwx/v3/jwk"},
+  {"name": "go.step.sm/crypto/jose", "why": "GenerateJWK, ParseKey, NewSigner", "source": "https://pkg.go.dev/go.step.sm/crypto/jose"},
+  {"name": "go.step.sm/crypto/keyutil", "why": "GenerateKey, GenerateSigner", "source": "https://pkg.go.dev/go.step.sm/crypto/keyutil"},
+  {"name": "go.step.sm/crypto/pemutil", "why": "Read, Parse a key", "source": "https://pkg.go.dev/go.step.sm/crypto/pemutil"},
+  {"name": "github.com/cloudflare/circl/sign/", "why": "GenerateKey, Sign, Verify of each scheme", "source": "https://pkg.go.dev/github.com/cloudflare/circl/sign"},
+  {"name": "github.com/cloudflare/circl/kem/", "why": "GenerateKeyPair, Encapsulate, Decapsulate", "source": "https://pkg.go.dev/github.com/cloudflare/circl/kem"},
+  {"name": "github.com/cloudflare/circl/dh/", "why": "KeyGen, Shared", "source": "https://pkg.go.dev/github.com/cloudflare/circl/dh/x25519"},
+  {"name": "github.com/cloudflare/circl/hpke", "why": "NewSender, NewReceiver, Seal, Open", "source": "https://pkg.go.dev/github.com/cloudflare/circl/hpke"},
+  {"name": "github.com/go-jose/go-jose", "why": "NewSigner, NewEncrypter, Verify, Decrypt", "source": "https://pkg.go.dev/github.com/go-jose/go-jose/v4"},
+  {"name": "github.com/ProtonMail/go-crypto/openpgp", "why": "NewEntity, Encrypt, Sign, ReadMessage", "source": "https://pkg.go.dev/github.com/ProtonMail/go-crypto/openpgp"},
+  {"name": "github.com/miekg/pkcs11", "why": "GenerateKeyPair, SignInit, Sign, DeriveKey", "source": "https://pkg.go.dev/github.com/miekg/pkcs11"},
+  {"name": "github.com/sigstore/sigstore/pkg/signature", "why": "LoadSigner, LoadVerifier, SignMessage", "source": "https://pkg.go.dev/github.com/sigstore/sigstore/pkg/signature"}
+ ],
+ "rust": [
+  {"name": "ssh_key", "why": "PrivateKey::random, sign, from_openssh", "source": "https://docs.rs/ssh-key/latest/ssh_key/"},
+  {"name": "pgp", "why": "KeyType::generate, sign, decrypt, from_armor_file", "source": "https://docs.rs/pgp/latest/pgp/"},
+  {"name": "libcrux_ml_kem", "why": "generate_key_pair, encapsulate, decapsulate", "source": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/"},
+  {"name": "boring", "why": "Rsa::generate, private_decrypt", "source": "https://docs.rs/boring/latest/boring/rsa/struct.Rsa.html"},
+  {"name": "rcgen", "why": "KeyPair::generate_for", "source": "https://docs.rs/rcgen/latest/rcgen/struct.KeyPair.html"},
+  {"name": "rsa", "why": "RsaPrivateKey::new, sign, decrypt", "source": "https://docs.rs/rsa/latest/rsa/"}
+ ],
+ "java": [
+  {"name": "org.bitcoinj.crypto", "why": "ECKey.random, sign, verify", "source": "https://bitcoinj.org/javadoc/0.16.2/org/bitcoinj/core/ECKey.html"},
+  {"name": "org.signal.libsignal.protocol", "why": "ECKeyPair.generate, KEMKeyPair.generate", "source": "https://github.com/signalapp/libsignal"},
+  {"name": "org.bouncycastle.operator", "why": "JcaContentSignerBuilder.build gives the signer", "source": "https://downloads.bouncycastle.org/java/docs/bcpkix-jdk18on-javadoc/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder.html"},
+  {"name": "org.bouncycastle.openssl", "why": "reads and writes keys in PEM", "source": "https://downloads.bouncycastle.org/java/docs/bcpkix-jdk18on-javadoc/org/bouncycastle/openssl/package-summary.html"}
+ ],
+ "cs_classes": [
+  {"name": "SigningCredentials", "why": "the key and the algorithm a token is signed with", "source": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.identitymodel.tokens.signingcredentials"},
+  {"name": "EncryptingCredentials", "why": "the key and the algorithms a token is encrypted with", "source": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.identitymodel.tokens.encryptingcredentials"},
+  {"name": "CngKey", "why": "Create, Import, Open a key", "source": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cngkey"}
+ ],
+ "cs_names": [
+  {"name": "AddSigningCredentials", "why": "OpenIddict: registers the credentials tokens are signed with", "source": "https://github.com/openiddict/openiddict-core/blob/dev/src/OpenIddict.Server/OpenIddictServerBuilder.cs"},
+  {"name": "AddEncryptionCredentials", "why": "OpenIddict: the same for encryption", "source": "https://github.com/openiddict/openiddict-core/blob/dev/src/OpenIddict.Server/OpenIddictServerBuilder.cs"},
+  {"name": "AddSigningKey", "why": "OpenIddict", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"},
+  {"name": "AddEncryptionKey", "why": "OpenIddict", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"},
+  {"name": "AddSigningCertificate", "why": "OpenIddict", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"},
+  {"name": "AddEncryptionCertificate", "why": "OpenIddict", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"},
+  {"name": "AddEphemeralSigningKey", "why": "OpenIddict: makes an RSA key", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"},
+  {"name": "AddEphemeralEncryptionKey", "why": "OpenIddict: makes an RSA key", "source": "https://documentation.openiddict.com/configuration/encryption-and-signing-credentials"}
+ ],
+ "c_prefixes": [
+  {"name": "botan_", "why": "the C interface of Botan: botan_privkey_create, botan_pk_op_sign", "source": "https://botan.randombit.net/handbook/api_ref/ffi.html"},
+  {"name": "rnp_", "why": "rnp_op_generate_execute, rnp_op_sign_execute, rnp_decrypt", "source": "https://github.com/rnpgp/rnp/blob/main/include/rnp/rnp.h"}
+ ],
+ "python": [
+  {"name": "jose", "why": "jwt.encode, jwt.decode", "source": "https://github.com/mpdavis/python-jose"},
+  {"name": "rsa", "why": "newkeys, sign, verify, encrypt", "source": "https://stuvel.eu/python-rsa-doc/reference.html"},
+  {"name": "ecdsa", "why": "SigningKey.generate, sign, verify", "source": "https://ecdsa.readthedocs.io/en/latest/ecdsa.keys.html"},
+  {"name": "ssl", "why": "SSLContext.set_ciphers, load_cert_chain, set_ecdh_curve", "source": "https://docs.python.org/3/library/ssl.html"},
+  {"name": "asyncssh", "why": "generate_private_key, import_private_key, connect", "source": "https://asyncssh.readthedocs.io/en/latest/api.html"},
+  {"name": "authlib.jose", "why": "JsonWebSignature.serialize_compact", "source": "https://docs.authlib.org/en/latest/jose/jws.html"},
+  {"name": "gnupg", "why": "gen_key, sign, encrypt, decrypt", "source": "https://gnupg.readthedocs.io/en/latest/"},
+  {"name": "botan3", "why": "PrivateKey.create, PKSign, PKVerify", "source": "https://botan.randombit.net/handbook/api_ref/python.html"},
+  {"name": "oqs", "why": "KeyEncapsulation, Signature", "source": "https://github.com/open-quantum-safe/liboqs-python"},
+  {"name": "libnacl", "why": "crypto_box", "source": "https://libnacl.readthedocs.io/en/latest/topics/raw_public.html"}
+ ],
+ "js": [
+  {"name": "node-forge", "why": "pki.rsa.generateKeyPair, md, cipher", "source": "https://github.com/digitalbazaar/forge"},
+  {"name": "elliptic", "why": "ec.genKeyPair, sign, verify", "source": "https://github.com/indutny/elliptic"},
+  {"name": "node-rsa", "why": "generateKeyPair, encrypt, sign", "source": "https://github.com/rzcoder/node-rsa"},
+  {"name": "jsencrypt", "why": "encrypt, decrypt with RSA", "source": "https://github.com/travist/jsencrypt"},
+  {"name": "jsrsasign", "why": "KJUR.crypto.Signature, KEYUTIL", "source": "https://kjur.github.io/jsrsasign/api/"},
+  {"name": "openpgp", "why": "generateKey, sign, encrypt", "source": "https://docs.openpgpjs.org/"},
+  {"name": "libsodium-wrappers", "why": "crypto_secretbox and the other functions of libsodium", "source": "https://github.com/jedisct1/libsodium.js"},
+  {"name": "sshpk", "why": "generatePrivateKey, createSign, parsePrivateKey", "source": "https://github.com/TritonDataCenter/node-sshpk"},
+  {"name": "@noble/ed25519", "why": "sign, verify", "source": "https://github.com/paulmillr/noble-ed25519"},
+  {"name": "@noble/post-quantum", "why": "ml_kem768.keygen, encapsulate", "source": "https://github.com/paulmillr/noble-post-quantum"}
+ ],
+ "js_globals": [
+  {"name": "crypto", "why": "the Web Cryptography API: crypto.subtle.sign, generateKey, digest", "source": "https://www.w3.org/TR/WebCryptoAPI/"},
+  {"name": "subtle", "why": "SubtleCrypto", "source": "https://www.w3.org/TR/WebCryptoAPI/"},
+  {"name": "CryptoJS", "why": "CryptoJS.AES.encrypt, CryptoJS.MD5", "source": "https://cryptojs.gitbook.io/docs"},
+  {"name": "forge", "why": "the browser build of node-forge", "source": "https://github.com/digitalbazaar/forge"},
+  {"name": "KJUR", "why": "jsrsasign's namespace", "source": "https://kjur.github.io/jsrsasign/api/"},
+  {"name": "KEYUTIL", "why": "jsrsasign's keys", "source": "https://kjur.github.io/jsrsasign/api/"},
+  {"name": "JSEncrypt", "why": "RSA", "source": "https://github.com/travist/jsencrypt"}
+ ]
+}

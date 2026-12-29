@@ -619,6 +619,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         result["symmetric"] = symuse.section(files_read or [], detectors.text_reader(repo_path),
                                              (result["randomness"] or {}).get("calls") or [])
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
+        notuse.label_symmetric(result["symmetric"], (files_read or []) + components_too, lambda rel: detectors._read_lines(repo_path / rel))
         coverage_block["claims"]["out_of_scope_by_design"] = {
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [
                 w for w in coverage_block["claims"]["out_of_scope_by_design"]["what"]
