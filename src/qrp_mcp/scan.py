@@ -609,7 +609,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         row for part in (result["randomness"] or {}).values() if isinstance(part, list)
         for row in part if isinstance(row, dict))
     if symmetric:       # prototype A; after the fingerprint, outside findings and gates
-        result["symmetric"] = symuse.section(files_read or [], repo_path)
+        result["symmetric"] = symuse.section(files_read or [], detectors.text_reader(repo_path),
+                                             (result["randomness"] or {}).get("calls") or [])
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
         coverage_block["claims"]["out_of_scope_by_design"] = {
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [
