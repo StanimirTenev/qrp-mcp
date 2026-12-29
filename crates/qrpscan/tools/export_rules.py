@@ -40,6 +40,8 @@ out = {
                    # Row 894: ethers v5's `utils`.
                    **({"namespaces": list(lib.namespaces)} if getattr(lib, "namespaces", ()) else {})}
                   for lib in libcalls.LIBRARIES],
+    # Row 1048: who owns a module and where it is served from.
+    "owner_names": [rx(p) for p in d._OWNER_NAMES],
     "jca": {"call": rx(d._JCA_CALL), "name_family": dict(d._JCA_NAME_FAMILY)},
     "pem_labels": dict(registry.table()["pem_labels"]),
     "claim": {

@@ -1,6 +1,8 @@
 //! Rows 1044, 1048, 1049, 1025, 1021 of batch 0.63.0 (Python: detectors.py, by the row numbers).
 use crate::detect::Finding;
+use fancy_regex::Regex;
 use serde_json::json;
+use std::sync::OnceLock;
 
 /// `_pairing_curve_or_signature` (row 1044): the curve BLS12-381 beside a BLS signature.
 pub fn pairing_curve_or_signature(mut findings: Vec<Finding>) -> Vec<Finding> {
@@ -32,4 +34,15 @@ pub fn pairing_curve_or_signature(mut findings: Vec<Finding>) -> Vec<Finding> {
         !covered.contains(&(n - 1))
     });
     findings
+}
+
+/// `_names_an_owner` (row 1048): the match is only (a part of) the name of a module's owner, a
+/// namespace or a host. Group 1 of each pattern is the owner.
+pub fn names_an_owner(line: &str, start: usize, end: usize) -> bool {
+    static R: OnceLock<Vec<Regex>> = OnceLock::new();
+    let patterns = R.get_or_init(|| {
+        let table = crate::rules::tables()["owner_names"].as_array().unwrap();
+        table.iter().map(|p| crate::pyre::compile(p["pattern"].as_str().unwrap(), p["flags"].as_str().unwrap()).unwrap()).collect()
+    });
+    patterns.iter().any(|p| p.captures_iter(line).filter_map(Result::ok).any(|c| c.get(1).is_some_and(|g| g.start() <= start && end <= g.end())))
 }

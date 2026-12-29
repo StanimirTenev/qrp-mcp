@@ -1903,7 +1903,11 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("DH", "DH named by an XML-Enc URI, an SSH message or a DH-parameter call (release 3e)",
      re.compile(
         r"(?i:xmlenc(?:11)?#dh(?:-es)?(?![\w-])|xmlenc#DHKeyValue)|\.load_dh_params\s*\(|"
-        r"\.load_tmp_dh\s*\(|\bcrypto\.TYPE_DH\b|(?<![\w$.-])dhparam\s*:|"
+        r"\.load_tmp_dh\s*\(|\bcrypto\.TYPE_DH\b|"
+        # Row 1048: not where the option is only listed with the kind of value it takes, in a table
+        # or a type (nodemailer src/shared/config.ts, `dhparam: URL_ANY,`; `dhparam: string;`).
+        r"(?<![\w$.-])dhparam\s*:(?!\s*(?:(?!\w*(?:DH|PEM|PARAM))[A-Z][A-Z0-9_]+\s*(?:[,;}]|$)|"
+        r"(?:string|Buffer|any|unknown|boolean|undefined|null|false|true)\b(?!\s*\.)))|"
         r"\b(?:SSH_MSG_)?KEXDH_(?:INIT|REPLY)\b|"
         r"\b(?:SSH_MSG_)?KEX_DH_GEX_(?:REQUEST(?:_OLD)?|GROUP|INIT|REPLY)\b")),
     ("EdDSA", "EdDSA named by an XML-DSig URI or a COSE constant (release 3e)", re.compile(
@@ -3443,6 +3447,44 @@ def _in_blob(pos: int, spans: list[tuple[int, int]]) -> bool:
     return any(start <= pos < end for start, end in spans)
 
 
+# Row 1048: `github.com/x448/float16` is a floating-point library of a user called x448. Who owns a
+# module, and where it is served from, are names chosen by people, not algorithms; the module's own
+# name and the packages in it are read (`github.com/cloudflare/circl/dh/x448`, `@noble/ed25519`,
+# `github.com/someone/ed25519`). Group 1 is the owner, one pattern per place that names one:
+_OWNER_NAMES = (
+    # a code host's or a registry's OWNER/REPO: Go module paths, Cargo and pip git URLs, plain URLs
+    # (`git@github.com:owner/repo` too), GHCR, Quay, Docker Hub and gopkg.in's `user/pkg.v3`
+    re.compile(r"(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org|gitee\.com|git\.sr\.ht|"
+               r"raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com/repos|jitpack\.io|"
+               r"gopkg\.in|ghcr\.io|quay\.io|docker\.io|hub\.docker\.com/r)[/:]~?([\w.-]+)/", re.IGNORECASE),
+    # the host of a URL, and `owner.github.io`
+    re.compile(r"\b[a-z][a-z0-9+.-]*://(?:[^/\s\"'@]*@)?([\w.-]+)", re.IGNORECASE),
+    re.compile(r"([\w-]+)\.(?:github|gitlab)\.io\b", re.IGNORECASE),
+    # npm: "The name can optionally be scoped", `@scope/name` (docs.npmjs.com/cli/using-npm/scope)
+    re.compile(r"(?<![\w.])@([\w.-]+)/(?=[\w.-])"),
+    # GitHub Actions: `uses: {owner}/{repo}/{path}@{ref}` (workflow syntax, jobs.<id>.steps[*].uses)
+    re.compile(r"\buses:\s*[\"']?(?:docker://)?([\w.-]+)/"),
+    # Maven and Gradle: the groupId "is generally unique amongst an organization or a project"
+    # (maven.apache.org/pom.html); `group:artifact:version`; sbt `"group" % "artifact"`
+    re.compile(r"<groupId>([^<]*)</groupId>"),
+    re.compile(r"[\"']((?:[\w-]+\.)+[\w-]+):[A-Za-z][\w.-]*:[\w.${}+-]+[\"'@:]"),
+    re.compile(r"\b(?:implementation|api|compileOnly|runtimeOnly|testImplementation|classpath|kapt|"
+               r"annotationProcessor)\b\s*\(?\s*[\"']([\w.-]+):"),
+    re.compile(r"[\"']([\w-]+(?:\.[\w-]+)+)[\"']\s*%%?%?\s*[\"']"),
+    re.compile(r"\bgroup\s*[:=]\s*[\"']([\w.-]+)[\"']\s*,\s*(?:name|module)\b"),
+    # container images `[HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]` (docs.docker.com/reference/cli/
+    # docker/image/tag): every part before the repository
+    re.compile(r"(?:^\s*FROM\s+(?:--platform=\S+\s+)?|\bimage:\s*[\"']?|\bdocker\s+pull\s+)"
+               r"((?:[\w.-]+(?::\d+)?/)*[\w.-]+(?::\d+)?)/[\w.-]+", re.IGNORECASE),
+)
+
+
+def _names_an_owner(line: str, start: int, end: int) -> bool:
+    """The match is only (a part of) the name of an owner, a namespace or a host."""
+    return any(m.start(1) <= start and end <= m.end(1)
+               for pattern in _OWNER_NAMES for m in pattern.finditer(line))
+
+
 def _masked(line: str, spans: list[tuple[int, int]]) -> str:
     """The line with the inside of each blob blanked, for searching only.
 
@@ -4970,6 +5012,8 @@ def scan_source_file(path: Path, rel_path: str,
             if algorithm == "Pairing":
                 # `Kzg` inside a base64 run (a JWS in a fixture, a certificate bundle): not a name.
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
+            if matches:
+                matches = [m for m in matches if not _names_an_owner(searched, m.start(), m.end())]
             if not matches:
                 continue
             matched = True
@@ -5231,7 +5275,7 @@ def scan_source_file(path: Path, rel_path: str,
                 [(*hit, False) for hit in components.scan(searched)]
                 + [(*hit, True) for hit in oids.scan(searched)]):
             matched = True
-            if _in_blob(pos, blobs):
+            if _in_blob(pos, blobs) or _names_an_owner(searched, pos, pos + 1):
                 continue
             # Rows 136-143 name a piece; rows 131-135 read the identifier whole. Where the
             # piece lies inside it -- curve448 in wc_curve448_make_key, SHA_1 in
@@ -5272,7 +5316,7 @@ def scan_source_file(path: Path, rel_path: str,
         on_line = {f["algorithm"]: f for f in findings[first_on_line:]}
         for family, pos, said, params in registry.scan(searched):
             matched = True
-            if _in_blob(pos, blobs):
+            if _in_blob(pos, blobs) or _names_an_owner(searched, pos, pos + 1):
                 continue
             if family == "ECDSA" and _CREATE_ECDH.search(searched[max(0, pos - 16):pos]):
                 # Row 413: the curve of an ECDH object, not a signature; its size goes to ECDH.

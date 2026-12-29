@@ -69,6 +69,40 @@ ROWS[1044] = {
     "chainsafe": _one("a.js", "import bls from '@chainsafe/bls';\n", (1, "BLS", {})),
 }
 
+_NONE = ("X448", "Ed25519", "RSA", "MD5", "DH")
+_MOD = "module example.com/p\ngo 1.21\nrequire (\n\t%s v1.0.0\n)\n"
+_POM = "<project>\n<dependency>\n<groupId>%s</groupId>\n<artifactId>%s</artifactId>\n</dependency>\n</project>\n"
+_CI = "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: %s@v1\n"
+ROWS[1048] = {
+    # The owner of a module, a namespace or a host.
+    "go_mod": _one("go.mod", _MOD % "github.com/x448/float16", absent=_NONE),
+    "go_import": _one("a.go", _GO + 'import "github.com/x448/float16"\nfunc f() { x := float16.Inf(1) }\n', absent=_NONE),
+    "go_import_org": _one("a.go", _GO + 'import "github.com/ed25519/colors"\n', absent=_NONE),
+    "npm_scope": _one("a.js", 'import f from "@ed25519/colors";\n', absent=_NONE),
+    "npm_repository": _one("package.json", '{\n "name": "p",\n "repository": "https://github.com/x448/float16"\n}\n', absent=_NONE),
+    "cargo_git": _one("Cargo.toml", '[dependencies]\nhalf = { git = "https://github.com/x448/half" }\n', absent=_NONE),
+    "pip_vcs": _one("requirements.txt", "half @ git+https://github.com/x448/half.git\ngit+ssh://git@github.com/x448/half.git@v1#egg=half\n", absent=_NONE),
+    "action": _one(".github/workflows/ci.yml", _CI % "ed25519/colors", absent=_NONE),
+    "maven_group": _one("pom.xml", _POM % ("com.github.x448", "float16"), absent=_NONE),
+    "gradle_group": _one("build.gradle", "dependencies { implementation 'com.github.x448:float16:1.0' }\n", absent=_NONE),
+    "docker_image": _one("docker-compose.yml", 'services:\n  a:\n    image: "ghcr.io/ed25519/web:1"\n', absent=_NONE),
+    "docker_clone": _one("Dockerfile", "FROM ed25519/web:1\nRUN git clone https://github.com/x448/float16\n", absent=_NONE),
+    "plain_url": _one("a.py", 'URL = "https://github.com/x448/half"\nHOST = "https://ed25519.example.com/index.html"\n', absent=_NONE),
+    "dhparam_table": _one("config.ts", "export const KEYS = {\n    crl: URL_ANY,\n    dhparam: URL_ANY,\n    key: URL_ANY\n};\ninterface T { dhparam: string; }\n", absent=("DH",)),
+    # Controls: the module or the package in it is the algorithm.
+    "go_circl": _one("a.go", _GO + 'import "github.com/cloudflare/circl/dh/x448"\n', (2, "X448", {})),
+    "go_x_crypto": _one("a.go", _GO + 'import "golang.org/x/crypto/curve25519"\n', (2, "X25519", {})),
+    "go_mod_repo": _one("go.mod", _MOD % "github.com/someone/ed25519", (4, "Ed25519", {})),
+    "npm_noble": _one("a.js", 'import { sign } from "@noble/ed25519";\n', (1, "Ed25519", {})),
+    "npm_same_name": _one("a.js", 'import { sign } from "@ed25519/ed25519";\n', (1, "Ed25519", {})),
+    "cargo_git_repo": _one("Cargo.toml", '[dependencies]\nx448 = { git = "https://github.com/x448/x448" }\n', (2, "X448", {})),
+    "pip_vcs_repo": _one("requirements.txt", "git+https://github.com/someone/ed25519.git#egg=ed25519\n", (1, "Ed25519", {})),
+    "action_repo": _one(".github/workflows/ci.yml", _CI % "someone/ed25519-sign", (6, "Ed25519", {})),
+    "xmldsig_uri": _one("a.py", 'ALG = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"\n', (1, "RSA", {})),
+    "dhparam_value": _one("tls.js", "const o = { key, cert, dhparam: fs.readFileSync('dh.pem') };\nconst p = { dhparam: DH_PEM };\nconst q = { key, dhparam: params };\n",
+                          (1, "DH", {}), (2, "DH", {}), (3, "DH", {})),
+}
+
 
 def write(directory: Path, files: dict[str, str]) -> None:
     for name, text in files.items():

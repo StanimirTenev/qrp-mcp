@@ -4170,7 +4170,7 @@
   {
    "algorithm": "DH",
    "description": "DH named by an XML-Enc URI, an SSH message or a DH-parameter call (release 3e)",
-   "pattern": "(?i:xmlenc(?:11)?#dh(?:-es)?(?![\\w-])|xmlenc#DHKeyValue)|\\.load_dh_params\\s*\\(|\\.load_tmp_dh\\s*\\(|\\bcrypto\\.TYPE_DH\\b|(?<![\\w$.-])dhparam\\s*:|\\b(?:SSH_MSG_)?KEXDH_(?:INIT|REPLY)\\b|\\b(?:SSH_MSG_)?KEX_DH_GEX_(?:REQUEST(?:_OLD)?|GROUP|INIT|REPLY)\\b",
+   "pattern": "(?i:xmlenc(?:11)?#dh(?:-es)?(?![\\w-])|xmlenc#DHKeyValue)|\\.load_dh_params\\s*\\(|\\.load_tmp_dh\\s*\\(|\\bcrypto\\.TYPE_DH\\b|(?<![\\w$.-])dhparam\\s*:(?!\\s*(?:(?!\\w*(?:DH|PEM|PARAM))[A-Z][A-Z0-9_]+\\s*(?:[,;}]|$)|(?:string|Buffer|any|unknown|boolean|undefined|null|false|true)\\b(?!\\s*\\.)))|\\b(?:SSH_MSG_)?KEXDH_(?:INIT|REPLY)\\b|\\b(?:SSH_MSG_)?KEX_DH_GEX_(?:REQUEST(?:_OLD)?|GROUP|INIT|REPLY)\\b",
    "flags": "",
    "bytes": false,
    "literals": [
@@ -5835,6 +5835,63 @@
      "ECDSA"
     ]
    ]
+  }
+ ],
+ "owner_names": [
+  {
+   "pattern": "(?:github\\.com|gitlab\\.com|bitbucket\\.org|codeberg\\.org|gitee\\.com|git\\.sr\\.ht|raw\\.githubusercontent\\.com|codeload\\.github\\.com|api\\.github\\.com/repos|jitpack\\.io|gopkg\\.in|ghcr\\.io|quay\\.io|docker\\.io|hub\\.docker\\.com/r)[/:]~?([\\w.-]+)/",
+   "flags": "i",
+   "bytes": false
+  },
+  {
+   "pattern": "\\b[a-z][a-z0-9+.-]*://(?:[^/\\s\\\"'@]*@)?([\\w.-]+)",
+   "flags": "i",
+   "bytes": false
+  },
+  {
+   "pattern": "([\\w-]+)\\.(?:github|gitlab)\\.io\\b",
+   "flags": "i",
+   "bytes": false
+  },
+  {
+   "pattern": "(?<![\\w.])@([\\w.-]+)/(?=[\\w.-])",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "\\buses:\\s*[\\\"']?(?:docker://)?([\\w.-]+)/",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "<groupId>([^<]*)</groupId>",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "[\\\"']((?:[\\w-]+\\.)+[\\w-]+):[A-Za-z][\\w.-]*:[\\w.${}+-]+[\\\"'@:]",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "\\b(?:implementation|api|compileOnly|runtimeOnly|testImplementation|classpath|kapt|annotationProcessor)\\b\\s*\\(?\\s*[\\\"']([\\w.-]+):",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "[\\\"']([\\w-]+(?:\\.[\\w-]+)+)[\\\"']\\s*%%?%?\\s*[\\\"']",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "\\bgroup\\s*[:=]\\s*[\\\"']([\\w.-]+)[\\\"']\\s*,\\s*(?:name|module)\\b",
+   "flags": "",
+   "bytes": false
+  },
+  {
+   "pattern": "(?:^\\s*FROM\\s+(?:--platform=\\S+\\s+)?|\\bimage:\\s*[\\\"']?|\\bdocker\\s+pull\\s+)((?:[\\w.-]+(?::\\d+)?/)*[\\w.-]+(?::\\d+)?)/[\\w.-]+",
+   "flags": "i",
+   "bytes": false
   }
  ],
  "jca": {
