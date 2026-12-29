@@ -1690,6 +1690,8 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 if asset["protocol"] == "tls" and not asset.get("banned")
                 and set(json.loads(said)) <= {"key_exchange", "included_by"}
                 else {})
+        if asset.get("key_exchange"):       # row 1058: the groups of the file are another server's
+            link = {k: v for k, v in link.items() if k != "groups"}
         by_protocol.setdefault(
             (asset["protocol"], asset.get("version"), bool(asset.get("banned")), said,
              json.dumps(link, sort_keys=True) if link else ""),

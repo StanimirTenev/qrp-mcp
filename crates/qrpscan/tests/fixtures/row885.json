@@ -819,6 +819,8 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -869,6 +871,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -919,6 +923,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -967,6 +973,8 @@
     "excerpt": "KEY = \"\"\"-----BEGIN ENCRYPTED PRIVATE KEY-----",
     "key_unread": "password_protected",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key block seen, its key not read"
    }
@@ -1017,6 +1025,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1066,6 +1076,8 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1116,6 +1128,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1166,6 +1180,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1214,6 +1230,8 @@
     "excerpt": "const k = \"-----BEGIN ENCRYPTED PRIVATE KEY-----\\nMIH0MF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBD7SFzmTWr+VaQvgAp+\\nPivcAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQqEWDiE2jBBmOu5/N\\nu/HEzgSBkLy6JEkfdF",
     "key_unread": "password_protected",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key block seen, its key not read"
    }
@@ -1264,6 +1282,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1314,6 +1334,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1364,6 +1386,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1414,6 +1438,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1464,6 +1490,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1514,6 +1542,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1564,6 +1594,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1614,6 +1646,8 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1663,6 +1697,8 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
     "confidence_basis": "key material parsed"
    }
@@ -1711,6 +1747,8 @@
     "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
     "key_unread": "password_protected",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key block seen, its key not read"
    }
@@ -1759,6 +1797,8 @@
     "excerpt": "-----BEGIN RSA PRIVATE KEY-----",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -1807,6 +1847,8 @@
     "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -1855,6 +1897,8 @@
     "excerpt": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctYfhJ64Y6itgyIdqb4gUVzRi9O...\";",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -1903,6 +1947,8 @@
     "excerpt": "const k = \"-----BEGIN RSA PRIVATE KEY-----\\nMIICXAIBAAKBgQCxIctY...\";",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -1951,6 +1997,8 @@
     "excerpt": "var k = `-----BEGIN OPENSSH PRIVATE KEY-----",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -1999,6 +2047,8 @@
     "excerpt": "-----BEGIN PRIVATE KEY-----",
     "key_unread": "block_not_whole",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key header and base64 after it seen, no whole block put together"
    }
@@ -2047,6 +2097,8 @@
     "excerpt": "K = \"\"\"-----BEGIN RSA PRIVATE KEY-----",
     "key_unread": "body_not_a_key",
     "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "medium",
     "confidence_basis": "key block seen, its key not read"
    }

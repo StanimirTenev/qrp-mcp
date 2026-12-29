@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import notuse, pathname, rust_tests
+from . import notuse, pathname, rust_tests, tlsservers
 
 
 def _version() -> str:
@@ -520,7 +520,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
 
     _profile_parameter_sets(result, profile)
     # Row 1031: use or mention, one decision for every row (`use`, `use_reason`); it moves no count.
-    result["use_counts"] = notuse.label(result["evidence"], result.get("files_read") or [],
+    components_too = [p for p in scan_result.get("files_skipped") or []
+                      if pathname.suffix(p).lower() in (".vue", ".svelte", ".astro")]
+    result["use_counts"] = notuse.label(result["evidence"], (result.get("files_read") or []) + components_too,
                                         lambda rel: detectors._read_lines(repo_path / rel))
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
@@ -592,7 +594,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     samples = {t["path"] for t in (scan_result.get("templates") or {}).get("files", ())}
     if samples:
         result["files_read"] = [p for p in files_read if p not in samples]
-    _library_default_key_exchange(result)
+    _library_default_key_exchange(result, repo_path)
     _authentication_not_read(result, repo_path)
     result["tls_listeners"] = _tls_listeners(result, repo_path)
     result["tls_client_groups"] = _tls_client_groups(result, repo_path)  # row 530
@@ -915,9 +917,19 @@ def _unowned(result: dict[str, Any]) -> None:
 
 
 KEY_EXCHANGE_NOT_SET = "library default, not resolved: no group is set in the files read"
+KEY_EXCHANGE_NOT_SET_HERE = (
+    "library default, not resolved: no group is set for this server in the files read")
+# Row 1058: beside a server that has one.
+LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART = (
+    "No TLS group or curve is set in the files read for the servers in `not_settled`: their key "
+    "exchange is the TLS library's default, which depends on the library version that runs "
+    "(OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does "
+    "not resolve it. The groups found are those of other servers.")
 
 
-def _library_default_key_exchange(result: dict[str, Any]) -> None:
+def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
+    """Asked of each server (row 1058, tlsservers.py): while one has no group set, the key exchange
+    of the tree is not established, and the summary names that server."""
     tls = result.get("tls_termination")
     if not tls:
         return
@@ -929,12 +941,16 @@ def _library_default_key_exchange(result: dict[str, Any]) -> None:
         _not_established(result["summary"], unknown)
     unpoliced = [a for a in result["evidence"]["protocols"]
                  if a.get("protocol") == "tls" and a.get("tls_termination") and not a.get("policy")]
-    if any(place.get("basis") == "configured_group"
-           for place in tls.get("configured_in") or []) or (unknown and not unpoliced):
+    in_part = any(place.get("basis") == "configured_group"
+                  for place in tls.get("configured_in") or [])
+    open_at = tlsservers.not_settled(result, root)
+    if in_part and not open_at or unknown and not unpoliced:
         return
     tls["key_exchange"] = {
-        "configured": False,
-        "statement": LIBRARY_DEFAULT_KEY_EXCHANGE,
+        "configured": "in_part" if in_part else False,
+        "statement": LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART if in_part
+        else LIBRARY_DEFAULT_KEY_EXCHANGE,
+        "not_settled": [{k: x[k] for k in ("path", "line", "server")} for x in open_at],
         # The versions a manifest pins, which decide the default; named, not resolved.
         "libraries_pinned": [{"package": d["package"], "version": d["version"],
                               "path": d["path"], "line": d["line"]}
@@ -945,16 +961,35 @@ def _library_default_key_exchange(result: dict[str, Any]) -> None:
     # A named vendor policy (AWS) decides its listener's groups: not a library default.
     for asset in result["evidence"]["protocols"]:
         if (asset.get("protocol") == "tls" and asset.get("tls_termination")
-                and not asset.get("policy")):
-            asset["key_exchange"] = KEY_EXCHANGE_NOT_SET
+                and not asset.get("policy") and (not in_part or not asset.get("banned") and any(
+                    x["path"] == asset["path"] and x["line"] <= asset["line"] <= x["end"]
+                    for x in open_at))):
+            asset["key_exchange"] = KEY_EXCHANGE_NOT_SET_HERE if in_part else KEY_EXCHANGE_NOT_SET
     summary = result["summary"]
     role = summary["by_role"]["key_establishment"]
-    if role["families"]:
+    reads_ready = role["pqc_readiness"] in (*_REASSURING, "hybrid_partial")
+    # A group of another server, or a post-quantum family found elsewhere in the tree, does not
+    # answer for a server that sets none.
+    beside = bool(open_at) and (in_part or bool(role["families"]) and reads_ready)
+    if beside:
+        named = [f"{x['server']} at {x['path']}:{x['line']}" for x in open_at]
+        because = [
+            f"{', '.join(named[:10])}"
+            + (f" and {len(named) - 10} more" if len(named) > 10 else "")
+            + ": TLS is configured and no key exchange is set for it in the files read: the TLS "
+              "library's default applies and is not resolved (tls_termination.key_exchange)"]
+        role["because"] = list(because)
+    elif role["families"]:
         return
-    role["pqc_readiness"] = "not_established"
-    _not_established(summary, [
-        "TLS is configured and no key exchange is set in the files read: the TLS library's "
-        "default applies and is not resolved (tls_termination.key_exchange)"])
+    else:
+        because = ["TLS is configured and no key exchange is set in the files read: the TLS library's "
+                   "default applies and is not resolved (tls_termination.key_exchange)"]
+    if not role["families"] or reads_ready:
+        role["pqc_readiness"] = "not_established"
+    if beside and summary["pqc_readiness"] == "hybrid_partial":      # as with a pinned image, row 117
+        summary["readiness_not_established"] = {"would_read": "hybrid_partial", "because": because}
+        summary["pqc_readiness"] = "not_established"
+    _not_established(summary, because)
 
 
 # ZA-OPRAVYANE row 200 (b); one pattern with row 491's mark (detectors).

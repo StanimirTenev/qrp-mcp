@@ -94,7 +94,9 @@ fn basename(p: &str) -> &str {
 }
 
 /// `_library_default_key_exchange`
-pub fn library_default_key_exchange(doc: &mut Value) {
+/// Asked of each server (row 1058, tlsservers.rs): while one has no group set, the key exchange of the
+/// tree is not established, and the summary names that server.
+pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
     if !truthy(doc.get("tls_termination")) {
         return;
     }
@@ -120,7 +122,8 @@ pub fn library_default_key_exchange(doc: &mut Value) {
     let any_unpoliced = protocols.iter().any(unpoliced);
     let tls = &doc["tls_termination"];
     let group_set = tls["configured_in"].as_array().is_some_and(|a| a.iter().any(|p| p["basis"] == "configured_group"));
-    if group_set || (!unknown.is_empty() && !any_unpoliced) {
+    let open_at = crate::tlsservers::not_settled(doc, root);
+    if (group_set && open_at.is_empty()) || (!unknown.is_empty() && !any_unpoliced) {
         return;
     }
     let pinned: Vec<Value> = doc["evidence"]["dependencies"]
@@ -131,23 +134,45 @@ pub fn library_default_key_exchange(doc: &mut Value) {
         .map(|d| json!({"package": d["package"], "version": d["version"], "path": d["path"], "line": d["line"]}))
         .collect();
     doc["tls_termination"]["key_exchange"] =
-        json!({"configured": false, "statement": text("LIBRARY_DEFAULT_KEY_EXCHANGE"), "libraries_pinned": pinned});
+        json!({"configured": if group_set { json!("in_part") } else { json!(false) },
+            "statement": text(if group_set { "LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART" } else { "LIBRARY_DEFAULT_KEY_EXCHANGE" }),
+            "not_settled": open_at.iter().map(|x| json!({"path": x.path, "line": x.line, "server": x.server})).collect::<Vec<_>>(),
+            "libraries_pinned": pinned});
     if let Some(items) = doc["evidence"]["protocols"].as_array_mut() {
         for a in items.iter_mut() {
-            if unpoliced(a) {
-                a["key_exchange"] = json!(text("KEY_EXCHANGE_NOT_SET"));
+            let line = a["line"].as_u64().unwrap_or(0) as usize;
+            if unpoliced(a) && (!group_set || !truthy(a.get("banned")) && open_at.iter().any(|x| a["path"] == x.path.as_str() && x.line <= line && line <= x.end)) {
+                a["key_exchange"] = json!(text(if group_set { "KEY_EXCHANGE_NOT_SET_HERE" } else { "KEY_EXCHANGE_NOT_SET" }));
             }
         }
     }
     let summary = &mut doc["summary"];
-    if truthy(summary["by_role"]["key_establishment"].get("families")) {
+    let families = truthy(summary["by_role"]["key_establishment"].get("families"));
+    let reads_ready = summary["by_role"]["key_establishment"]["pqc_readiness"].as_str().is_some_and(|r| r == "hybrid_partial" || REASSURING.contains(&r));
+    // A group of another server, or a post-quantum family found elsewhere in the tree, does not answer
+    // for a server that sets none.
+    let beside = !open_at.is_empty() && (group_set || families && reads_ready);
+    let because = if beside {
+        let named: Vec<String> = open_at.iter().map(|x| format!("{} at {}:{}", x.server, x.path, x.line)).collect();
+        let more = if named.len() > 10 { format!(" and {} more", named.len() - 10) } else { String::new() };
+        vec![format!("{}{more}: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)", named[..named.len().min(10)].join(", "))]
+    } else if families {
         return;
+    } else {
+        vec!["TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)".to_string()]
+    };
+    if beside {
+        summary["by_role"]["key_establishment"]["because"] = json!(because);
     }
-    summary["by_role"]["key_establishment"]["pqc_readiness"] = json!("not_established");
-    not_established(
-        summary,
-        &["TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)".to_string()],
-    );
+    if !families || reads_ready {
+        summary["by_role"]["key_establishment"]["pqc_readiness"] = json!("not_established");
+    }
+    if beside && summary["pqc_readiness"] == "hybrid_partial" {
+        // As with a pinned image, row 117.
+        summary["readiness_not_established"] = json!({"would_read": "hybrid_partial", "because": because});
+        summary["pqc_readiness"] = json!("not_established");
+    }
+    not_established(summary, &because);
 }
 
 /// `_authentication_not_read`

@@ -704,6 +704,46 @@ fn constructs(f: &File) -> Vec<Construct> {
     out
 }
 
+/// `digests` (row 1056): a row for each line that names a hash of the `digest` library or of
+/// OpenSSL::Digest and has no row of it yet.
+pub fn digests(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
+    if ![".rb", ".rake"].contains(&ctx.ext) || !ctx.lines.iter().any(|x| x.contains("Digest")) {
+        return findings;
+    }
+    let digest = re!(r"(?<![\w:])(?:::)?(?:OpenSSL\s*::\s*)?Digest(?:\s*::\s*(MD4|MD5|SHA1|SHA224)\b(?!\s*::)|\(\s*:(MD5|SHA1)\s*\))");
+    let call = re!(r"\A\s*&?\.\s*(?:new|digest|hexdigest|base64digest|bubblebabble|file)\b(?![?!=])");
+    let bare = mask(ctx.lines).1;
+    let mut seen: BTreeSet<(usize, String)> = findings.iter().filter(|r| r.evidence_kind != "comment").map(|r| (r.line, r.algorithm.clone())).collect();
+    let before = findings.len();
+    for m in all(digest, &bare) {
+        let (start, end) = at(&m, 0);
+        let line = bare[..start].matches('\n').count() + 1;
+        let family = text_of(&m, 1).or_else(|| text_of(&m, 2)).unwrap().to_string();
+        if !seen.insert((line, family.clone())) {
+            continue;
+        }
+        let said = match family.as_str() {
+            "SHA1" => "SHA-1 usage".to_string(),
+            "SHA224" => "SHA-224 usage".to_string(),
+            f => format!("{f} usage"),
+        };
+        findings.push(Finding {
+            path: ctx.rel_path.to_string(),
+            line,
+            algorithm: family,
+            description: said,
+            excerpt: take_chars(py_strip(&ctx.lines[line - 1]), 200),
+            evidence_kind: if hit(call, &bare[end..]) { "call" } else { "reference" }.into(),
+            in_test_code: ctx.in_test_code,
+            extra: Map::new(),
+        });
+    }
+    if findings.len() > before {
+        findings.sort_by_key(|f| f.line);
+    }
+    findings
+}
+
 pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
     if ![".rb", ".rake"].contains(&ctx.ext) || !ctx.lines.iter().any(|x| x.contains("PKey") || x.contains("OpenSSL") || x.contains("RbNaCl") || UNIQUE.iter().any(|u| x.contains(u.0))) {
         return findings;

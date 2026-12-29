@@ -590,12 +590,12 @@
   "line": 3,
   "rows": [
    [
-    "mention",
+    "not_established",
     "constant"
    ]
   ],
   "text": "package a\n\nconst sshRSA = \"ssh-rsa\"\n\nfunc f(t string) bool { return t == sshRSA }\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "const_java_passed": {
   "family": "RSA",
@@ -668,12 +668,12 @@
   "line": 1,
   "rows": [
    [
-    "mention",
+    "not_established",
     "constant"
    ]
   ],
   "text": "const HOST_KIND: &str = \"ssh-rsa\";\nfn f(t: &str) -> bool { t == HOST_KIND }\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "const_text_name": {
   "family": "ML-KEM",

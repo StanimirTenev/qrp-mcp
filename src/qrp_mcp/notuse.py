@@ -322,23 +322,31 @@ _OPERATES = frozenset("""generate gen keygen genkey keypair create make new buil
 import from open decode unmarshal sign signs signer signing signature verify verifies verifier verification check validate encrypt
 encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encapsulation decapsulation encaps decaps derive agree agreement
 exchange compute shared digest hash hmac mac update final finalize hexdigest instance recover
-connect accept handshake negotiate issue request multiply scalarmult mult""".split())
+connect accept handshake negotiate issue request multiply scalarmult mult prove""".split())
 _BEGINS = frozenset("generate gen keygen create make new load read parse import from decode unmarshal sign verify encrypt decrypt derive".split())
 _TEXT_TYPES = frozenset("buffer string bytes array uint8array bigint list set vec integer stringbuilder encoding utf8 path".split())
 # A constant with such a name is a text of the program's own, whatever it is handed to.
 _TEXT_NAME = frozenset("label info context prefix suffix domain magic header message msg banner title name desc description usage help".split())
-_MEASURES = frozenset("len length size sizes bytes max min count num offset magic prefix".split())
+_MEASURES = frozenset("len length size sizes bytes max min count num offset magic prefix bits exponent multiplier rows columns dimension rounds iterations shift modulus".split())
 # A key's check, a point or a message is no operation of its own.
 _DESCRIBES = frozenset("desc descriptor method ops impl vtable".split())
 _CHECKS = frozenset("validate check ensure valid".split())
-_PARTS = frozenset("point block message msg packet event args attribute".split())
+_PARTS = frozenset("""point block message msg packet event args attribute attributes value parms session record entry serializer deserializer
+comparator formatter listener request response reply converter factory info""".split())
+# What a key or a value is written out as; a table's entry; the owner of a lookup by name or number.
+_EXPORTS = frozenset("export serialize marshal".split())
+_FORMS = frozenset("blob bytes string str der pem hex json jwk jwks bin mpint slice base64 array buffer oid nid name text".split())
+_RECORDS = frozenset("mechanism mechanisms descriptor entry attribute attributes capability capabilities info".split())
+_CHOSEN_BY = frozenset("curve curves scheme schemes suite attributes attribute".split())
+_LOOKUPS = frozenset("from try parse create of new get value for by lookup find".split())
+_NUMBERED = frozenset("msg message packet".split())
 _CONVERTS = frozenset("algorithm algorithms alg type kind name id oid identifier".split())
 _ITERATES = frozenset("forEach shift pop map each iter stream entries items values keys filter some every flatMap each_with_index".split())
 _FACTORY = frozenset("signer cipher digest generator mac hash hasher encryptor decryptor verifier".split())
 _PICKS = frozenset("supported best default allowed preferred available expected valid known requested".split())
 _KEY_WORDS = frozenset("key keys priv pub private public sk pk signer keypair pkey".split())
 _KEYED = frozenset("sign verify encrypt decrypt derive agree exchange encapsulate decapsulate encaps decaps wrap unwrap seal".split())
-_FREES = frozenset("free destroy clear cleanup zero zeroize zeroise wipe dispose release delete cleanse memzero erase drop".split())
+_FREES = frozenset("free destroy clear cleanup zero zeroize zeroise wipe dispose release delete cleanse memzero erase drop close".split())
 _ACCESSES = frozenset("""size len length bits bytes name names string str tostring pem der hex type kind id curve params equals equal
 eq format clone copy describe info label comment fingerprint marshal serialize export dump dumps print is has supports supported public
 to text display repr index count hashcode json""".split())
@@ -354,7 +362,7 @@ anyhow ensure write writeln""".split())
 _TESTS = frozenset("it describe test context specify run subtest displayname suite scenario xit fit feature".split())
 _HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box rc arc map dict
 tuple frozenset sorted hashset hashmap hashtable ordereddict slice text sizeof offsetof literal entry pair toarray into
-newhashset immutablelist immutableset buildlist""".split())
+newhashset immutablelist immutableset buildlist maketuple makepair forwardastuple""".split())
 _CONTAINS = frozenset("push append add insert extend put concat join unshift addall emplace pushback emplaceback".split())
 _MAKES_ONE = frozenset("make_unique make_shared make_optional unique_ptr shared_ptr allocate_shared emplace new".split())
 _CHOOSES = frozenset("""alg algs algo algos algorithm algorithms curve curves cipher ciphers ciphersuite ciphersuites suites kex kem kems
@@ -424,6 +432,11 @@ def _words_of(name: str) -> list[str]:
 
 def _flat(name: str) -> str:
     return name.replace("_", "").replace("-", "").replace("$", "").lower()
+
+
+def _number(word: str) -> bool:
+    """Whether a name's last word is a number's format: u64, be32, storage."""
+    return word == "storage" or word != word.rstrip("0123456789") and word.rstrip("0123456789") in ("u", "i", "int", "uint", "signed", "unsigned", "be", "le")
 
 
 class _Places:
@@ -632,6 +645,24 @@ class _Places:
         flat, words = _flat(last), _words_of(last)
         if not words:
             return ""
+        if flat.endswith(("getdigestbyname", "getcipherbyname")):
+            return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
+        if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
+            return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
+        if last.upper() == last and self.ext in _CPP and not set(words) & (_OPERATES - {"begin", "start", "open", "setup", "issue", "request", "update",
+                                                                                    "final", "check", "import", "load", "init"}) and set(words) & _OPERATES:
+            return ""                                                   # LIST_BEGIN(...), PROVIDE_INIT(...): a macro that only opens something
+        if words[-1] in ("padding", "option", "options", "arg", "args") and words[0] in ("parse", "read", "load"):
+            return ""                                                   # parse_rsa_padding(arg)
+        if words[-1] == "update" and len(words) > 1 and words[-2] in ("group", "groups", "algo", "algos", "list", "state", "config", "settings"):
+            return ""
+        if "wrap" in words and set(words) & {"private", "pkey"} and "un" not in words:
+            return "cast"                                               # wrapRsaPrivateKey(asn1): a key put in another envelope
+        if self.ext in _CPP and len(words) > 2 and words[-2] == "from" and words[-1] in ("str", "string", "chars") \
+                and not set(words) & (_KEY_WORDS | {"create", "new", "parse", "load"}):
+            return "holder"                                             # chunk_from_str("nistp521")
+        if words[-1] == "ptr" and last.upper() == last and self.ext in _CPP:
+            return "cast"                                               # CK_ECDH1_DERIVE_PARAMS_PTR(p)->pPublicData
         if flat in _LOGS or len(segments) > 1 and _flat(segments[-2]) in ("log", "logger", "logging", "console", "slog", "klog", "tracing", "fmt"):
             return "log"
         if flat in _COMPARE_CALLS or words[0] in ("assert", "expect"):
@@ -648,6 +679,54 @@ class _Places:
             return "holder"
         if len(segments) > 1 and _words_of(segments[-2])[-1:] and _words_of(segments[-2])[-1] in _CONVERTS and (last[:1].isupper() or words[0] == "new"):
             return "holder"                                             # KeyAlgorithm::MlDsa(...), ObjectIdentifier::new_unwrap("1.3.101.112")
+        if self.ext in _CPP and (last in ("begin", "end") or words[-1] == "convert" or _number(words[-1]) and ("from" in words or "read" in words)):
+            return "cast"                                               # out.begin(), signature_convert(...), scalar_from_u64(...), read_be32(...)
+        if self.ext in _CPP and ("from" in words and set(words[:words.index("from")]) & {"pub", "pubkey"} or "keypair" in words) \
+                and words[-1] in ("pub", "pubkey") and not set(words) & (_KEYED | (_BEGINS - {"from"})):
+            return "accessor"                                           # xonly_pubkey_from_pubkey(...), keypair_xonly_pub(...)
+        if self.ext in _CPP and words[-1] == "verify" and words[-2:-1] and words[-2] in ("seckey", "privkey"):
+            return ""                                                   # ec_seckey_verify(key): whether a number is a key
+        # Row 1031, second round: what turns a key into bytes, a name into an identifier, or a type into its neighbour.
+        keyed = max([i for i, w in enumerate(words) if w in _KEYED] or [-1])
+        if any(w in _EXPORTS and i > keyed for i, w in enumerate(words)):
+            return "accessor"                                           # sign_export_private_key(...)
+        if any(w == "to" and i and i > keyed and words[i + 1:i + 2] and words[i + 1] in _FORMS for i, w in enumerate(words)):
+            return "accessor"                                           # ed25519_signature_to_blob(sig)
+        if any(w in ("from", "into", "as") and words[i - 1] in ("type", "types", "nid", "oid", "id", "alg", "algorithm", "name", "kind")
+               for i, w in enumerate(words) if i):
+            return "cast"                                               # types_from_17_35(...), nid_from_name(...)
+        if "get" in words[1:] and words[-1] in _KEY_WORDS and not set(words[words.index("get", 1):]) & (_KEYED | {"generate", "gen", "load"}):
+            return "accessor"                                           # dh_keypair_get_keys(...)
+        if words[-1] in ("oid", "nid", "id") and len(words) > 1 and keyed < 0 and not set(words) & (_BEGINS | {"new", "by", "for", "with", "set", "get"}):
+            return ""                                                   # rsa_hash_alg_oid(...)
+        if words[-1] in _RECORDS and "register" in words:
+            return ""
+        if flat.startswith("extend"):
+            return "contain"
+        if words[0] in ("match", "matches", "compare") and keyed < 0:
+            return "compare"
+        if self.ext == ".go" and segments[0] in ("io", "binary", "bufio", "bytes"):
+            return ""
+        if self.ext == ".go" and words[0] == "from" and "key" in words and not set(words) & (_FORMS | {"raw", "seed", "pkcs1", "pkcs8"}):
+            return "cast"                                               # fromRsaPublicKey(key): a key written as a JWK
+        if words[-1] in _RECORDS and set(words) & {"new", "create", "make", "build", "add", "register", "init"} and keyed < 0:
+            return ""                                                   # new_mechanism(CKM_RSA_PKCS, ...): an entry of a table
+        if words[-1] in _CONVERTS and len(words) > 1 and words[-2] not in ("by", "from", "for", "with", "new", "set") \
+                and words[0] in ("load", "read", "parse", "decode", "import", "lookup", "find") and keyed < 0:
+            return ""
+        if len(segments) > 1 and words[0] in _LOOKUPS and segments[-2][:1].isupper():
+            owner = _words_of(segments[-2])
+            if owner[-1] in _CHOSEN_BY or owner[-2:] == ["parameter", "set"]:
+                return ""                                               # EcCurve::from_oid(oid), RsaAttributes::parse(...)
+        if self.ext == ".go" and words[0] == "new" and words[-1] in _CONVERTS and len(words) > 2 and keyed < 0:
+            return ""                                                   # NewSignatureAlgorithm("ES256"): a name of the library's own table
+        if words[-1] in ("bits", "bitlen", "len", "length", "size") and "set" not in words \
+                and (words[0] not in _BEGINS or set(words) & {"min", "max", "default"}) or "get" in words and set(words) & {"min", "max"}:
+            return "accessor"                                           # keygen_min_bits(PGP_PKA_RSA), ecdsa_get_min_hash(curve)
+        if words[-1] == "key" and "check" in words:
+            return ""                                                   # EC_KEY_check_key(key)
+        if words[-1] in ("flag", "flags") and "set" in words:
+            return ""                                                   # EC_GROUP_set_asn1_flag(...): how a key is written
         if words[0] in _BEGINS:
             return "use"
         if "validate" in words and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
@@ -658,7 +737,7 @@ class _Places:
             return "holder"                                             # SignatureAlgorithm("PS256"): a conversion
         if "instance" in words or flat in ("setalgorithm", "setsignaturealgorithm", "withalgorithm"):
             return "use"
-        if words[0] in _FREES or words[-1] in _FREES:
+        if words[0] in _FREES or words[-1] in _FREES or set(words) & {"cleanup", "free", "destroy", "close"}:
             return "free"
         if "get0" in words and not set(words) & _KEYED:
             return "accessor"
@@ -726,6 +805,10 @@ class _Places:
         if kind == "[" and self.char(self.before(opener)) in _WORD | {")", "]"} and self.word_before(opener) not in _NOT_TYPE \
                 and self.char(self.before(opener)) and not (self.ext == ".go" and self.char(self.close(opener) + 1) in _WORD):
             if self.ext not in (".rb", ".rake") or self.before(opener) == opener - 1:
+                to = self.close(opener) + 1
+                if self.ext in _CPP and (self.char(to) == "." or self.bare[to:to + 2] == "->") and self.bare[a:b] == self.bare[a:b].upper():
+                    if self.char(self.after(self.chain(to + (1 if self.char(to) == "." else 2))[1])) != "(":
+                        return "mention", "lookup"                      # el[KEYEL_RSA_N].len: a part of a key, by its number
                 return "not_established", "lookup"
         if kind == "[" or kind == "{" and self.block(opener) == "literal":
             return self.element(opener, a, b, names, depth)
@@ -761,17 +844,20 @@ class _Places:
                     return "not_established", "field"
                 return "not_established", "field"
             plain = [w for w in _split(left[left.rfind(")") + 1:]) if w not in _CONTROL]       # if (...) name = "x"
-            if depth == 0 and name and names is not None and len(plain) == 1 and self.ext in _CPP | {".java", ".cs", *JS_ONLY} and self.in_function(a):
+            if depth == 0 and name and names is not None and len(plain) == 1 and not (self.ext in _CPP and _words_of(name)[-1:] == ["type"]) and self.ext in _CPP | {".java", ".cs", *JS_ONLY} and self.in_function(a):
                 names.append((name, 0))                                 # hash = "sha-1": declared elsewhere, `label` asks who reads it
                 return "mention", "assigned"
-            if name and names is not None and (_words_of(name)[-1:] and _words_of(name)[-1] in _OPTION | _CHOOSES or name.lower() in _TEXT_NAME):
+            if name and names is not None and not (self.ext in _CPP and _words_of(name)[-1:] == ["type"]) and (_words_of(name)[-1:] and _words_of(name)[-1] in _OPTION | _CHOOSES or name.lower() in _TEXT_NAME):
                 names.append((name, 0))
                 return "mention", "assigned"                            # algorithm = "...": who reads it, or not settled
-            if set(_words_of(name)) & _TEXT_NAME:
+            if set(_words_of(name)) & _TEXT_NAME and not (_words_of(name)[-1] in ("name", "names") and set(_words_of(name)) & _CHOOSES) \
+                    or _words_of(name)[-1:] and _words_of(name)[-1] in _MEASURES:
                 return "mention", "constant"
+            if name and self.ext in _CPP and _words_of(name)[-1:] == ["type"]:
+                return "not_established", "field"                       # key_type = KEY_RSA: says what the key is
             if name and names is not None:
                 names.append((name, len(typed)))
-                return "mention", "constant"
+                return "mention", "assigned" if set(_words_of(name)) & _PICKS else "constant"      # _preferred_pubkeys = (...)
             return "not_established", "not_settled"
         if words and words[0] in ("for", "foreach"):
             return "not_established", "table"
@@ -863,6 +949,8 @@ class _Places:
 
     def argument(self, opener: int, a: int, b: int, names: list[tuple[str, int]] | None, depth: int) -> _Said:
         called = self.callee(opener)
+        if called and self.bare[called[0]:called[1]] == "case":         # case (self::HMAC_SHA1):
+            return self.branch(self.close(opener) + 1, names)
         if called is None or self.segments(*called)[-1] in _CONTROL:
             word = self.segments(*called)[-1] if called else ""
             if word in ("if", "while", "switch", "match", "when", "elif", "unless"):
@@ -872,7 +960,11 @@ class _Places:
             if self.char(self.before(a)) == "=":
                 return "not_established", "default"                     # def f(alg="ML-KEM-768"): the caller decides
             return "mention", "declaration"
-        does = self.does(*called)
+        does = self.does(*(self.object(called[0]) or called))
+        if self.ext in _CPP and self.bare[called[0]:called[1]].startswith("ENUM"):
+            return "mention", "table"                                   # ENUM_BEGIN(cipher_names, FIRST, LAST, "RSA", ...): names of numbers
+        if self.ext == ".go" and self.bare[called[0]:called[1]] in ("new", "make"):
+            return "not_established", "creates"                         # new(dsa.PrivateKey): filled later
         made = _words_of(self.segments(*called)[-1])
         if self.word_before(called[0]) == "new" and made and made[-1] in _CONVERTS:       # new SignatureAlgorithm(JCA_ML_DSA_65)
             return self.goes(called[0], self.close(opener) + 1, names, depth + 1)
@@ -1010,7 +1102,8 @@ class _Places:
             return self.char(n) == "{" and before not in _NOT_TYPE and self.char(self.before(start)) in ("{", "}", ";", "") \
                 and self.segments(start, end)[-1] not in _CONTROL
         p = self.char(self.before(start))
-        typed = p in _WORD and p != "" and before not in _NOT_TYPE and not before.isdigit() or p in ("*", "&", ">", "]") and p != ""
+        typed = p in _WORD and p != "" and before not in _NOT_TYPE and not before.isdigit() \
+            or p in ("*", "&", ">", "]") and p != "" and self.bare[max(0, self.before(start) - 1):self.before(start) + 1] not in ("=>", "->")
         if not typed:
             return self.member(start)
         tail = self.first_after(n)
@@ -1020,6 +1113,16 @@ class _Places:
         if inside:
             return self.parameters(opener)
         return tail in (";", "{", "") and not self.values(opener) or self.parameters(opener) or tail not in (";", "{", "=", ":")
+
+    def object(self, start: int) -> tuple[int, int] | None:
+        """The type, where the name is an object declared in a body with its arguments: `Attribute type(value)`."""
+        if self.ext not in _CPP:
+            return None
+        at = self.before(start)
+        if self.char(at) not in _WORD or at < 0 or self.word_before(start) in _NOT_TYPE | _CONTROL | {"const"} or "\n" in self.bare[at:start] \
+                or not self.in_function(start):
+            return None
+        return self.chain(at)
 
     def member(self, start: int) -> bool:
         """Whether the name stands where a class body declares a constructor or a destructor, or is
@@ -1211,6 +1314,8 @@ def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]], at: int
         if _split(line_head)[:1] == ["define"] and len(_split(line_head)) == 2:
             names.append((_split(line_head)[1], 1))
         return "mention", "declaration" if "include" in line_head else "constant"
+    if p.ext == ".go" and (opener >= 0 and p.word_before(opener) == "import" or p.first_word(p.statement(a)) == "import"):
+        return "mention", "declaration"                                 # import x "crypto/ecdsa"
     said = p.goes(a, b, names)
     if any(c in trimmed for c in _SPACE):
         if said[0] == "use" and trimmed[:1] == "{":
@@ -1247,20 +1352,29 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
             return "mention", "declaration"
         if directive == "define" and (len(words) == 1 or len(words) == 2 and words[1] and text.endswith(words[1])):
             return "mention", "constant"
+        if directive == "define" and _renames(p, line_start):
+            return "mention", "declaration"
         if directive == "define" and p.char(p.after(end)) != "(" and f.opener(at) == f.opener(line_start):
-            if len(words) == 2:
+            if len(words) == 2 and not set(_words_of(words[1])) & _NUMBERED:
                 names.append((words[1], 1))
             return "mention", "constant"
+    if p.ext in _CPP:
+        above = line_start
+        while above > 1 and p.char(above - 2) == "\\":          # the second line of a macro
+            above = p.bare.rfind("\n", 0, above - 1) + 1
+        if above < line_start and _split(p.bare[above:line_start])[:1] == ["define"] and _renames(p, above):
+            return "mention", "declaration"
     statement = p.statement(at)
     first = p.first_word(statement)
     head = p.bare[statement:start]
-    if first in ("import", "from", "use", "using", "package", "require", "include") and "{" not in head.split("import")[0]:
+    if first in ("import", "from", "use", "using", "package", "require", "include") and (first != "use" or p.ext in (".rs", ".php")) and "{" not in head.split("import")[0]:
         if not (first == "using" and ("(" in head or "=" in p.bare[statement:p.header_end(statement) + 1])) and not (first in ("require", "include") and "(" in head):
             return "mention", "declaration"
     before = p.word_before(start)
     n = p.after(end)
     around = f.opener(at)
-    if around >= 0 and p.first_word(p.statement(around)) in ("import", "from", "use", "require_once") and not (
+    if around >= 0 and p.first_word(p.statement(around)) in (("import", "from", "use", "require_once") if p.ext in (".rs", ".php") else
+                                                             ("import", "from")) and not (
             p.ext in JS_ONLY and "=" in p.bare[p.statement(around):around]):
         return "mention", "declaration"                                 # import ( ... ), from x import ( ... ), use x::{ ... }
     if before in _TYPE_WORD or before in _FUNCTION_WORD:
@@ -1272,6 +1386,12 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
     if first in ("class", "interface", "impl", "struct", "trait", "typedef", "type", "enum", "extension") and start < p.header_end(statement):
         return "mention", "type"
     # make_unique<X>(...), new Foo<X>(...)
+    if p.ext in _CPP:
+        q = n
+        while p.char(q) in ("*", "&") and p.char(q):
+            q = p.after(q + 1)
+        if q > n and p.char(q) == ">":
+            n = q                                                       # dynamic_cast<const RsaMaterial *>(&sig)
     if p.char(n) in (">", ",") and p.char(n + 1) != "=":
         i = start
         while i > statement and p.bare[i - 1] not in ";{}<":
@@ -1282,10 +1402,15 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         if p.char(i - 1) == "<" and p.char(close) == ">":
             maker = p.segments(*p.chain(p.before(i - 1)))[-1] if p.char(p.before(i - 1)) in _WORD else ""
             if p.char(p.after(close + 1)) == "(":
+                if maker.endswith("_cast"):
+                    return "mention", "cast"
                 if maker in _MAKES_ONE:
-                    return "use", "creates"
+                    return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
                 if set(_words_of(maker)) & _KEYED or p.does(*p.chain(p.before(i - 1))) == "use":
                     return "use", "argument_of_an_operation"
+            called = p.chain(p.after(close + 1) + 2) if p.bare[p.after(close + 1):p.after(close + 1) + 2] == "::" else None
+            if called and p.char(p.after(called[1])) == "(" and p.does(called[0], called[1]) == "use":
+                return "use", "argument_of_an_operation"                # Groth16::<Bls12_381>::prove(&pk, c)
             return "mention", "type"
     if p.char(n) == "<" and p.ext in (".rs", ".java", ".cs", ".kt", ".cpp", ".hpp", ".h", ".cc", ".ts"):
         depth, i = 0, n
@@ -1304,6 +1429,8 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         return "mention", "type"
     if p.char(n) == "(":
         return _of_call(p, start, end, n, held, segments, family, names, in_test)
+    if p.ext in (".rb", ".rake") and len(segments) > 1 and verb_of_ruby(segments, p.does(start, end)):
+        return "use", "operation"                                       # Digest::MD5.new: Ruby calls without brackets
     if p.ext in (".rb", ".rake") and p.char(n) in _WORD | {'"', "'", ":"} and p.char(n) and f.line_of(n) == f.line_of(end - 1) \
             and p.does(start, end) == "use" and n > end:
         return "use", "operation"
@@ -1318,15 +1445,15 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         if word not in _NOT_TYPE | _CONTROL:
             if p.char(at_open) in ("(", "{") and p.char(at_open) and q == n and p.ext in _CPP:
                 args = p.pieces(at_open)
-                if args != [""] and not p.parameters(at_open) and (p.in_function(start) or p.values(at_open)):
+                if args != [""] and not p.parameters(at_open) and (p.in_function(start) or p.char(p.after(p.close(at_open) + 1)) != "{") and (p.in_function(start) or p.values(at_open)):
                     return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
                 return "mention", "declaration"
             return "mention", "type"
     if before == "new":
-        return "use", "creates"
+        return "not_established" if p.char(n) == "[" else "use", "creates"             # new PrimeInfo[n]: an empty array
     if p.ext in _CPP and p.bare[n:n + 2] == "::" and p.char(n + 2) == "~":
         return "mention", "declaration"
-    if p.ext == ".go" and p.char(start - 1) == "(" and p.char(start - 2) == "." and p.char(n) == ")":
+    if p.ext == ".go" and p.char(n) == ")" and p.bare[max(0, start - 3):start].endswith((".(", ".(*")):
         return "mention", "cast"
     if before == "as":
         return "mention", "cast"
@@ -1361,22 +1488,29 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         return "mention", "constant" if last.isupper() or before in ("const", "final") else "passed_on"
     if p.char(n) == ":" and p.char(n + 1) != ":" and (opener < 0 or p.bare[opener] == "{" and p.block(opener) == "literal"):
         return "mention", "table"
-    verb = p.does(start, end)
+    verb = "" if last == "INSTANCE" else p.does(start, end)               # KeyConverter.INSTANCE: an object, not a call
     said = p.goes(start, end, names)
-    if set(_words_of(last)) & _MEASURES:
+    if set(_words_of(last)) & _MEASURES or last.endswith(("BYTES", "LEN", "LENGTH", "SIZE")):
         if said[0] == "use":
             return "not_established", "size"
         names.clear()
         return "mention", said[1] if said[1] in ("comparison", "table", "build") else "constant"
     constant = last != last.lower() and (last.upper() == last or last[:1].isupper() or len(segments) > 1)
+    if last.upper() == last and set(_words_of(last)) & _NUMBERED:
+        names.clear()
+        return "mention", said[1] if said[1] in ("comparison", "table") else "constant"     # SSH2_MSG_KEX_ECDH_INIT
     if p.ext in _CPP and not constant and said[1] in ("argument", "argument_of_an_operation") and _words_of(last)[-1:] \
             and _words_of(last)[-1] in _DESCRIBES:
         return "not_established", "argument"                            # register_cipher(&des3_desc)
     if said[0] == "use":
-        if constant or verb == "use" or len(segments) > 1:
+        called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+        value = p.ext in _CPP and _words_of(last)[-1:] and _words_of(last)[-1] in ("digest", "hash", "signature", "mac") and not _is_function(p, last)
+        if constant or verb == "use" and not value or len(segments) > 1 and (
+                p.ext not in _CPP or called and set(_words_of(p.segments(*called)[-1])) & _KEYED):
             return said
         words = set(_words_of(last))
-        called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+        if len(segments) > 1 and words & _KEY_WORDS:
+            return "not_established", "argument"                        # read_binary(&x, session->curve25519_privkey)
         if called and set(_words_of(p.segments(*called)[-1])) & _KEYED and words & _KEY_WORDS:
             return "use", "key_of_an_operation"
         if words == {family.lower()} or last.lower() in ("rsa", "ec", "ecdsa", "ed25519", "x25519", "dh", "dsa"):
@@ -1391,9 +1525,58 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         if set(_words_of(last)) & _KEY_WORDS or last.lower() == family.lower():
             return "not_established", "argument"
         return "mention", "passed_on"
+    if names and p.ext in _CPP | {".go"} and _record(p, start):
+        names.clear()
+        return "not_established", "table"                               # {TLS_RSA_WITH_RC4_128_SHA, 16, 20, rsaKA, cipherRC4}
+    if not constant and names and said[1] in ("constant", "assigned") and p.ext in _CPP | {".java", ".cs", ".go"}:
+        names.clear()                                                   # loc = &crypto->curve25519_pubkey: a value carried on
+        return "not_established" if p.ext == ".go" and len(segments) == 1 else "mention", "passed_on"
     if said[1] in ("not_settled",):
         return ("mention", "passed_on") if not constant else said
     return said
+
+
+def _renames(p: _Places, line_start: int) -> bool:
+    """Whether a macro only gives a call another name: `#define rsa_new(a, b) lib_rsa_new(a, b)`. Its body
+    is one call and every argument of it is a parameter of the macro."""
+    at = p.bare.find("define", line_start) + 6
+    name = p.after(at)
+    opener = p.chain(name)[1]
+    if p.char(opener) != "(":
+        return False
+    given = set(p.pieces(opener))
+    start = p.after(p.close(opener) + 1)
+    while p.char(start) in ("(", "\\", " ", "\t", "\n") and p.char(start):
+        start += 1
+    if p.char(start) not in _WORD or not p.char(start):
+        return False
+    called = p.chain(start)[1]
+    if p.char(p.after(called)) != "(":
+        return False
+    opener = p.after(called)
+    rest = p.bare[p.close(opener) + 1:]
+    rest = rest[:rest.find("\n")] if "\n" in rest else rest
+    return not rest.strip(" \t\r);") and all(x.strip(" \t\r\n\\()") in given for x in p.pieces(opener))
+
+
+def _empty(p: _Places, name: str, opener: int) -> bool:
+    """Whether the object made here is no key and no operation: a message, a point, parameters to be filled in, a copy."""
+    word = _words_of(name)[-1:]
+    given = p.pieces(opener)
+    return bool(word) and (word[0] in _PARTS or word[0] == "material" and bool(set(_words_of(name)) & {"sig", "enc", "signature", "encrypted"}) or word[0] in ("param", "params", "parameter", "parameters") and given == [""]
+                           or p.ext in _CPP and len(given) == 1 and "*this" in given[0])
+
+
+def _record(p: _Places, at: int) -> bool:
+    """Whether the name is in a row of a table of records: `{ {A, 16, f}, {B, 32, g} }`, values without keys."""
+    opener = p.f.opener(at)
+    around = p.f.opener(opener) if opener >= 0 and p.bare[opener] == "{" else -1
+    return around >= 0 and p.bare[around] == "{" and p.block(around) == "literal" and len(p.pieces(opener)) >= 4 and not p.key(opener, at)
+
+
+def verb_of_ruby(segments: list[str], does: str) -> bool:
+    """`Digest::MD5.new`, `OpenSSL::PKey::RSA.generate`: a method of a constant, called."""
+    return segments[-1][:1].islower() and segments[-2][:1].isupper() and (does == "use" or segments[-1] == "file" and "Digest" in segments)
 
 
 def _is_function(p: _Places, name: str) -> bool:
@@ -1465,13 +1648,17 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
     if p.defines(start, end, opener):
         return "mention", "test_name" if in_test and "test" in _words_of(last) else "declaration"
     before = p.word_before(start)
-    does = p.does(start, end)
+    does = p.does(*(p.object(start) or (start, end)))
+    if family == "Pairing" and _flat(last) in ("pair", "pairing", "pairingcheck", "millerloop", "finalexponentiation", "multimillerloop"):
+        return "use", "operation"
     if does == "log" and set(_words_of(last)) & _ERRORS:
         return "mention", "type"
     if before == "new":
-        return "not_established" if _words_of(last)[-1:] and _words_of(last)[-1] in _PARTS else "use", "creates"
+        return "not_established" if _empty(p, last, opener) else "use", "creates"
     if last in ("begin", "end") and p.pieces(opener) == [""] and p.ext in _CPP:
         return "not_established", "unknown_function"
+    if p.ext in _CPP and does == "use" and last == last.upper() and _words_of(last)[-1:] == ["verify"] and len(p.pieces(opener)) == 1:
+        return "not_established", "unknown_function"                    # FE_VERIFY(r): one argument, no signature
     if does == "use" or "tocurve25519" in _flat(last) or "tox25519" in _flat(last):
         return "use", "operation"
     if does == "compare":
@@ -1482,6 +1669,12 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         return "mention", "text"
     after = p.after(p.close(opener) + 1)
     if does in ("holder", "contain", "test"):
+        if does == "holder" and p.char(after) == "." and p.char(after + 1) in _WORD and p.char(after + 1):
+            chained = p.chain(after + 1)
+            if p.char(p.after(chained[1])) == "(" and p.does(after + 1, chained[1]) == "use":
+                return "use", "operation"                               # Curve.from_name("P-256").generate()
+        if does == "holder" and p.goes(start, p.close(opener) + 1, None)[0] == "use":
+            return "not_established", "argument"
         return "mention", "passed_on"
     if held == len(segments) - 1:
         if p.char(after) == "." and p.char(after + 1) in _WORD:                   # MLKEM768().NewPrivateKey(
@@ -1527,15 +1720,17 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
     kind = row.get("evidence_kind")
-    if any(c.lower() in low for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help")):
+    if any(c.lower() in low for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help", "message(")):
         return "use", "command"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"
+    if ext == ".zone" and any(w in ("RRSIG", "DNSKEY", "CDNSKEY") for w in line.split()[:6]):
+        return "use", "key_material"                                    # a signature or a key that is published
     for k in _LOADS_FILE:
         at = low.find(k)
         if at >= 0 and low[at + len(k):at + len(k) + 1] in (" ", "=", ":", "\t", '"') and (at == 0 or low[at - 1] not in _WORD):
             return "use", "setting"
-    if name == "cargo.toml" or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
+    if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
     if ext in _SCRIPT:
         if " == " in line or " = " in line and "[" in line or low.startswith("case ") or low.endswith((")", ";;")) and "(" not in low or "-eq " in low:
@@ -1557,6 +1752,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
                 return "not_established", "not_settled"
             if key in _SHOWN:
                 return "mention", "text"
+            if key.endswith("proposals"):                               # esp_proposals = aes128-sha256-modp3072
+                return "use", "setting"
             if low[at + 1:].strip(" \t\"',[{") and (key in _OPTION or key in _CHOOSES or any(w in _OPTION for w in _split(low[:at].replace("_", " ").replace("-", " ")))):
                 return "use", "setting"
             break
@@ -1662,7 +1859,7 @@ def _read_as(p: _Places, name: str) -> str:
         j = i + len(name)
         if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""}:
             start, end = p.chain(i)
-            if p.char(j) == "." and p.bare[j + 1:p.chain(j + 1)[1]] in _ITERATES:
+            if p.char(j) == "." and p.bare[j + 1:p.chain(j + 1)[1]] in _ITERATES | {"get", "at", "first", "last"}:
                 found, end = "not_established", j
             n = p.after(end)
             if not (p.char(n) == "=" and p.char(n + 1) not in ("=", ">")) and p.char(n) != "(":
@@ -1673,6 +1870,8 @@ def _read_as(p: _Places, name: str) -> str:
                     return "option" if said[1] == "option" else "use"
                 opener = p.f.opener(start)
                 called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+                if said == ("mention", "comparison") and p.word_before(i) not in ("const", "define"):
+                    found = found or "compared"
                 if said == ("not_established", "argument") or p.word_before(start) in ("of", "in", "range") \
                         or called and p.segments(*called)[-1] in ("for", "foreach"):
                     found = "not_established"
@@ -1749,6 +1948,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
     for a name of eight letters or more, in another."""
     read: dict[str, str] = {}
     wanted: set[str] = set()
+    short: set[str] = set()
     for row, path, names in waits:
         p = places[path]
         said = {_read_as(p, n) and ("not_established" if _given_twice(p, n) else _read_as(p, n))   # type: ignore[arg-type]
@@ -1756,10 +1956,15 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
         _settle(row, said)
         if row["use"] != "use":
             wanted |= {n for n in names if len(n) >= 6}
-    if not wanted:
+            short |= {n for n in names if len(n) < 6}
+    if not wanted and not short:
         return
     for path in files_read:
         ext = pathname.suffix(path).lower()
+        if ext in (".vue", ".svelte", ".astro"):                                  # a component: its text shows who reads the name, not how
+            for n in _named_in("\n".join(lines_of(path) or []), wanted):
+                read[n] = max("not_established", read.get(n, ""), key=_READ.index)
+            continue
         if ext not in _LABEL_CODE:
             continue
         p = places.get(path)
@@ -1768,20 +1973,41 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
             if lines is None:
                 continue
             text = "\n".join(lines)
-            if not any(n in text for n in wanted):
+            if not any(n in text for n in wanted) and not any("." + n in text for n in short):
                 continue
             p = _Places(text, ext)
+        for n in short:
+            if not read.get(n) and _qualified(p, n):
+                read[n] = "not_established"                             # for w in a.words: a short name, written with its module's
         for n in wanted:
             if read.get(n) != "option" and n in p.bare:
                 said = _read_as(p, n)
-                if said and len(n) < 8:
+                if said and said != "compared" and len(n) < 8:
                     said = "not_established"                            # a short name may be another's
                 if said:
-                    read[n] = max(said, read.get(n, said), key=("not_established", "use", "option").index)
+                    read[n] = max(said, read.get(n, said), key=_READ.index)
     for row, _, names in waits:
         if row["use"] == "use":
             continue
         _settle(row, {read.get(n, "") for n in names})
+
+
+_READ = ("", "compared", "not_established", "use", "option")
+
+
+def _qualified(p: _Places, name: str) -> bool:
+    """Whether the file reads this name of another module: `a.words`, where `a` begins with a small letter."""
+    i = p.bare.find("." + name)
+    while i >= 0:
+        if p.char(i + 1 + len(name)) not in _WORD | {"("} and p.char(i - 1) in _WORD and p.word_before(i)[:1].islower() \
+                and p.word_before(i) not in ("self", "this") and p.char(p.after(i + 1 + len(name))) != "=":
+            return True
+        i = p.bare.find("." + name, i + 1)
+    return False
+
+
+def _named_in(text: str, names: set[str]) -> set[str]:
+    return names & set(_split(text))
 
 
 def _settle(row: dict[str, Any], said: set[str]) -> None:
@@ -1789,8 +2015,8 @@ def _settle(row: dict[str, Any], said: set[str]) -> None:
     names; only a setting (`algorithms=ALGS`) takes them all."""
     if "option" in said or "use" in said and row["use_reason"] in ("constant", "assigned"):
         row["use"], row["use_reason"] = "use", "constant_of_an_operation"
-    elif said - {""}:
-        row["use"], row["use_reason"] = "not_established", row["use_reason"]
+    elif said - {"", "compared"} or "compared" in said and row["use_reason"] == "constant" and row.get("evidence_kind") != "identifier":
+        row["use"], row["use_reason"] = "not_established", row["use_reason"]     # compared: the name chooses a branch
 
 
 def _only_defined(by_file: dict[str, list[tuple[str, dict[str, Any]]]]) -> None:

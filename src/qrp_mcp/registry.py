@@ -424,6 +424,11 @@ def _carried(name: str) -> tuple[tuple[str, str], ...]:
             else p) == family]
         if any(w in _SHORT for w in words) and not (upper & _CRYPTO_WORDS):
             continue
+        # The DES of NewTripleDESCipher and New3DESCipher (the part is New3) is triple DES's:
+        # `des.NewTripleDESCipher` was a use of DES as well.
+        if family == "DES" and all(before == "TRIPLE" or before.endswith("3") and before != "SHA3"
+                                   for before, p in zip(["", *parts], parts) if p in words):
+            family = "3DES"
         # DSS beside a signature is FIPS 186's (r, s) signature encoding, which DSA and ECDSA
         # share: pyca's encode_dss_signature, cryptography-kotlin's DssRawSignatureVerifier
         # (release R5; the import of Crypto.Signature.DSS names neither, as here). So is .NET's

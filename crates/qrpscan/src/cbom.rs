@@ -1764,11 +1764,14 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
         let said = dumps(&Value::Object(said_m.clone()), true, true);
         let plain = said_m.keys().all(|k| k == "key_exchange" || k == "included_by");
-        let link = if asset["protocol"].as_str() == Some("tls") && !truthy(asset.get("banned")) && plain {
+        let mut link = if asset["protocol"].as_str() == Some("tls") && !truthy(asset.get("banned")) && plain {
             link_for(links.get(&py_str(&asset["path"])), asset.get("version").and_then(Value::as_str))
         } else {
             Map::new()
         };
+        if truthy(asset.get("key_exchange")) {
+            link.shift_remove("groups"); // row 1058: the groups of the file are another server's
+        }
         let linked = if link.is_empty() { String::new() } else { dumps(&Value::Object(link), true, true) };
         let key = (py_str(&asset["protocol"]), asset.get("version").filter(|v| !v.is_null()).map(py_str), truthy(asset.get("banned")), said, linked);
         match by_protocol.iter_mut().find(|(k, _)| *k == key) {

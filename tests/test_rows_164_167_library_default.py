@@ -72,7 +72,8 @@ def test_setting_a_group_elsewhere_does_not_close_the_tls_line(tmp_path):
     (t / "groups.py").write_text('import ssl\nc = ssl.create_default_context()\n'
                                  'c.set_ecdh_curve("prime256v1")\n')
     after = scan_directory(t)
-    assert "key_exchange" not in after["tls_termination"]
+    # Row 1058: a group in groups.py settles nothing for server.py.
+    assert [x["path"] for x in after["tls_termination"]["key_exchange"]["not_settled"]] == ["server.py"]
     from qrp_mcp import baseline
 
     def ids(result):

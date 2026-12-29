@@ -59,8 +59,9 @@ def rust_scan(repo_path: Path, profile: str, settings: Any, baseline_doc: Any,
         return None                  # a core built without the module
     from .scan import _instrument_inputs
     try:
-        result = (qrpscan.scan_repo(str(repo_path), symmetric=True) if symmetric
-                  else qrpscan.scan_repo(str(repo_path)))
+        # Said either way: the core's own default is True since 0.63.0.
+        result = (qrpscan.scan_repo(str(repo_path), symmetric=symmetric)
+                  if getattr(qrpscan, "SYMMETRIC", False) else qrpscan.scan_repo(str(repo_path)))
     except (KeyboardInterrupt, SystemExit, GeneratorExit):
         raise
     except BaseException as exc:     # pyo3's PanicException is a BaseException, not an Exception

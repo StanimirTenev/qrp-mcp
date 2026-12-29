@@ -1297,6 +1297,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     tick(4, t0);
     let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
+    let findings = crate::rubypkey::digests(findings, ctx); // row 1056
     let findings = crate::rubypkey::calls(findings, ctx); // row 1018
     let findings = crate::keycalls::read(findings, ctx, |text| {
         let one = vec![text];

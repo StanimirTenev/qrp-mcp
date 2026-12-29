@@ -19,10 +19,13 @@ fn main() {
     let mut args = args;
     let subject_type = take_option(&mut args, "--subject-type");
     let subject_identifier = take_option(&mut args, "--subject-identifier");
-    // --symmetric: the module of symuse.rs beside the scan, as qrp-mcp takes it.
-    let symmetric = args.iter().position(|a| a == "--symmetric").map(|i| args.remove(i)).is_some();
-    if symmetric && !matches!(args.first().map(String::as_str), Some("scan" | "cbom")) {
-        eprintln!("qrpscan: --symmetric belongs to scan and cbom");
+    // The module of symuse.rs beside the scan: on, unless --no-symmetric; the last one said counts,
+    // as qrp-mcp takes them.
+    let said: Vec<String> = args.iter().filter(|a| *a == "--symmetric" || *a == "--no-symmetric").cloned().collect();
+    args.retain(|a| !said.contains(a));
+    let symmetric = said.last().is_none_or(|a| a == "--symmetric");
+    if !said.is_empty() && !matches!(args.first().map(String::as_str), Some("scan" | "cbom")) {
+        eprintln!("qrpscan: {} belongs to scan and cbom", said[0]);
         std::process::exit(2);
     }
     let subject = (subject_type.as_deref(), subject_identifier.as_deref());
@@ -50,7 +53,7 @@ fn main() {
     }
     let cbom = args.first().map(String::as_str) == Some("cbom");
     if !(cbom || args.first().map(String::as_str) == Some("scan")) || args.len() < 2 {
-        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed] [--symmetric]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
+        eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed] [--no-symmetric]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
         std::process::exit(2);
     }
     if let Some(refused) = not_taken(&args[2..]) {

@@ -448,7 +448,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
         crate::rows060::row_key_size_status(items);
     }
     // Row 1031: use or mention, one decision for every row; before confidence, which reads it.
-    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, root);
+    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, &r.skipped_files, root);
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);
@@ -499,7 +499,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
     if let Some(read) = doc["files_read"].as_array_mut() {
         read.retain(|p| !r.samples.iter().any(|s| s["path"] == *p));
     }
-    crate::tlsplaces::library_default_key_exchange(doc);
+    crate::tlsplaces::library_default_key_exchange(doc, root);
     crate::tlsplaces::authentication_not_read(doc, root);
     crate::tlsplaces::readiness_by_role(doc);
     doc["tls_listeners"] = crate::tlsplaces::tls_listeners(doc, root);

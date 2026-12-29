@@ -25,7 +25,7 @@
     "labelled": 1,
     "found": 1,
     "missed": 0,
-    "false": 1
+    "false": 0
    }
   },
   "config": {
@@ -165,8 +165,8 @@
   "ruby": {
    "hash": {
     "labelled": 1,
-    "found": 0,
-    "missed": 1,
+    "found": 1,
+    "missed": 0,
     "false": 0
    },
    "undetermined": {
@@ -263,10 +263,6 @@
   "rust/quiet.rs:1 ECDSA",
   "rust/quiet.rs:2 RSA"
  ],
- "missed": [
-  "ruby/seal.rb:13 MD5 hash"
- ],
- "false": [
-  ".github/workflows/release.yml:7 gpg_sign signature"
- ]
+ "missed": [],
+ "false": []
 }

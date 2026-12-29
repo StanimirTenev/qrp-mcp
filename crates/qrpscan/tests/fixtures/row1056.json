@@ -1,0 +1,407 @@
+{
+ "another_s_module": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": []
+  },
+  "text": "x = My::Digest::MD5.hexdigest(b)\ny = MyDigest::MD5.hexdigest(b)\n",
+  "want": []
+ },
+ "by_symbol": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "MD5",
+     "confidence": "high",
+     "confidence_basis": "call",
+     "description": "MD5 usage",
+     "evidence_kind": "call",
+     "excerpt": "x = Digest(:MD5).hexdigest(b)",
+     "in_test_code": false,
+     "line": 1,
+     "path": "a.rb",
+     "use": "use",
+     "use_reason": "argument_of_an_operation"
+    }
+   ]
+  },
+  "text": "x = Digest(:MD5).hexdigest(b)\n",
+  "want": [
+   [
+    "source_code",
+    1,
+    "MD5",
+    "call"
+   ]
+  ]
+ },
+ "comment_after": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          make dist  # later: gpg --detach-sign dist/app.tgz\n",
+  "want": []
+ },
+ "comment_after_twin": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "gpg --detach-sign dist/app.tgz  # signs the archive",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 6,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          gpg --detach-sign dist/app.tgz  # signs the archive\n",
+  "want": [
+   [
+    "ci_pipeline",
+    6,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "commented_command": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "gpg --detach-sign dist/app.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 7,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          # gpg --detach-sign dist/app.tgz\n          gpg --detach-sign dist/app.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    7,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "commented_step": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "- run: gpg --detach-sign b.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 5,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    steps:\n      # - run: gpg --detach-sign a.tgz\n      - run: gpg --detach-sign b.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    5,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "hash_in_a_string_of_two_lines": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "b # c\" && gpg --detach-sign a.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 7,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"a\n          b # c\" && gpg --detach-sign a.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    7,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "hash_in_a_word": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "gpg --output a#1.sig --detach-sign a.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 6,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          gpg --output a#1.sig --detach-sign a.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    6,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "hash_in_quotes": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "git log --format=\"# %s\" && gpg --detach-sign a.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 6,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          git log --format=\"# %s\" && gpg --detach-sign a.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    6,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
+ "in_a_comment": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": []
+  },
+  "text": "# Digest::MD5.hexdigest(b)\nx = 1\n",
+  "want": []
+ },
+ "in_a_string": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": []
+  },
+  "text": "x = 'Digest::MD5.hexdigest(b)'\n",
+  "want": []
+ },
+ "md5_hexdigest": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "MD5",
+     "confidence": "high",
+     "confidence_basis": "call",
+     "description": "MD5 usage",
+     "evidence_kind": "call",
+     "excerpt": "Digest::MD5.hexdigest(b)",
+     "in_test_code": false,
+     "line": 2,
+     "path": "a.rb",
+     "use": "use",
+     "use_reason": "operation"
+    }
+   ]
+  },
+  "text": "def f(b)\n  Digest::MD5.hexdigest(b)\nend\n",
+  "want": [
+   [
+    "source_code",
+    2,
+    "MD5",
+    "call"
+   ]
+  ]
+ },
+ "one_row_a_line": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "MD5",
+     "confidence": "high",
+     "confidence_basis": "call",
+     "description": "MD5 usage",
+     "evidence_kind": "call",
+     "excerpt": "x = [Digest::MD5.hexdigest(a), Digest::MD5.hexdigest(b)]",
+     "in_test_code": false,
+     "line": 1,
+     "path": "a.rb",
+     "use": "use",
+     "use_reason": "operation"
+    }
+   ]
+  },
+  "text": "x = [Digest::MD5.hexdigest(a), Digest::MD5.hexdigest(b)]\n",
+  "want": [
+   [
+    "source_code",
+    1,
+    "MD5",
+    "call"
+   ]
+  ]
+ },
+ "openssl_digest": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "MD5",
+     "confidence": "high",
+     "confidence_basis": "call",
+     "description": "MD5 usage",
+     "evidence_kind": "call",
+     "excerpt": "OpenSSL::Digest::MD5.hexdigest(b)",
+     "in_test_code": false,
+     "line": 2,
+     "path": "a.rb",
+     "use": "use",
+     "use_reason": "operation"
+    }
+   ]
+  },
+  "text": "def f(b)\n  OpenSSL::Digest::MD5.hexdigest(b)\nend\n",
+  "want": [
+   [
+    "source_code",
+    2,
+    "MD5",
+    "call"
+   ]
+  ]
+ },
+ "sha1_row_of_the_core_is_not_doubled": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "SHA1",
+     "confidence": "medium",
+     "confidence_basis": "declaration in code",
+     "description": "SHA-1 usage",
+     "evidence_kind": "declaration",
+     "excerpt": "Digest::SHA1.new << b",
+     "in_test_code": false,
+     "line": 2,
+     "path": "a.rb",
+     "use": "use",
+     "use_reason": "operation"
+    }
+   ]
+  },
+  "text": "def f(b)\n  Digest::SHA1.new << b\nend\n",
+  "want": [
+   [
+    "source_code",
+    2,
+    "SHA1",
+    "declaration"
+   ]
+  ]
+ },
+ "sha256_is_no_row": {
+  "file": "a.rb",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": []
+  },
+  "text": "x = Digest::SHA256.hexdigest(b)\n",
+  "want": []
+ },
+ "top_level": {
+  "file": "a.rake",
+  "rows": {
+   "ci_pipeline": [],
+   "source_code": [
+    {
+     "algorithm": "MD5",
+     "confidence": "high",
+     "confidence_basis": "call",
+     "description": "MD5 usage",
+     "evidence_kind": "call",
+     "excerpt": "x = ::Digest::MD5.base64digest(b)",
+     "in_test_code": false,
+     "line": 1,
+     "path": "a.rake",
+     "use": "not_established",
+     "use_reason": "unknown_function"
+    }
+   ]
+  },
+  "text": "x = ::Digest::MD5.base64digest(b)\n",
+  "want": [
+   [
+    "source_code",
+    1,
+    "MD5",
+    "call"
+   ]
+  ]
+ }
+}

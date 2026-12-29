@@ -42,9 +42,9 @@ fn to_py<'py>(py: Python<'py>, v: &Value) -> PyResult<Bound<'py, PyAny>> {
 
 /// scan_repo(path) -> dict: the scan result of the directory at `path`, as qrp-mcp 0.61.0's
 /// scan_directory(path) gives it (no profile but nist, no config file, no baseline).
-/// `symmetric=True` adds the `symmetric` section.
+/// With the `symmetric` section (hashes, ciphers, MACs, key derivation); `symmetric=False` leaves it out.
 #[pyfunction]
-#[pyo3(signature = (path, symmetric=false))]
+#[pyo3(signature = (path, symmetric=true))]
 fn scan_repo<'py>(py: Python<'py>, path: PathBuf, symmetric: bool) -> PyResult<Bound<'py, PyAny>> {
     let root = std::fs::canonicalize(&path).map_err(|e| PyOSError::new_err(format!("{}: {e}", path.display())))?;
     let root = PathBuf::from(root.to_string_lossy().trim_start_matches("\u{5c}\u{5c}?\u{5c}").to_string());

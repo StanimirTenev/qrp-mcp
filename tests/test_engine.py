@@ -44,11 +44,12 @@ def stub(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
     m = types.ModuleType("qrpscan")
     m.__version__ = "9.9.9"
     m.PORT_OF = f"qrp-mcp {__version__}"
+    m.SYMMETRIC = True          # the module of hashes and ciphers, on by default since 0.63.0
     m.calls = []
 
-    def scan_repo(path: str) -> dict:
+    def scan_repo(path: str, symmetric: bool = True) -> dict:
         m.calls.append(path)
-        result = copy.deepcopy(scan.scan_directory(path, settings=None))
+        result = copy.deepcopy(scan.scan_directory(path, settings=None, symmetric=symmetric))
         result["coverage"]["instrument"] = {"tool": "qrpscan", "version": m.__version__}
         return result
 
@@ -182,7 +183,7 @@ class _Panic(BaseException):
 
 def test_a_failing_rust_core_falls_back_to_python_and_says_so(tree, stub, monkeypatch, capsys):
     """Row 1009: qrpscan panicked on keycloak and wolfSSL and the scan failed with it."""
-    def panics(path: str) -> dict:
+    def panics(path: str, symmetric: bool = True) -> dict:
         stub.calls.append(path)
         raise _Panic("byte index 42 is not a char boundary")
     monkeypatch.setattr(stub, "scan_repo", panics)

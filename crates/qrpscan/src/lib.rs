@@ -46,6 +46,7 @@ pub mod jose;
 pub mod tlsclients;
 pub mod tlsnames;
 pub mod tlsplaces;
+pub mod tlsservers;
 mod tests2c;
 mod tests0591;
 mod tests060;
@@ -65,6 +66,8 @@ mod tests063_1031;
 mod tests063v;
 #[cfg(test)]
 mod tests063z;
+mod tests063b_1031;
+mod tests063b_1056;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

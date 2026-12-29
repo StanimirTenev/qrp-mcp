@@ -7747,6 +7747,8 @@
  "texts": {
   "LISTENERS_MEANING": "nginx server blocks that listen with ssl or quic, each with the key-exchange groups (ssl_ecdh_curve) and the certificates (ssl_certificate[_key]) set for it in the files read: what each server asks for, not what a connection gets (tls_termination.statement). A setting outside every server block of the same file is reported as set there; `include` is not followed and other terminators are not listed here",
   "LIBRARY_DEFAULT_KEY_EXCHANGE": "No TLS group or curve is set in the files read: the key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it.",
+  "LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART": "No TLS group or curve is set in the files read for the servers in `not_settled`: their key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it. The groups found are those of other servers.",
+  "KEY_EXCHANGE_NOT_SET_HERE": "library default, not resolved: no group is set for this server in the files read",
   "KEY_EXCHANGE_NOT_SET": "library default, not resolved: no group is set in the files read",
   "KEY_NOT_READ": "not determined: key not in the files read",
   "KEY_LOCATION_UNKNOWN": "not determined from the line",

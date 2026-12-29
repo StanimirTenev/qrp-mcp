@@ -494,8 +494,9 @@ recall or precision figure is cited here as current.
 ## Added in 0.46.0 to 0.49.0
 
 From 0.46.0 a TLS version a file pins is linked, in CycloneDX's own fields, to what the same file
-configures: the TLS groups in `protocolProperties.cryptoRefArray`, and the cipher suites in
-`protocolProperties.cipherSuites` by their IANA names, each pointing at the algorithms it names. A
+configures, in `protocolProperties.cipherSuites`: the cipher suites by their IANA names, each pointing
+at the algorithms it names, and (from 0.63.0; before that in `cryptoRefArray`) one entry under the
+version's name that points at the TLS groups. A
 reader that skips `qrp:` properties can resolve the key exchange of `TLS 1.3`
 ([details][docs-cbom]).
 
@@ -526,7 +527,7 @@ document (the tool itself still fetches nothing). The same hash says the copy is
 not that it is still in force: a later document that supersedes it is not seen (row 529)
 ([details][docs-gate-and-suppression]).
 
-Four of the mandates also date symmetric or hash algorithms, which the scan does not read:
+Four of the mandates also date symmetric or hash algorithms, which the mandate gate does not judge:
 `cnsa-2.0` (AES-256 and SHA-384/512, already required), `au-ism` (AES-128/192, SHA-224/256 and
 HMAC-SHA256 "will not be approved beyond 2030", for interoperability and maintainability reasons),
 `ca-cccs` and `nist-ir-8547` (the 112-bit tail by 2030). From 0.49.0 their blocks say
@@ -602,8 +603,8 @@ From 0.47.0 an RSA line that encrypts a named value with OAEP (`pub.encrypt(arch
 padding.OAEP(...))`, on one line or split over up to four) carries `wraps`: the value's name (masked below `--level full`), and, where the
 file assigns it once with `generate_key(bit_length=N)`, `os.urandom(n)`, `secrets.token_bytes(n)` or
 `get_random_bytes(n)`, `what: "symmetric key"` and its size -- a symmetric key is as safe as the key
-that wraps it. In the CBOM as `qrp:wraps`. AES itself is still not reported: symmetric cryptography
-is out of scope by design ([measurement][docs-measurement]).
+that wraps it. In the CBOM as `qrp:wraps`. From 0.63.0 the calls to AES itself are
+in the `symmetric` section ([measurement][docs-measurement]).
 ECIES and AES key wrap under a DH-derived key are not read.
 
 0.55.0, fields that are new in the output ([changelog](CHANGELOG.md)):
@@ -664,8 +665,10 @@ A **free inventory tool**, not a readiness assessment. It deliberately does not 
 - migration planning — a `replacement` names what a finding becomes, not when or in what order,
 - network or host scanning, or reading a system certificate store,
 - tracking change over time — `prove_closure` compares two scans you give it; nothing keeps a history,
-- symmetric cryptography, hashes and MACs, key derivation (PBKDF2, scrypt, Argon2, HKDF) or
-  random number generation as a finding (SecureRandom, DRBG, `os.urandom`, `secrets`, `math/rand`, a
+- a verdict on symmetric cryptography, hashes, MACs and key derivation: from 0.63.0 the library calls
+  that use them are listed in `symmetric` and in the CBOM (`--no-symmetric` leaves them out), and a
+  project's own implementation or wrapper is not read,
+- random number generation as a finding (SecureRandom, DRBG, `os.urandom`, `secrets`, `math/rand`, a
   remote entropy service) — out of scope by design: it reports the public-key cryptography a quantum
   computer would break. A file holding nothing else is read and gives no finding; the output says so
   in `coverage.claims.out_of_scope_by_design`. From 0.52.0 the generators the code calls

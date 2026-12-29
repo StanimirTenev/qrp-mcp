@@ -1,20 +1,25 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:be5ea65b-c21e-5f26-ba97-ae0ada4dcdb8",
+  "serialNumber": "urn:uuid:7a7dc84c-054e-542e-98a7-7949d5c01439",
   "version": 1,
   "metadata": {
     "timestamp": "2026-06-20T17:26:16+02:00",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "qrp-mcp",
-          "version": "0.47.0",
+          "version": "0.62.0",
           "properties": [
             {
               "name": "qrp:revision",
-              "value": "612e1502405def929a20650b0681cb059c42e77a (built from)"
+              "value": "52dd41902a41c623867149a651273fe5e594dd21"
             }
           ]
         }
@@ -25,74 +30,19 @@
       "bom-ref": "target:server-configs-nginx",
       "name": "server-configs-nginx",
       "version": "d2f2c3e2fac76f429adb738894499b8fb756d2f3"
-    }
+    },
+    "properties": [
+      {
+        "name": "qrp:summary:pqc_readiness",
+        "value": "classical_only"
+      },
+      {
+        "name": "qrp:summary:by_role",
+        "value": "{\"key_establishment\": {\"families\": [\"EC\", \"ECDH\", \"X25519\"], \"pqc_readiness\": \"classical_only\"}, \"signature\": {\"families\": [], \"pqc_readiness\": \"none_found\"}, \"role_not_determined\": []}"
+      }
+    ]
   },
   "components": [
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto:ec",
-      "name": "EC",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "unknown",
-          "nistQuantumSecurityLevel": 0
-        },
-        "oid": "1.2.840.10045.2.1"
-      },
-      "properties": [
-        {
-          "name": "qrp:classification",
-          "value": "classical_vulnerable"
-        },
-        {
-          "name": "qrp:quantum_vulnerable",
-          "value": "true"
-        },
-        {
-          "name": "qrp:key_size",
-          "value": "undetermined"
-        },
-        {
-          "name": "qrp:classical_status",
-          "value": "undetermined"
-        },
-        {
-          "name": "qrp:classical_status_source",
-          "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
-        },
-        {
-          "name": "qrp:confidence",
-          "value": "[\"low\", \"low\"]"
-        },
-        {
-          "name": "qrp:evidence_kind",
-          "value": "[\"comment\", \"comment\"]"
-        },
-        {
-          "name": "qrp:role",
-          "value": "[\"undetermined\", \"undetermined\"]"
-        },
-        {
-          "name": "qrp:operation",
-          "value": "[\"not read\", \"not read\"]"
-        }
-      ],
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "h5bp/tls/policy_balanced.conf",
-            "line": 8,
-            "additionalContext": "[comment][owners: @****/******-*******-***** per .github/CODEOWNERS:3] # (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****"
-          },
-          {
-            "location": "h5bp/tls/policy_strict.conf",
-            "line": 18,
-            "additionalContext": "[comment][owners: @****/******-*******-***** per .github/CODEOWNERS:3] # (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****"
-          }
-        ]
-      }
-    },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto:ec-p-256",
@@ -138,12 +88,190 @@
           "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
         },
         {
+          "name": "qrp:named_not_used",
+          "value": "[{\"location\": \"h5bp/tls/policy_balanced.conf\", \"line\": 8, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}, {\"location\": \"h5bp/tls/policy_strict.conf\", \"line\": 18, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}]"
+        },
+        {
+          "name": "qrp:named_not_used:count",
+          "value": "2"
+        },
+        {
           "name": "qrp:confidence",
           "value": "[\"high\"]"
         },
         {
           "name": "qrp:evidence_kind",
           "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
+        },
+        {
+          "name": "qrp:role",
+          "value": "[\"key_establishment\"]"
+        },
+        {
+          "name": "qrp:operation",
+          "value": "[\"not read\"]"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "h5bp/tls/policy_balanced.conf",
+            "line": 20,
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ec**_***** ******:**********:*ec******:*ec******;"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ec-p-384",
+      "name": "EC-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.10045.2.1"
+      },
+      "properties": [
+        {
+          "name": "qrp:classification",
+          "value": "classical_vulnerable"
+        },
+        {
+          "name": "qrp:quantum_vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "qrp:family",
+          "value": "EC"
+        },
+        {
+          "name": "qrp:key_size",
+          "value": "384"
+        },
+        {
+          "name": "qrp:classical_status",
+          "value": "meets_minimum_length"
+        },
+        {
+          "name": "qrp:classical_status_source",
+          "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+        },
+        {
+          "name": "qrp:named_not_used",
+          "value": "[{\"location\": \"h5bp/tls/policy_balanced.conf\", \"line\": 8, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}, {\"location\": \"h5bp/tls/policy_strict.conf\", \"line\": 18, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}]"
+        },
+        {
+          "name": "qrp:named_not_used:count",
+          "value": "2"
+        },
+        {
+          "name": "qrp:confidence",
+          "value": "[\"high\"]"
+        },
+        {
+          "name": "qrp:evidence_kind",
+          "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
+        },
+        {
+          "name": "qrp:role",
+          "value": "[\"key_establishment\"]"
+        },
+        {
+          "name": "qrp:operation",
+          "value": "[\"not read\"]"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "h5bp/tls/policy_balanced.conf",
+            "line": 20,
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ec**_***** ******:**********:*ec******:*ec******;"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ec-p-521",
+      "name": "EC-P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "521",
+          "curve": "P-521",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.10045.2.1"
+      },
+      "properties": [
+        {
+          "name": "qrp:classification",
+          "value": "classical_vulnerable"
+        },
+        {
+          "name": "qrp:quantum_vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "qrp:family",
+          "value": "EC"
+        },
+        {
+          "name": "qrp:key_size",
+          "value": "521"
+        },
+        {
+          "name": "qrp:classical_status",
+          "value": "meets_minimum_length"
+        },
+        {
+          "name": "qrp:classical_status_source",
+          "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+        },
+        {
+          "name": "qrp:named_not_used",
+          "value": "[{\"location\": \"h5bp/tls/policy_balanced.conf\", \"line\": 8, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}, {\"location\": \"h5bp/tls/policy_strict.conf\", \"line\": 18, \"rule\": \"comment\", \"context\": \"# (*) *** **** ****** (**********, *ec******, *ec******) *** ***** ** ** ****\", \"use_reason\": \"text\"}]"
+        },
+        {
+          "name": "qrp:named_not_used:count",
+          "value": "2"
+        },
+        {
+          "name": "qrp:confidence",
+          "value": "[\"high\"]"
+        },
+        {
+          "name": "qrp:evidence_kind",
+          "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         },
         {
           "name": "qrp:role",
@@ -201,12 +329,24 @@
           "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
         },
         {
+          "name": "qrp:named_not_used",
+          "value": "[{\"location\": \"h5bp/tls/policy_strict.conf\", \"line\": 21, \"rule\": \"comment\", \"context\": \"#     *** **** **** ** *** ********* `***_ecdh_*****` ***** ** *******\", \"use_reason\": \"text\"}]"
+        },
+        {
+          "name": "qrp:named_not_used:count",
+          "value": "1"
+        },
+        {
           "name": "qrp:confidence",
-          "value": "[\"high\", \"high\", \"low\", \"high\", \"medium\"]"
+          "value": "[\"high\", \"high\"]"
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"declaration\", \"configured_group+declaration\", \"comment\", \"declaration\", \"reference\"]"
+          "value": "[\"declaration\", \"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -217,24 +357,207 @@
             "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_******* *ECDH+********:*ECDH+***;"
           },
           {
-            "location": "h5bp/tls/policy_balanced.conf",
-            "line": 20,
-            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ecdh_***** ******:**********:*********:*********;"
-          },
-          {
-            "location": "h5bp/tls/policy_strict.conf",
-            "line": 21,
-            "additionalContext": "[comment][owners: @****/******-*******-***** per .github/CODEOWNERS:3] #     *** **** **** ** *** ********* `***_ecdh_*****` ***** ** *******"
-          },
-          {
             "location": "h5bp/tls/policy_strict.conf",
             "line": 44,
             "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_******* *ECDH+********:*ECDH+***;"
-          },
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh-p-256",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "256",
+          "curve": "P-256",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qrp:classification",
+          "value": "classical_vulnerable"
+        },
+        {
+          "name": "qrp:quantum_vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "qrp:family",
+          "value": "ECDH"
+        },
+        {
+          "name": "qrp:key_size",
+          "value": "256"
+        },
+        {
+          "name": "qrp:classical_status",
+          "value": "meets_minimum_length"
+        },
+        {
+          "name": "qrp:classical_status_source",
+          "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+        },
+        {
+          "name": "qrp:confidence",
+          "value": "[\"high\"]"
+        },
+        {
+          "name": "qrp:evidence_kind",
+          "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
           {
-            "location": "h5bp/tls/policy_strict.conf",
-            "line": 47,
-            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ecdh_***** ******;"
+            "location": "h5bp/tls/policy_balanced.conf",
+            "line": 20,
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ecdh_***** ******:**********:*********:*********;"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh-p-384",
+      "name": "ECDH-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qrp:classification",
+          "value": "classical_vulnerable"
+        },
+        {
+          "name": "qrp:quantum_vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "qrp:family",
+          "value": "ECDH"
+        },
+        {
+          "name": "qrp:key_size",
+          "value": "384"
+        },
+        {
+          "name": "qrp:classical_status",
+          "value": "meets_minimum_length"
+        },
+        {
+          "name": "qrp:classical_status_source",
+          "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+        },
+        {
+          "name": "qrp:confidence",
+          "value": "[\"high\"]"
+        },
+        {
+          "name": "qrp:evidence_kind",
+          "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "h5bp/tls/policy_balanced.conf",
+            "line": 20,
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ecdh_***** ******:**********:*********:*********;"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh-p-521",
+      "name": "ECDH-P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "521",
+          "curve": "P-521",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qrp:classification",
+          "value": "classical_vulnerable"
+        },
+        {
+          "name": "qrp:quantum_vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "qrp:family",
+          "value": "ECDH"
+        },
+        {
+          "name": "qrp:key_size",
+          "value": "521"
+        },
+        {
+          "name": "qrp:classical_status",
+          "value": "meets_minimum_length"
+        },
+        {
+          "name": "qrp:classical_status_source",
+          "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+        },
+        {
+          "name": "qrp:confidence",
+          "value": "[\"high\"]"
+        },
+        {
+          "name": "qrp:evidence_kind",
+          "value": "[\"declaration\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "h5bp/tls/policy_balanced.conf",
+            "line": 20,
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_ecdh_***** ******:**********:*********:*********;"
           }
         ]
       }
@@ -269,11 +592,15 @@
         },
         {
           "name": "qrp:confidence",
-          "value": "[\"high\", \"high\"]"
+          "value": "[\"high\", \"medium\"]"
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"configured_group+declaration\", \"configured_group+reference\"]"
+          "value": "[\"declaration\", \"reference\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -300,11 +627,16 @@
         "protocolProperties": {
           "type": "tls",
           "version": "TLSv1.2",
-          "cryptoRefArray": [
-            "tls-group:x25519-offered-alone",
-            "tls-group:prime256v1-offered-alone",
-            "tls-group:secp521r1-offered-alone",
-            "tls-group:secp384r1-offered-alone"
+          "cipherSuites": [
+            {
+              "name": "TLSv1.2",
+              "algorithms": [
+                "tls-group:x25519-offered-alone",
+                "tls-group:prime256v1-offered-alone",
+                "tls-group:secp521r1-offered-alone",
+                "tls-group:secp384r1-offered-alone"
+              ]
+            }
           ]
         }
       },
@@ -330,12 +662,32 @@
           "value": "same file: the groups and cipher suites set in the file that pins this version; which of them a connection negotiates is not stated by the files"
         },
         {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "x25519"
+        },
+        {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "secp256r1"
+        },
+        {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "secp521r1"
+        },
+        {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "secp384r1"
+        },
+        {
           "name": "qrp:confidence",
           "value": "[\"high\"]"
         },
         {
           "name": "qrp:evidence_kind",
           "value": "[\"configured_protocol\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -343,7 +695,7 @@
           {
             "location": "h5bp/tls/policy_balanced.conf",
             "line": 16,
-            "additionalContext": "***_********* *****.*;"
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_********* *****.*;"
           }
         ]
       }
@@ -357,8 +709,13 @@
         "protocolProperties": {
           "type": "tls",
           "version": "TLSv1.2",
-          "cryptoRefArray": [
-            "tls-group:x25519-offered-alone"
+          "cipherSuites": [
+            {
+              "name": "TLSv1.2",
+              "algorithms": [
+                "tls-group:x25519-offered-alone"
+              ]
+            }
           ]
         }
       },
@@ -384,12 +741,20 @@
           "value": "same file: the groups and cipher suites set in the file that pins this version; which of them a connection negotiates is not stated by the files"
         },
         {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "x25519"
+        },
+        {
           "name": "qrp:confidence",
           "value": "[\"high\"]"
         },
         {
           "name": "qrp:evidence_kind",
           "value": "[\"configured_protocol\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -397,7 +762,7 @@
           {
             "location": "h5bp/tls/policy_strict.conf",
             "line": 43,
-            "additionalContext": "***_********* *****.* *****.*;"
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_********* *****.* *****.*;"
           }
         ]
       }
@@ -411,8 +776,13 @@
         "protocolProperties": {
           "type": "tls",
           "version": "TLSv1.3",
-          "cryptoRefArray": [
-            "tls-group:x25519-offered-alone"
+          "cipherSuites": [
+            {
+              "name": "TLSv1.3",
+              "algorithms": [
+                "tls-group:x25519-offered-alone"
+              ]
+            }
           ]
         }
       },
@@ -438,12 +808,20 @@
           "value": "same file: the groups and cipher suites set in the file that pins this version; which of them a connection negotiates is not stated by the files"
         },
         {
+          "name": "pkic:profile:keyExchangeSupported",
+          "value": "x25519"
+        },
+        {
           "name": "qrp:confidence",
           "value": "[\"high\"]"
         },
         {
           "name": "qrp:evidence_kind",
           "value": "[\"configured_protocol\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -451,7 +829,7 @@
           {
             "location": "h5bp/tls/policy_strict.conf",
             "line": 43,
-            "additionalContext": "***_********* *****.* *****.*;"
+            "additionalContext": "[owners: @****/******-*******-***** per .github/CODEOWNERS:3] ***_********* *****.* *****.*;"
           }
         ]
       }
@@ -490,7 +868,11 @@
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"configured_group+declaration\"]"
+          "value": "[\"configured_group\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -537,7 +919,11 @@
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"configured_group+declaration\"]"
+          "value": "[\"configured_group\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -584,7 +970,11 @@
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"configured_group+declaration\"]"
+          "value": "[\"configured_group\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -631,7 +1021,11 @@
         },
         {
           "name": "qrp:evidence_kind",
-          "value": "[\"configured_group+declaration\", \"configured_group+reference\"]"
+          "value": "[\"configured_group\", \"configured_group\"]"
+        },
+        {
+          "name": "qrp:occurrence_evidence",
+          "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
         }
       ],
       "evidence": {
@@ -696,9 +1090,13 @@
     {
       "aggregate": "incomplete",
       "assemblies": [
-        "crypto:ec",
         "crypto:ec-p-256",
+        "crypto:ec-p-384",
+        "crypto:ec-p-521",
         "crypto:ecdh",
+        "crypto:ecdh-p-256",
+        "crypto:ecdh-p-384",
+        "crypto:ecdh-p-521",
         "crypto:x25519",
         "protocol:tlsv1-2-7908671d",
         "protocol:tlsv1-2-2f63c590",
@@ -717,11 +1115,11 @@
     },
     {
       "name": "qrp:coverage:instrument:version",
-      "value": "0.47.0"
+      "value": "0.62.0"
     },
     {
       "name": "qrp:coverage:instrument:revision",
-      "value": "612e1502405def929a20650b0681cb059c42e77a (built from)"
+      "value": "52dd41902a41c623867149a651273fe5e594dd21"
     },
     {
       "name": "qrp:coverage:instrument:source_commit:pinned",
@@ -729,23 +1127,15 @@
     },
     {
       "name": "qrp:coverage:instrument:source_commit:commit",
-      "value": "612e1502405def929a20650b0681cb059c42e77a"
+      "value": "52dd41902a41c623867149a651273fe5e594dd21"
     },
     {
       "name": "qrp:coverage:instrument:source_commit:dirty",
       "value": "false"
     },
     {
-      "name": "qrp:coverage:instrument:source_commit:basis",
-      "value": "built_from"
-    },
-    {
-      "name": "qrp:coverage:instrument:source_commit:meaning",
-      "value": "installed from a wheel built from this commit; the commit was recorded at build time, and the installed files were not compared with it"
-    },
-    {
       "name": "qrp:coverage:instrument:ruleset:algorithm_patterns",
-      "value": "289"
+      "value": "375"
     },
     {
       "name": "qrp:coverage:instrument:ruleset:iac_algorithm_patterns",
@@ -753,7 +1143,7 @@
     },
     {
       "name": "qrp:coverage:instrument:ruleset:signing_command_patterns",
-      "value": "17"
+      "value": "34"
     },
     {
       "name": "qrp:coverage:instrument:ruleset:certificate_oid_names",
@@ -765,7 +1155,7 @@
     },
     {
       "name": "qrp:coverage:instrument:ruleset:cipher_suite_components",
-      "value": "27"
+      "value": "38"
     },
     {
       "name": "qrp:coverage:instrument:ruleset:openssl3_fetch_names",
@@ -773,7 +1163,7 @@
     },
     {
       "name": "qrp:coverage:instrument:ruleset:jca_names",
-      "value": "54"
+      "value": "56"
     },
     {
       "name": "qrp:coverage:instrument:ruleset:tls_group_names",
@@ -797,7 +1187,7 @@
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:source",
-      "value": ".bash,.bat,.c,.cairo,.cc,.cjs,.cmake,.cmd,.cpp,.cs,.cts,.cxx,.fs,.fsx,.go,.groovy,.h,.hh,.hpp,.in,.inc,.java,.js,.jsx,.ksh,.kt,.kts,.mjs,.move,.mts,.php,.pl,.pm,.ps1,.psd1,.psm1,.py,.rb,.rs,.sc,.scala,.sh,.sol,.swift,.t,.ts,.tsx,.vb,.zsh"
+      "value": ".bash,.bat,.c,.cairo,.cc,.circom,.cjs,.cmake,.cmd,.cpp,.cs,.cts,.cxx,.fs,.fsx,.go,.groovy,.h,.hh,.hpp,.in,.inc,.java,.js,.jsx,.ksh,.kt,.kts,.mjs,.move,.mts,.php,.pl,.pm,.ps1,.psd1,.psm1,.py,.rake,.rb,.rs,.sc,.scala,.sh,.sol,.swift,.t,.ts,.tsx,.vb,.vy,.zsh"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:iac",
@@ -809,11 +1199,11 @@
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:config_filenames",
-      "value": "CMakeLists.txt,Caddyfile,Containerfile,Dockerfile,GNUmakefile,Kconfig,Makefile,authorized_keys,java.policy,java.security,known_hosts,krb5.conf,main.cf,makefile,master.cf,openid-configuration,ssh_config,sshd_config,ssl.conf"
+      "value": "CMakeLists.txt,Caddyfile,Containerfile,Dockerfile,GNUmakefile,Kconfig,Makefile,authorized_keys,go.work,java.policy,java.security,known_hosts,krb5.conf,main.cf,makefile,master.cf,openid-configuration,ssh_config,sshd_config,ssl.conf"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:config_filename_pattern",
-      "value": "^(?:Dockerfile|Containerfile|Kconfig)[-.][\\w.-]+$|^[\\w.-]+\\.(?:Dockerfile|Containerfile)$|^sdkconfig(?:\\.[\\w.-]+)?$|^[\\w.-]+_defconfig$|^java\\.security\\.[\\w.-]+$|^(?!.*\\.(?i:[0-9]|adoc|bash|bat|bz2|c|cairo|cc|cfg|cjs|cmake|cmd|cnf|conf|cpp|cs|cts|cxx|dts|dtsi|dtso|fs|fsx|go|gotmpl|groovy|gz|h|hcl|hh|hpp|htm|html|in|inc|inf|ini|its|java|js|json|jsx|ksh|kt|kts|markdown|md|mjs|mk|move|mqsc|mts|pdf|php|pl|pm|pod|properties|props|ps1|psd1|psm1|py|rb|reg|rs|rst|sc|scala|sh|sol|swift|t|targets|toml|tpl|ts|tsx|txt|vb|vcxproj|wxs|xz|zip|zone|zsh)$)(?:sshd|ssh)_config[-_.][\\w.-]+$|^[\\w.-]+\\.(?:sshd|ssh)_config$,^(?:web|app|machine|applicationhost)(?:\\.[\\w-]+)?\\.config$,^dsset-[\\w.-]+$|^db\\.[\\w.-]+$,^K[\\w.-]*\\+\\d{3}\\+\\d{5}\\.(?:key|private)$"
+      "value": "^(?:Dockerfile|Containerfile|Kconfig)[-.][\\w.-]+$|^[\\w.-]+\\.(?:Dockerfile|Containerfile)$|^sdkconfig(?:\\.[\\w.-]+)?$|^(?:[\\w.-]+_)?defconfig$|^\\.config$|^java\\.security\\.[\\w.-]+$|^(?!.*\\.(?i:[0-9]|adoc|bash|bat|bz2|c|cairo|cc|cfg|circom|cjs|cmake|cmd|cnf|conf|cpp|cs|cts|cxx|dts|dtsi|dtso|fs|fsx|go|gotmpl|groovy|gz|h|hcl|hh|hpp|htm|html|in|inc|inf|ini|its|java|js|json|jsx|ksh|kt|kts|markdown|md|mjs|mk|move|mqsc|mts|pdf|php|pl|pm|pod|properties|props|ps1|psd1|psm1|py|rake|rb|reg|rs|rst|sc|scala|sh|sol|swift|t|targets|toml|tpl|ts|tsx|txt|vb|vcxproj|vy|wxs|xz|zip|zone|zsh)$)(?:sshd|ssh)_config[-_.][\\w.-]+$|^[\\w.-]+\\.(?:sshd|ssh)_config$,^(?:web|app|machine|applicationhost)(?:\\.[\\w-]+)?\\.config$,^dsset-[\\w.-]+$|^db\\.[\\w.-]+$,^K[\\w.-]*\\+\\d{3}\\+\\d{5}\\.(?:key|private)$"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:config_when_a_zone_file",
@@ -822,6 +1212,10 @@
     {
       "name": "qrp:coverage:instrument:claimed_types:config_extensionless_in_directories",
       "value": "mods-available,mods-enabled,sites-available,sites-enabled"
+    },
+    {
+      "name": "qrp:coverage:instrument:claimed_types:config_crypto_policies",
+      "value": "crypto-policies/config,crypto-policies/**/*.pol,crypto-policies/**/*.pmod,crypto-policies/back-ends/*.config,crypto-policies/local.d/*.config"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:codeowners",
@@ -833,7 +1227,7 @@
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:certificate",
-      "value": ".asc,.cer,.cert,.crt,.csr,.der,.gpg,.jks,.key,.keyblock,.keystore,.p12,.p7b,.p7c,.pem,.pfx,.pgp,.pub,.snk,.vbprivk,.vbpubk"
+      "value": ".asc,.cer,.cert,.crl,.crt,.csr,.der,.gpg,.jks,.key,.keyblock,.keystore,.p12,.p7b,.p7c,.pem,.pfx,.pgp,.pub,.snk,.vbprivk,.vbpubk"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:key_byte_array_filename_pattern",
@@ -861,7 +1255,7 @@
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:manifest_filenames",
-      "value": "Cargo.lock,Cargo.toml,Directory.Packages.props,Gemfile,Gemfile.lock,Package.resolved,Pipfile,Pipfile.lock,build.gradle,build.gradle.kts,composer.json,composer.lock,go.mod,package-lock.json,package.json,packages.config,pnpm-lock.yaml,poetry.lock,pom.xml,pyproject.toml,requirements.txt,yarn.lock"
+      "value": "Cargo.lock,Cargo.toml,Directory.Packages.props,Gemfile,Gemfile.lock,Package.resolved,Pipfile,Pipfile.lock,build.gradle,build.gradle.kts,buildscript-gradle.lockfile,composer.json,composer.lock,go.mod,gradle.lockfile,package-lock.json,package.json,packages.config,pnpm-lock.yaml,poetry.lock,pom.xml,pyproject.toml,requirements.txt,setup.cfg,setup.py,yarn.lock"
     },
     {
       "name": "qrp:coverage:instrument:claimed_types:jinja_template",
@@ -924,6 +1318,10 @@
       "value": "venv"
     },
     {
+      "name": "qrp:coverage:instrument:engine",
+      "value": "python"
+    },
+    {
       "name": "qrp:coverage:corpus:target",
       "value": "server-configs-nginx"
     },
@@ -949,15 +1347,19 @@
     },
     {
       "name": "qrp:coverage:corpus:pinned_at:shallow",
-      "value": "false"
+      "value": "true"
     },
     {
       "name": "qrp:coverage:corpus:content_digest",
-      "value": "sha256:4014cfc06bb12044c9ca3ecce6029316b74e31523a04af0ea57e0cd418ae5084"
+      "value": "sha256:d6e1c0419bb916fd00195436910088615edec7e3514554f28e9fec6c668f7eb7"
     },
     {
       "name": "qrp:coverage:corpus:target_basis",
       "value": "the scanned folder's own name; its absolute path is not carried in the CBOM (it names the machine and differs between two places that hold one tree); it is in the scan result's coverage.corpus.target"
+    },
+    {
+      "name": "qrp:coverage:corpus:content_digest_basis",
+      "value": "over the files read with CRLF folded to LF, so one tree checked out with CRLF (Windows) and with LF gives one document; the digest over the raw bytes is in the scan result's coverage.corpus.content_digest"
     },
     {
       "name": "qrp:coverage:window",
@@ -965,11 +1367,11 @@
     },
     {
       "name": "qrp:coverage:scope:files_excluded_before_counting:total",
-      "value": "28"
+      "value": "97"
     },
     {
       "name": "qrp:coverage:scope:files_excluded_before_counting:by_directory:.git",
-      "value": "28"
+      "value": "97"
     },
     {
       "name": "qrp:coverage:scope:files_excluded_before_counting:directories",
@@ -1066,6 +1468,22 @@
     {
       "name": "qrp:coverage:claims:second_axis_not_claimed",
       "value": "whether what was present was found; NOT measurable by the instrument about itself, because a silent rule and an absent algorithm produce the same output. Only a control licenses a figure on this axis"
+    },
+    {
+      "name": "qrp:coverage:claims:out_of_scope_by_design:what:0",
+      "value": "random number generation as a finding (SecureRandom, DRBG, os.urandom, secrets, math/rand, a remote entropy service): the generators the code calls are listed in `randomness` as context, not findings (rows 531, 539), and the entropy behind them, the quality of a seed and the statistical quality of output are not read (randomness.not_read); os.urandom(n), secrets.token_bytes(n) and get_random_bytes(n) are read for one thing more, the size of a symmetric key an RSA key wraps"
+    },
+    {
+      "name": "qrp:coverage:claims:out_of_scope_by_design:what:1",
+      "value": "properties of the implementation: constant time, zeroization of secrets, side channels and the generated code a compiler makes from the source; a call to zeroize() or an inlining attribute is not read as one, and a build profile (opt-level, target) is not reported"
+    },
+    {
+      "name": "qrp:coverage:claims:out_of_scope_by_design:meaning",
+      "value": "not read: this instrument reports the public-key cryptography a cryptographically relevant quantum computer would break. A file that holds only these is read and gives no row; that is the scope, not a finding of absence"
+    },
+    {
+      "name": "qrp:coverage:claims:out_of_scope_by_design:mandates",
+      "value": "four --mandate documents date symmetric or hash algorithms (cnsa-2.0, au-ism, ca-cccs, nist-ir-8547); their block says symmetric: not_established"
     },
     {
       "name": "qrp:coverage:claims:control:held",
@@ -1281,11 +1699,11 @@
     },
     {
       "name": "qrp:coverage:confidence:occurrences:high",
-      "value": "13"
+      "value": "17"
     },
     {
       "name": "qrp:coverage:confidence:occurrences:medium",
-      "value": "2"
+      "value": "1"
     },
     {
       "name": "qrp:coverage:confidence:occurrences:low",
@@ -1349,11 +1767,23 @@
     },
     {
       "name": "qrp:findings_fingerprint:sha256",
-      "value": "efaeeeec2048349ac52feb9de26d7c2fbf8d5e4b820856d1737a1821a71bf91a"
+      "value": "12f60036eb6b6125c8f30b27a63b2accbc30c513ff36b416bc883f7fc29713bb"
     },
     {
       "name": "qrp:findings_fingerprint:format",
       "value": "qrp-mcp findings fingerprint 1"
+    },
+    {
+      "name": "qrp:ecosystems:not_attributed:count",
+      "value": "32"
+    },
+    {
+      "name": "qrp:ecosystems:not_attributed:paths",
+      "value": "[\".github/CODEOWNERS\", \".github/FUNDING.yml\", \".github/dependabot.yml\", \"h5bp/basic.conf\", \"h5bp/cross-origin/requests.conf\", \"h5bp/cross-origin/resource_timing.conf\", \"h5bp/errors/custom_errors.conf\", \"h5bp/location/security_file_access.conf\", \"h5bp/location/web_performance_filename-based_cache_busting.conf\", \"h5bp/location/web_performance_svgz-compression.conf\", \"h5bp/media_types/character_encodings.conf\", \"h5bp/media_types/media_types.conf\", \"h5bp/security/content-security-policy.conf\", \"h5bp/security/cross-origin-policy.conf\", \"h5bp/security/permissions-policy.conf\", \"h5bp/security/referrer-policy.conf\", \"h5bp/security/server_software_information.conf\", \"h5bp/security/strict-transport-security.conf\", \"h5bp/security/x-content-type-options.conf\", \"h5bp/security/x-frame-options.conf\", \"h5bp/tls/certificate_files.conf\", \"h5bp/tls/ocsp_stapling.conf\", \"h5bp/tls/policy_balanced.conf\", \"h5bp/tls/policy_strict.conf\", \"h5bp/tls/ssl_engine.conf\", \"h5bp/web_performance/cache-control.conf\", \"h5bp/web_performance/cache-file-descriptors.conf\", \"h5bp/web_performance/cache_expiration.conf\", \"h5bp/web_performance/compression.conf\", \"h5bp/web_performance/content_transformation.conf\", \"h5bp/web_performance/pre-compressed_content_brotli.conf\", \"h5bp/web_performance/pre-compressed_content_gzip.conf\"]"
+    },
+    {
+      "name": "qrp:ecosystems:not_attributed:meaning",
+      "value": "here we may miss: files read that no rule puts in an ecosystem (by suffix, manifest, configuration name or content, or key file), so no operation of theirs is in the closure catalogue; what the scan reports in them comes from its rules, never tested spelling by spelling. Context only: it does not affect the findings, their fingerprint, a gate or the exit code"
     },
     {
       "name": "qrp:chosen_outside_files:count",
@@ -1370,6 +1800,54 @@
     {
       "name": "qrp:evidence:ci_signing_commands",
       "value": "0"
+    },
+    {
+      "name": "qrp:randomness:calls",
+      "value": "[]"
+    },
+    {
+      "name": "qrp:randomness:places",
+      "value": "[]"
+    },
+    {
+      "name": "qrp:randomness:pqc_requirements",
+      "value": "[]"
+    },
+    {
+      "name": "qrp:randomness:pqc_requirements_meaning",
+      "value": "an ML-KEM or ML-DSA call row whose call draws randomness, with a generator row of any class in the same function or on the same line -- what `visible` means here; no library's RNG argument is parsed -- and the requirement FIPS 203 or FIPS 204 sets on that randomness, quoted with its section and page (printed page, then the PDF's). The requirement is named, not checked: the scan does not establish that a generator is an approved RBG or what its security strength is, and a `csprng` row is not shown to meet it. `operations` is read from the names called on the row's line or on the name that line assigns (keygen, encapsulate, sign), a heuristic on names; a row whose operation is not read that way, or reads as decapsulation, verification or a parameter name, names none. A seeded call (`_seeded`, `_derand`) is read as the operation it names, so an entry can still sit where the seed is not fresh. ML-KEM key generation and encapsulation get FIPS 203; ML-DSA key generation gets the seed 𝜉, signing the hedged rnd. One entry per function, family and parameter set, on its first row; `generators` names up to three, nearest first, and `generators_count` how many are in that function"
+    },
+    {
+      "name": "qrp:randomness:not_read",
+      "value": "[\"entropy at boot: whether the kernel's pool was initialised when the first key was made (getrandom(2) blocks until then unless GRND_NONBLOCK is given)\", \"entropy in a virtual machine or a container: what the host passes in, and a snapshot or clone that starts from the same generator state\", \"the quality of an HSM's or a PKCS#11 token's generator (SecureRandom `PKCS11`, a provider)\", \"a generator injected at run time: passed in as a parameter, by dependency injection, or named in a variable (SecureRandom.getInstance(name), EVP_RAND_fetch(ctx, name, ...)); the last are counted in counts.chosen_at_run_time\", \"a seed taken from configuration or the environment\", \"the statistical quality of any output\"]"
+    },
+    {
+      "name": "qrp:randomness:calls_seen",
+      "value": "0"
+    },
+    {
+      "name": "qrp:randomness:calls_classified",
+      "value": "0"
+    },
+    {
+      "name": "qrp:randomness:calls_seen_not_classified",
+      "value": "0"
+    },
+    {
+      "name": "qrp:randomness:chosen_at_run_time",
+      "value": "0"
+    },
+    {
+      "name": "qrp:symmetric:meaning",
+      "value": "each row is one place where a library name of the table, resolved through the file's own imports, stands where the program computes or selects with it; an import, a type, a comparison, a comment or a name in a sentence makes none. The digest inside a MAC or a key derivation is a parameter of that row. Not a list of findings: none of these is broken by a quantum computer the way a public key is"
+    },
+    {
+      "name": "qrp:symmetric:algorithm_not_established",
+      "value": "[]"
+    },
+    {
+      "name": "qrp:symmetric:not_read",
+      "value": "{\"languages_without_a_table\": {}, \"what\": \"a project's own wrapper functions (their body is read, their callers are not counted), an algorithm chosen at run time, libraries not in the table\"}"
     }
   ]
 }

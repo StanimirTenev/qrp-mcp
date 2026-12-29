@@ -71,7 +71,7 @@ def test_readme_what_it_is_not_says_it():
 def test_it_reaches_the_mcp_tools(tmp_path):
     from qrp_mcp.server import export_cbom, scan_repo
     (tmp_path / "rng.py").write_text(RNG)
-    assert "key derivation" in json.dumps(_claims(scan_repo(str(tmp_path))))
+    assert "key derivation" in json.dumps(_claims(scan_repo(str(tmp_path), symmetric=False)))
     bom = export_cbom(str(tmp_path))
     bom = bom.get("cbom", bom) if isinstance(bom, dict) else json.loads(bom)
     assert "out_of_scope_by_design" in json.dumps(bom)
