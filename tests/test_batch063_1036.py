@@ -4,6 +4,9 @@ read every file. One line per rule family here, 160 KB in; the two engines must 
 
 The whole operation catalogue was compared the same way for the report; it takes minutes."""
 import json
+import random
+import re
+import time
 
 import pytest
 
@@ -61,3 +64,38 @@ def test_control_a_long_line_naming_nothing_gives_nothing(tmp_path):
     (tmp_path / "x.js").write_text(FILL + "\n")
     r = scan_directory(tmp_path, rust=True)
     assert r["evidence"]["source_code"] == [] and r["coverage"]["scope"]["read_in_part"] == 0
+
+
+@pytest.mark.parametrize("rust", [False, True], ids=["python", "default"])
+def test_a_hex_blob_costs_its_size(tmp_path, rust):
+    """`\\w*algorithms` was tried from every digit of the blob: with the Rust engine's old limit
+    gone, both engines paid the square of its length."""
+    def seconds(n):
+        d = tmp_path / str(n)
+        d.mkdir()
+        (d / "a.js").write_text("0f" * n + " " + LINES["node.js"] + "\n")
+        t = time.perf_counter()
+        rows = scan_directory(d, rust=rust)["evidence"]["source_code"]
+        assert [r["algorithm"] for r in rows] == ["RSA"]
+        return time.perf_counter() - t
+    seconds(10)                                          # the rules compiled
+    small, large = seconds(15000), seconds(60000)
+    assert large < 9 * max(small, 0.25), (small, large)
+
+
+def test_an_algorithm_list_line_is_told_as_before():
+    from qrp_mcp import detectors
+    before = re.compile(
+        r"(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|"
+        r"PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms|"
+        r"Ciphers|MACs|SSLCipherSuite|SSLProtocol|ssl_ciphers|ssl_protocols|"
+        r"cipher[-_]?(?:list|suites?)|\w*[Aa]lgorithms)\s*[:=]?\s", re.IGNORECASE)
+    pieces = ["algorithms", "Algorithms", "Host", "KexAlgorithms", "Ciphers", "MACs", "0f", "a", "9",
+              "é", "ſ", "K", "_", "-", ".", ":", "=", " ", "\t", "cipher_suites"]
+    rng, hits = random.Random(1036), 0
+    for _ in range(40000):
+        text = "".join(rng.choice(pieces) for _ in range(rng.randint(1, 8)))
+        want = bool(before.search(text))
+        assert bool(detectors._ALGORITHM_LIST_LINE.search(text)) == want, text
+        hits += want
+    assert hits > 1000

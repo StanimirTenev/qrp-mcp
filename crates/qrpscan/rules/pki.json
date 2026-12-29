@@ -4621,7 +4621,7 @@
    "flags": ""
   },
   "algorithm_list_line": {
-   "pattern": "(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms|Ciphers|MACs|SSLCipherSuite|SSLProtocol|ssl_ciphers|ssl_protocols|cipher[-_]?(?:list|suites?)|\\w*[Aa]lgorithms)\\s*[:=]?\\s",
+   "pattern": "(?:(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms|Ciphers|MACs|SSLCipherSuite|SSLProtocol|ssl_ciphers|ssl_protocols|cipher[-_]?(?:list|suites?))|algorithms)\\s*[:=]?\\s",
    "flags": "i"
   },
   "condition_opener": {

@@ -3884,12 +3884,13 @@ _DENIAL_WORDS = re.compile(
     r"(?![a-z])")
 # Where a leading - or ! strikes an entry out rather than opening a command-line
 # flag. `openssl req -newkey rsa:2048` is a use; `HostKeyAlgorithms -ssh-rsa` is a
-# ban, and only the directive tells them apart.
+# ban, and only the directive tells them apart. `algorithms` ends any name, whatever is before it:
+# written `(?<![A-Za-z])\w*algorithms` it was tried from every digit of a hex blob (row 1036).
 _ALGORITHM_LIST_LINE = re.compile(
-    r"(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|"
+    r"(?:(?<![A-Za-z])(?:HostKeyAlgorithms|KexAlgorithms|PubkeyAcceptedAlgorithms|"
     r"PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms|"
     r"Ciphers|MACs|SSLCipherSuite|SSLProtocol|ssl_ciphers|ssl_protocols|"
-    r"cipher[-_]?(?:list|suites?)|\w*[Aa]lgorithms)\s*[:=]?\s", re.IGNORECASE)
+    r"cipher[-_]?(?:list|suites?))|algorithms)\s*[:=]?\s", re.IGNORECASE)
 
 
 # A block a condition opens -- `if (err === 'ERR_UNSUPPORTED') {`, `} catch
