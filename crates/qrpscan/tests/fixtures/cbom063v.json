@@ -698,32 +698,24 @@
        "value": "[\"a.go:3\"]"
       },
       {
-       "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"b.py\", \"line\": 1, \"rule\": \"mention\", \"context\": \"from pqcrypto.kem.ml_kem_768 import generate_keypair\", \"use_reason\": \"declaration\"}]"
-      },
-      {
-       "name": "qrp:named_not_used:count",
-       "value": "1"
-      },
-      {
        "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "value": "[\"high\", \"low\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
+       "value": "[\"call\", \"import\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}, {\"evidence_kind\": \"import\", \"provider\": \"pqcrypto\", \"use\": \"not_established\", \"use_reason\": \"consumer_not_seen\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\"]"
+       "value": "[\"not read\", \"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
@@ -732,6 +724,11 @@
         "location": "a.go",
         "line": 3,
         "additionalContext": "var k, _ = mlkem.GenerateKey768()"
+       },
+       {
+        "location": "b.py",
+        "line": 1,
+        "additionalContext": "[use: not_established] from pqcrypto.kem.ml_kem_768 import generate_keypair"
        }
       ]
      }
@@ -754,6 +751,27 @@
       {
        "name": "qrp:sha256_crlf_as_lf",
        "value": "be849c628d9e9eeeb87e651ed7c53de163fb992be87c1d266e91fb5652e7fe28"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.py",
+     "name": "b.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
       }
      ]
     }

@@ -421,7 +421,8 @@ fn why_named(item: &Value) -> Option<&str> {
     if of("build_state") == Some("off") {
         return Some("build_off");
     }
-    (matches!(of("offered"), Some("constant" | "declared_only")) && usage == Some("not_established")).then_some("unused_constant")
+    // The net of `unseen.rs` found what refers to the constant, or could not follow it: no "unused".
+    (matches!(of("offered"), Some("constant" | "declared_only")) && usage == Some("not_established") && of("use_reason") != Some(crate::unseen::REASON)).then_some("unused_constant")
 }
 
 /// `_NOT_A_USE`: a comment or a ban, which the scan itself does not count.

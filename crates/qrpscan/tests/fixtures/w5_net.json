@@ -1,0 +1,514 @@
+{
+ "a_use_beside_it": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#define MY_DIGEST EVP_sha1()\nint f(void) {\n    SHA1_Init(&c);\n    return run(MY_DIGEST);\n}\n"
+  },
+  "line": 1,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "comment": {
+  "family": "RSA",
+  "files": {
+   "a.py": "# k = RSA.generate(2048)\nrun(3)\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ],
+  "use": "mention"
+ },
+ "comparison": {
+  "family": "RSA",
+  "files": {
+   "a.py": "def f(k):\n    if k == 'ssh-rsa':\n        return 1\n"
+  },
+  "line": 2,
+  "path": "a.py",
+  "rows": [
+   [
+    "mention",
+    "comparison"
+   ]
+  ],
+  "use": "mention"
+ },
+ "constant_after_include": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <x.h>\n\nstatic const char *MY_ALG = \"ML-KEM-768\";\n\nint f(void) {\n    return pick(MY_ALG);\n}\n"
+  },
+  "line": 3,
+  "path": "a.c",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "constant_after_include_unread": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <x.h>\n\nstatic const char *MY_ALG = \"ML-KEM-768\";\n\nint f(void) {\n    return pick(OTHER);\n}\n"
+  },
+  "line": 3,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "constant_never_read": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#define MY_ALG \"ML-KEM-768\"\nint f(void) {\n    return 3;\n}\n"
+  },
+  "line": 1,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "constant"
+   ]
+  ],
+  "use": "mention"
+ },
+ "enum_entry_read": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "pub enum Kind {\n    Ed25519,\n}\nfn f() {\n    run(Kind::first());\n}\n"
+  },
+  "line": 2,
+  "path": "a.rs",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "enum_entry_unread": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "pub enum Kind {\n    Ed25519,\n}\n"
+  },
+  "line": 2,
+  "path": "a.rs",
+  "rows": [
+   [
+    "mention",
+    "type"
+   ]
+  ],
+  "use": "mention"
+ },
+ "enum_value_to_constructor": {
+  "family": "MD5",
+  "files": {
+   "A.java": "enum Choice {\n    WEAK(\"MD5\");\n    final String name;\n    Choice(String n) { name = n; }\n}\n"
+  },
+  "line": 2,
+  "path": "A.java",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_go_alias_unused": {
+  "family": "Ed25519",
+  "files": {
+   "a.go": "package a\n\nimport (\n\tkeys \"example.org/x/ed25519\"\n)\n\nfunc f() { other.Run() }\n"
+  },
+  "line": 4,
+  "path": "a.go",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "import_go_blank": {
+  "family": "Ed25519",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t_ \"example.org/x/ed25519\"\n)\n"
+  },
+  "line": 4,
+  "path": "a.go",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_java_compared": {
+  "family": "RSA",
+  "files": {
+   "A.java": "import java.security.interfaces.RSAPublicKey;\n\nclass A {\n  boolean f(Object k) {\n    return k instanceof RSAPublicKey;\n  }\n}\n"
+  },
+  "line": 1,
+  "path": "A.java",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "import_java_unused": {
+  "family": "RSA",
+  "files": {
+   "A.java": "import java.security.interfaces.RSAPublicKey;\n\nclass A {\n  void f(Object k) {\n    g(k);\n  }\n}\n"
+  },
+  "line": 1,
+  "path": "A.java",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "import_js": {
+  "family": "Ed25519",
+  "files": {
+   "a.js": "import { generateKeyPair as make, ed25519 as curve } from './keys.js';\nconst k = helper(curve);\n"
+  },
+  "line": 1,
+  "path": "a.js",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_js_unused": {
+  "family": "Ed25519",
+  "files": {
+   "a.js": "import { generateKeyPair as make, ed25519 as curve } from './keys.js';\nconst k = make(3);\n"
+  },
+  "line": 1,
+  "path": "a.js",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "import_py_alias": {
+  "family": "RSA",
+  "files": {
+   "a.py": "from Crypto.PublicKey import RSA as t\n\nt.run(3)\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_py_alias_unused": {
+  "family": "RSA",
+  "files": {
+   "a.py": "from Crypto.PublicKey import RSA as t\n\nrun(3)\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "import_py_star": {
+  "family": "RSA",
+  "files": {
+   "a.py": "from Crypto.PublicKey.RSA import *\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_rs": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "use mycrate::ed25519::{Maker, Other as Thing};\n\nfn f() {\n    Thing::go();\n}\n"
+  },
+  "line": 1,
+  "path": "a.rs",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_rs_pub": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "pub use mycrate::keys::Ed25519Thing;\n"
+  },
+  "line": 1,
+  "path": "a.rs",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_rs_two_families": {
+  "family": "EC",
+  "files": {
+   "a.rs": "use mycrate::ecdsa::Maker as Thing;\nuse mycrate::elliptic_curve::Other;\n\nfn f() {\n    Thing::go();\n    Other::go();\n}\n"
+  },
+  "line": 2,
+  "path": "a.rs",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "import_rs_unused": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "use mycrate::ed25519::{Maker, Other as Thing};\n\nfn f() {\n    Other::go();\n}\n"
+  },
+  "line": 1,
+  "path": "a.rs",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "left_out_of_the_build": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#if 0\n#define MY_DIGEST EVP_sha1()\nint x = run(MY_DIGEST);\n#endif\n"
+  },
+  "line": 2,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "passed_on"
+   ]
+  ],
+  "use": "mention"
+ },
+ "macro_of_a_call": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#define MY_DIGEST EVP_sha1()\nint f(void) {\n    return run(MY_DIGEST);\n}\n"
+  },
+  "line": 1,
+  "path": "a.c",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "macro_of_a_call_unread": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#define MY_DIGEST EVP_sha1()\nint f(void) {\n    return run(3);\n}\n"
+  },
+  "line": 1,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "macro_read_in_another_file": {
+  "family": "SHA1",
+  "files": {
+   "a.h": "#define MY_DIGEST EVP_sha1()\n",
+   "b.c": "#include \"a.h\"\nint f(void) {\n    return run(MY_DIGEST);\n}\n"
+  },
+  "line": 1,
+  "path": "a.h",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "macro_read_in_another_language": {
+  "family": "SHA1",
+  "files": {
+   "a.h": "#define MY_DIGEST EVP_sha1()\n",
+   "b.py": "run(MY_DIGEST)\n"
+  },
+  "line": 1,
+  "path": "a.h",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "use": "mention"
+ },
+ "table_c_read": {
+  "family": "RSA",
+  "files": {
+   "a.c": "static const char *names[] = {\n    \"ssh-rsa\",\n};\nint f(int i) {\n    return run(names[i]);\n}\n"
+  },
+  "line": 2,
+  "path": "a.c",
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "table_c_unread": {
+  "family": "RSA",
+  "files": {
+   "a.c": "static const char *names[] = {\n    \"ssh-rsa\",\n};\n"
+  },
+  "line": 2,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "table"
+   ]
+  ],
+  "use": "mention"
+ },
+ "table_go_unread": {
+  "family": "RSA",
+  "files": {
+   "a.go": "package a\n\nvar names = []string{\n\t\"ssh-rsa\",\n}\n"
+  },
+  "line": 4,
+  "path": "a.go",
+  "rows": [
+   [
+    "mention",
+    "table"
+   ]
+  ],
+  "use": "mention"
+ },
+ "table_py_read": {
+  "family": "RSA",
+  "files": {
+   "a.py": "NAMES = {\n    \"ssh-rsa\": 1,\n}\n\ndef f(k):\n    return run(NAMES)\n"
+  },
+  "line": 2,
+  "path": "a.py",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "table_py_unread": {
+  "family": "RSA",
+  "files": {
+   "a.py": "NAMES = {\n    \"ssh-rsa\": 1,\n}\n"
+  },
+  "line": 2,
+  "path": "a.py",
+  "rows": [
+   [
+    "mention",
+    "table"
+   ]
+  ],
+  "use": "mention"
+ },
+ "variant_rs_read": {
+  "family": "X25519",
+  "files": {
+   "a.rs": "pub enum PublicKey {\n    X25519(X25519PublicKey),\n}\nfn f(k: PublicKey) {\n    run(k);\n}\n"
+  },
+  "line": 2,
+  "path": "a.rs",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "use": "not_established"
+ },
+ "variant_rs_unread": {
+  "family": "X25519",
+  "files": {
+   "a.rs": "pub enum PublicKey {\n    X25519(X25519PublicKey),\n}\n"
+  },
+  "line": 2,
+  "path": "a.rs",
+  "rows": [
+   [
+    "mention",
+    "type"
+   ]
+  ],
+  "use": "mention"
+ }
+}

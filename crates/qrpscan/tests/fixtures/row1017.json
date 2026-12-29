@@ -1635,8 +1635,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "declared_only",
-    "use": "mention",
-    "use_reason": "constant",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -3976,8 +3976,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
-    "use_reason": "table",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -4033,8 +4033,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
-    "use_reason": "constant",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -4090,8 +4090,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
-    "use_reason": "table",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -4147,8 +4147,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
-    "use_reason": "table",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -4261,8 +4261,8 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
-    "use_reason": "table",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -5125,8 +5125,8 @@
     "parameter_set": "768",
     "build_state": "active",
     "offered": "constant",
-    "use": "mention",
-    "use_reason": "constant",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }

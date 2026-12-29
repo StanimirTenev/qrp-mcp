@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import notuse, pathname, rust_tests, tlsservers
+from . import notuse, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -524,6 +524,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                       if pathname.suffix(p).lower() in (".vue", ".svelte", ".astro")]
     result["use_counts"] = notuse.label(result["evidence"], (result.get("files_read") or []) + components_too,
                                         lambda rel: detectors._read_lines(repo_path / rel))
+    # A family only imported, defined or passed on in a file: its consumer was not seen.
+    unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [],
+                  lambda rel: detectors._read_lines(repo_path / rel))
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
     confidence.annotate(result["evidence"])

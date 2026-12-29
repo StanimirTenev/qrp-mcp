@@ -51,7 +51,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
+from . import baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse, unseen
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
@@ -738,7 +738,9 @@ def _why_named(item: dict[str, Any]) -> str | None:
             else kind if kind in _NOT_A_USE else "mention"
     if item.get("build_state") == "off":
         return "build_off"
-    if item.get("offered") in _UNUSED_CONSTANT and use == "not_established":
+    # The net of `unseen.py` found what refers to the constant, or could not follow it: no "unused".
+    if item.get("offered") in _UNUSED_CONSTANT and use == "not_established" \
+            and item.get("use_reason") != unseen.REASON:
         return "unused_constant"
     return None
 

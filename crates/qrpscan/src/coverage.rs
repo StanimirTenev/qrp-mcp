@@ -449,6 +449,8 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
     }
     // Row 1031: use or mention, one decision for every row; before confidence, which reads it.
     doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, &r.skipped_files, root);
+    // A family only imported, defined or passed on in a file: its consumer was not seen.
+    crate::unseen::settle(&mut evidence, &mut doc["use_counts"], files_read, root);
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);
