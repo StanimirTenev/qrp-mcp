@@ -117,11 +117,14 @@ fn key(body: &[u8]) -> Option<Key> {
 fn armour(raw: &[u8]) -> Vec<&[u8]> {
     let mut out = vec![];
     let mut pos = 0;
+    // The last END of each kind: a BEGIN after it is not searched for one (row 1037).
+    let last = [&b"PUBLIC KEY BLOCK"[..], b"PRIVATE KEY BLOCK", b"SIGNATURE"]
+        .map(|what| memchr::memmem::rfind(raw, &[b"-----END PGP ", what, b"-----"].concat()));
     while let Some(off) = memchr::memmem::find(&raw[pos..], b"-----BEGIN PGP ") {
         let start = pos + off;
         let rest = &raw[start + 15..];
         let mut matched = false;
-        for what in [&b"PUBLIC KEY BLOCK"[..], b"PRIVATE KEY BLOCK", b"SIGNATURE"] {
+        for (n, what) in [&b"PUBLIC KEY BLOCK"[..], b"PRIVATE KEY BLOCK", b"SIGNATURE"].into_iter().enumerate() {
             if rest.starts_with(what) && rest[what.len()..].starts_with(b"-----") {
                 let mut i = start + 15 + what.len() + 5;
                 if raw.get(i) == Some(&b'\r') {
@@ -131,6 +134,9 @@ fn armour(raw: &[u8]) -> Vec<&[u8]> {
                     continue;
                 }
                 i += 1;
+                if last[n].is_none_or(|at| at < i) {
+                    break;
+                }
                 let mut end = b"-----END PGP ".to_vec();
                 end.extend_from_slice(what);
                 end.extend_from_slice(b"-----");
@@ -320,12 +326,19 @@ pub fn embedded(rel_path: &str, raw: &[u8]) -> (Vec<Map<String, Value>>, Vec<Map
     let find = |from: usize, what: &[u8]| memchr::memmem::find(&raw[from..], what).map(|i| from + i);
     let (mut rows, mut secrets) = (vec![], vec![]);
     let mut pos = 0;
+    let places = crate::text::Lines::new(raw);
+    let kinds = [&b"PUBLIC"[..], b"PRIVATE"];
+    // The last END of each kind (row 1037).
+    let last = kinds.map(|what| memchr::memmem::rfind(raw, &[b"-----END PGP ", what, b" KEY BLOCK-----"].concat()));
     while let Some(start) = find(pos, b"-----BEGIN PGP ") {
         pos = start + 1;
-        for what in [&b"PUBLIC"[..], b"PRIVATE"] {
+        for (n, what) in kinds.into_iter().enumerate() {
             let open = [b"-----BEGIN PGP ", what, b" KEY BLOCK-----"].concat();
             let close = [b"-----END PGP ", what, b" KEY BLOCK-----"].concat();
             if !raw[start..].starts_with(&open) {
+                continue;
+            }
+            if last[n].is_none_or(|at| at < start + open.len()) {
                 continue;
             }
             let Some(end) = find(start + open.len(), &close) else { continue };
@@ -356,7 +369,7 @@ pub fn embedded(rel_path: &str, raw: &[u8]) -> (Vec<Map<String, Value>>, Vec<Map
             text.push(b'\n');
             text.extend_from_slice(&close);
             text.push(b'\n');
-            let line = raw[..start].iter().filter(|b| **b == b'\n').count() + 1;
+            let line = places.at(start);
             let (found, keys) = scan(rel_path, &text);
             for (from, to) in [(found, &mut rows), (keys, &mut secrets)] {
                 for mut item in from {

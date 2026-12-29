@@ -97,4 +97,28 @@ mod tests {
         assert_eq!(rows.iter().map(|r| (&r["line"], &r["algorithm"])).collect::<Vec<_>>(), [(&json!(1), &json!("RSA"))]);
         assert_eq!(doc["coverage"]["scope"]["read_in_part"], json!(0));
     }
+
+    #[test]
+    fn r1037_a_block_with_no_end_is_not_searched_for_one_each_time() {
+        // Growth, not speed: four times the input under eight times the time (quadratic is 16).
+        type Reader = fn(&str) -> usize;
+        let pem: Reader = |t| crate::certificates::pem_blocks(t).len();
+        let pgp: Reader = |t| crate::openpgp::embedded("a.c", t.as_bytes()).0.len();
+        for (unit, read) in [
+            ("-----BEGIN CERTIFICATE-----\nMIIB\n", pem),
+            ("-----BEGIN CERTIFICATE-----\nMIIB\n-----END OTHER-----\n", pem),
+            ("-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQEN\n", pgp),
+        ] {
+            let time = |n: usize| {
+                let text = unit.repeat(n);
+                let t = std::time::Instant::now();
+                assert_eq!(read(&text), 0);
+                t.elapsed().as_secs_f64()
+            };
+            let (small, large) = (time(20_000), time(80_000));
+            assert!(large < 8.0 * small.max(0.05), "{unit:?}: {small} {large}");
+        }
+        let closed = "-----BEGIN A-----\nx\n".repeat(3) + "-----BEGIN B-----\ny\n-----END B-----\n-----END A-----\n-----BEGIN B-----";
+        assert_eq!(crate::certificates::pem_blocks(&closed).iter().map(|b| b.label).collect::<Vec<_>>(), ["A"]);
+    }
 }

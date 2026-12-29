@@ -22,11 +22,12 @@ from __future__ import annotations
 import base64
 import re
 import os
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from .oids import COMPOSITE_ML_DSA
-from . import pathname
+from . import blocks, pathname
 
 # The extensions the material is kept under. .key and .pub are included because a
 # deployment writes them far more often than it writes .pem.
@@ -47,6 +48,13 @@ CERTIFICATE_EXTENSIONS = {
 _PEM_BLOCK = re.compile(
     r"-----BEGIN ([A-Z0-9 ]+?)-----(.*?)-----END \1-----", re.DOTALL,
 )
+_PEM_BEGIN = re.compile(r"(?=(?P<marker>-----BEGIN (?P<label>[A-Z0-9 ]+)-----))")
+_PEM_END = re.compile(r"(?=-----END (?P<label>[A-Z0-9 ]+)-----)")
+
+
+def pem_blocks(text: str) -> Iterator[re.Match]:
+    """`_PEM_BLOCK.finditer(text)` in one pass (row 1037)."""
+    return blocks.closed(_PEM_BLOCK, _PEM_BEGIN, _PEM_END, text)
 
 # What the PEM label alone tells you, before decoding anything. "PRIVATE KEY" on
 # its own does not name an algorithm; "RSA PRIVATE KEY" does.
@@ -276,11 +284,12 @@ def small_scalar_keys(rel_path: str, raw: bytes,
     `checked` gets this path once per point compared, so the bound can be stated where
     nothing was found (ZA-OPRAVYANE row 154)."""
     text = decode_text(raw)
+    line_of = blocks.line_finder(text)
     blobs: list[tuple[bytes, int]] = []
-    for match in _PEM_BLOCK.finditer(text):
+    for match in pem_blocks(text):
         try:
             blobs.append((base64.b64decode(match.group(2), validate=False),
-                          text.count("\n", 0, match.start()) + 1))
+                          line_of(match.start())))
         except (ValueError, TypeError):
             continue
     for line_no, line in enumerate(text.splitlines(), start=1):
@@ -1151,14 +1160,15 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
         problems.append({"path": rel_path, "line": line, "label": label, "reason": reason})
 
     text = decode_text(raw)
-    blocks = list(_PEM_BLOCK.finditer(text))
-    for n, match in enumerate(blocks):
+    line_of = blocks.line_finder(text)
+    pem = list(pem_blocks(text))
+    for n, match in enumerate(pem):
         label = match.group(1).strip()
         if _NOT_A_BODY.search(_bare_body(match.group(2))):
             # The two markers as separate strings in code (`startswith("-----BEGIN ...")` and
             # `endswith("-----END ...")`): what lies between is code, not a block (row 301).
             continue
-        line = text.count("\n", 0, match.start()) + 1
+        line = line_of(match.start())
         if label in _CERTIFICATE_LABELS or label == "PKCS7":
             try:
                 body = base64.b64decode(_bare_body(match.group(2)), validate=False)
@@ -1206,8 +1216,8 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             inner = base64.b64decode(body + "=" * (-len(body) % 4), validate=True)
         except Exception:  # noqa: BLE001 -- not base64 after all
             continue
-        line = text.count("\n", 0, run.start()) + 1
-        for match in _PEM_BLOCK.finditer(decode_text(inner)):
+        line = line_of(run.start())
+        for match in pem_blocks(decode_text(inner)):
             label = match.group(1).strip()
             if label not in _CERTIFICATE_LABELS:
                 continue
@@ -1236,7 +1246,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
             add(raw.count(b"\n", 0, m.start()) + 1, "a certificate written as a C byte array (DER)",
                 "DER", found)
 
-    if not blocks and not text.lstrip().startswith("-----BEGIN"):
+    if not pem and not text.lstrip().startswith("-----BEGIN"):
         suffix = os.path.splitext(rel_path)[1].lower()
         if raw[:4] in _JKS_MAGIC:
             problem(1, "JKS", "format_not_parsed")
@@ -1384,7 +1394,7 @@ def key_in_source(lines: list[str], index: int) -> dict[str, Any]:
         pieces.append(piece.replace("\\r", "").replace("\\n", "\n"))
         if "-----END" in piece:
             break
-    match = _PEM_BLOCK.search("\n".join(pieces))
+    match = next(pem_blocks("\n".join(pieces)), None)
     if not match or not _PRIVATE_KEY_LABEL.search(match.group(1)):
         return {}
     label, body = match.group(1), re.sub(r"\s+", "", match.group(2))
@@ -1402,6 +1412,9 @@ def key_in_source(lines: list[str], index: int) -> dict[str, Any]:
 # each a uint32 bit count and its bytes.
 _SSHCOM_BLOCK = re.compile(r"^---- BEGIN SSH2 ENCRYPTED PRIVATE KEY ----[ \t\r]*\n(.*?)"
                            r"^---- END SSH2 ENCRYPTED PRIVATE KEY ----", re.M | re.S)
+_SSHCOM_BEGIN = re.compile(r"(?=(?P<marker>^---- BEGIN SSH2 (?P<label>ENCRYPTED PRIVATE KEY) ----"
+                           r"[ \t\r]*\n))", re.M)
+_SSHCOM_END = re.compile(r"(?=^---- END SSH2 (?P<label>ENCRYPTED PRIVATE KEY) ----)", re.M)
 _SSHCOM_MAGIC = 0x3F6FF9EB
 _SSHCOM_FAMILIES = {"if-modn": "RSA", "dl-modp": "DSA"}
 
@@ -1412,6 +1425,9 @@ _SSHCOM_FAMILIES = {"if-modn": "RSA", "dl-modp": "DSA"}
 # string e and string n (RFC 4253 6.6).
 _SSH2_PUBLIC_BLOCK = re.compile(r"^---- BEGIN SSH2 PUBLIC KEY ----[ \t\r]*\n(.*?)"
                                 r"^---- END SSH2 PUBLIC KEY ----", re.M | re.S)
+_SSH2_PUBLIC_BEGIN = re.compile(r"(?=(?P<marker>^---- BEGIN SSH2 (?P<label>PUBLIC KEY) ----"
+                                r"[ \t\r]*\n))", re.M)
+_SSH2_PUBLIC_END = re.compile(r"(?=^---- END SSH2 (?P<label>PUBLIC KEY) ----)", re.M)
 
 
 def _ssh2_public_key_fields(body: str) -> dict[str, Any]:
@@ -1550,12 +1566,13 @@ def scan_certificate_file(path: Path, rel_path: str,
     # What `cryptography` read (release C). A block it parsed as certificates is reported
     # from the parse, at its own line, and kept out of the identifier walk below.
     material = _material_once(rel_path, raw)
+    line_of = blocks.line_finder(text)
     found_blocks = False
 
-    for n, match in enumerate(_PEM_BLOCK.finditer(text)):
+    for n, match in enumerate(pem_blocks(text)):
         found_blocks = True
         label = match.group(1).strip()
-        line_no = text.count("\n", 0, match.start()) + 1
+        line_no = line_of(match.start())
         if n in material["parsed_blocks"]:
             continue
 
@@ -1603,9 +1620,9 @@ def scan_certificate_file(path: Path, rel_path: str,
         if line_no in material["public_keys"]:
             parsed_public_blobs[len(blobs) - 1] = line_no
 
-    for match in _SSHCOM_BLOCK.finditer(text):
+    for match in blocks.closed(_SSHCOM_BLOCK, _SSHCOM_BEGIN, _SSHCOM_END, text):
         found_blocks = True
-        line_no = text.count("\n", 0, match.start()) + 1
+        line_no = line_of(match.start())
         fields = _sshcom_key_fields(match.group(1))
         keys.append({"path": rel_path, "line": line_no, "type": "SSH2 ENCRYPTED PRIVATE KEY",
                      "description": "private key material in an ssh.com SSH2 private key block",
@@ -1617,9 +1634,10 @@ def scan_certificate_file(path: Path, rel_path: str,
             if "key_size" in fields and algorithms and algorithms[-1]["algorithm"] == family:
                 algorithms[-1]["key_size"] = fields["key_size"]
 
-    for match in _SSH2_PUBLIC_BLOCK.finditer(text):
+    for match in blocks.closed(_SSH2_PUBLIC_BLOCK, _SSH2_PUBLIC_BEGIN,
+                               _SSH2_PUBLIC_END, text):
         found_blocks = True
-        line_no = text.count("\n", 0, match.start()) + 1
+        line_no = line_of(match.start())
         fields = _ssh2_public_key_fields(match.group(1))
         family = fields.get("key_algorithm")
         if family:

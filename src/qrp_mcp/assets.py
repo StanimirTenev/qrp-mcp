@@ -33,7 +33,7 @@ import re
 import warnings
 from pathlib import Path
 from typing import Any
-from . import pathname
+from . import blocks, pathname
 
 # ecosystem -> package name -> the classical families it implements
 DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
@@ -1636,21 +1636,28 @@ def scan_tls_listeners(rel_path: str, lines: list[str]) -> list[dict[str, Any]]:
 ANDROID_NSC_MARKER = b"<network-security-config"
 _XML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _NSC_PIN_SET = re.compile(r"<pin-set\b([^>]*)>(.*?)</pin-set\s*>", re.S)
+_NSC_PIN_SET_END = re.compile(r"</pin-set\s*>")
 _NSC_PIN = re.compile(r"<pin\b[^>]*?\bdigest\s*=\s*[\"']([^\"']+)[\"']")
 _NSC_EXPIRATION = re.compile(r"\bexpiration\s*=\s*[\"']([^\"']+)[\"']")
 NSC_CERTIFICATES = re.compile(r"<certificates\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']")
 
 
 def _without_xml_comments(lines: list[str]) -> str:
-    return _XML_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), "\n".join(lines))
+    text = "\n".join(lines)
+    # Up to the last `-->`: a comment that never closes is looked for once, not once per `<!--`.
+    end = text.rfind("-->") + 3 if "-->" in text else 0
+    return _XML_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text[:end]) + text[end:]
 
 
 def android_pins(lines: list[str]) -> list[dict[str, Any]]:
     """A protocols row for each <pin-set> of a network security configuration."""
     text = _without_xml_comments(lines)
     out: list[dict[str, Any]] = []
-    for m in _NSC_PIN_SET.finditer(text):
-        line = text.count("\n", 0, m.start()) + 1
+    # Up to the last </pin-set>, for the same reason (row 1037).
+    end = max((m.end() for m in _NSC_PIN_SET_END.finditer(text)), default=0)
+    line_of = blocks.line_finder(text)
+    for m in _NSC_PIN_SET.finditer(text, 0, end):
+        line = line_of(m.start())
         digests = _NSC_PIN.findall(m.group(2))
         expiration = _NSC_EXPIRATION.search(m.group(1))
         digest = ", ".join(sorted(set(digests))) or None
@@ -1672,7 +1679,8 @@ def android_pins(lines: list[str]) -> list[dict[str, Any]]:
 def android_trust_anchors(lines: list[str]) -> list[tuple[int, str]]:
     """(line, src) for each <certificates src> of a network security configuration."""
     text = _without_xml_comments(lines)
-    return [(text.count("\n", 0, m.start()) + 1, m.group(1))
+    line_of = blocks.line_finder(text)
+    return [(line_of(m.start()), m.group(1))
             for m in NSC_CERTIFICATES.finditer(text)]
 
 

@@ -25,6 +25,8 @@ import base64
 import re
 from typing import Any
 
+from . import blocks
+
 KEY_EXTENSIONS = {".asc", ".gpg", ".pgp"}
 _KEY_TAGS = {5: "secret key", 6: "public key", 7: "secret subkey", 14: "public subkey"}
 _ALGORITHMS = {1: "RSA", 2: "RSA", 3: "RSA", 16: "ElGamal", 17: "DSA", 18: "ECDH",
@@ -39,6 +41,9 @@ _CURVES = {bytes.fromhex("2A8648CE3D030107"): ("P-256", 256),
            bytes.fromhex("2B060104019755010501"): ("Curve25519", None)}
 _ARMOR = re.compile(rb"-----BEGIN PGP (PUBLIC KEY BLOCK|PRIVATE KEY BLOCK|SIGNATURE)-----\r?\n(.*?)"
                     rb"-----END PGP \1-----", re.S)
+_ARMOR_BEGIN = re.compile(rb"(?=(?P<marker>-----BEGIN PGP (?P<label>PUBLIC KEY BLOCK|PRIVATE KEY BLOCK|"
+                          rb"SIGNATURE)-----\r?\n))")
+_ARMOR_END = re.compile(rb"(?=-----END PGP (?P<label>PUBLIC KEY BLOCK|PRIVATE KEY BLOCK|SIGNATURE)-----)")
 # Signatures (packet type 2), 5.2.3: "A 1-octet version number. This is 4 for version 4
 # signatures and 6 for version 6 signatures.", "A 1-octet Signature Type ID.", "A 1-octet
 # public key algorithm.", "A 1-octet hash algorithm." 9.5: hash 1 MD5, 2 SHA-1, 3 RIPEMD-160,
@@ -114,7 +119,7 @@ def keys(raw: bytes) -> list[dict[str, Any]] | None:
     """The keys of an OpenPGP file, armored or binary; None when it does not decode."""
     blobs = []
     if b"-----BEGIN PGP" in raw:
-        for match in _ARMOR.finditer(raw):
+        for match in blocks.closed(_ARMOR, _ARMOR_BEGIN, _ARMOR_END, raw):
             parts = re.split(rb"\r?\n[ \t]*\r?\n", match.group(2), maxsplit=1)
             text = parts[-1]                # after the armor headers and their blank line
             body = b"".join(line.strip() for line in text.splitlines()
@@ -185,6 +190,8 @@ def scan(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]], list[dict[str
 # its server keys in `.key` files), and one written in code is the same block in a string. RFC 9580,
 # 6.2: "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----BEGIN PGP PRIVATE KEY BLOCK-----".
 _KEY_BLOCK = re.compile(rb"-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----(.*?)-----END PGP \1 KEY BLOCK-----", re.S)
+_KEY_BEGIN = re.compile(rb"(?=(?P<marker>-----BEGIN PGP (?P<label>PUBLIC|PRIVATE) KEY BLOCK-----))")
+_KEY_END = re.compile(rb"(?=-----END PGP (?P<label>PUBLIC|PRIVATE) KEY BLOCK-----)")
 _QUOTED_LINE = re.compile(rb"^\s*[\"'](.*?)[\"']\s*[+.,;\\]*\s*$")
 
 
@@ -197,14 +204,15 @@ def embedded(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]], list[dict
     """`scan` of each armored key block written inside another file, on the line it opens."""
     rows: list[dict[str, Any]] = []
     secrets: list[dict[str, Any]] = []
-    for m in _KEY_BLOCK.finditer(raw):
+    line_of = blocks.line_finder(raw)
+    for m in blocks.closed(_KEY_BLOCK, _KEY_BEGIN, _KEY_END, raw):
         body = m.group(2).replace(b"\\r", b"").replace(b"\\n", b"\n")
         lines = [q.group(1) if (q := _QUOTED_LINE.match(line)) else line.strip() for line in body.split(b"\n")]
         lines = [x for x in lines if x not in (b'"', b"'")]     # what is left of a quoted BEGIN or END
         kind = m.group(1) + b" KEY BLOCK-----\n"
         found = scan(rel_path, b"-----BEGIN PGP " + kind + b"\n".join(lines[1:]).rstrip() + b"\n-----END PGP " + kind)
         for item in (*found[0], *found[1]):
-            item["line"] = raw.count(b"\n", 0, m.start()) + 1
+            item["line"] = line_of(m.start())
         rows += found[0]
         secrets += found[1]
     return rows, secrets

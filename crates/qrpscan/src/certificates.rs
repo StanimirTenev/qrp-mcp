@@ -154,25 +154,38 @@ pub struct PemMatch<'a> {
     pub body: &'a str,
 }
 
+/// A PEM label at `at`: its end, where `-----` follows it.
+fn pem_label(bytes: &[u8], at: usize) -> Option<usize> {
+    let n = bytes[at..].iter().take_while(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || **b == b' ').count();
+    (n > 0 && bytes[at + n..].starts_with(b"-----")).then_some(at + n)
+}
+
 /// `_PEM_BLOCK.finditer`: `-----BEGIN ([A-Z0-9 ]+?)-----(.*?)-----END \1-----`, DOTALL.
 pub fn pem_blocks(text: &str) -> Vec<PemMatch<'_>> {
     let mut out = vec![];
     let mut pos = 0;
+    let bytes = text.as_bytes();
+    // Where the last END of each label is: a BEGIN with none after it is not searched for one, or
+    // a file of BEGIN lines costs their number times its size (row 1037).
+    let mut last: std::collections::HashMap<&str, usize> = Default::default();
+    if text.contains("-----BEGIN ") {
+        for at in memchr::memmem::find_iter(bytes, "-----END ") {
+            if let Some(end) = pem_label(bytes, at + 9) {
+                last.insert(&text[at + 9..end], at);
+            }
+        }
+    }
     while let Some(off) = text[pos..].find("-----BEGIN ") {
         let start = pos + off;
         let label_start = start + 11;
-        let bytes = text.as_bytes();
-        let mut i = label_start;
-        while i < bytes.len() && (bytes[i].is_ascii_uppercase() || bytes[i].is_ascii_digit() || bytes[i] == b' ') {
-            i += 1;
-        }
         // The label is the run up to the first character outside the class (`-` is outside
         // it), and the lazy `+?` can only end there.
-        if i > label_start && text[i..].starts_with("-----") {
+        if let Some(i) = pem_label(bytes, label_start) {
             let label = &text[label_start..i];
             let body_start = i + 5;
             let end_marker = format!("-----END {label}-----");
-            if let Some(e) = text[body_start..].find(&end_marker) {
+            let closed = last.get(label).is_some_and(|at| *at >= body_start);
+            if let Some(e) = closed.then(|| text[body_start..].find(&end_marker)).flatten() {
                 let end = body_start + e + end_marker.len();
                 out.push(PemMatch { start, end, label, body: &text[body_start..body_start + e] });
                 pos = end;
@@ -182,10 +195,6 @@ pub fn pem_blocks(text: &str) -> Vec<PemMatch<'_>> {
         pos = start + 1;
     }
     out
-}
-
-fn line_at(text: &str, offset: usize) -> usize {
-    memchr::memchr_iter(b'\n', &text.as_bytes()[..offset]).count() + 1
 }
 
 fn line_at_bytes(raw: &[u8], offset: usize) -> usize {
@@ -859,13 +868,14 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
     };
     let text = decode_text(raw);
     let blocks = pem_blocks(&text);
+    let places = crate::text::Lines::new(text.as_bytes());
     for (n, b) in blocks.iter().enumerate() {
         let label = py_strip(b.label);
         let bare = bare_body(b.body);
         if not_a_body(&bare) {
             continue;
         }
-        let line = line_at(&text, b.start);
+        let line = places.at(b.start);
         if CERTIFICATE_LABELS.contains(&label) || label == "PKCS7" {
             let body = b64decode(&bare);
             let found = body.as_ref().and_then(|body| {
@@ -908,7 +918,7 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
     for (start, body) in base64_pem_runs(&text) {
         let padded = format!("{body}{}", "=".repeat((4 - body.len() % 4) % 4));
         let Some(inner) = b64decode_strict(padded.as_bytes()) else { continue };
-        let line = line_at(&text, start);
+        let line = places.at(start);
         let inner_text = decode_text(&inner);
         for b in pem_blocks(&inner_text) {
             let label = py_strip(b.label);
@@ -1091,10 +1101,11 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
         r
     };
 
+    let places = crate::text::Lines::new(text.as_bytes());
     for (n, b) in pem_blocks(&text).iter().enumerate() {
         found_blocks = true;
         let label = py_strip(b.label);
-        let line_no = line_at(&text, b.start);
+        let line_no = places.at(b.start);
         if material.parsed_blocks.contains(&n) {
             continue;
         }
@@ -1153,7 +1164,7 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
 
     for (start, body) in sshcom_blocks(&text) {
         found_blocks = true;
-        let line_no = line_at(&text, start);
+        let line_no = places.at(start);
         let fields = sshcom_key_fields(body);
         keys.push(key_row(line_no, "SSH2 ENCRYPTED PRIVATE KEY", "private key material in an ssh.com SSH2 private key block".into(), Some(&fields)));
         if let Some(family) = fields.get("key_algorithm").and_then(Value::as_str) {
@@ -1172,7 +1183,7 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
 
     for (start, body) in ssh2_public_blocks(&text) {
         found_blocks = true;
-        let line_no = line_at(&text, start);
+        let line_no = places.at(start);
         let fields = ssh2_public_key_fields(body);
         if let Some(family) = fields.get("key_algorithm").and_then(Value::as_str) {
             rec.record(
@@ -1405,9 +1416,14 @@ fn armour_blocks<'a>(text: &'a str, what: &str) -> Vec<(usize, &'a str)> {
     let end = format!("---- END {what} ----");
     let mut out = vec![];
     let mut pos = 0;
-    while let Some(off) = text[pos..].find(&begin) {
+    let line_start = |at: usize| at == 0 || text.as_bytes()[at - 1] == b'\n';
+    // The last END at the start of a line: no block opens after it (row 1037).
+    let last = if text.contains(&begin) { text.match_indices(&end).map(|m| m.0).filter(|at| line_start(*at)).last() } else { None };
+    let Some(last) = last else { return out };
+    while pos < last {
+        let Some(off) = text[pos..last].find(&begin) else { break };
         let start = pos + off;
-        let at_line_start = start == 0 || text.as_bytes()[start - 1] == b'\n';
+        let at_line_start = line_start(start);
         let mut i = start + begin.len();
         while i < text.len() && matches!(text.as_bytes()[i], b' ' | b'\t' | b'\r') {
             i += 1;
@@ -1419,7 +1435,7 @@ fn armour_blocks<'a>(text: &'a str, what: &str) -> Vec<(usize, &'a str)> {
             let mut found = None;
             while let Some(e) = text[search..].find(&end) {
                 let at = search + e;
-                if at == 0 || text.as_bytes()[at - 1] == b'\n' {
+                if line_start(at) {
                     found = Some(at);
                     break;
                 }
@@ -1484,9 +1500,10 @@ fn point_markers(c: &crate::ec::Curve) -> Vec<Vec<u8>> {
 pub fn small_scalar_keys(rel_path: &str, raw: &[u8]) -> (Vec<Row>, usize) {
     let text = decode_text(raw);
     let mut blobs: Vec<(Vec<u8>, usize)> = vec![];
+    let places = crate::text::Lines::new(text.as_bytes());
     for b in pem_blocks(&text) {
         if let Some(blob) = b64decode(b.body) {
-            blobs.push((blob, line_at(&text, b.start)));
+            blobs.push((blob, places.at(b.start)));
         }
     }
     for (i, line) in splitlines(&text).iter().enumerate() {

@@ -132,6 +132,18 @@ pub fn fold_crlf(raw: &[u8]) -> Vec<u8> {
     out
 }
 
+/// `blocks.line_finder`: the line an offset is on, without counting from the start each time.
+pub struct Lines(Vec<usize>);
+
+impl Lines {
+    pub fn new(text: &[u8]) -> Lines {
+        Lines(memchr::memchr_iter(b'\n', text).collect())
+    }
+    pub fn at(&self, offset: usize) -> usize {
+        self.0.partition_point(|b| *b < offset) + 1
+    }
+}
+
 /// `f` over `items` across threads, the results in the items' order.
 pub fn par_map<T: Send, F: Fn(&String) -> T + Sync>(items: &[String], f: F) -> Vec<T> {
     let jobs = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(8);
