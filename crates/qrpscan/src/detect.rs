@@ -823,15 +823,17 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         let key_paths: Spans = if source_file && (code.contains('"') || code.contains('\'')) { crate::rows060::key_file_path_spans(&code) } else { vec![] };
         let blobs: Spans = e.blob.find_iter(line).map(|m| (m.start(), m.end())).collect();
         let searched = masked(line, &blobs);
-        let lowered = if searched.is_ascii() { Some(searched.to_ascii_lowercase()) } else { None };
+        // The literals are ASCII, and U+017F and U+212A are the only other characters that are an
+        // ASCII letter (s, k) in another case: without them this is so for a non-ASCII line too.
+        let lowered = (searched.is_ascii() || !searched.contains(['\u{17f}', '\u{212a}'])).then(|| searched.to_ascii_lowercase());
         let mut seen: HashSet<&'static str> = HashSet::new();
         let first_on_line = findings.len();
         let mut experimental: Spans = vec![];
         let mut ec_rule_spans: Spans = vec![];
         // `by_pattern`: a row of a rule that names a piece (family -> row index, match spans).
         let mut by_pattern: HashMap<&'static str, (usize, Spans)> = HashMap::new();
-        // The rules worth trying: on an ASCII line, those one of whose literals it holds
-        // (_candidate_patterns); every rule on any other line.
+        // The rules worth trying: those one of whose literals the line holds (_candidate_patterns);
+        // every rule where that cannot be told.
         let t0 = std::time::Instant::now();
         let candidates: Vec<usize> = match &lowered {
             Some(low) => {

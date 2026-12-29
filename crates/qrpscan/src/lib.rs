@@ -95,6 +95,8 @@ pub mod serverxml;
 mod tests063g;
 #[cfg(test)]
 mod tests1024;
+#[cfg(test)]
+mod tests_speed;
 pub mod signkeys;
 pub mod pkcs12;
 pub mod sigcheck;
