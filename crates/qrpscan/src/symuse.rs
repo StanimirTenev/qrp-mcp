@@ -25,7 +25,7 @@ fn st(v: &'static Value) -> &'static str {
 
 enum Engine {
     Plain(regex::Regex),
-    Fancy(Box<fancy_regex::Regex>),
+    Fancy(Box<crate::pyre::Regex>),
 }
 
 /// The groups of one match, as places.

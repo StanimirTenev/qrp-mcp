@@ -53,6 +53,10 @@ fn main() {
         eprintln!("usage: qrpscan scan|cbom <tree> [--out FILE] [--level full|masked|trimmed] [--symmetric]\n       qrpscan cbom-of <scan.json> [--out FILE]\n       cbom, cbom-of: [--subject-type product|deployment|service|system] [--subject-identifier ID]\n       ID: a package URL for a product, a tag URI (RFC 4151) for the others");
         std::process::exit(2);
     }
+    if let Some(refused) = not_taken(&args[2..]) {
+        eprintln!("qrpscan: {refused}");
+        std::process::exit(2);
+    }
     let tree = PathBuf::from(&args[1]);
     let out = out_arg;
     let root = match std::fs::canonicalize(&tree) {
@@ -99,6 +103,22 @@ fn main() {
         write_out(&doc, out.as_ref());
     }
     eprintln!("findings sha256 {sha} (qrp-mcp findings fingerprint 1)");
+}
+
+/// Row 1055: an argument this command does not take is refused. `--mandate cnsa-2.0
+/// --min-coverage 100` was ignored and the exit code was 0, which a pipeline reads as a pass.
+fn not_taken(rest: &[String]) -> Option<String> {
+    let mut i = 0;
+    while i < rest.len() {
+        match rest[i].as_str() {
+            "--out" | "--level" if i + 1 < rest.len() => i += 2,
+            a @ ("--out" | "--level") => return Some(format!("{a} needs a value")),
+            // Taken as qrp-mcp takes it: this command reads no configuration file.
+            "--no-config" => i += 1,
+            a => return Some(format!("{a} is not taken here; the gates, profiles, baselines and SARIF are qrp-mcp's")),
+        }
+    }
+    None
 }
 
 /// The value of `--name VALUE` or `--name=VALUE`, taken out of the arguments; exit 2 without one.
