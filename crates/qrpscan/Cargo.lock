@@ -469,6 +469,7 @@ dependencies = [
  "ed25519-dalek",
  "ed448-goldilocks",
  "fancy-regex",
+ "keccak",
  "memchr",
  "ml-dsa",
  "num-bigint",

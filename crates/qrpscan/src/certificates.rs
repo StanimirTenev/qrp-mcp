@@ -719,7 +719,9 @@ pub fn certificate_rows(rel_path: &str, line: usize, excerpt: &str, d: &Describe
         let mut r = row(rel_path, line, family, description, excerpt, "declaration");
         r.insert("certificate_role".into(), json!(role));
         r.insert("certificate".into(), Value::Object(cert.clone()));
-        if !is_composite && (role == "subject_public_key" || cert["self_signature_verified"] == json!(true)) {
+        // The first family is the signature's, a second one its hash, which has no key (row 1024).
+        let signs = cert["self_signature_verified"] == json!(true) && sig["families"][0] == json!(family);
+        if !is_composite && (role == "subject_public_key" || signs) {
             if let Some(s) = size {
                 r.insert("key_size".into(), s.clone());
             }

@@ -93,7 +93,10 @@ pub mod keydetails;
 pub mod serverxml;
 #[cfg(test)]
 mod tests063g;
+#[cfg(test)]
+mod tests1024;
 pub mod signkeys;
+pub mod sigcheck;
 pub mod sizes;
 pub mod srcpasses;
 pub mod statements;

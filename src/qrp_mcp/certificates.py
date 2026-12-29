@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from .oids import COMPOSITE_ML_DSA
-from . import blocks, keydetails, pathname
+from . import blocks, derread, keydetails, pathname
 
 # The extensions the material is kept under. .key and .pub are included because a
 # deployment writes them far more often than it writes .pem.
@@ -688,8 +688,37 @@ def _self_signed(cert: Any) -> tuple[bool, bool | None]:
     except InvalidSignature:
         return False, False
     except Exception:  # noqa: BLE001 -- not checkable here (composite, unsupported key)
-        return True, None
+        checked = _checked_by_its_key(cert)
+        return checked is not False, checked
     return True, True
+
+
+def _checked_by_its_key(cert: Any) -> bool | None:
+    """Row 1024: `verify_directly_issued_by` refuses MD5 and SHA-1 ("Unsupported signature algorithm")
+    although the key object still verifies them, so a root signed with SHA-1 read as not checked.
+    None where the installed library does not check the signature this way either."""
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric import ec, padding
+    from .oids import OIDS
+    dotted = cert.signature_algorithm_oid.dotted_string
+    scheme = OIDS[dotted][0][0] if dotted in OIDS and dotted not in COMPOSITE_SIGNATURES else None
+    try:
+        key = cert.public_key()
+        if _key_info(key).get("algorithm") != ("EC" if scheme == "ECDSA" else scheme) or not derread.same_algorithm_twice(cert):
+            return None
+        how: tuple = ()
+        if scheme == "RSA":
+            how = (cert.signature_algorithm_parameters or padding.PKCS1v15(), cert.signature_hash_algorithm)
+        elif scheme == "ECDSA":
+            how = (ec.ECDSA(cert.signature_hash_algorithm),)
+        elif scheme == "DSA":
+            how = (cert.signature_hash_algorithm,)
+        key.verify(cert.signature, cert.tbs_certificate_bytes, *how)
+    except InvalidSignature:
+        return False
+    except Exception:  # noqa: BLE001 -- the library or its OpenSSL no longer has the hash
+        return None
+    return True
 
 
 def _basic_constraints(cert: Any) -> dict[str, Any]:
@@ -781,8 +810,10 @@ def _certificate_rows(rel_path: str, line: int, excerpt: str, cert: dict[str, An
         }
         # A self-signature checked against the subject key was made with that key, so the
         # signature's family has its size too (release 3d); an issuer's key is not in the file.
+        # The first family is the signature's, a second one its hash, which has no key (row 1024).
         if not key.get("composite") and (role == "subject_public_key"
-                                         or cert.get("self_signature_verified")):
+                                         or (cert.get("self_signature_verified") and family
+                                             in cert["signature_algorithm"]["families"][:1])):
             if key.get("size"):
                 row["key_size"] = key["size"]
             if key.get("curve"):

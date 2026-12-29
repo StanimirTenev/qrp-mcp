@@ -110,9 +110,37 @@ pub fn brainpool() -> &'static [Curve] {
     })
 }
 
-/// A curve of `curves()` or `brainpool()` by name.
+/// P-192 and P-224 (SEC 2 v2.0; the constants as `openssl ecparam -param_enc explicit` prints
+/// them), which `cryptography` checks too (row 1024). Not in `curves()`, as above.
+pub fn short_curves() -> &'static [Curve] {
+    static C: OnceLock<Vec<Curve>> = OnceLock::new();
+    C.get_or_init(|| {
+        vec![
+            Curve {
+                name: "secp192r1",
+                p: h("fffffffffffffffffffffffffffffffeffffffffffffffff"),
+                a: h("fffffffffffffffffffffffffffffffefffffffffffffffc"),
+                b: h("64210519e59c80e70fa7e9ab72243049feb8deecc146b9b1"),
+                gx: h("188da80eb03090f67cbf20eb43a18800f4ff0afd82ff1012"),
+                gy: h("07192b95ffc8da78631011ed6b24cdd573f977a11e794811"),
+                n: h("ffffffffffffffffffffffff99def836146bc9b1b4d22831"),
+            },
+            Curve {
+                name: "secp224r1",
+                p: h("ffffffffffffffffffffffffffffffff000000000000000000000001"),
+                a: h("fffffffffffffffffffffffffffffffefffffffffffffffffffffffe"),
+                b: h("b4050a850c04b3abf54132565044b0b7d7bfd8ba270b39432355ffb4"),
+                gx: h("b70e0cbd6bb4bf7f321390b94a03c1d356c21122343280d6115c1d21"),
+                gy: h("bd376388b5f723fb4c22dfe6cd4375a05a07476444d5819985007e34"),
+                n: h("ffffffffffffffffffffffffffff16a2e0b8f03e13dd29455c5c2a3d"),
+            },
+        ]
+    })
+}
+
+/// A curve of `curves()`, `brainpool()` or `short_curves()` by name.
 pub fn any_curve(name: &str) -> Option<&'static Curve> {
-    curves().iter().chain(brainpool()).find(|c| c.name == name)
+    curves().iter().chain(brainpool()).chain(short_curves()).find(|c| c.name == name)
 }
 
 impl Curve {

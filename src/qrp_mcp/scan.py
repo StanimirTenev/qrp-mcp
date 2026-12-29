@@ -1838,7 +1838,7 @@ def _what_the_evidence_adds(scan_result: dict[str, Any], findings: list[Any],
         cert = item.get("certificate") or {}
         said = weak_places.get((item.get("path"), item.get("line")))
         if (said and cert.get("self_signature_verified")
-                and item.get("algorithm") in cert.get("signature_algorithm", {}).get("families", [])
+                and item.get("algorithm") in cert.get("signature_algorithm", {}).get("families", [])[:1]
                 and item.get("algorithm") not in recoverable):
             recoverable[item["algorithm"]] = [f"{said}, the same key that signs this "
                                               f"self-signed certificate"]

@@ -9,6 +9,7 @@
 
 use crate::der::{Reader, Tlv, integer_ok, oid_of, read_tlv, single, uint};
 use crate::ec;
+use crate::sigcheck;
 use num_bigint::{BigInt, BigUint, Sign};
 use num_traits::{One, Zero};
 
@@ -76,7 +77,7 @@ fn arith(name: &str) -> Option<&'static ec::Curve> {
         "secp384r1" => "P-384",
         "secp521r1" => "P-521",
         "secp256k1" => "secp256k1",
-        "brainpoolP256r1" | "brainpoolP384r1" | "brainpoolP512r1" => name,
+        "secp192r1" | "secp224r1" | "brainpoolP256r1" | "brainpoolP384r1" | "brainpoolP512r1" => name,
         _ => return None,
     })
 }
@@ -105,7 +106,12 @@ fn ec_point_ok(curve_name: &str, point: &[u8]) -> Option<Option<(BigUint, BigUin
                 return None;
             }
             let rhs = (&x * &x * &x + &c.a * &x + &c.b) % &c.p;
-            // p = 3 mod 4 for every curve here (the four and Brainpool): y = rhs^((p+1)/4).
+            if !c.p.bit(1) {
+                // P-224, p = 1 mod 4: whether there is a point (Euler), not which one.
+                let square = rhs.modpow(&(&c.p >> 1u32), &c.p);
+                return (square.is_zero() || square.is_one()).then_some(None);
+            }
+            // p = 3 mod 4 for every other curve here: y = rhs^((p+1)/4).
             let y = rhs.modpow(&((&c.p + BigUint::one()) >> 2u32), &c.p);
             if (&y * &y) % &c.p != rhs {
                 return None;
@@ -714,32 +720,6 @@ pub fn serial_hex(n: &BigInt) -> String {
     n.to_str_radix(16)
 }
 
-fn digest(oid: &str, data: &[u8]) -> Option<(Vec<u8>, &'static [u8])> {
-    use sha2::Digest;
-    Some(match oid {
-        "1.2.840.113549.1.1.5" | "1.2.840.10045.4.1" | "1.2.840.10040.4.3" => {
-            (sha1::Sha1::digest(data).to_vec(), &[0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14][..])
-        }
-        "1.2.840.113549.1.1.14" | "1.2.840.10045.4.3.1" | "2.16.840.1.101.3.4.3.1" => (
-            sha2::Sha224::digest(data).to_vec(),
-            &[0x30, 0x2d, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04, 0x05, 0x00, 0x04, 0x1c][..],
-        ),
-        "1.2.840.113549.1.1.11" | "1.2.840.10045.4.3.2" | "2.16.840.1.101.3.4.3.2" => (
-            sha2::Sha256::digest(data).to_vec(),
-            &[0x30, 0x31, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20][..],
-        ),
-        "1.2.840.113549.1.1.12" | "1.2.840.10045.4.3.3" => (
-            sha2::Sha384::digest(data).to_vec(),
-            &[0x30, 0x41, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02, 0x05, 0x00, 0x04, 0x30][..],
-        ),
-        "1.2.840.113549.1.1.13" | "1.2.840.10045.4.3.4" => (
-            sha2::Sha512::digest(data).to_vec(),
-            &[0x30, 0x51, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03, 0x05, 0x00, 0x04, 0x40][..],
-        ),
-        _ => return None,
-    })
-}
-
 pub fn sha256_hex(data: &[u8]) -> String {
     use sha2::Digest;
     hex(&sha2::Sha256::digest(data))
@@ -785,12 +765,16 @@ fn verify_self(cert: &Certificate) -> Option<bool> {
     if let Some((set, _)) = ml_dsa_set(&alg.oid).filter(|_| alg.oid == sig_oid) {
         return Some(ml_dsa_verify(set, key, cert.tbs_raw, cert.signature));
     }
-    let (hash, prefix) = digest(sig_oid, cert.tbs_raw)?;
-    let is_rsa_sig = sig_oid.starts_with("1.2.840.113549.1.1.");
-    let is_ecdsa_sig = sig_oid.starts_with("1.2.840.10045.4.");
-    let is_dsa_sig = sig_oid == "1.2.840.10040.4.3" || sig_oid.starts_with("2.16.840.1.101.3.4.3.");
+    // RSASSA-PSS names its hashes in its parameters, every other scheme in its identifier.
+    let pss = if sig_oid == RSA_PSS { Some(sigcheck::pss_params(&cert.sig_alg.params)?) } else { None };
+    let name = pss.map(|p| p.0).or_else(|| sigcheck::signature_hash(sig_oid))?;
+    let hash = sigcheck::hash(name, cert.tbs_raw);
+    let last: u32 = sig_oid.strip_prefix("2.16.840.1.101.3.4.3.").and_then(|n| n.parse().ok()).unwrap_or(0);
+    let is_rsa_sig = sig_oid.starts_with("1.2.840.113549.1.1.") || (13..=16).contains(&last);
+    let is_ecdsa_sig = sig_oid.starts_with("1.2.840.10045.4.") || (9..=12).contains(&last);
+    let is_dsa_sig = sig_oid == "1.2.840.10040.4.3" || (1..=2).contains(&last);
     match alg.oid.as_str() {
-        RSA if is_rsa_sig => {
+        RSA | RSA_PSS if is_rsa_sig => {
             let t = single(key, 0x30)?;
             let mut k = Reader::new(t.content);
             let n = uint(k.expect(0x02)?.content)?;
@@ -806,16 +790,10 @@ fn verify_self(cert: &Certificate) -> Option<bool> {
             let m = s.modpow(&e, &n).to_bytes_be();
             let mut em = vec![0u8; size - m.len()];
             em.extend(m);
-            let mut want = vec![0x00, 0x01];
-            let t_len = prefix.len() + hash.len();
-            if size < t_len + 11 {
-                return Some(false);
+            if let Some(p) = pss {
+                return Some(sigcheck::pss_ok(&em, n.bits() as usize, cert.tbs_raw, p));
             }
-            want.extend(std::iter::repeat_n(0xff, size - t_len - 3));
-            want.push(0x00);
-            want.extend_from_slice(prefix);
-            want.extend_from_slice(&hash);
-            Some(em == want)
+            Some(sigcheck::pkcs1_block(name, &hash, size).is_some_and(|want| em == want))
         }
         EC_PUBLIC_KEY if is_ecdsa_sig => {
             let curve_oid = oid_of(alg.params.as_ref()?)?;
