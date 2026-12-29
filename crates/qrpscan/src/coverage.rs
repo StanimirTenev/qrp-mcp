@@ -448,7 +448,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
         crate::rows060::row_key_size_status(items);
     }
     // Row 1031: use or mention, one decision for every row; before confidence, which reads it.
-    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, root);
+    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, &r.skipped_files, root);
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);

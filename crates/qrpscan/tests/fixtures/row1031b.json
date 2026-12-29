@@ -1,0 +1,873 @@
+{
+ "bits_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    n = rsa_keygen_min_bits(alg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "bits_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    n = rsa_keygen(alg, bits);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "carried_c": {
+  "family": "X25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "passed_on"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    loc = crypto->curve25519_pubkey;\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "carried_c_twin": {
+  "family": "X25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    rc = crypto_scalarmult_curve25519(q, n, crypto->curve25519_pubkey);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "case_brackets_php": {
+  "family": "RSA",
+  "file": "a.php",
+  "line": 3,
+  "rows": [
+   [
+    "mention",
+    "comparison"
+   ]
+  ],
+  "text": "<?php\nswitch ($t) {\n    case ('ssh-rsa'):\n        return 1;\n}\n",
+  "use": "mention"
+ },
+ "case_brackets_php_twin": {
+  "family": "RSA",
+  "file": "a.php",
+  "line": 3,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "<?php\nuse phpseclib3\\Crypt\\RSA;\n$k = RSA::createKey(2048);\n",
+  "use": "use"
+ },
+ "cast_cpp": {
+  "family": "RSA",
+  "file": "a.cpp",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    auto *m = dynamic_cast<const RsaMaterial *>(sig);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "cast_cpp_twin": {
+  "family": "RSA",
+  "file": "a.cpp",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "creates"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    auto m = std::make_unique<RsaPrivateKey>(sig);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "close_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "free"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    rsa_key_close(k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "close_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    rsa_key_generate(k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "convert_c": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_signature_convert(&sig, in);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "convert_c_twin": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_verify(ctx, &sig, m, pk);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "digest_by_name_c": {
+  "family": "SHA1",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    EVP_DigestInit(ctx, EVP_get_digestbyname(\"sha1\"));\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "digest_by_name_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    EVP_PKEY_get0_RSA(k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "enum_table_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "mention",
+    "table"
+   ]
+  ],
+  "text": "ENUM_BEGIN(auth_names, AUTH_RSA, AUTH_DSS, \"RSA signature\", \"DSS signature\");\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "enum_table_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    k = EVP_PKEY_CTX_new_from_name(0, \"RSA\", 0);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "export_c": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    blob = ed25519_export_private_key(key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "export_c_twin": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    blob = ed25519_import_private_key(key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "identifier_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    o = rsa_hash_alg_oid(h);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "identifier_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    o = rsa_sign_oid(h, k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "import_go": {
+  "family": "ECDSA",
+  "file": "a.go",
+  "line": 3,
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "text": "package a\n\nimport ec \"crypto/ecdsa\"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n",
+  "use": "mention"
+ },
+ "jwk_go": {
+  "family": "RSA",
+  "file": "a.go",
+  "line": 4,
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\tjwk, err := fromRsaPublicKey(key)\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "mention"
+ },
+ "jwk_go_twin": {
+  "family": "RSA",
+  "file": "a.go",
+  "line": 5,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\tk, err := x509.ParsePKCS1PrivateKey(der) // RSA\n\t_, _ = rsa.SignPSS(rand.Reader, k, h, d, nil)\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "use"
+ },
+ "log_c": {
+  "family": "MD5",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    log_build_warn_hmac(log, WINPR_MD_MD5);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "log_c_twin": {
+  "family": "MD5",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    winpr_HMAC_Init(ctx, WINPR_MD_MD5, key, len);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "macro_renames_c": {
+  "family": "RSA",
+  "file": "a.h",
+  "line": 1,
+  "rows": [
+   [
+    "mention",
+    "constant"
+   ]
+  ],
+  "text": "#define rsa_new(a, b) lib_rsa_new(a, b)\n",
+  "use": "mention"
+ },
+ "macro_renames_c_twin": {
+  "family": "RSA",
+  "file": "a.h",
+  "line": 1,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "#define rsa_new(a) lib_rsa_generate(a, 2048, 65537)\n",
+  "use": "use"
+ },
+ "made_part_cpp": {
+  "family": "RSA",
+  "file": "a.cpp",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "creates"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    auto m = std::make_unique<RsaMessage>(sig);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "member_of_a_table_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "lookup"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    n = el[KEYEL_RSA_N].len;\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "member_of_a_table_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    n = RSA_private_encrypt(l, d, s, r, RSA_PKCS1_PADDING);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "message_number_c": {
+  "family": "ECDH",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "constant"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    packet_send(SSH2_MSG_KEX_ECDH_INIT);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "message_number_c_twin": {
+  "family": "ECDH",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    ssh_ecdh_init(session);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "neighbour_c": {
+  "family": "Schnorr",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "not_settled"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_xonly_pubkey_from_pubkey(ctx, &x, &p, pk);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "not_established"
+ },
+ "neighbour_c_twin": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_ec_pubkey_create(ctx, pk, sk);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "use"
+ },
+ "new_go": {
+  "family": "DSA",
+  "file": "a.go",
+  "line": 4,
+  "rows": [
+   [
+    "not_established",
+    "creates"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\tk := new(dsa.PrivateKey)\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "not_established"
+ },
+ "new_go_twin": {
+  "family": "DSA",
+  "file": "a.go",
+  "line": 4,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\terr := dsa.GenerateKey(k, rand.Reader)\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "use"
+ },
+ "new_part_java": {
+  "family": "RSA",
+  "file": "A.java",
+  "line": 3,
+  "rows": [
+   [
+    "not_established",
+    "creates"
+   ]
+  ],
+  "text": "class A {\n  void f() throws Exception {\n    Object o = new RsaKeyRequest(x);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
+  "use": "not_established"
+ },
+ "new_part_java_twin": {
+  "family": "RSA",
+  "file": "A.java",
+  "line": 3,
+  "rows": [
+   [
+    "use",
+    "creates"
+   ]
+  ],
+  "text": "class A {\n  void f() throws Exception {\n    Object o = new RSAPrivateKeySpec(n, d);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
+  "use": "use"
+ },
+ "number_c": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_scalar_from_u64(&r, v);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "mention"
+ },
+ "number_c_twin": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_sign(ctx, &r, m, k, 0, 0);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "one_argument_verify_c": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    SECP256K1_FE_VERIFY(r);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "not_established"
+ },
+ "one_argument_verify_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    RSA_VERIFY(sig, digest, key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "only_answered_c": {
+  "family": "ECDH",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "constant"
+   ]
+  ],
+  "text": "#define KEX_NAME \"ecdh-sha2-nistp256\"\nint f(const char *n) {\n    return strcmp(n, KEX_NAME) == 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "only_compared_c": {
+  "family": "ECDH",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "constant"
+   ]
+  ],
+  "text": "#define KEX_NAME \"ecdh-sha2-nistp256\"\nint f(const char *n) {\n    if (!strcmp(n, KEX_NAME)) return g(n);\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "only_compared_c_twin": {
+  "family": "MD5",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "text": "#define SIGN_HASH \"md5\"\nint f(void) {\n    return EVP_get_digestbyname(SIGN_HASH) != 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "opens_a_list_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "RSA_LIST_BEGIN(names)\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "own_table_go": {
+  "family": "ECDSA",
+  "file": "a.go",
+  "line": 4,
+  "rows": [
+   [
+    "not_established",
+    "argument"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\ta := jwa.NewSignatureAlgorithm(\"ES256\")\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "not_established"
+ },
+ "own_table_go_twin": {
+  "family": "ECDSA",
+  "file": "a.go",
+  "line": 4,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "package a\n\nfunc f() {\n\ta := jwt.New(jwt.SigningMethodES256)\n}\n\nfunc g() {\n\trsa.GenerateKey(rand.Reader, 2048)\n}\n",
+  "use": "use"
+ },
+ "padding_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    p = parse_rsa_padding(arg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "not_established"
+ },
+ "padding_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    p = parse_rsa_private_key(arg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "preferred_py": {
+  "family": "ECDH",
+  "file": "a.py",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "field"
+   ]
+  ],
+  "text": "_preferred_kex = (\"ecdh-sha2-nistp256\",)\n",
+  "use": "not_established"
+ },
+ "preferred_py_twin": {
+  "family": "ECDH",
+  "file": "a.py",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "text": "import asyncssh\nconn = connect(host, kex=[\"ecdh-sha2-nistp256\"])\n",
+  "use": "use"
+ },
+ "proposals_conf": {
+  "family": "DH",
+  "file": "swanctl.conf",
+  "line": 3,
+  "rows": [
+   [
+    "use",
+    "setting"
+   ]
+  ],
+  "text": "connections {\n  a {\n    proposals = aes128-sha256-modp2048\n  }\n}\n",
+  "use": "use"
+ },
+ "record_c": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "text": "static const struct suite suites[] = {\n    { TLS_RSA_WITH_RC4_128_SHA, 16, 20, 1 },\n    { TLS_NULL, 0, 0, 0 },\n};\n",
+  "use": "not_established"
+ },
+ "record_c_twin": {
+  "family": "RC4",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "int f(void) {\n    return SSL_CTX_set_cipher_list(ctx, \"RC4-SHA\");\n}\n",
+  "use": "use"
+ },
+ "ruby_no_brackets": {
+  "family": "SHA1",
+  "file": "a.rb",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "def f(b)\n  d = OpenSSL::Digest::SHA1.new\nend\n",
+  "use": "use"
+ },
+ "seckey_check_c": {
+  "family": "ECDSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    ok = secp256k1_ec_seckey_verify(ctx, k);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "not_established"
+ },
+ "seckey_check_c_twin": {
+  "family": "EC",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    ok = EC_KEY_generate_key(k);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
+  "use": "use"
+ },
+ "size_c": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "mention",
+    "constant"
+   ]
+  ],
+  "text": "static unsigned char k[crypto_sign_ed25519_BYTES];\n",
+  "use": "mention"
+ },
+ "size_c_twin": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    crypto_sign_ed25519_detached(s, 0, m, n, sk);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "to_blob_c": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    rc = pki_ed25519_signature_to_blob(sig);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "mention"
+ },
+ "to_blob_c_twin": {
+  "family": "Ed25519",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    rc = pki_ed25519_sign(key, sig, hash);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
+ "turbofish_rs": {
+  "family": "Pairing",
+  "file": "a.rs",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "text": "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n",
+  "use": "use"
+ },
+ "turbofish_rs_twin": {
+  "family": "Pairing",
+  "file": "a.rs",
+  "line": 1,
+  "rows": [
+   [
+    "mention",
+    "type"
+   ]
+  ],
+  "text": "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n",
+  "use": "mention"
+ },
+ "wrap_envelope_java": {
+  "family": "RSA",
+  "file": "A.java",
+  "line": 3,
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ],
+  "text": "class A {\n  void f() throws Exception {\n    byte[] b = wrapRsaPrivateKey(asn1);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
+  "use": "mention"
+ },
+ "wrap_envelope_java_twin": {
+  "family": "RSA",
+  "file": "A.java",
+  "line": 3,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "class A {\n  void f() throws Exception {\n    byte[] b = rsaWrap(contentKey, wrappingKey);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
+  "use": "use"
+ },
+ "zone_signature": {
+  "family": "RSA",
+  "file": "example.zone",
+  "line": 1,
+  "rows": [
+   [
+    "use",
+    "key_material"
+   ]
+  ],
+  "text": "example.com. 3600 IN RRSIG A RSASHA1 2 3600 20300101000000 20200101000000 1 example.com. AbCdEf==\n",
+  "use": "use"
+ }
+}
