@@ -12,7 +12,8 @@
 #
 # Release, on a tag vX.Y.Z only (the publish jobs check github.ref themselves, so a manual run on
 # a branch never publishes):
-#   versions        the tag equals every version in the tree, and nothing is marked private
+#   versions        the tag equals every version in the tree and every version the tree pins for
+#                   others to run (the Action, the plugin's launcher), and nothing is marked private
 #   qrp-mcp-dist    qrp-mcp sdist + wheel (hatchling), from this checkout
 #   smoke           both wheels installed on Linux/macOS/Windows: the Rust core is the engine that
 #                   ran, the Python engine still answers QRP_ENGINE=python, tests/test_engine.py
@@ -28,8 +29,14 @@
 # owner StanimirTenev, repository qrp-mcp, workflow qrpscan.yml, environment pypi. So the upload
 # jobs live here, not in a reusable workflow. qrp-mcp needs the same publisher on its own project.
 #
-# Not done here: the MCP Registry entry (mcp-publisher with the domain key, by hand) and the
-# plugin/Action pins (a commit after the PyPI upload).
+# `uses: StanimirTenev/qrp-mcp@vX.Y.Z` runs what action.yml says in the tagged commit, so the pins
+# go into the commit that is tagged (row 1029: v0.61.0, v0.61.1 and v0.62.0 ran the release
+# before). They name a version PyPI does not have yet, and main is what the plugin installs from,
+# so push the tag first (`git push origin vX.Y.Z`) and main after the upload.
+#
+# Not done here: the MCP Registry entry (mcp-publisher with the domain key, by hand) and
+# plugin/uv.lock, which holds the hashes of the files on PyPI: a commit after the upload, pushed
+# with main. The lock in a tag is the one of the release before.
 name: qrpscan
 
 on:
@@ -102,6 +109,12 @@ jobs:
                   d.split("==")[1] for d in toml("pyproject.toml")["project"]["optional-dependencies"]["rust"]
                   if d.startswith("qrpscan==")),
           }
+          # What the tagged commit makes others run: `uses: ...@vX.Y.Z` and the plugin's launcher.
+          def pinned(p): return ", ".join(sorted(set(re.findall(r"qrp-mcp(?:\[[\w,]*\])?==(\d[\w.]*)", open(p).read())))) or "no pin"
+          found["action.yml pin"] = pinned("action.yml")
+          found["plugin/.mcp.json pin"] = pinned("plugin/.mcp.json")
+          found["plugin/pyproject.toml version"] = toml("plugin/pyproject.toml")["project"]["version"]
+          found["plugin/pyproject.toml pin"] = pinned("plugin/pyproject.toml")
           bad = {k: x for k, x in found.items() if x != v}
           for k, x in found.items():
               print(f"{'ok ' if x == v else 'BAD'} {k}: {x}")
