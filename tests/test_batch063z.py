@@ -190,8 +190,8 @@ def test_the_cbom_has_them_unless_switched_off(tmp_path):
     names = lambda d: {c["name"] for c in d["components"] if c["type"] == "cryptographic-asset"}  # noqa: E731
     _, on = _run(tmp_path, "cbom", tree)
     _, off = _run(tmp_path, "cbom", tree, "--no-symmetric")
-    assert {"SHA-256", "HMAC", "AES"} <= names(on) - names(off)
-    assert names(off) < names(on)
+    assert {"SHA-256", "HMAC-SHA-256", "AES-256-GCM", "3DES-CBC"} <= names(on) - names(off)
+    assert names(off) - names(on) == {"3DES"}                    # its one place says the mode: 3DES-CBC
     assert names(server.export_cbom(str(tree))) == names(on)
     assert names(server.export_cbom(str(tree), symmetric=False)) == names(off)
     # Off is the document of a scan that never had the section, field by field.
