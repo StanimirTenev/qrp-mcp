@@ -23,7 +23,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
-               linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, snk, statements, suppression,
+               linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -9829,6 +9829,10 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
             pathname.suffix(path).lower() == ".xml" and ANDROID_NSC_MARKER in sniffed[0]) or (
             # Row 792: a DNP3 device profile (IEEE 1815 Device Profile XML).
             pathname.suffix(path).lower() == ".xml" and energy.DNP3_PROFILE_MARKER in sniffed[0][:4096]))
+    # Row 1022: the XML settings of Java servers and firewalls, by their root element.
+    server_xml = (serverxml.kind(sniffed[1]) if not claimed and sniffed is not None
+                  and pathname.suffix(path).lower() == ".xml" else None)
+    claimed = claimed or server_xml is not None
     # Row 792: IEC 61850-6 SCL files, by their root element; a file of the same extension
     # that is not SCL stays the declared boundary.
     if not claimed and pathname.suffix(path).lower() in energy.SCL_EXTENSIONS:
@@ -9875,6 +9879,9 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         content_parts.append(f"{rel_path}\0unread")
         return
     raw, lines = read
+    xml_settings = serverxml.read(lines, server_xml) if server_xml else None
+    if xml_settings:
+        lines = xml_settings.lines  # its settings alone: no password reaches a reader
     # The digest is over the BYTES this read returned. Over the decoded text it
     # was not identity at all: `decode(errors="ignore")` drops what it cannot
     # read, so two files differing exactly where the scanner looks -- an object
@@ -10304,6 +10311,9 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
     if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1020
         oldtls.report(rel_path, pathname.suffix(path).lower(), lines, protocol_findings, material_problems)
+    if xml_settings:  # row 1022
+        serverxml.report(rel_path, in_test_code(rel_path), xml_settings, source_findings, protocol_findings, embedded_key_findings,
+                         material_problems)
     if any(b in raw for b in framework_keys.BYTES):  # row 795
         embedded_key_findings.extend({**k, "path": rel_path} for k in framework_keys.scan(lines))
 

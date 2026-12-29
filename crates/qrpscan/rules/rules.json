@@ -5889,7 +5889,7 @@
    "bytes": false
   },
   "_STRONG": {
-   "pattern": "(?:aes|rijndael|camellia|aria|sm4|seed|x?chacha|poly|gcm|ccm|cbc|ctr|cfb|ofb|ecb|xts|siv|gmac|cmac|umac|hmac|mac|etm|openssh|com|sha|blake|bcrypt|scrypt|argon|pbkdf|none|null|no|yes|true|false|on|off)?[\\d]*[a-z]?",
+   "pattern": "(?:tls|aes|rijndael|camellia|aria|sm4|seed|x?chacha|poly|gcm|ccm|cbc|ctr|cfb|ofb|ecb|xts|siv|gmac|cmac|umac|hmac|mac|etm|openssh|com|sha|blake|bcrypt|scrypt|argon|pbkdf|none|null|no|yes|true|false|on|off)?[\\d]*[a-z]?",
    "flags": "i",
    "bytes": false
   },
@@ -6001,7 +6001,7 @@
  },
  "oldtls": {
   "_VERSION": {
-   "pattern": "^(ssl|tls|dtls)[ _-]?v?([0-9])?[._-]?([0-9])?(?:_20[0-9]{2})?$",
+   "pattern": "^(ssl|tls|dtls)[ _-]?v?([0-9])?(?:[._-]?([0-9]))?(?:_20[0-9]{2})?$",
    "flags": "i",
    "bytes": false
   },
@@ -6106,7 +6106,7 @@
    "bytes": false
   },
   "_CASSANDRA_SETTING": {
-   "pattern": "^[ \\t]+(accepted_protocols|protocol)[ \\t]*:[ \\t]*(\\[[^\\]]*\\]|(?:\\n[ \\t]*-[^\\n]*)+|[^\\n]*)",
+   "pattern": "^[ \\t]+(accepted_protocols|protocol)[ \\t]*:[ \\t]*(\\[[^\\]]{0,4000}\\]|(?:\\n[ \\t]*-[^\\n]*)+|[^\\n]*)",
    "flags": "m",
    "bytes": false
   },
@@ -6156,29 +6156,169 @@
    "bytes": false
   },
   "erlang": {
-   "pattern": "\\{\\s*(versions)\\s*,\\s*\\[([^\\]]*)\\]",
+   "pattern": "\\{\\s*(versions)\\s*,\\s*\\[([^\\]]{0,4000})\\]",
    "flags": "",
    "bytes": false
   },
   "wcf": {
-   "pattern": "(?<![\\w-])(sslProtocols)\\s*=\\s*\\\"([^\\\"]*)\\\"",
+   "pattern": "(?<![\\w-])(sslProtocols)\\s*=\\s*\\\"([^\\\"]{0,4000})\\\"",
    "flags": "",
    "bytes": false
   },
   "kestrel": {
-   "pattern": "\\\"(SslProtocols)\\\"\\s*:\\s*\\[([^\\]]*)\\]",
+   "pattern": "\\\"(SslProtocols)\\\"\\s*:\\s*\\[([^\\]]{0,4000})\\]",
    "flags": "i",
    "bytes": false
   },
   "cloudfront": {
-   "pattern": "^[ \\t]*(origin_ssl_protocols)[ \\t]*=[ \\t]*\\[([^\\]]*)\\]",
+   "pattern": "^[ \\t]*(origin_ssl_protocols)[ \\t]*=[ \\t]*\\[([^\\]]{0,4000})\\]",
    "flags": "m",
    "bytes": false
   },
   "app_gateway": {
-   "pattern": "^[ \\t]*(disabled_protocols)[ \\t]*=[ \\t]*\\[([^\\]]*)\\]",
+   "pattern": "^[ \\t]*(disabled_protocols)[ \\t]*=[ \\t]*\\[([^\\]]{0,4000})\\]",
    "flags": "m",
    "bytes": false
+  }
+ },
+ "serverxml": {
+  "attributes": {
+   "Tomcat": {
+    "@ciphers": "ciphers",
+    "@cipherSuites": "ciphers",
+    "@SSLCipherSuite": "ciphers",
+    "@protocols": "versions",
+    "@sslEnabledProtocols": "versions",
+    "@SSLProtocol": "versions",
+    "@sslProtocol": "versions",
+    "CredentialHandler@algorithm": "algorithm",
+    "Realm@digest": "algorithm"
+   },
+   "Liberty": {
+    "ssl@enabledCiphers": "ciphers",
+    "ssl@sslProtocol": "versions"
+   },
+   "WildFly": {
+    "@cipher-suite-filter": "ciphers",
+    "@cipher-suite-names": "ciphers",
+    "@enabled-cipher-suites": "ciphers",
+    "server-ssl-context@protocols": "versions",
+    "client-ssl-context@protocols": "versions",
+    "@enabled-protocols": "versions",
+    "ssl@protocol": "versions",
+    "@digest-algorithm": "algorithm",
+    "simple-digest-mapper@algorithm": "algorithm",
+    "salted-simple-digest-mapper@algorithm": "algorithm"
+   },
+   "WebSphere": {
+    "setting@enabledCiphers": "ciphers",
+    "setting@sslProtocol": "versions"
+   }
+  },
+  "texts": {
+   "WebLogic": {
+    "ssl/ciphersuite": "ciphers",
+    "ssl/minimum-tls-protocol-version": "minimum",
+    "server-start/arguments": "arguments"
+   },
+   "PAN-OS": {
+    "ike-crypto-profiles/entry/encryption/member": "algorithm",
+    "ike-crypto-profiles/entry/hash/member": "algorithm",
+    "ike-crypto-profiles/entry/dh-group/member": "group",
+    "ipsec-crypto-profiles/entry/esp/encryption/member": "algorithm",
+    "ipsec-crypto-profiles/entry/esp/authentication/member": "algorithm",
+    "ipsec-crypto-profiles/entry/ah/authentication/member": "algorithm",
+    "ipsec-crypto-profiles/entry/dh-group": "group",
+    "protocol-settings/min-version": "minimum",
+    "protocol-settings/enc-algo-3des": "3DES",
+    "protocol-settings/enc-algo-rc4": "RC4",
+    "protocol-settings/auth-algo-sha1": "SHA1",
+    "protocol-settings/keyxchg-algo-rsa": "RSA",
+    "protocol-settings/keyxchg-algo-dhe": "DH",
+    "protocol-settings/keyxchg-algo-ecdhe": "ECDH",
+    "certificate/entry/private-key": "key"
+   },
+   "pfSense": {
+    "encryption-algorithm/name": "algorithm",
+    "encryption-algorithm-option/name": "algorithm",
+    "hash-algorithm": "algorithm",
+    "hash-algorithm-option": "algorithm",
+    "dhgroup": "group",
+    "pfsgroup": "group",
+    "crypto": "algorithm",
+    "data_ciphers": "algorithm",
+    "data_ciphers_fallback": "algorithm",
+    "ncp-ciphers": "algorithm",
+    "digest": "algorithm",
+    "dh_length": "bits",
+    "ecdh_curve": "curve",
+    "proposals": "proposals",
+    "esp_proposals": "proposals",
+    "cert/prv": "key",
+    "ca/prv": "key"
+   }
+  },
+  "patterns": {
+   "_PROLOG": {
+    "pattern": "[\\s﻿]*",
+    "flags": "",
+    "bytes": false
+   },
+   "_DOCTYPE_END": {
+    "pattern": "\\]\\s*>",
+    "flags": "",
+    "bytes": false
+   },
+   "_NAME": {
+    "pattern": "[^\\s/>=<]+",
+    "flags": "",
+    "bytes": false
+   },
+   "_ATTR": {
+    "pattern": "\\s+([^\\s/>=<\\\"']+)\\s*=\\s*(?:\\\"([^\\\"<]*)\\\"|'([^'<]*)')",
+    "flags": "",
+    "bytes": false
+   },
+   "_REFERENCE": {
+    "pattern": "&(?:(amp|lt|gt|quot|apos)|#([0-9]{1,7})|#x([0-9a-fA-F]{1,6}));",
+    "flags": "",
+    "bytes": false
+   },
+   "_FAMILY": {
+    "pattern": "^(?:(des-ede3?-cbc|3des)|(des|des-cbc)|(rc4)|(rc2(?:-40|-64)?-cbc)|(?:hmac_|rsa-|(?:salted-)?simple-digest-|password-salt-digest-|salt-password-digest-)?(?:(md5)|(sha|sha1|sha-1)|(md2)))$",
+    "flags": "i",
+    "bytes": false
+   },
+   "_STRONG": {
+    "pattern": "^(?:aes.*|chacha20.*|camellia.*|aria.*|.*sha-?(?:2|3|512).*|blake2.*|pbkdf2.*|null|none|no-pfs|off|auto|0)$",
+    "flags": "i",
+    "bytes": false
+   },
+   "_SIGNED": {
+    "pattern": "([+-]?)([A-Za-z][\\w.]*)",
+    "flags": "",
+    "bytes": false
+   },
+   "_WORD": {
+    "pattern": "[^\\s,;:]+",
+    "flags": "",
+    "bytes": false
+   },
+   "_ARGUMENT": {
+    "pattern": "-Dweblogic\\.security\\.SSL\\.(minimumProtocolVersion|protocolVersion)=(\\w[\\w.]*)",
+    "flags": "",
+    "bytes": false
+   },
+   "_GROUP": {
+    "pattern": "^(?:group)?([0-9]{1,3})$",
+    "flags": "",
+    "bytes": false
+   },
+   "_JETTY": {
+    "pattern": "^(?:set|add)?(Protocol|(?:Include|Exclude)(?:Protocols|CipherSuites))$",
+    "flags": "i",
+    "bytes": false
+   }
   }
  },
  "owner_names": [

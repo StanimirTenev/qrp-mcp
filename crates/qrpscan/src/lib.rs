@@ -83,6 +83,7 @@ pub mod rubypkey;
 pub mod scan;
 pub mod secsettings;
 pub mod oldtls;
+pub mod serverxml;
 #[cfg(test)]
 mod tests063g;
 pub mod signkeys;

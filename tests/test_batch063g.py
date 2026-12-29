@@ -50,3 +50,39 @@ def test_a_utf16_registry_export_is_read(tmp_path):
 def test_a_password_on_the_line_is_not_in_the_output(tmp_path, name):
     cases.write(tmp_path, cases.ROWS[1020][name][0])
     assert "sesame" not in json.dumps(scan_directory(tmp_path))
+
+
+@pytest.mark.parametrize("name", cases.ROWS[1022])
+def test_the_settings_of_a_server_xml(tmp_path, name):
+    files, rows, on, off, unread = cases.ROWS[1022][name]
+    cases.write(tmp_path, files)
+    result = scan_directory(tmp_path)
+    assert {(r["line"], r["algorithm"], r.get("key_size")) for r in result["evidence"]["source_code"] if r["evidence_kind"] != "ban"} == rows
+    assert _versions(result, False) == {n: set(v) for n, v in on.items()}
+    assert _versions(result, True) == {n: set(v) for n, v in off.items()}
+    assert [(i["line"], i["label"]) for i in result["coverage"]["examined_partly"]["items"]] == list(unread)
+    output = json.dumps(result)
+    assert "sesame" not in output and "root:" not in output
+
+
+@pytest.mark.parametrize("name", cases.NOT_CLAIMED)
+def test_any_other_xml_is_not_claimed(tmp_path, name):
+    cases.write(tmp_path, {name: cases.NOT_CLAIMED[name]})
+    result = scan_directory(tmp_path)
+    assert result["evidence"]["source_code"] == []
+    assert "type_not_claimed" in json.dumps(result["coverage"]["not_examined"])
+
+
+def test_a_marker_in_the_xml_still_suppresses(tmp_path):
+    text = cases.ROWS[1022]["pfsense"][0]["config.xml"].replace("<hash-algorithm>md5", "<!-- qrp:ignore MD5 legacy peer --><hash-algorithm>md5")
+    (tmp_path / "config.xml").write_text(text)
+    assert "legacy peer" in json.dumps(scan_directory(tmp_path)["coverage"]["suppressed"])
+
+
+def test_a_private_key_in_the_xml_is_a_key_and_is_not_shown(tmp_path):
+    cases.write(tmp_path, cases.ROWS[1022]["pfsense_material"][0])
+    result = scan_directory(tmp_path)
+    assert [k["line"] for k in result["evidence"]["embedded_keys"]] == [3]
+    output = json.dumps(result)
+    for body in (cases.KEY.split("\n")[1], cases.base64.b64encode(cases.KEY.encode()).decode()):
+        assert body[4:24] not in output

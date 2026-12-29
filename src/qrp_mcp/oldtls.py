@@ -37,12 +37,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from . import blocks
 from .assets import _DEPRECATED_TLS, _without_xml_comments
 
 ORDER = ("SSLv2", "SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3")
 DEPRECATED = frozenset(_DEPRECATED_TLS | {"DTLSv1.0"})
 _BODY = r"((?:[^\n\\]|\\.|\\\n)*)"  # to the end of the line, over a backslash at its end
-_VERSION = re.compile(r"^(ssl|tls|dtls)[ _-]?v?([0-9])?[._-]?([0-9])?(?:_20[0-9]{2})?$", re.I)
+_VERSION = re.compile(r"^(ssl|tls|dtls)[ _-]?v?([0-9])?(?:[._-]?([0-9]))?(?:_20[0-9]{2})?$", re.I)
 _TOKEN = re.compile(r"[A-Za-z][\w.]*")
 _CUT = re.compile(r"\s(?:#|;|//).*$")
 _COMMENT = ("#", ";", "//", "%", "<!--")
@@ -60,11 +61,11 @@ _LISTS = {
     "cyrus": re.compile(r"^(tls_versions)[ \t]*:([^\n]*)", re.M),
     "asterisk": re.compile(r"^[ \t]*(tlsclientmethod)[ \t]*=>?[ \t]*([^\n]*)", re.M | re.I),
     "rabbitmq": re.compile(r"^[ \t]*([\w.]*(?:ssl|tls)\w*\.versions\.\w+)[ \t]*=[ \t]*([^\n]*)", re.M),
-    "erlang": re.compile(r"\{\s*(versions)\s*,\s*\[([^\]]*)\]"),
-    "wcf": re.compile(r"(?<![\w-])(sslProtocols)\s*=\s*\"([^\"]*)\""),
-    "kestrel": re.compile(r"\"(SslProtocols)\"\s*:\s*\[([^\]]*)\]", re.I),
-    "cloudfront": re.compile(r"^[ \t]*(origin_ssl_protocols)[ \t]*=[ \t]*\[([^\]]*)\]", re.M),
-    "app_gateway": re.compile(r"^[ \t]*(disabled_protocols)[ \t]*=[ \t]*\[([^\]]*)\]", re.M),
+    "erlang": re.compile(r"\{\s*(versions)\s*,\s*\[([^\]]{0,4000})\]"),
+    "wcf": re.compile(r"(?<![\w-])(sslProtocols)\s*=\s*\"([^\"]{0,4000})\""),
+    "kestrel": re.compile(r"\"(SslProtocols)\"\s*:\s*\[([^\]]{0,4000})\]", re.I),
+    "cloudfront": re.compile(r"^[ \t]*(origin_ssl_protocols)[ \t]*=[ \t]*\[([^\]]{0,4000})\]", re.M),
+    "app_gateway": re.compile(r"^[ \t]*(disabled_protocols)[ \t]*=[ \t]*\[([^\]]{0,4000})\]", re.M),
 }
 _PROFTPD = re.compile(r"^[ \t]*(TLSProtocol)[ \t]+([^\n]*)", re.M | re.I)
 _SIGNED = re.compile(r"([+-]?)([A-Za-z][\w.]*)")
@@ -83,7 +84,7 @@ _TF_MIN = re.compile(r"^[ \t]*((?:scm_)?min(?:imum)?_tls_version|ssl_minimal_tls
                      r"(?:tls_)?security_policy)[ \t]*=[ \t]*\"([^\"$\n]*)\"", re.M)
 _TF_POLICY = re.compile(r"^Policy-Min-TLS-1-([0-3])-")
 _CASSANDRA = re.compile(r"^(\w*encryption_options)[ \t]*:[^\n]*((?:\n(?:[ \t][^\n]*)?)*)", re.M)
-_CASSANDRA_SETTING = re.compile(r"^[ \t]+(accepted_protocols|protocol)[ \t]*:[ \t]*(\[[^\]]*\]|(?:\n[ \t]*-[^\n]*)+|[^\n]*)", re.M)
+_CASSANDRA_SETTING = re.compile(r"^[ \t]+(accepted_protocols|protocol)[ \t]*:[ \t]*(\[[^\]]{0,4000}\]|(?:\n[ \t]*-[^\n]*)+|[^\n]*)", re.M)
 _PJSIP = re.compile(r"^[ \t]*\[[^\n]*((?:\n(?![ \t]*\[)[^\n]*)*)", re.M)
 _PJSIP_TRANSPORT = re.compile(r"^[ \t]*type[ \t]*=>?[ \t]*transport[ \t]*$", re.M)
 _PJSIP_METHOD = re.compile(r"^[ \t]*(method)[ \t]*=>?[ \t]*(\w+)", re.M)
@@ -108,6 +109,20 @@ def version(name: str, bare: bool = False) -> str | None:
     return f"{'D' if family == 'dtls' else ''}TLSv1.{minor or 0}"
 
 
+def row(number: int, name: str, setting: str, excerpt: str, banned: bool = False, lowest: str | None = None, note: str = "") -> dict[str, Any]:
+    said = (f"{name} is forbidden here ({setting})." if banned else
+            (f"{name} is allowed here: {setting} sets {lowest} as the lowest version." if lowest and lowest != name else
+             f"{name} is enabled here ({setting}).") + f"{note} Which algorithms it negotiates is not stated by the version.")
+    return {"line": number, "excerpt": " ".join(excerpt.split())[:200], "protocol": "tls", "version": name, "banned": banned,
+            "basis": "configured_protocol", "setting": setting, "deprecated": name in DEPRECATED, "description": said}
+
+
+def allowed_from(name: str, highest: str | None = None) -> list[str]:
+    """The minimum itself and the deprecated versions above it, up to a maximum where one is set."""
+    later = ORDER[ORDER.index(name):ORDER.index(highest) + 1 if highest else None]
+    return [v for v in later if v == name or v in DEPRECATED]
+
+
 def scan(lines: list[str], suffix: str) -> tuple[list[dict[str, Any]], list[tuple[int, str]]]:
     """(protocol rows, version settings not decoded)."""
     text = _without_xml_comments(lines) if suffix == ".config" else "\n".join(lines)
@@ -119,22 +134,19 @@ def scan(lines: list[str], suffix: str) -> tuple[list[dict[str, Any]], list[tupl
     rows: list[dict[str, Any]] = []
     unread: list[tuple[int, str]] = []
 
-    def at(pos: int) -> int:
-        return text.count("\n", 0, pos) + 1
+    at = blocks.line_finder(text)
+    given: set[tuple[int, str, bool]] = set()
 
     def add(pos: int, name: str, setting: str, excerpt: str, banned: bool = False, lowest: str | None = None, note: str = "") -> None:
         number = at(pos)
-        if any(r["line"] == number and r["version"] == name and r["banned"] == banned for r in rows):
+        if (number, name, banned) in given:
             return
-        said = (f"{name} is forbidden here ({setting})." if banned else
-                (f"{name} is allowed here: {setting} sets {lowest} as the lowest version." if lowest and lowest != name else
-                 f"{name} is enabled here ({setting}).") + f"{note} Which algorithms it negotiates is not stated by the version.")
-        rows.append({"line": number, "excerpt": " ".join(excerpt.split())[:200], "protocol": "tls", "version": name, "banned": banned,
-                     "basis": "configured_protocol", "setting": setting, "deprecated": name in DEPRECATED, "description": said})
+        given.add((number, name, banned))
+        rows.append(row(number, name, setting, excerpt, banned, lowest, note))
 
     def minimum(pos: int, name: str, setting: str, excerpt: str, off: frozenset[str] = frozenset()) -> None:
-        for later in ORDER[ORDER.index(name):]:
-            if (later == name or later in DEPRECATED) and later not in off:
+        for later in allowed_from(name):
+            if later not in off:
                 add(pos, later, setting, excerpt, lowest=name)
 
     def listed(m: re.Match, start: int = 0, bare: bool = False, banned: bool = False) -> None:
@@ -146,7 +158,7 @@ def scan(lines: list[str], suffix: str) -> tuple[list[dict[str, Any]], list[tupl
                 add(pos, "TLSv1.0", m.group(1), m.group(0))
             elif name := version(word, bare):
                 add(pos, name, m.group(1), m.group(0), banned)
-            elif word.lower() not in ("none", "tls", "ssl", "sslv23") and (at(pos), m.group(1)) not in unread:
+            elif word.lower() not in ("none", "tls", "ssl", "sslv23"):
                 unread.append((at(pos), m.group(1)))
 
     if "ssl_" in low or "tlsdisablev1" in low or "end_" in low:
@@ -234,8 +246,8 @@ def scan(lines: list[str], suffix: str) -> tuple[list[dict[str, Any]], list[tupl
                     if m.group(2).lower() not in ("default", "unspecified"):
                         listed(m, section.start(1))
     if suffix == ".reg":
-        _registry(text, add, unread)
-    return rows, sorted(unread)
+        _registry(text, add, at, unread)
+    return rows, sorted(set(unread))
 
 
 def _squid(code: str) -> str:
@@ -254,7 +266,7 @@ def _logical(text: str):
         start = end + 1
 
 
-def _registry(text: str, add, unread: list[tuple[int, str]]) -> None:
+def _registry(text: str, add, at, unread: list[tuple[int, str]]) -> None:
     offset, name, key, seen = 0, None, "", {}
     for line in [*text.split("\n"), "[]"]:
         if m := _REG_KEY.match(line):
@@ -270,7 +282,7 @@ def _registry(text: str, add, unread: list[tuple[int, str]]) -> None:
                     if value & bit:
                         add(offset, version_name, setting, line)
             elif key and not name:
-                unread.append((text.count("\n", 0, offset) + 1, key))
+                unread.append((at(offset), key))
             elif key:
                 seen[setting.lower()] = (value, offset, line)
                 if setting.lower() == "enabled":
@@ -283,11 +295,11 @@ def report(rel_path: str, suffix: str, lines: list[str], protocols: list[dict[st
     rows, unread = scan(lines, suffix)
     if rows:
         held = {(p.get("line"), p.get("version")): p for p in protocols if p.get("path") == rel_path}
-        for row in rows:
-            other = held.get((row["line"], row["version"]))
+        for item in rows:
+            other = held.get((item["line"], item["version"]))
             if other is None:
-                protocols.append({**row, "path": rel_path})
-            elif bool(other.get("banned")) != row["banned"]:
+                protocols.append({**item, "path": rel_path})
+            elif bool(other.get("banned")) != item["banned"]:
                 other.clear()
-                other.update(row, path=rel_path)
+                other.update(item, path=rel_path)
     problems.extend({"path": rel_path, "line": n, "label": setting, "reason": "setting_not_decoded"} for n, setting in unread)

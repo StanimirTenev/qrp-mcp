@@ -86,6 +86,100 @@ ROWS[1020] = {
 }
 
 
+# A throwaway P-256 certificate and its key, made for these cases.
+CERT = """-----BEGIN CERTIFICATE-----
+MIIBCTCBsaADAgECAgEHMAoGCCqGSM49BAMCMA8xDTALBgNVBAMMBHRlc3QwHhcN
+MjYwMTAxMDAwMDAwWhcNMzYwMTAxMDAwMDAwWjAPMQ0wCwYDVQQDDAR0ZXN0MFkw
+EwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5JbAon4GbGValQw/DcwMUpc4Apnx6GVP
+Bi/Kt9rt8hTcimskad8eI2gpaqefQdHq2sokNl9i6J7nGvH6pok5WzAKBggqhkjO
+PQQDAgNHADBEAiAF1NkJIcTWGYEtkALLhZptqDzSpoq82lRY7I7CeAdi4wIgNd/+
+GcdHNHCzFpUTIZDE1tbx+1SogdL9USR+Ch+9sT0=
+-----END CERTIFICATE-----
+"""
+KEY = """-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgyEU4KP/WG2cmzZyW
+8jTOJZNW9eyj1xB4XWV/BLIdQEChRANCAATklsCifgZsZVqVDD8NzAxSlzgCmfHo
+ZU8GL8q32u3yFNyKayRp3x4jaClqp59B0erayiQ2X2Lonuca8fqmiTlb
+-----END PRIVATE KEY-----
+"""
+
+
+def _x(file: str, text, rows=(), on=None, off=None, unread=()) -> tuple:
+    """({file: text}, {(line, family, key size)}, versions enabled, versions forbidden, not decoded)."""
+    return {file: text}, set(rows), on or {}, off or {}, tuple(unread)
+
+
+_TOMCAT = '<?xml version="1.0"?>\n<!-- <Connector SSLProtocol="SSLv2"/> -->\n<Server port="8005" shutdown="sesame">\n%s\n</Server>\n'
+_WILDFLY = '<server xmlns="urn:jboss:domain:20.0">\n%s\n<password>sesame</password><clear-password password="sesame"/>\n</server>\n'
+_WLS = '<domain xmlns="http://xmlns.oracle.com/weblogic/domain"><server>\n%s\n<credential-encrypted>{AES}sesame</credential-encrypted></server></domain>\n'
+_WAS = ('<security:Security xmlns:security="http://www.ibm.com/websphere/appserver/schemas/5.0/security.xmi">\n<repertoire><setting %s/></repertoire>\n'
+        '<keyStores password="{xor}sesame"/></security:Security>\n')
+_JETTY = ('<?xml version="1.0"?>\n<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "https://www.eclipse.org/jetty/configure_9_3.dtd">\n<Configure class="org.eclipse.jetty.util.ssl.SslContextFactory">\n'
+          '%s\n<Set name="KeyStorePassword">sesame</Set></Configure>\n')
+_PAN = '<config version="9.1.0" urldb="paloaltonetworks"><mgt-config><users><entry><phash>sesame</phash></entry></users></mgt-config>\n%s\n<pre-shared-key><key>sesame</key></pre-shared-key></config>\n'
+_PF = '<pfsense>\n%s\n<pre-shared-key>sesame</pre-shared-key><openvpn><openvpn-server><shared_key>sesame</shared_key></openvpn-server></openvpn></pfsense>\n'
+_IKE = "<ike-crypto-profiles><entry name='a'>%s</entry></ike-crypto-profiles>"
+_IPSEC = "<ipsec-crypto-profiles><entry name='a'>%s</entry></ipsec-crypto-profiles>"
+_LAUGHS = "<!DOCTYPE Server [" + "".join(f'<!ENTITY a{i + 1} "{f"&a{i};" * 10}">' for i in range(12)) + '<!ENTITY f SYSTEM "file:///etc/passwd">]>\n'
+ROWS[1022] = {
+    "tomcat": _x("server.xml", _TOMCAT % ('<Connector port="8443" keystorePass="sesame" sslEnabledProtocols="TLSv1, TLSv1.2" ciphers="TLS_RSA_WITH_3DES_EDE_CBC_SHA,\n'
+                 '  TLS_RSA_WITH_RC4_128_MD5"/>\n<Realm digest="MD5"/>'),
+                 [(4, "RSA", "undetermined"), (4, "3DES", None), (4, "SHA1", None), (5, "RSA", "undetermined"), (5, "RC4", None), (5, "MD5", None), (6, "MD5", None)], {4: (T0, T2)}),
+    "tomcat_signs": _x("server.xml", _TOMCAT % '<SSLHostConfig protocols="all,-TLSv1"/>\n<Connector SSLProtocol="SSLv3+TLSv1"/>\n<Connector sslProtocol="TLS"/>', (), {4: (T1, T2, T3), 5: (S3, T0)}, {4: (T0,)}),
+    "tomcat_strong": _x("server.xml", _TOMCAT % '<SSLHostConfig protocols="TLSv1.3" cipherSuites="TLS_AES_256_GCM_SHA384"/>\n<CredentialHandler algorithm="SHA-256"/>', (), {4: (T3,)}),
+    "liberty": _x("server.xml", '<server>\n<featureManager/>\n<ssl id="d" sslProtocol="TLSv1,TLSv1.2" enabledCiphers="SSL_RSA_WITH_RC4_128_SHA -SSL_RSA_WITH_3DES_EDE_CBC_SHA"/>\n<keyStore password="sesame"/>\n</server>\n',
+                  [(3, "RSA", "undetermined"), (3, "RC4", None), (3, "SHA1", None)], {3: (T0, T2)}),
+    "wildfly": _x("standalone.xml", _WILDFLY % '<https-listener enabled-protocols="TLSv1,TLSv1.1"/>\n<server-ssl-context protocols="TLSv1.1 TLSv1.3" cipher-suite-filter="ALL:!RC4:DES-CBC3-SHA"/>\n<ldap-attribute digest-algorithm="SHA-1"/>',
+                  [(3, "3DES", None), (3, "SHA1", None), (4, "SHA1", None)], {2: (T0, T1), 3: (T1, T3)}),
+    "weblogic": _x("config.xml", _WLS % ('<ssl><ciphersuite>TLS_RSA_WITH_RC4_128_SHA</ciphersuite>\n<minimum-tls-protocol-version>TLSv1.1</minimum-tls-protocol-version></ssl>\n'
+                   '<server-start><arguments>-Dx.password=sesame -Dweblogic.security.SSL.protocolVersion=SSL3</arguments></server-start>\n'
+                   '<server-start><arguments>-Dweblogic.security.SSL.minimumProtocolVersion=TLSv1</arguments></server-start>'),
+                   [(2, "RSA", "undetermined"), (2, "RC4", None), (2, "SHA1", None)], {3: (T1,), 4: (S3,), 5: (T0, T1)}),
+    "websphere": _x("security.xml", _WAS % 'sslProtocol="SSL_TLS" enabledCiphers="SSL_RSA_WITH_3DES_EDE_CBC_SHA -SSL_RSA_WITH_RC4_128_MD5"',
+                    [(2, "RSA", "undetermined"), (2, "3DES", None), (2, "SHA1", None)], {2: (S3, T0)}),
+    "websphere_v2": _x("security.xml", _WAS % 'sslProtocol="SSL_TLSv2"', (), {2: (S3, T0, T1, T2)}),
+    "websphere_new": _x("security.xml", _WAS % 'sslProtocol="TLSv1.3"', (), {2: (T3,)}),
+    "jetty": _x("jetty-ssl.xml", _JETTY % ('<Set name="IncludeProtocols"><Array type="String">\n<Item>TLSv1</Item>\n<Item>TLSv1.2</Item></Array></Set>\n'
+                '<Call name="addExcludeProtocols"><Arg><Array type="String"><Item>SSLv3</Item><Item>SSLv2.*</Item></Array></Arg></Call>\n'
+                '<Set name="IncludeCipherSuites"><Array><Item>SSL_RSA_WITH_RC4_128_MD5</Item></Array></Set>\n<Set name="ExcludeCipherSuites"><Array><Item>SSL_RSA_WITH_DES_CBC_SHA</Item></Array></Set>'),
+                [(8, "RSA", "undetermined"), (8, "RC4", None), (8, "MD5", None)], {5: (T0,), 6: (T2,)}, {7: (S3,)}),
+    "jetty_pattern": _x("jetty.xml", _JETTY % '<Set name="IncludeProtocols"><Array><Item>TLSv1.[12]</Item></Array></Set>', (), {}, {}, [(4, "IncludeProtocols")]),
+    "panos_ike": _x("running-config.xml", _PAN % (_IKE % ("<encryption><member>3des</member><member>aes-256-cbc</member></encryption>\n<hash><member>md5</member><member>sha256</member></hash>\n"
+                    "<dh-group><member>group2</member><member>group14</member><member>group20</member></dh-group>")),
+                    [(2, "3DES", None), (3, "MD5", None), (4, "DH", 1024), (4, "DH", 2048), (4, "ECDH", 384)]),
+    "panos_ipsec": _x("running-config.xml", _PAN % (_IPSEC % "<esp><encryption><member>des</member></encryption>\n<authentication><member>sha1</member></authentication></esp>\n<dh-group>no-pfs</dh-group>"),
+                      [(2, "DES", None), (3, "SHA1", None)]),
+    "panos_tls": _x("running-config.xml", _PAN % ("<protocol-settings><min-version>tls1-0</min-version><max-version>tls1-0</max-version>\n<enc-algo-3des>no</enc-algo-3des>\n<enc-algo-rc4>yes</enc-algo-rc4></protocol-settings>\n"
+                    "<protocol-settings><min-version>tls1-0</min-version></protocol-settings>\n<protocol-settings><min-version>tls1-2</min-version></protocol-settings>"),
+                    [(4, "RC4", None)], {2: (T0,), 5: (T0, T1), 6: (T2,)}),
+    "panos_part": _x("vpn.xml", "<config><network>" + _IKE % "<hash><member>md5</member></hash>" + "</network></config>\n", [(1, "MD5", None)]),
+    "weblogic_part": _x("config.xml", "<domain><server><ssl><minimum-tls-protocol-version>TLSv1.0</minimum-tls-protocol-version></ssl></server></domain>\n", (), {1: (T0, T1)}),
+    "websphere_part": _x("security.xml", '<security:Security><repertoire><setting sslProtocol="SSLv3"/></repertoire></security:Security>\n', (), {1: (S3,)}),
+    "panos_unknown": _x("running-config.xml", _PAN % (_IKE % "<encryption><member>gost-x</member></encryption>"), (), {}, {}, [(2, "ike-crypto-profiles/encryption")]),
+    "pfsense": _x("config.xml", _PF % ("<phase1><encryption><item><encryption-algorithm><name>3des</name></encryption-algorithm>\n<hash-algorithm>md5</hash-algorithm>\n<dhgroup>2</dhgroup></item></encryption></phase1>\n"
+                  "<phase2><encryption-algorithm-option><name>aes</name></encryption-algorithm-option><hash-algorithm-option>hmac_sha1</hash-algorithm-option><pfsgroup>0</pfsgroup></phase2>\n"
+                  "<openvpn-server><crypto>DES-EDE3-CBC</crypto>\n<digest>SHA256</digest><dh_length>1024</dh_length></openvpn-server>"),
+                  [(2, "3DES", None), (3, "MD5", None), (4, "DH", 1024), (5, "SHA1", None), (6, "3DES", None), (7, "DH", 1024)]),
+    "opnsense": _x("config.xml", (_PF % "<Connection><proposals>aes256-sha256-modp1024</proposals></Connection>").replace("pfsense", "opnsense"), [(2, "DH", 1024)]),
+    "pfsense_material": _x("config.xml", _PF % f"<cert><crt>{base64.b64encode(CERT.encode()).decode()}</crt>\n<prv>{base64.b64encode(KEY.encode()).decode()}</prv></cert>",
+                           [(2, "EC", 256), (2, "ECDSA", 256)]),
+    "panos_certificate": _x("running-config.xml", _PAN % f"<certificate><entry><public-key>{CERT}</public-key></entry></certificate>", [(2, "EC", 256), (2, "ECDSA", 256)]),
+    # Reading: entities, depth, references, CDATA, a cut file, a marker.
+    "entities": _x("server.xml", _LAUGHS + '<Server shutdown="x"><Connector ciphers="&a12;&f;" sslEnabledProtocols="TLSv1"/></Server>\n', (), {2: (T0,)}),
+    "deep": _x("server.xml", '<Server shutdown="x"><Connector sslEnabledProtocols="TLSv1"/>\n' + "<a>" * 5000 + "\n", (), {1: (T0,)}, {}, [(2, "XML from this line on")]),
+    "references": _x("config.xml", _PF % "<hash-algorithm>&#109;d5</hash-algorithm>\n<hash-algorithm><![CDATA[sha1]]></hash-algorithm>", [(2, "MD5", None), (3, "SHA1", None)]),
+    "cut": _x("server.xml", '<Server shutdown="x">\n<Connector sslEnabledProtocols="TLSv1"/>\n<Connector ciphers="TLS_RSA', (), {2: (T0,)}, {}, [(3, "XML from this line on")]),
+}
+# Controls: any other XML stays the declared boundary.
+NOT_CLAIMED = {
+    "pom_like.xml": '<project><ciphers>TLS_RSA_WITH_RC4_128_MD5</ciphers></project>\n',
+    "server.xml": '<server><ciphers>TLS_RSA_WITH_RC4_128_MD5</ciphers></server>\n',
+    "config.xml": '<config version="1"><hash>md5</hash></config>\n',
+    "domain.xml": '<domain type="kvm"><cipher>des</cipher></domain>\n',
+    "broken.xml": "<!-- pfsense",
+}
+
+
 def write(directory: Path, files: dict) -> None:
     for name, content in files.items():
         (directory / name).parent.mkdir(parents=True, exist_ok=True)

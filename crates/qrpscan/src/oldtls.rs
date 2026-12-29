@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 type Row = Map<String, Value>;
 
-const ORDER: [&str; 6] = ["SSLv2", "SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3"];
+pub const ORDER: [&str; 6] = ["SSLv2", "SSLv3", "TLSv1.0", "TLSv1.1", "TLSv1.2", "TLSv1.3"];
 const COMMENT: [&str; 5] = ["#", ";", "//", "%", "<!--"];
 const LISTS: [&str; 8] = ["cyrus", "asterisk", "rabbitmq", "erlang", "wcf", "kestrel", "cloudfront", "app_gateway"];
 const REG_BITS: [(u64, &str); 5] = [(0x8, "SSLv2"), (0x20, "SSLv3"), (0x80, "TLSv1.0"), (0x200, "TLSv1.1"), (0x800, "TLSv1.2")];
@@ -59,41 +59,53 @@ pub fn version(name: &str, bare: bool) -> Option<String> {
 }
 
 struct Found {
-    text: String,
+    lines: crate::text::Lines,
+    given: HashSet<(usize, String, bool)>,
     rows: Vec<Row>,
     unread: Vec<(usize, String)>,
 }
 
 #[derive(Default)]
-struct Said<'a> {
-    banned: bool,
-    lowest: Option<&'a str>,
-    note: &'a str,
+pub struct Said<'a> {
+    pub banned: bool,
+    pub lowest: Option<&'a str>,
+    pub note: &'a str,
+}
+
+pub fn row(n: usize, name: &str, setting: &str, excerpt: &str, how: Said) -> Row {
+    let said = if how.banned {
+        format!("{name} is forbidden here ({setting}).")
+    } else {
+        let first = match how.lowest {
+            Some(low) if low != name => format!("{name} is allowed here: {setting} sets {low} as the lowest version."),
+            _ => format!("{name} is enabled here ({setting})."),
+        };
+        format!("{first}{} Which algorithms it negotiates is not stated by the version.", how.note)
+    };
+    let excerpt = crate::text::take_chars(&excerpt.split_whitespace().collect::<Vec<_>>().join(" "), 200);
+    let row = json!({"line": n, "excerpt": excerpt, "protocol": "tls", "version": name, "banned": how.banned, "basis": "configured_protocol",
+        "setting": setting, "deprecated": deprecated(name), "description": said});
+    row.as_object().unwrap().clone()
+}
+
+/// The minimum itself and the deprecated versions above it, up to a maximum where one is set.
+pub fn allowed_from(name: &str, highest: Option<&str>) -> Vec<&'static str> {
+    let place = |v: &str| ORDER.iter().position(|o| *o == v);
+    let to = highest.and_then(place).map_or(ORDER.len(), |i| i + 1);
+    ORDER[place(name).unwrap()..to].iter().copied().filter(|v| *v == name || deprecated(v)).collect()
 }
 
 impl Found {
     fn at(&self, pos: usize) -> usize {
-        self.text.as_bytes()[..pos.min(self.text.len())].iter().filter(|b| **b == b'\n').count() + 1
+        self.lines.at(pos)
     }
 
     fn add(&mut self, pos: usize, name: &str, setting: &str, excerpt: &str, how: Said) {
         let n = self.at(pos);
-        if self.rows.iter().any(|r| r["line"] == n && r["version"] == name && r["banned"] == how.banned) {
+        if !self.given.insert((n, name.to_string(), how.banned)) {
             return;
         }
-        let said = if how.banned {
-            format!("{name} is forbidden here ({setting}).")
-        } else {
-            let first = match how.lowest {
-                Some(low) if low != name => format!("{name} is allowed here: {setting} sets {low} as the lowest version."),
-                _ => format!("{name} is enabled here ({setting})."),
-            };
-            format!("{first}{} Which algorithms it negotiates is not stated by the version.", how.note)
-        };
-        let excerpt = crate::text::take_chars(&excerpt.split_whitespace().collect::<Vec<_>>().join(" "), 200);
-        let row = json!({"line": n, "excerpt": excerpt, "protocol": "tls", "version": name, "banned": how.banned, "basis": "configured_protocol",
-            "setting": setting, "deprecated": deprecated(name), "description": said});
-        self.rows.push(row.as_object().unwrap().clone());
+        self.rows.push(row(n, name, setting, excerpt, how));
     }
 
     fn enabled(&mut self, pos: usize, name: &str, setting: &str, excerpt: &str) {
@@ -101,9 +113,8 @@ impl Found {
     }
 
     fn minimum(&mut self, pos: usize, name: &str, setting: &str, excerpt: &str, off: &HashSet<String>) {
-        let from = ORDER.iter().position(|v| *v == name).unwrap();
-        for later in &ORDER[from..] {
-            if (*later == name || deprecated(later)) && !off.contains(*later) {
+        for later in allowed_from(name, None) {
+            if !off.contains(later) {
                 self.add(pos, later, setting, excerpt, Said { lowest: Some(name), ..Said::default() });
             }
         }
@@ -120,10 +131,7 @@ impl Found {
             } else if let Some(name) = version(word, bare) {
                 self.add(pos, &name, setting, whole, Said { banned, ..Said::default() });
             } else if !["none", "tls", "ssl", "sslv23"].contains(&word.to_lowercase().as_str()) {
-                let item = (self.at(pos), setting.to_string());
-                if !self.unread.contains(&item) {
-                    self.unread.push(item);
-                }
+                self.unread.push((self.at(pos), setting.to_string()));
             }
         }
     }
@@ -221,7 +229,7 @@ pub fn scan(lines: &[String], suffix: &str) -> (Vec<Row>, Vec<(usize, String)>) 
     let low = text.to_lowercase();
     let has = |w: &str| low.contains(w);
     let t: &str = &text;
-    let mut out = Found { text: text.clone(), rows: vec![], unread: vec![] };
+    let mut out = Found { lines: crate::text::Lines::new(t.as_bytes()), given: HashSet::new(), rows: vec![], unread: vec![] };
     if has("ssl_") || has("tlsdisablev1") || has("end_") {
         for c in all("_SWITCH", t) {
             let i = [1, 3, 5].into_iter().find(|i| c.get(*i).is_some()).unwrap();
@@ -389,16 +397,19 @@ pub fn scan(lines: &[String], suffix: &str) -> (Vec<Row>, Vec<(usize, String)>) 
         out.registry(t);
     }
     out.unread.sort();
+    out.unread.dedup();
     (out.rows, out.unread)
 }
 
 /// Adds the file's rows. A row another reader gave for the same version of the line stays, unless it says the opposite.
 pub fn report(rel_path: &str, suffix: &str, lines: &[String], protocols: &mut Vec<Row>, problems: &mut Vec<Value>) {
     let (rows, unread) = scan(lines, suffix);
-    let ours: Vec<usize> = if rows.is_empty() { vec![] } else { (0..protocols.len()).filter(|i| protocols[*i].get("path").and_then(Value::as_str) == Some(rel_path)).collect() };
+    let key = |p: &Row| (p.get("line").and_then(Value::as_u64), p.get("version").and_then(Value::as_str).map(str::to_string));
+    let ours: HashMap<_, usize> =
+        if rows.is_empty() { HashMap::new() } else { (0..protocols.len()).filter(|i| protocols[*i].get("path").and_then(Value::as_str) == Some(rel_path)).map(|i| (key(&protocols[i]), i)).collect() };
     for mut row in rows {
         row.insert("path".into(), json!(rel_path));
-        let same = ours.iter().rev().find(|i| protocols[**i].get("line") == row.get("line") && protocols[**i].get("version") == row.get("version"));
+        let same = ours.get(&key(&row));
         match same {
             None => protocols.push(row),
             Some(i) if protocols[*i].get("banned").and_then(Value::as_bool).unwrap_or(false) != row["banned"].as_bool().unwrap() => protocols[*i] = row,

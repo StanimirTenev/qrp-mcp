@@ -16,6 +16,7 @@ import qrp_mcp.libcalls as libcalls
 import qrp_mcp.registry as registry
 import qrp_mcp.secsettings as ss
 import qrp_mcp.oldtls as oldtls
+import qrp_mcp.serverxml as serverxml
 
 
 def rx(p):
@@ -50,6 +51,9 @@ out = {
     # Row 1020: oldtls.py's patterns.
     "oldtls": {**{n: rx(p) for n, p in vars(oldtls).items() if isinstance(p, re.Pattern)},
                **{n: rx(p) for n, p in oldtls._LISTS.items()}},
+    # Row 1022: serverxml.py's patterns and the settings it reads.
+    "serverxml": {"attributes": serverxml.ATTRIBUTES, "texts": serverxml.TEXTS,
+                  "patterns": {n: rx(p) for n, p in vars(serverxml).items() if isinstance(p, re.Pattern)}},
     # Row 1048: who owns a module and where it is served from.
     "owner_names": [rx(p) for p in d._OWNER_NAMES],
     "jca": {"call": rx(d._JCA_CALL), "name_family": dict(d._JCA_NAME_FAMILY)},

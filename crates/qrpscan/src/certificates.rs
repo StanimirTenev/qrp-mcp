@@ -364,7 +364,7 @@ pub fn der_private_key_fields(raw: &[u8]) -> Map<String, Value> {
 }
 
 /// `_load_private_key`
-fn load_private_key(pem: &str) -> Map<String, Value> {
+pub fn load_private_key(pem: &str) -> Map<String, Value> {
     if pem.starts_with("-----BEGIN PRIVATE KEY-----") {
         if let Some(f) = pqc_key_fields(&pem_der(pem), false) {
             return f;
