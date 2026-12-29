@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import pathname
+from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
                        _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
 
@@ -350,6 +351,7 @@ _FREES = frozenset("free destroy clear cleanup zero zeroize zeroise wipe dispose
 _ACCESSES = frozenset("""size len length bits bytes name names string str tostring pem der hex type kind id curve params equals equal
 eq format clone copy describe info label comment fingerprint marshal serialize export dump dumps print is has supports supported public
 to text display repr index count hashcode json""".split())
+_SETS = frozenset("algorithm algorithms cipher ciphers ciphersuites curve curves group groups padding scheme sigalgs".split())
 _COMPARE_CALLS = frozenset("""strcmp strncmp strcasecmp strncasecmp stricmp memcmp strstr equals equalsignorecase compare compareto
 startswith endswith hasprefix hassuffix includes contains indexof has isinstance assertequal assertequals assert assertthat asserttrue
 assertfalse assertin asserteq assertne expect expected toequal tobe toequals tostrictequal tocontain tomatch match matches equal notequal
@@ -439,14 +441,145 @@ def _number(word: str) -> bool:
     return word == "storage" or word != word.rstrip("0123456789") and word.rstrip("0123456789") in ("u", "i", "int", "uint", "signed", "unsigned", "be", "le")
 
 
+def _verb(segments: list[str], ext: str) -> str:
+    """`use`, `free`, `accessor`, `cast`, `compare`, `log`, `test`, `holder`, `contain` or `` of
+    the function with this name."""
+    last = segments[-1]
+    flat, words = _flat(last), _words_of(last)
+    if not words:
+        return ""
+    if flat.endswith(("getdigestbyname", "getcipherbyname")):
+        return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
+    if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
+        return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
+    if last.upper() == last and ext in _CPP and not set(words) & (_OPERATES - {"begin", "start", "open", "setup", "issue", "request", "update",
+                                                                                "final", "check", "import", "load", "init"}) and set(words) & _OPERATES:
+        return ""                                                   # LIST_BEGIN(...), PROVIDE_INIT(...): a macro that only opens something
+    if words[-1] in ("padding", "option", "options", "arg", "args") and words[0] in ("parse", "read", "load"):
+        return ""                                                   # parse_rsa_padding(arg)
+    if words[-1] == "update" and len(words) > 1 and words[-2] in ("group", "groups", "algo", "algos", "list", "state", "config", "settings"):
+        return ""
+    if "wrap" in words and set(words) & {"private", "pkey"} and "un" not in words:
+        return "cast"                                               # wrapRsaPrivateKey(asn1): a key put in another envelope
+    if ext in _CPP and len(words) > 2 and words[-2] == "from" and words[-1] in ("str", "string", "chars") \
+            and not set(words) & (_KEY_WORDS | {"create", "new", "parse", "load"}):
+        return "holder"                                             # chunk_from_str("nistp521")
+    if words[-1] == "ptr" and last.upper() == last and ext in _CPP:
+        return "cast"                                               # CK_ECDH1_DERIVE_PARAMS_PTR(p)->pPublicData
+    if flat in _LOGS or len(segments) > 1 and _flat(segments[-2]) in ("log", "logger", "logging", "console", "slog", "klog", "tracing", "fmt"):
+        return "log"
+    if flat in _COMPARE_CALLS or words[0] in ("assert", "expect"):
+        return "compare"
+    if flat in _TESTS:
+        return "test"
+    if set(words) & _ERRORS:
+        return "log"
+    if flat in _HOLDERS:
+        return "holder"
+    if flat in _CONTAINS:
+        return "contain"
+    if len(segments) > 1 and flat in ("from", "valueof", "getbytes") and _flat(segments[-2]) in _TEXT_TYPES:
+        return "holder"
+    if len(segments) > 1 and _words_of(segments[-2])[-1:] and _words_of(segments[-2])[-1] in _CONVERTS and (last[:1].isupper() or words[0] == "new"):
+        return "holder"                                             # KeyAlgorithm::MlDsa(...), ObjectIdentifier::new_unwrap("1.3.101.112")
+    if ext in _CPP and (last in ("begin", "end") or words[-1] == "convert" or _number(words[-1]) and ("from" in words or "read" in words)):
+        return "cast"                                               # out.begin(), signature_convert(...), scalar_from_u64(...), read_be32(...)
+    if ext in _CPP and ("from" in words and set(words[:words.index("from")]) & {"pub", "pubkey"} or "keypair" in words) \
+            and words[-1] in ("pub", "pubkey") and not set(words) & (_KEYED | (_BEGINS - {"from"})):
+        return "accessor"                                           # xonly_pubkey_from_pubkey(...), keypair_xonly_pub(...)
+    if ext in _CPP and words[-1] == "verify" and words[-2:-1] and words[-2] in ("seckey", "privkey"):
+        return ""                                                   # ec_seckey_verify(key): whether a number is a key
+    # Row 1031, second round: what turns a key into bytes, a name into an identifier, or a type into its neighbour.
+    keyed = max([i for i, w in enumerate(words) if w in _KEYED] or [-1])
+    if any(w in _EXPORTS and i > keyed for i, w in enumerate(words)):
+        return "accessor"                                           # sign_export_private_key(...)
+    if any(w == "to" and i and i > keyed and words[i + 1:i + 2] and words[i + 1] in _FORMS for i, w in enumerate(words)):
+        return "accessor"                                           # ed25519_signature_to_blob(sig)
+    if any(w in ("from", "into", "as") and words[i - 1] in ("type", "types", "nid", "oid", "id", "alg", "algorithm", "name", "kind")
+           for i, w in enumerate(words) if i):
+        return "cast"                                               # types_from_17_35(...), nid_from_name(...)
+    if ext in _CPP and words[-2:] == ["sig", "new"]:
+        return ""                                                   # ECDSA_SIG_new(): room for a signature
+    if words[-2:] == ["get", "signature"] and ext in (".swift", ".kt", ".ts", ".js", ".py"):
+        return ""                                                   # key_record_get_signature(r): reads one, or signs
+    if "get" in words[1:] and words[-1] in _KEY_WORDS and not set(words[words.index("get", 1):]) & (_KEYED | {"generate", "gen", "load"}):
+        return "accessor"                                           # dh_keypair_get_keys(...)
+    if words[-1] in ("oid", "nid", "id") and len(words) > 1 and keyed < 0 and not set(words) & (_BEGINS | {"new", "by", "for", "with", "set", "get"}):
+        return ""                                                   # rsa_hash_alg_oid(...)
+    if words[-1] in _RECORDS and "register" in words:
+        return ""
+    if flat.startswith("extend"):
+        return "contain"
+    if words[0] in ("match", "matches", "compare") and keyed < 0:
+        return "compare"
+    if ext == ".go" and segments[0] in ("io", "binary", "bufio", "bytes"):
+        return ""
+    if ext == ".go" and words[0] == "from" and "key" in words and not set(words) & (_FORMS | {"raw", "seed", "pkcs1", "pkcs8"}):
+        return "cast"                                               # fromRsaPublicKey(key): a key written as a JWK
+    if words[-1] in _RECORDS and set(words) & {"new", "create", "make", "build", "add", "register", "init"} and keyed < 0:
+        return ""                                                   # new_mechanism(CKM_RSA_PKCS, ...): an entry of a table
+    if words[-1] in _CONVERTS and len(words) > 1 and words[-2] not in ("by", "from", "for", "with", "new", "set") \
+            and words[0] in ("load", "read", "parse", "decode", "import", "lookup", "find") and keyed < 0:
+        return ""
+    if len(segments) > 1 and words[0] in _LOOKUPS and segments[-2][:1].isupper():
+        owner = _words_of(segments[-2])
+        if owner[-1] in _CHOSEN_BY or owner[-2:] == ["parameter", "set"]:
+            return ""                                               # EcCurve::from_oid(oid), RsaAttributes::parse(...)
+    if ext == ".go" and words[0] == "new" and words[-1] in _CONVERTS and len(words) > 2 and keyed < 0:
+        return ""                                                   # NewSignatureAlgorithm("ES256"): a name of the library's own table
+    if words[-1] in ("bits", "bitlen", "len", "length", "size") and "set" not in words \
+            and (words[0] not in _BEGINS or set(words) & {"min", "max", "default"}) or "get" in words and set(words) & {"min", "max"}:
+        return "accessor"                                           # keygen_min_bits(PGP_PKA_RSA), ecdsa_get_min_hash(curve)
+    if words[-1] == "key" and "check" in words:
+        return ""                                                   # EC_KEY_check_key(key)
+    if words[-1] in ("flag", "flags") and "set" in words:
+        return ""                                                   # EC_GROUP_set_asn1_flag(...): how a key is written
+    if words[0] in _BEGINS:
+        return "use"
+    if "validate" in words and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
+        return ""
+    if words[0] in _CHECKS and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
+        return ""
+    if words[-1] in _CONVERTS and last[:1].isupper() and ext == ".go" and words[0] not in ("get", "set", "with") and not set(words) & _KEYED:
+        return "holder"                                             # SignatureAlgorithm("PS256"): a conversion
+    if "instance" in words or flat in ("setalgorithm", "setsignaturealgorithm", "withalgorithm"):
+        return "use"
+    if words[0] in _FREES or words[-1] in _FREES or set(words) & {"cleanup", "free", "destroy", "close"}:
+        return "free"
+    if "get0" in words and not set(words) & _KEYED:
+        return "accessor"
+    if "set" in words and set(words) & {"key", "keys", "private", "public", "algorithm", "cipher", "ciphers", "curve", "curves", "group",
+                                        "groups", "ciphersuites", "sigalgs", "scheme", "kex", "padding", "md", "keygen"}:
+        return "use"
+    if flat in ("cast", "staticcast", "reinterpretcast", "dynamiccast", "constcast"):
+        return "cast"
+    if "get" in words and ("evp" in words or "pkey" in words) or words[0] == "as":
+        return "cast"
+    if words[0] == "get" and words[-1] in _FACTORY and len(segments) > 1:
+        return "use"
+    if words[0] == "set":
+        return ""
+    if words[0] in ("to", "is", "has", "supports") or words[-1] in _ACCESSES and not set(words) & (_KEYED | _BEGINS):
+        return "accessor"
+    if set(words) & _PICKS and not set(words) & (_KEYED | _BEGINS):
+        return ""
+    if set(words) & _OPERATES and not (words[0] == "get" and not set(words) & _KEYED):
+        return "use"
+    if words[-1] in _ACCESSES:
+        return "accessor"
+    return ""
+
+
 class _Places:
     """One source file, read for the place each word stands in."""
 
-    def __init__(self, text: str, ext: str):
+    def __init__(self, text: str, ext: str, path: str = "", tree: Tree | None = None):
         self.f = f = _File(text, ext)
+        self.path, self.tree, self.doubted = path, tree, False
         self.ext, self.bare, self.code = ext, f.bare, f.code
         self.low = f.text.lower()
         self.pair: dict[int, int] = {}
+        self.ends: dict[int, int] = {}                                  # Python: the line of a definition -> where it ends
         stack: list[int] = []
         for i in f.brackets()[0]:
             if f.bare[i] in "([{":
@@ -635,132 +768,102 @@ class _Places:
             opener = self.f.opener(opener)
         return False
 
+    def scope(self, at: int) -> tuple[str, int, int]:
+        """What holds the statement at this position: `function` or `type` with where it begins and ends, or nothing."""
+        if self.ext == ".py":
+            f = self.f
+            n = f.line_of(self.statement(at))
+            depth = self._indent(n)
+            while n > 0 and depth:
+                n -= 1
+                here = self._indent(n)
+                if here is None or here >= depth or f.opener(f.span(n)[0]) >= 0:
+                    continue
+                depth = here
+                a, b = f.span(n)
+                word = self.first_word(a + here)
+                if word in ("def", "class"):
+                    if n in self.ends:
+                        return "function" if word == "def" else "type", a, self.ends[n]
+                    last = n + 1
+                    while last < len(f.starts) and ((i := self._indent(last)) is None or i > here or f.opener(f.span(last)[0]) >= 0):
+                        last += 1
+                    self.ends[n] = f.span(last - 1)[1]
+                    return "function" if word == "def" else "type", a, self.ends[n]
+            return "", 0, len(self.bare)
+        opener = self.f.opener(at)
+        while opener >= 0:
+            if self.bare[opener] == "{":
+                what = self.block(opener)
+                if what in ("function", "type", "enum"):
+                    return "function" if what == "function" else "type", opener, self.close(opener)
+            opener = self.f.opener(opener)
+        return "", 0, len(self.bare)
+
+    def _indent(self, n: int) -> int | None:
+        a, b = self.f.span(n)
+        line = self.bare[a:b]
+        return len(line) - len(line.lstrip(" \t")) if line.strip(_SPACE) else None
+
+    def hidden(self, name: str, at: int) -> bool:
+        """Whether a parameter of the function around has this name: what stands here is not the constant."""
+        what, start, _ = self.scope(at)
+        if what != "function":
+            return False
+        head = self.bare[start:self.header_end(start)] if self.ext == ".py" else self.bare[self.statement(self.before(start)):start]
+        return name in _split(head)
+
     # -- what a call does ----------------------------------------------------------------------
 
     def does(self, start: int, end: int) -> str:
-        """`use`, `free`, `accessor`, `cast`, `compare`, `log`, `test`, `holder`, `contain` or `` of
-        the function with this name."""
+        """`_verb` of the name, where the call goes somewhere that is known to operate: a library of the
+        scanner's tables or a function of the tree whose body does. `idle`: its body was read and does
+        nothing; `open`: only the name says that it operates."""
         segments = self.segments(start, end)
-        last = segments[-1]
-        flat, words = _flat(last), _words_of(last)
-        if not words:
-            return ""
-        if flat.endswith(("getdigestbyname", "getcipherbyname")):
-            return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
-        if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
-            return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
-        if last.upper() == last and self.ext in _CPP and not set(words) & (_OPERATES - {"begin", "start", "open", "setup", "issue", "request", "update",
-                                                                                    "final", "check", "import", "load", "init"}) and set(words) & _OPERATES:
-            return ""                                                   # LIST_BEGIN(...), PROVIDE_INIT(...): a macro that only opens something
-        if words[-1] in ("padding", "option", "options", "arg", "args") and words[0] in ("parse", "read", "load"):
-            return ""                                                   # parse_rsa_padding(arg)
-        if words[-1] == "update" and len(words) > 1 and words[-2] in ("group", "groups", "algo", "algos", "list", "state", "config", "settings"):
-            return ""
-        if "wrap" in words and set(words) & {"private", "pkey"} and "un" not in words:
-            return "cast"                                               # wrapRsaPrivateKey(asn1): a key put in another envelope
-        if self.ext in _CPP and len(words) > 2 and words[-2] == "from" and words[-1] in ("str", "string", "chars") \
-                and not set(words) & (_KEY_WORDS | {"create", "new", "parse", "load"}):
-            return "holder"                                             # chunk_from_str("nistp521")
-        if words[-1] == "ptr" and last.upper() == last and self.ext in _CPP:
-            return "cast"                                               # CK_ECDH1_DERIVE_PARAMS_PTR(p)->pPublicData
-        if flat in _LOGS or len(segments) > 1 and _flat(segments[-2]) in ("log", "logger", "logging", "console", "slog", "klog", "tracing", "fmt"):
-            return "log"
-        if flat in _COMPARE_CALLS or words[0] in ("assert", "expect"):
-            return "compare"
-        if flat in _TESTS:
-            return "test"
-        if set(words) & _ERRORS:
-            return "log"
-        if flat in _HOLDERS:
-            return "holder"
-        if flat in _CONTAINS:
-            return "contain"
-        if len(segments) > 1 and flat in ("from", "valueof", "getbytes") and _flat(segments[-2]) in _TEXT_TYPES:
-            return "holder"
-        if len(segments) > 1 and _words_of(segments[-2])[-1:] and _words_of(segments[-2])[-1] in _CONVERTS and (last[:1].isupper() or words[0] == "new"):
-            return "holder"                                             # KeyAlgorithm::MlDsa(...), ObjectIdentifier::new_unwrap("1.3.101.112")
-        if self.ext in _CPP and (last in ("begin", "end") or words[-1] == "convert" or _number(words[-1]) and ("from" in words or "read" in words)):
-            return "cast"                                               # out.begin(), signature_convert(...), scalar_from_u64(...), read_be32(...)
-        if self.ext in _CPP and ("from" in words and set(words[:words.index("from")]) & {"pub", "pubkey"} or "keypair" in words) \
-                and words[-1] in ("pub", "pubkey") and not set(words) & (_KEYED | (_BEGINS - {"from"})):
-            return "accessor"                                           # xonly_pubkey_from_pubkey(...), keypair_xonly_pub(...)
-        if self.ext in _CPP and words[-1] == "verify" and words[-2:-1] and words[-2] in ("seckey", "privkey"):
-            return ""                                                   # ec_seckey_verify(key): whether a number is a key
-        # Row 1031, second round: what turns a key into bytes, a name into an identifier, or a type into its neighbour.
-        keyed = max([i for i, w in enumerate(words) if w in _KEYED] or [-1])
-        if any(w in _EXPORTS and i > keyed for i, w in enumerate(words)):
-            return "accessor"                                           # sign_export_private_key(...)
-        if any(w == "to" and i and i > keyed and words[i + 1:i + 2] and words[i + 1] in _FORMS for i, w in enumerate(words)):
-            return "accessor"                                           # ed25519_signature_to_blob(sig)
-        if any(w in ("from", "into", "as") and words[i - 1] in ("type", "types", "nid", "oid", "id", "alg", "algorithm", "name", "kind")
-               for i, w in enumerate(words) if i):
-            return "cast"                                               # types_from_17_35(...), nid_from_name(...)
-        if "get" in words[1:] and words[-1] in _KEY_WORDS and not set(words[words.index("get", 1):]) & (_KEYED | {"generate", "gen", "load"}):
-            return "accessor"                                           # dh_keypair_get_keys(...)
-        if words[-1] in ("oid", "nid", "id") and len(words) > 1 and keyed < 0 and not set(words) & (_BEGINS | {"new", "by", "for", "with", "set", "get"}):
-            return ""                                                   # rsa_hash_alg_oid(...)
-        if words[-1] in _RECORDS and "register" in words:
-            return ""
-        if flat.startswith("extend"):
-            return "contain"
-        if words[0] in ("match", "matches", "compare") and keyed < 0:
-            return "compare"
-        if self.ext == ".go" and segments[0] in ("io", "binary", "bufio", "bytes"):
-            return ""
-        if self.ext == ".go" and words[0] == "from" and "key" in words and not set(words) & (_FORMS | {"raw", "seed", "pkcs1", "pkcs8"}):
-            return "cast"                                               # fromRsaPublicKey(key): a key written as a JWK
-        if words[-1] in _RECORDS and set(words) & {"new", "create", "make", "build", "add", "register", "init"} and keyed < 0:
-            return ""                                                   # new_mechanism(CKM_RSA_PKCS, ...): an entry of a table
-        if words[-1] in _CONVERTS and len(words) > 1 and words[-2] not in ("by", "from", "for", "with", "new", "set") \
-                and words[0] in ("load", "read", "parse", "decode", "import", "lookup", "find") and keyed < 0:
-            return ""
-        if len(segments) > 1 and words[0] in _LOOKUPS and segments[-2][:1].isupper():
-            owner = _words_of(segments[-2])
-            if owner[-1] in _CHOSEN_BY or owner[-2:] == ["parameter", "set"]:
-                return ""                                               # EcCurve::from_oid(oid), RsaAttributes::parse(...)
-        if self.ext == ".go" and words[0] == "new" and words[-1] in _CONVERTS and len(words) > 2 and keyed < 0:
-            return ""                                                   # NewSignatureAlgorithm("ES256"): a name of the library's own table
-        if words[-1] in ("bits", "bitlen", "len", "length", "size") and "set" not in words \
-                and (words[0] not in _BEGINS or set(words) & {"min", "max", "default"}) or "get" in words and set(words) & {"min", "max"}:
-            return "accessor"                                           # keygen_min_bits(PGP_PKA_RSA), ecdsa_get_min_hash(curve)
-        if words[-1] == "key" and "check" in words:
-            return ""                                                   # EC_KEY_check_key(key)
-        if words[-1] in ("flag", "flags") and "set" in words:
-            return ""                                                   # EC_GROUP_set_asn1_flag(...): how a key is written
-        if words[0] in _BEGINS:
-            return "use"
-        if "validate" in words and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
-            return ""
-        if words[0] in _CHECKS and not set(words) & (_KEYED | {"signature", "signatures", "mac"}):
-            return ""
-        if words[-1] in _CONVERTS and last[:1].isupper() and self.ext == ".go" and words[0] not in ("get", "set", "with") and not set(words) & _KEYED:
-            return "holder"                                             # SignatureAlgorithm("PS256"): a conversion
-        if "instance" in words or flat in ("setalgorithm", "setsignaturealgorithm", "withalgorithm"):
-            return "use"
-        if words[0] in _FREES or words[-1] in _FREES or set(words) & {"cleanup", "free", "destroy", "close"}:
-            return "free"
-        if "get0" in words and not set(words) & _KEYED:
-            return "accessor"
-        if "set" in words and set(words) & {"key", "keys", "private", "public", "algorithm", "cipher", "ciphers", "curve", "curves", "group",
-                                            "groups", "ciphersuites", "sigalgs", "scheme", "kex", "padding", "md", "keygen"}:
-            return "use"
-        if flat in ("cast", "staticcast", "reinterpretcast", "dynamiccast", "constcast"):
-            return "cast"
-        if "get" in words and ("evp" in words or "pkey" in words) or words[0] == "as":
-            return "cast"
-        if words[0] == "get" and words[-1] in _FACTORY and len(segments) > 1:
-            return "use"
-        if words[0] == "set":
-            return ""
-        if words[0] in ("to", "is", "has", "supports") or words[-1] in _ACCESSES and not set(words) & (_KEYED | _BEGINS):
-            return "accessor"
-        if set(words) & _PICKS and not set(words) & (_KEYED | _BEGINS):
-            return ""
-        if set(words) & _OPERATES and not (words[0] == "get" and not set(words) & _KEYED):
-            return "use"
-        if words[-1] in _ACCESSES:
-            return "accessor"
-        return ""
+        verb = _verb(segments, self.ext)
+        if verb != "use" or self.tree is None:
+            return verb
+        said = self.tree.says(self.holder(start) + segments, self.path, self.ext)
+        if said == "open" and "set" in _words_of(segments[-1]) and set(_words_of(segments[-1])) & _SETS:
+            return verb                                                 # setAlgorithm("..."): a setting says it itself
+        self.doubted |= said in ("idle", "open")
+        return said if said in ("idle", "open") else "use"
+
+    def holder(self, start: int) -> list[str]:
+        """What a call is made on, where the name alone does not show it: `ecdh.P256().GenerateKey`, `Groth16::<C>::prove`."""
+        out: list[str] = []
+        for _ in range(4):
+            at = start - 1
+            if self.char(at) == "." or self.char(at) == ":" and self.char(at - 1) == ":":
+                at -= 1 if self.char(at) == "." else 2
+            at = self.before(at + 1)
+            c = self.char(at)
+            if at < 0 or at == self.before(start) or c not in (")", ">"):
+                break
+            if c == ")":
+                name = self.callee(self.f.opener(at))
+            else:
+                depth = 0
+                while at >= 0 and self.bare[at] not in ";{}":
+                    depth += (self.bare[at] == ">") - (self.bare[at] == "<")
+                    if not depth:
+                        break
+                    at -= 1
+                at = self.before(at)
+                while self.char(at) == ":":
+                    at -= 1
+                name = self.chain(at) if at >= 0 and self.char(at) in _WORD else None
+            if name is None:
+                break
+            out = self.segments(*name) + out
+            start = name[0]
+        return out
+
+    def called(self, name: tuple[int, int]) -> str:
+        """What a function named after an algorithm does: `sha1(...)`, `rsa(...)`."""
+        said = self.tree.says(self.segments(*name), self.path, self.ext) if self.tree is not None else ""
+        self.doubted |= said in ("idle", "open")
+        return said if said in ("idle", "open") else "use"
 
     # -- where an expression goes --------------------------------------------------------------
 
@@ -984,8 +1087,10 @@ class _Places:
         around = self.f.opener(called[0])
         if around >= 0 and self.bare[around] == "{" and self.block(around) == "enum":
             return "mention", "type"
-        if does != "holder" and _flat(self.segments(*called)[-1]) in _ALGORITHM_CALLS:
+        if does not in ("holder", "idle", "open") and _flat(self.segments(*called)[-1]) in _ALGORITHM_CALLS and self.called(called) == "use":
             return "use", "argument_of_an_operation"
+        if does == "idle":
+            return "mention", "body_does_not_operate"
         if does == "holder":
             return self.goes(called[0], self.close(opener) + 1, names, depth + 1)
         if does == "contain":
@@ -1318,9 +1423,11 @@ def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]], at: int
         return "mention", "declaration"                                 # import x "crypto/ecdsa"
     said = p.goes(a, b, names)
     if any(c in trimmed for c in _SPACE):
+        if trimmed.split()[1].startswith("AAAA") and len(trimmed.split()[1]) > 40:
+            return "use", "key_material"                                # "ecdsa-sha2-nistp256 AAAAE2VjZHNh...": a public key
         if said[0] == "use" and trimmed[:1] == "{":
             return "use", "key_material"                                # from_jwk('{"kty": "RSA", ...}')
-        if any(command in value for command in _COMMANDS) and said[1] not in ("text", "comparison"):
+        if any(command in value and value[value.index(command) + len(command):][:1] != "$" for command in _COMMANDS) and said[1] not in ("text", "comparison"):
             return "use", "command"
         if said[0] == "use" and said[1] == "argument_of_an_operation" and len(trimmed.split()) <= 3 and opener >= 0:
             return said
@@ -1462,7 +1569,7 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         if i >= 0 and p.bare[i] == "(" and p.callee(i) is None and not p.bare[i + 1:p.close(i)].strip(" \t*&" + "".join(_WORD) + ".:"):
             following = p.char(p.after(p.close(i) + 1))
             if following in _WORD | {"(", "&", "*"} and following:
-                return "mention", "cast"
+                return _of_cast(p, i)
     c = p.char(p.before(start))
     if c in (":", ">") and p.char(start - 2) != ":" and _typed_here(p, start, statement):
         return "mention", "type"
@@ -1486,6 +1593,9 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
                     return "not_established", "result_kept_under_the_name"
             i += 1
         return "mention", "constant" if last.isupper() or before in ("const", "final") else "passed_on"
+    if p.ext in (".ts", ".tsx", ".mts", ".cts", ".kt", ".rs") and p.char(n) == ":" and p.char(n + 1) != ":" and opener >= 0 and p.bare[opener] == "(" \
+            and p.word_before(start) == "" and p.char(p.before(start)) in ("(", ","):
+        return "mention", "declaration"                                 # New(kyber_signature: Bytes): a parameter
     if p.char(n) == ":" and p.char(n + 1) != ":" and (opener < 0 or p.bare[opener] == "{" and p.block(opener) == "literal"):
         return "mention", "table"
     verb = "" if last == "INSTANCE" else p.does(start, end)               # KeyConverter.INSTANCE: an object, not a call
@@ -1513,6 +1623,8 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
             return "not_established", "argument"                        # read_binary(&x, session->curve25519_privkey)
         if called and set(_words_of(p.segments(*called)[-1])) & _KEYED and words & _KEY_WORDS:
             return "use", "key_of_an_operation"
+        if len(segments) > 1:
+            return "not_established", "argument"                        # hash_update(&hashes->md5_sha1, data)
         if words == {family.lower()} or last.lower() in ("rsa", "ec", "ecdsa", "ed25519", "x25519", "dh", "dsa"):
             return "not_established", "passed_on"
         return "mention", "passed_on"
@@ -1528,12 +1640,35 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
     if names and p.ext in _CPP | {".go"} and _record(p, start):
         names.clear()
         return "not_established", "table"                               # {TLS_RSA_WITH_RC4_128_SHA, 16, 20, rsaKA, cipherRC4}
+    if not constant and said[1] in ("constant", "assigned"):
+        names[:] = [(n, _WEAK) for n, _ in names]                       # params = (rsa_flag,): what the name holds is not shown
     if not constant and names and said[1] in ("constant", "assigned") and p.ext in _CPP | {".java", ".cs", ".go"}:
         names.clear()                                                   # loc = &crypto->curve25519_pubkey: a value carried on
         return "not_established" if p.ext == ".go" and len(segments) == 1 else "mention", "passed_on"
     if said[1] in ("not_settled",):
         return ("mention", "passed_on") if not constant else said
     return said
+
+
+def _of_cast(p: _Places, opener: int) -> _Said:
+    """`verify(sig, (ecc_key*)key)`: the cast says which key the operation takes; `((RsaKey *)k)->load(d)`: which it loads."""
+    around = p.f.opener(opener)
+    if around < 0 or p.bare[around] != "(":
+        return "mention", "cast"
+    called = p.callee(around)
+    if called is not None:
+        operates = p.segments(*called)[-1] not in _CONTROL and not p.defines(called[0], called[1], around) and p.does(*called) == "use"
+        return ("use", "key_of_an_operation") if operates else ("mention", "cast")
+    n = p.close(around) + 1
+    n += 2 if p.bare[n:n + 2] == "->" else 1 if p.char(n) == "." else 0
+    if n > p.close(around) + 1 and p.char(n) in _WORD and p.char(n):
+        end = p.chain(n)[1]
+        if p.char(end) == "(" and _verb(p.segments(n, end), p.ext) == "use":
+            return "not_established", "cast"
+    return "mention", "cast"
+
+
+_WEAK = -1              # a name whose reader settles nothing: the row does not show the algorithm that it holds
 
 
 def _renames(p: _Places, line_start: int) -> bool:
@@ -1659,11 +1794,23 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         return "not_established", "unknown_function"
     if p.ext in _CPP and does == "use" and last == last.upper() and _words_of(last)[-1:] == ["verify"] and len(p.pieces(opener)) == 1:
         return "not_established", "unknown_function"                    # FE_VERIFY(r): one argument, no signature
+    if does == "use" and p.ext in _CPP and held == len(segments) - 1 and p.pieces(opener) == [""] and _hits(last, last.lower(), 0, len(last), family)[-1:] \
+            and last.lower().endswith(_words_of(last)[-1]) and _hits(_words_of(last)[-1], _words_of(last)[-1], 0, len(_words_of(last)[-1]), family):
+        said = p.goes(start, p.close(opener) + 1, names)                # evp_aes_128_cbc_hmac_sha1(): which one, not that it runs
+        return said if said[0] == "use" else ("not_established", "function_value")
     if does == "use" or "tocurve25519" in _flat(last) or "tox25519" in _flat(last):
         return "use", "operation"
+    if does == "idle":
+        return "mention", "body_does_not_operate"
+    if does == "open":
+        return "not_established", "unknown_function"
     if does == "compare":
         return "mention", "comparison"
     if does in ("free", "accessor", "cast"):
+        taker = p.callee(around) if around >= 0 and p.bare[around] == "(" and does != "free" else None
+        if taker and p.segments(*taker)[-1] not in _CONTROL and not p.defines(taker[0], taker[1], around) and (
+                (said := p.does(*taker)) in ("use", "open") or does == "cast" and said == ""):
+            return "not_established", "argument"                        # deserialize(kyber_key.as_slice())
         return "mention", does
     if does == "log":
         return "mention", "text"
@@ -1688,8 +1835,10 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         if p.ext == ".rs" and len(segments) > 1 and last[:1].isupper():           # Scheme::RSA_PSS(0): a variant with a value
             said = p.goes(start, p.close(opener) + 1, names)
             return said if said[0] == "use" else ("not_established", "creates")
-        if bare_name in _ALGORITHM_CALLS or last[:1].isupper() and p.ext not in _CPP | {".go", ".cs"}:
+        if (bare_name in _ALGORITHM_CALLS or last[:1].isupper() and p.ext not in _CPP | {".go", ".cs"}) and p.called((start, end)) == "use":
             return "use", "operation" if bare_name in _ALGORITHM_CALLS else "creates"
+    if does == "" and held == len(segments) - 1 and not set(_words_of(last)) & _CHECKS and p.tree is not None and p.tree.reaches(p.segments(start, end), p.path, p.ext):
+        return "use", "body_operates"
     return "not_established", "unknown_function"
 
 
@@ -1720,7 +1869,7 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
     kind = row.get("evidence_kind")
-    if any(c.lower() in low for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help", "message(")):
+    if any(c.lower() in low and low[low.index(c.lower()) + len(c):][:1] != "$" for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help", "message(")):
         return "use", "command"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"
@@ -1769,13 +1918,30 @@ _CATEGORY = {"embedded_keys": ("use", "key_material"), "weak_keys": ("use", "key
 
 
 def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any]) -> tuple[_Said, list[tuple[str, int]]]:
-    """The one decision: what this row's words do on their line, and the names their value is given to."""
+    """The one decision, by what the called functions do. A name that is no proof of a use is no proof of a
+    mention either: only a body that was read makes one of a row that its name called more."""
+    if p is None or p.tree is None:
+        return _by_place(p, path, lines, row)
+    p.doubted = False
+    said, names = _by_place(p, path, lines, row)
+    if said[0] != "mention" or said[1] == "body_does_not_operate" or not p.doubted:
+        return said, names
+    tree, p.tree = p.tree, None
+    by_name, _ = _by_place(p, path, lines, row)
+    p.tree = tree
+    if by_name[0] == "mention":
+        return said, names
+    return ("not_established", by_name[1] if by_name[0] != "use" else "unknown_function"), []
+
+
+def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any]) -> tuple[_Said, list[tuple[str, int]]]:
+    """What this row's words do on their line, and the names their value is given to."""
     kind, line = row.get("evidence_kind"), row.get("line")
     if row.get("banned") or kind == "ban" and p is None:
         return ("mention", "ban"), []
     if kind == "ban":
         # A denial word near the line closed the row; the line itself may still operate.
-        said, _ = _decide(p, path, lines, {**row, "evidence_kind": None})
+        said, _ = _by_place(p, path, lines, {**row, "evidence_kind": None})
         return ("not_established" if said[0] == "use" else "mention", "ban"), []
     if kind == "comment":
         return ("mention", "text"), []
@@ -1831,6 +1997,9 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
     best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on", said[i][0][1] not in ("assigned", "choices")))
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
+    if said[best][0] == ("mention", "passed_on") and "-----BEGIN " in f.text[start:end] \
+            and f.text[start:end].rstrip(" \t\r\\n+\"'`").endswith("-----"):
+        return ("not_established", "operation_beside_the_name"), []     # rsaRoot = `-----BEGIN CERTIFICATE-----
     given = [n for s, names in said if s[1] in ("constant", "table", "assigned", "choices") for n in names]
     return said[best][0], given if said[best][0][0] == "mention" else []
 
@@ -1851,13 +2020,28 @@ def _operates_here(p: _Places, start: int, end: int) -> bool:
     return False
 
 
-def _read_as(p: _Places, name: str) -> str:
+def _same(p: _Places, name: str, i: int, scope: tuple[str, int, int] | None) -> bool:
+    """Whether the name at `i` can be the constant: `scope` holds its definition, None where that is another file."""
+    member = p.char(i - 1) == "."
+    if p.ext == ".rs" and p.bare[max(0, i - 2):i] == "::" and p.word_before(i - 2)[:1].isupper() and (scope is None or scope[0] != "type"):
+        return p.word_before(i - 2) == "Self"                           # NamedGroup::MLKEM768 is not the static MLKEM768
+    if scope is not None and scope[0] == "function":
+        return scope[1] <= i <= scope[2] and not member
+    if scope is not None and scope[0] == "type" and p.ext == ".py":     # a class's own name is read as self.name
+        return p.scope(i)[:2] == scope[:2] if not member else scope[1] <= i <= scope[2] \
+            or p.word_before(i - 1) in _split(p.bare[scope[1]:p.header_end(scope[1])])[1:2]
+    return member or not p.hidden(name, i)
+
+
+def _read_as(p: _Places, name: str, scope: tuple[str, int, int] | None = None) -> str:
     """How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a call it does not
     know, or the empty string."""
-    found, i = "", p.bare.find(name)
+    here = scope is not None and scope[0] == "function"
+    stop = scope[2] + 1 if here and scope else len(p.bare)
+    found, i = "", p.bare.find(name, scope[1] if here and scope else 0, stop)
     while i >= 0:
         j = i + len(name)
-        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""}:
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""} and _same(p, name, i, scope):
             start, end = p.chain(i)
             if p.char(j) == "." and p.bare[j + 1:p.chain(j + 1)[1]] in _ITERATES | {"get", "at", "first", "last"}:
                 found, end = "not_established", j
@@ -1866,7 +2050,9 @@ def _read_as(p: _Places, name: str) -> str:
                 if p.char(n) == "[":
                     end = p.close(n) + 1
                 said = p.goes(start, end, None)
-                if said[0] == "use":
+                if said[0] == "use" and p.ext in _CPP and p.char(p.before(start)) == "&":
+                    found = "not_established"                           # sign(..., &size): filled by the call
+                elif said[0] == "use":
                     return "option" if said[1] == "option" else "use"
                 opener = p.f.opener(start)
                 called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
@@ -1875,20 +2061,41 @@ def _read_as(p: _Places, name: str) -> str:
                 if said == ("not_established", "argument") or p.word_before(start) in ("of", "in", "range") \
                         or called and p.segments(*called)[-1] in ("for", "foreach"):
                     found = "not_established"
-        i = p.bare.find(name, j)
+        i = p.bare.find(name, j, stop)
     return found
 
 
-def _given_twice(p: _Places, name: str) -> bool:
-    """Whether the file gives this name more than one value: which one an operation reads is not settled."""
-    times, i = 0, p.bare.find(name)
-    while i >= 0:
+def _in_switch(p: _Places, line: int) -> bool:
+    """Whether the line stands in a branch of a `switch`: each branch gives the name its value for its own case."""
+    opener = p.f.opener(p.f.span(line - 1)[1] - 1)
+    while opener >= 0 and p.bare[opener] != "{":
+        opener = p.f.opener(opener)
+    return opener >= 0 and p.first_word(p.statement(opener)) == "switch"
+
+
+def _given_twice(p: _Places, name: str, scope: tuple[str, int, int] = ("", 0, 1 << 60)) -> bool:
+    """Whether the file, or the function, gives this name more than one value: which one an operation reads is not settled."""
+    times, i = 0, p.bare.find(name, scope[1])
+    while 0 <= i <= scope[2]:
         j = i + len(name)
         if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD | {""}:
             n = p.after(j)
             times += p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~")
         i = p.bare.find(name, j)
     return times > 1
+
+
+def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
+    """Whether the function reads the name anywhere but where it gives it a value."""
+    i = p.bare.find(name, scope[1], scope[2])
+    while i >= 0:
+        j = i + len(name)
+        if p.char(i - 1) not in _WORD and p.char(j) not in _WORD | {""}:
+            n = p.after(j)
+            if p.char(n) not in ("=", ";") or p.bare[n:n + 2] == "==":
+                return True
+        i = p.bare.find(name, j, scope[2])
+    return False
 
 
 def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
@@ -1900,13 +2107,14 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
             if isinstance(row, dict) and "path" in row:
                 by_file.setdefault(row["path"], []).append((category, row))
     places: dict[str, _Places | None] = {}
-    waits: list[tuple[dict[str, Any], str, list[str]]] = []
+    tree = Tree(files_read, lambda path: _text(lines_of(path)), _verb)
+    waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
         lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") for c, _ in items) else None
         ext = pathname.suffix(path).lower()
         p = None
         if lines is not None and ext in _LABEL_CODE:
-            p = _Places("\n".join(lines), ext)
+            p = _Places("\n".join(lines), ext, path, tree)
         places[path] = p
         for category, row in items:
             if category in _CATEGORY:
@@ -1916,8 +2124,8 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
                 said, names = _decide(p, path, lines or [], row)
             row["use"], row["use_reason"] = said
             if names:
-                waits.append((row, path, [n for n, _ in names]))
-    _follow(waits, places, files_read, lines_of)
+                waits.append((row, path, names))
+    _follow(waits, places, files_read, lines_of, tree)
     for items in by_file.values():
         for _, row in items:
             if row["use_reason"] == "choices":                          # groups = ["..."]: a list that chooses, no reader found
@@ -1942,19 +2150,39 @@ USE_MEANING = ("use: the code creates, loads or agrees a key, signs, verifies, e
                "it does instead; not_established: the file does not settle it")
 
 
-def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str, _Places | None],
-            files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> None:
+def _text(lines: list[str] | None) -> str | None:
+    return None if lines is None else "\n".join(lines)
+
+
+def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], places: dict[str, _Places | None],
+            files_read: list[str], lines_of: Callable[[str], list[str] | None], tree: Tree) -> None:
     """A constant or a table is a use where a call that operates reads its name, in its own file or,
     for a name of eight letters or more, in another."""
     read: dict[str, str] = {}
     wanted: set[str] = set()
     short: set[str] = set()
-    for row, path, names in waits:
-        p = places[path]
-        said = {_read_as(p, n) and ("not_established" if _given_twice(p, n) else _read_as(p, n))   # type: ignore[arg-type]
-                for n in names}
-        _settle(row, said)
-        if row["use"] != "use":
+    weak: list[bool] = []
+    known: dict[tuple[str, str, str, int, int], tuple[str, bool]] = {}
+    for row, path, given in waits:
+        p, names = places[path], [n for n, _ in given]
+        scope = p.scope(p.f.span(row["line"] - 1)[1] - 1)              # type: ignore[union-attr]
+        reads = {}
+        for n in names:
+            key = (path, n, *scope)
+            if key not in known:
+                r = _read_as(p, n, scope)                               # type: ignore[arg-type]
+                known[key] = r, bool(r) and _given_twice(p, n, scope if scope[0] == "function" else ("", 0, 1 << 60))    # type: ignore[arg-type]
+            reads[n] = known[key]
+        if scope[0] == "function":                                      # an unknown reader settles nothing
+            said = {r and ("not_established" if twice and not _in_switch(p, row["line"]) else r)        # type: ignore[arg-type]
+                    or ("not_established" if _read_again(p, n, scope) else "") for n, (r, twice) in reads.items()}      # type: ignore[arg-type]
+        else:
+            said = {"not_established" if twice else r for r, twice in reads.values()}
+        held = any(k == _WEAK for _, k in given)
+        _settle(row, {r and "not_established" for r in said} if held else said)
+        # A class's own name that another file reads of some object: whose it is, is not shown.
+        weak.append(held or scope[0] == "type" and any(n != n.upper() for n in names))
+        if row["use"] != "use" and scope[0] != "function":
             wanted |= {n for n in names if len(n) >= 6}
             short |= {n for n in names if len(n) < 6}
     if not wanted and not short:
@@ -1975,7 +2203,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
             text = "\n".join(lines)
             if not any(n in text for n in wanted) and not any("." + n in text for n in short):
                 continue
-            p = _Places(text, ext)
+            p = _Places(text, ext, path, tree)
         for n in short:
             if not read.get(n) and _qualified(p, n):
                 read[n] = "not_established"                             # for w in a.words: a short name, written with its module's
@@ -1986,10 +2214,11 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
                     said = "not_established"                            # a short name may be another's
                 if said:
                     read[n] = max(said, read.get(n, said), key=_READ.index)
-    for row, _, names in waits:
+    for (row, _, given), held in zip(waits, weak):
         if row["use"] == "use":
             continue
-        _settle(row, {read.get(n, "") for n in names})
+        said = {read.get(n, "") for n, _ in given}
+        _settle(row, {r and "not_established" for r in said} if held else said)
 
 
 _READ = ("", "compared", "not_established", "use", "option")
