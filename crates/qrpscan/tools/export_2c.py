@@ -29,7 +29,8 @@ json.dump(out, open(sys.argv[1], "w", encoding="utf-8", newline="\n"), indent=1,
 
 import qrp_mcp.scan as s
 texts = {}
-for name in ("LISTENERS_MEANING", "LIBRARY_DEFAULT_KEY_EXCHANGE", "KEY_EXCHANGE_NOT_SET"):
+for name in ("LISTENERS_MEANING", "LIBRARY_DEFAULT_KEY_EXCHANGE", "LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART",
+             "KEY_EXCHANGE_NOT_SET", "KEY_EXCHANGE_NOT_SET_HERE"):
     texts[name] = getattr(s, name)
 out["texts"] = texts
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)

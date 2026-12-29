@@ -242,3 +242,53 @@ def test_the_core_is_told_either_way(tmp_path, monkeypatch):
         result = engine.rust_scan(tree, "nist", {}, None, [], symmetric)
         assert ("symmetric" in result) == symmetric
     assert asked == [False, True]
+
+
+# -- 4 (row 1058): the key exchange is asked of each server ---------------------------------------------
+
+@pytest.mark.parametrize("name", [
+    "nginx_one", "nginx_beside", "nginx_same_file", "nginx_one_line", "nginx_http_place", "nginx_auto",
+    "nginx_upstream_group", "nginx_other_context", "nginx_included_from_two", "apache_beside",
+    "haproxy_beside", "library_beside", "files_beside"])
+def test_a_server_without_a_group_keeps_the_question_open_and_is_named(tmp_path, name):
+    result = _cases().scan(tmp_path, f"servers_{name}")
+    _, wanted = _cases().SERVERS[name]
+    exchange = result["tls_termination"]["key_exchange"]
+    assert [f"{x['path']}:{x['line']}" for x in exchange["not_settled"]] == wanted
+    summary = result["summary"]
+    assert summary["pqc_readiness"] == "not_established"
+    assert summary["by_role"]["key_establishment"]["pqc_readiness"] == "not_established"
+    if exchange["configured"] == "in_part" or name == "library_beside":
+        assert wanted[0] in summary["readiness_not_established"]["because"][0]
+
+
+@pytest.mark.parametrize("name", [
+    "nginx_two_set", "nginx_inherits", "nginx_conf_command", "nginx_included_into_http",
+    "nginx_group_of_an_include", "nginx_snippet", "nginx_plain_server", "apache_inherits",
+    "haproxy_default", "test_code_beside"])
+def test_a_server_that_has_or_inherits_a_group_is_settled(tmp_path, name):
+    result = _cases().scan(tmp_path, f"servers_{name}")
+    assert _cases().SERVERS[name][1] == [] and "key_exchange" not in result["tls_termination"]
+    assert result["summary"]["pqc_readiness"] == "hybrid_partial"
+
+
+def test_a_classical_headline_stays_and_the_open_server_is_named_beside_it(tmp_path):
+    from qrp_mcp.scan import scan_directory
+    files = {**_cases().SERVERS["nginx_beside"][0],
+             "a.py": "from cryptography.hazmat.primitives.asymmetric import dh\n"
+                     "p = dh.generate_parameters(generator=2, key_size=2048)\n"}
+    files["b.conf"] = files["b.conf"].replace("X25519MLKEM768", "X25519")
+    summary = scan_directory(_cases().write(tmp_path / "t", files))["summary"]
+    assert summary["pqc_readiness"] == "classical_only"
+    part = summary["by_role"]["key_establishment"]
+    assert part["pqc_readiness"] == "classical_only" and "a.conf:1" in part["because"][0]
+
+
+def test_the_cbom_does_not_give_a_server_the_group_of_another(tmp_path):
+    document = _document(tmp_path, "servers_nginx_same_file")
+    pins = [c for c in document["components"] if c["name"] == "TLSv1.3"]
+    said = {next(iter(_places(c))): _props(c).get("key_exchange") for c in pins}
+    assert set(said) == {"a.conf:3", "a.conf:8"} and said["a.conf:3"] is None
+    assert said["a.conf:8"].startswith("library default, not resolved")
+    linked = {next(iter(_places(c))): "X25519MLKEM768" in json.dumps(c) for c in pins}
+    assert linked == {"a.conf:3": True, "a.conf:8": False}

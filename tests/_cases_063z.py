@@ -44,6 +44,54 @@ TREES: dict[str, dict[str, str]] = {
                           "nginx.conf": "ssl_protocols TLSv1.3;\nssl_ecdh_curve X25519;\n"},
 }
 
+_OPEN = "server {\n listen 443 ssl;\n ssl_protocols TLSv1.3;\n}\n"
+_SET = "server {\n listen 443 ssl;\n ssl_protocols TLSv1.3;\n ssl_ecdh_curve X25519MLKEM768;\n}\n"
+_GROUP = "ssl_ecdh_curve X25519MLKEM768;\n"
+_VHOST = "<VirtualHost *:443>\nSSLEngine on\nSSLProtocol TLSv1.3\n%s</VirtualHost>\n"
+_APACHE_GROUP = "SSLOpenSSLConfCmd Groups X25519MLKEM768\n"
+
+# Row 1058: the servers of a tree, and the ones no group is set for ("file:line", in order).
+SERVERS: dict[str, tuple[dict[str, str], list[str]]] = {
+    "nginx_one": ({"a.conf": _OPEN}, ["a.conf:1"]),
+    "nginx_beside": ({"a.conf": _OPEN, "b.conf": _SET}, ["a.conf:1"]),
+    "nginx_same_file": ({"a.conf": _SET + _OPEN}, ["a.conf:6"]),
+    "nginx_one_line": ({"a.conf": " ".join((_SET + _OPEN).split())}, ["a.conf:1"]),
+    "nginx_http_place": ({"nginx.conf": "http {\nssl_protocols TLSv1.3;\nserver { listen 443 ssl; }\n"
+                                        + _SET + "}\n"}, ["nginx.conf:3"]),
+    "nginx_auto": ({"a.conf": _SET, "b.conf": _OPEN.replace("}", " ssl_ecdh_curve auto;\n}")}, ["b.conf:1"]),
+    "nginx_upstream_group": ({"a.conf": _OPEN.replace("}", " proxy_ssl_conf_command Groups X25519MLKEM768;\n}")},
+                             ["a.conf:1"]),
+    "nginx_other_context": ({"nginx.conf": "stream {\n" + _OPEN + "}\nhttp {\n" + _GROUP + _OPEN + "}\n"},
+                            ["nginx.conf:2"]),
+    "nginx_included_from_two": ({"nginx.conf": "http {\n" + _GROUP + "include sites/*.conf;\n}\n",
+                                 "old.conf": "http {\ninclude sites/*.conf;\n}\n", "sites/a.conf": _OPEN},
+                                ["sites/a.conf:1"]),
+    "apache_beside": ({"a.conf": _VHOST % _APACHE_GROUP + _VHOST % ""}, ["a.conf:6"]),
+    "haproxy_beside": ({"haproxy.cfg": "frontend a\n bind :443 ssl crt a.pem curves X25519MLKEM768:X25519\n"
+                                       "frontend b\n bind :8443 ssl crt b.pem\n"}, ["haproxy.cfg:4"]),
+    "library_beside": ({"a.conf": _OPEN, "kem.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\n"
+                                                   "pk, sk = generate_keypair()\n"}, ["a.conf:1"]),
+    "files_beside": ({"openssl.cnf": "[s]\nMinProtocol = TLSv1.3\nGroups = X25519MLKEM768\n",
+                      "app.py": "import ssl\nc = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\n"
+                                "c.minimum_version = ssl.TLSVersion.TLSv1_3\n"}, ["app.py:3"]),
+    # Settled: what a server inherits, or has itself.
+    "nginx_two_set": ({"a.conf": _SET, "b.conf": _SET}, []),
+    "nginx_inherits": ({"nginx.conf": "http {\n" + _GROUP + _OPEN + "}\n"}, []),
+    "nginx_conf_command": ({"nginx.conf": "http {\nssl_conf_command Groups X25519MLKEM768;\n" + _OPEN + "}\n"}, []),
+    "nginx_included_into_http": ({"nginx.conf": "http {\n" + _GROUP + "include /etc/nginx/conf.d/*.conf;\n}\n",
+                                  "conf.d/a.conf": _OPEN}, []),
+    "nginx_group_of_an_include": ({"nginx.conf": "http {\ninclude tls.conf;\ninclude conf.d/*.conf;\n}\n",
+                                   "tls.conf": _GROUP, "conf.d/a.conf": _OPEN}, []),
+    "nginx_snippet": ({"a.conf": _OPEN.replace("}", " include snippets/tls.conf;\n}"),
+                       "snippets/tls.conf": "ssl_protocols TLSv1.3;\n" + _GROUP}, []),
+    "nginx_plain_server": ({"a.conf": _SET + "server {\n listen 80;\n return 301 https://$host;\n}\n"}, []),
+    "apache_inherits": ({"a.conf": _APACHE_GROUP + _VHOST % ""}, []),
+    "haproxy_default": ({"haproxy.cfg": "global\n ssl-default-bind-curves X25519MLKEM768:X25519\n"
+                                        "frontend b\n bind :8443 ssl crt b.pem\n"}, []),
+    "test_code_beside": ({"a.conf": _SET, "tests/b.conf": _OPEN}, []),
+}
+TREES.update({f"servers_{name}": files for name, (files, _) in SERVERS.items()})
+
 
 def write(root: Path, files: dict[str, str]) -> Path:
     for name, text in files.items():
@@ -63,7 +111,7 @@ def answers() -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         for name, files in TREES.items():
             case: dict = {"name": name, "files": files}
-            for symmetric in (False, True):
+            for symmetric in (False,) if name.startswith("servers_") else (False, True):
                 result = scan(Path(tmp), name, symmetric)
                 document = cyclonedx.build(result)
                 case["symmetric" if symmetric else "core"] = {
@@ -76,4 +124,4 @@ def answers() -> dict:
 if __name__ == "__main__":
     os.environ["QRP_ENGINE"] = "python"
     sys.stdout.reconfigure(encoding="utf-8")
-    FIXTURE.write_text(json.dumps(answers(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    FIXTURE.write_text(json.dumps(answers(), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")

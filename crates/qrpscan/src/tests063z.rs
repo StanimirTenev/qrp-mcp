@@ -12,7 +12,7 @@ mod tests {
         for case in fixture["trees"].as_array().unwrap() {
             let name = case["name"].as_str().unwrap();
             for symmetric in [false, true] {
-                let want = &case[if symmetric { "symmetric" } else { "core" }];
+                let Some(want) = case.get(if symmetric { "symmetric" } else { "core" }) else { continue };
                 let scan = crate::testtree::document_with(&case["files"], symmetric);
                 let doc = crate::cbom::build(&scan);
                 let empty = vec![];

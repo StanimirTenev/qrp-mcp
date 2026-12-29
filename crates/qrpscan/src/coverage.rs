@@ -499,7 +499,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool
     if let Some(read) = doc["files_read"].as_array_mut() {
         read.retain(|p| !r.samples.iter().any(|s| s["path"] == *p));
     }
-    crate::tlsplaces::library_default_key_exchange(doc);
+    crate::tlsplaces::library_default_key_exchange(doc, root);
     crate::tlsplaces::authentication_not_read(doc, root);
     crate::tlsplaces::readiness_by_role(doc);
     doc["tls_listeners"] = crate::tlsplaces::tls_listeners(doc, root);

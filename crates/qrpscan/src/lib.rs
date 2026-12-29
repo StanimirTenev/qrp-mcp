@@ -46,6 +46,7 @@ pub mod jose;
 pub mod tlsclients;
 pub mod tlsnames;
 pub mod tlsplaces;
+pub mod tlsservers;
 mod tests2c;
 mod tests0591;
 mod tests060;
