@@ -253,19 +253,27 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   was not found.
 - A place that is not the code doing the thing says so in `additionalContext` as well: `[build: conditional]`,
   `[offered: file_scope]` (and the other shapes), `[template]`, beside `[identifier]` and `[test]`. A place without a tag is plain code in plain code.
-- **An occurrence is a use, or a place whose use is not established** (row 1031). A place that names the
+- **An occurrence is a place where the algorithm is used** (row 1031). A place that names the
   algorithm and does not use it is in `qrp:named_not_used` of its component: `location`, `line`, `rule`,
   `context`, `use_reason` (a comparison, a type, a text ...), and `operation`, `build_gate` or `names`
   where there is one. `rule` is `mention`; `build_off` for a line the build leaves out (`#if 0`);
   `unused_constant`; `ban` for a line that takes the algorithm out (`#undef LIBSSH2_ED25519`, `!SSLv3`, so
   also for a protocol that is forbidden); or the rule that closed a comment. The list has the first 50
   places, `qrp:named_not_used:count` the number of all of them.
-- A place whose use is not established is an occurrence with the tag `[use: not_established]`;
-  `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`.
+- **A place whose use is not established** (a table, a default, an argument passed on: the file does not
+  settle it) is in `qrp:not_established` of its component where the component also has an established
+  place: `location`, `line`, `context`, `use_reason`, and `operation` or `build_gate` where there is one, the first 50, with the
+  whole number in `qrp:not_established:count`. It is not said to be unused. Where every place of the
+  component is in doubt, they stay its occurrences, each with the tag `[use: not_established]`, and the
+  component has `qrp:use: not_established`. The component of one variant decides for itself, not the
+  family. `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`. The scan result
+  keeps all rows with their label; `--fail-on`, the Markdown page, SARIF and the baseline count
+  them as before and say the undecided ones apart.
 - A component whose places are all named and not used stays, with its classification and without
-  `evidence`. To count what is in use, count the components with `evidence.occurrences`.
-- The rows of `evidence.source_code` and `evidence.iac` can be counted in the document: the occurrences and
-  the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
+  `evidence`. To count what is in use, count the components with `evidence.occurrences` and without
+  `qrp:use`.
+- The rows of `evidence.source_code` and `evidence.iac` can be counted in the document: the occurrences, the
+  places not established and the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
   nothing but comments and bans has no component) and `qrp:evidence:ec_rows_on_a_key_line` (the curve of a
   key on the line of its ECDSA or ECDH row).
 - A library stands for the package, so the manifest that declares it is its occurrence.

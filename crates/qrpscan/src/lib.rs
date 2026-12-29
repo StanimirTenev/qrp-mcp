@@ -66,6 +66,8 @@ mod tests063_1031;
 mod tests063v;
 #[cfg(test)]
 mod tests063z;
+#[cfg(test)]
+mod tests063t;
 mod tests063b_1031;
 mod tests063b_1056;
 pub mod keycalls;

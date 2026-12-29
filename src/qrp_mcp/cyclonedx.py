@@ -598,7 +598,8 @@ def _reached_properties(components: list[dict[str, Any]]) -> None:
     call, as {"path:line": [the places]} (an occurrence carries no properties of its own)."""
     for component in components:
         found = {f"{o['location']}:{o['line']}": o["_row"]["reached_from"]
-                 for o in component.get("evidence", {}).get("occurrences") or []
+                 for o in [*(component.get("evidence", {}).get("occurrences") or []),
+                           *component.get("_apart", [])]
                  if o["_row"].get("reached_from")}
         if found:
             component.setdefault("properties", []).append(
@@ -731,7 +732,7 @@ _UNUSED_CONSTANT = {"constant", "declared_only"}
 
 def _why_named(item: dict[str, Any]) -> str | None:
     """Why this row is no occurrence, or None where it is one. `use` decides (row 1031); a row
-    whose use is not established stays an occurrence, tagged. Without the field (a scan written
+    whose use is not established is for `_set_apart`. Without the field (a scan written
     before 0.63.0) the kind of evidence does."""
     kind, use = "ban" if item.get("banned") else item.get("evidence_kind"), item.get("use")
     if use == "mention" or use is None and kind in _NOT_A_USE:
@@ -742,6 +743,35 @@ def _why_named(item: dict[str, Any]) -> str | None:
     if item.get("offered") in _UNUSED_CONSTANT and use == "not_established":
         return "unused_constant"
     return None
+
+
+def _in_doubt(occurrence: dict[str, Any]) -> bool:
+    """The file does not settle whether this place is a use (row 1031)."""
+    return occurrence["_row"].get("use") == "not_established"
+
+
+def _set_apart(components: list[dict[str, Any]]) -> None:
+    """An occurrence is a place where the algorithm is used. Where a component has such a place, the
+    ones whose use is not established stand beside it, in `qrp:not_established`; where it has none,
+    they stay its occurrences and `qrp:use` says that all are in doubt. By component, so by
+    variant, and never as unused. A library, whose occurrence is its manifest line, is left alone."""
+    for component in components:
+        places = (component.get("evidence") or {}).get("occurrences") or []
+        doubt = [o for o in places if _in_doubt(o)]
+        if not doubt or component["type"] != "cryptographic-asset":
+            continue
+        properties = component.setdefault("properties", [])
+        if len(doubt) == len(places):
+            properties.append({"name": f"{NS}use", "value": "not_established"})
+            continue
+        component["evidence"]["occurrences"] = [o for o in places if not _in_doubt(o)]
+        component["_apart"] = doubt                         # `_reached_properties` reads them too
+        listed = [{"location": o["location"], "line": o["line"], "context": o["additionalContext"],
+                   **{k: o["_row"][k] for k in ("operation", "use_reason", "build_gate")
+                      if o["_row"].get(k)}} for o in doubt[:_NAMED_LISTED]]
+        properties += [
+            {"name": f"{NS}not_established", "value": json.dumps(listed, ensure_ascii=False)},
+            {"name": f"{NS}not_established:count", "value": str(len(doubt))}]
 
 
 def _said_of_place(item: dict[str, Any]) -> dict[str, Any]:
@@ -2172,11 +2202,13 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
     _named_properties(components)
+    _set_apart(components)
     _confidence_properties(components, family_by_ref)
     _reached_properties(components)
     for component in components:
         for o in component.get("evidence", {}).get("occurrences", []):
             o.pop("_row", None)
+        component.pop("_apart", None)
 
     # `complete` is a claim about the component list, so it is tied to the file
     # count rather than to the run finishing without error. Anything short of

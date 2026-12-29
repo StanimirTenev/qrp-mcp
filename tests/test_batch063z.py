@@ -81,6 +81,7 @@ def counts(result: dict, document: dict) -> dict[str, int]:
             "occurrences": sum(len(c.get("evidence", {}).get("occurrences", [])) for c in held),
             # The document's own: a family with nothing but comments and bans has no component.
             "named": sum(int(_props(c).get("named_not_used:count", 0)) for c in [*held, document]),
+            "not_established": sum(int(_props(c).get("not_established:count", 0)) for c in held),
             "ec_on_a_key_line": sum(int(p["value"]) for p in document["properties"]
                                     if p["name"] == "qrp:evidence:ec_rows_on_a_key_line")}
 
@@ -93,7 +94,8 @@ def test_no_row_leaves_the_document_without_a_trace(tmp_path):
             from qrp_mcp.scan import scan_directory
             result = scan_directory(cases.write(tmp_path / cases.__name__ / name, files))
             n = counts(result, cyclonedx.build(result))
-            assert n["rows"] == n["occurrences"] + n["named"] + n["ec_on_a_key_line"], (name, n)
+            assert n["rows"] == (n["occurrences"] + n["named"] + n["not_established"]
+                                 + n["ec_on_a_key_line"]), (name, n)
 
 
 def _named(component: dict) -> list[tuple]:
