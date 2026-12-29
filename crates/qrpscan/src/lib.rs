@@ -68,6 +68,11 @@ mod tests063v;
 mod tests063z;
 mod tests063b_1031;
 mod tests063b_1056;
+pub mod calltext;
+pub mod jskeys;
+pub mod protover;
+#[cfg(test)]
+mod tests063k;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

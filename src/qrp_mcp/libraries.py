@@ -36,6 +36,8 @@ _PAGES = (
     ("libreswan.org/", "Libreswan"),
     ("nginx.org/", "nginx"),
     ("docs.haproxy.org/", "HAProxy"),
+    ("redmine.lighttpd.net/", "lighttpd"),
+    ("www.mongodb.com/docs/", "MongoDB"),
     ("caddyserver.com/", "Caddy"),
     ("www.gnupg.org/", "GnuPG and Libgcrypt"),
     ("www.gnutls.org/", "GnuTLS"),

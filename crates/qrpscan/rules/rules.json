@@ -6035,6 +6035,61 @@
    "flags": "im",
    "bytes": false
   },
+  "_MINIMUM": {
+   "pattern": "^[ \\t]*(tls_version)[ \\t]+(tlsv1(?:\\.[0-3])?)[ \\t]*$|^[ \\t]*(min_tls_version)[ \\t]*=[ \\t]*\\\"?(TLS1\\.[0-3])\\\"?[ \\t]*$|^[ \\t-]*(min_version)[ \\t]*:[ \\t]*[\\\"']?(TLS1[0-3]|SSL30)[\\\"']?[ \\t]*$|(--tls-min-version)[\\\"']?[=, \\t]\\s*[\\\"']?Version(TLS1[0-3])(?!\\w)|\\\"(tls_min_version)\\\"\\s*:\\s*\\\"(tls1[0-3]|TLSv1_[0-3])\\\"",
+   "flags": "m",
+   "bytes": false
+  },
+  "_MAXIMUM": {
+   "pattern": "^[ \\t-]*(max_version)[ \\t]*:[ \\t]*[\\\"']?(TLS1[0-3]|SSL30)[\\\"']?[ \\t]*$",
+   "flags": "m",
+   "bytes": false
+  },
+  "_NATS": {
+   "pattern": "(?<![\\w-])tls[ \\t]*[:=]?[ \\t]*\\{([^{}]{0,4000})\\}",
+   "flags": "",
+   "bytes": false
+  },
+  "_NATS_MIN": {
+   "pattern": "(?<![\\w-])(min_version)[ \\t]*[:=]?[ \\t]*[\\\"']?1\\.([0-3])(?![\\w.])",
+   "flags": "",
+   "bytes": false
+  },
+  "_LIGHTTPD": {
+   "pattern": "(?<![\\w.-])ssl\\.openssl\\.ssl-conf-cmd\\s*\\+?=\\s*\\(([^)]{0,4000})\\)",
+   "flags": "",
+   "bytes": false
+  },
+  "_LIGHTTPD_ITEM": {
+   "pattern": "\\\"(MinProtocol|MaxProtocol|Protocol)\\\"\\s*=>\\s*\\\"([^\\\"]*)\\\"",
+   "flags": "i",
+   "bytes": false
+  },
+  "_LIGHTTPD_SWITCH": {
+   "pattern": "^[ \\t]*(ssl\\.use-sslv([23]))[ \\t]*=[ \\t]*\\\"(enable|disable)\\\"",
+   "flags": "m",
+   "bytes": false
+  },
+  "_HAPROXY": {
+   "pattern": "^[ \\t]*(bind|server|default-server|ssl-default-bind-options|ssl-default-server-options)[ \\t]+([^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_HAPROXY_ITEM": {
+   "pattern": "(?<!\\S)(force|no)-(sslv3|tlsv1[0-3])(?!\\S)",
+   "flags": "",
+   "bytes": false
+  },
+  "_EJABBERD": {
+   "pattern": "^([ \\t-]*)(?:\\w+_)?protocol_options:([^\\n]*(?:\\n[ \\t]*-[^\\n]*)*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_EJABBERD_ITEM": {
+   "pattern": "(?<!\\w)no_(sslv[23]|tlsv1(?:_[1-3])?)(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
   "_PROFTPD": {
    "pattern": "^[ \\t]*(TLSProtocol)[ \\t]+([^\\n]*)",
    "flags": "im",
@@ -6178,6 +6233,155 @@
   "app_gateway": {
    "pattern": "^[ \\t]*(disabled_protocols)[ \\t]*=[ \\t]*\\[([^\\]]{0,4000})\\]",
    "flags": "m",
+   "bytes": false
+  },
+  "tls-protocols": {
+   "pattern": "^[ \\t]*(tls-protocols)[ \\t]+([^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "tls-protos": {
+   "pattern": "^[ \\t]*(tls-protos)[ \\t]*=([^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "tls_versions": {
+   "pattern": "^[ \\t]*(tls_versions)[ \\t]*=[ \\t]*\\[([^\\]]{0,4000})\\]",
+   "flags": "m",
+   "bytes": false
+  },
+  "bridge_tls_version": {
+   "pattern": "^[ \\t]*(bridge_tls_version)[ \\t]+(tlsv1(?:\\.[0-3])?)[ \\t]*$",
+   "flags": "m",
+   "bytes": false
+  },
+  "disabledprotocols": {
+   "pattern": "(?<![\\w-])((?:--(?:tls|ssl)D|d)isabledProtocols)[\\\"']?[ \\t]*[:= ][ \\t]*[\\\"']?((?:TLS1_[0-3][ \\t]*,?[ \\t]*)+)",
+   "flags": "",
+   "bytes": false
+  },
+  "options": {
+   "pattern": "^[ \\t]*(options)[ \\t]*=[ \\t]*NO_((?:SSLv[23]|TLSv1(?:[._][1-3])?))[ \\t]*$",
+   "flags": "m",
+   "bytes": false
+  }
+ },
+ "protover": {
+  "_HINT": {
+   "pattern": "_proto_version|SSL_(?:CTX_)?(?:set|clear)_options|v[13](?:_[1-3])?_(?:client_|server_)?method|SSL_CONF_cmd|CURL_SSLVERSION|mbedtls_ssl_conf_m|gnutls_(?:priority|set_default)|_Set(?:Min)?Version",
+   "flags": "",
+   "bytes": false
+  },
+  "_CALL": {
+   "pattern": "(?<!\\w)((?:wolf)?SSL_(?:CTX_)?(?:set_(?:min|max)_proto_version|set_options|clear_options|SetMinVersion|SetVersion)|SSL_CONF_cmd|curl_easy_setopt|mbedtls_ssl_conf_(?:min|max)_(?:tls_)?version|gnutls_(?:priority_set_direct|priority_init2?|set_default_priority_append))\\s*\\(",
+   "flags": "",
+   "bytes": false
+  },
+  "_METHOD": {
+   "pattern": "(?<!\\w)((?:wolf)?(SSLv3|D?TLSv1(?:_[1-3])?)_(?:(?:client|server)_)?method(?:_ex)?)\\s*\\((?!\\s*void\\b)",
+   "flags": "",
+   "bytes": false
+  },
+  "_PROTO": {
+   "pattern": "(?<!\\w)(SSL3|D?TLS1(?:_[1-3])?)_VERSION(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_OPTION": {
+   "pattern": "(?<![\\w~])(?:WOLF)?SSL_OP_NO_(SSLv[23]|D?TLSv1(?:_[1-3])?)(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_WOLF": {
+   "pattern": "(?<!\\w)WOLFSSL_(SSLV3|D?TLSV1(?:_[1-3])?)(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_CURL_OPTION": {
+   "pattern": "(?<!\\w)CURLOPT_(?:PROXY_)?SSLVERSION(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_CURL": {
+   "pattern": "(?<!\\w)CURL_SSLVERSION_(?:MAX_)?(SSLv[23]|TLSv1(?:_[0-3])?)(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_MBED": {
+   "pattern": "(?<!\\w)MBEDTLS_SSL_VERSION_(TLS1_[23])(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_MBED_MINOR": {
+   "pattern": "(?<!\\w)MBEDTLS_SSL_MINOR_VERSION_([0-4])(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_CONF": {
+   "pattern": "\\\"(MinProtocol|MaxProtocol|Protocol|-min_protocol|-max_protocol)\\\"\\s*,\\s*\\\"([^\\\"]*)\\\"",
+   "flags": "i",
+   "bytes": false
+  },
+  "_CONF_NO": {
+   "pattern": "\\\"-no_(ssl3|tls1(?:_[1-3])?)\\\"",
+   "flags": "",
+   "bytes": false
+  },
+  "_CONF_ITEM": {
+   "pattern": "([+-]?)([A-Za-z][\\w.]*)",
+   "flags": "",
+   "bytes": false
+  }
+ },
+ "jskeys": {
+  "_HINT": {
+   "pattern": "generateKeyPair|generateKeypair|createKeyPairGenerationState|DiffieHellman|NodeRSA|node-rsa|JSEncrypt|jsencrypt|node-jose|subtle",
+   "flags": "",
+   "bytes": false
+  },
+  "_CALL": {
+   "pattern": "(?<![\\w$.])(?:(new)\\s+)?((?:[\\w$]+\\s*\\??\\.\\s*)*)([\\w$]+)\\s*\\(",
+   "flags": "",
+   "bytes": false
+  },
+  "_BOUND": {
+   "pattern": "(?<![\\w$])(?:import\\s+(?:\\*\\s+as\\s+)?([\\w$]+)\\s+from|([\\w$]+)\\s*=\\s*require\\s*\\()\\s*[\\\"'](node-rsa|jsencrypt)[\\\"']",
+   "flags": "",
+   "bytes": false
+  },
+  "_MADE": {
+   "pattern": "(?<![\\w$])([\\w$]+)\\s*(?::\\s*[\\w$.]+\\s*)?=\\s*$",
+   "flags": "",
+   "bytes": false
+  },
+  "_QUOTED": {
+   "pattern": "\\s*[\\\"'`]([\\w-]+)[\\\"'`]\\s*(?:,|$)",
+   "flags": "",
+   "bytes": false
+  },
+  "_WORD": {
+   "pattern": "\\s*([\\w$]+)\\s*(?:,|$)",
+   "flags": "",
+   "bytes": false
+  },
+  "_OBJECT": {
+   "pattern": "\\s*(\\{(?:[^{}]|\\{[^{}]*\\})*\\})",
+   "flags": "",
+   "bytes": false
+  },
+  "_INNER": {
+   "pattern": "\\{[^{}]*\\}",
+   "flags": "",
+   "bytes": false
+  },
+  "_CALLBACK": {
+   "pattern": "(?<![\\w$])function(?![\\w$])|=>",
+   "flags": "",
+   "bytes": false
+  },
+  "_SUBTLE": {
+   "pattern": "(?<![\\w$])subtle\\s*\\??\\.\\s*$",
+   "flags": "",
    "bytes": false
   }
  },

@@ -17,12 +17,9 @@ fn deprecated(name: &str) -> bool {
     ["SSLv2", "SSLv3", "TLSv1.0", "TLSv1.1", "DTLSv1.0"].contains(&name)
 }
 
-fn rx(name: &str) -> &'static Regex {
-    static R: OnceLock<HashMap<String, Regex>> = OnceLock::new();
-    &R.get_or_init(|| {
-        let table = crate::rules::tables()["oldtls"].as_object().unwrap();
-        table.iter().map(|(k, p)| (k.clone(), crate::pyre::compile(p["pattern"].as_str().unwrap(), p["flags"].as_str().unwrap()).unwrap())).collect()
-    })[name]
+pub(crate) fn rx(name: &str) -> &'static Regex {
+    static R: OnceLock<crate::calltext::Patterns> = OnceLock::new();
+    R.get_or_init(|| crate::calltext::Patterns::of("oldtls")).get(name)
 }
 
 fn all<'t>(name: &str, text: &'t str) -> Vec<Captures<'t, str>> {
@@ -211,6 +208,74 @@ fn span<'t>(c: &Captures<'t, str>, i: usize) -> Match<'t> {
     c.get(i).unwrap()
 }
 
+/// The services of row 1015.
+fn settings_1015(out: &mut Found, t: &str, low: &str, suffix: &str) {
+    let none = HashSet::new();
+    let has = |w: &str| low.contains(w);
+    for (names, banned) in [(&["tls-protocols", "tls-protos", "tls_versions", "bridge_tls_version"][..], false), (&["disabledprotocols", "options"][..], true)] {
+        for name in names.iter().filter(|n| has(n) && (**n != "options" || has("no_sslv") || has("no_tlsv"))) {
+            for c in all(name, t) {
+                out.listed(&c, 0, false, banned);
+            }
+        }
+    }
+    if has("min_") || has("tls_version") || has("tls-min-version") {
+        for c in all("_MINIMUM", t) {
+            let i = (1..11).step_by(2).find(|i| c.get(*i).is_some()).unwrap();
+            out.minimum(span(&c, i).start(), &version(&c[i + 1], false).unwrap(), &c[i], &c[0], &none);
+        }
+        if suffix == ".conf" {
+            for block in all("_NATS", t) {
+                for c in all("_NATS_MIN", span(&block, 1).as_str()) {
+                    out.minimum(span(&block, 1).start() + span(&c, 1).start(), &format!("TLSv1.{}", &c[2]), "tls min_version", &c[0], &none);
+                }
+            }
+        }
+    }
+    if has("max_version") {
+        for c in all("_MAXIMUM", t) {
+            out.enabled(span(&c, 1).start(), &version(&c[2], false).unwrap(), &c[1], &c[0]);
+        }
+    }
+    if has("ssl-conf-cmd") {
+        for block in all("_LIGHTTPD", t) {
+            for c in all("_LIGHTTPD_ITEM", span(&block, 1).as_str()) {
+                let (start, setting) = (span(&block, 1).start() + span(&c, 2).start(), format!("ssl-conf-cmd {}", &c[1]));
+                let lowest = version(&c[2], false).filter(|v| ORDER.contains(&v.as_str()));
+                if let (true, Some(v)) = (c[1].eq_ignore_ascii_case("minprotocol"), lowest) {
+                    out.minimum(start, &v, &setting, &c[0], &none);
+                    continue;
+                }
+                for i in all("_SIGNED", span(&c, 2).as_str()) {
+                    if let Some(name) = version(&i[2], false) {
+                        out.add(start + span(&i, 0).start(), &name, &setting, &c[0], Said { banned: &i[1] == "-", ..Said::default() });
+                    }
+                }
+            }
+        }
+    }
+    if has("ssl.use-sslv") {
+        for c in all("_LIGHTTPD_SWITCH", t) {
+            out.add(span(&c, 1).start(), &format!("SSLv{}", &c[2]), &c[1], &c[0], Said { banned: &c[3] == "disable", ..Said::default() });
+        }
+    }
+    if ["force-sslv3", "force-tlsv1", "no-sslv3", "no-tlsv1"].iter().any(|w| has(w)) {
+        for c in all("_HAPROXY", t) {
+            for i in all("_HAPROXY_ITEM", span(&c, 2).as_str()) {
+                let name = if &i[2] == "sslv3" { "SSLv3".to_string() } else { format!("TLSv1.{}", &i[2][5..]) };
+                out.add(span(&c, 2).start() + span(&i, 0).start(), &name, &format!("{} {}", &c[1], &i[0]), &i[0], Said { banned: &i[1] == "no", ..Said::default() });
+            }
+        }
+    }
+    if has("protocol_options:") {
+        for c in all("_EJABBERD", t) {
+            for i in all("_EJABBERD_ITEM", span(&c, 2).as_str()) {
+                out.add(span(&c, 2).start() + span(&i, 0).start(), &version(&i[1], false).unwrap(), "protocol_options", &i[0], Said { banned: true, ..Said::default() });
+            }
+        }
+    }
+}
+
 /// (protocol rows, version settings not decoded).
 pub fn scan(lines: &[String], suffix: &str) -> (Vec<Row>, Vec<(usize, String)>) {
     let mut text = lines.join("\n");
@@ -393,6 +458,7 @@ pub fn scan(lines: &[String], suffix: &str) -> (Vec<Row>, Vec<(usize, String)>) 
             }
         }
     }
+    settings_1015(&mut out, t, &low, suffix);
     if suffix == ".reg" {
         out.registry(t);
     }
@@ -401,9 +467,8 @@ pub fn scan(lines: &[String], suffix: &str) -> (Vec<Row>, Vec<(usize, String)>) 
     (out.rows, out.unread)
 }
 
-/// Adds the file's rows. A row another reader gave for the same version of the line stays, unless it says the opposite.
-pub fn report(rel_path: &str, suffix: &str, lines: &[String], protocols: &mut Vec<Row>, problems: &mut Vec<Value>) {
-    let (rows, unread) = scan(lines, suffix);
+/// A row another reader gave for the same version of the line stays, unless it says the opposite.
+pub fn merge(rel_path: &str, rows: Vec<Row>, protocols: &mut Vec<Row>) {
     let key = |p: &Row| (p.get("line").and_then(Value::as_u64), p.get("version").and_then(Value::as_str).map(str::to_string));
     let ours: HashMap<_, usize> =
         if rows.is_empty() { HashMap::new() } else { (0..protocols.len()).filter(|i| protocols[*i].get("path").and_then(Value::as_str) == Some(rel_path)).map(|i| (key(&protocols[i]), i)).collect() };
@@ -416,5 +481,11 @@ pub fn report(rel_path: &str, suffix: &str, lines: &[String], protocols: &mut Ve
             Some(_) => {}
         }
     }
+}
+
+/// Adds the file's rows, and its settings that were not decoded.
+pub fn report(rel_path: &str, suffix: &str, lines: &[String], protocols: &mut Vec<Row>, problems: &mut Vec<Value>) {
+    let (rows, unread) = scan(lines, suffix);
+    merge(rel_path, rows, protocols);
     problems.extend(unread.into_iter().map(|(n, setting)| json!({"path": rel_path, "line": n, "label": setting, "reason": "setting_not_decoded"})));
 }
