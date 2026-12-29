@@ -26,6 +26,9 @@ def _scan(tree, out, *args):
 
 
 def test_two_runs_same_fingerprint_different_file(tmp_path, capsys, monkeypatch):
+    # The window is written by the engine's own clock, and only the Python one is patched below:
+    # with qrpscan, two scans in the same second gave the same bytes (row 1026).
+    monkeypatch.setenv("QRP_ENGINE", "python")
     t = _tree(tmp_path)
     a = _scan(t, tmp_path / "a.json")
     first = capsys.readouterr().err

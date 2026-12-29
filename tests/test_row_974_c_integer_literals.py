@@ -125,6 +125,7 @@ def test_974_the_cli_exits_0_when_the_pass_fails_on_a_file(tmp_path, monkeypatch
         raise ValueError("boom")
 
     monkeypatch.setattr(preproc, "_file_values", failing)
+    monkeypatch.setenv("QRP_ENGINE", "python")       # what is broken here is the Python pass
     tree = _tree(tmp_path / "tree", {"bad.c": "#define X 1\n" + _RSA, "ok.py": "import rsa\n"})
     out = tmp_path / "out.json"
     with pytest.raises(SystemExit) as done:

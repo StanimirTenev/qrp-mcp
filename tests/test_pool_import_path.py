@@ -53,7 +53,8 @@ def test_a_scanned_tree_cannot_shadow_a_module_in_the_readers(tmp_path):
     launcher.write_text("from qrp_mcp.server import main\nmain()\n")
 
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONSAFEPATH", "PYTHONPATH")}
-    env.update(QRP_MCP_JOBS="2", PYTHONPATH=os.pathsep.join([str(hooks), str(ROOT / "src")]))
+    # The readers are the Python engine's; qrpscan, where it is installed, starts none.
+    env.update(QRP_ENGINE="python", QRP_MCP_JOBS="2", PYTHONPATH=os.pathsep.join([str(hooks), str(ROOT / "src")]))
     proc = subprocess.Popen([sys.executable, str(launcher)], cwd=tree, env=env, text=True,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL)

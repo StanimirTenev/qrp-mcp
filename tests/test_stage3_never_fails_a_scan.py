@@ -99,6 +99,7 @@ def test_a_stage3_section_that_raises_leaves_the_scan_and_says_so(tmp_path, monk
         raise RuntimeError("secret zzleakboom path")
 
     monkeypatch.setattr(adaptive, "_where_to_look", boom)
+    monkeypatch.setenv("QRP_ENGINE", "python")       # what is broken here is the Python section
     result = scan_directory(root)
     assert sorted(f["algorithm_family"] for f in result["findings"]) == families
     assert result["findings_fingerprint"]["sha256"] == fingerprint
@@ -120,7 +121,7 @@ def test_a_stage3_section_that_raises_does_not_change_the_cli_exit_code(tmp_path
             "from qrp_mcp.server import main; main()")
     run = subprocess.run([sys.executable, "-c", code, "scan", str(root), "--out", str(out),
                           "--no-config"], capture_output=True, text=True,
-                         env={"PYTHONPATH": SRC, "PATH": "/usr/bin"})
+                         env={"PYTHONPATH": SRC, "PATH": "/usr/bin", "QRP_ENGINE": "python"})
     assert run.returncode == 0, run.stderr
     assert json.loads(out.read_text())["adaptive_not_built"]["error"] == "ValueError"
 
