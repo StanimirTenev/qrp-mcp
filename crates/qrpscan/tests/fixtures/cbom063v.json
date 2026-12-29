@@ -129,33 +129,36 @@
        "value": "standardised"
       },
       {
+       "name": "qrp:not_established",
+       "value": "[{\"location\": \"pqc2.js\", \"line\": 1, \"context\": \"[use: not_established] const { MlKem768 } = require('mlkem');\", \"use_reason\": \"not_settled\"}]"
+      },
+      {
+       "name": "qrp:not_established:count",
+       "value": "1"
+      },
+      {
        "name": "qrp:confidence",
-       "value": "[\"high\", \"high\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\", \"call\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\"]"
+       "value": "[\"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
       "occurrences": [
-       {
-        "location": "pqc2.js",
-        "line": 1,
-        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
-       },
        {
         "location": "pqc2.js",
         "line": 2,
@@ -347,33 +350,36 @@
        "value": "standardised"
       },
       {
+       "name": "qrp:not_established",
+       "value": "[{\"location\": \"b.js\", \"line\": 1, \"context\": \"[use: not_established] const { MlKem768 } = require('mlkem');\", \"use_reason\": \"not_settled\"}]"
+      },
+      {
+       "name": "qrp:not_established:count",
+       "value": "1"
+      },
+      {
        "name": "qrp:confidence",
-       "value": "[\"high\", \"high\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\", \"call\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\"]"
+       "value": "[\"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
       "occurrences": [
-       {
-        "location": "b.js",
-        "line": 1,
-        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
-       },
        {
         "location": "b.js",
         "line": 2,
@@ -1145,33 +1151,36 @@
        "value": "standardised"
       },
       {
+       "name": "qrp:not_established",
+       "value": "[{\"location\": \"c.js\", \"line\": 1, \"context\": \"[use: not_established] const { MlKem768 } = require('mlkem');\", \"use_reason\": \"not_settled\"}]"
+      },
+      {
+       "name": "qrp:not_established:count",
+       "value": "1"
+      },
+      {
        "name": "qrp:confidence",
-       "value": "[\"high\", \"high\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\", \"call\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\"]"
+       "value": "[\"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
       "occurrences": [
-       {
-        "location": "c.js",
-        "line": 1,
-        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
-       },
        {
         "location": "c.js",
         "line": 2,
@@ -1413,6 +1422,7 @@
      "bom-ref": "dependency:pypi-cryptography",
      "name": "cryptography",
      "version": "47.0.0",
+     "purl": "pkg:pypi/cryptography@47.0.0",
      "properties": [
       {
        "name": "qrp:basis",
@@ -1513,7 +1523,14 @@
      ]
     }
    ],
-   "dependencies": null,
+   "dependencies": [
+    {
+     "ref": "dependency:pypi-cryptography",
+     "provides": [
+      "crypto:rsa-2048"
+     ]
+    }
+   ],
    "compositions": [
     {
      "aggregate": "unknown",
@@ -1670,33 +1687,36 @@
        "value": "2"
       },
       {
+       "name": "qrp:not_established",
+       "value": "[{\"location\": \"b.js\", \"line\": 1, \"context\": \"[use: not_established] const { MlKem768 } = require('mlkem');\", \"use_reason\": \"not_settled\"}]"
+      },
+      {
+       "name": "qrp:not_established:count",
+       "value": "1"
+      },
+      {
        "name": "qrp:confidence",
-       "value": "[\"high\", \"high\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\", \"call\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\"]"
+       "value": "[\"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
       "occurrences": [
-       {
-        "location": "b.js",
-        "line": 1,
-        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
-       },
        {
         "location": "b.js",
         "line": 2,
@@ -4573,6 +4593,10 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed) not applied"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\"]"
       },
@@ -4639,6 +4663,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -4720,6 +4748,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -4811,6 +4843,10 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\"]"
       },
@@ -4890,6 +4926,10 @@
       {
        "name": "qrp:standard",
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -4973,6 +5013,10 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\"]"
       },
@@ -5054,6 +5098,10 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\"]"
       },
@@ -5129,6 +5177,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5212,6 +5264,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\"]"
       },
@@ -5291,6 +5347,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5374,6 +5434,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\"]"
       },
@@ -5438,6 +5502,18 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5509,6 +5585,18 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5591,6 +5679,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5678,8 +5770,20 @@
        "value": "false"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy Basic256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
        "name": "qrp:standard",
        "value": "{\"not_stated\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3: at most 80 bits for collision resistance, a bound and no number (footnote 74)\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5736,6 +5840,18 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -5802,6 +5918,18 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -9743,8 +9871,20 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 1\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
        "name": "qrp:standard",
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -9814,8 +9954,20 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
        "name": "qrp:standard",
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -9883,6 +10035,18 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 1\", \"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE); CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -9954,6 +10118,18 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -11318,8 +11494,20 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
        "name": "qrp:standard",
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -11380,6 +11568,10 @@
       {
        "name": "qrp:pqc_status",
        "value": "standardised"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -11451,6 +11643,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -12838,6 +13034,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -12906,6 +13106,10 @@
       {
        "name": "qrp:pqc_status",
        "value": "standardised"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -13050,6 +13254,10 @@
       {
        "name": "qrp:standard",
        "value": "{\"not_stated\": \"a hybrid: the categories of FIPS 203, 8 are of ML-KEM alone, and no standard read here gives the pair one number\"}"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -14268,6 +14476,10 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\"]"
       },
@@ -14496,6 +14708,7 @@
      "bom-ref": "dependency:pypi-pycryptodome",
      "name": "pycryptodome",
      "version": "3.20.0",
+     "purl": "pkg:pypi/pycryptodome@3.20.0",
      "properties": [
       {
        "name": "qrp:basis",
@@ -14538,6 +14751,7 @@
      "bom-ref": "dependency:pypi-rsa",
      "name": "rsa",
      "version": "4.9",
+     "purl": "pkg:pypi/rsa@4.9",
      "properties": [
       {
        "name": "qrp:basis",

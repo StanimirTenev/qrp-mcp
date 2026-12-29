@@ -12,18 +12,18 @@
   "text": "int f(void *a, void *b) {\n    n = rsa_keygen_min_bits(alg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "bits_c_twin": {
+ "bits_c_twin_unreadable": {
   "family": "RSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    n = rsa_keygen(alg, bits);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "carried_c": {
   "family": "X25519",
@@ -116,18 +116,18 @@
   "text": "int f(void *a, void *b) {\n    rsa_key_close(k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "close_c_twin": {
+ "close_c_twin_unreadable": {
   "family": "RSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    rsa_key_generate(k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "convert_c": {
   "family": "ECDSA",
@@ -142,18 +142,18 @@
   "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_signature_convert(&sig, in);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "convert_c_twin": {
+ "convert_c_twin_unreadable": {
   "family": "ECDSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_verify(ctx, &sig, m, pk);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "digest_by_name_c": {
   "family": "SHA1",
@@ -220,18 +220,18 @@
   "text": "int f(void *a, void *b) {\n    blob = ed25519_export_private_key(key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "export_c_twin": {
+ "export_c_twin_unreadable": {
   "family": "Ed25519",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    blob = ed25519_import_private_key(key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "identifier_c": {
   "family": "RSA",
@@ -246,18 +246,18 @@
   "text": "int f(void *a, void *b) {\n    o = rsa_hash_alg_oid(h);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "not_established"
  },
- "identifier_c_twin": {
+ "identifier_c_twin_unreadable": {
   "family": "RSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    o = rsa_sign_oid(h, k);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "import_go": {
   "family": "ECDSA",
@@ -324,18 +324,18 @@
   "text": "int f(void *a, void *b) {\n    log_build_warn_hmac(log, WINPR_MD_MD5);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "log_c_twin": {
+ "log_c_twin_unreadable": {
   "family": "MD5",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "argument_of_an_operation"
+    "not_established",
+    "argument"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    winpr_HMAC_Init(ctx, WINPR_MD_MD5, key, len);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "macro_renames_c": {
   "family": "RSA",
@@ -350,18 +350,18 @@
   "text": "#define rsa_new(a, b) lib_rsa_new(a, b)\n",
   "use": "mention"
  },
- "macro_renames_c_twin": {
+ "macro_renames_c_twin_unreadable": {
   "family": "RSA",
   "file": "a.h",
   "line": 1,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "#define rsa_new(a) lib_rsa_generate(a, 2048, 65537)\n",
-  "use": "use"
+  "use": "not_established"
  },
  "made_part_cpp": {
   "family": "RSA",
@@ -415,18 +415,18 @@
   "text": "int f(void *a, void *b) {\n    packet_send(SSH2_MSG_KEX_ECDH_INIT);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "message_number_c_twin": {
+ "message_number_c_twin_unreadable": {
   "family": "ECDH",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    ssh_ecdh_init(session);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "neighbour_c": {
   "family": "Schnorr",
@@ -441,18 +441,18 @@
   "text": "int f(void *a, void *b) {\n    secp256k1_xonly_pubkey_from_pubkey(ctx, &x, &p, pk);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
   "use": "not_established"
  },
- "neighbour_c_twin": {
+ "neighbour_c_twin_unreadable": {
   "family": "ECDSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    secp256k1_ec_pubkey_create(ctx, pk, sk);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "new_go": {
   "family": "DSA",
@@ -519,18 +519,18 @@
   "text": "int f(void *a, void *b) {\n    secp256k1_scalar_from_u64(&r, v);\n    return 0;\n}\nvoid g(void) {\n    EC_KEY *k = EC_KEY_new_by_curve_name(NID_secp256k1);\n    EC_KEY_generate_key(k);\n}\n",
   "use": "mention"
  },
- "number_c_twin": {
+ "number_c_twin_unreadable": {
   "family": "ECDSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    secp256k1_ecdsa_sign(ctx, &r, m, k, 0, 0);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "one_argument_verify_c": {
   "family": "ECDSA",
@@ -662,18 +662,18 @@
   "text": "int f(void *a, void *b) {\n    p = parse_rsa_padding(arg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "not_established"
  },
- "padding_c_twin": {
+ "padding_c_twin_unreadable": {
   "family": "RSA",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    p = parse_rsa_private_key(arg);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "preferred_py": {
   "family": "ECDH",
@@ -844,31 +844,18 @@
   "text": "int f(void *a, void *b) {\n    rc = pki_ed25519_signature_to_blob(sig);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "mention"
  },
- "to_blob_c_twin": {
+ "to_blob_c_twin_unreadable": {
   "family": "Ed25519",
   "file": "a.c",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    rc = pki_ed25519_sign(key, sig, hash);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "use"
- },
- "turbofish_rs": {
-  "family": "Pairing",
-  "file": "a.rs",
-  "line": 2,
-  "rows": [
-   [
-    "use",
-    "argument_of_an_operation"
-   ]
-  ],
-  "text": "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "turbofish_rs_twin": {
   "family": "Pairing",
@@ -883,6 +870,19 @@
   "text": "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n",
   "use": "mention"
  },
+ "turbofish_rs_unreadable": {
+  "family": "Pairing",
+  "file": "a.rs",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "text": "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n",
+  "use": "not_established"
+ },
  "wrap_envelope_java": {
   "family": "RSA",
   "file": "A.java",
@@ -896,18 +896,18 @@
   "text": "class A {\n  void f() throws Exception {\n    byte[] b = wrapRsaPrivateKey(asn1);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
   "use": "mention"
  },
- "wrap_envelope_java_twin": {
+ "wrap_envelope_java_twin_unreadable": {
   "family": "RSA",
   "file": "A.java",
   "line": 3,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "class A {\n  void f() throws Exception {\n    byte[] b = rsaWrap(contentKey, wrappingKey);\n  }\n  void g() throws Exception {\n    KeyPairGenerator.getInstance(\"RSA\").generateKeyPair();\n  }\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "zone_signature": {
   "family": "RSA",

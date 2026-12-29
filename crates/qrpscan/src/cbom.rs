@@ -1356,6 +1356,8 @@ fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
             components.len() - 1
         };
         let component = components[at].as_object_mut().unwrap();
+        let mut names = component.get("_named").and_then(Value::as_array).cloned().unwrap_or_default();
+        let at_named: BTreeSet<String> = names.iter().map(|o| format!("{}:{}", py_str(&o["location"]), py_str(&o["line"]))).collect();
         let evidence = component.entry("evidence").or_insert_with(|| json!({}));
         if evidence.get("occurrences").is_none() {
             evidence["occurrences"] = json!([]);
@@ -1381,12 +1383,27 @@ fn symmetric_components(scan: &Value, components: &mut Vec<Value>) {
             let mut o = json!({"location": row["path"], "line": row["line"], "symbol": row["symbol"], "additionalContext": said});
             if held.contains(&place(row)) {
                 listed.push(o)
+            } else if why_named(row).is_some() {
+                // `use: mention`, as for a row of the core.
+                if !at_named.contains(&place(row)) {
+                    names.push(named(row, Some(&said), None))
+                }
             } else {
                 // `confidence_properties` has one entry per occurrence, this one's too.
                 o["_row"] = json!({"basis": row["how"], "in_test_code": row.get("in_test_code"), "confidence": if row["how"] == "selected" { "medium" } else { "high" }});
+                for k in ["use", "use_reason"] {
+                    if let Some(v) = row.get(k) {
+                        o["_row"][k] = v.clone();
+                    }
+                }
                 occurrences.push(o)
             }
         }
+        let unused = occurrences.is_empty();
+        if unused {
+            component.remove("evidence");
+        }
+        component.insert("_named".into(), json!(names));
         let mut more = vec![prop("proof", "name resolved to a library and using position"), prop("roles", dumps(&json!(roles), true, true))];
         if !listed.is_empty() {
             more.push(prop("proof:places_already_listed", dumps(&json!(listed), true, false)));
@@ -2311,7 +2328,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
     }
     link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at, &offered_as, &hybrid_dependencies);
-    let mut implied = implied_components(&named_protocols, &mut components, &held_refs);
+    let mut implied = implied_components(&named_protocols, &mut components);
     let mut dependencies = hybrid_dependencies.clone();
     dependencies.extend(library_links(&components, &libraries));
     let digests = scan.get("evidence_file_sha256").and_then(Value::as_object).cloned().unwrap_or_default();

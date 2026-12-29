@@ -4101,8 +4101,8 @@
     "not_a_use_rule": "identifier",
     "role": "signature",
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "operation",
+    "use": "not_established",
+    "use_reason": "unknown_function",
     "confidence": "low",
     "confidence_basis": "identifier carrying the family, in a file with other crypto"
    }
@@ -4569,7 +4569,7 @@
     "in_test_code": false,
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "not_established",
-    "use_reason": "option",
+    "use_reason": "argument",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -5512,8 +5512,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "argument_of_an_operation",
+    "use": "not_established",
+    "use_reason": "argument",
     "confidence": "high",
     "confidence_basis": "call"
    }

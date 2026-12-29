@@ -1586,7 +1586,9 @@ def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str
             own = component["cryptoProperties"]["algorithmProperties"]
             own.update({k: v for k, v in fields.items() if k not in own})
         occurrences = component.setdefault("evidence", {}).setdefault("occurrences", [])
+        names = component.setdefault("_named", [])
         at = {(o["location"], o.get("line")) for o in occurrences}
+        at_named = {(n["location"], n["line"]) for n in names}
         roles: dict[str, int] = {}
         listed = []
         for row in rows:
@@ -1598,16 +1600,22 @@ def _symmetric_components(scan_result: dict[str, Any], components: list[dict[str
                  "additionalContext": said}
             if (row["path"], row["line"]) in at:
                 listed.append(o)
+            elif _why_named(row):       # `use: mention`, as for a row of the core
+                if (row["path"], row["line"]) not in at_named:
+                    names.append(_named({**row, "excerpt": said}))
             else:
                 # `_confidence_properties` has one entry per occurrence, this one's too.
                 occurrences.append({**o, "_row": {
                     "basis": row["how"], "in_test_code": row.get("in_test_code"),
+                    **{k: row[k] for k in ("use", "use_reason") if k in row},
                     "confidence": "medium" if row["how"] == "selected" else "high"}})
         component.setdefault("properties", []).extend([
             {"name": f"{NS}proof", "value": "name resolved to a library and using position"},
             {"name": f"{NS}roles", "value": json.dumps(roles, sort_keys=True)},
             *([{"name": f"{NS}proof:places_already_listed", "value": json.dumps(listed)}]
               if listed else [])])
+        if not occurrences:
+            del component["evidence"]
 
 
 def _symmetric_digest(scan_result: dict[str, Any]) -> list[str]:

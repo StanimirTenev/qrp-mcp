@@ -64,18 +64,18 @@
   "text": "fn f(c: Curve) -> u8 {\n    match c {\n        SigningScheme::ECDSA_P521_SHA512_ASN1 => 1,\n        _ => 0,\n    }\n}\n",
   "use": "mention"
  },
- "arm_rs_twin": {
+ "arm_rs_twin_unreadable": {
   "family": "RSA",
   "file": "a.rs",
   "line": 3,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "fn f(c: Curve) -> Key {\n    match c {\n        Curve::A => RsaPrivateKey::new(&mut rng, 2048),\n        _ => none(),\n    }\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "build_c": {
   "family": "RSA",
@@ -571,18 +571,18 @@
   "text": "static int alg = EVP_PKEY_RSA;\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(alg, NULL);\n    return 0;\n}\n",
   "use": "use"
  },
- "const_cs_passed": {
+ "const_cs_passed_unreadable": {
   "family": "RSA",
   "file": "A.cs",
   "line": 2,
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "not_established",
+    "field"
    ]
   ],
   "text": "class A {\n  const string Alg = \"SHA256withRSA\";\n  void F() { SignerUtilities.GetSigner(Alg); }\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "const_go": {
   "family": "RSA",
@@ -701,18 +701,18 @@
   "text": "package a\n\nconst (\n\tPS256 = SignatureAlgorithm(\"PS256\")\n)\n",
   "use": "mention"
  },
- "conversion_go_twin": {
+ "conversion_go_twin_unreadable": {
   "family": "RSA",
   "file": "a.go",
   "line": 4,
   "rows": [
    [
-    "use",
-    "argument_of_an_operation"
+    "not_established",
+    "argument"
    ]
   ],
   "text": "package a\n\nfunc f() {\n\tk, _ := NewSigner(\"PS256\")\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "cs_null_forgiving": {
   "family": "RSA",
@@ -727,18 +727,18 @@
   "text": "class A {\n  bool F() {\n    return _rsa!.VerifyData(data, sig, h, p);\n  }\n  RSA _rsa = RSA.Create();\n}\n",
   "use": "use"
  },
- "ctor_base": {
+ "ctor_base_unreadable": {
   "family": "ECDSA",
   "file": "a.h",
   "line": 5,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "class P384Signer: public ECDSASigner\n{\n  public:\n    P384Signer (const uint8_t * k):\n      ECDSASigner (NID_secp384r1, 48, EVP_sha384(), k) {};\n};\n",
-  "use": "use"
+  "use": "not_established"
  },
  "ctor_cpp": {
   "family": "RSA",
@@ -948,18 +948,18 @@
   "text": "void f(void) {\n    register_hash (&sha1_desc);\n    SHA1_Init(&c);\n}\n",
   "use": "use"
  },
- "dh_twin": {
+ "dh_twin_unreadable": {
   "family": "DH",
   "file": "A.cs",
   "line": 3,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "class A {\n  void F() {\n    var k = DiffieHellman.GenerateKey();\n  }\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "dh_x25519": {
   "family": "DH",
@@ -1052,18 +1052,18 @@
   "text": "#[derive(Debug, Clone)]\npub enum PublicKey {\n    X25519(X25519PublicKey),\n}\n",
   "use": "mention"
  },
- "enum_derive_rs_twin": {
+ "enum_derive_rs_twin_unreadable": {
   "family": "X25519",
   "file": "a.rs",
   "line": 2,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "fn f() {\n    let k = X25519PublicKey::from(&secret);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "import_go": {
   "family": "RSA",
@@ -1290,18 +1290,18 @@
   "text": "void f ()\n{\n    CreateRedDSA25519RandomKeys (priv, pub);\n}\n",
   "use": "mention"
  },
- "red_dsa_twin": {
+ "red_dsa_twin_unreadable": {
   "family": "DSA",
   "file": "a.cpp",
   "line": 3,
   "rows": [
    [
-    "use",
-    "operation"
+    "not_established",
+    "unknown_function"
    ]
   ],
   "text": "void f ()\n{\n    CreateDSARandomKeys (priv, pub);\n}\n",
-  "use": "use"
+  "use": "not_established"
  },
  "sk_sign": {
   "family": "RSA",

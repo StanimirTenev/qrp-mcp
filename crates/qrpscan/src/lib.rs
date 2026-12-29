@@ -76,6 +76,7 @@ pub mod pki;
 pub mod plist;
 pub mod snk;
 pub mod preproc;
+pub mod bodies;
 pub mod notuse;
 pub mod post;
 pub mod components;
@@ -114,6 +115,8 @@ mod tests063z;
 #[cfg(test)]
 mod tests063t;
 mod tests063b_1031;
+mod tests063c_1031;
+mod tests063d_1031;
 mod tests063b_1056;
 pub mod calltext;
 pub mod jskeys;

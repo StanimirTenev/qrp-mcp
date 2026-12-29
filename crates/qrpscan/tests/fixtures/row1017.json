@@ -3519,7 +3519,7 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "table",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -4033,7 +4033,7 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "constant",
     "confidence": "high",
     "confidence_basis": "call"
@@ -4090,7 +4090,7 @@
     "in_test_code": false,
     "parameter_set": "768",
     "offered": "word_list",
-    "use": "mention",
+    "use": "not_established",
     "use_reason": "table",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
@@ -6360,7 +6360,7 @@
     "in_test_code": false,
     "parameter_set": "768",
     "use": "use",
-    "use_reason": "argument_of_an_operation",
+    "use_reason": "option",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -6521,8 +6521,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "argument_of_an_operation",
+    "use": "not_established",
+    "use_reason": "unknown_function",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -9575,8 +9575,8 @@
     "excerpt": "class M { void f() { KEM.getInstance(C.NAME); } }",
     "evidence_kind": "call",
     "in_test_code": false,
-    "use": "use",
-    "use_reason": "operation",
+    "use": "not_established",
+    "use_reason": "not_settled",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -9643,8 +9643,8 @@
     "excerpt": "createKem(NAME);",
     "evidence_kind": "call",
     "in_test_code": false,
-    "use": "use",
-    "use_reason": "operation",
+    "use": "not_established",
+    "use_reason": "not_settled",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -10243,8 +10243,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "constant_of_an_operation",
+    "use": "not_established",
+    "use_reason": "field",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }

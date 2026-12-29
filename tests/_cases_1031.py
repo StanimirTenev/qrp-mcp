@@ -3,6 +3,8 @@
 Each case is one file: name -> (file name, text, the line looked at, the family, what `use` must be).
 For each shape a mention and a twin where the same word is a real use. A `mention` case may answer
 `mention` only, a `use` case `use` only; `open` is `not_established`.
+A case named `..._unreadable` calls a function that the file neither imports from a library the scanner names nor
+defines: a function that nobody can read proves nothing, so it is `not_established` whatever its name says.
 Run as a script this writes the fixture, with the Python engine's answers."""
 
 from __future__ import annotations
@@ -41,7 +43,7 @@ CASES = {
     "case_c": ("a.c", "int f(int t) {\n    switch(t) {\n    case EVP_PKEY_RSA:\n        return 1;\n    }\n    return 0;\n}\n", 3, "RSA", M),
     "case_c_creates": ("a.c", "int f(int t) {\n    switch(t) {\n    case EVP_PKEY_RSA: return RSA_generate_key_ex(r, 2048, e, 0);\n    }\n    return 0;\n}\n", 3, "RSA", U),
     "arm_rs": ("a.rs", "fn f(c: Curve) -> u8 {\n    match c {\n        SigningScheme::ECDSA_P521_SHA512_ASN1 => 1,\n        _ => 0,\n    }\n}\n", 3, "ECDSA", M),
-    "arm_rs_twin": ("a.rs", "fn f(c: Curve) -> Key {\n    match c {\n        Curve::A => RsaPrivateKey::new(&mut rng, 2048),\n        _ => none(),\n    }\n}\n", 3, "RSA", U),
+    "arm_rs_twin_unreadable": ("a.rs", "fn f(c: Curve) -> Key {\n    match c {\n        Curve::A => RsaPrivateKey::new(&mut rng, 2048),\n        _ => none(),\n    }\n}\n", 3, "RSA", N),
     "arm_php": ("a.php", "<?php\n$x = match ($t) {\n  'ssh-rsa' => 1,\n  default => 0,\n};\n", 3, "RSA", M),
     "case_java": ("A.java", 'class A {\n  int f(String t) {\n    switch (t) {\n      case "SHA256withRSA":\n        return 1;\n    }\n    return 0;\n  }\n}\n', 4, "RSA", M),
     "when_kt": ("a.kt", 'fun f(t: String): Int {\n  return when (t) {\n    "SHA256withRSA" -> 1\n    else -> 0\n  }\n}\n', 3, "RSA", M),
@@ -69,7 +71,7 @@ CASES = {
     "const_c": ("a.c", "#define LIBSSH2_RSA_SHA1 1\n#define MY_ALG EVP_PKEY_RSA\n", 2, "RSA", M),
     "const_c_passed": ("a.c", "static int alg = EVP_PKEY_RSA;\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(alg, NULL);\n    return 0;\n}\n", 1, "RSA", U),
     "const_rs": ("a.rs", 'const HOST_KIND: &str = "ssh-rsa";\nfn f(t: &str) -> bool { t == HOST_KIND }\n', 1, "RSA", N),
-    "const_cs_passed": ("A.cs", 'class A {\n  const string Alg = "SHA256withRSA";\n  void F() { SignerUtilities.GetSigner(Alg); }\n}\n', 2, "RSA", U),
+    "const_cs_passed_unreadable": ("A.cs", 'class A {\n  const string Alg = "SHA256withRSA";\n  void F() { SignerUtilities.GetSigner(Alg); }\n}\n', 2, "RSA", N),
     # -- type ------------------------------------------------------------------------------------------
     "type_go": ("a.go", 'package a\n\ntype K struct {\n\tkey *rsa.PrivateKey\n}\nfunc f() { rsa.GenerateKey(rand.Reader, 2048) }\n', 6, "RSA", U),
     "type_rs": ("a.rs", "pub struct EcdsaSigner {\n    k: u8,\n}\nuse p256::ecdsa::SigningKey;\n", 1, "ECDSA", M),
@@ -135,22 +137,22 @@ CASES = {
     "dtor_cpp": ("a.h", "class RSASigner: public Signer\n{\n  public:\n    ~RSASigner ();\n};\n", 4, "RSA", M),
     "ctor_cpp_outside": ("a.cpp", "RSASigner::RSASigner (const uint8_t * key): m_Key (key)\n{\n}\n", 1, "RSA", M),
     "ctor_cpp_twin": ("a.cpp", "void f ()\n{\n    auto s = std::make_shared<RSASigner>(key);\n}\n", 3, "RSA", U),
-    "ctor_base": ("a.h", "class P384Signer: public ECDSASigner\n{\n  public:\n    P384Signer (const uint8_t * k):\n      ECDSASigner (NID_secp384r1, 48, EVP_sha384(), k) {};\n};\n", 5, "ECDSA", U),
+    "ctor_base_unreadable": ("a.h", "class P384Signer: public ECDSASigner\n{\n  public:\n    P384Signer (const uint8_t * k):\n      ECDSASigner (NID_secp384r1, 48, EVP_sha384(), k) {};\n};\n", 5, "ECDSA", N),
     "case_c_branch": ("a.cpp", "void f (int type)\n{\n    switch (type)\n    {\n        case SIGNING_KEY_TYPE_ECDSA_SHA256_P256:\n            GenerateKeyPair (priv, pub);\n        break;\n    }\n}\n", 5, "ECDSA", N),
     "case_c_branch_twin": ("a.cpp", "int f (int type)\n{\n    switch (type)\n    {\n        case SIGNING_KEY_TYPE_ECDSA_SHA256_P256:\n            n = 4;\n        break;\n        default:\n            GenerateKeyPair (priv, pub);\n    }\n}\n", 5, "ECDSA", M),
     "case_go_shared": ("a.go", "package a\n\nfunc f(alg string) {\n\tswitch alg {\n\tcase \"ssh-rsa\":\n\t\treturn deriveKey(alg)\n\t}\n}\n", 5, "RSA", N),
     "case_go_type": ("a.go", "package a\n\nfunc f(k any) {\n\tswitch key := k.(type) {\n\tcase *rsa.PrivateKey:\n\t\treturn fromPrivateKey(key)\n\t}\n}\n", 5, "RSA", M),
     "reassigned_java": ("A.java", "class A {\n  void f(int n) throws Exception {\n    String name = null;\n    if (n == 1) name = \"ssh-rsa\";\n    else name = \"ssh-dss\";\n    KeyFactory.getInstance(name);\n  }\n}\n", 4, "RSA", N),
     "conversion_go": ("a.go", "package a\n\nconst (\n\tPS256 = SignatureAlgorithm(\"PS256\")\n)\n", 4, "RSA", M),
-    "conversion_go_twin": ("a.go", "package a\n\nfunc f() {\n\tk, _ := NewSigner(\"PS256\")\n}\n", 4, "RSA", U),
+    "conversion_go_twin_unreadable": ("a.go", "package a\n\nfunc f() {\n\tk, _ := NewSigner(\"PS256\")\n}\n", 4, "RSA", N),
     "offset_cpp": ("a.cpp", "void f ()\n{\n    c.SetKey (clearText + ECIES_BUILD_REPLY_KEY_OFFSET);\n}\n", 3, "ECDH", N),
     "red_dsa": ("a.cpp", "void f ()\n{\n    CreateRedDSA25519RandomKeys (priv, pub);\n}\n", 3, "DSA", M),
-    "red_dsa_twin": ("a.cpp", "void f ()\n{\n    CreateDSARandomKeys (priv, pub);\n}\n", 3, "DSA", U),
+    "red_dsa_twin_unreadable": ("a.cpp", "void f ()\n{\n    CreateDSARandomKeys (priv, pub);\n}\n", 3, "DSA", N),
     "dh_x25519": ("A.cs", "class A {\n  void F() {\n    var k = X25519DiffieHellman.GenerateKey();\n  }\n}\n", 3, "DH", M),
-    "dh_twin": ("A.cs", "class A {\n  void F() {\n    var k = DiffieHellman.GenerateKey();\n  }\n}\n", 3, "DH", U),
+    "dh_twin_unreadable": ("A.cs", "class A {\n  void F() {\n    var k = DiffieHellman.GenerateKey();\n  }\n}\n", 3, "DH", N),
     # -- found by the second blind sample --------------------------------------------------------
     "enum_derive_rs": ("a.rs", "#[derive(Debug, Clone)]\npub enum PublicKey {\n    X25519(X25519PublicKey),\n}\n", 3, "X25519", M),
-    "enum_derive_rs_twin": ("a.rs", "fn f() {\n    let k = X25519PublicKey::from(&secret);\n}\n", 2, "X25519", U),
+    "enum_derive_rs_twin_unreadable": ("a.rs", "fn f() {\n    let k = X25519PublicKey::from(&secret);\n}\n", 2, "X25519", N),
     "oid_rs": ("a.rs", "const SPKI_OID_X25519: ObjectIdentifier = ObjectIdentifier::new_unwrap(\"1.3.101.110\");\n", 1, "X25519", M),
     "named_java": ("A.java", "class A {\n  static final SignatureAlgorithm RS256 = new SignatureAlgorithm(\"SHA256withRSA\", SHA256);\n}\n", 2, "RSA", M),
     "named_java_twin": ("A.java", "class A {\n  Signature f() throws Exception {\n    return Signature.getInstance(\"SHA256withRSA\");\n  }\n}\n", 3, "RSA", U),
