@@ -517,7 +517,7 @@ def _occurrences(located: list[dict[str, Any]], family: str,
         _occurrence(item)
         for item in located
         if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
-        and item.get("evidence_kind") not in _NOT_A_USE
+        and not _why_named(item)
     ]
 
 
@@ -527,7 +527,8 @@ def _named_not_used(located: list[dict[str, Any]], family: str, family_of: dict[
     string, a key file's name in a string, another scanner's rule -- or taken out (row 1030: `#undef
     LIBSSH2_ED25519`). Until 0.60.0 these were
     occurrences tagged `[comment]`, and a consumer counting occurrences (BF-CBOM's normalizer)
-    counted each as a use. Kept here, named, outside `evidence.occurrences`.
+    counted each as a use. Kept here, named, outside `evidence.occurrences`. From 0.63.0 every row
+    `_why_named` gives a reason for.
 
     On the component of one variant, a row that names the family or another variant says which
     in `names` (row 1043)."""
@@ -535,15 +536,44 @@ def _named_not_used(located: list[dict[str, Any]], family: str, family_of: dict[
         said = _parameter(item)
         return said[0] if said else None
 
-    return [{"location": item["path"], "line": item["line"],
-             "rule": item.get("not_a_use_rule") or item["evidence_kind"],
-             "context": item.get("excerpt") or item.get("description", ""),
-             **({"operation": item["operation"]} if item.get("operation") else {}),
-             **({"names": f"{family}-{named(item)}" if named(item) else family}
-                if variant is not None and named(item) != variant else {})}
+    return [_named(item, **({"names": f"{family}-{named(item)}" if named(item) else family}
+                            if variant is not None and named(item) != variant else {}))
             for item in located
             if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
-            and item.get("evidence_kind") in _NOT_A_USE]
+            and _why_named(item)]
+
+
+def _named(item: dict[str, Any], **more: str) -> dict[str, Any]:
+    """One entry of `qrp:named_not_used`."""
+    return {"location": item["path"], "line": item["line"], "rule": _why_named(item),
+            "context": item.get("excerpt") or item.get("description", ""),
+            **{k: item[k] for k in ("operation", "use_reason", "build_gate") if item.get(k)}, **more}
+
+
+# How many entries the property spells out; `qrp:named_not_used:count` has the whole number.
+_NAMED_LISTED = 50
+
+
+def _evidence(component: dict[str, Any], group: list[dict[str, Any]],
+              texts: list[str] | None = None) -> None:
+    """The places of one asset: the rows that use it are its occurrences, the others are named."""
+    said = list(zip(group, texts or [None] * len(group)))
+    used = [_occurrence(item, text) for item, text in said if not _why_named(item)]
+    if used:
+        component["evidence"] = {"occurrences": used}
+    component["_named"] = [_named({**item, "excerpt": text} if text is not None else item)
+                           for item, text in said if _why_named(item)]
+
+
+def _named_properties(components: list[dict[str, Any]]) -> None:
+    """The two properties of a component's places that name and do not use (`_named`)."""
+    for component in components:
+        named = component.pop("_named", None)
+        if named:
+            component["properties"] += [
+                {"name": f"{NS}named_not_used",
+                 "value": json.dumps(named[:_NAMED_LISTED], ensure_ascii=False)},
+                {"name": f"{NS}named_not_used:count", "value": str(len(named))}]
 
 
 def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -671,7 +701,7 @@ def _scope(component: dict[str, Any], rows: list[dict[str, Any]]) -> None:
 # The tags are for the values that are not the code doing the thing, so a reader who sees only the
 # occurrence can tell: an occurrence without a tag is plain code in plain code. Measured on certbot
 # 2026-09-26: 78 of 389 source findings (20%) were comment evidence and travelled unmarked. A row that
-# is no use at all (`comment`, `ban`: _NOT_A_USE) is not an occurrence but in `qrp:named_not_used`.
+# is no use at all (`_why_named`) is not an occurrence but in `qrp:named_not_used`.
 _OCCURRENCE_FIELDS: tuple[tuple[str, str | None, tuple[str, ...] | None], ...] = (
     ("evidence_kind", "[{}]", ("comment", "identifier")),          # row 470
     ("not_a_use_rule", None, None),
@@ -689,9 +719,28 @@ _OCCURRENCE_FIELDS: tuple[tuple[str, str | None, tuple[str, ...] | None], ...] =
     ("ike_group", None, None),
     ("post_quantum_key_exchange", None, None),
     ("baseline_state", None, None),
+    ("use", "[use: {}]", ("not_established",)),                    # row 1031
+    ("use_reason", None, None),
 )
 # A comment, a sentence or a message, and a line that takes the algorithm out (`!RC4`, `#undef`).
 _NOT_A_USE = {"comment", "ban"}
+# The shapes of preproc.OFFERED_SHAPES that no file read refers to.
+_UNUSED_CONSTANT = {"constant", "declared_only"}
+
+
+def _why_named(item: dict[str, Any]) -> str | None:
+    """Why this row is no occurrence, or None where it is one. `use` decides (row 1031); a row
+    whose use is not established stays an occurrence, tagged. Without the field (a scan written
+    before 0.63.0) the kind of evidence does."""
+    kind, use = "ban" if item.get("banned") else item.get("evidence_kind"), item.get("use")
+    if use == "mention" or use is None and kind in _NOT_A_USE:
+        return item.get("not_a_use_rule") if kind == "comment" and item.get("not_a_use_rule") \
+            else kind if kind in _NOT_A_USE else "mention"
+    if item.get("build_state") == "off":
+        return "build_off"
+    if item.get("offered") in _UNUSED_CONSTANT and use == "not_established":
+        return "unused_constant"
+    return None
 
 
 def _said_of_place(item: dict[str, Any]) -> dict[str, Any]:
@@ -1060,7 +1109,6 @@ def _parameter_components(family: str, finding: dict[str, Any],
                  "value": "true" if finding["quantum_vulnerable"] else "false"},
                 {"name": f"{NS}family", "value": family},
             ],
-            "evidence": {"occurrences": [_occurrence(item) for item in items]},
         }
         for key in ("pqc_family", "pqc_status"):
             if finding.get(key):
@@ -1071,6 +1119,7 @@ def _parameter_components(family: str, finding: dict[str, Any],
             said.pop("build_states", None)
             said.pop("not_built_by_default", None)
         component["properties"] += _finding_properties(said)
+        _evidence(component, items)
         _scope(component, items)
         family_by_ref[component["bom-ref"]] = family
         out.append(component)
@@ -1342,7 +1391,7 @@ def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, 
                     (c["bom-ref"], o.get("_row", {}).get("role")))
     by_ref = {c["bom-ref"]: c for c in components}
     for protocol in protocols:
-        found = [x for o in protocol["evidence"]["occurrences"]
+        found = [x for o in (protocol.get("evidence") or {}).get("occurrences", [])
                  for x in at.get((o["location"], o["line"]), [])]
         refs = sorted({r for r, _ in found})
         if refs:
@@ -1458,12 +1507,17 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     def _code(i: dict[str, Any]) -> bool:
         return (not i.get("certificate")
                 and pathname.suffix(str(i.get("path") or "")).lower() in SOURCE_EXTENSIONS)
-    keyed_lines = {(i.get("path"), i.get("line")) for i in located
-                   if i.get("algorithm") in ("ECDSA", "ECDH") and _code(i)
-                   and i.get("evidence_kind") not in ("comment", "ban", "identifier")}
+    keyed = [i for i in located if i.get("algorithm") in ("ECDSA", "ECDH") and _code(i)
+             and i.get("evidence_kind") not in ("comment", "ban", "identifier")]
+    keyed_lines = {(i.get("path"), i.get("line")) for i in keyed}
+    # A curve in use is not dropped for a name beside it that is not.
+    key_used = {(i.get("path"), i.get("line")) for i in keyed if not _why_named(i)}
     ec_before = any(i.get("algorithm") == "EC" for i in located)
+    all_located = len(located)
     located = [i for i in located if not (i.get("algorithm") == "EC" and _code(i)
-                                          and (i.get("path"), i.get("line")) in keyed_lines)]
+                                          and (i.get("path"), i.get("line")) in (
+                                              keyed_lines if _why_named(i) else key_used))]
+    ec_merged = all_located - len(located)
     if ec_before and "EC" in by_family and not any(i.get("algorithm") == "EC" for i in located):
         del by_family["EC"]
     # Measured on the line and, until 0.17.0, dropped on the way out: the document
@@ -1568,31 +1622,26 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 if value:
                     said[key] = value
         component["properties"] += _finding_properties(said)
-        occurrences = _occurrences([item for item in located if id(item) not in routed],
-                                   family, family_of)
+        occurrences = _occurrences(rest, family, family_of)
+        # The rows of this component the scan counts, a use or not: with none, it is not written.
+        counted = [item for item in rest if item.get("evidence_kind") not in _NOT_A_USE]
         children = _parameter_components(family, finding, by_parameter, family_by_ref, scan_result,
-                                         bool(occurrences) or family in signed_unsized)
-        named_only = _named_not_used(located, family, family_of)
-        if children and not occurrences and family not in signed_unsized:
+                                         bool(counted) or family in signed_unsized)
+        if children and not counted and family not in signed_unsized:
             # Every sighting names its parameter set, curve or size (release 3d, M4c): the
-            # family's own component would be a sizeless asset with nothing in it. A row that
-            # names and does not use goes to the variant it names, else to the first.
+            # family's own component would be a sizeless asset with nothing in it. A comment or a
+            # ban goes to the variant it names, else to the first.
             labels = [child["name"][len(family) + 1:] for child in children]
             for n, child in enumerate(children):
-                mine = _named_not_used([item for item in located if (
+                child["_named"] += _named_not_used([item for item in rest if (
                     labels.index(label) if (label := (_parameter(item) or ("",))[0]) in labels
                     else 0) == n], family, family_of, labels[n])
-                if mine:
-                    child["properties"].append({"name": f"{NS}named_not_used",
-                                                "value": json.dumps(mine, ensure_ascii=False)})
             components.extend(children)
             continue
         if occurrences:
             component["evidence"] = {"occurrences": occurrences}
-        if named_only:
-            component["properties"].append({"name": f"{NS}named_not_used",
-                                            "value": json.dumps(named_only, ensure_ascii=False)})
-        _scope(component, [o["_row"] for o in occurrences] or rest or [
+        component["_named"] = _named_not_used(rest, family, family_of)
+        _scope(component, counted or rest or [
             item for item in located
             if family_of.get(item.get("algorithm"), item.get("algorithm")) == family])
         components.append(component)
@@ -1620,10 +1669,18 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     in_use_at: dict[tuple, dict[str, Any]] = {}
     for item in located:
         if item.get("evidence_kind") not in _NOT_A_USE:
-            in_use_at.setdefault((item.get("path"), item.get("line"), family_of.get(
-                item.get("algorithm"), item.get("algorithm"))), item)
-    tls_links = _tls_links(scan_result, lambda h: any(
-        (h["path"], h["line"], family) in in_use_at for family, _ in h["halves"]))
+            at = (item.get("path"), item.get("line"),
+                  family_of.get(item.get("algorithm"), item.get("algorithm")))
+            if at not in in_use_at or _why_named(in_use_at[at]) and not _why_named(item):
+                in_use_at[at] = item
+
+    def half_row(hybrid: dict[str, Any]) -> dict[str, Any] | None:
+        """The row of a half on the hybrid's line, one that is a use where there is one."""
+        rows = [in_use_at[at] for family, _ in hybrid["halves"]
+                if (at := (hybrid["path"], hybrid["line"], family)) in in_use_at]
+        return next((row for row in rows if not _why_named(row)), rows[0] if rows else None)
+    tls_links = _tls_links(scan_result, lambda h: bool(
+        (row := half_row(h)) and not _why_named(row)))
     suite_by_name = {s["name"]: s for links in tls_links.values() for s in links["suites"]}
     by_protocol: dict[tuple[str, str | None, bool, str, str], list[dict[str, Any]]] = {}
     for asset in protocols:
@@ -1685,11 +1742,8 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                                        **({"version": version} if version else {})},
             },
             "properties": properties,
-            "evidence": {"occurrences": [
-                _occurrence(a, a.get("excerpt", ""))
-                for a in group
-            ]},
         }
+        _evidence(component, group, [a.get("excerpt", "") for a in group])
         _scope(component, group)
         components.append(component)
         if linked:
@@ -1889,8 +1943,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         return None
     by_hybrid: dict[str, list[dict[str, Any]]] = {}
     for item in scan_result.get("hybrid_names", []):
-        if any((item["path"], item["line"], family) in in_use_at
-               for family, _ in item["halves"]):
+        if half_row(item):
             by_hybrid.setdefault(item["name"], []).append(item)
     hybrid_dependencies: list[dict[str, Any]] = []
     for name, group in sorted(by_hybrid.items()):
@@ -1931,13 +1984,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                                     ["keygen", "encapsulate", "decapsulate"])},
                 **({"oid": composite[0]} if composite else {})},
             "properties": properties,
-            "evidence": {"occurrences": [
-                # Row 1030: the place says of the hybrid what it says of its half.
-                _occurrence(next(in_use_at[at] for f, _ in g["halves"]
-                                 if (at := (g["path"], g["line"], f)) in in_use_at),
-                            f"{name}: hybrid of " + " and ".join(f for f, _ in halves))
-                for g in group]},
         }
+        # Row 1030: the place says of the hybrid what it says of its half.
+        _evidence(component, [half_row(g) for g in group],
+                  [f"{name}: hybrid of " + " and ".join(f for f, _ in halves)] * len(group))
         if all(in_test_code(g["path"]) for g in group):
             component["scope"] = "excluded"
         components.append(component)
@@ -2052,6 +2102,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # Row 429: the same across a CRLF and an LF checkout of one commit.
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
+    _named_properties(components)
     _confidence_properties(components, family_by_ref)
     _reached_properties(components)
     for component in components:
@@ -2226,6 +2277,16 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     document["properties"].append(
         {"name": f"{NS}evidence:ci_signing_commands", "value": str(len(ci))}
     )
+    # Row 981: so the rows of the scan can be counted: occurrences, named places and these.
+    if ec_merged:
+        document["properties"].append(
+            {"name": f"{NS}evidence:ec_rows_on_a_key_line", "value": str(ec_merged)})
+    # A family every row of which is a comment or a ban has no finding, and so no component.
+    alone = [_named(item, names=family) for item in located if (family := str(family_of.get(
+        item.get("algorithm"), item.get("algorithm")))) not in by_family and _why_named(item)]
+    if alone:
+        document["_named"] = alone
+        _named_properties([document])
     # Row 500: each step, with the key it names and what is known of the key's algorithm.
     if ci:
         document["properties"].append({

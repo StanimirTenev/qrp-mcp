@@ -68,7 +68,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -138,7 +138,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
@@ -154,7 +154,7 @@
        {
         "location": "pqc2.js",
         "line": 1,
-        "additionalContext": "const { MlKem768 } = require('mlkem');"
+        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
        },
        {
         "location": "pqc2.js",
@@ -286,7 +286,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -356,7 +356,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
@@ -372,7 +372,7 @@
        {
         "location": "b.js",
         "line": 1,
-        "additionalContext": "const { MlKem768 } = require('mlkem');"
+        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
        },
        {
         "location": "b.js",
@@ -503,7 +503,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -585,7 +585,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -698,24 +698,32 @@
        "value": "[\"a.go:3\"]"
       },
       {
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"b.py\", \"line\": 1, \"rule\": \"mention\", \"context\": \"from pqcrypto.kem.ml_kem_768 import generate_keypair\", \"use_reason\": \"declaration\"}]"
+      },
+      {
+       "name": "qrp:named_not_used:count",
+       "value": "1"
+      },
+      {
        "name": "qrp:confidence",
-       "value": "[\"high\", \"low\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\", \"import\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}, {\"evidence_kind\": \"import\", \"provider\": \"pqcrypto\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\"]"
+       "value": "[\"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
@@ -724,11 +732,6 @@
         "location": "a.go",
         "line": 3,
         "additionalContext": "var k, _ = mlkem.GenerateKey768()"
-       },
-       {
-        "location": "b.py",
-        "line": 1,
-        "additionalContext": "from pqcrypto.kem.ml_kem_768 import generate_keypair"
        }
       ]
      }
@@ -751,27 +754,6 @@
       {
        "name": "qrp:sha256_crlf_as_lf",
        "value": "be849c628d9e9eeeb87e651ed7c53de163fb992be87c1d266e91fb5652e7fe28"
-      }
-     ]
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:b.py",
-     "name": "b.py",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
       }
      ]
     }
@@ -853,7 +835,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -935,7 +917,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1030,35 +1012,14 @@
        "value": "standardised"
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.js\", \"line\": 1, \"rule\": \"mention\", \"context\": \"const { ml_kem } = require('mlkem');\", \"use_reason\": \"comparison\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      },
-      {
-       "name": "qrp:operation",
-       "value": "[\"not read\"]"
-      },
-      {
-       "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.js",
-        "line": 1,
-        "additionalContext": "const { ml_kem } = require('mlkem');"
-       }
-      ]
-     }
+     ]
     },
     {
      "type": "cryptographic-asset",
@@ -1121,7 +1082,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1191,7 +1152,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1207,7 +1168,7 @@
        {
         "location": "c.js",
         "line": 1,
-        "additionalContext": "const { MlKem768 } = require('mlkem');"
+        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
        },
        {
         "location": "c.js",
@@ -1216,27 +1177,6 @@
        }
       ]
      }
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:a.js",
-     "name": "a.js",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
-      }
-     ]
     },
     {
      "type": "file",
@@ -1369,7 +1309,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -1445,7 +1385,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -1494,7 +1434,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declared_dependency\"}]"
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -1643,7 +1583,11 @@
       },
       {
        "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\"}, {\"location\": \"a.go\", \"line\": 5, \"rule\": \"comment\", \"context\": \"// ML-KEM is new here\", \"names\": \"ML-KEM\"}]"
+       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\", \"use_reason\": \"text\"}, {\"location\": \"a.go\", \"line\": 5, \"rule\": \"comment\", \"context\": \"// ML-KEM is new here\", \"use_reason\": \"text\", \"names\": \"ML-KEM\"}]"
+      },
+      {
+       "name": "qrp:named_not_used:count",
+       "value": "2"
       },
       {
        "name": "qrp:confidence",
@@ -1655,7 +1599,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1717,7 +1661,11 @@
       },
       {
        "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\"}, {\"location\": \"b.js\", \"line\": 3, \"rule\": \"comment\", \"context\": \"// ML-KEM-768 only for a test\"}]"
+       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\", \"use_reason\": \"text\"}, {\"location\": \"b.js\", \"line\": 3, \"rule\": \"comment\", \"context\": \"// ML-KEM-768 only for a test\", \"use_reason\": \"text\"}]"
+      },
+      {
+       "name": "qrp:named_not_used:count",
+       "value": "2"
       },
       {
        "name": "qrp:confidence",
@@ -1729,7 +1677,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}, {\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"creates\"}]"
       },
       {
        "name": "qrp:operation",
@@ -1745,7 +1693,7 @@
        {
         "location": "b.js",
         "line": 1,
-        "additionalContext": "const { MlKem768 } = require('mlkem');"
+        "additionalContext": "[use: not_established] const { MlKem768 } = require('mlkem');"
        },
        {
         "location": "b.js",
@@ -1870,7 +1818,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -1945,7 +1893,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -2023,7 +1971,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2093,7 +2041,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2155,7 +2103,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -2219,7 +2167,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2275,7 +2223,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2326,7 +2274,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2373,7 +2321,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2517,7 +2465,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"in_test_code\": true}]"
+       "value": "[{\"evidence_kind\": \"call\", \"in_test_code\": true, \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -2603,7 +2551,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -2741,7 +2689,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2808,7 +2756,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -2883,7 +2831,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -2950,7 +2898,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3020,7 +2968,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3090,7 +3038,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3152,7 +3100,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -3223,7 +3171,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -3286,7 +3234,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3376,7 +3324,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3464,7 +3412,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3515,7 +3463,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3566,7 +3514,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3617,7 +3565,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3668,7 +3616,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3719,7 +3667,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"ssl_ecdh_curve\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3766,7 +3714,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3891,7 +3839,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"option\"}]"
       }
      ],
      "evidence": {
@@ -3953,7 +3901,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"option\"}]"
       },
       {
        "name": "qrp:operation",
@@ -4012,7 +3960,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"option\"}]"
       }
      ],
      "evidence": {
@@ -4084,7 +4032,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4134,7 +4082,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"CurvePreferences\"}]"
+       "value": "[{\"evidence_kind\": \"configured_group\", \"offered\": \"alone\", \"setting\": \"CurvePreferences\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4181,7 +4129,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"option\"}]"
       }
      ],
      "evidence": {
@@ -4291,7 +4239,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4354,7 +4302,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -4430,7 +4378,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4530,7 +4478,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -4538,12 +4486,12 @@
        {
         "location": "server.json5",
         "line": 8,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 9,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },"
        }
       ]
      }
@@ -4598,7 +4546,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -4614,17 +4562,17 @@
        {
         "location": "server.json5",
         "line": 14,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
        },
        {
         "location": "server.json5",
         "line": 15,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 16,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
        }
       ]
      }
@@ -4679,7 +4627,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -4695,17 +4643,17 @@
        {
         "location": "server.json5",
         "line": 17,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        },
        {
         "location": "server.json5",
         "line": 18,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 19,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
        }
       ]
      }
@@ -4763,7 +4711,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -4771,17 +4719,17 @@
        {
         "location": "server.json5",
         "line": 14,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
        },
        {
         "location": "server.json5",
         "line": 15,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 16,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
        }
       ]
      }
@@ -4839,7 +4787,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -4847,17 +4795,17 @@
        {
         "location": "server.json5",
         "line": 20,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },"
        },
        {
         "location": "server.json5",
         "line": 21,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 22,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },"
        }
       ]
      }
@@ -4915,7 +4863,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -4923,17 +4871,17 @@
        {
         "location": "server.json5",
         "line": 17,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        },
        {
         "location": "server.json5",
         "line": 18,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 19,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
        }
       ]
      }
@@ -4991,7 +4939,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -4999,17 +4947,17 @@
        {
         "location": "server.json5",
         "line": 23,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },"
        },
        {
         "location": "server.json5",
         "line": 24,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 25,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },"
        }
       ]
      }
@@ -5068,7 +5016,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5080,17 +5028,17 @@
        {
         "location": "server.json5",
         "line": 14,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256\" },"
        },
        {
         "location": "server.json5",
         "line": 15,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 16,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP256_ChaChaPoly\" },"
        }
       ]
      }
@@ -5149,7 +5097,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5161,17 +5109,17 @@
        {
         "location": "server.json5",
         "line": 20,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1\" },"
        },
        {
         "location": "server.json5",
         "line": 21,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 22,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP256r1_ChaChaPoly\" },"
        }
       ]
      }
@@ -5230,7 +5178,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5242,17 +5190,17 @@
        {
         "location": "server.json5",
         "line": 17,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        },
        {
         "location": "server.json5",
         "line": 18,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 19,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384_ChaChaPoly\" },"
        }
       ]
      }
@@ -5311,7 +5259,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5323,17 +5271,17 @@
        {
         "location": "server.json5",
         "line": 23,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1\" },"
        },
        {
         "location": "server.json5",
         "line": 24,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 25,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_brainpoolP384r1_ChaChaPoly\" },"
        }
       ]
      }
@@ -5377,7 +5325,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5389,22 +5337,22 @@
        {
         "location": "server.json5",
         "line": 12,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },"
        },
        {
         "location": "server.json5",
         "line": 26,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },"
        },
        {
         "location": "server.json5",
         "line": 27,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 28,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -5448,7 +5396,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -5460,22 +5408,22 @@
        {
         "location": "server.json5",
         "line": 13,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },"
        },
        {
         "location": "server.json5",
         "line": 29,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },"
        },
        {
         "location": "server.json5",
         "line": 30,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 31,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },"
        }
       ]
      }
@@ -5530,7 +5478,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -5546,37 +5494,37 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
        },
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },"
        },
        {
         "location": "server.json5",
         "line": 5,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
        },
        {
         "location": "server.json5",
         "line": 6,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep\" },"
        },
        {
         "location": "server.json5",
         "line": 7,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss\" },"
        },
        {
         "location": "server.json5",
         "line": 8,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 9,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#RSA_DH_ChaChaPoly\" },"
        }
       ]
      }
@@ -5615,7 +5563,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -5623,12 +5571,12 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15\" },"
        },
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256\" },"
        }
       ]
      }
@@ -5671,7 +5619,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -5679,22 +5627,22 @@
        {
         "location": "server.json5",
         "line": 12,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaCha20Poly1305\" },"
        },
        {
         "location": "server.json5",
         "line": 26,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519\" },"
        },
        {
         "location": "server.json5",
         "line": 27,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 28,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -5737,7 +5685,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -5745,22 +5693,22 @@
        {
         "location": "server.json5",
         "line": 13,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaCha20Poly1305\" },"
        },
        {
         "location": "server.json5",
         "line": 29,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448\" },"
        },
        {
         "location": "server.json5",
         "line": 30,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_AesGcm\" },"
        },
        {
         "location": "server.json5",
         "line": 31,
-        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },"
+        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve448_ChaChaPoly\" },"
        }
       ]
      }
@@ -5839,7 +5787,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5926,7 +5874,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6013,7 +5961,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6100,7 +6048,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6187,7 +6135,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6273,7 +6221,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6360,7 +6308,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6446,7 +6394,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6533,7 +6481,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6620,7 +6568,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6708,7 +6656,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6795,7 +6743,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6883,7 +6831,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6969,7 +6917,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7055,7 +7003,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7141,7 +7089,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7227,7 +7175,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7313,7 +7261,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7399,7 +7347,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7485,7 +7433,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7571,7 +7519,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7657,7 +7605,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7743,7 +7691,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7829,7 +7777,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7915,7 +7863,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -7987,7 +7935,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -8063,7 +8011,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -8139,7 +8087,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -8226,7 +8174,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -8313,7 +8261,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -9404,7 +9352,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -9510,7 +9458,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -9518,7 +9466,7 @@
        {
         "location": "dlms.c",
         "line": 3,
-        "additionalContext": "s = DLMS_SECURITY_SUITE_V1;"
+        "additionalContext": "[use: not_established] s = DLMS_SECURITY_SUITE_V1;"
        }
       ]
      }
@@ -9576,7 +9524,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -9584,7 +9532,7 @@
        {
         "location": "dlms.c",
         "line": 4,
-        "additionalContext": "s = DLMS_SECURITY_SUITE_V2;"
+        "additionalContext": "[use: not_established] s = DLMS_SECURITY_SUITE_V2;"
        }
       ]
      }
@@ -9643,7 +9591,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -9655,7 +9603,7 @@
        {
         "location": "dlms.c",
         "line": 3,
-        "additionalContext": "s = DLMS_SECURITY_SUITE_V1;"
+        "additionalContext": "[use: not_established] s = DLMS_SECURITY_SUITE_V1;"
        }
       ]
      }
@@ -9714,7 +9662,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -9726,7 +9674,7 @@
        {
         "location": "dlms.c",
         "line": 4,
-        "additionalContext": "s = DLMS_SECURITY_SUITE_V2;"
+        "additionalContext": "[use: not_established] s = DLMS_SECURITY_SUITE_V2;"
        }
       ]
      }
@@ -9797,7 +9745,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -9887,7 +9835,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -9977,7 +9925,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10057,7 +10005,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10155,7 +10103,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10235,7 +10183,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10293,7 +10241,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10355,7 +10303,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -10977,7 +10925,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -10985,12 +10933,12 @@
        {
         "location": "lb.tf",
         "line": 3,
-        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\""
+        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\""
        },
        {
         "location": "lb.tf",
         "line": 7,
-        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-2016-08\""
+        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-2016-08\""
        }
       ]
      }
@@ -11037,7 +10985,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -11053,7 +11001,7 @@
        {
         "location": "lb.tf",
         "line": 3,
-        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\""
+        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\""
        }
       ]
      }
@@ -11108,7 +11056,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -11124,7 +11072,7 @@
        {
         "location": "lb.tf",
         "line": 7,
-        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-2016-08\""
+        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-2016-08\""
        }
       ]
      }
@@ -11328,7 +11276,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -11469,7 +11417,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -11527,7 +11475,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12056,7 +12004,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       },
       {
        "name": "qrp:operation",
@@ -12111,7 +12059,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12158,7 +12106,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12226,7 +12174,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12278,7 +12226,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\"}]"
+       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12408,7 +12356,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -12424,7 +12372,7 @@
        {
         "location": "ipsec.conf",
         "line": 3,
-        "additionalContext": "ike=aes256-sha384-ecp384-ke1_mlkem768"
+        "additionalContext": "[use: not_established] ike=aes256-sha384-ecp384-ke1_mlkem768"
        }
       ]
      }
@@ -12478,7 +12426,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:operation",
@@ -12494,7 +12442,7 @@
        {
         "location": "ipsec.conf",
         "line": 3,
-        "additionalContext": "ike=aes256-sha384-ecp384-ke1_mlkem768"
+        "additionalContext": "[use: not_established] ike=aes256-sha384-ecp384-ke1_mlkem768"
        }
       ]
      }
@@ -12567,7 +12515,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12618,7 +12566,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       }
      ],
      "evidence": {
@@ -12626,7 +12574,7 @@
        {
         "location": "ipsec.conf",
         "line": 3,
-        "additionalContext": "ecp384-ke1_mlkem768: hybrid of ECDH and ML-KEM"
+        "additionalContext": "[use: not_established] ecp384-ke1_mlkem768: hybrid of ECDH and ML-KEM"
        }
       ]
      }
@@ -12728,7 +12676,11 @@
       },
       {
        "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"sshd_config\", \"line\": 3, \"rule\": \"removal list\", \"context\": \"KexAlgorithms -diffie-hellman-group1-sha1\", \"names\": \"DH-1024\"}]"
+       "value": "[{\"location\": \"sshd_config\", \"line\": 3, \"rule\": \"ban\", \"context\": \"KexAlgorithms -diffie-hellman-group1-sha1\", \"use_reason\": \"ban\", \"names\": \"DH-1024\"}]"
+      },
+      {
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       },
       {
        "name": "qrp:confidence",
@@ -12740,7 +12692,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -12808,7 +12760,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -12883,7 +12835,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -12949,7 +12901,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -13020,7 +12972,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -13079,7 +13031,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -13160,7 +13112,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -13217,7 +13169,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\"}]"
+       "value": "[{\"evidence_kind\": \"configured_kex\", \"offered\": \"alone\", \"setting\": \"KexAlgorithms\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -13264,7 +13216,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -13365,7 +13317,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -13452,45 +13404,31 @@
       },
       {
        "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"crypto_config.h\", \"line\": 2, \"rule\": \"switch off\", \"context\": \"#undef LIBSSH2_ED25519\"}]"
+       "value": "[{\"location\": \"crypto_config.h\", \"line\": 1, \"rule\": \"mention\", \"context\": \"#ifdef LIBSSH2_NO_ED25519\", \"use_reason\": \"build\", \"build_gate\": \"1: #ifdef LIBSSH2_NO_ED25519\"}, {\"location\": \"crypto_config.h\", \"line\": 2, \"rule\": \"ban\", \"context\": \"#undef LIBSSH2_ED25519\", \"use_reason\": \"ban\", \"build_gate\": \"2: #undef LIBSSH2_ED25519\"}, {\"location\": \"crypto_config.h\", \"line\": 3, \"rule\": \"mention\", \"context\": \"#define LIBSSH2_ED25519 0\", \"use_reason\": \"constant\", \"build_gate\": \"3: #define LIBSSH2_ED25519 0\"}]"
+      },
+      {
+       "name": "qrp:named_not_used:count",
+       "value": "3"
       },
       {
        "name": "qrp:confidence",
-       "value": "[\"medium\", \"medium\", \"high\"]"
+       "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"declaration\", \"declaration\", \"call\"]"
+       "value": "[\"call\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"conditional\"}, {\"evidence_kind\": \"declaration\", \"build_state\": \"off\"}, {\"evidence_kind\": \"call\", \"build_state\": \"active\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"active\", \"use\": \"use\", \"use_reason\": \"argument_of_an_operation\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\", \"not read\", \"not read\"]"
-      },
-      {
-       "name": "qrp:build_state",
-       "value": "[\"conditional\", \"off\", \"active\"]"
-      },
-      {
-       "name": "qrp:build_gate",
-       "value": "[\"1: #ifdef LIBSSH2_NO_ED25519\", \"3: #define LIBSSH2_ED25519 0\", null]"
+       "value": "[\"not read\"]"
       }
      ],
      "evidence": {
       "occurrences": [
-       {
-        "location": "crypto_config.h",
-        "line": 1,
-        "additionalContext": "[build: conditional] #ifdef LIBSSH2_NO_ED25519"
-       },
-       {
-        "location": "crypto_config.h",
-        "line": 3,
-        "additionalContext": "[build: off] #define LIBSSH2_ED25519 0"
-       },
        {
         "location": "key.c",
         "line": 2,
@@ -13498,27 +13436,6 @@
        }
       ]
      }
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:crypto_config.h",
-     "name": "crypto_config.h",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "b5fe0c04a0709992f08620106105ceaff71bc848b18063664e1b94d43856e12e"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "b5fe0c04a0709992f08620106105ceaff71bc848b18063664e1b94d43856e12e"
-      }
-     ]
     },
     {
      "type": "file",
@@ -13606,43 +13523,14 @@
        "value": "ML-KEM is named only on lines the build leaves out or builds only under a condition nothing in the tree sets (0 conditional, 1 off: `#undef`, `#define … 0`, `#if 0`, `#ifdef X` with X unset, a Kconfig option with `default n` or no default, a CMake `if()` on such an option): not counted towards post-quantum readiness. Each row says its `build_state` and `build_gate`."
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.c\", \"line\": 4, \"rule\": \"build_off\", \"context\": \"SSL_set1_groups_list(s, \\\"X25519MLKEM768\\\");\", \"use_reason\": \"argument_of_an_operation\", \"build_gate\": \"3: #if 0\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
-      },
-      {
-       "name": "qrp:operation",
-       "value": "[\"not read\"]"
-      },
-      {
-       "name": "qrp:build_state",
-       "value": "[\"off\"]"
-      },
-      {
-       "name": "qrp:build_gate",
-       "value": "[\"3: #if 0\"]"
-      },
-      {
-       "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.c",
-        "line": 4,
-        "additionalContext": "[build: off] SSL_set1_groups_list(s, \"X25519MLKEM768\");"
-       }
-      ]
-     }
+     ]
     },
     {
      "type": "cryptographic-asset",
@@ -13677,35 +13565,14 @@
        "value": "{\"active\": 0, \"conditional\": 0, \"off\": 1}"
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.c\", \"line\": 4, \"rule\": \"build_off\", \"context\": \"SSL_set1_groups_list(s, \\\"X25519MLKEM768\\\");\", \"use_reason\": \"argument_of_an_operation\", \"build_gate\": \"3: #if 0\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
-      },
-      {
-       "name": "qrp:build_state",
-       "value": "[\"off\"]"
-      },
-      {
-       "name": "qrp:build_gate",
-       "value": "[\"3: #if 0\"]"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.c",
-        "line": 4,
-        "additionalContext": "[build: off] SSL_set1_groups_list(s, \"X25519MLKEM768\");"
-       }
-      ]
-     }
+     ]
     },
     {
      "type": "cryptographic-asset",
@@ -13732,54 +13599,12 @@
        "value": "X25519 + ML-KEM-768"
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.c\", \"line\": 4, \"rule\": \"build_off\", \"context\": \"X25519MLKEM768: hybrid of X25519 and ML-KEM\", \"use_reason\": \"argument_of_an_operation\", \"build_gate\": \"3: #if 0\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"build_state\": \"off\"}]"
-      },
-      {
-       "name": "qrp:build_state",
-       "value": "[\"off\"]"
-      },
-      {
-       "name": "qrp:build_gate",
-       "value": "[\"3: #if 0\"]"
-      }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.c",
-        "line": 4,
-        "additionalContext": "[build: off] X25519MLKEM768: hybrid of X25519 and ML-KEM"
-       }
-      ]
-     }
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:a.c",
-     "name": "a.c",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "d8b7b1e536a3e1a95cd585ab122c7df124465769869ce9f8541f4d27f22f001a"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "d8b7b1e536a3e1a95cd585ab122c7df124465769869ce9f8541f4d27f22f001a"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
      ]
     }
@@ -13854,54 +13679,12 @@
        "value": "ML-KEM is only offered on the active lines the scan read (1 constant): available, not used, so not counted towards post-quantum readiness. Each such row says `offered`."
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"medium\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"kem.h\", \"line\": 1, \"rule\": \"mention\", \"context\": \"#define KEM_ALG_ML_KEM_768 \\\"ML-KEM-768\\\"\", \"use_reason\": \"constant\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"declaration\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"build_state\": \"active\", \"offered\": \"constant\"}]"
-      },
-      {
-       "name": "qrp:operation",
-       "value": "[\"not read\"]"
-      },
-      {
-       "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
-      }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "kem.h",
-        "line": 1,
-        "additionalContext": "[offered: constant] #define KEM_ALG_ML_KEM_768 \"ML-KEM-768\""
-       }
-      ]
-     }
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:kem.h",
-     "name": "kem.h",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "bde2a3b81b781c9550186972504804398b45e5057069febb79c68eb14592b359"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "bde2a3b81b781c9550186972504804398b45e5057069febb79c68eb14592b359"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
      ]
     }
@@ -13977,7 +13760,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}, {\"evidence_kind\": \"declaration\", \"in_test_code\": true}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}, {\"evidence_kind\": \"declaration\", \"in_test_code\": true, \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
       },
       {
        "name": "qrp:role",
@@ -13993,12 +13776,12 @@
        {
         "location": "key.pem",
         "line": 1,
-        "additionalContext": "-----BEGIN RSA PRIVATE KEY-----"
+        "additionalContext": "[use: not_established] -----BEGIN RSA PRIVATE KEY-----"
        },
        {
         "location": "tests/key.pem",
         "line": 1,
-        "additionalContext": "[test] -----BEGIN RSA PRIVATE KEY-----"
+        "additionalContext": "[test][use: not_established] -----BEGIN RSA PRIVATE KEY-----"
        }
       ]
      }
@@ -14037,7 +13820,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"key_material\"}]"
+       "value": "[{\"evidence_kind\": \"key_material\", \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       }
      ]
     },
@@ -14076,7 +13859,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"key_material\", \"in_test_code\": true}]"
+       "value": "[{\"evidence_kind\": \"key_material\", \"in_test_code\": true, \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       }
      ]
     },
@@ -14122,7 +13905,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\", \"in_test_code\": true, \"post_quantum_key_exchange\": \"not_negotiable\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"in_test_code\": true, \"post_quantum_key_exchange\": \"not_negotiable\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -14178,7 +13961,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -14219,7 +14002,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declared_dependency\", \"in_test_code\": true}]"
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"in_test_code\": true, \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -14261,7 +14044,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declared_dependency\"}]"
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
       }
      ],
      "evidence": {
@@ -14454,7 +14237,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"key_material\", \"in_a_template\": true}]"
+       "value": "[{\"evidence_kind\": \"key_material\", \"in_a_template\": true, \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       }
      ]
     },
@@ -14525,7 +14308,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"possible_algorithms\": [\"RSA\", \"EC\"]}]"
+       "value": "[{\"evidence_kind\": \"call\", \"possible_algorithms\": [\"RSA\", \"EC\"], \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
      ],
      "evidence": {
@@ -14610,35 +14393,14 @@
        "value": "standardised"
       },
       {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.js\", \"line\": 1, \"rule\": \"mention\", \"context\": \"const { ml_kem } = require('mlkem');\", \"use_reason\": \"comparison\"}]"
       },
       {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      },
-      {
-       "name": "qrp:operation",
-       "value": "[\"not read\"]"
-      },
-      {
-       "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "name": "qrp:named_not_used:count",
+       "value": "1"
       }
-     ],
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.js",
-        "line": 1,
-        "additionalContext": "const { ml_kem } = require('mlkem');"
-       }
-      ]
-     }
+     ]
     },
     {
      "type": "cryptographic-asset",
@@ -14689,7 +14451,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -14748,7 +14510,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -14795,7 +14557,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"reference\"}]"
+       "value": "[{\"evidence_kind\": \"reference\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -14807,27 +14569,6 @@
        }
       ]
      }
-    },
-    {
-     "type": "file",
-     "bom-ref": "file:a.js",
-     "name": "a.js",
-     "hashes": [
-      {
-       "alg": "SHA-256",
-       "content": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
-      }
-     ],
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "evidence_file"
-      },
-      {
-       "name": "qrp:sha256_crlf_as_lf",
-       "value": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
-      }
-     ]
     },
     {
      "type": "file",
@@ -14934,7 +14675,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"pyca/cryptography\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -15010,7 +14751,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       },
       {
        "name": "qrp:role",
@@ -15085,7 +14826,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       },
       {
        "name": "qrp:operation",
@@ -15152,7 +14893,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:role",
@@ -15234,7 +14975,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"key_material\"}]"
       }
      ],
      "evidence": {

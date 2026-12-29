@@ -3870,6 +3870,18 @@
     "baseline_state",
     null,
     null
+   ],
+   [
+    "use",
+    "[use: {}]",
+    [
+     "not_established"
+    ]
+   ],
+   [
+    "use_reason",
+    null,
+    null
    ]
   ],
   "tls_groups": {

@@ -80,7 +80,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -167,7 +167,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -254,7 +254,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -341,7 +341,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -428,7 +428,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -514,7 +514,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -601,7 +601,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -687,7 +687,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -774,7 +774,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -861,7 +861,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -949,7 +949,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1036,7 +1036,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1124,7 +1124,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1210,7 +1210,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1296,7 +1296,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1382,7 +1382,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1468,7 +1468,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1554,7 +1554,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1640,7 +1640,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1726,7 +1726,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1812,7 +1812,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1898,7 +1898,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1984,7 +1984,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2070,7 +2070,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2156,7 +2156,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2228,7 +2228,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2304,7 +2304,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2380,7 +2380,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2467,7 +2467,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2554,7 +2554,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3653,7 +3653,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3895,7 +3895,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3997,7 +3997,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4087,7 +4087,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4177,7 +4177,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4257,7 +4257,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4355,7 +4355,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4435,7 +4435,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4493,7 +4493,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4555,7 +4555,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5125,7 +5125,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"protocol_profile\"}]"
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5359,7 +5359,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5500,7 +5500,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5558,7 +5558,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6065,7 +6065,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6133,7 +6133,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}, {\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6244,7 +6244,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -6323,7 +6323,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\"}]"
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {

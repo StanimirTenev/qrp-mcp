@@ -247,13 +247,26 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
 - `qrp:occurrence_evidence` on every component with occurrences: a JSON array, one object per occurrence in
   order, with the fields its row has: `evidence_kind`, `not_a_use_rule`, `build_state`, `offered`,
   `in_a_template`, `in_test_code`, `in_build_output`, `provider`, `possible_algorithms`, `verified_after`,
-  `setting`, `proposal`, `ike_group`, `post_quantum_key_exchange`, `baseline_state`. A field that is absent
+  `setting`, `proposal`, `ike_group`, `post_quantum_key_exchange`, `baseline_state`, `use`, `use_reason`. A field that is absent
   was not found.
-- A place that is not the code doing the thing says so in `additionalContext` as well: `[build: off]` (after
-  `#define X 0` or in `#if 0`), `[build: conditional]`, `[offered: constant]` (and the other shapes),
-  `[template]`, beside `[identifier]` and `[test]`. A place without a tag is plain code in plain code.
-- A line that takes an algorithm out (`#undef LIBSSH2_ED25519`) is no occurrence. It is in
-  `qrp:named_not_used`, as a comment is.
+- A place that is not the code doing the thing says so in `additionalContext` as well: `[build: conditional]`,
+  `[offered: file_scope]` (and the other shapes), `[template]`, beside `[identifier]` and `[test]`. A place without a tag is plain code in plain code.
+- **An occurrence is a use, or a place whose use is not established** (row 1031). A place that names the
+  algorithm and does not use it is in `qrp:named_not_used` of its component: `location`, `line`, `rule`,
+  `context`, `use_reason` (a comparison, a type, a text ...), and `operation`, `build_gate` or `names`
+  where there is one. `rule` is `mention`; `build_off` for a line the build leaves out (`#if 0`);
+  `unused_constant`; `ban` for a line that takes the algorithm out (`#undef LIBSSH2_ED25519`, `!SSLv3`, so
+  also for a protocol that is forbidden); or the rule that closed a comment. The list has the first 50
+  places, `qrp:named_not_used:count` the number of all of them.
+- A place whose use is not established is an occurrence with the tag `[use: not_established]`;
+  `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`.
+- A component whose places are all named and not used stays, with its classification and without
+  `evidence`. To count what is in use, count the components with `evidence.occurrences`.
+- The rows of `evidence.source_code` and `evidence.iac` can be counted in the document: the occurrences and
+  the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
+  nothing but comments and bans has no component) and `qrp:evidence:ec_rows_on_a_key_line` (the curve of a
+  key on the line of its ECDSA or ECDH row).
+- A library stands for the package, so the manifest that declares it is its occurrence.
 - `scope: excluded` stands on every kind of component whose places are all test code: also a protocol, a
   key and a library.
 - `qrp:available_not_ready`: the family is only offered, not used, so the summary does not count it.
