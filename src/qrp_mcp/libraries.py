@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import re
 from typing import Any
-from urllib.parse import unquote, urlparse
 
 from . import adaptive, detectors, operations
 from .classifier import classify_algorithm, known_algorithms
@@ -91,31 +90,34 @@ def of_source(url: str) -> tuple[str, str, str]:
     """(kind, name, version) of a cited page; kind is `library`, `standard` or `none`."""
     if url == "none":
         return "none", "no documentation source", NOT_STATED
-    u = urlparse(url)
-    at, parts = u.netloc + u.path, [unquote(p) for p in u.path.strip("/").split("/")]
+    # Split by hand: the package imports no network module, not even one that only parses.
+    at = re.split(r"[?#;]", url.split("://", 1)[-1], maxsplit=1)[0]
+    host, _, path = at.partition("/")
+    parts = [re.sub(r"%([0-7][0-9A-Fa-f])", lambda m: chr(int(m.group(1), 16)), p)
+             for p in path.strip("/").split("/")]
     for start, name in _STANDARDS:
         if at.startswith(start):
             return "standard", name, NOT_STATED
-    if u.netloc in ("github.com", "raw.githubusercontent.com") and len(parts) > 2:
+    if host in ("github.com", "raw.githubusercontent.com") and len(parts) > 2:
         repository = "/".join(parts[:2])
         ref = parts[3] if parts[2] in ("blob", "tree") and len(parts) > 3 else parts[2]
         return "library", _REPOSITORIES.get(repository, repository), _ref(ref)
-    if u.netloc == "pkg.go.dev":
+    if host == "pkg.go.dev":
         package, _, version = "/".join(parts).partition("@")
         if "." not in parts[0]:
             return "library", "Go standard library", NOT_STATED
         return "library", "/".join(package.split("/")[:3]), version.split("/")[0] or NOT_STATED
-    if u.netloc == "docs.rs":
+    if host == "docs.rs":
         return "library", parts[0], (parts[1] if len(parts) > 1 else NOT_STATED)
-    if u.netloc.endswith("javadoc.io") and len(parts) > 3:
+    if host.endswith("javadoc.io") and len(parts) > 3:
         return "library", f"{parts[1]}:{parts[2]}", parts[3]
     for start, name in _PAGES:
         if at.startswith(start):
             break
     else:
-        name = u.netloc
+        name = host
     version = next((m.group(1) for m in map(_VERSION.match, parts) if m), None)
-    javase = re.search(r"/javase/(\d+)/", u.path)
+    javase = re.search(r"/javase/(\d+)/", "/" + path)
     if version is None:
         version = javase.group(1) if javase else next(
             (p for p in parts if p in ("latest", "stable")), NOT_STATED)
