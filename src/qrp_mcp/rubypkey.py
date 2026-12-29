@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import re
 from bisect import bisect_right
+from collections.abc import Iterator
 from typing import Any
 
 EXT = (".rb", ".rake")
@@ -64,7 +65,7 @@ _OTHER = {"derive": "derive", "compute_key": "derive", "encapsulate": "encapsula
 _METHODS = "|".join(sorted((*_UNIQUE, *_SIGNS, *_OTHER), key=lambda w: (-len(w), w)))
 _CALL_ON = re.compile(rf"(?<![\w.:@$])((?:self\.)?{_NAME})\s*&?\.\s*({_METHODS})(?![\w?!=:]|\s*=[^=~>])")
 _CHAINED = re.compile(rf"\s*&?\.\s*({_METHODS})(?![\w?!=:]|\s*=[^=~>])")
-_UNIQUE_CALL = re.compile(rf"([\w)\]?!@]*)\s*&?\.\s*({'|'.join(_UNIQUE)})[ \t]*[(\w@\"']")
+_UNIQUE_CALL = re.compile(rf"\.\s*({'|'.join(_UNIQUE)})[ \t]*[(\w@\"']")
 # OpenSSL::X509::Certificate#sign(key, digest), Request#sign, CRL#sign, and #verify(key).
 _X509_SIGN = re.compile(rf"\.\s*(sign|verify)[ \t]*[( ][ \t]*({_NAME})[ \t]*(?=[,)\n])")
 # The ones that take the certificate first: PKCS7.sign(cert, key, data), OCSP::Request#sign and
@@ -362,6 +363,25 @@ def _family_for(method: str, key: tuple) -> str | None:
     return family if family in ("EC", "DH") else None          # generate_key!, PKey::EC#generate_key
 
 
+def _unique_calls(text: str) -> Iterator[tuple[str, str, int]]:
+    r"""(what stands before the dot, the method, where it starts) of each call of a method one key type
+    alone has: `([\w)\]?!@]*)\s*&?\.\s*(method)` read from the dot back. As one pattern it is tried from
+    every character of a word and reads the word to its end each time, which took 17 s on a line of
+    20 000 characters."""
+    last = 0
+    for m in _UNIQUE_CALL.finditer(text):
+        end = m.start()
+        if end > last and text[end - 1] == "&":
+            end -= 1
+        while end > last and text[end - 1].isspace():
+            end -= 1
+        start = end
+        while start > last and (text[start - 1].isalnum() or text[start - 1] in "_)]?!@"):
+            start -= 1
+        yield text[start:end], m.group(1), m.start(1)
+        last = m.end()
+
+
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
           in_test_code) -> list[dict[str, Any]]:
     if ext not in EXT or not any("PKey" in x or "OpenSSL" in x or "RbNaCl" in x or any(u in x for u in _UNIQUE) for x in lines):
@@ -552,16 +572,14 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                 "verify" if m.group(1) == "verify" else "sign")
     own = {d[1] for d in f.defs}
     wrong: set[int] = set()
-    for m in _UNIQUE_CALL.finditer(f.bare):
-        method = m.group(2)
-        name = re.search(rf"(?:self\.)?{_NAME}\Z", m.group(1))
-        key = f.key(name.group(0), m.start(2)) if name else None
+    for before, method, at in _unique_calls(f.bare):
+        name = re.search(rf"(?:self\.)?{_NAME}\Z", before)
+        key = f.key(name.group(0), at) if name else None
         if method in own and key is None:
             continue                       # a method of this file's own class by the same name
-        at = m.start(2)
         used(at, at + 1, method, key if key and key[0] in ("EC", "RSA", "DSA") else None,
              f"the key {name.group(0)} holds" if key else "a key")
-        wrong.add(f.line(m.start(2)))
+        wrong.add(f.line(at))
     # `dsa_sign_asn1` is ECDSA and `dh_compute_key` is ECDH: the rows their names alone gave go.
     kept = []
     for r in findings:

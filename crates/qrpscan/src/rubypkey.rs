@@ -86,6 +86,13 @@ fn text_of<'t>(c: &Captures<'t, str>, i: usize) -> Option<&'t str> {
     c.get(i).map(|m| m.as_str())
 }
 
+/// `_unique_calls`: what the dot of a call stands after, `[\w)\]?!@]*` before `\s*&?`.
+fn before_the_dot(text: &str) -> &str {
+    let text = text.strip_suffix('&').unwrap_or(text).trim_end_matches(crate::text::is_py_space);
+    let kept = text.trim_end_matches(|c: char| c.is_alphanumeric() || "_)]?!@".contains(c));
+    &text[kept.len()..]
+}
+
 /// `re.escape` for a Ruby name.
 fn esc(name: &str) -> String {
     name.chars().map(|c| if c.is_alphanumeric() || c == '_' { c.to_string() } else { format!("\\{c}") }).collect()
@@ -878,9 +885,12 @@ pub fn calls(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
     }
     let mut wrong: BTreeSet<usize> = BTreeSet::new();
     let unique_names: Vec<&str> = UNIQUE.iter().map(|u| u.0).collect();
-    for m in all(re!(format!(r#"([\w)\]?!@]*)\s*&?\.\s*({})[ \t]*[(\w@"']"#, unique_names.join("|"))), &f.bare) {
-        let (method, start) = (&m[2], at(&m, 2).0);
-        let name = one(re!(format!(r"(?:self\.)?{NAME}\Z")), &m[1]).map(|n| n[0].to_string());
+    let mut last = 0;
+    for m in all(re!(format!(r#"\.\s*({})[ \t]*[(\w@"']"#, unique_names.join("|"))), &f.bare) {
+        let (method, start) = (&m[1], at(&m, 1).0);
+        let before = before_the_dot(&f.bare[last..at(&m, 0).0]);
+        last = at(&m, 0).1;
+        let name = one(re!(format!(r"(?:self\.)?{NAME}\Z")), before).map(|n| n[0].to_string());
         let key = name.as_ref().and_then(|n| f.key(n, start));
         if key.is_none() && f.defs.iter().any(|d| d.name == *method) {
             continue; // a method of this file's own class by the same name
