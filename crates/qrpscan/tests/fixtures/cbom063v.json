@@ -1,0 +1,2570 @@
+{
+ "trees": [
+  {
+   "name": "node_and_go",
+   "files": {
+    "pqc2.js": "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n",
+    "pqc4.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey1024()\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"pqc4.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pqc4.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pqc2.js",
+        "line": 1,
+        "additionalContext": "const { MlKem768 } = require('mlkem');"
+       },
+       {
+        "location": "pqc2.js",
+        "line": 2,
+        "additionalContext": "const k = new MlKem768();"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:pqc2.js",
+     "name": "pqc2.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:pqc4.go",
+     "name": "pqc4.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "go_and_node",
+   "files": {
+    "a.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey1024()\n",
+    "b.js": "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.js",
+        "line": 1,
+        "additionalContext": "const { MlKem768 } = require('mlkem');"
+       },
+       {
+        "location": "b.js",
+        "line": 2,
+        "additionalContext": "const k = new MlKem768();"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.go",
+     "name": "a.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.js",
+     "name": "b.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one_file_two_variants",
+   "files": {
+    "a.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey1024()\nvar m, _ = mlkem.GenerateKey768()\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:4\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 4,
+        "additionalContext": "var m, _ = mlkem.GenerateKey768()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.go",
+     "name": "a.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "72b5fad4836f00f02f2d00026dd66e710f23ef51bd6cbb20518718f6048f3153"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "72b5fad4836f00f02f2d00026dd66e710f23ef51bd6cbb20518718f6048f3153"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one_variant_two_providers",
+   "files": {
+    "a.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey768()\n",
+    "b.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\npk, sk = generate_keypair()\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\", \"pqcrypto\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\", \"import\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey768()"
+       },
+       {
+        "location": "b.py",
+        "line": 1,
+        "additionalContext": "from pqcrypto.kem.ml_kem_768 import generate_keypair"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.go",
+     "name": "a.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "be849c628d9e9eeeb87e651ed7c53de163fb992be87c1d266e91fb5652e7fe28"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "be849c628d9e9eeeb87e651ed7c53de163fb992be87c1d266e91fb5652e7fe28"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.py",
+     "name": "b.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one_line_two_variants",
+   "files": {
+    "a.go": "package p\nimport \"crypto/mlkem\"\nvar mlkem768_key, _ = mlkem.GenerateKey1024()\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var mlkem768_key, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var mlkem768_key, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.go",
+     "name": "a.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6f615e66508429c9bbca77b8bc9d791d94766580b8f2ed8ad3516013c26b8195"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "6f615e66508429c9bbca77b8bc9d791d94766580b8f2ed8ad3516013c26b8195"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beside_the_family",
+   "files": {
+    "a.js": "const { ml_kem } = require('mlkem');\n",
+    "b.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey1024()\n",
+    "c.js": "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem",
+     "name": "ML-KEM",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.js",
+        "line": 1,
+        "additionalContext": "const { ml_kem } = require('mlkem');"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"b.go:3\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "c.js",
+        "line": 1,
+        "additionalContext": "const { MlKem768 } = require('mlkem');"
+       },
+       {
+        "location": "c.js",
+        "line": 2,
+        "additionalContext": "const k = new MlKem768();"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.js",
+     "name": "a.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "ce32bf3bb06e907ddba12ada92211f19b1ddb52df061dd9735fabba26e2bdbcc"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.go",
+     "name": "b.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "132186264742bc4ba6b904e3cd9e504ec3a8d023d9eb5e8fb25e9abdf43430d1"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:c.js",
+     "name": "c.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "d49508fb0671321374c41e79c12d933cf774e52cd431742f41af4b192098c74e"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem",
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rsa_sizes",
+   "files": {
+    "requirements.txt": "cryptography==47.0.0\n",
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n",
+    "b.go": "package p\nimport (\"crypto/rsa\"; \"crypto/rand\")\nvar k, _ = rsa.GenerateKey(rand.Reader, 4096)\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:rsa-2048",
+     "name": "RSA-2048",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "parameterSetIdentifier": "2048",
+       "cryptoFunctions": [
+        "keygen",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify"
+       ],
+       "classicalSecurityLevel": 112,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "2048"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "acceptable"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "len(n) >= 2048: NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed)"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"pyca/cryptography\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:provider_pins",
+       "value": "{\"pyca/cryptography\": \"47.0.0 (requirements.txt:1)\"}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"undetermined\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 2,
+        "additionalContext": "k = rsa.generate_private_key(public_exponent=65537, key_size=2048)"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:rsa-4096",
+     "name": "RSA-4096",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "parameterSetIdentifier": "4096",
+       "cryptoFunctions": [
+        "keygen",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify"
+       ],
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "4096"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "acceptable"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "len(n) >= 2048: NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed)"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"undetermined\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.go",
+        "line": 3,
+        "additionalContext": "var k, _ = rsa.GenerateKey(rand.Reader, 4096)"
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-cryptography",
+     "name": "cryptography",
+     "version": "47.0.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 1,
+        "additionalContext": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it. [imported in a.py:1: declared and imported, not only declared; which algorithm a call uses is not read from the import]"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.py",
+     "name": "a.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "38c48742f9f42ce6acb7bdf82e8e4d8f2ff741993f46a470189c232fb1608518"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "38c48742f9f42ce6acb7bdf82e8e4d8f2ff741993f46a470189c232fb1608518"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.go",
+     "name": "b.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "15ec617013eeb0f0e9483fff30b772b4d051b18be0e3cba9a16adacbb025eb0b"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "15ec617013eeb0f0e9483fff30b772b4d051b18be0e3cba9a16adacbb025eb0b"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:requirements.txt",
+     "name": "requirements.txt",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e6f2d177a7c426341286b633cde6d4cc32169c225da4da4d47a63640ec44d0f9"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "e6f2d177a7c426341286b633cde6d4cc32169c225da4da4d47a63640ec44d0f9"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:rsa-2048",
+      "crypto:rsa-4096",
+      "dependency:pypi-cryptography"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "named_and_not_used",
+   "files": {
+    "a.go": "package p\nimport \"crypto/mlkem\"\nvar k, _ = mlkem.GenerateKey1024()\n// ML-KEM-1024 replaced ML-KEM-768\n// ML-KEM is new here\n",
+    "b.js": "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n// ML-KEM-768 only for a test\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-1024",
+     "name": "ML-KEM-1024",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "1024",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.4.3"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"Go standard library\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:standalone_pqc",
+       "value": "[\"a.go:3\"]"
+      },
+      {
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\"}, {\"location\": \"a.go\", \"line\": 5, \"rule\": \"comment\", \"context\": \"// ML-KEM is new here\", \"names\": \"ML-KEM\"}]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.go",
+        "line": 3,
+        "additionalContext": "var k, _ = mlkem.GenerateKey1024()"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:named_not_used",
+       "value": "[{\"location\": \"a.go\", \"line\": 4, \"rule\": \"comment\", \"context\": \"// ML-KEM-1024 replaced ML-KEM-768\"}, {\"location\": \"b.js\", \"line\": 3, \"rule\": \"comment\", \"context\": \"// ML-KEM-768 only for a test\"}]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\", \"call\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.js",
+        "line": 1,
+        "additionalContext": "const { MlKem768 } = require('mlkem');"
+       },
+       {
+        "location": "b.js",
+        "line": 2,
+        "additionalContext": "const k = new MlKem768();"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.go",
+     "name": "a.go",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f2ceb687b54e2542ba668776c80a59b8639030550ede1d32321b5e611f825f14"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "f2ceb687b54e2542ba668776c80a59b8639030550ede1d32321b5e611f825f14"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.js",
+     "name": "b.js",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "eeb887758345e0b6daeead8da5c05b8b7f10240b998cbcc48c2691fc1a2e0e98"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "eeb887758345e0b6daeead8da5c05b8b7f10240b998cbcc48c2691fc1a2e0e98"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ml-kem-1024",
+      "crypto:ml-kem-768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fallback_by_curve",
+   "files": {
+    "a.conf": "ssl_ecdh_curve X25519MLKEM768:secp256r1;\n",
+    "b.conf": "ssl_ecdh_curve X25519MLKEM768:secp384r1;\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ec-p-256",
+     "name": "EC-P-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "256",
+       "curve": "P-256",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.2.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "EC"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "256"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "meets_minimum_length"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"key_establishment\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp256r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ec-p-384",
+     "name": "EC-P-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "384",
+       "curve": "P-384",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.2.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "EC"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "384"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "meets_minimum_length"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"key_establishment\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp384r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ecdh-p-256",
+     "name": "ECDH-P-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "256",
+       "curve": "P-256",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 0
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "256"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "meets_minimum_length"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:fallback_beside_hybrid",
+       "value": "[\"a.conf:1\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp256r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ecdh-p-384",
+     "name": "ECDH-P-384",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "384",
+       "curve": "P-384",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 0
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "384"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "meets_minimum_length"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:fallback_beside_hybrid",
+       "value": "[\"b.conf:1\"]"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp384r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:ml-kem-768",
+     "name": "ML-KEM-768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "kem",
+       "parameterSetIdentifier": "768",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ],
+       "nistQuantumSecurityLevel": 3
+      },
+      "oid": "2.16.840.1.101.3.4.4.2"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "pqc_ready"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "false"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ML-KEM"
+      },
+      {
+       "name": "qrp:pqc_family",
+       "value": "structured lattice"
+      },
+      {
+       "name": "qrp:pqc_status",
+       "value": "standardised"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\", \"declaration\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\", \"not read\"]"
+      },
+      {
+       "name": "qrp:negotiation",
+       "value": "[\"preferred: position 1 of 2 in ssl_ecdh_curve (first: X25519MLKEM768); position in the configured group list; whether this side's order decides the group is set by the TLS library and its server-preference option, which is not read\", \"preferred: position 1 of 2 in ssl_ecdh_curve (first: X25519MLKEM768); position in the configured group list; whether this side's order decides the group is set by the TLS library and its server-preference option, which is not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp256r1;"
+       },
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp384r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:x25519",
+     "name": "X25519",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "256",
+       "curve": "Curve25519",
+       "cryptoFunctions": [
+        "keygen",
+        "keyderive"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.101.110"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declaration\", \"declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp256r1;"
+       },
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "ssl_ecdh_curve X25519MLKEM768:secp384r1;"
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "tls-group:secp256r1-offered-alone",
+     "name": "secp256r1 (TLS group offered alone)",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "256"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_group"
+      },
+      {
+       "name": "qrp:offered",
+       "value": "alone"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_group\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "secp256r1 is offered here as a group of its own, without a post-quantum half. What a connection negotiates is not stated by this line."
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "tls-group:secp384r1-offered-alone",
+     "name": "secp384r1 (TLS group offered alone)",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "key-agree",
+       "parameterSetIdentifier": "384"
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "configured_group"
+      },
+      {
+       "name": "qrp:offered",
+       "value": "alone"
+      },
+      {
+       "name": "qrp:family",
+       "value": "ECDH"
+      },
+      {
+       "name": "qrp:tls_termination",
+       "value": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement."
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_group\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "secp384r1 is offered here as a group of its own, without a post-quantum half. What a connection negotiates is not stated by this line."
+       }
+      ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "hybrid:x25519mlkem768",
+     "name": "X25519MLKEM768",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "combiner",
+       "cryptoFunctions": [
+        "keygen",
+        "encapsulate",
+        "decapsulate"
+       ]
+      }
+     },
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "named_hybrid"
+      },
+      {
+       "name": "qrp:halves",
+       "value": "X25519 + ML-KEM-768"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\", \"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"configured_group+declaration\", \"configured_group+declaration\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.conf",
+        "line": 1,
+        "additionalContext": "X25519MLKEM768: hybrid of X25519 and ML-KEM"
+       },
+       {
+        "location": "b.conf",
+        "line": 1,
+        "additionalContext": "X25519MLKEM768: hybrid of X25519 and ML-KEM"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.conf",
+     "name": "a.conf",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "87adcd0fa2406cf236a24acf02b4f14bb8d6dcf1e36cc07d66b4333035c731e2"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "87adcd0fa2406cf236a24acf02b4f14bb8d6dcf1e36cc07d66b4333035c731e2"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.conf",
+     "name": "b.conf",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "189f182f14cf90986d8ed272227c45e0527b6817a42a16fcaf4579e50dc8a2f2"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "189f182f14cf90986d8ed272227c45e0527b6817a42a16fcaf4579e50dc8a2f2"
+      }
+     ]
+    }
+   ],
+   "dependencies": [
+    {
+     "ref": "hybrid:x25519mlkem768",
+     "dependsOn": [
+      "crypto:ml-kem-768",
+      "crypto:x25519"
+     ]
+    }
+   ],
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:ec-p-256",
+      "crypto:ec-p-384",
+      "crypto:ecdh-p-256",
+      "crypto:ecdh-p-384",
+      "crypto:ml-kem-768",
+      "crypto:x25519",
+      "tls-group:secp256r1-offered-alone",
+      "tls-group:secp384r1-offered-alone",
+      "hybrid:x25519mlkem768"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "test_code_beside",
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n",
+    "tests/test_a.py": "from Crypto.PublicKey import RSA\nk = RSA.import_key(open(p).read())\n"
+   },
+   "components": [
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:rsa",
+     "name": "RSA",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "cryptoFunctions": [
+        "keygen",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify"
+       ],
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "undetermined"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "undetermined"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"undetermined\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "tests/test_a.py",
+        "line": 2,
+        "additionalContext": "[test] k = RSA.import_key(open(p).read())"
+       }
+      ]
+     },
+     "scope": "excluded"
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:rsa-2048",
+     "name": "RSA-2048",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "pke",
+       "parameterSetIdentifier": "2048",
+       "cryptoFunctions": [
+        "keygen",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify"
+       ],
+       "classicalSecurityLevel": 112,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
+     },
+     "properties": [
+      {
+       "name": "qrp:classification",
+       "value": "classical_vulnerable"
+      },
+      {
+       "name": "qrp:quantum_vulnerable",
+       "value": "true"
+      },
+      {
+       "name": "qrp:family",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:key_size",
+       "value": "2048"
+      },
+      {
+       "name": "qrp:classical_status",
+       "value": "acceptable"
+      },
+      {
+       "name": "qrp:classical_status_source",
+       "value": "len(n) >= 2048: NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed)"
+      },
+      {
+       "name": "qrp:providers",
+       "value": "[\"pyca/cryptography\"]"
+      },
+      {
+       "name": "qrp:provider_validation",
+       "value": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:role",
+       "value": "[\"undetermined\"]"
+      },
+      {
+       "name": "qrp:operation",
+       "value": "[\"not read\"]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 2,
+        "additionalContext": "k = rsa.generate_private_key(public_exponent=65537, key_size=2048)"
+       }
+      ]
+     }
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:a.py",
+     "name": "a.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "38c48742f9f42ce6acb7bdf82e8e4d8f2ff741993f46a470189c232fb1608518"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "38c48742f9f42ce6acb7bdf82e8e4d8f2ff741993f46a470189c232fb1608518"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:tests/test_a.py",
+     "name": "tests/test_a.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e8bb0f01a4ec7b189caff23acac82eccdf0a84bbb93b3acc09645f0d8c7fccb5"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "e8bb0f01a4ec7b189caff23acac82eccdf0a84bbb93b3acc09645f0d8c7fccb5"
+      }
+     ]
+    }
+   ],
+   "dependencies": null,
+   "compositions": [
+    {
+     "aggregate": "unknown",
+     "assemblies": [
+      "crypto:rsa",
+      "crypto:rsa-2048"
+     ]
+    }
+   ]
+  }
+ ]
+}

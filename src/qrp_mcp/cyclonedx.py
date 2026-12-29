@@ -51,7 +51,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import baseline as baseline_mod, confidence, implied, oids, remediation, subject
+from . import confidence, implied, oids, remediation, subject
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
@@ -498,6 +498,15 @@ def _timestamp(coverage: dict[str, Any]) -> tuple[str | None, str]:
                   "not set, so nothing but the clock could give one")
 
 
+def _occurrence(item: dict[str, Any], context: str | None = None) -> dict[str, Any]:
+    """One row as an occurrence. The context is the matched line when the scan kept it (a
+    'trimmed' scan does not), otherwise what the rule looks for -- prefixed with the kind of
+    evidence when it is not code. `_row` is the row itself: `_confidence_properties` reads each
+    occurrence's properties from it, and `build` takes it out (row 1043)."""
+    return {"location": item["path"], "line": item["line"],
+            "additionalContext": _context(item) if context is None else context, "_row": item}
+
+
 def _occurrences(located: list[dict[str, Any]], family: str,
                  family_of: dict[str, str]) -> list[dict[str, Any]]:
     """Where a family was found. The detector names what it matched ("PPK"); the
@@ -505,30 +514,32 @@ def _occurrences(located: list[dict[str, Any]], family: str,
     through the findings' own raw_value -> family pairs rather than by string
     equality, which silently dropped every PPK location."""
     return [
-        {
-            "location": item["path"],
-            "line": item["line"],
-            # The matched line when the scan kept it (a 'trimmed' scan does not),
-            # otherwise what the rule looks for -- prefixed with the kind of evidence
-            # when it is not code.
-            "additionalContext": _context(item),
-        }
+        _occurrence(item)
         for item in located
         if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
         and item.get("evidence_kind") != "comment"
     ]
 
 
-def _named_not_used(located: list[dict[str, Any]], family: str,
-                    family_of: dict[str, str]) -> list[dict[str, Any]]:
+def _named_not_used(located: list[dict[str, Any]], family: str, family_of: dict[str, str],
+                    variant: str | None = None) -> list[dict[str, Any]]:
     """Row 977: where the family is named and not used -- a comment, a sentence or log message in a
     string, a key file's name in a string, another scanner's rule. Until 0.60.0 these were
     occurrences tagged `[comment]`, and a consumer counting occurrences (BF-CBOM's normalizer)
-    counted each as a use. Kept here, named, outside `evidence.occurrences`."""
+    counted each as a use. Kept here, named, outside `evidence.occurrences`.
+
+    On the component of one variant, a row that names the family or another variant says which
+    in `names` (row 1043)."""
+    def named(item: dict[str, Any]) -> str | None:
+        said = _parameter(item)
+        return said[0] if said else None
+
     return [{"location": item["path"], "line": item["line"],
              "rule": item.get("not_a_use_rule") or "comment",
              "context": item.get("excerpt") or item.get("description", ""),
-             **({"operation": item["operation"]} if item.get("operation") else {})}
+             **({"operation": item["operation"]} if item.get("operation") else {}),
+             **({"names": f"{family}-{named(item)}" if named(item) else family}
+                if variant is not None and named(item) != variant else {})}
             for item in located
             if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
             and item.get("evidence_kind") == "comment"]
@@ -561,135 +572,93 @@ def _reached_properties(components: list[dict[str, Any]], scan_result: dict[str,
     for component in components:
         found = {f"{o['location']}:{o['line']}": reached[(o["location"], o["line"])]
                  for o in component.get("evidence", {}).get("occurrences") or []
-                 if (o.get("location"), o.get("line")) in reached}
+                 if (o.get("location"), o.get("line")) in reached
+                 and ("_row" not in o or o["_row"].get("reached_from"))}
         if found:
             component.setdefault("properties", []).append(
                 {"name": f"{NS}reached_from", "value": json.dumps(found, ensure_ascii=False)})
 
 
 def _confidence_properties(components: list[dict[str, Any]], scan_result: dict[str, Any],
-                           family_of: dict[str, str],
                            family_by_ref: dict[str, str] | None = None) -> None:
     """`qrp:confidence` on every component with occurrences (release E): a JSON array with
     one level per occurrence, in the order of `evidence.occurrences`. CycloneDX 1.6 gives an
     occurrence no properties (`additionalProperties: false`), so the component carries them.
-    An occurrence takes the level of the evidence row of the component's own family on that
-    file:line; where none names it (a protocol, a key block), of the rows there; the highest
-    when several do."""
-    at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # How each occurrence was found (call, declaration, import, reference, default, or the
-    # basis of an asset): in the scan JSON and, until 0.38.0, not in the CBOM (row 149).
-    kinds_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # The role an RSA or EC line shows (row 184) and where ML-KEM stands in a configured
-    # order (row 185): in the scan JSON and, until 0.39.0, not in the CBOM.
-    roles_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 480: the call on the key (sign, verify, encrypt, decrypt), beside the role.
-    operations_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 484: a curve that is a default, not written in the file (Android Keystore).
-    curve_basis_at: dict[tuple[str, int], str] = {}
-    # Row 495: the key an RSA key wraps on this line.
-    wraps_at: dict[tuple[str, int], dict[str, Any]] = {}
-    orders_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 991: the preprocessor state of a row and its deciding directive (row 910).
-    states_at: dict[tuple[str, int], list[tuple[str, str, Any]]] = {}
+
+    Each entry is read from the occurrence's own row (`_row`), never from another row of the
+    same line (row 1043: `ML-KEM-768` called beside a variable named `mlkem1024_key`). An
+    occurrence made from no one row (a hybrid, a DRBG) takes what the rows on its line say: the
+    highest level, every kind."""
+    levels_at: dict[tuple[str, int], list[str]] = {}
+    kinds_at: dict[tuple[str, int], set[str]] = {}
     for items in scan_result["evidence"].values():
         for item in items:
             if isinstance(item, dict) and "line" in item:
-                name = baseline_mod.family(item)
-                if item.get("role") in ("signature", "key_establishment", "undetermined"):
-                    roles_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["role"]))
-                # Row 494: and a post-quantum KEM's or signature's keygen, encapsulate, decapsulate.
-                if item.get("operation") in ("sign", "verify", "encrypt", "decrypt", "keygen",
-                                             "encapsulate", "decapsulate"):
-                    operations_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["operation"]))
-                if item.get("curve_basis"):
-                    curve_basis_at[(item["path"], item["line"])] = item["curve_basis"]
-                if isinstance(item.get("wraps"), dict) and family_of.get(name, name) == "RSA":
-                    wraps_at[(item["path"], item["line"])] = item["wraps"]
-                if item.get("build_state"):
-                    states_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["build_state"], item.get("build_gate")))
-                if item.get("order"):
-                    orders_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), _order_text(item["order"])))
-                kind = item.get("evidence_kind") or item.get("basis")
-                if kind:
-                    kinds_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), str(kind)))
+                where = (item["path"], item["line"])
                 if item.get("confidence"):
-                    at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["confidence"]))
+                    levels_at.setdefault(where, []).append(item["confidence"])
+                if item.get("evidence_kind") or item.get("basis"):
+                    kinds_at.setdefault(where, set()).add(
+                        str(item.get("evidence_kind") or item["basis"]))
     for component in components:
         occurrences = component.get("evidence", {}).get("occurrences") or []
         if not occurrences:
             continue
-        levels, kinds = [], []
         own = (family_by_ref or {}).get(component["bom-ref"], component["name"])
-        # Each file:line graded once: occurrences sharing a line (200 000 requirements on one
-        # setup.py line) made this quadratic (third review of 0.50.0, 18.11).
-        graded: dict[tuple[str, Any], tuple[str, str]] = {}
+        rows = [o.get("_row") or {} for o in occurrences]
+        properties = component.setdefault("properties", [])
+
+        def say(name: str, values: list[Any], **how: Any) -> None:
+            properties.append({"name": f"{NS}{name}", "value": json.dumps(values, **how)})
+
+        levels, kinds = [], []
         for o in occurrences:
-            where = (o["location"], o.get("line"))
-            if where not in graded:
-                rows = at.get(where, [])
-                mine = [lv for name, lv in rows if name == own] or [lv for _, lv in rows]
-                said = kinds_at.get(where, [])
-                mine_kinds = sorted({k for name, k in said if name == own} or {k for _, k in said})
-                graded[where] = (min(mine, key=confidence.LEVELS.index) if mine else "unknown",
-                                 "+".join(mine_kinds) or "not graded")
-            levels.append(graded[where][0])
-            kinds.append(graded[where][1])
-        component.setdefault("properties", []).append(
-            {"name": f"{NS}confidence", "value": json.dumps(levels)})
-        component["properties"].append({"name": f"{NS}evidence_kind", "value": json.dumps(kinds)})
-        # One role per occurrence, only on a component of a family whose role a line can
-        # show (RSA, EC); an occurrence whose line showed none is "not read".
+            row, where = o.get("_row"), (o["location"], o.get("line"))
+            if row is None:
+                levels.append(min(levels_at[where], key=confidence.LEVELS.index)
+                              if where in levels_at else "unknown")
+                kinds.append("+".join(sorted(kinds_at.get(where, ()))) or "not graded")
+            else:
+                levels.append(row.get("confidence") or "unknown")
+                # How it was found: call, declaration, import, reference, default, or the basis
+                # of an asset (row 149).
+                kinds.append(str(row.get("evidence_kind") or row.get("basis") or "not graded"))
+        say("confidence", levels)
+        say("evidence_kind", kinds)
+        # The role an RSA or EC line shows (row 184), only on a component of a family whose role
+        # a line can show; an occurrence whose line showed none is "not read".
         if own in remediation.ROLE_FAMILIES:
-            roles = []
-            for o in occurrences:
-                said = sorted({r for name, r in roles_at.get((o["location"], o.get("line")), [])
-                               if name == own})
-                roles.append("+".join(said) or "not read")
-            component["properties"].append({"name": f"{NS}role", "value": json.dumps(roles)})
+            say("role", [r["role"] if r.get("role") in ("signature", "key_establishment",
+                                                        "undetermined") else "not read"
+                         for r in rows])
+        # Row 480: the call on the key; row 494: and a post-quantum KEM's or signature's.
         if own in remediation.OPERATION_FAMILIES or own in PQ_OPERATION_FAMILIES:
-            ops = ["+".join(sorted({op for name, op in operations_at.get(
-                (o["location"], o.get("line")), []) if name == own})) or "not read"
-                   for o in occurrences]
-            component["properties"].append({"name": f"{NS}operation", "value": json.dumps(ops)})
-        if own == "RSA" and any((o["location"], o.get("line")) in wraps_at
-                                for o in occurrences):
-            component["properties"].append({"name": f"{NS}wraps", "value": json.dumps(
-                [wraps_at.get((o["location"], o.get("line"))) for o in occurrences],
-                ensure_ascii=False)})
-        if any((o["location"], o.get("line")) in curve_basis_at for o in occurrences):
-            component["properties"].append({"name": f"{NS}curve_basis", "value": json.dumps(
-                [curve_basis_at.get((o["location"], o.get("line")), "read from the file")
-                 for o in occurrences])})
-        # Row 991: one state per occurrence, its own family's row first, where any is not
-        # active; "not evaluated" for a row in no file the preprocessor pass reads.
-        states, gates = [], []
-        for o in occurrences:
-            said = states_at.get((o["location"], o.get("line")), [])
-            mine = [s for s in said if s[0] == own] or said
-            states.append(mine[0][1] if mine else "not evaluated")
-            gates.append(mine[0][2] if mine else None)
+            say("operation", [r["operation"] if r.get("operation") in _OPERATIONS else "not read"
+                              for r in rows])
+        # Row 495: the key an RSA key wraps on this line.
+        if own == "RSA" and any(isinstance(r.get("wraps"), dict) for r in rows):
+            say("wraps", [r["wraps"] if isinstance(r.get("wraps"), dict) else None for r in rows],
+                ensure_ascii=False)
+        # Row 484: a curve that is a default, not written in the file (Android Keystore).
+        if any(r.get("curve_basis") for r in rows):
+            say("curve_basis", [r.get("curve_basis") or "read from the file" for r in rows])
+        # Row 991: one state per occurrence where any is not active; "not evaluated" for a row in
+        # no file the preprocessor pass reads.
+        states = [r.get("build_state") or "not evaluated" for r in rows]
         if any(s not in ("active", "not evaluated") for s in states):
-            component["properties"].append({"name": f"{NS}build_state", "value": json.dumps(states)})
+            say("build_state", states)
+            gates = [r.get("build_gate") for r in rows]
             if any(gates):
-                component["properties"].append({"name": f"{NS}build_gate",
-                                                "value": json.dumps(gates, ensure_ascii=False)})
+                say("build_gate", gates, ensure_ascii=False)
+        # Where ML-KEM stands in a configured order (row 185).
         if own == "ML-KEM":
-            orders = []
-            for o in occurrences:
-                said = [t for name, t in orders_at.get((o["location"], o.get("line")), [])
-                        if name == own]
-                orders.append(said[0] if said else
-                              "seen in code only, or in a list this scan does not read as an "
-                              "order: whether it is negotiated is not established")
-            component["properties"].append({"name": f"{NS}negotiation",
-                                            "value": json.dumps(orders)})
+            say("negotiation", [_order_text(r["order"]) if r.get("order") else
+                                "seen in code only, or in a list this scan does not read as an "
+                                "order: whether it is negotiated is not established"
+                                for r in rows])
+
+
+_OPERATIONS = ("sign", "verify", "encrypt", "decrypt", "keygen", "encapsulate", "decapsulate")
 
 
 def _order_text(order: dict[str, Any]) -> str:
@@ -875,8 +844,7 @@ def _certificate_components(located: list[dict[str, Any]],
         for row in rows:
             if (row["path"], row["line"]) not in seen:
                 seen.add((row["path"], row["line"]))
-                occurrences.append({"location": row["path"], "line": row["line"],
-                                    "additionalContext": _context(row)})
+                occurrences.append(_occurrence(row))
         component: dict[str, Any] = {
             "type": "cryptographic-asset",
             "bom-ref": f"certificate:{digest}",
@@ -918,13 +886,117 @@ def _certificate_components(located: list[dict[str, Any]],
     return out
 
 
-# What a family's own component says that its parameter-set components do not (release 3d).
-_CARRIED = {f"{NS}{k}" for k in ("providers", "provider_validation", "provider_pins",
-                                 "provider_configuration", "not_negotiable_by", "not_enabled",
-                                 "build_states", "not_built_by_default",
-                                 "fallback_beside_hybrid", "standalone_pqc", "identifier_only",
-                                 "verified_after_only", "classification_if_used",
-                                 "named_without_a_call")}
+def _finding_properties(finding: dict[str, Any]) -> list[dict[str, str]]:
+    """What a finding says beyond its classification, as properties."""
+    out: list[dict[str, str]] = []
+    # Row 183: present in the files, compiled only under a build switch nothing turns on.
+    if finding.get("not_enabled"):
+        out.append({"name": f"{NS}not_enabled",
+                    "value": finding["not_enabled"]["basis"]})
+    # Row 991: the family's rows by preprocessor state (row 910), and why it is not counted.
+    if finding.get("build_states"):
+        out.append({"name": f"{NS}build_states",
+                    "value": json.dumps(finding["build_states"])})
+    if finding.get("not_built_by_default"):
+        out.append({"name": f"{NS}not_built_by_default",
+                    "value": finding["not_built_by_default"]})
+    # Row 463: every use is a name this file defines (`mlkem_key`, `kyber_exchange`) or
+    # another identifier row: the summary does not count it, and the component says so.
+    if finding.get("identifier_only"):
+        out.append({"name": f"{NS}identifier_only", "value": "true"})
+    # Row 690: named in Python only by uncalled imports and type annotations: not counted.
+    if finding.get("named_without_a_call"):
+        out.append({"name": f"{NS}named_without_a_call", "value": "true"})
+    # Row 594: every row is a decode a verification follows -- low, and not counted.
+    if finding.get("verified_after_only"):
+        out.append({"name": f"{NS}verified_after_only", "value": "true"})
+    if finding.get("classification_if_used"):
+        out.append({"name": f"{NS}classification_if_used",
+                    "value": finding["classification_if_used"]})
+    # The modules the evidence names, one JSON array like every other list here.
+    # Not `certificationLevel`: that field states a validation, and nothing in a
+    # file establishes one. Not `implementationPlatform`: that is a CPU.
+    if finding.get("providers"):
+        out.append({
+            "name": f"{NS}providers",
+            "value": json.dumps(finding["providers"], ensure_ascii=False)})
+        out.append({
+            "name": f"{NS}provider_validation", "value": PROVIDER_VALIDATION})
+    # The version a manifest pins for the provider, and where an openssl.cnf
+    # activates the FIPS provider -- both read from files, neither a validation.
+    if finding.get("provider_pins"):
+        out.append({
+            "name": f"{NS}provider_pins",
+            "value": json.dumps(finding["provider_pins"], ensure_ascii=False)})
+    if finding.get("fips_provider_configured_in"):
+        out.append({
+            "name": f"{NS}provider_configuration",
+            "value": ("FIPS provider activated in "
+                      + ", ".join(finding["fips_provider_configured_in"])
+                      + "; whether the process running this code loads that "
+                        "configuration is not in the files")})
+    # A pinned image that cannot negotiate the group at every place it is used: the
+    # scan's summary does not count it as ready, and the component says why.
+    if finding.get("not_negotiable_by"):
+        out.append({
+            "name": f"{NS}not_negotiable_by",
+            "value": json.dumps(finding["not_negotiable_by"], ensure_ascii=False)})
+    # Offered alone beside a hybrid on the same line: its classical fallback (row 99).
+    if finding.get("fallback_beside_hybrid"):
+        out.append({
+            "name": f"{NS}fallback_beside_hybrid",
+            "value": json.dumps(finding["fallback_beside_hybrid"], ensure_ascii=False)})
+    # ML-KEM with no classical half at these places (row 555).
+    if finding.get("standalone_pqc"):
+        out.append({
+            "name": f"{NS}standalone_pqc",
+            "value": json.dumps(finding["standalone_pqc"], ensure_ascii=False)})
+    return out
+
+
+# What a finding reads from its rows: a provider, a place, a use. A variant (a parameter set,
+# curve or key size) says these from its own rows only (row 1043); what is left is said of the
+# family as a whole and is true of each variant.
+_FROM_ROWS = {"build_states", "providers", "provider_pins", "fips_provider_configured_in",
+              "not_negotiable_by", "fallback_beside_hybrid", "standalone_pqc"}
+
+
+def _of_rows(finding: dict[str, Any], rows: list[dict[str, Any]],
+             scan_result: dict[str, Any]) -> dict[str, Any]:
+    """The finding as these rows alone say it."""
+    out = {k: v for k, v in finding.items() if k not in _FROM_ROWS}
+    places = {f"{r['path']}:{r['line']}" for r in rows}
+    used = [r for r in rows if r.get("evidence_kind") not in {"comment", "ban"}]
+    states = {"active": 0, "conditional": 0, "off": 0}
+    for r in used:
+        states[r.get("build_state", "active")] += 1
+    pins: dict[str, set[str]] = {}
+    for r in rows:
+        if r.get("provider_pin"):
+            pins.setdefault(r["provider"], set()).add(
+                f"{r['provider_pin']['version']} ({r['provider_pin']['pinned_in']})")
+    images = {f"{s['image']} ({s['path']}:{s['line']})"
+              for s in scan_result["evidence"].get("library_support") or []
+              if s.get("not_negotiable") and places & set(s.get("group_places") or [])}
+    own = {
+        "build_states": states if states["conditional"] or states["off"] else None,
+        "providers": sorted({r["provider"] for r in rows if r.get("provider")}),
+        "provider_pins": {name: min(said) for name, said in sorted(pins.items())
+                          if len(said) == 1},
+        "fips_provider_configured_in": [
+            p for p in finding.get("fips_provider_configured_in") or []
+            if any(p in (r.get("fips_provider_configured_in") or []) for r in rows)],
+        "not_negotiable_by": sorted(images) if finding.get("not_negotiable_by") else None,
+        "fallback_beside_hybrid": [p for p in finding.get("fallback_beside_hybrid") or []
+                                   if p in places],
+        "standalone_pqc": sorted({f"{r['path']}:{r['line']}" for r in rows
+                                  if r.get("standalone_pqc")}),
+        "identifier_only": bool(used) and all(r.get("evidence_kind") == "identifier"
+                                              for r in used),
+        "verified_after_only": bool(used) and all(r.get("verified_after") for r in used),
+    }
+    out.update({k: v for k, v in own.items() if v})
+    return out
 
 
 # The order of a named curve's base point, in bits: SEC 2 v2.0 section 2 (secp*), FIPS 186-4
@@ -969,7 +1041,8 @@ def _size_and_status(family: str, finding: dict[str, Any], sizes: list[int],
 
 def _parameter_components(family: str, finding: dict[str, Any],
                           by_parameter: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]],
-                          family_by_ref: dict[str, str]) -> list[dict[str, Any]]:
+                          family_by_ref: dict[str, str],
+                          scan_result: dict[str, Any], beside: bool) -> list[dict[str, Any]]:
     """One algorithm component per (family, parameter set / curve / key size) the occurrences
     name: RSA-2048 apart from RSA-3072, ECDSA-P-256 apart from ECDSA-P-384 (release 3b, M4c;
     CISA M-23-02 item 4 asks for the key length of each asset). `parameterSetIdentifier` is the
@@ -1005,14 +1078,17 @@ def _parameter_components(family: str, finding: dict[str, Any],
                  "value": "true" if finding["quantum_vulnerable"] else "false"},
                 {"name": f"{NS}family", "value": family},
             ],
-            "evidence": {"occurrences": [
-                {"location": item["path"], "line": item["line"],
-                 "additionalContext": _context(item)} for item in items]},
+            "evidence": {"occurrences": [_occurrence(item) for item in items]},
         }
         for key in ("pqc_family", "pqc_status"):
             if finding.get(key):
                 component["properties"].append({"name": f"{NS}{key}", "value": finding[key]})
         component["properties"] += _size_and_status(family, finding, sizes, fields.get("curve"))
+        said = _of_rows(finding, items, scan_result)
+        if beside:       # the family's own component is written, and counts the states of all
+            said.pop("build_states", None)
+            said.pop("not_built_by_default", None)
+        component["properties"] += _finding_properties(said)
         if all(item.get("in_test_code") for item in items):
             component["scope"] = "excluded"
         family_by_ref[component["bom-ref"]] = family
@@ -1085,8 +1161,7 @@ def _key_components(scan_result: dict[str, Any], components: list[dict[str, Any]
             "cryptoProperties": {"assetType": "related-crypto-material",
                                  "relatedCryptoMaterialProperties": rcm},
             "evidence": {"occurrences": [
-                {"location": k["path"], "line": k["line"],
-                 "additionalContext": k.get("excerpt") or k.get("description", "")}]},
+                _occurrence(k, k.get("excerpt") or k.get("description", ""))]},
         }
         if properties:
             component["properties"] = properties
@@ -1361,82 +1436,40 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             if finding.get(key):
                 component["properties"].append({"name": f"{NS}{key}", "value": finding[key]})
         component["properties"] += _size_and_status(family, finding, family_sizes)
-        # Row 183: present in the files, compiled only under a build switch nothing turns on.
-        if finding.get("not_enabled"):
-            component["properties"].append({"name": f"{NS}not_enabled",
-                                            "value": finding["not_enabled"]["basis"]})
-        # Row 991: the family's rows by preprocessor state (row 910), and why it is not counted.
-        if finding.get("build_states"):
-            component["properties"].append({"name": f"{NS}build_states",
-                                            "value": json.dumps(finding["build_states"])})
-        if finding.get("not_built_by_default"):
-            component["properties"].append({"name": f"{NS}not_built_by_default",
-                                            "value": finding["not_built_by_default"]})
-        # Row 463: every use is a name this file defines (`mlkem_key`, `kyber_exchange`) or
-        # another identifier row: the summary does not count it, and the component says so.
-        if finding.get("identifier_only"):
-            component["properties"].append({"name": f"{NS}identifier_only", "value": "true"})
-        # Row 690: named in Python only by uncalled imports and type annotations: not counted.
-        if finding.get("named_without_a_call"):
-            component["properties"].append({"name": f"{NS}named_without_a_call", "value": "true"})
-        # Row 594: every row is a decode a verification follows -- low, and not counted.
-        if finding.get("verified_after_only"):
-            component["properties"].append({"name": f"{NS}verified_after_only", "value": "true"})
-        if finding.get("classification_if_used"):
-            component["properties"].append({"name": f"{NS}classification_if_used",
-                                            "value": finding["classification_if_used"]})
-        # The modules the evidence names, one JSON array like every other list here.
-        # Not `certificationLevel`: that field states a validation, and nothing in a
-        # file establishes one. Not `implementationPlatform`: that is a CPU.
-        if finding.get("providers"):
-            component["properties"].append({
-                "name": f"{NS}providers",
-                "value": json.dumps(finding["providers"], ensure_ascii=False)})
-            component["properties"].append({
-                "name": f"{NS}provider_validation", "value": PROVIDER_VALIDATION})
-        # The version a manifest pins for the provider, and where an openssl.cnf
-        # activates the FIPS provider -- both read from files, neither a validation.
-        if finding.get("provider_pins"):
-            component["properties"].append({
-                "name": f"{NS}provider_pins",
-                "value": json.dumps(finding["provider_pins"], ensure_ascii=False)})
-        if finding.get("fips_provider_configured_in"):
-            component["properties"].append({
-                "name": f"{NS}provider_configuration",
-                "value": ("FIPS provider activated in "
-                          + ", ".join(finding["fips_provider_configured_in"])
-                          + "; whether the process running this code loads that "
-                            "configuration is not in the files")})
-        # A pinned image that cannot negotiate the group at every place it is used: the
-        # scan's summary does not count it as ready, and the component says why.
-        if finding.get("not_negotiable_by"):
-            component["properties"].append({
-                "name": f"{NS}not_negotiable_by",
-                "value": json.dumps(finding["not_negotiable_by"], ensure_ascii=False)})
-        # Offered alone beside a hybrid on the same line: its classical fallback (row 99).
-        if finding.get("fallback_beside_hybrid"):
-            component["properties"].append({
-                "name": f"{NS}fallback_beside_hybrid",
-                "value": json.dumps(finding["fallback_beside_hybrid"], ensure_ascii=False)})
-        # ML-KEM with no classical half at these places (row 555).
-        if finding.get("standalone_pqc"):
-            component["properties"].append({
-                "name": f"{NS}standalone_pqc",
-                "value": json.dumps(finding["standalone_pqc"], ensure_ascii=False)})
+        # Row 1043: beside its variants, the family's own component says what the rows left to it
+        # say; the count of states is the family's (row 991), and so is a fallback's place no
+        # variant has.
+        rest = [item for item in located if id(item) not in routed
+                and family_of.get(item.get("algorithm"), item.get("algorithm")) == family]
+        said = finding
+        if by_parameter:
+            said = _of_rows(finding, rest, scan_result)
+            theirs = {f"{i['path']}:{i['line']}" for _, items in by_parameter.values()
+                      for i in items}
+            for key, value in (("build_states", finding.get("build_states")),
+                               ("fallback_beside_hybrid",
+                                [p for p in finding.get("fallback_beside_hybrid") or []
+                                 if p not in theirs])):
+                if value:
+                    said[key] = value
+        component["properties"] += _finding_properties(said)
         occurrences = _occurrences([item for item in located if id(item) not in routed],
                                    family, family_of)
-        children = _parameter_components(family, finding, by_parameter, family_by_ref)
+        children = _parameter_components(family, finding, by_parameter, family_by_ref, scan_result,
+                                         bool(occurrences) or family in signed_unsized)
         named_only = _named_not_used(located, family, family_of)
         if children and not occurrences and family not in signed_unsized:
             # Every sighting names its parameter set, curve or size (release 3d, M4c): the
-            # family's own component would be a sizeless asset with nothing in it. What it
-            # says beyond the children (the providers, their pins) goes on each child.
-            carried = [p for p in component["properties"] if p["name"] in _CARRIED]
-            for child in children:
-                child["properties"].extend(carried)
-            if named_only:
-                children[0]["properties"].append({"name": f"{NS}named_not_used",
-                                                  "value": json.dumps(named_only, ensure_ascii=False)})
+            # family's own component would be a sizeless asset with nothing in it. A row that
+            # names and does not use goes to the variant it names, else to the first.
+            labels = [child["name"][len(family) + 1:] for child in children]
+            for n, child in enumerate(children):
+                mine = _named_not_used([item for item in located if (
+                    labels.index(label) if (label := (_parameter(item) or ("",))[0]) in labels
+                    else 0) == n], family, family_of, labels[n])
+                if mine:
+                    child["properties"].append({"name": f"{NS}named_not_used",
+                                                "value": json.dumps(mine, ensure_ascii=False)})
             components.extend(children)
             continue
         if occurrences:
@@ -1446,7 +1479,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                                             "value": json.dumps(named_only, ensure_ascii=False)})
         # ⚠️ NOT `scope` -- this function already binds that name to the coverage
         # block, and shadowing it made `scope["files_not_examined"]` read None.
-        component_scope = _scope(located, family, family_of)
+        component_scope = _scope(rest or located, family, family_of)
         if component_scope:
             component["scope"] = component_scope
         components.append(component)
@@ -1534,8 +1567,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             },
             "properties": properties,
             "evidence": {"occurrences": [
-                {"location": a["path"], "line": a["line"],
-                 "additionalContext": a.get("excerpt", "")}
+                _occurrence(a, a.get("excerpt", ""))
                 for a in group
             ]},
         }
@@ -1571,8 +1603,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}tls_termination", "value": TLS_SETTING_NOTE},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
@@ -1604,8 +1635,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}tls_termination", "value": TLS_SETTING_NOTE},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in static_rsa
             ]},
         }
@@ -1635,7 +1665,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             "name": image,
             "properties": properties,
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"], "additionalContext": g["description"]}
+                _occurrence(g, g["description"])
                 for g in group
             ]},
         })
@@ -1661,8 +1691,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}family", "value": group[0]["family"]},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
@@ -1687,8 +1716,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}family", "value": group[0]["family"]},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
@@ -1717,8 +1745,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}bound", "value": str(group[0]["bound"])},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": g["description"]}
+                _occurrence(g, g["description"])
                 for g in group
             ]},
         }
@@ -1832,10 +1859,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                   if len(versions) > 1 else []),
             ],
             "evidence": {"occurrences": [
-                {"location": dependency["path"], "line": dependency["line"],
-                 # Where it is imported (row 157), said beside the manifest's statement.
-                 "additionalContext": dependency["description"] + (
-                     f" [{dependency['imported']}]" if dependency.get("imported") else "")}
+                # Where it is imported (row 157), said beside the manifest's statement.
+                _occurrence(dependency, dependency["description"] + (
+                    f" [{dependency['imported']}]" if dependency.get("imported") else ""))
                 for dependency in group
             ]},
         })
@@ -1896,8 +1922,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # Row 429: the same across a CRLF and an LF checkout of one commit.
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
-    _confidence_properties(components, scan_result, family_of, family_by_ref)
+    _confidence_properties(components, scan_result, family_by_ref)
     _reached_properties(components, scan_result)
+    for component in components:
+        for o in component.get("evidence", {}).get("occurrences", []):
+            o.pop("_row", None)
 
     # `complete` is a claim about the component list, so it is tied to the file
     # count rather than to the run finishing without error. Anything short of

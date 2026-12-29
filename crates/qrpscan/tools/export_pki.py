@@ -146,7 +146,7 @@ out["cbom"] = {
     "functions_by_primitive": X._FUNCTIONS_BY_PRIMITIVE, "functions_by_family": X._FUNCTIONS_BY_FAMILY,
     "protocol_fields": list(X._PROTOCOL_FIELDS), "cdx_protocols": sorted(X._CDX_PROTOCOLS),
     "provider_validation": X.PROVIDER_VALIDATION, "window_not_carried": X.WINDOW_NOT_CARRIED,
-    "target_basis": X.TARGET_BASIS, "carried": sorted(X._CARRIED), "curve_bits": X._CURVE_BITS,
+    "target_basis": X.TARGET_BASIS, "curve_bits": X._CURVE_BITS,
     "tls_hybrids": sorted(X._TLS_HYBRIDS), "not_algorithms": sorted(X._NOT_ALGORITHMS),
     "composites": {k: list(v) for k, v in X._COMPOSITES.items()},
     "tls_setting_note": A2.TLS_SETTING_NOTE,

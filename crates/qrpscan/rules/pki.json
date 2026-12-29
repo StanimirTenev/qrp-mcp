@@ -3752,22 +3752,6 @@
   "provider_validation": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed",
   "window_not_carried": "not carried in the CBOM: the read time differs on every run and would make two documents of one unchanged tree differ; it is in the scan result's coverage.window",
   "target_basis": "the scanned folder's own name; its absolute path is not carried in the CBOM (it names the machine and differs between two places that hold one tree); it is in the scan result's coverage.corpus.target",
-  "carried": [
-   "qrp:build_states",
-   "qrp:classification_if_used",
-   "qrp:fallback_beside_hybrid",
-   "qrp:identifier_only",
-   "qrp:named_without_a_call",
-   "qrp:not_built_by_default",
-   "qrp:not_enabled",
-   "qrp:not_negotiable_by",
-   "qrp:provider_configuration",
-   "qrp:provider_pins",
-   "qrp:provider_validation",
-   "qrp:providers",
-   "qrp:standalone_pqc",
-   "qrp:verified_after_only"
-  ],
   "curve_bits": {
    "p-192": 192,
    "secp192r1": 192,

@@ -59,6 +59,8 @@ mod tests062b;
 mod tests062c;
 mod tests063a;
 mod tests063b;
+#[cfg(test)]
+mod tests063v;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

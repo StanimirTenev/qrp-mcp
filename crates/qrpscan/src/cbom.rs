@@ -381,18 +381,6 @@ fn protocol_label(a: &Value) -> String {
     g("protocol").to_uppercase()
 }
 
-/// `baseline.family`
-fn baseline_family(item: &Value) -> String {
-    for k in ["algorithm", "family", "type", "protocol", "command_type", "package"] {
-        if truthy(item.get(k)) {
-            return py_str(&item[k]);
-        }
-    }
-    let fs: Vec<String> = item.get("families").and_then(Value::as_array).map(|a| a.iter().map(py_str).collect()).unwrap_or_default();
-    let j = fs.join(",");
-    if j.is_empty() { "?".into() } else { j }
-}
-
 fn family_of_item<'a>(family_of: &'a HashMap<String, String>, item: &'a Value) -> Option<&'a str> {
     let a = item.get("algorithm").and_then(Value::as_str)?;
     Some(family_of.get(a).map(String::as_str).unwrap_or(a))
@@ -426,8 +414,9 @@ fn context(item: &Value) -> String {
     if tags.is_empty() { text } else { format!("{tags} {text}") }
 }
 
-/// `_named_not_used` (row 977): where the family is named and not used, as the property.
-fn named_not_used(located: &[&Value], family: &str, family_of: &HashMap<String, String>) -> Option<Value> {
+/// `_named_not_used` (row 977): where the family is named and not used, as the property. On one
+/// variant's component, a row that names the family or another variant says which (row 1043).
+fn named_not_used(located: &[&Value], family: &str, family_of: &HashMap<String, String>, variant: Option<&str>) -> Option<Value> {
     let named: Vec<Value> = located
         .iter()
         .filter(|i| family_of_item(family_of, i) == Some(family) && i.get("evidence_kind").and_then(Value::as_str) == Some("comment"))
@@ -440,14 +429,128 @@ fn named_not_used(located: &[&Value], family: &str, family_of: &HashMap<String, 
             if truthy(i.get("operation")) {
                 m.insert("operation".into(), i["operation"].clone());
             }
+            let said = parameter(i).map(|p| p.0);
+            if variant.is_some() && said.as_deref() != variant {
+                m.insert("names".into(), json!(said.map(|l| format!("{family}-{l}")).unwrap_or_else(|| family.to_string())));
+            }
             Value::Object(m)
         })
         .collect();
     (!named.is_empty()).then(|| prop("named_not_used", dumps(&json!(named), false, false)))
 }
 
+/// `_occurrence`: `_row` is the row itself, which `confidence_properties` reads and `build_for`
+/// takes out (row 1043).
 fn occurrence(item: &Value) -> Value {
-    json!({"location": item["path"], "line": item["line"], "additionalContext": context(item)})
+    occurrence_with(item, json!(context(item)))
+}
+
+fn occurrence_with(item: &Value, context: Value) -> Value {
+    json!({"location": item["path"], "line": item["line"], "additionalContext": context, "_row": item})
+}
+
+fn place(item: &Value) -> String {
+    format!("{}:{}", py_str(&item["path"]), py_str(&item["line"]))
+}
+
+/// `_finding_properties`: what a finding says beyond its classification.
+fn finding_properties(finding: &Value) -> Vec<Value> {
+    let mut props = vec![];
+    if truthy(finding.get("not_enabled")) {
+        props.push(prop("not_enabled", py_str(&finding["not_enabled"]["basis"])));
+    }
+    // Row 991 (qrp-mcp 0.61.0): the family's rows by preprocessor state, and why it is not counted.
+    if truthy(finding.get("build_states")) {
+        props.push(prop("build_states", dumps(&finding["build_states"], true, false)));
+    }
+    if truthy(finding.get("not_built_by_default")) {
+        props.push(prop("not_built_by_default", py_str(&finding["not_built_by_default"])));
+    }
+    for (k, flag) in [("identifier_only", true), ("named_without_a_call", true), ("verified_after_only", true)] {
+        if truthy(finding.get(k)) && flag {
+            props.push(prop(k, "true"));
+        }
+    }
+    if truthy(finding.get("classification_if_used")) {
+        props.push(prop("classification_if_used", py_str(&finding["classification_if_used"])));
+    }
+    if truthy(finding.get("providers")) {
+        props.push(prop("providers", dumps(&finding["providers"], false, false)));
+        props.push(prop("provider_validation", s(&t()["provider_validation"])));
+    }
+    if truthy(finding.get("provider_pins")) {
+        props.push(prop("provider_pins", dumps(&finding["provider_pins"], false, false)));
+    }
+    if truthy(finding.get("fips_provider_configured_in")) {
+        let places: Vec<String> = finding["fips_provider_configured_in"].as_array().unwrap().iter().map(py_str).collect();
+        props.push(prop(
+            "provider_configuration",
+            format!("FIPS provider activated in {}; whether the process running this code loads that configuration is not in the files", places.join(", ")),
+        ));
+    }
+    for k in ["not_negotiable_by", "fallback_beside_hybrid", "standalone_pqc"] {
+        if truthy(finding.get(k)) {
+            props.push(prop(k, dumps(&finding[k], false, false)));
+        }
+    }
+    props
+}
+
+/// `_FROM_ROWS`: a variant says these from its own rows only (row 1043).
+const FROM_ROWS: [&str; 7] =
+    ["build_states", "providers", "provider_pins", "fips_provider_configured_in", "not_negotiable_by", "fallback_beside_hybrid", "standalone_pqc"];
+
+/// `_of_rows`: the finding as these rows alone say it.
+fn of_rows(finding: &Value, rows: &[&Value], scan: &Value) -> Map<String, Value> {
+    let mut out: Map<String, Value> = finding.as_object().unwrap().iter().filter(|(k, _)| !FROM_ROWS.contains(&k.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect();
+    let places: BTreeSet<String> = rows.iter().map(|r| place(r)).collect();
+    let used: Vec<&&Value> = rows.iter().filter(|r| !matches!(r.get("evidence_kind").and_then(Value::as_str), Some("comment" | "ban"))).collect();
+    let state = |s: &str| used.iter().filter(|r| r.get("build_state").and_then(Value::as_str).unwrap_or("active") == s).count();
+    if state("conditional") + state("off") > 0 {
+        out.insert("build_states".into(), json!({"active": state("active"), "conditional": state("conditional"), "off": state("off")}));
+    }
+    let providers: BTreeSet<String> = rows.iter().filter(|r| truthy(r.get("provider"))).map(|r| py_str(&r["provider"])).collect();
+    if !providers.is_empty() {
+        out.insert("providers".into(), json!(providers));
+    }
+    let mut pins: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for r in rows.iter().filter(|r| truthy(r.get("provider_pin"))) {
+        let pin = &r["provider_pin"];
+        pins.entry(py_str(&r["provider"])).or_default().insert(format!("{} ({})", py_str(&pin["version"]), py_str(&pin["pinned_in"])));
+    }
+    let pins: Map<String, Value> = pins.into_iter().filter(|(_, said)| said.len() == 1).map(|(k, said)| (k, json!(said.first()))).collect();
+    if !pins.is_empty() {
+        out.insert("provider_pins".into(), Value::Object(pins));
+    }
+    let listed = |v: Option<&Value>| -> Vec<String> { v.and_then(Value::as_array).into_iter().flatten().map(py_str).collect() };
+    let mut keep = |key: &str, values: Vec<String>| {
+        if !values.is_empty() {
+            out.insert(key.into(), json!(values));
+        }
+    };
+    let fips: BTreeSet<String> = rows.iter().flat_map(|r| listed(r.get("fips_provider_configured_in"))).collect();
+    keep("fips_provider_configured_in", listed(finding.get("fips_provider_configured_in")).into_iter().filter(|p| fips.contains(p)).collect());
+    if truthy(finding.get("not_negotiable_by")) {
+        let images: BTreeSet<String> = scan["evidence"]
+            .get("library_support")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|s| truthy(s.get("not_negotiable")) && listed(s.get("group_places")).iter().any(|p| places.contains(p)))
+            .map(|s| format!("{} ({})", py_str(&s["image"]), place(s)))
+            .collect();
+        keep("not_negotiable_by", images.into_iter().collect());
+    }
+    keep("fallback_beside_hybrid", listed(finding.get("fallback_beside_hybrid")).into_iter().filter(|p| places.contains(p)).collect());
+    let alone: BTreeSet<String> = rows.iter().filter(|r| truthy(r.get("standalone_pqc"))).map(|r| place(r)).collect();
+    keep("standalone_pqc", alone.into_iter().collect());
+    if !used.is_empty() && used.iter().all(|r| r.get("evidence_kind").and_then(Value::as_str) == Some("identifier")) {
+        out.insert("identifier_only".into(), json!(true));
+    }
+    if !used.is_empty() && used.iter().all(|r| truthy(r.get("verified_after"))) {
+        out.insert("verified_after_only".into(), json!(true));
+    }
+    out
 }
 
 /// `_parameter`
@@ -506,7 +609,7 @@ fn size_and_status(family: &str, finding: &Value, sizes: &[i64], curve: Option<&
 type ByParameter<'a> = BTreeMap<String, (Map<String, Value>, Vec<&'a Value>)>;
 
 /// `_parameter_components`
-fn parameter_components(family: &str, finding: &Value, by_parameter: &ByParameter, family_by_ref: &mut HashMap<String, String>) -> Vec<Value> {
+fn parameter_components(family: &str, finding: &Value, by_parameter: &ByParameter, family_by_ref: &mut HashMap<String, String>, scan: &Value, beside: bool) -> Vec<Value> {
     let mut labels: Vec<&String> = by_parameter.keys().collect();
     labels.sort_by(|a, b| {
         let ka = by_parameter[*a].0.get("key_size").and_then(Value::as_i64).unwrap_or(0);
@@ -546,6 +649,13 @@ fn parameter_components(family: &str, finding: &Value, by_parameter: &ByParamete
             }
         }
         props.extend(size_and_status(family, finding, &sizes, fields.get("curve").and_then(Value::as_str)));
+        let mut said = of_rows(finding, items, scan);
+        if beside {
+            // The family's own component is written, and counts the states of all.
+            said.shift_remove("build_states");
+            said.shift_remove("not_built_by_default");
+        }
+        props.extend(finding_properties(&Value::Object(said)));
         let mut c = Map::new();
         c.insert("type".into(), json!("cryptographic-asset"));
         c.insert("bom-ref".into(), json!(ref_("crypto", &name)));
@@ -636,7 +746,7 @@ fn key_components(scan: &Value, components: &[Value], family_by_ref: &HashMap<St
         c.insert("bom-ref".into(), json!(r));
         c.insert("name".into(), json!(name));
         c.insert("cryptoProperties".into(), json!({"assetType": "related-crypto-material", "relatedCryptoMaterialProperties": rcm}));
-        c.insert("evidence".into(), json!({"occurrences": [{"location": k["path"], "line": k["line"], "additionalContext": ctx}]}));
+        c.insert("evidence".into(), json!({"occurrences": [occurrence_with(k, json!(ctx))]}));
         if !props.is_empty() {
             c.insert("properties".into(), json!(props));
         }
@@ -860,46 +970,20 @@ fn where_key(path: &Value, line: Option<&Value>) -> (String, String) {
     (py_str(path), line.map(|l| dumps(l, true, false)).unwrap_or_else(|| "null".into()))
 }
 
-/// `_confidence_properties`
-fn confidence_properties(components: &mut [Value], scan: &Value, family_of: &HashMap<String, String>, family_by_ref: &HashMap<String, String>) {
-    type At = HashMap<(String, String), Vec<(String, String)>>;
-    let (mut at, mut kinds_at, mut roles_at, mut operations_at, mut orders_at): (At, At, At, At, At) = Default::default();
-    let mut curve_basis_at: HashMap<(String, String), String> = HashMap::new();
-    let mut wraps_at: HashMap<(String, String), Value> = HashMap::new();
-    // Row 991 (qrp-mcp 0.61.0): the preprocessor state of a row and its deciding directive.
-    let mut states_at: HashMap<(String, String), Vec<(String, Value, Value)>> = HashMap::new();
+/// `_confidence_properties`: each occurrence's entry is read from its own row (row 1043); one made
+/// from no one row (a hybrid, a DRBG) takes what the rows on its line say.
+fn confidence_properties(components: &mut [Value], scan: &Value, family_by_ref: &HashMap<String, String>) {
+    let mut levels_at: HashMap<(String, String), Vec<String>> = HashMap::new();
+    let mut kinds_at: HashMap<(String, String), BTreeSet<String>> = HashMap::new();
+    let kind_of = |item: &Value| ["evidence_kind", "basis"].iter().find_map(|k| item.get(*k).filter(|v| truthy(Some(v)))).map(py_str);
     for items in scan["evidence"].as_object().unwrap().values() {
-        for item in items.as_array().into_iter().flatten() {
-            if !item.is_object() || item.get("line").is_none() {
-                continue;
-            }
-            let name = baseline_family(item);
-            let fam = family_of.get(&name).cloned().unwrap_or(name.clone());
+        for item in items.as_array().into_iter().flatten().filter(|i| i.is_object() && i.get("line").is_some()) {
             let w = where_key(&item["path"], item.get("line"));
-            if let Some(r @ ("signature" | "key_establishment" | "undetermined")) = item.get("role").and_then(Value::as_str) {
-                roles_at.entry(w.clone()).or_default().push((fam.clone(), r.into()));
-            }
-            if let Some(op @ ("sign" | "verify" | "encrypt" | "decrypt" | "keygen" | "encapsulate" | "decapsulate")) = item.get("operation").and_then(Value::as_str) {
-                operations_at.entry(w.clone()).or_default().push((fam.clone(), op.into()));
-            }
-            if truthy(item.get("curve_basis")) {
-                curve_basis_at.insert(w.clone(), py_str(&item["curve_basis"]));
-            }
-            if item.get("wraps").is_some_and(Value::is_object) && fam == "RSA" {
-                wraps_at.insert(w.clone(), item["wraps"].clone());
-            }
-            if truthy(item.get("build_state")) {
-                states_at.entry(w.clone()).or_default().push((fam.clone(), item["build_state"].clone(), item.get("build_gate").cloned().unwrap_or(Value::Null)));
-            }
-            if truthy(item.get("order")) {
-                orders_at.entry(w.clone()).or_default().push((fam.clone(), order_text(&item["order"])));
-            }
-            let kind = if truthy(item.get("evidence_kind")) { item.get("evidence_kind") } else { item.get("basis") };
-            if truthy(kind) {
-                kinds_at.entry(w.clone()).or_default().push((fam.clone(), py_str(kind.unwrap())));
-            }
             if truthy(item.get("confidence")) {
-                at.entry(w).or_default().push((fam, py_str(&item["confidence"])));
+                levels_at.entry(w.clone()).or_default().push(py_str(&item["confidence"]));
+            }
+            if let Some(kind) = kind_of(item) {
+                kinds_at.entry(w).or_default().insert(kind);
             }
         }
     }
@@ -912,89 +996,66 @@ fn confidence_properties(components: &mut [Value], scan: &Value, family_of: &Has
             continue;
         }
         let own = family_by_ref.get(s(&component["bom-ref"])).cloned().unwrap_or_else(|| py_str(&component["name"]));
-        let mut graded: HashMap<(String, String), (String, String)> = HashMap::new();
+        let nothing = json!({});
+        let rows: Vec<&Value> = occurrences.iter().map(|o| o.get("_row").unwrap_or(&nothing)).collect();
+        let props = component.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap();
+        let mut say = |name: &str, values: Vec<Value>, ascii: bool| props.push(prop(name, dumps(&json!(values), ascii, false)));
         let (mut levels, mut kinds) = (vec![], vec![]);
         for o in &occurrences {
-            let w = where_key(&o["location"], o.get("line"));
-            let g = graded.entry(w.clone()).or_insert_with(|| {
-                let rows = at.get(&w).cloned().unwrap_or_default();
-                let mut mine: Vec<String> = rows.iter().filter(|(n, _)| *n == own).map(|(_, l)| l.clone()).collect();
-                if mine.is_empty() {
-                    mine = rows.iter().map(|(_, l)| l.clone()).collect();
+            let (level, kind) = match o.get("_row") {
+                Some(row) => (row.get("confidence").filter(|v| truthy(Some(v))).map(py_str), kind_of(row)),
+                None => {
+                    let w = where_key(&o["location"], o.get("line"));
+                    (
+                        levels_at.get(&w).and_then(|l| l.iter().min_by_key(|l| level_rank(l)).cloned()),
+                        kinds_at.get(&w).map(|k| k.iter().cloned().collect::<Vec<_>>().join("+")),
+                    )
                 }
-                let said = kinds_at.get(&w).cloned().unwrap_or_default();
-                let mut mk: BTreeSet<String> = said.iter().filter(|(n, _)| *n == own).map(|(_, k)| k.clone()).collect();
-                if mk.is_empty() {
-                    mk = said.iter().map(|(_, k)| k.clone()).collect();
-                }
-                let level = mine.iter().min_by_key(|l| level_rank(l)).cloned().unwrap_or_else(|| "unknown".into());
-                let k = mk.into_iter().collect::<Vec<_>>().join("+");
-                (level, if k.is_empty() { "not graded".into() } else { k })
-            });
-            levels.push(json!(g.0));
-            kinds.push(json!(g.1));
+            };
+            levels.push(json!(level.unwrap_or_else(|| "unknown".into())));
+            kinds.push(json!(kind.unwrap_or_else(|| "not graded".into())));
         }
-        let props = component.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap();
-        props.push(prop("confidence", dumps(&json!(levels), true, false)));
-        props.push(prop("evidence_kind", dumps(&json!(kinds), true, false)));
-        let joined = |table: &At, w: &(String, String)| -> String {
-            table.get(w).map(|v| v.iter().filter(|(n, _)| *n == own).map(|(_, x)| x.clone()).collect::<BTreeSet<_>>().into_iter().collect::<Vec<_>>().join("+")).unwrap_or_default()
+        say("confidence", levels, true);
+        say("evidence_kind", kinds, true);
+        let one_of = |key: &str, known: &[&str]| -> Vec<Value> {
+            rows.iter().map(|r| json!(r.get(key).and_then(Value::as_str).filter(|v| known.contains(v)).unwrap_or("not read"))).collect()
         };
         if role_families.contains(&own.as_str()) {
-            let roles: Vec<Value> = occurrences
-                .iter()
-                .map(|o| {
-                    let j = joined(&roles_at, &where_key(&o["location"], o.get("line")));
-                    json!(if j.is_empty() { "not read".to_string() } else { j })
-                })
-                .collect();
-            props.push(prop("role", dumps(&json!(roles), true, false)));
+            say("role", one_of("role", &["signature", "key_establishment", "undetermined"]), true);
         }
         if op_families.contains(&own.as_str()) || in_list("pq_operation_families", &own) {
-            let ops: Vec<Value> = occurrences
-                .iter()
-                .map(|o| {
-                    let j = joined(&operations_at, &where_key(&o["location"], o.get("line")));
-                    json!(if j.is_empty() { "not read".to_string() } else { j })
-                })
-                .collect();
-            props.push(prop("operation", dumps(&json!(ops), true, false)));
+            say("operation", one_of("operation", &["sign", "verify", "encrypt", "decrypt", "keygen", "encapsulate", "decapsulate"]), true);
         }
-        if own == "RSA" && occurrences.iter().any(|o| wraps_at.contains_key(&where_key(&o["location"], o.get("line")))) {
-            let v: Vec<Value> = occurrences.iter().map(|o| wraps_at.get(&where_key(&o["location"], o.get("line"))).cloned().unwrap_or(Value::Null)).collect();
-            props.push(prop("wraps", dumps(&json!(v), false, false)));
+        let wraps: Vec<Value> = rows.iter().map(|r| r.get("wraps").filter(|w| w.is_object()).cloned().unwrap_or(Value::Null)).collect();
+        if own == "RSA" && wraps.iter().any(|w| !w.is_null()) {
+            say("wraps", wraps, false);
         }
-        if occurrences.iter().any(|o| curve_basis_at.contains_key(&where_key(&o["location"], o.get("line")))) {
-            let v: Vec<Value> = occurrences
-                .iter()
-                .map(|o| json!(curve_basis_at.get(&where_key(&o["location"], o.get("line"))).cloned().unwrap_or_else(|| "read from the file".into())))
-                .collect();
-            props.push(prop("curve_basis", dumps(&json!(v), true, false)));
+        if rows.iter().any(|r| truthy(r.get("curve_basis"))) {
+            say("curve_basis", rows.iter().map(|r| r.get("curve_basis").filter(|v| truthy(Some(v))).cloned().unwrap_or(json!("read from the file"))).collect(), true);
         }
         // Row 991: one state per occurrence where any is not active ("not evaluated" outside the pass).
-        let (mut states, mut gates): (Vec<Value>, Vec<Value>) = (vec![], vec![]);
-        for o in occurrences.iter() {
-            let said = states_at.get(&where_key(&o["location"], o.get("line"))).cloned().unwrap_or_default();
-            let mine: Vec<&(String, Value, Value)> = said.iter().filter(|x| x.0 == own).collect();
-            let pick = mine.first().copied().or(said.first());
-            states.push(pick.map(|x| x.1.clone()).unwrap_or_else(|| json!("not evaluated")));
-            gates.push(pick.map(|x| x.2.clone()).unwrap_or(Value::Null));
-        }
+        let states: Vec<Value> = rows.iter().map(|r| r.get("build_state").filter(|v| truthy(Some(v))).cloned().unwrap_or(json!("not evaluated"))).collect();
         if states.iter().any(|s| *s != "active" && *s != "not evaluated") {
-            props.push(prop("build_state", dumps(&json!(states), true, false)));
+            say("build_state", states, true);
+            let gates: Vec<Value> = rows.iter().map(|r| r.get("build_gate").cloned().unwrap_or(Value::Null)).collect();
             if gates.iter().any(|g| truthy(Some(g))) {
-                props.push(prop("build_gate", dumps(&json!(gates), false, false)));
+                say("build_gate", gates, false);
             }
         }
         if own == "ML-KEM" {
-            let v: Vec<Value> = occurrences
-                .iter()
-                .map(|o| {
-                    let said: Vec<String> = orders_at.get(&where_key(&o["location"], o.get("line"))).map(|v| v.iter().filter(|(n, _)| *n == own).map(|(_, x)| x.clone()).collect()).unwrap_or_default();
-                    json!(said.first().cloned().unwrap_or_else(|| "seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established".into()))
-                })
-                .collect();
-            props.push(prop("negotiation", dumps(&json!(v), true, false)));
+            say(
+                "negotiation",
+                rows.iter()
+                    .map(|r| {
+                        json!(if truthy(r.get("order")) {
+                            order_text(&r["order"])
+                        } else {
+                            "seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established".into()
+                        })
+                    })
+                    .collect(),
+                true,
+            );
         }
     }
 }
@@ -1013,6 +1074,9 @@ fn reached_properties(components: &mut [Value], scan: &Value) {
     for c in components.iter_mut() {
         let mut found = Map::new();
         for o in c.pointer("/evidence/occurrences").and_then(Value::as_array).into_iter().flatten() {
+            if o.get("_row").is_some_and(|r| !truthy(r.get("reached_from"))) {
+                continue;
+            }
             if let Some(r) = reached.get(&where_key(&o["location"], o.get("line"))) {
                 found.insert(format!("{}:{}", py_str(&o["location"]), py_str(&o["line"])), r.clone());
             }
@@ -1333,7 +1397,6 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
     }
     let fixed_size_family = |f: &str| fixed_size(f).is_some();
-    let carried: BTreeSet<&str> = t()["carried"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
 
     let mut components: Vec<Value> = vec![];
     let mut family_by_ref: HashMap<String, String> = HashMap::new();
@@ -1395,60 +1458,41 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             }
         }
         props.extend(size_and_status(family, finding, &family_sizes, None));
-        if truthy(finding.get("not_enabled")) {
-            props.push(prop("not_enabled", py_str(&finding["not_enabled"]["basis"])));
-        }
-        // Row 991 (qrp-mcp 0.61.0): the family's rows by preprocessor state, and why it is not counted.
-        if truthy(finding.get("build_states")) {
-            props.push(prop("build_states", dumps(&finding["build_states"], true, false)));
-        }
-        if truthy(finding.get("not_built_by_default")) {
-            props.push(prop("not_built_by_default", py_str(&finding["not_built_by_default"])));
-        }
-        for (k, flag) in [("identifier_only", true), ("named_without_a_call", true), ("verified_after_only", true)] {
-            if truthy(finding.get(k)) && flag {
-                props.push(prop(k, "true"));
+        // Row 1043: beside its variants, the family's own component says what the rows left to it say;
+        // the count of states is the family's (row 991), and so is a fallback's place no variant has.
+        let rest: Vec<&Value> = located.iter().copied().filter(|i| !routed.contains(&(*i as *const Value)) && family_of_item(&family_of, i) == Some(family)).collect();
+        if by_parameter.is_empty() {
+            props.extend(finding_properties(finding));
+        } else {
+            let mut said = of_rows(finding, &rest, scan);
+            if truthy(finding.get("build_states")) {
+                said.insert("build_states".into(), finding["build_states"].clone());
             }
-        }
-        if truthy(finding.get("classification_if_used")) {
-            props.push(prop("classification_if_used", py_str(&finding["classification_if_used"])));
-        }
-        if truthy(finding.get("providers")) {
-            props.push(prop("providers", dumps(&finding["providers"], false, false)));
-            props.push(prop("provider_validation", s(&t()["provider_validation"])));
-        }
-        if truthy(finding.get("provider_pins")) {
-            props.push(prop("provider_pins", dumps(&finding["provider_pins"], false, false)));
-        }
-        if truthy(finding.get("fips_provider_configured_in")) {
-            let places: Vec<String> = finding["fips_provider_configured_in"].as_array().unwrap().iter().map(py_str).collect();
-            props.push(prop(
-                "provider_configuration",
-                format!("FIPS provider activated in {}; whether the process running this code loads that configuration is not in the files", places.join(", ")),
-            ));
-        }
-        for k in ["not_negotiable_by", "fallback_beside_hybrid", "standalone_pqc"] {
-            if truthy(finding.get(k)) {
-                props.push(prop(k, dumps(&finding[k], false, false)));
+            let theirs: BTreeSet<String> = by_parameter.values().flat_map(|(_, items)| items.iter().map(|i| place(i))).collect();
+            let alone: Vec<&Value> = finding.get("fallback_beside_hybrid").and_then(Value::as_array).into_iter().flatten().filter(|p| !theirs.contains(s(p))).collect();
+            if !alone.is_empty() {
+                said.insert("fallback_beside_hybrid".into(), json!(alone));
             }
+            props.extend(finding_properties(&Value::Object(said)));
         }
-        let not_routed: Vec<&Value> = located.iter().copied().filter(|i| !routed.contains(&(*i as *const Value))).collect();
         // Row 977 (qrp-mcp 0.60.0, changed default): a row that names and does not use is not an
         // occurrence; it is named in `qrp:named_not_used`.
-        let occurrences: Vec<Value> = not_routed
-            .iter()
-            .filter(|i| family_of_item(&family_of, i) == Some(family) && i.get("evidence_kind").and_then(Value::as_str) != Some("comment"))
-            .map(|i| occurrence(i))
-            .collect();
-        let mut children = parameter_components(family, finding, &by_parameter, &mut family_by_ref);
-        let named_only = named_not_used(&located, family, &family_of);
-        if !children.is_empty() && occurrences.is_empty() && !signed_unsized.contains(family) {
-            let carry: Vec<Value> = props.iter().filter(|p| carried.contains(s(&p["name"]))).cloned().collect();
-            for child in children.iter_mut() {
-                child["properties"].as_array_mut().unwrap().extend(carry.iter().cloned());
-            }
-            if let Some(p) = &named_only {
-                children[0]["properties"].as_array_mut().unwrap().push(p.clone());
+        let occurrences: Vec<Value> = rest.iter().filter(|i| i.get("evidence_kind").and_then(Value::as_str) != Some("comment")).map(|i| occurrence(i)).collect();
+        let beside = !occurrences.is_empty() || signed_unsized.contains(family);
+        let mut children = parameter_components(family, finding, &by_parameter, &mut family_by_ref, scan, beside);
+        let named_only = named_not_used(&located, family, &family_of, None);
+        if !children.is_empty() && !beside {
+            // A row that names and does not use goes to the variant it names, else to the first.
+            let labels: Vec<String> = children.iter().map(|c| s(&c["name"])[family.len() + 1..].to_string()).collect();
+            for (n, child) in children.iter_mut().enumerate() {
+                let theirs: Vec<&Value> = located
+                    .iter()
+                    .copied()
+                    .filter(|i| parameter(i).and_then(|(l, _)| labels.iter().position(|x| *x == l)).unwrap_or(0) == n)
+                    .collect();
+                if let Some(p) = named_not_used(&theirs, family, &family_of, Some(&labels[n])) {
+                    child["properties"].as_array_mut().unwrap().push(p);
+                }
             }
             components.extend(children);
             continue;
@@ -1465,7 +1509,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         if !occurrences.is_empty() {
             c.insert("evidence".into(), json!({"occurrences": occurrences}));
         }
-        let mine: Vec<&&Value> = located.iter().filter(|i| family_of_item(&family_of, i) == Some(family)).collect();
+        let mine: Vec<&Value> = if rest.is_empty() { located.iter().copied().filter(|i| family_of_item(&family_of, i) == Some(family)).collect() } else { rest };
         if !mine.is_empty() && mine.iter().all(|i| truthy(i.get("in_test_code"))) {
             c.insert("scope".into(), json!("excluded"));
         }
@@ -1576,7 +1620,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         if let Some(v) = version.as_ref().filter(|v| !v.is_empty()) {
             pp.insert("version".into(), json!(v));
         }
-        let occurrences: Vec<Value> = group.iter().map(|a| json!({"location": a["path"], "line": a["line"], "additionalContext": a.get("excerpt").cloned().unwrap_or(json!(""))})).collect();
+        let occurrences: Vec<Value> = group.iter().map(|a| occurrence_with(a, a.get("excerpt").cloned().unwrap_or(json!("")))).collect();
         components.push(json!({
             "type": "cryptographic-asset",
             "bom-ref": ref_("protocol", &refname),
@@ -1664,7 +1708,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
         components.push(json!({
             "type": "container", "bom-ref": ref_("image", &image), "name": image, "properties": props,
-            "evidence": {"occurrences": group.iter().map(|g| json!({"location": g["path"], "line": g["line"], "additionalContext": g["description"]})).collect::<Vec<_>>()},
+            "evidence": {"occurrences": group.iter().map(|g| occurrence_with(g, g["description"].clone())).collect::<Vec<_>>()},
         }));
     }
     // SSH and IKE key exchange offered alone.
@@ -1699,7 +1743,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             "name": format!("EC key on {} with private scalar {}", py_str(&g["curve"]), py_str(&g["scalar"])),
             "cryptoProperties": {"assetType": "related-crypto-material", "relatedCryptoMaterialProperties": {"type": "public-key"}},
             "properties": [prop("basis", py_str(&g["basis"])), prop("curve", py_str(&g["curve"])), prop("scalar", py_str(&g["scalar"])), prop("bound", py_str(&g["bound"]))],
-            "evidence": {"occurrences": group.iter().map(|x| json!({"location": x["path"], "line": x["line"], "additionalContext": x["description"]})).collect::<Vec<_>>()},
+            "evidence": {"occurrences": group.iter().map(|x| occurrence_with(x, x["description"].clone())).collect::<Vec<_>>()},
         });
         excluded_if_all_test(&mut c, &group);
         components.push(c);
@@ -1818,10 +1862,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         c.insert("properties".into(), json!(props));
         c.insert(
             "evidence".into(),
-            json!({"occurrences": group.iter().map(|d| json!({
-                "location": d["path"], "line": d["line"],
-                "additionalContext": format!("{}{}", py_str(&d["description"]), if truthy(d.get("imported")) { format!(" [{}]", py_str(&d["imported"])) } else { String::new() }),
-            })).collect::<Vec<_>>()}),
+            json!({"occurrences": group.iter().map(|d| occurrence_with(d, json!(format!("{}{}", py_str(&d["description"]), if truthy(d.get("imported")) { format!(" [{}]", py_str(&d["imported"])) } else { String::new() })))).collect::<Vec<_>>()}),
         );
         components.push(Value::Object(c));
     }
@@ -1888,8 +1929,13 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
             json!({"type": "file", "bom-ref": format!("file:{p}"), "name": p, "hashes": [{"alg": "SHA-256", "content": digests[p]}], "properties": props})
         })
         .collect();
-    confidence_properties(&mut components, scan, &family_of, &family_by_ref);
+    confidence_properties(&mut components, scan, &family_by_ref);
     reached_properties(&mut components, scan);
+    for c in components.iter_mut() {
+        for o in c.pointer_mut("/evidence/occurrences").and_then(Value::as_array_mut).into_iter().flatten() {
+            o.as_object_mut().unwrap().shift_remove("_row");
+        }
+    }
 
     let control_held = truthy(coverage.pointer("/claims/control").and_then(|c| c.get("held")));
     let mut unread = scope["files_not_examined"].as_i64().unwrap_or(0)

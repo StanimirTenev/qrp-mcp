@@ -1,0 +1,71 @@
+"""Batch 0.63.0, rows 1043, 1027, 1028 and 1030: what the CBOM says of what the scan knows. The
+trees, shared by test_batch063v.py and the Rust twin (crates/qrpscan/src/tests063v.rs).
+
+`python tests/_cases_063v.py` (PYTHONPATH=src) writes crates/qrpscan/tests/fixtures/cbom063v.json:
+the trees with the components, dependencies and compositions Python writes for them."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+FIXTURE = Path(__file__).parent.parent / "crates" / "qrpscan" / "tests" / "fixtures" / "cbom063v.json"
+
+NODE_768 = "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n"
+GO_1024 = 'package p\nimport "crypto/mlkem"\nvar k, _ = mlkem.GenerateKey1024()\n'
+PY_RSA = ("from cryptography.hazmat.primitives.asymmetric import rsa\n"
+          "k = rsa.generate_private_key(public_exponent=65537, key_size={})\n")
+GO_RSA = 'package p\nimport ("crypto/rsa"; "crypto/rand")\nvar k, _ = rsa.GenerateKey(rand.Reader, {})\n'
+
+TREES: dict[str, dict[str, str]] = {
+    # -- 1043
+    "node_and_go": {"pqc2.js": NODE_768, "pqc4.go": GO_1024},
+    "go_and_node": {"a.go": GO_1024, "b.js": NODE_768},
+    "one_file_two_variants": {"a.go": GO_1024 + "var m, _ = mlkem.GenerateKey768()\n"},
+    "one_variant_two_providers": {
+        "a.go": GO_1024.replace("1024", "768"),
+        "b.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\npk, sk = generate_keypair()\n"},
+    "one_line_two_variants": {"a.go": GO_1024.replace("var k,", "var mlkem768_key,")},
+    "beside_the_family": {"a.js": "const { ml_kem } = require('mlkem');\n", "b.go": GO_1024,
+                          "c.js": NODE_768},
+    "rsa_sizes": {"requirements.txt": "cryptography==47.0.0\n", "a.py": PY_RSA.format(2048),
+                  "b.go": GO_RSA.format(4096)},
+    "named_and_not_used": {"a.go": GO_1024 + "// ML-KEM-1024 replaced ML-KEM-768\n"
+                                             "// ML-KEM is new here\n",
+                           "b.js": NODE_768 + "// ML-KEM-768 only for a test\n"},
+    "fallback_by_curve": {"a.conf": "ssl_ecdh_curve X25519MLKEM768:secp256r1;\n",
+                          "b.conf": "ssl_ecdh_curve X25519MLKEM768:secp384r1;\n"},
+    "test_code_beside": {"a.py": PY_RSA.format(2048),
+                         "tests/test_a.py": "from Crypto.PublicKey import RSA\nk = RSA.import_key(open(p).read())\n"},
+}
+
+
+def write(root: Path, files: dict[str, str]) -> Path:
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    return root
+
+
+def document(root: Path, name: str) -> dict:
+    from qrp_mcp import cyclonedx
+    from qrp_mcp.scan import scan_directory
+    return cyclonedx.build(scan_directory(write(root / name, TREES[name])))
+
+
+def answers() -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        documents = {name: document(Path(tmp), name) for name in TREES}
+    return {"trees": [{"name": name, "files": files,
+                       **{k: documents[name].get(k) for k in ("components", "dependencies",
+                                                              "compositions")}}
+                      for name, files in TREES.items()]}
+
+
+if __name__ == "__main__":
+    os.environ["QRP_ENGINE"] = "python"
+    sys.stdout.reconfigure(encoding="utf-8")
+    FIXTURE.write_text(json.dumps(answers(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
