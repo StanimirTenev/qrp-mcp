@@ -11,7 +11,7 @@ from typing import Any
 
 from .classifier import SIZED_FAMILIES
 from .detectors import in_test_code
-from .failon import is_use
+from .failon import is_built, is_use
 
 SHOWN = 20
 SAID = 3
@@ -27,6 +27,7 @@ def _undetermined(result: dict[str, Any]) -> list[str]:
                    for category in ("source_code", "iac") for i in result["evidence"].get(category) or []
                    if i.get("key_size") == "undetermined" and i.get("algorithm") in SIZED_FAMILIES
                    and i.get("role") not in ("signature", "key_establishment") and is_use(i)
+                   and is_built(category, i)
                    and not i.get("in_test_code", in_test_code(i["path"]))
                    and i["path"] not in templates})
 

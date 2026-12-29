@@ -107,8 +107,10 @@ Both read the finished result, exit 1 and name the places on stderr (five) and i
 - `new`: a use of a finding that `--baseline` (or `baseline` in `.qrp.toml`) does not hold: weak as
   above, broken by a quantum computer, or a signing or public-key encryption command in a pipeline or
   script. A new post-quantum use does not trip it and is counted.
-- Neither counts a suppressed row, test code, a file read as a template, or a row that is not a use
-  (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.
+- Neither counts a suppressed row, test code, a file read as a template (`*.sample`, `*.example`,
+  `*.dist`, `*.template`, `*.tmpl`; a Jinja `*.j2` and a file in `templates/` hold what a deployment
+  runs, and count), a row no build holds (`build_state: off`: a line under `#if 0`; a key written
+  there still counts), or a row that is not a use (a comment, a ban, an identifier). `not_counted` says how many were set aside, and why.
 - A baseline says what it was made from (`scope`): the scanned directory's place in its repository
   and the configured excludes. With `--fail-on new`, a baseline that cannot be read, says no scope
   (written before 0.63.0), has another scope, or names no file of this tree is an error: exit 2.

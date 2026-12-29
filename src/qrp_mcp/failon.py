@@ -10,7 +10,8 @@ Both are read from the finished result; nothing is detected here.
          computer, or a signing or public-key encryption command in a pipeline or script.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
-use (a comment, a ban, an identifier, a row labelled `use: mention`). The block counts them, so the reader sees what was set
+use (a comment, a ban, an identifier, a row labelled `use: mention`), and a row no build holds
+(`build_state: off`: `#if 0`). The block counts them, so the reader sees what was set
 aside. A new post-quantum use does not trip `new` and is counted.
 
 A baseline that does not say its scope, or was written for another one, cannot answer `new`:
@@ -66,6 +67,12 @@ class Families:
 def is_use(item: dict[str, Any]) -> bool:
     return (item.get("evidence_kind") not in _NOT_USE and not item.get("banned")
             and item.get("use") != "mention")
+
+
+def is_built(category: str, item: dict[str, Any]) -> bool:
+    """False for a row under `#if 0`, of an `#undef X` or of a `#define X 0` (preproc.py): no build
+    holds it. A key in the text is in the tree whatever is built."""
+    return item.get("build_state") != "off" or category in ("embedded_keys", "weak_keys")
 
 
 def why_weak(category: str, item: dict[str, Any], families: Families) -> str | None:
@@ -161,7 +168,7 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
     for value in [v for v in VALUES if v in values]:
         why = why_weak if value == "weak" else why_counts_as_new
         places: dict[tuple[str, int, str], dict[str, Any]] = {}
-        aside = {"suppressed": 0, "test_code": 0, "template": 0, "mention": 0}
+        aside = {"suppressed": 0, "test_code": 0, "template": 0, "mention": 0, "not_built": 0}
         if value == "new":
             aside["post_quantum"] = 0
 
@@ -183,6 +190,9 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
                         aside["mention"] += 1
                     continue
                 because = why(category, item, families)
+                if because is not None and not is_built(category, item):
+                    aside["not_built"] += 1
+                    continue
                 if because is None:
                     if value == "new" and category in ("source_code", "iac") and str(
                             (families.of(item) or {}).get("classification")).startswith("pqc_"):

@@ -624,6 +624,14 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     };
     r.content_parts.push(format!("{rel_path}\0{digest}"));
     r.file_digests.push((rel_path.clone(), digest, digest_lf));
+    // B1 M8: bytes that are no text gave nothing, and were counted as read. A key, a certificate
+    // and a property list are read from their bytes.
+    let as_bytes = peeked_key || c.is_certificate_file(&file) || name == "KEYS" || sfx == ".plist" || sfx == ".snk"
+        || c.openpgp_ext.contains(&sfx) || c.vboot_ext.contains(&sfx);
+    if !as_bytes && crate::text::not_text(&raw) {
+        r.unreadable.push(rel_path);
+        return;
+    }
     if let Some(report) = report_document(&raw) {
         r.reports.push(rel_path.clone());
         if report == SUPPLIER_DOCUMENT {

@@ -40,7 +40,7 @@ from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins
                      scan_ike_proposals, scan_protocols, scan_security_level, SECLEVEL_SETTING, upstream_hop, scan_ssh_kex, scan_static_rsa_kex,
                      scan_tls_groups,
                      scan_tls_listeners, static_rsa_positions, yaml_list_settings)
-from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source, key_body_follows, KEY_BLOCK_NOT_WHOLE,
+from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_private_keys, vboot_private_key, decode_text, embedded_material, is_certificate_file, is_undecoded, key_in_source, key_body_follows, not_text, KEY_BLOCK_NOT_WHOLE,
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
@@ -3169,7 +3169,10 @@ def iter_repo_files(repo_path: Path, excluded_counter: dict[str, int] | None = N
                 continue
             try:
                 regular = path.is_file()
-                broken = not regular and (path.is_symlink() or not path.exists())
+                # A file a checkout or an archive named `con.py` or `nul.py` opens the device on
+                # Windows: it is in the folder and cannot be read (B1 M9).
+                broken = not regular and (path.is_symlink() or not path.exists()
+                                          or path.is_char_device())
             except OSError:
                 # Listed but not stat-able: a directory that can be read but not entered.
                 regular, broken = False, True
@@ -9772,6 +9775,9 @@ _SAMPLE_KEPT = ("unreadable", "reports", "declarations", "undecoded", "content_p
                 "material_problems", *_READING_COUNTS, "file_digests", "file_digests_lf")
 
 
+_READ_AS_BYTES = {".plist", ".snk", *openpgp.KEY_EXTENSIONS, *VBOOT_KEY_EXTENSIONS}
+
+
 def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: set[Path],
               config_excludes: list[str] | None) -> None:
     """One file of the walk. An error while it is read costs that file, never the others (S5): it
@@ -9979,6 +9985,12 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     # on both; a file without a CR is its raw digest.
     file_digests_lf[rel_path] = (hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
                                  if b"\r\n" in raw else digest)
+    # B1 M8: bytes that are no text gave nothing, and were counted as read. A key, a certificate
+    # and a property list are read from their bytes.
+    if not (peeked_key or is_certificate_file(path) or path.name == "KEYS"
+            or pathname.suffix(path).lower() in _READ_AS_BYTES) and not_text(raw):
+        unreadable.append(rel_path)
+        return
     report = report_document(raw)
     if report:
         # Named under its own reason in the coverage block (row 144), never matched.

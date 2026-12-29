@@ -76,7 +76,7 @@ def _weak(result: dict[str, Any]):
     """Whether a row of this result is weak today, as --fail-on weak reads it."""
     from . import failon
     families = failon.Families(result)
-    return lambda category, item: bool(failon.is_use(item)
+    return lambda category, item: bool(failon.is_use(item) and failon.is_built(category, item)
                                        and failon.why_weak(category, item, families))
 
 

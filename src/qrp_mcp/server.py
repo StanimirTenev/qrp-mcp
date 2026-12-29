@@ -208,7 +208,7 @@ def scan_repo(
     call) and removes what nobody asked for. Pass `level="full"` when the line
     itself is the thing being examined.
     """
-    return _at_level(scan_directory(path, profile=profile, rust=True, symmetric=symmetric), level)
+    return _at_level(scan_directory(_folder(path), profile=profile, rust=True, symmetric=symmetric), level)
 
 
 @mcp.tool(annotations=_READ_ONLY)
@@ -305,7 +305,7 @@ def export_cbom(
     refused = subject.problem(subject_type, subject_identifier)
     if refused:
         raise Refused(refused)
-    return cyclonedx.build(_at_level(scan_directory(path, rust=True, symmetric=symmetric), level),
+    return cyclonedx.build(_at_level(scan_directory(_folder(path), rust=True, symmetric=symmetric), level),
                            subject_type, subject_identifier)
 
 
@@ -411,7 +411,7 @@ def run_self_seeded_control(
     as a statement about the tree's own cryptography: the denominator is what was planted,
     and the figure never makes `claims.control.held` true.
     """
-    return control.run(path, seed)
+    return control.run(_folder(path), seed)
 
 
 def _load_result(path: str) -> dict[str, Any]:
@@ -631,6 +631,22 @@ def _at_level(result: dict[str, Any], level: str) -> dict[str, Any]:
     return result
 
 
+def _folder(path: str) -> str:
+    """The path of a tool's argument. An empty one is not the folder the server runs in (B1 M4)."""
+    if not path.strip():
+        raise Refused("the path is empty; for the current directory say `.`")
+    return path
+
+
+def _no_blank(p: argparse.ArgumentParser, a: argparse.Namespace, *names: str) -> None:
+    """Refuse a path given as an empty string: a variable the pipeline did not set."""
+    for name in names:
+        given = getattr(a, name, None)
+        if given is not None and not given.strip():
+            what = name if name in ("path", "before", "after", "scan", "build_dir") else f"--{name.replace('_', '-')}"
+            p.error(f"{what} is empty" + ("; for the current directory say `.`" if name == "path" else ""))
+
+
 def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     """`qrp-mcp scan PATH --out FILE`: the same result as the scan_repo tool,
     written to a file the owner can inspect and send on. Nothing leaves the machine.
@@ -711,6 +727,7 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     p.add_argument("--write-baseline", metavar="FILE",
                    help="also write every occurrence of this run to FILE as a baseline")
     a = p.parse_args(argv)
+    _no_blank(p, a, "path", "out", "baseline", "write_baseline", "config")
     # A path or file name the console cannot encode must not fail the run after the
     # scan has finished.
     sys.stderr.reconfigure(errors="backslashreplace")
@@ -874,6 +891,7 @@ def control_to_file(argv: list[str]) -> int:
                         "same lines at the same places")
     p.add_argument("--out", metavar="FILE", help="write here instead of standard output")
     a = p.parse_args(argv)
+    _no_blank(p, a, "path", "out")
     sys.stderr.reconfigure(errors="backslashreplace")
     if not Path(a.path).expanduser().is_dir():
         p.error(f"not a directory: {a.path}")
@@ -896,6 +914,7 @@ def closure_to_file(argv: list[str]) -> int:
     p.add_argument("after", help="scan result from after the change")
     p.add_argument("--out", metavar="FILE", help="write here instead of standard output")
     a = p.parse_args(argv)
+    _no_blank(p, a, "before", "after", "out")
     sys.stderr.reconfigure(errors="backslashreplace")
     inputs, loaded = [], []
     for name in (a.before, a.after):
@@ -932,6 +951,7 @@ def mandate_check_to_file(argv: list[str]) -> int:
                         "by hash in any order (repeatable)")
     p.add_argument("--out", metavar="FILE", help="write here instead of standard output")
     a = p.parse_args(argv)
+    _no_blank(p, a, "out")
     for name in a.document:
         if not Path(name).expanduser().is_file():
             p.error(f"no file at {name}")
@@ -960,6 +980,7 @@ def build_gap_to_file(argv: list[str]) -> int:
     p.add_argument("build_dir", help="the build output: a publish folder, a Go binary's folder")
     p.add_argument("--out", metavar="FILE", help="write here instead of standard output")
     a = p.parse_args(argv)
+    _no_blank(p, a, "scan", "build_dir", "out")
     sys.stderr.reconfigure(errors="backslashreplace")
     scan_path, build_dir = Path(a.scan).expanduser(), Path(a.build_dir).expanduser()
     if not scan_path.is_file():

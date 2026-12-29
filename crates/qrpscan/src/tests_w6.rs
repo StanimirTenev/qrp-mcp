@@ -80,3 +80,28 @@ fn a_marker_leaves_the_line_as_it_was() {
         assert_eq!(words, left.split_whitespace().collect::<Vec<_>>(), "{line}");
     }
 }
+
+/// B1 M8: UTF-32, EBCDIC and bytes that are no text are named unreadable; UTF-16, a one-byte page and
+/// a script with a binary tail are read.
+#[test]
+fn bytes_that_are_no_text_are_not_read() {
+    let md5 = "import hashlib\nh = hashlib.md5(p)\n";
+    let wide = |n: usize| md5.bytes().flat_map(|b| std::iter::once(b).chain(std::iter::repeat_n(0, n))).collect::<Vec<u8>>();
+    // Letters above 0x80, the space 0x40, the line's end 0x25, as code page 037 writes them.
+    let ebcdic: Vec<u8> = md5.repeat(5).bytes().map(|b| match b { b' ' => 0x40, b'\n' => 0x25, b'a'..=b'z' => b + 0x20, _ => 0x4b }).collect();
+    let mut state = 1u32;
+    let noise: Vec<u8> = std::iter::repeat_with(|| { state = state.wrapping_mul(1_103_515_245).wrapping_add(12345); (state >> 16) as u8 }).take(3000).collect();
+    let files = [
+        ("a32.py", wide(3)),
+        ("b_ebcdic.py", ebcdic),
+        ("c_noise.py", noise.clone()),
+        ("d16.py", wide(1)),
+        ("e_latin.py", [md5.as_bytes(), b"# caf\xe9\n"].concat()),
+        ("f_cut.py", format!("#{}\n{md5}", "\u{436}".repeat(5000)).into_bytes()),
+        ("g_tail.py", [md5.repeat(200).as_bytes(), &noise].concat()),
+    ];
+    let doc = tree("bytes", &files);
+    assert_eq!(doc["unreadable_files"], serde_json::json!(["a32.py", "b_ebcdic.py", "c_noise.py"]));
+    let read: std::collections::BTreeSet<&str> = doc["evidence"]["source_code"].as_array().unwrap().iter().filter_map(|r| r["path"].as_str()).collect();
+    assert_eq!(read.into_iter().collect::<Vec<_>>(), ["d16.py", "e_latin.py", "f_cut.py", "g_tail.py"]);
+}

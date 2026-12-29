@@ -26,6 +26,38 @@ pub fn decode_text(raw: &[u8]) -> String {
     utf8_ignore(raw)
 }
 
+/// Whether the start of a file is no text decode_text can give (B1 M8; certificates.not_text).
+pub fn not_text(raw: &[u8]) -> bool {
+    if raw.starts_with(b"\xff\xfe\x00\x00") || raw.starts_with(b"\x00\x00\xfe\xff") {
+        return true;
+    }
+    let head = &raw[..raw.len().min(4096)];
+    if raw.starts_with(b"\xff\xfe") || raw.starts_with(b"\xfe\xff") || (head.is_ascii() && !head.contains(&0)) {
+        return false;
+    }
+    let count = |of: fn(u8) -> bool| head.iter().filter(|b| of(**b)).count();
+    let (len, pairs) = (head.len() as f64, (head.len() / 2) as f64);
+    let odd = head.iter().skip(1).step_by(2).filter(|b| **b == 0).count();
+    let even = head.iter().step_by(2).filter(|b| **b == 0).count();
+    if pairs >= 4.0 && odd.max(even) as f64 >= 0.1 * pairs && odd.min(even) == 0 {
+        return false; // UTF-16 without its mark
+    }
+    if (odd + even) as f64 >= 0.1 * len {
+        return true;
+    }
+    match std::str::from_utf8(head) {
+        Ok(_) => return false,
+        // A character the 4,096 bytes cut in two.
+        Err(e) if e.error_len().is_none() && raw.len() > 4096 => return false,
+        Err(_) => {}
+    }
+    if count(|b| b < 32 && !matches!(b, 9..=13 | 27)) as f64 >= 0.05 * len {
+        return true;
+    }
+    // EBCDIC: the letters lie above 0x80, the space is 0x40 and no line ends in 0x0A.
+    2 * count(|b| b >= 128) > head.len() && !head.contains(&b'\n') && count(|b| b == 0x40) > count(|b| b == 0x20)
+}
+
 fn utf8_ignore(raw: &[u8]) -> String {
     let mut out = String::with_capacity(raw.len());
     for chunk in raw.utf8_chunks() {
