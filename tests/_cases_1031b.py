@@ -3,6 +3,8 @@
 The classes that four rounds of blind judging found wrong. As in `_cases_1031.py` each case is one file:
 name -> (file name, text, the line looked at, the family, what `use` must be), and each shape that is no use has a twin
 where the same word, or its nearest neighbour, is a real use.
+A case named `..._unreadable` calls a function that the file neither imports from a library the scanner names nor
+defines: a function that nobody can read proves nothing, so it is `not_established` whatever its name says.
 Run as a script this writes the fixture, with the Python engine's answers."""
 
 from __future__ import annotations
@@ -35,27 +37,27 @@ def _java(body: str) -> str:
 CASES = {
     # -- a call whose name holds an operation's word and does none --------------------------------
     "log_c": ("a.c", _c('log_build_warn_hmac(log, WINPR_MD_MD5);'), 2, "MD5", M),
-    "log_c_twin": ("a.c", _c('winpr_HMAC_Init(ctx, WINPR_MD_MD5, key, len);'), 2, "MD5", U),
+    "log_c_twin_unreadable": ("a.c", _c('winpr_HMAC_Init(ctx, WINPR_MD_MD5, key, len);'), 2, "MD5", N),
     "export_c": ("a.c", _c('blob = ed25519_export_private_key(key);'), 2, "Ed25519", M),
-    "export_c_twin": ("a.c", _c('blob = ed25519_import_private_key(key);'), 2, "Ed25519", U),
+    "export_c_twin_unreadable": ("a.c", _c('blob = ed25519_import_private_key(key);'), 2, "Ed25519", N),
     "to_blob_c": ("a.c", _c('rc = pki_ed25519_signature_to_blob(sig);'), 2, "Ed25519", M),
-    "to_blob_c_twin": ("a.c", _c('rc = pki_ed25519_sign(key, sig, hash);'), 2, "Ed25519", U),
+    "to_blob_c_twin_unreadable": ("a.c", _c('rc = pki_ed25519_sign(key, sig, hash);'), 2, "Ed25519", N),
     "number_c": ("a.c", _c('secp256k1_scalar_from_u64(&r, v);', EC_C), 2, "ECDSA", M),
-    "number_c_twin": ("a.c", _c('secp256k1_ecdsa_sign(ctx, &r, m, k, 0, 0);'), 2, "ECDSA", U),
+    "number_c_twin_unreadable": ("a.c", _c('secp256k1_ecdsa_sign(ctx, &r, m, k, 0, 0);'), 2, "ECDSA", N),
     "convert_c": ("a.c", _c('secp256k1_ecdsa_signature_convert(&sig, in);'), 2, "ECDSA", M),
-    "convert_c_twin": ("a.c", _c('secp256k1_ecdsa_verify(ctx, &sig, m, pk);'), 2, "ECDSA", U),
+    "convert_c_twin_unreadable": ("a.c", _c('secp256k1_ecdsa_verify(ctx, &sig, m, pk);'), 2, "ECDSA", N),
     "neighbour_c": ("a.c", _c('secp256k1_xonly_pubkey_from_pubkey(ctx, &x, &p, pk);', EC_C), 2, "Schnorr", N),
-    "neighbour_c_twin": ("a.c", _c('secp256k1_ec_pubkey_create(ctx, pk, sk);', EC_C), 2, "ECDSA", U),
+    "neighbour_c_twin_unreadable": ("a.c", _c('secp256k1_ec_pubkey_create(ctx, pk, sk);', EC_C), 2, "ECDSA", N),
     "one_argument_verify_c": ("a.c", _c('SECP256K1_FE_VERIFY(r);', EC_C), 2, "ECDSA", N),
     "one_argument_verify_c_twin": ("a.c", _c('RSA_VERIFY(sig, digest, key);'), 2, "RSA", U),
     "bits_c": ("a.c", _c('n = rsa_keygen_min_bits(alg);'), 2, "RSA", M),
-    "bits_c_twin": ("a.c", _c('n = rsa_keygen(alg, bits);'), 2, "RSA", U),
+    "bits_c_twin_unreadable": ("a.c", _c('n = rsa_keygen(alg, bits);'), 2, "RSA", N),
     "padding_c": ("a.c", _c('p = parse_rsa_padding(arg);'), 2, "RSA", N),
-    "padding_c_twin": ("a.c", _c('p = parse_rsa_private_key(arg);'), 2, "RSA", U),
+    "padding_c_twin_unreadable": ("a.c", _c('p = parse_rsa_private_key(arg);'), 2, "RSA", N),
     "identifier_c": ("a.c", _c('o = rsa_hash_alg_oid(h);'), 2, "RSA", N),
-    "identifier_c_twin": ("a.c", _c('o = rsa_sign_oid(h, k);'), 2, "RSA", U),
+    "identifier_c_twin_unreadable": ("a.c", _c('o = rsa_sign_oid(h, k);'), 2, "RSA", N),
     "wrap_envelope_java": ("A.java", _java("byte[] b = wrapRsaPrivateKey(asn1);"), 3, "RSA", M),
-    "wrap_envelope_java_twin": ("A.java", _java("byte[] b = rsaWrap(contentKey, wrappingKey);"), 3, "RSA", U),
+    "wrap_envelope_java_twin_unreadable": ("A.java", _java("byte[] b = rsaWrap(contentKey, wrappingKey);"), 3, "RSA", N),
     "jwk_go": ("a.go", _go("jwk, err := fromRsaPublicKey(key)"), 4, "RSA", M),
     "jwk_go_twin": ("a.go", _go("k, err := x509.ParsePKCS1PrivateKey(der) // RSA\n\t_, _ = rsa.SignPSS(rand.Reader, k, h, d, nil)"), 5, "RSA", U),
     "own_table_go": ("a.go", _go('a := jwa.NewSignatureAlgorithm("ES256")'), 4, "ECDSA", N),
@@ -65,10 +67,10 @@ CASES = {
     "opens_a_list_c": ("a.c", "RSA_LIST_BEGIN(names)\n" + RSA_C, 1, "RSA", N),
     "opens_a_list_c_twin": ("a.c", _c("RSA_SIGN(ctx, digest, sig, key);"), 2, "RSA", U),
     "close_c": ("a.c", _c('rsa_key_close(k);'), 2, "RSA", M),
-    "close_c_twin": ("a.c", _c('rsa_key_generate(k);'), 2, "RSA", U),
+    "close_c_twin_unreadable": ("a.c", _c('rsa_key_generate(k);'), 2, "RSA", N),
     # -- a name for a call, a record, a table of names --------------------------------------------
     "macro_renames_c": ("a.h", "#define rsa_new(a, b) lib_rsa_new(a, b)\n", 1, "RSA", M),
-    "macro_renames_c_twin": ("a.h", "#define rsa_new(a) lib_rsa_generate(a, 2048, 65537)\n", 1, "RSA", U),
+    "macro_renames_c_twin_unreadable": ("a.h", "#define rsa_new(a) lib_rsa_generate(a, 2048, 65537)\n", 1, "RSA", N),
     "enum_table_c": ("a.c", 'ENUM_BEGIN(auth_names, AUTH_RSA, AUTH_DSS, "RSA signature", "DSS signature");\n' + RSA_C, 1, "RSA", M),
     "enum_table_c_twin": ("a.c", _c('k = EVP_PKEY_CTX_new_from_name(0, "RSA", 0);'), 2, "RSA", U),
     "record_c": ("a.c", "static const struct suite suites[] = {\n    { TLS_RSA_WITH_RC4_128_SHA, 16, 20, 1 },\n    { TLS_NULL, 0, 0, 0 },\n};\n", 2, "RSA", N),
@@ -76,7 +78,7 @@ CASES = {
     "member_of_a_table_c": ("a.c", _c('n = el[KEYEL_RSA_N].len;'), 2, "RSA", M),
     "member_of_a_table_c_twin": ("a.c", _c('n = RSA_private_encrypt(l, d, s, r, RSA_PKCS1_PADDING);'), 2, "RSA", U),
     "message_number_c": ("a.c", _c('packet_send(SSH2_MSG_KEX_ECDH_INIT);'), 2, "ECDH", M),
-    "message_number_c_twin": ("a.c", _c('ssh_ecdh_init(session);'), 2, "ECDH", U),
+    "message_number_c_twin_unreadable": ("a.c", _c('ssh_ecdh_init(session);'), 2, "ECDH", N),
     "size_c": ("a.c", "static unsigned char k[crypto_sign_ed25519_BYTES];\n", 1, "Ed25519", M),
     "size_c_twin": ("a.c", _c("crypto_sign_ed25519_detached(s, 0, m, n, sk);"), 2, "Ed25519", U),
     # -- the type of an object, a cast, an import --------------------------------------------------
@@ -89,7 +91,7 @@ CASES = {
     "new_go_twin": ("a.go", _go("err := dsa.GenerateKey(k, rand.Reader)"), 4, "DSA", U),
     "import_go": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n', 3, "ECDSA", M),
     "import_go_twin": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, ecdsa.Hash(h)) }\n\nvar k, _ = ecdsa.GenerateKey(c, r)\n', 7, "ECDSA", U),
-    "turbofish_rs": ("a.rs", "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n", 2, "Pairing", U),
+    "turbofish_rs_unreadable": ("a.rs", "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n", 2, "Pairing", N),
     "turbofish_rs_twin": ("a.rs", "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n", 1, "Pairing", M),
     "carried_c": ("a.c", _c("loc = crypto->curve25519_pubkey;"), 2, "X25519", M),
     "carried_c_twin": ("a.c", _c("rc = crypto_scalarmult_curve25519(q, n, crypto->curve25519_pubkey);"), 2, "X25519", U),
