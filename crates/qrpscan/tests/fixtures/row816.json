@@ -3530,6 +3530,8 @@
       "path": "pjsip.conf",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "key_exchange": "library default, not resolved: no group is set in the files read"
@@ -4798,6 +4800,8 @@
       "path": "sample.conf",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "key_exchange": "library default, not resolved: no group is set in the files read"
@@ -5911,6 +5915,8 @@
       "path": "pjsip.conf",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "key_exchange": "library default, not resolved: no group is set in the files read"

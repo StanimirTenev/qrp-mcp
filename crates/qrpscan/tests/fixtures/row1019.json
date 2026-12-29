@@ -5512,8 +5512,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "argument_of_an_operation",
+    "use": "not_established",
+    "use_reason": "argument",
     "confidence": "high",
     "confidence_basis": "call"
    }
