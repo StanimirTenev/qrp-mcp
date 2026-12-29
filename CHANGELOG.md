@@ -4,6 +4,120 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.63.0 (unreleased)
+
+More is found, and every row says whether it is a use. Rows from external tests, from a check of our CBOM
+against the PKI Consortium's published profile, and from our own probes. Python and Rust changed
+together.
+
+<!-- O: which operations of the catalogue were closed in this version, with their sources -->
+
+### What you will notice when you upgrade
+
+- **Hashes and ciphers are listed by default, and the CBOM grows.** Library calls for hashes, MACs, ciphers,
+  key derivation, password functions and random generators are in the new section `symmetric` and are
+  components of the CBOM. A file with one SHA-256 and one AES-GCM call had no component; it has two. No
+  finding, gate or fingerprint changes with them.
+  *To do:* nothing, or `--no-symmetric` (`symmetric: false` in the MCP tools) for the shorter document.
+- **Each row says `use`, `mention` or `not_established`, with `use_reason`** (row 1031), and a mention is no
+  occurrence in the CBOM. `if (alg === 'RSA-OAEP')` was one; it is now in `qrp:named_not_used` of its
+  component, as are a line left out of the build and a forbidden version (`-SSLv3`). The component stays,
+  without `evidence`.
+  *To do:* if you count occurrences, expect fewer; to count what is in use, count the components that have
+  `evidence.occurrences`.
+- **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
+  pin TLS 1.3, one of them sets `X25519MLKEM768`: 0.62.0 read `hybrid_partial`, 0.63.0 reads
+  `not_established` and names the other server.
+  *To do:* set the group on the server that `readiness_not_established.because` names.
+- **`coverage_pct` may be null** (row 1035), where a folder could not be entered or a link leaves the tree. It
+  was 100.0 over the files that were seen, and `--min-coverage 100` passed; now it fails.
+  *To do:* accept null in whatever reads the number; `coverage_pct_not_established` says why.
+- **`--fail-on weak` and `--fail-on new`**: exit 1, with the places on stderr. `new` needs a baseline that says
+  what it was made from, and one written by an earlier version does not: exit 2.
+  *To do:* write the baseline again with `--write-baseline`.
+- **An option `qrpscan` does not take is an error** (row 1055): exit 2 and no file. `qrpscan scan DIR
+  --fail-on weak` ran without the gate and exited 0. (`qrp-mcp` refused unknown options already.)
+  *To do:* use `qrp-mcp` for gates, profiles, baselines and SARIF.
+- **A PKCS#12 file that opens without a password gives its private key** (row 1024), as a row and in
+  `embedded_keys` (`PKCS#12 private key`). Before, only its certificate was reported.
+  *To do:* treat it as a key in the tree; `--fail-on weak` does.
+- **The groups of a TLS version are in `cipherSuites`, no longer in `cryptoRefArray`** (row 1027): a setting
+  says what is offered, not what is in use. Each group is also a property
+  `pkic:profile:keyExchangeSupported`, by its IANA name.
+  *To do:* read the entry of `cipherSuites` under the version's name.
+
+New rows and new names move the findings fingerprint and the baselines. Compare against a baseline made with
+0.63.0.
+
+### New commands and options
+- `scan --format markdown`: one page, grouped by what to do first.
+- `algorithms [NAME]`: the families this version knows, and the calls it reads for a family, a library or
+  part of a call. It exits 1 for a name it does not know.
+- `--symmetric` / `--no-symmetric`, on `scan` and `cbom`.
+
+### Found now, and not before
+- **Old protocol versions in service settings** (row 1020): vsftpd, Cyrus, Squid, SCHANNEL in `.reg`, WCF and
+  Kestrel, Cassandra, RabbitMQ, Exim, GnuTLS priority strings, ProFTPD, Asterisk, OpenLDAP, Terraform. A
+  minimum gives the old versions it still allows: `min_tls_version = "TLS1_0"` is TLS 1.0 and TLS 1.1.
+- **XML settings** (row 1022): Tomcat, Open Liberty, WildFly, WebLogic, WebSphere, Jetty, PAN-OS, pfSense and
+  OPNsense, recognised by their content. Any other `.xml` is still not read. Passwords and shared keys in
+  these files are not in the output, at any level.
+- **Security settings** (row 1021): SSH protocol 1 keys, WEP, TKIP and OWE, SNMP users, Samba's LANMAN, NTLMv1
+  and SMB 1, the SSL 3.0 CipherSpecs of IBM MQ. A security setting whose value is not understood is named as
+  `setting_not_decoded`, and the file as read in part.
+- **What locks a key, and more keys** (rows 1023, 1024): the DES, 3DES, RC2 and RC4 of an encrypted PEM,
+  PKCS#8 or OpenSSH key; Java keystores, `.jceks` included; MD2 signatures; the size of a DSA SSH key;
+  X9.42 parameters; curves such as secp160r1.
+- **A JCA call whose algorithm the file does not settle** (row 1025) is a row with `possible_algorithms`, for
+  example RSA and EC out of an array. None is picked. `String a = "DSA"; if (b) a = "RSA";` was read as DSA.
+- **Pairing-friendly curves by name** (row 1044): BLS12-381, BW6-761, MNT4-298 and others.
+- **Ruby's `Digest::MD5`** (row 1056).
+- **A use far into a very long line, in the Rust core** (row 1036). An RSA key generation after 300,000
+  characters gave no row; now it does.
+
+<!-- W5: uses through an imported type, an alias or a constant, which today are only named -->
+<!-- W7: weak calls in Perl, Swift, PowerShell and `openssl enc`, and sizes written 1 << 10 -->
+
+### Fixed
+- **BLS12-381 used as a curve is not a BLS signature** (row 1044): `bls12381.PairingCheck` is `Pairing`; a
+  signing call stays `BLS`.
+- **The owner of a module is not an algorithm** (row 1048): `github.com/x448/float16` is not X448.
+- **3DES inside a word** (row 1049): `group3DestinationCreated` is not 3DES. And `des.NewTripleDESCipher` is
+  3DES only; it also gave a row of DES.
+- **A commented-out command in YAML is no command** (row 1057).
+- **What the CBOM says of one variant is its own** (row 1043). ML-KEM-768 from one library and ML-KEM-1024 from
+  another each carried both providers.
+- **Protocols other than TLS declare what they support** (row 1028): an OPC UA policy or an SSH line has
+  `pkic:profile:keyExchangeSupported` and `authenticationSupported`.
+- **Each occurrence carries what the scan knows of it** (row 1030), in `qrp:occurrence_evidence`.
+- **`closure`: a file moved into `build/` is not removed** (row 1038). It is `moved_out_of_scope`, with where it
+  is now.
+- **A damaged PEM file no longer stalls the Python scan** (row 1037): 2,000 `BEGIN CERTIFICATE` lines without an
+  end took 15 seconds on our machine, and now take under two.
+- **Both engines say the same of these keys and certificates** (row 1024): a certificate that signs itself with
+  SHA-1 is checked by Python too, a hash has no key size, and an RSA key with an even exponent is no key.
+
+<!-- R: one component for an algorithm that is both seen and fixed by a policy; versions and package URLs from lock files -->
+<!-- W4: one component per variant (AES-256-GCM, HMAC-SHA-256), with its identifier and security level -->
+<!-- W6: the gate and `closure` where they pass what they should stop, and one file that stops the scan -->
+
+### Still open
+Each was run on this version. <!-- W5, W6, W7 and SH3 are changing this list: run every line again -->
+- `use` is decided by the form of the code. A function of your own called `md5` is a use, and
+  `SigningKey::generate` of `ed25519_dalek` leaves only its import, as a mention. <!-- SH3: whether a call is a use, read from the body of the function it calls -->
+- An import under another name (`RSA as Keys`) is missed when the same file also spells the family out.
+- Not read: `Digest::MD5` in Perl, `Insecure.MD5` in Swift, `openssl enc -des3`, a private key in a Kubernetes
+  Secret.
+- `--fail-on weak` passes a key whose size it cannot determine (`key_size=1 << 10`), and a weak use in a
+  folder left out by its name.
+- `--fail-on new` passes a key size that falls in a constant (`N = 4096` to `N = 1024`).
+- `closure` counts a finding as closed when a `qrp:ignore` comment is put on its own line.
+- A JSON file with 30,000 nested brackets ends the Python scan with no result.
+- A file of random bytes named `.py` counts as read.
+- The names in a certificate and the reason of a `qrp:ignore` are in the output at every level. At `--level full`
+  a Squid line with a cipher is quoted whole, its password included.
+- A minimum TLS version that a Terraform variable gives is not reported.
+
 ## 0.62.0 (2026-12-26)
 
 Named is not used, and a CBOM that says what it is. Rows from an external test of 0.61.1, from a
@@ -3296,3 +3410,243 @@ The statement says the same of authentication: a Merkle Tree Certificate is issu
 verified by the browser and often served from an edge, so an origin whose files name an ECDSA key
 can be served with one — and its own key is still ECDSA, and reported as such. An AWS listener
 policy is a TLS terminator in the tree, and counts as a place here.
+
+## Sentences moved here from the README (0.46.0 to 0.62.0)
+
+The README said what each version brought, between the sentences that say what the program does. From
+0.63.0 it says only the second. These are the first, as they stood in 0.62.0's README; where a later
+version changed the behaviour, its own entry above is the one that holds.
+
+### Commands and defaults
+
+- 0.16.0: `cbom` masks the quoted line by default; 0.40.0: `scan` does too.
+- 0.27.3: files of a type the tool does not claim are named one by one (`not_examined` -> `paths`).
+- 0.34.0: the README names links not followed as the fourth way a file is accounted for.
+- 0.43.0: `control`. 0.44.0: `build-gap`. 0.54.0: the GitHub Action.
+- 0.52.0: the generators the code calls are listed in `randomness` as context.
+- 0.52.1: fixes a scanned tree running its own code in the readers (0.37.0 to 0.52.0).
+- 0.55.0: `coverage.claims.out_of_scope_by_design` names properties of the implementation (row 512).
+- 0.62.0: the CBOM states its stage (`pre-build`); `--subject-type` and `--subject-identifier`.
+
+### Named is not used
+
+**Named is not used.** From 0.62.0 a post-quantum name that is only declared, listed or displayed does not raise
+readiness, and a word in a stop-word list, a description or a configuration template is in no finding; the row
+stays, with the reason (`offered`, `not_a_use_rule`, `templates`).
+
+From 0.56.0 a post-quantum family named in Python only by imports that are never called and by
+type annotations (`def verify(key: Union[RSAPublicKey, MLDSA44PublicKey])`) does not count towards
+`pqc_readiness`; its finding says so in `named_without_a_call`, and its CBOM component in
+`qrp:named_without_a_call` (row 690). A finding also lists the `parameter_sets` its rows read
+(`["768"]` for ML-KEM-768), as it lists `providers` (row 670).
+
+A name is not a use. A post-quantum name that only names something the file defines
+(`self.mlkem_key = ec.generate_private_key(...)`, `def kyber_exchange`) is an identifier row and
+does not make a file post-quantum ready; a file that also calls the library keeps every row as it
+was ([details][docs-what-it-reads]).
+A name that only spells like a family is not one: `MLDSA1R` (an SH7722 register) is not ML-DSA,
+tinycrypt's `ecc_dsa` is ECDSA, not DSA, and `#define MBEDTLS_REMOVE_3DES_CIPHERSUITES` is a
+removal, not a use, and so (from 0.58.0) is an algorithm left out of a build: OpenSSL's
+`./Configure no-ml-kem`, `-DOPENSSL_NO_RC4`, `#define OPENSSL_NO_…` and `--disable-<feature>`. From 0.59.0 a
+switch turned off is a ban too (`#undef X`, `#define X 0`, CMake `-DX=OFF`/`set(X OFF)`/`option(X … OFF)`,
+`#define X_NO_Y 1`, `!X` in a cipher string, `SSL_OP_NO_SSLv2`), every C line carries its preprocessor
+`build_state` (`active`, `conditional`, `off`, also for Kconfig and CMake `if()`), and a post-quantum
+family that is not built by default, or only offered (a constant, a prototype, a PKCS#11 `CKM_*`
+define), stays a finding but does not make a tree post-quantum ready (`not_built_by_default`,
+`available_not_ready`). From 0.59.1 a `#if MACRO` is decided by the value the same file `#define`s,
+a PKCS#11 `CK?_` constant's definition is `offered: constant` whatever the family, every `!X`/`-X`
+entry of a cipher string is a ban of its family, and a negative word in a log or error message
+(`wpa_printf(…, "Unsupported ML-KEM variant")`) bans nothing: the message is text. From 0.59.2 the value of a `#define` or a literal in `#if` is read as C reads it (octal `0644`, hex, binary,
+u/l suffixes); anything else is "not determined" and never stops the scan, and a default under its own `#ifndef` decides only
+where the tree sets the name nowhere else (0.59.1 stopped the whole scan on an octal number in a `#define`).
+From 0.60.0 a name that is not a use is no longer an occurrence in the CBOM: a comment, a sentence or
+log message in a string, a key file's name in a string (`"certs/ca_ecdsa.pem"`), another scanner's
+detection rules (Semgrep, gitleaks, a `match:` list of `call:` entries), prose in a YAML value, a
+package's own name in its own package.json -- each is named in the component's `qrp:named_not_used`
+instead; and the CBOM's metadata carries the scan's `pqc_readiness` and `by_role`. Post-quantum
+reference code reads as what it is: PQClean's SPHINCS+ `crypto_sign_seed_keypair` is not libsodium's
+Ed25519, `KYBER_*` names in ML-KEM code are ML-KEM, SQIsign's `ec_point_t` is not classical EC, and
+`CryptAcquireContext(…, PROV_RSA_FULL, …)` for random bytes only is not RSA. A call inside `with pytest.raises(...)` or `with self.assertRaises(...)` whose
+block names a key size (`key_size=1024`) is attempted in order to fail, and is not a use either; a
+block without one (`pytest.raises(InvalidSignature)` over a `verify`) is a use; a function defined inside a test whose
+docstring makes it a rejection test ("... is rejected.") still runs what it calls.
+
+### The catalogue, version by version
+
+In
+  0.53.0 the catalogue holds 29 pairs and 1,848 sourced spellings: IKE/IPsec; public-key names in
+  C, Java and .NET; key sizes in PKI, .NET, Java, C and Python; key files and post-quantum keys and
+  certificates in PKI; signing in .NET and in CI; symmetric and hash choices in .NET; TLS endpoints
+  and TLS groups in nginx-style configuration; SSH algorithms; liboqs and hash-based signatures
+  in C; Python dependencies and environment reads, and environment and GODEBUG settings in Go;
+  ECVRF (RFC 9381) in Go and Rust; and `rng_source` in seven ecosystems (48 spellings), the random
+  number generators the code calls, below. From 0.53.0 a spelling can carry `variants`, the same
+  spelling with its free parts (a variable, setting or receiver name) changed, each its own test:
+  two gaps inside closed pairs (rows 540, 546) came from a catalogue that held those parts fixed.
+  0.54.0: 48 pairs and 1,985 sourced spellings, adding the calls of crypto-asset
+  libraries -- wallets, BLS, pairing-based proofs and commitments in Go, JS, Python, Rust and on
+  snarkjs's command line, and the post-quantum signature libraries of the chains
+  (`apiname_chains.toml`, `pqc_chains.toml`, `sign_chains.toml`) -- and nine pairs of five parts
+  named apart (`keysize_gpg`, `external_placeholder`, `tlsend_android`, `pqc_standalone`,
+  `sign_unverified`), which, like `rng_source`, never count toward an ecosystem's status.
+  0.55.0: 53 pairs and 2,010 sourced spellings, adding `sign` in Solidity, Vyper and
+  circom and `apiname` in Vyper and circom (`sign_contracts.toml`, `apiname_contracts.toml`, row
+  596). Solidity, Vyper, circom and Swift are ecosystems of their own by suffix; Swift has no
+  catalogue entry and reads `not_closed`; Solidity reads `partially_closed`, its `pqc` open (rows
+  617, 630).
+  0.56.0: 54 pairs and 2,029 sourced spellings, adding `tlsgroups` in OpenVPN (`tls-groups`,
+  `ecdh-curve`; row 680). OpenVPN is an ecosystem by its directives in a `.conf`; its `tls-cipher`
+  is not catalogued, so it reads `partially_closed`.
+
+In the first judged round, of
+the 119 candidates the scanner was silent on, 21 were real spellings of their operation and 12 of
+those were gaps the scanner missed (they are closed in 0.50.0); the other candidates were noise or
+unclear. That figure is for those 119, not for all the candidates. Under the strict rule an
+ecosystem is closed when the catalogue holds every operation in which a gap has been recorded
+for it; in 0.53.0 two are, PKI and Go, and the others are `partially_closed` or `not_closed`.
+
+### Git
+
+It is built never to run anything from the tree it reads (tested on Linux; Windows is not
+tested). From 0.56.0 that includes the tree's git
+configuration: the git calls that pin the scanned commit run with settings the repository
+cannot override (no pager, hooks, fsmonitor, signature verification, fetch or bare-repository
+discovery), and `git status` is not run at all where the repository names a filter or diff
+program. Before 0.56.0 a repository that set `gpg.program` and `log.showSignature` in its own
+`.git/config` had that program started by the scan (row 697, CHANGELOG).
+
+### Fields and readings
+
+From 0.46.0 a TLS version a file pins is linked, in CycloneDX's own fields, to what the same file
+configures, in `protocolProperties.cipherSuites`: the cipher suites by their IANA names, each pointing
+at the algorithms it names, and (from 0.63.0; before that in `cryptoRefArray`) one entry under the
+version's name that points at the TLS groups. A
+reader that skips `qrp:` properties can resolve the key exchange of `TLS 1.3`
+([details][docs-cbom]).
+
+From 0.47.0 an algorithm read only from the name of a certificate or key file a TLS setting loads
+(`ssl_certificate /etc/nginx/certs/mldsa65_srv.crt;`) is marked `named_in_a_path: true` and is one
+confidence level lower: the file's name is a label, not the certificate.
+
+From 0.47.0 `tls_listeners` lists each nginx `server` block that listens with `ssl` or `quic`: its
+ports, server names (masked below `--level full`), the groups and the certificates set for it, with
+each one's family, so two servers in one file no longer read as one inventory. The CBOM carries it
+as `qrp:tls_listeners` ([details][docs-tls]).
+
+From 0.48.0 `--mandate` also takes the deadlines of the EU (`eu-pqc-roadmap`), the UK (`uk-ncsc`),
+Canada (`ca-cccs`), Australia (`au-ism`), the Netherlands (`nl-rqs`), Sweden (`se-ncsc`), Japan
+(`jp-gov`), Singapore's CII owners (`sg-csa-cii`), India (`in-dst`) and Germany (`de-bsi`), each
+quoted from the authority's own document, so a finding says which deadline catches it in each.
+A date for a class of system the scan cannot see -- high-risk, highest priority -- is said beside
+the clause and not counted by the gate. Every mandate block says how old its reading of the
+document is, and past 180 days (`stale`) the command line says so
+([details][docs-gate-and-suppression]).
+
+From 0.49.0 `--mandate` also takes four financial regulators whose duty dates no line of code --
+Bank of Israel (`il-boi`), FINMA (`ch-finma`), HKMA (`hk-hkma`) and MAS (`sg-mas`, a
+consultation): the sector and the duty, quoted, with no clause on any occurrence and a gate that
+never counts them. A mandate block also carries the sha256 of each document as it was read, and
+`qrp-mcp mandate-check NAME --document FILE` says whether a copy you downloaded is still the same
+document (the tool itself still fetches nothing). The same hash says the copy is the one read,
+not that it is still in force: a later document that supersedes it is not seen (row 529)
+([details][docs-gate-and-suppression]).
+
+Four of the mandates also date symmetric or hash algorithms, which the mandate gate does not judge:
+`cnsa-2.0` (AES-256 and SHA-384/512, already required), `au-ism` (AES-128/192, SHA-224/256 and
+HMAC-SHA256 "will not be approved beyond 2030", for interoperability and maintainability reasons),
+`ca-cccs` and `nist-ir-8547` (the 112-bit tail by 2030). From 0.49.0 their blocks say
+`symmetric: not_established`, quoting the document, and a gate that would pass reads
+`not_established` instead -- the exit code stays that of a pass. Before, AES-128 and SHA-256 code
+passed `--mandate cnsa-2.0` in silence.
+
+From 0.49.0 `trust_stores` lists each place that loads a trust store (Python `cafile`, Go
+`AppendCertsFromPEM`, nginx `ssl_client_certificate`), the anchors read in it, and whether its
+path is outside the tree; a strongSwan proposal that can be negotiated with a classical key
+exchange alone is a row of its own (`evidence.ike_proposals`), so removing the fallback is
+closed; a KMS SDK call (boto3 KMS, Azure Key Vault) says `key_location: kms`; and every evidence
+row with a path says `in_test_code`
+([details][docs-tls]).
+
+From 0.56.0 a key below 112 bits of security strength (RSA or DSA under 2048, DH under 2048, a
+curve under 224) is `disallowed` under `--mandate nist-ir-8547`, sourced to SP 800-131A Rev. 2,
+the status document IR 8547 names (dated at month precision, `date_precision: month`, as the
+document is), and **the gate now fails on such a key at any lead** -- certbot and OpenSSH did, mostly
+on test fixtures, which `--baseline` can accept (a verify-only line stays legacy use); `uk-ncsc` dates its
+highest-priority milestone 1 January 2031, as NCSC's statement of 2 December 2026 does; and under
+`cnsa-2.0` a signature in a firmware or boot path is in the firmware-signing class (2030).
+
+From 0.47.0 `--mandate nist-ir-8547` also gives each clause `federal_high_value_assets`: the date
+by role that NIST IR 8547 (section 4) restates from EO 14412 and OMB M-26-15 -- post-quantum key
+establishment by 2030-12-31, signatures by 2031-12-31 -- for federal high value assets and high
+impact systems only. The scan cannot tell which systems those are, so the gate does not count it
+([details][docs-gate-and-suppression]).
+
+From 0.47.0 an RSA, EC, ECDSA, EdDSA or DSA line that calls `.sign(`, `.verify(`, `.encrypt(` or
+`.decrypt(` on a key carries `operation`, so verifying an old signature no longer reads the same
+as signing a new one; in the CBOM as `qrp:operation`. Under `--mandate nist-ir-8547` a verify-only or decrypt-only line
+says what IR 8547 calls legacy use, with no exemption: the dates and the gate are unchanged
+([details][docs-closure-and-profiles]).
+
+From 0.47.0 a call into a post-quantum KEM or signature API is a row with `operation` --
+`keygen` apart from `encapsulate`, `decapsulate`, `sign` and `verify` -- so where a device
+generates its own key is said with file and line: the NIST API of pqm4, PQClean and SUPERCOP
+(`crypto_kem_keypair/enc/dec`, `crypto_sign_keypair`, `crypto_sign_signature`/`crypto_sign`,
+`crypto_sign_verify`/`crypto_sign_open`), liboqs (`OQS_KEM_keypair/encaps/decaps`,
+`OQS_SIG_keypair/sign/verify` and the per-scheme forms) and mlkem-native's namespaced
+functions. Where the call does not name the scheme, the family is the one the same file names
+(`family_named_at`), and a family named there only in a comment stays not used; a file naming
+none or two gives no row. Declarations are not calls. Code
+shows where a key is generated, not whether that step survives a fault.
+
+From 0.47.0 RustCrypto's `ml_kem`, `ml_dsa` and `slh_dsa` crates and libcrux are named as the
+`provider`, and Go's `mlkem.GenerateKey768()` and its siblings give the parameter set
+([details][docs-what-it-reads]); so do
+liboqs's SLH-DSA names (`SLH_DSA_PURE_SHA2_128S`, `SLH_DSA_SHA2_224_PREHASH_SHAKE_128F`).
+
+From 0.47.0 an Android Keystore key (`KeyPairGenerator.getInstance(..., "AndroidKeyStore")`) takes
+its role from the `PURPOSE_*` of the file's one `KeyGenParameterSpec.Builder`, and an EC key its
+curve from `ECGenParameterSpec(...)` or `setKeySize(...)` there; where it sets neither, P-256 as the
+Keystore's default, marked as such in `curve_basis` (CBOM `qrp:curve_basis`). Where the key lives
+(StrongBox or TEE) is not read.
+
+From 0.47.0 the CBOM names the scanned folder in `qrp:coverage:corpus:target` by its own name, not
+its absolute path, so it no longer carries a path from your machine and one commit scanned in two
+places gives the same bytes; the scan result (`scan --out`, `scan_repo`) still has the absolute path.
+
+From 0.47.0 a public-key PEM (`PUBLIC KEY`, `RSA PUBLIC KEY`) that parses is read as a key, with
+its size and curve, and marked `key_material: "public key"`; it is not counted as a committed
+private key. U-Boot's FIT names `ecdsa256`/`ecdsa384`/`ecdsa521` give the key size, as `rsa2048`
+already did.
+
+From 0.47.0 the CBOM has one `related-crypto-material` component per key -- `type` `private-key` or
+`public-key`, its `size`, `algorithmRef` and `qrp:curve` -- instead of one "Embedded private key
+material" component for all the keys in the tree
+([details][docs-cbom]).
+
+From 0.47.0 an RSA line that encrypts a named value with OAEP (`pub.encrypt(archive_key,
+padding.OAEP(...))`, on one line or split over up to four) carries `wraps`: the value's name (masked below `--level full`), and, where the
+file assigns it once with `generate_key(bit_length=N)`, `os.urandom(n)`, `secrets.token_bytes(n)` or
+`get_random_bytes(n)`, `what: "symmetric key"` and its size -- a symmetric key is as safe as the key
+that wraps it. In the CBOM as `qrp:wraps`. From 0.63.0 the calls to AES itself are
+in the `symmetric` section ([measurement][docs-measurement]).
+ECIES and AES key wrap under a DH-derived key are not read.
+
+0.55.0, fields that are new in the output ([changelog](CHANGELOG.md)):
+`tls_client_groups` -- the groups the client side of a TLS connection asks for (HAProxy server
+curves, nginx `proxy_ssl_conf_command Groups`, curl `--curves`, Python and Go in a file that
+connects as a client and serves nothing), listed beside `tls_listeners`; whether they meet a listener is not established. `hop:
+to_proxied_server` on a TLS setting of the onward connection (nginx `proxy_ssl_*`, Apache
+`SSLProxy*`, HAProxy server options). A `chosen_outside_files` place of `kind:
+certificate_reference` for a certificate an IaC file names by ARN, variable or parameter. A
+protocols row with `basis: security_level` for OpenSSL's `@SECLEVEL=N`, and `basis:
+system_crypto_policy` for `/etc/crypto-policies/config`. `aead` and `bulk_mode` on each cipher suite.
+`key_algorithm_basis: generated_in` on a signing step whose key a file read generates. Leads of rule
+`strongswan_credential` and `java_security_properties`. Below `--level full`, `signing_key.path`,
+`recipient_key.path`, and a place's `read_from` and `setting` are masked as a line is.
+
+[docs-cbom]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/cbom.md
+[docs-closure-and-profiles]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/closure-and-profiles.md
+[docs-gate-and-suppression]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/gate-and-suppression.md
+[docs-measurement]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/measurement.md
+[docs-tls]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/tls.md
+[docs-what-it-reads]: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/what-it-reads.md

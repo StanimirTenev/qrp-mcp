@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [CHANGELOG](../CHANGELOG.md)
 
-Every figure on this page carries the version and the date it was measured on. The recall and precision figures are from 0.11.0 and have not been re-measured since: they are kept here as history, not cited as current. The coverage figures of this release are in the README.
+Every figure on this page carries the version and the date it was measured on. The recall and precision figures are from 0.11.0 and have not been re-measured since: they are kept here as history, not cited as current. The coverage figures of one dated scan of five trees are [below](#five-trees-read-by-hand-25-november-2026).
 
 ## How it is measured
 
@@ -367,6 +367,77 @@ name built from pieces (11 of 21). A variable named after a family is now an ide
 in every language, which is still counted as reported (19 of 21). Two Go flags whose names run
 into the harness's identifier (`ecdsaEnabledp1x017`) are not read as switches, by design: a
 lower-case letter after `Enabled` means a different word.
+
+## Five trees, read by hand (25 November 2026)
+
+Five trees this project did not write, scanned on 25 Nov 2026 with a pre-release build of 0.54.0
+(commit `06ed7e3`), `scan --level full --no-config --as-of 2026-11-25`: OWASP Juice Shop at `c9f9922` and DVWA at `502ac15` (shallow clones of
+their default branches), OpenSSH at `7fe3b24`, certbot at `56ee049`, Vault at `41e571b`.
+`coverage_pct` is the share of the files present that were read; `read_in_full_pct` leaves out the
+files read only in part (a device configuration, a certificate block that did not parse).
+Findings are the entries of `findings` (one per family and value), Weak is `summary.weak_count`,
+Occurrences are the rows of `evidence` (a family at a file and line, per category), and Read by
+hand is how many of those were checked against the line in the file and judged one by one. Key,
+certificate and signature files were decoded (`openssl`, `ssh-keygen -l`, `gpg --list-packets`) to
+check the family the scanner gave.
+
+| Repository | Files present | Read | `coverage_pct` | Read in part | `read_in_full_pct` | Findings | Weak | Occurrences | Read by hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Juice Shop | 1,498 | 936 | 62.48% | 2 | 62.35% | 11 | 7 | 53 | 53 |
+| DVWA | 252 | 191 | 75.79% | 0 | 75.79% | 2 | 1 | 34 | 34 |
+| OpenSSH | 873 | 742 | 84.99% | 5 | 84.42% | 76 | 55 | 9,352 | 30 |
+| certbot | 1,250 | 850 | 68.00% | 0 | 68.00% | 41 | 28 | 769 | 30 |
+| Vault | 9,281 | 5,437 | 58.58% | 9 | 58.49% | 74 | 62 | 3,811 | 30 |
+
+**DVWA**, all 34 read: all 34 are uses. 31 are MD5: password hashing in the login and in every
+security level, the seeded user rows, a CSRF session token, a weak-session-id cookie, a client-side
+token. 3 are AES-128-ECB. No false positive. Seen in the tree and not reported by this version:
+MD5 in the seed rows of two `.sql` files (`database/create_postgresql_db.sql:3`,
+`database/create_mssql_db.sql:11`), which are not read and are listed with `type_not_claimed`;
+AES-128-CBC (`token_library_high.php:4`), AES-GCM and SHA-256 in `.php` files; and the minified MD5
+implementation on one line (`javascript/source/low.php:10`; its call on line 18 is reported).
+
+**Juice Shop**, all 53 read.
+
+- 40 are uses: RS256 signing with an embedded RSA private key (`lib/insecurity.ts`), MD5 password
+  hashing, HMAC-SHA1, an ALB TLS policy in Terraform, the WebAuthn algorithm list, OpenPGP EdDSA
+  signatures, an ethers key derived from a phrase (`HDNodeWallet.fromPhrase`), and P-256 keys and
+  ECDSA signatures in tests. 4 of them are `JWT-unverified`: two decodes with no verification
+  (`lib/insecurity.ts:56`, `routes/authenticatedUsers.ts:20`) and two that a verification follows
+  in the same function, which carry `verified_after`.
+- 3 are declared dependencies that implement the family (ethers, jsonwebtoken). The line itself
+  holds no signature.
+- 10 only name the family: comments, test titles, a key file's URL. The scanner marks 9 of them as
+  named, not used, and reports the URL (`config/defcon33.yml:39`) at high confidence.
+
+The pre-release build before row 598 (`5316656`) gave 393 rows here. 317 of them were ECDSA for the
+word `web3` (routes, component names, test titles, translation strings) or an ethers unit helper,
+and 6 gave the wrong family (DSA for an ECDSA `crypto.sign` with `dsaEncoding`, ECDH for a
+`createECDH` that only makes a P-256 key). None of those 323 rows is reported now.
+
+**OpenSSH, certbot, Vault**: there are too many to read them all. 30 of each were read: the
+occurrences sorted by category, path, line and family, then every k-th from the first (k = 312,
+26 and 128). The rule was fixed before any of them was read. These counts describe those 30 lines
+only; nothing is inferred from them about the rest. Vault's 30 were drawn from the 3,816 rows of
+`5316656`. All 30 are still reported; the 5 rows that are gone are the word `web3` in test user
+names.
+
+- **OpenSSH**: 25 uses, 5 only named. The scanner marks 3 of the 5 (generated comments) as named,
+  not used. It reports the other 2 at medium or high confidence: a `CKM_DSA_SHA512` constant in `pkcs11.h:546`
+  that no `.c` file uses, and a test title string in `regress/unittests/sshkey/test_file.c:440`.
+  It also marks 2 of the uses as named, not used: lines of a key implementation table that start
+  with a `/* .field = */` comment.
+- **certbot**: 24 uses, 1 library import, 5 only named. The scanner marks 3 of the 5 as named, not
+  used, and gives a fourth (a test function name) low confidence. It reports the fifth at medium
+  confidence: `X25519PublicKey` in a type annotation
+  (`crypto_util.py:358`).
+- **Vault**: 26 uses, 1 declared dependency, 3 only named. The scanner marks all 3 as named, not used.
+
+These are reading figures and counts of lines read, not detection figures. How well the rules find
+what is there is a different question. The measurements made of it, each with its date and
+version, are in
+the rest of this page. No
+recall or precision figure is cited here as current.
 
 ## What is still missing here
 
