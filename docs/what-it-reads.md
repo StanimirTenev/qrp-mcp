@@ -39,6 +39,13 @@ From 0.47.0 Swift (`.swift`) is read too, with Apple's names: CryptoKit's `P256`
 Security framework's EC key type `kSecAttrKeyTypeECSECPrimeRandom` / `kSecAttrKeyTypeEC`. The size a
 Security-framework key gets from `kSecAttrKeySizeInBits` on another line is not read, nor where the
 key lives (Secure Enclave). Objective-C (`.m`) is still not read.
+From 0.63.0 the hash calls of Perl (`Digest::*`) and of CryptoKit (`Insecure.MD5`, `Insecure.SHA1`,
+`SHA256`...), Perl's `Crypt::OpenSSL::RSA` and `Crypt::PK::*`, PowerShell's `[...RSA]::Create(1024)`,
+`[...]::new(...)` and `New-Object`, the cipher of `openssl enc -des3`, and python-rsa's `newkeys` are
+uses, with the size where one is written, also as `1 << 10`, `0x400` or `2 * 1024`. A name imported
+under another (`import RSA as Keys`, Rust `use rsa::RsaPrivateKey as Priv`) is followed whatever else
+the file holds. A call of a function the file itself defines with an algorithm's name (`def md5(x)`)
+is a mention (`own_function`), also where that function is a full MD5.
 
 **Classical crypto anywhere else** — RSA, DSA, DH, ECDSA and elliptic-curve usage, plus MD5,
 SHA-1, RC4 and DES/3DES. Not only through library calls: the names the protocols themselves use
@@ -347,8 +354,11 @@ ahead of the encrypted part, so the key type (`ssh-ed25519`, `ecdsa-sha2-nistp38
 with its modulus size, the `sk-` variants) is read even when the key has a passphrase. Until then
 it was "Embedded private key material" with no family. A **base64 certificate in a Kubernetes
 TLS Secret** (`tls.crt: LS0tLS1CRUdJTi...`, the base64 of a PEM block) is decoded and parsed
-at the line of the value; until 0.45.0 the file was read and gave nothing. Certificates only:
-a `tls.key` there is not named. Both from QCI's CBOM-Benchmark 2.6.6 (rows 467, 469).
+at the line of the value; until 0.45.0 the file was read and gave nothing. Both from QCI's CBOM-Benchmark 2.6.6 (rows 467,
+469). From 0.63.0 a **private key** there is a row too (`private key in a Kubernetes Secret`): any
+base64 value of a Secret's `data`, whatever its name, that decodes to a key, in YAML or JSON, with
+its family and size. The value is never quoted. The empty frame of a key gives none; a manifest
+inside a Markdown file is not read.
 
 From 0.33.0 an RSA key's **size** is read the same way, from its public key: the modulus in a
 SubjectPublicKeyInfo whose algorithm is `rsaEncryption` (RFC 3279 §2.3.1, RFC 8017 A.1.1) and in
