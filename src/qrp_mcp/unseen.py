@@ -22,7 +22,7 @@ expression here: the Rust twin (crates/qrpscan/src/unseen.rs) reads the same byt
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Iterable, Iterator
 
 from . import pathname
 from .declared import _C_LIKE, _LONGEST_LINE, _TOKENS_OF, JS, _File
@@ -61,30 +61,15 @@ def _flat(name: str) -> str:
     return "".join(c for c in name if c not in "_-$ ./").lower()
 
 
-def _references(f: _File, name: str) -> list[int]:
+def _references(f: _File, name: str) -> Iterator[int]:
     """The 0-based lines whose code holds this name as a word of its own."""
-    out: list[int] = []
-    i = f.bare.find(name)
-    while i >= 0:
-        j = i + len(name)
-        if (i == 0 or f.bare[i - 1] not in _WORD) and f.bare[j:j + 1] not in _WORD:
-            line = f.line_of(i)
-            if not out or out[-1] != line:
-                out.append(line)
-        i = f.bare.find(name, j)
-    return out
+    return (f.line_of(i) for i in f.places(name))
 
 
 def _qualified(f: _File, name: str) -> bool:
     """Whether the file reads this name of another one: `Algs.RS`, `algs::RS`."""
-    for mark in (".", "::"):
-        i = f.bare.find(mark + name)
-        while i >= 0:
-            j = i + len(mark) + len(name)
-            if f.bare[j:j + 1] not in _WORD and i and f.bare[i - 1] in _WORD:
-                return True
-            i = f.bare.find(mark + name, j)
-    return False
+    return any(i > len(mark) and f.bare.startswith(mark, i - len(mark)) and f.bare[i - len(mark) - 1] in _WORD
+               for i in f.places(name) for mark in (".", "::"))
 
 
 def _statement(f: _File, line: int, ext: str) -> tuple[int, int, int] | None:
@@ -126,7 +111,7 @@ def _bound(f: _File, line: int, ext: str, said: tuple[int, int, int], family: st
     if ext in _C or ext in (".rb", ".rake", ".swift", ".cs"):
         return None
     if ext == ".go":
-        string = next((s for s in f.strings if start <= s[0] < end), None)
+        string = next(iter(f.strings_from(start, end)), None)
         if string is None:
             return None
         before = f.bare[start:string[0]]
@@ -229,7 +214,7 @@ def _material(f: _File, line: int) -> bool:
         return False
     if f.bare[start:end].rstrip(_SPACE)[-1:] in ("=", "(") and line + 1 < len(f.starts):
         end = f.span(line + 1)[1]                               # the value stands on the next line
-    for a, b in ((s[0], s[1]) for s in f.strings if start <= s[0] < end):
+    for a, b in f.strings_from(start, end):
         text = f.text[a:b].strip("\"'`").replace("\\n", " ")
         words = text.split()
         # The string is the run and nothing else, or holds an SSH key: ssh-rsa AAAAB3NzaC1yc2E... (RFC 4253 6.6)
@@ -351,18 +336,20 @@ def _abroad(waits: list[tuple[dict[str, Any], str, list[str]]], files: dict[str,
         if ext not in _CODE:
             continue
         f = files.get(path)
+        here: Iterable[str] = wanted
         if f is None:
             lines = lines_of(path)
             if lines is None:
                 continue
             text = "\n".join(lines)
-            if not any(n in text for n in wanted):
+            here = [n for n in wanted if n in text]
+            if not here:
                 continue
             f = _File(text, ext)
-        for name in wanted:
+        for name in here:
             # A short name may be another's: read only where it is written with its owner's, or in C,
             # where a macro and a global have one name everywhere.
-            if name in f.bare and (_references(f, name) if len(name) >= 8 or ext in _C and len(name) >= 4 else _qualified(f, name)):
+            if f.places(name) if len(name) >= 8 or ext in _C and len(name) >= 4 else _qualified(f, name):
                 readers.setdefault(name, set()).add(path)
     out = []
     for row, path, names in waits:

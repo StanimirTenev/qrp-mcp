@@ -119,10 +119,8 @@ fn operation(f: &File, position: usize, language: &str) -> Option<usize> {
         if f.byte(o) == b'(' {
             let (owner, name) = callee(f, o);
             if !matches!(name, "" | "return" | "if" | "sizeof") {
-                if language == ".rs" && !f.bare.contains("jsonwebtoken") {
-                    return None;
-                }
-                return OPERATIONS.iter().any(|(l, of, names)| *l == language && (of.is_empty() || *of == owner) && names.contains(&name)).then_some(o);
+                let known = OPERATIONS.iter().any(|(l, of, names)| *l == language && (of.is_empty() || *of == owner) && names.contains(&name));
+                return (known && (language != ".rs" || f.bare.contains("jsonwebtoken"))).then_some(o);
             }
         }
         opener = f.opener(o);
@@ -132,21 +130,17 @@ fn operation(f: &File, position: usize, language: &str) -> Option<usize> {
 
 /// (start, end) of each word of the code that is this name; `conf.cipher` also as `conf->cipher`.
 fn places(f: &File, name: &str) -> Vec<(usize, usize)> {
-    let b = f.bare.as_bytes();
-    let mut spelled = vec![name.to_string()];
-    if name.contains('.') {
-        spelled.push(name.replace('.', "->"));
-    }
+    let Some((owner, field)) = name.split_once('.') else { return f.places(name).iter().map(|i| (*i, i + name.len())).collect() };
+    let (b, spelled) = (f.bare.as_bytes(), [name.to_string(), format!("{owner}->{field}")]);
     let mut out = vec![];
-    for one in &spelled {
-        for i in memchr::memmem::find_iter(b, one.as_bytes()) {
+    for i in f.places(owner) {
+        for one in &spelled {
             let j = i + one.len();
-            if (i == 0 || !wordy(b[i - 1])) && !b.get(j).is_some_and(|c| wordy(*c)) {
-                out.push((i, j));
+            if b[*i..].starts_with(one.as_bytes()) && !b.get(j).is_some_and(|c| wordy(*c)) {
+                out.push((*i, j));
             }
         }
     }
-    out.sort();
     out
 }
 
@@ -211,27 +205,24 @@ fn scope(f: &File, line: usize) -> (i64, i64) {
         }
         return (-1, all);
     }
-    let left = |a: usize, b: usize| (b - a) - f.bare[a..b].trim_start_matches(BLANK).len();
-    let indent = left(start, end);
-    if indent == 0 {
+    if !f.bare[start..end].starts_with(BLANK) {
         return (-1, all);
     }
-    for n in line + 1..f.starts.len() {
-        let (a, b) = f.span(n);
-        if !f.bare[a..b].trim_matches(SPACE).is_empty() && left(a, b) < indent {
-            return (start as i64, a as i64);
-        }
-    }
-    (start as i64, all)
+    (start as i64, f.starts.get(f.dedent(line)).map_or(all, |a| *a as i64))
 }
 
 /// Whether the file gives the name one value.
 fn given_once(f: &File, kind: &str, name: &str) -> bool {
     let mut times = 0;
     for (start, end) in places(f, name) {
+        if times > 1 {
+            return false;
+        }
         let next = after(f, end);
         if kind == "field" {
-            times += usize::from(next.starts_with('=') && !next.starts_with("=="));
+            if next.starts_with('=') && !next.starts_with("==") {
+                return false;
+            }
             continue;
         }
         if f.declares(f.line_of(start)).is_some_and(|g| g.1 == start) {
@@ -241,7 +232,7 @@ fn given_once(f: &File, kind: &str, name: &str) -> bool {
         let assigned = next.starts_with('=') && !["==", "=>", "=~"].iter().any(|p| next.starts_with(p));
         times += usize::from(assigned && operation(f, start, language(f.suffix)).is_none());
     }
-    if kind == "field" { times == 0 } else { times == 1 }
+    kind == "field" || times == 1
 }
 
 /// (the enum, the entry) where the line is an entry of a Java enum with a value: `WEAK("MD5")`.
@@ -339,6 +330,9 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
         }
     }
     let files: HashMap<&str, File> = order.iter().filter_map(|p| sources[p].as_ref().map(|s| (*p, File::new(&s.text, &s.ext)))).collect();
+    // A file may define one name on every line, and an enum may have as many entries: asked once.
+    let mut once: HashMap<(&str, &str, String), bool> = HashMap::new();
+    let mut given_to: HashMap<(&str, String), Vec<usize>> = HashMap::new();
     // (language, name) -> its definitions, in the order they are met.
     let mut names: Vec<(String, String)> = vec![];
     let mut definitions: HashMap<(String, String), Vec<(&Finding, &'static str)>> = HashMap::new();
@@ -356,13 +350,16 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
         if let Some((of, name)) = entry(f, line) {
             // An entry nobody names is not known to reach the call.
             if places(f, &name).iter().any(|(a, _)| f.bare[..*a].strip_suffix('.').is_some_and(|h| h.ends_with(&of))) {
-                for at in from_enum(f, &of) {
-                    to.add(row, f, lines, &row.path, at, &format!("the entry {name} of the enum {of}"));
+                for at in given_to.entry((&row.path, of.clone())).or_insert_with(|| from_enum(f, &of)) {
+                    to.add(row, f, lines, &row.path, *at, &format!("the entry {name} of the enum {of}"));
                 }
             }
             continue;
         }
-        let Some((kind, name)) = defined(f, line, &row.algorithm).filter(|(k, n)| given_once(f, k, n)) else { continue };
+        let Some((kind, name)) = defined(f, line, &row.algorithm) else { continue };
+        if !*once.entry((&row.path, kind, name.clone())).or_insert_with(|| given_once(f, kind, &name)) {
+            continue;
+        }
         let of = language(f.suffix);
         let (low, high) = if matches!(kind, "macro" | "field") { (-1, f.bare.len() as i64) } else { scope(f, line) };
         if matches!(kind, "macro" | "constant") && name != name.to_lowercase() && (kind == "macro" || low < 0 || matches!(f.suffix, ".java" | ".rb")) {
@@ -408,22 +405,25 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
     let again: HashSet<usize> = found.iter().flat_map(|x| &x.1).filter(|x| x.2).map(|x| x.0).collect();
     // The names in the order their first use is met, file by file.
     let mut uses: Vec<(usize, Vec<(usize, usize)>)> = vec![];
+    let mut place: HashMap<usize, usize> = HashMap::new();
+    let mut parsed: HashMap<usize, File> = HashMap::new();
     for (n, (_, places)) in found.iter().enumerate() {
         for &(i, at, defines) in places {
             if !defines {
-                match uses.iter_mut().find(|u| u.0 == i) {
-                    Some(u) => u.1.push((n, at)),
-                    None => uses.push((i, vec![(n, at)])),
+                let k = *place.entry(i).or_insert(uses.len());
+                if k == uses.len() {
+                    uses.push((i, vec![]));
                 }
+                uses[k].1.push((n, at));
             }
         }
     }
     for (i, places) in uses.into_iter().filter(|u| !again.contains(&u.0)) {
         for (n, at) in places {
             let s = found[n].0.as_ref().unwrap();
-            let f = File::new(&s.text, &s.ext);
+            let f = parsed.entry(n).or_insert_with(|| File::new(&s.text, &s.ext));
             for (row, kind) in &definitions[wanted[i]] {
-                to.add(row, &f, &s.lines, &candidates[n], at, &format!("the {kind} {}", wanted[i].1));
+                to.add(row, f, &s.lines, &candidates[n], at, &format!("the {kind} {}", wanted[i].1));
             }
         }
     }

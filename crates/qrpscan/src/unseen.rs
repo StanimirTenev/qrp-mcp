@@ -56,32 +56,15 @@ pub(crate) fn flat(name: &str) -> String {
     name.chars().filter(|c| !"_-$ ./".contains(*c)).collect::<String>().to_lowercase()
 }
 
-fn word_at(b: &[u8], i: usize) -> bool {
-    b.get(i).is_some_and(|c| wordy(*c))
-}
-
 /// The 0-based lines whose code holds this name as a word of its own.
-fn references(f: &File, name: &str) -> Vec<usize> {
-    let b = f.bare.as_bytes();
-    let mut out: Vec<usize> = vec![];
-    for i in memchr::memmem::find_iter(b, name.as_bytes()) {
-        if (i == 0 || !wordy(b[i - 1])) && !word_at(b, i + name.len()) {
-            let line = f.line_of(i);
-            if out.last() != Some(&line) {
-                out.push(line);
-            }
-        }
-    }
-    out
+fn references(f: &File, name: &str) -> impl Iterator<Item = usize> {
+    f.places(name).iter().map(|i| f.line_of(*i))
 }
 
 /// Whether the file reads this name of another one: `Algs.RS`, `algs::RS`.
 fn qualified(f: &File, name: &str) -> bool {
     let b = f.bare.as_bytes();
-    [".", "::"].iter().any(|mark| {
-        let want = format!("{mark}{name}");
-        memchr::memmem::find_iter(b, want.as_bytes()).any(|i| i > 0 && wordy(b[i - 1]) && !word_at(b, i + want.len()))
-    })
+    f.places(name).iter().any(|i| [&b"."[..], b"::"].iter().any(|mark| b[..*i].strip_suffix(*mark).and_then(<[u8]>::last).is_some_and(|c| wordy(*c))))
 }
 
 /// (start, end) of the import statement this line is in.
@@ -127,7 +110,7 @@ fn bound(f: &File, line: usize, ext: &str, (at, stop): (usize, usize), family: &
         return None;
     }
     if ext == ".go" {
-        let string = f.strings.iter().find(|s| start <= s.0 && s.0 < end)?;
+        let string = f.strings_from(start, end).first()?;
         let before = &f.bare[start..string.0];
         if let Some(w) = words(before).into_iter().find(|w| w.0 != "import") {
             return (w.0 != "_").then(|| vec![w.0.to_string()]);
@@ -246,7 +229,7 @@ pub(crate) fn material(f: &File, line: usize) -> bool {
     if f.bare[start..end].trim_end_matches([' ', '\t', '\r', '\n']).ends_with(['=', '(']) && line + 1 < f.starts.len() {
         end = f.span(line + 1).1; // the value stands on the next line
     }
-    f.strings.iter().filter(|s| start <= s.0 && s.0 < end).any(|s| {
+    f.strings_from(start, end).iter().any(|s| {
         let text = f.text[s.0..s.1].trim_matches(['"', '\'', '`']).replace("\\n", " ");
         let words: Vec<&str> = text.split_whitespace().collect();
         // The string is the run and nothing else, or holds an SSH key: ssh-rsa AAAAB3NzaC1yc2E... (RFC 4253 6.6)
@@ -376,7 +359,7 @@ pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read:
                     own = (f.line_of(a)..=f.line_of(b)).collect();
                 }
                 match names {
-                    Some(names) if !names.iter().any(|n| references(f, n).iter().any(|l| !own.contains(l) && !seen.contains(&(*l as i64)))) => {
+                    Some(names) if !names.iter().any(|n| references(f, n).any(|l| !own.contains(&l) && !seen.contains(&(l as i64)))) => {
                         if abroad {
                             waits.push(Wait { row: row.clone(), path: path.clone(), names });
                         }
@@ -420,7 +403,7 @@ fn abroad(waits: &[Wait], files_read: &[String], read: &(impl Fn(&str) -> Option
         let f = File::new(&text, &ext);
         // A short name may be another's: read only where it is written with its owner's, or in C, where a
         // macro and a global have one name everywhere.
-        here.into_iter().filter(|n| if n.len() >= 8 || C.contains(&ext.as_str()) && n.len() >= 4 { !references(&f, n).is_empty() } else { qualified(&f, n) }).collect()
+        here.into_iter().filter(|n| if n.len() >= 8 || C.contains(&ext.as_str()) && n.len() >= 4 { !f.places(n).is_empty() } else { qualified(&f, n) }).collect()
     });
     let mut readers: HashMap<&str, Vec<&String>> = HashMap::new();
     for (path, names) in files.iter().zip(found) {

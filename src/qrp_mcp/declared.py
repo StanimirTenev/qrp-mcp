@@ -160,6 +160,7 @@ _DEFINE = re.compile(r"[ \t]*#[ \t]*(?:define|undef|ifdef|ifndef)[ \t]+([A-Za-z_
 UNREAD_COMPONENTS = frozenset({".vue", ".svelte", ".astro"})
 _PROSE = frozenset({".md", ".rst", ".adoc"})
 _LONGEST_LINE = 20_000      # a longer line (minified code) is not read: what it names stays a use
+_A_WORD = re.compile(r"[A-Za-z0-9_$]+")
 
 
 class _File:
@@ -190,6 +191,9 @@ class _File:
         self.starts = [0] + [m.end() for m in re.finditer("\n", self.text)]
         self.moves_output = bool(_REDIRECTS.search(self.code))
         self._brackets: tuple[list[int], list[int]] | None = None
+        self._closers: dict[int, int] = {}
+        self._words: dict[str, list[int]] | None = None
+        self._ends: list[int] | None = None
 
     def line_of(self, position: int) -> int:
         """The 0-based line of a position."""
@@ -209,6 +213,8 @@ class _File:
     def closer(self, opener: int) -> int:
         """The position of the bracket that closes this one, or the end of the file."""
         places, tops = self.brackets()
+        if opener in self._closers:
+            return self._closers[opener]
         i = bisect.bisect_left(places, opener)
         around = tops[i - 1] if i else -1
         for j in range(i + 1, len(places)):
@@ -224,11 +230,39 @@ class _File:
                 if m.group(0) in "([{":
                     stack.append(m.start())
                 elif stack:
-                    stack.pop()
+                    self._closers[stack.pop()] = m.start()
                 places.append(m.start())
                 tops.append(stack[-1] if stack else -1)
+            self._closers.update(dict.fromkeys(stack, len(self.bare)))
             self._brackets = places, tops
         return self._brackets
+
+    def places(self, word: str) -> list[int]:
+        """The positions where the code holds this word as one of its own. The file is read once for all its
+        words: a pass that asks for the name on each of 20,000 lines stays linear."""
+        if self._words is None:
+            self._words = {}
+            for m in _A_WORD.finditer(self.bare):
+                self._words.setdefault(m.group(0), []).append(m.start())
+        return self._words.get(word, [])
+
+    def strings_from(self, start: int, end: int) -> list[tuple[int, int]]:
+        """The string literals that begin between these two positions."""
+        return self.strings[bisect.bisect_left(self.strings, (start, 0)):bisect.bisect_left(self.strings, (end, 0))]
+
+    def dedent(self, line: int) -> int:
+        """The first line after this one (which has code) that stands further left, or the number of lines."""
+        if self._ends is None:
+            self._ends, open_lines = [len(self.starts)] * len(self.starts), []
+            for n in range(len(self.starts)):
+                start, end = self.span(n)
+                text = self.bare[start:end]
+                indent = len(text) - len(text.lstrip(" \t"))
+                if text.strip(" \t\r\n"):
+                    while open_lines and open_lines[-1][1] > indent:
+                        self._ends[open_lines.pop()[0]] = n
+                    open_lines.append((n, indent))
+        return self._ends[line]
 
     def string_at(self, position: int) -> tuple[int, int] | None:
         """The string literal this position is in."""

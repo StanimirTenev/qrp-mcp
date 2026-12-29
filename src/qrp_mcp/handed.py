@@ -118,28 +118,24 @@ def _operation(f: _File, position: int, language: str) -> int:
             owner, name = _callee(f, opener)
             if name and name not in ("return", "if", "sizeof"):
                 need = _NEEDS.get(language)
-                if need and need not in f.bare:
-                    return -1
-                for of, names in OPERATIONS.get(language, ()):
-                    if name in names and (not of or of == owner):
-                        return opener
-                return -1
+                known = any(name in names and (not of or of == owner) for of, names in OPERATIONS.get(language, ()))
+                return opener if known and (not need or need in f.bare) else -1
         opener = f.opener(opener)
     return -1
 
 
 def _places(f: _File, name: str) -> list[tuple[int, int]]:
     """(start, end) of each word of the code that is this name; `conf.cipher` also as `conf->cipher`."""
+    owner, dot, field = name.partition(".")
+    if not dot:
+        return [(i, i + len(name)) for i in f.places(name)]
     out = []
-    spelled = (name, name.replace(".", "->")) if "." in name else (name,)
-    for one in spelled:
-        i = f.bare.find(one)
-        while i >= 0:
+    for i in f.places(owner):
+        for one in (name, owner + "->" + field):
             j = i + len(one)
-            if (i == 0 or f.bare[i - 1] not in _WORD) and f.bare[j:j + 1] not in _WORD:
+            if f.bare.startswith(one, i) and f.bare[j:j + 1] not in _WORD:
                 out.append((i, j))
-            i = f.bare.find(one, j)
-    return sorted(out)
+    return out
 
 
 def _value_names(value: str, name: str, family: str) -> bool:
@@ -187,16 +183,10 @@ def _scope(f: _File, line: int) -> tuple[int, int]:
         while opener >= 0 and f.bare[opener] != "{":
             opener = f.opener(opener)
         return (opener, f.closer(opener)) if opener >= 0 else (-1, len(f.bare))
-    text = f.bare[start:end]
-    indent = len(text) - len(text.lstrip(" \t"))
-    if not indent:
+    if f.bare[start:end][:1] not in (" ", "\t"):
         return -1, len(f.bare)
-    for n in range(line + 1, len(f.starts)):
-        a, b = f.span(n)
-        text = f.bare[a:b]
-        if text.strip(_SPACE) and len(text) - len(text.lstrip(" \t")) < indent:
-            return start, a
-    return start, len(f.bare)
+    to = f.dedent(line)
+    return start, f.starts[to] if to < len(f.starts) else len(f.bare)
 
 
 def _given_once(f: _File, kind: str, name: str) -> bool:
@@ -205,9 +195,12 @@ def _given_once(f: _File, kind: str, name: str) -> bool:
     if kind == "field":
         for start, end in _places(f, name):
             after = f.bare[end:end + 40].lstrip(_SPACE)
-            times += after[:1] == "=" and after[1:2] != "="
-        return times == 0
+            if after[:1] == "=" and after[1:2] != "=":
+                return False
+        return True
     for start, end in _places(f, name):
+        if times > 1:
+            return False
         line = f.line_of(start)
         given = f.declares(line)
         if given and given[1] == start:
@@ -281,6 +274,9 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
                     "excerpt": (text or [""] * (line + 1))[line].strip()[:200], "evidence_kind": "call",
                     "in_test_code": in_test_code(path), **{k: row[k] for k in _CARRIED if row.get(k)}})
 
+    # A file may define one name on every line, and an enum may have as many entries: asked once.
+    once: dict[tuple[str, str, str], bool] = {}
+    given_to: dict[tuple[str, str], list[int]] = {}
     # name -> its definitions, by language: a name of the whole tree is followed where there is one.
     defined: dict[tuple[str, str], list[tuple[dict[str, Any], str]]] = {}
     for row in findings:
@@ -296,11 +292,18 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
         if entry:
             # An entry nobody names is not known to reach the call.
             if any(f.bare[max(0, a - 1):a] == "." and f.bare[max(0, a - 1 - len(entry[0])):a - 1] == entry[0] for a, _ in _places(f, entry[1])):
-                for at in _from_enum(f, entry[0]):
+                enum = (row["path"], entry[0])
+                if enum not in given_to:
+                    given_to[enum] = _from_enum(f, entry[0])
+                for at in given_to[enum]:
                     add(row, f, row["path"], at, f"the entry {entry[1]} of the enum {entry[0]}")
             continue
         said = _defined(f, line, row["algorithm"])
-        if said is None or not _given_once(f, *said):
+        if said is None:
+            continue
+        if (row["path"], *said) not in once:
+            once[(row["path"], *said)] = _given_once(f, *said)
+        if not once[(row["path"], *said)]:
             continue
         kind, name = said
         after, before = _scope(f, line) if kind not in ("macro", "field") else (-1, len(f.bare))
