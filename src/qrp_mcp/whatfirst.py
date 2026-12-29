@@ -128,19 +128,15 @@ def build(result: dict[str, Any]) -> str:
     kinds = {a["family"]: a["kind"] for a in known_algorithms()}
     groups: dict[str, dict[tuple[str, int, str], tuple[str, dict[str, Any]]]] = {
         key: {} for key, _, _ in GROUPS}
-    test, ready = 0, set()
+    test = 0
     for category, items in sorted(result["evidence"].items()):
         for item in items:
             if not isinstance(item, dict) or "path" not in item or not failon.is_use(item):
                 continue
-            finding = families.of(item) or {}
-            in_test = item.get("in_test_code", in_test_code(item["path"]))
-            if finding.get("classification") == "pqc_ready" and not in_test:
-                ready.add(finding["algorithm_family"])
             group = _group(category, item, families, kinds)
             if group is None:
                 continue
-            if in_test:
+            if item.get("in_test_code", in_test_code(item["path"])):
                 test += 1
                 continue
             groups[group].setdefault((item["path"], item.get("line") or 0, _name(category, item)),
@@ -152,8 +148,11 @@ def build(result: dict[str, Any]) -> str:
              "| Group | Places |", "|---|---|"]
     lines += [f"| {title} | {len(groups[key])} |" for key, title, _ in GROUPS]
     lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) |", ""]
-    if ready:
-        lines += [f"Post-quantum families already in use: {', '.join(sorted(ready))}.", ""]
+    # The scan's own verdict: a post-quantum name that is only declared or listed is set aside there.
+    said = result["summary"].get("readiness_by_role") or {}
+    lines += ["Post-quantum readiness, as the scan reads it: " + ", ".join(
+        f"{role.replace('_', ' ')} {_code(said[role])}"
+        for role in ("key_establishment", "signature") if said.get(role)) + ".", ""]
     aside = [f"{test} row(s) in test code"] if test else []
     if (result.get("suppressed") or {}).get("count"):
         aside.append(f"{result['suppressed']['count']} suppressed row(s)")

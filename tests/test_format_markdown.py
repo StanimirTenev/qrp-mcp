@@ -99,6 +99,18 @@ def test_a_clean_tree_still_says_what_was_read(tmp_path):
     assert "| Weak now | 0 |" in page and "## Not read" in page
 
 
+def test_readiness_is_the_scan_s_own(tmp_path):
+    """A post-quantum name in an annotation only is not in use (row 690): the page does not say so."""
+    tree = _tree(tmp_path, {"a.py": "from cryptography.hazmat.primitives.asymmetric import mldsa, rsa\n"
+                                    "k = rsa.generate_private_key(65537, 3072)\n"
+                                    "def f(key: mldsa.MLDSA44PublicKey) -> None: ...\n"})
+    page = _page(tmp_path, tree).decode("utf-8")
+    out = tmp_path / "out.json"
+    server.scan_to_file([str(tree), "--out", str(out)])
+    said = json.loads(out.read_text("utf-8"))["summary"]["readiness_by_role"]
+    assert f"signature `{said['signature']}`" in page and "already in use" not in page
+
+
 def test_a_file_name_cannot_write_markdown():
     from qrp_mcp import whatfirst
     assert whatfirst._code("a`b") == "`` a`b ``"
