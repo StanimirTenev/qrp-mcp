@@ -6,7 +6,7 @@ Both are read from the finished result; nothing is detected here.
          a broken post-quantum scheme), a key below the classical minimum for its family
          (classifier.classical_status), an EC key whose private half is recoverable
          (evidence.weak_keys), a private key or shared secret in the tree, a protocol version that is enabled and deprecated.
-  new    a use of a finding that the baseline does not hold: weak as above, broken by a quantum
+  new    a use of a finding that the baseline does not hold, or holds as not weak: weak as above, broken by a quantum
          computer, or a signing or public-key encryption command in a pipeline or script.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
@@ -194,6 +194,8 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
                 else:
                     name = item.get("version") if category == "protocols" else None
                     name = str(name or baseline_mod.family(item))
+                    if value == "new" and item.get("weak_since_baseline"):
+                        because += "; not weak at the baseline"
                     places.setdefault((path, item.get("line") or 0, name),
                                       {"path": path, "line": item.get("line"), "family": name,
                                        "because": because})
