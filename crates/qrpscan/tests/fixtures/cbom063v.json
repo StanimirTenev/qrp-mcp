@@ -5316,6 +5316,14 @@
        "value": "true"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\", \"high\", \"high\"]"
       },
@@ -5385,6 +5393,14 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
        "name": "qrp:confidence",
@@ -5554,6 +5570,14 @@
        "value": "false"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic128Rsa15\", \"OPC UA SecurityPolicy Basic256\", \"OPC UA SecurityPolicy Aes128_Sha256_RsaOaep\", \"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\"]"
       },
@@ -5608,6 +5632,14 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve25519\", \"OPC UA SecurityPolicy ECC_curve25519_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve25519_AesGcm\", \"OPC UA SecurityPolicy ECC_curve25519_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
        "name": "qrp:confidence",
@@ -5674,6 +5706,14 @@
       {
        "name": "qrp:quantum_vulnerable",
        "value": "true"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy ECC_curve448\", \"OPC UA SecurityPolicy ECC_curve448_ChaCha20Poly1305\", \"OPC UA SecurityPolicy ECC_curve448_AesGcm\", \"OPC UA SecurityPolicy ECC_curve448_ChaChaPoly\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
        "name": "qrp:confidence",
@@ -9449,6 +9489,14 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 1\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"medium\"]"
       },
@@ -9513,6 +9561,14 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
       },
       {
        "name": "qrp:confidence",
@@ -9580,6 +9636,14 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 1\", \"ISO 15118-2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE); CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
       },
       {
        "name": "qrp:confidence",
@@ -9651,6 +9715,14 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"DLMS/COSEM security suite 2\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
       },
       {
        "name": "qrp:confidence",
@@ -10914,6 +10986,14 @@
       {
        "name": "qrp:classical_status_source",
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\", \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
       },
       {
        "name": "qrp:confidence",

@@ -51,7 +51,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
+from . import assets, baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
@@ -1320,24 +1320,32 @@ def _said_by_name(fixed: dict[str, Any] | None, asset: dict[str, Any]) -> list[d
 
 
 def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any], str]],
-                        held: dict[str, str]) -> list[dict[str, Any]]:
+                        components: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Row 1012: link each policy to the algorithms it fixes, and return the components of those
     the document does not already hold from the scan's own evidence. They are no finding: they
     have no occurrence, no classification, and stay out of `compositions`.
 
     The links stand in `cipherSuites`, never in `cryptoRefArray`: a policy says what can be used, and
     the PKI Consortium's profile reads `cryptoRefArray` as what is in use (pkic/cbom,
-    mapping-cyclonedx-spdx.md, "Supported and in use"); a scan of source does not show that."""
+    mapping-cyclonedx-spdx.md, "Supported and in use"); a scan of source does not show that.
+
+    An algorithm the scan did see has one component, its own, whichever module made it: the suites
+    link to it and it gets `implied_by` and `implied_source`; its places stay the scan's."""
+    by_ref = {c["bom-ref"]: c for c in components}
+    held = {c["bom-ref"]: c["name"] for c in components}
     by: dict[str, tuple[list[str], list[str]]] = {}
+    seen_by: dict[str, tuple[list[str], list[str]]] = {}
 
     def ref(name: str, protocol: str, source: str) -> str:
-        if implied.HELD.get(name) in held:
-            return implied.HELD[name]
-        policies, sources = by.setdefault(name, ([], []))
+        own = implied.HELD.get(name)
+        if own not in held:
+            own = _ref("crypto", name) if held.get(_ref("crypto", name)) == name else None
+        policies, sources = (by.setdefault(name, ([], [])) if own is None
+                             else seen_by.setdefault(own, ([], [])))
         for value, seen in ((protocol, policies), (source, sources)):
             if value not in seen:
                 seen.append(value)
-        return _ref("implied", name)
+        return own or _ref("implied", name)
 
     for protocol, fixed, kind in named:
         refs = {a: ref(a, protocol["name"], fixed["source"]) for a in fixed["algorithms"]}
@@ -1366,6 +1374,10 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any], str]],
         _supported(protocol, "keyExchange",
                    names("key-agree", "kem") or (names("pke") if kind == "opcua" else []))
         _supported(protocol, "authentication", names("signature"))
+    for own, (policies, sources) in seen_by.items():
+        by_ref[own].setdefault("properties", []).extend([
+            {"name": f"{NS}implied_by", "value": json.dumps(policies, ensure_ascii=False)},
+            {"name": f"{NS}implied_source", "value": "; ".join(sources)}])
     return [implied.component(name, _ref("implied", name), policies, sources,
                               lambda k, v: {"name": f"{NS}{k}", "value": v})
             for name, (policies, sources) in sorted(by.items())]
@@ -2090,8 +2102,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             pp["cipherSuites"] = suites
     _link_same_line(line_protocols, components, family_by_ref, in_use_at, offered_as,
                     {d["ref"]: d["dependsOn"] for d in hybrid_dependencies})
-    implied_components = _implied_components(
-        named_protocols, {c["bom-ref"]: c["name"] for c in components})
+    implied_components = _implied_components(named_protocols, components)
     cited = sorted({o["location"] for c in components
                     for o in c.get("evidence", {}).get("occurrences", [])
                     if o.get("location") in digests})

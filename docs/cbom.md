@@ -171,7 +171,9 @@ the scan itself, one is added: bom-ref `implied:...`, `qrp:basis` `implied_by_pr
 `qrp:implied_source`; `qrp:family` names the public-key family where there is one. It has no
 `evidence`, no `qrp:classification` and no place in `compositions`, and it does not exist in the
 scan result: the findings, the summary, the counts and the exit code are what they were. A reader
-who counts components should leave out `qrp:basis` `implied_by_protocol`.
+who counts components should leave out `qrp:basis` `implied_by_protocol`. Where the scan did see the
+algorithm, there is one component, the scan's own: the suites link to it, and `qrp:implied_by` and
+`qrp:implied_source` on it say which policies fix it too. Its places are only those the scan found.
 
 **Not linked**, because no source read here fixes the algorithms: a TLS version or listener on its
 own, a TLS switch or minimum key size, a public-key pin, OCPP profiles, Modbus/TCP Security (it

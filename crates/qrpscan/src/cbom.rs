@@ -1407,24 +1407,27 @@ fn push_new<T: PartialEq>(list: &mut Vec<T>, value: T) {
 /// Row 1028: and in the profile's two properties, by the names of the components linked to. Of a TLS
 /// policy only its hybrid groups; an OPC UA policy without a key agreement sends the secret under RSA
 /// encryption.
-fn implied_components(named: &[(usize, &Value, &str)], components: &mut [Value], held: &BTreeSet<String>) -> Vec<Value> {
+///
+/// An algorithm the scan did see has one component, its own, whichever module made it: the suites
+/// link to it and it gets `implied_by` and `implied_source`; its places stay the scan's.
+fn implied_components(named: &[(usize, &Value, &str)], components: &mut [Value]) -> Vec<Value> {
     let tables = crate::implied::tables();
     let mut by: BTreeMap<String, (Vec<String>, Vec<String>)> = BTreeMap::new();
+    let mut seen_by: BTreeMap<String, (Vec<String>, Vec<String>)> = BTreeMap::new();
     let names: HashMap<String, String> = components.iter().map(|c| (py_str(&c["bom-ref"]), py_str(&c["name"]))).collect();
     for (index, fixed, kind) in named {
         let protocol = py_str(&components[*index]["name"]);
         let mut refs: Vec<(String, String)> = vec![];
         for name in fixed["algorithms"].as_array().unwrap().iter().map(py_str) {
-            let own = tables["held"].get(&name).and_then(Value::as_str).filter(|r| held.contains(*r));
-            let target = match own {
-                Some(r) => r.to_string(),
-                None => {
-                    let (policies, sources) = by.entry(name.clone()).or_default();
-                    push_new(policies, protocol.clone());
-                    push_new(sources, py_str(&fixed["source"]));
-                    ref_("implied", &name)
-                }
+            let own = tables["held"].get(&name).and_then(Value::as_str).filter(|r| names.contains_key(*r)).map(str::to_string);
+            let own = own.or_else(|| Some(ref_("crypto", &name)).filter(|r| names.get(r) == Some(&name)));
+            let (policies, sources) = match &own {
+                Some(r) => seen_by.entry(r.clone()).or_default(),
+                None => by.entry(name.clone()).or_default(),
             };
+            push_new(policies, protocol.clone());
+            push_new(sources, py_str(&fixed["source"]));
+            let target = own.unwrap_or_else(|| ref_("implied", &name));
             refs.push((name, target));
         }
         let pp = components[*index].pointer_mut("/cryptoProperties/protocolProperties").unwrap();
@@ -1467,6 +1470,15 @@ fn implied_components(named: &[(usize, &Value, &str)], components: &mut [Value],
         }
         supported(&mut components[*index], "keyExchange", &exchange);
         supported(&mut components[*index], "authentication", &of(&["signature"]));
+    }
+    for component in components.iter_mut() {
+        if let Some((policies, sources)) = component["bom-ref"].as_str().and_then(|r| seen_by.get(r)) {
+            let said = [prop("implied_by", &dumps(&json!(policies), false, false)), prop("implied_source", &sources.join("; "))];
+            match component.get_mut("properties").and_then(Value::as_array_mut) {
+                Some(props) => props.extend(said),
+                None => component["properties"] = json!(said),
+            }
+        }
     }
     by.iter().map(|(name, (policies, sources))| crate::implied::component(name, &ref_("implied", name), policies, sources)).collect()
 }
@@ -2135,7 +2147,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
     }
     link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at, &offered_as, &hybrid_dependencies);
-    let implied = implied_components(&named_protocols, &mut components, &held_refs);
+    let implied = implied_components(&named_protocols, &mut components);
     let digests = scan.get("evidence_file_sha256").and_then(Value::as_object).cloned().unwrap_or_default();
     let folded = scan.get("evidence_file_sha256_crlf_as_lf").and_then(Value::as_object).cloned().unwrap_or_default();
     let cited: BTreeSet<String> = components
