@@ -4,10 +4,11 @@
 
 [![StanimirTenev/qrp-mcp MCP server](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp/badges/score.svg)](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp)
 
-**Offline post-quantum scanner for code: CycloneDX CBOM, RNG calls next to keys, what it did not read.**
+**Open-source CBOM scanner for source code. It finds the cryptography a quantum computer would break
+(RSA, ECDSA, DH and the rest), offline, writes a CycloneDX CBOM, and says what it did not read.**
 
-It reads a local directory and lists the cryptography a large quantum computer would break (RSA,
-ECDSA, Ed25519, DH, BLS, Schnorr and the rest), what is weak today, what is post-quantum already,
+It reads a local directory and lists the families that fall to a large quantum computer (RSA, ECDSA,
+Ed25519, DH, BLS, Schnorr and the rest), the hashes and ciphers beside them, what is weak today, what is post-quantum already,
 and the commands that sign in your pipelines. Beside that it lists every file it did not read, with
 the reason, in the result itself, where an auditor can check it.
 
