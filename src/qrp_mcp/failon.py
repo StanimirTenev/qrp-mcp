@@ -6,13 +6,12 @@ Both are read from the finished result; nothing is detected here.
          a broken post-quantum scheme), a key below the classical minimum for its family
          (classifier.classical_status), an EC key whose private half is recoverable
          (evidence.weak_keys), a private key or shared secret in the tree, a protocol version that is enabled and deprecated.
-  new    a use of a finding that the baseline does not hold: weak as above, or broken by a
-         quantum computer.
+  new    a use of a finding that the baseline does not hold: weak as above, broken by a quantum
+         computer, or a signing or public-key encryption command in a pipeline or script.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
 use (a comment, a ban, an identifier). The block counts them, so the reader sees what was set
-aside. A new post-quantum use does not trip `new` and is counted; so is a signing command whose
-key algorithm the line does not say, which is no finding.
+aside. A new post-quantum use does not trip `new` and is counted.
 
 A baseline that does not say its scope, or was written for another one, cannot answer `new`:
 read_baseline and check_baseline raise, and the command exits 2, never 0.
@@ -45,7 +44,10 @@ class Families:
 
     def __init__(self, result: dict[str, Any]):
         self._by: dict[str, dict[str, Any]] = {}
+        self._at: dict[str, dict[str, Any]] = {}      # commands and key material, by place
         for f in result["findings"]:
+            if str(f.get("source")).startswith("repo_"):
+                self._at.setdefault(str(f.get("location")), f)
             self._by.setdefault(f["algorithm_family"], f)
             self._by.setdefault(str(f.get("raw_value")), f)
 
@@ -54,6 +56,10 @@ class Families:
         if name in self._by:
             return self._by[name]
         return next((f for raw, f in self._by.items() if raw.startswith(name + "-")), None)
+
+
+    def at(self, item: dict[str, Any]) -> dict[str, Any] | None:
+        return self._at.get(f"{item.get('path')}:{item.get('line')}")
 
 
 def is_use(item: dict[str, Any]) -> bool:
@@ -89,6 +95,9 @@ def why_counts_as_new(category: str, item: dict[str, Any], families: Families) -
         return weak
     if category in _CLASSICAL_BY_CATEGORY:
         return "classical key exchange offered"
+    if category == "ci_pipeline":
+        return ("public-key encryption command" if item.get("operation") == "public_key_encryption"
+                else "signing command")
     finding = families.of(item) if category in ("source_code", "iac") else None
     if finding and finding["classification"] == "deprecated_weak":
         return "broken or withdrawn"
@@ -151,7 +160,7 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
         places: dict[tuple[str, int, str], dict[str, Any]] = {}
         aside = {"suppressed": 0, "test_code": 0, "template": 0}
         if value == "new":
-            aside |= {"post_quantum": 0, "signing_command": 0}
+            aside["post_quantum"] = 0
 
         def due(item: dict[str, Any]) -> bool:
             return is_use(item) and (value != "new" or item.get("baseline_state") == "new")
@@ -165,9 +174,7 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
                     continue
                 because = why(category, item, families)
                 if because is None:
-                    if value == "new" and category == "ci_pipeline":
-                        aside["signing_command"] += 1
-                    elif value == "new" and category in ("source_code", "iac") and str(
+                    if value == "new" and category in ("source_code", "iac") and str(
                             (families.of(item) or {}).get("classification")).startswith("pqc_"):
                         aside["post_quantum"] += 1
                     continue

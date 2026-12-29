@@ -68,7 +68,13 @@ def _places(doc, value):
     return [(p["path"], p["family"]) for p in doc["fail_on"][value]["places"]]
 
 
+NGINX = "ssl_protocols TLSv1 TLSv1.3;\nssl_ciphers RC4-SHA;\n"
+
+
 @pytest.mark.parametrize("files,expected", [
+    # a template of a configuration (row 816), beside the same file under its own name
+    ({"nginx.conf.sample": NGINX}, []),
+    ({"nginx.conf": NGINX}, [("nginx.conf", "TLSv1.0"), ("nginx.conf", "RC4")]),
     ({"a.py": IMPORT + MD5}, [("a.py", "MD5")]),
     ({"a.py": IMPORT + RSA1024}, [("a.py", "RSA")]),
     ({"nginx.conf": "ssl_protocols TLSv1 TLSv1.3;\n"}, [("nginx.conf", "TLSv1.0")]),
@@ -88,7 +94,7 @@ def test_weak(tmp_path, capsys, engine, files, expected):
         "qrpscan" if engine == "rust" else "python")
     assert (_places(doc, "weak"), code) == (expected, 1 if expected else 0)
     said = capsys.readouterr().err
-    assert ("--fail-on weak: 1 place(s)" in said) is bool(expected)
+    assert (f"--fail-on weak: {len(expected)} place(s)" in said) is bool(expected)
     for path, family in expected:
         assert f"{path}:" in said and family in said
 
@@ -129,6 +135,23 @@ def test_new(tmp_path, capsys):
     assert "--fail-on new: 1 place(s)" in (said := capsys.readouterr().err) and "b.py:2" in said
     # without the option the same new row is reported and exits 0, as before
     assert _scan(tmp_path, tree, "--baseline", str(base))[0] == 0
+
+
+@pytest.mark.parametrize("command,because", [
+    ("cosign sign --key cosign.key app", "signing command"),
+    ("gpg --encrypt -r x f", "public-key encryption command"),
+])
+def test_a_new_command_in_a_pipeline_is_new(tmp_path, command, because):
+    """The scan lists it as a finding, whatever the key: `new` does not pass over it."""
+    flow = ".github/workflows/r.yml"
+    tree = _tree(tmp_path, {flow: "on: push\njobs:\n  a:\n    steps:\n      - run: make\n"})
+    base = _baseline(tmp_path, tree)
+    gate = ("--baseline", str(base), "--fail-on", "new")
+    assert _scan(tmp_path, tree, *gate)[0] == 0
+    _tree(tmp_path, {flow: f"on: push\njobs:\n  a:\n    steps:\n      - run: {command}\n"})
+    code, doc = _scan(tmp_path, tree, *gate)
+    assert (code, [p["because"] for p in doc["fail_on"]["new"]["places"]]) == (1, [because])
+    assert _scan(tmp_path, tree, "--fail-on", "weak")[0] == 0
 
 
 def test_new_is_not_tripped_by_what_is_set_aside(tmp_path):

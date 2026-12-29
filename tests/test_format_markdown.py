@@ -69,13 +69,33 @@ def test_the_replacement_is_the_one_of_the_finding(tmp_path):
     assert other["Key establishment"] != groups["Key establishment"]
 
 
-@pytest.mark.parametrize("which", ["small", "exam"])
+TLS = {"a.conf": "server {\n listen 443 ssl;\n ssl_protocols TLSv1.3;\n"
+                 " ssl_certificate /etc/ssl/site.pem;\n}\n"}
+
+
+def test_what_the_scan_could_not_settle_is_said(tmp_path):
+    page = _page(tmp_path, _tree(tmp_path, TLS)).decode("utf-8")
+    part = _groups(page.encode())["Not established"]
+    assert "no key exchange is set in the files read" in part and "a.conf:4" in part
+    assert "would_read" not in page and "{" not in page
+
+
+def test_commands_go_by_what_they_do_with_the_finding_s_reason(tmp_path):
+    groups = _groups(_page(tmp_path, _tree(tmp_path, {".github/workflows/r.yml":
+        "on: push\njobs:\n  a:\n    steps:\n      - run: cosign sign --key k app\n"
+        "      - run: gpg --encrypt -r x f\n"})))
+    assert "r.yml:5" in groups["Signatures"] and "r.yml:6" not in groups["Signatures"]
+    assert "r.yml:6" in groups["Key establishment"]
+    assert "should be reviewed manually" in groups["Signatures"]
+
+
+@pytest.mark.parametrize("which", ["small", "exam", "tls"])
 def test_the_same_bytes_from_both_engines_and_at_every_level(tmp_path, monkeypatch, which):
     qrpscan = pytest.importorskip("qrpscan")
     from qrp_mcp import __version__
     if qrpscan.PORT_OF != f"qrp-mcp {__version__}":
         pytest.skip("qrpscan is a port of another release")
-    tree = EXAM if which == "exam" else _tree(tmp_path, FILES)
+    tree = EXAM if which == "exam" else _tree(tmp_path, TLS if which == "tls" else FILES)
     ran = []
     real = qrpscan.scan_repo
     monkeypatch.setattr(qrpscan, "scan_repo", lambda p: ran.append(p) or real(p))
@@ -135,4 +155,5 @@ def test_a_committed_key_and_a_certificate(tmp_path):
                                    s.NoEncryption()).decode(),
         "c.pem": cert.public_bytes(s.Encoding.PEM).decode()})))
     assert "k.pem:1" in groups["Weak now"] and "key material in the tree" in groups["Weak now"]
+    assert "rotate the key and remove it" in groups["Weak now"]
     assert "c.pem:1" in groups["Certificates"] and "c.pem" not in groups["Signatures"]

@@ -25,7 +25,7 @@ GROUPS = (
     ("certificates", "Certificates", "Classical keys and signatures read from certificates."),
     ("signature", "Signatures", "Classical signatures, and signing steps in build pipelines."),
     ("not_established", "Not established", "Classical public-key uses whose line does not say "
-     "whether the key signs or establishes keys."),
+     "whether the key signs or establishes keys, and what the scan says it could not settle."),
 )
 _ROLE = {"key_exchange": "key_establishment", "signature": "signature"}
 
@@ -53,7 +53,8 @@ def _group(category: str, item: dict[str, Any], families: failon.Families,
     if category in failon._CLASSICAL_BY_CATEGORY:
         return "key_establishment"
     if category == "ci_pipeline":
-        return "signature"
+        return ("key_establishment" if item.get("operation") == "public_key_encryption"
+                else "signature")
     if category not in ("source_code", "iac"):
         return None
     finding = families.of(item)
@@ -77,25 +78,38 @@ def _replacements(group: str, rows: list[tuple[str, dict[str, Any]]],
     for category, item in rows:
         family, finding = _name(category, item), families.of(item)
         suggestion = (finding or {}).get("replacement")
-        if category in ("protocols", "embedded_keys", "weak_keys", "ci_pipeline"):
-            text = {"protocols": "Enabled and deprecated; this version carries no replacement text "
-                                 "for a protocol version.",
-                    "ci_pipeline": "A signing step whose key algorithm the line does not say."}
-            say(text.get(category) or str(item.get("description")), family)
+        if category == "protocols":
+            say("Enabled and deprecated; this version carries no replacement text for a protocol "
+                "version.", family)
+            continue
+        if category in ("embedded_keys", "weak_keys", "ci_pipeline"):
+            say(str((families.at(item) or {}).get("reason") or item.get("description")), family)
             continue
         if not suggestion:
             continue
         for option in suggestion["options"]:
             if group == "key_establishment" and not option["for"].startswith("key establishment"):
                 continue
-            if group in ("signature", "certificates") and option["for"].startswith(
-                    "key establishment"):
+            if group == "signature" and option["for"].startswith("key establishment"):
                 continue
             cited = "; ".join(s.get("standard") or s.get("document") or s.get("url", "")
                               for s in option["sources"])
             say(f"{option['use']}, for {option['for']}" + (f" ({cited})" if cited else ""), family)
         say(suggestion["note"], family)
     return [f"- {', '.join(names)}: {text}" for text, names in said.items()]
+
+
+def _unsettled(result: dict[str, Any]) -> list[str]:
+    """The scan's own statements of what it did not establish, each once."""
+    summary = result["summary"]
+    said = list((summary.get("readiness_not_established") or {}).get("because") or [])
+    for part in (summary.get("by_role") or {}).values():
+        if isinstance(part, dict) and part.get("pqc_readiness") == "not_established":
+            said += part.get("because") or []
+    exchange = (result.get("tls_termination") or {}).get("key_exchange") or {}
+    if exchange.get("statement") and not any("tls_termination.key_exchange" in s for s in said):
+        said.append(exchange["statement"])
+    return [f"- {s}" for s in dict.fromkeys(map(str, said))]
 
 
 def _not_read(result: dict[str, Any]) -> list[str]:
@@ -161,6 +175,9 @@ def build(result: dict[str, Any]) -> str:
     for key, title, meaning in GROUPS:
         held = groups[key]
         lines += [f"## {title}", "", f"{meaning} {len(held)} place(s).", ""]
+        unsettled = _unsettled(result) if key == "not_established" else []
+        if unsettled:
+            lines += ["Said by the scan:", "", *unsettled, ""]
         if not held:
             continue
         for where in sorted(held)[:SHOWN]:
@@ -173,10 +190,6 @@ def build(result: dict[str, Any]) -> str:
         if text:
             lines += ["", "What the scan suggests:", "", *text]
         lines.append("")
-    withheld = result["summary"].get("readiness_not_established")
-    if withheld:
-        lines += ["Post-quantum readiness is not established: "
-                  + (withheld if isinstance(withheld, str) else _code(withheld)), ""]
     lines += _not_read(result)
     gates = [f"- {_code('--mandate ' + n)}: {_code(b.get('gate'))}"
              for n, b in (result.get("mandates") or {}).items()]
