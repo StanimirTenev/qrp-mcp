@@ -769,9 +769,9 @@ def _certificate_components(located: list[dict[str, Any]],
             certs.setdefault(item["certificate"]["sha256"], []).append(item)
 
     def algorithm_ref(family: str | None, detail: Any = None) -> str | None:
-        """The family's component, or where it has none (release 3d) the component of the
-        parameter set, curve or size the key has."""
-        for name in (family, f"{family}-{detail}" if family and detail else None):
+        """The component of the parameter set, curve or size the key has, which holds this
+        certificate's own row; where there is none, the family's."""
+        for name in (f"{family}-{detail}" if family and detail else None, family):
             if name and _ref("crypto", name) in algorithm_refs:
                 return _ref("crypto", name)
         return None
@@ -1812,12 +1812,12 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     # half is in use on the same line, so a hybrid named in a comment is not an asset.
     # A half the inventory does not hold is named, not pointed at: a ref to a component
     # that is not in the document would be a link to nothing.
-    # A half's own family component, or -- where the family has none (release 3d) -- the
-    # component of the parameter set the hybrid names.
+    # A half's own component is the parameter set's the hybrid names, or -- where the document
+    # has none -- the family's: `crypto:ml-kem` holds the rows of other places.
     family_refs = {c["bom-ref"] for c in components}
 
     def half_ref(family: str, pset: str | None) -> str | None:
-        for name in (family, f"{family}-{pset}" if pset else None):
+        for name in (f"{family}-{pset}" if pset else None, family):
             if name and _ref("crypto", name) in family_refs:
                 return _ref("crypto", name)
         return None

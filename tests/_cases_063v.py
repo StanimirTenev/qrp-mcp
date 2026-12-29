@@ -79,6 +79,13 @@ TREES: dict[str, dict[str, str]] = {
     "not_settled": {"A.java": (
         'import java.security.*;\nclass A { void f(boolean b) throws Exception {\n'
         '  String a = b ? "RSA" : "EC";\n  KeyPairGenerator g = KeyPairGenerator.getInstance(a);\n}}\n')},
+    # -- identity: a link goes to the component of the same parameter set
+    "hybrid_beside_the_family": {"a.js": "const { ml_kem } = require('mlkem');\n",
+                                 "nginx.conf": "ssl_ecdh_curve X25519MLKEM768;\n"},
+    "certificate_beside_the_family": {
+        "ca.crt": (Path(__file__).parent / "fixtures" / "row-200" / "certs" / "ca.crt").read_text(),
+        "a.py": "from Crypto.PublicKey import RSA\nk = RSA.import_key(open(p).read())\n"
+                "from cryptography.hazmat.primitives.asymmetric import ec\nk = ec.derive_private_key(1, c)\n"},
 }
 
 

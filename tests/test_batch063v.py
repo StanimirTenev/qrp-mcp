@@ -333,3 +333,21 @@ def test_1030_the_rust_table_is_this_one():
                         "pki.json").read_text(encoding="utf-8"))["cbom"]
     assert rules["occurrence_fields"] == json.loads(json.dumps(_OCCURRENCE_FIELDS))
     assert rules["tls_groups"]["iana"] == _IANA_GROUPS
+
+
+# --- identity of a component ----------------------------------------------------------------
+
+def test_a_hybrid_depends_on_the_parameter_set_it_names(tmp_path):
+    document = _cases().document(tmp_path, "hybrid_beside_the_family")
+    assert "crypto:ml-kem" in {c["bom-ref"] for c in document["components"]}
+    [link] = document["dependencies"]
+    assert link["dependsOn"] == ["crypto:ml-kem-768", "crypto:x25519"]
+
+
+def test_a_certificates_key_points_at_its_own_size(tmp_path):
+    found = _by_ref(tmp_path, "certificate_beside_the_family")
+    [certificate] = [c for r, c in found.items() if r.startswith("certificate:")]
+    material = certificate["components"][0]["cryptoProperties"]["relatedCryptoMaterialProperties"]
+    ref = material["algorithmRef"]
+    assert ref.split("-")[0] in found                         # the family's own is there too
+    assert "ca.crt:1" in _places(found[ref]) and "ca.crt:1" not in _places(found[ref.split("-")[0]])

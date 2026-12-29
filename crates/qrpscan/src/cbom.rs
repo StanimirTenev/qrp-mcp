@@ -803,10 +803,12 @@ fn certificate_components(located: &[&Value], algorithm_refs: &BTreeSet<String>)
     }
     let algorithm_ref = |family: Option<&str>, detail: Option<String>| -> Option<String> {
         let family = family?;
-        let mut names = vec![family.to_string()];
+        // The parameter set, curve or size of this key first: that component holds its own row.
+        let mut names = vec![];
         if let Some(d) = detail {
             names.push(format!("{family}-{d}"));
         }
+        names.push(family.to_string());
         names.into_iter().map(|n| ref_("crypto", &n)).find(|r| algorithm_refs.contains(r))
     };
     let mut keys: BTreeSet<String> = BTreeSet::new();
@@ -1829,10 +1831,11 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
     // Hybrids.
     let family_refs: BTreeSet<String> = components.iter().map(|c| py_str(&c["bom-ref"])).collect();
     let half_ref = |family: &str, pset: Option<&str>| -> Option<String> {
-        let mut names = vec![family.to_string()];
+        let mut names = vec![];
         if let Some(p) = pset.filter(|p| !p.is_empty()) {
             names.push(format!("{family}-{p}"));
         }
+        names.push(family.to_string());
         names.into_iter().map(|n| ref_("crypto", &n)).find(|r| family_refs.contains(r))
     };
     let mut by_hybrid: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
