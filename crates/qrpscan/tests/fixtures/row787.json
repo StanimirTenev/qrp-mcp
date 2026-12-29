@@ -22,6 +22,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -33,6 +35,8 @@
     "excerpt": "fn test_pending_nonce_round_trips_an_ml_dsa_handle() {",
     "evidence_kind": "call",
     "in_test_code": true,
+    "use": "mention",
+    "use_reason": "test_name",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -47,6 +51,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -59,6 +65,8 @@
     "evidence_kind": "call",
     "in_test_code": true,
     "parameter_set": "65",
+    "use": "use",
+    "use_reason": "argument_of_an_operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -73,6 +81,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -134,6 +144,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -195,6 +207,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -256,6 +270,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -317,6 +333,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -378,6 +396,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -439,6 +459,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -500,6 +522,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -561,6 +585,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -622,6 +648,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -636,6 +664,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -697,6 +727,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -758,6 +790,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -772,6 +806,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -833,6 +869,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -847,6 +885,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -907,6 +947,8 @@
     "in_test_code": true,
     "role": "undetermined",
     "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "declaration",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -921,6 +963,8 @@
     "curve": "P-256",
     "key_size": 256,
     "key_size_status": "meets_minimum_length",
+    "use": "mention",
+    "use_reason": "declaration",
     "confidence": "low",
     "confidence_basis": "import: the module is named, not used"
    },
@@ -936,6 +980,8 @@
     "key_size": 256,
     "role": "signature",
     "key_size_status": "meets_minimum_length",
+    "use": "mention",
+    "use_reason": "declaration",
     "confidence": "low",
     "confidence_basis": "import: the module is named, not used"
    },
@@ -950,6 +996,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1011,6 +1059,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "mention",
+    "use_reason": "table",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -1025,6 +1075,8 @@
     "key_size": 3072,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "mention",
+    "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -1086,6 +1138,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1100,6 +1154,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1114,6 +1170,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1128,6 +1186,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1188,6 +1248,8 @@
     "in_test_code": true,
     "role": "undetermined",
     "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "type",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -1201,6 +1263,8 @@
     "in_test_code": false,
     "role": "undetermined",
     "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "type",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -1262,6 +1326,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1276,6 +1342,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1337,6 +1405,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1351,6 +1421,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1412,6 +1484,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1426,6 +1500,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1487,6 +1563,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1501,6 +1579,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1562,6 +1642,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1623,6 +1705,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1637,6 +1721,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1651,6 +1737,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1712,6 +1800,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1726,6 +1816,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1787,6 +1879,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1848,6 +1942,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1909,6 +2005,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1923,6 +2021,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -1937,6 +2037,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -1999,6 +2101,8 @@
     "not_a_use_rule": "comment",
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "mention",
+    "use_reason": "text",
     "confidence": "low",
     "confidence_basis": "comment: named, not used"
    },
@@ -2014,6 +2118,8 @@
     "not_a_use_rule": "comment",
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "mention",
+    "use_reason": "text",
     "confidence": "low",
     "confidence_basis": "comment: named, not used"
    }
@@ -2079,6 +2185,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2093,6 +2201,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2107,6 +2217,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2121,6 +2233,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2135,6 +2249,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -2198,6 +2314,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2212,6 +2330,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -2273,6 +2393,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -2334,6 +2456,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -2348,6 +2472,8 @@
     "key_size": 2048,
     "role": "undetermined",
     "key_size_status": "acceptable",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }

@@ -362,6 +362,34 @@ def _family_for(method: str, key: tuple) -> str | None:
     return family if family in ("EC", "DH") else None          # generate_key!, PKey::EC#generate_key
 
 
+# Row 1056: the hashes of the `digest` library (docs.ruby-lang.org, Digest: Digest::MD5, Digest::SHA1, `Digest(:MD5)`) and
+# of OpenSSL::Digest (ext/openssl/lib/openssl/digest.rb: MD4, MD5, SHA1, SHA224 and the longer ones), as far as
+# the pattern table reports the family.
+_DIGEST = re.compile(r"(?<![\w:])(?:::)?(?:OpenSSL\s*::\s*)?Digest(?:\s*::\s*(MD4|MD5|SHA1|SHA224)\b(?!\s*::)|\(\s*:(MD5|SHA1)\s*\))")
+_DIGEST_CALL = re.compile(r"\s*&?\.\s*(?:new|digest|hexdigest|base64digest|bubblebabble|file)\b(?![?!=])")
+_DIGEST_SAID = {"MD4": "MD4 usage", "MD5": "MD5 usage", "SHA1": "SHA-1 usage", "SHA224": "SHA-224 usage"}
+
+
+def digests(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
+            in_test_code) -> list[dict[str, Any]]:
+    """A row for each line that names one of these hashes and has no row of it yet."""
+    if ext not in EXT or not any("Digest" in x for x in lines):
+        return findings
+    bare = _mask(lines)[1]
+    seen = {(r["line"], r["algorithm"]) for r in findings if r.get("evidence_kind") != "comment"}
+    added = []
+    for m in _DIGEST.finditer(bare):
+        line, family = bare.count("\n", 0, m.start()) + 1, m.group(1) or m.group(2)
+        if (line, family) in seen:
+            continue
+        seen.add((line, family))
+        added.append({"path": rel_path, "line": line, "algorithm": family, "description": _DIGEST_SAID[family],
+                      "excerpt": lines[line - 1].strip()[:200],
+                      "evidence_kind": "call" if _DIGEST_CALL.match(bare, m.end()) else "reference",
+                      "in_test_code": in_test_code(rel_path)})
+    return sorted(findings + added, key=lambda r: r["line"]) if added else findings
+
+
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
           in_test_code) -> list[dict[str, Any]]:
     if ext not in EXT or not any("PKey" in x or "OpenSSL" in x or "RbNaCl" in x or any(u in x for u in _UNIQUE) for x in lines):

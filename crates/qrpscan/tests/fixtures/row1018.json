@@ -1567,6 +1567,8 @@
      "key_algorithm": "RSA",
      "key_size": 2048,
      "in_test_code": false,
+     "use": "use",
+     "use_reason": "key_material",
      "confidence": "high",
      "confidence_basis": "key material parsed"
     }

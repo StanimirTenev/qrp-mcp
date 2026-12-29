@@ -65,10 +65,10 @@ CASES = {
     "const_java_passed": ("A.java", 'class A {\n  static final String ALGO = "SHA256withRSA";\n  void f() throws Exception { Signature.getInstance(ALGO); }\n}\n', 2, "RSA", U),
     "const_java_shown": ("A.java", 'class A {\n  static final String ALGONAME = "SHA256withRSA";\n  void f() { System.out.println(ALGONAME); }\n}\n', 2, "RSA", M),
     "const_py_passed": ("a.py", 'import hashlib\nDIGEST = "sha1"\nh = hashlib.new(DIGEST)\nX = "ssh-rsa"\ndef f(t):\n    return t == X\n', 4, "RSA", M),
-    "const_go": ("a.go", 'package a\n\nconst sshRSA = "ssh-rsa"\n\nfunc f(t string) bool { return t == sshRSA }\n', 3, "RSA", M),
+    "const_go": ("a.go", 'package a\n\nconst sshRSA = "ssh-rsa"\n\nfunc f(t string) bool { return t == sshRSA }\n', 3, "RSA", N),
     "const_c": ("a.c", "#define LIBSSH2_RSA_SHA1 1\n#define MY_ALG EVP_PKEY_RSA\n", 2, "RSA", M),
     "const_c_passed": ("a.c", "static int alg = EVP_PKEY_RSA;\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(alg, NULL);\n    return 0;\n}\n", 1, "RSA", U),
-    "const_rs": ("a.rs", 'const HOST_KIND: &str = "ssh-rsa";\nfn f(t: &str) -> bool { t == HOST_KIND }\n', 1, "RSA", M),
+    "const_rs": ("a.rs", 'const HOST_KIND: &str = "ssh-rsa";\nfn f(t: &str) -> bool { t == HOST_KIND }\n', 1, "RSA", N),
     "const_cs_passed": ("A.cs", 'class A {\n  const string Alg = "SHA256withRSA";\n  void F() { SignerUtilities.GetSigner(Alg); }\n}\n', 2, "RSA", U),
     # -- type ------------------------------------------------------------------------------------------
     "type_go": ("a.go", 'package a\n\ntype K struct {\n\tkey *rsa.PrivateKey\n}\nfunc f() { rsa.GenerateKey(rand.Reader, 2048) }\n', 6, "RSA", U),

@@ -46,6 +46,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -58,6 +60,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -212,6 +216,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -224,6 +230,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -378,6 +386,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -390,6 +400,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -544,6 +556,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -556,6 +570,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -710,6 +726,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -722,6 +740,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -876,6 +896,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -888,6 +910,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1045,6 +1069,8 @@
       "not_a_use_rule": "template",
       "role": "key_establishment",
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1057,6 +1083,8 @@
       "evidence_kind": "comment",
       "in_test_code": false,
       "not_a_use_rule": "template",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1072,6 +1100,8 @@
       "curve": "P-256",
       "key_size": 256,
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1085,6 +1115,8 @@
       "in_test_code": false,
       "not_a_use_rule": "template",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1099,6 +1131,8 @@
       "in_test_code": false,
       "role": "signature",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1280,6 +1314,8 @@
       "key_size": 2048,
       "not_a_use_rule": "template",
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1292,6 +1328,8 @@
       "evidence_kind": "comment",
       "in_test_code": false,
       "not_a_use_rule": "template",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1304,6 +1342,8 @@
       "evidence_kind": "comment",
       "in_test_code": false,
       "not_a_use_rule": "template",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -1318,6 +1358,8 @@
       "not_a_use_rule": "template",
       "role": "signature",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1497,6 +1539,8 @@
       "not_a_use_rule": "template",
       "role": "signature",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1638,6 +1682,8 @@
       "in_test_code": false,
       "not_a_use_rule": "template",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1780,6 +1826,8 @@
       "not_a_use_rule": "template",
       "role": "signature",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -1924,6 +1972,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "role": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2065,6 +2115,8 @@
       "not_a_use_rule": "template",
       "role": "undetermined",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2208,6 +2260,8 @@
       "not_a_use_rule": "template",
       "role": "undetermined",
       "key_size_status": "acceptable",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2351,6 +2405,8 @@
       "not_a_use_rule": "template",
       "role": "undetermined",
       "key_size_status": "acceptable",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2619,6 +2675,8 @@
       "provider": "liboqs",
       "not_a_use_rule": "template",
       "parameter_set": "768",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2761,6 +2819,8 @@
       "key_size": 2048,
       "not_a_use_rule": "template",
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -2777,6 +2837,8 @@
       "key_size": 256,
       "role": "key_establishment",
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -2938,6 +3000,8 @@
       "not_a_use_rule": "template",
       "role": "key_establishment",
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -2950,6 +3014,8 @@
       "evidence_kind": "comment",
       "in_test_code": false,
       "not_a_use_rule": "template",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -2965,6 +3031,8 @@
       "curve": "P-256",
       "key_size": 256,
       "key_size_status": "meets_minimum_length",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -2978,6 +3046,8 @@
       "in_test_code": false,
       "not_a_use_rule": "template",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -2992,6 +3062,8 @@
       "in_test_code": false,
       "role": "signature",
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -3172,6 +3244,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -3184,6 +3258,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -3418,6 +3494,8 @@
       "evidence_kind": "declaration",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3429,6 +3507,8 @@
       "excerpt": "cipher=ADH-AES256-SHA",
       "evidence_kind": "declaration",
       "in_test_code": false,
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      }
@@ -3773,6 +3853,8 @@
       "role": "key_establishment",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "key_size_status": "meets_minimum_length",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3785,6 +3867,8 @@
       "evidence_kind": "declaration",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3800,6 +3884,8 @@
       "key_size": 256,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "key_size_status": "meets_minimum_length",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3813,6 +3899,8 @@
       "in_test_code": false,
       "key_size": "undetermined",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      },
@@ -3827,6 +3915,8 @@
       "role": "signature",
       "key_size": "undetermined",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      }
@@ -3847,6 +3937,8 @@
       "excerpt": "ssl_protocols TLSv1 TLSv1.2;",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "post_quantum_key_exchange": "not_negotiable",
@@ -3864,6 +3956,8 @@
       "excerpt": "ssl_protocols TLSv1 TLSv1.2;",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "post_quantum_key_exchange": "not_negotiable",
@@ -3883,6 +3977,8 @@
       "line": 4,
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      },
@@ -3897,6 +3993,8 @@
       "line": 4,
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      }
@@ -4273,6 +4371,8 @@
       "role": "key_establishment",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "key_size_status": "meets_minimum_length",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4285,6 +4385,8 @@
       "evidence_kind": "declaration",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4300,6 +4402,8 @@
       "key_size": 256,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "key_size_status": "meets_minimum_length",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4313,6 +4417,8 @@
       "in_test_code": false,
       "key_size": "undetermined",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      },
@@ -4327,6 +4433,8 @@
       "role": "signature",
       "key_size": "undetermined",
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      }
@@ -4347,6 +4455,8 @@
       "excerpt": "ssl_protocols TLSv1 TLSv1.2;",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "post_quantum_key_exchange": "not_negotiable",
@@ -4364,6 +4474,8 @@
       "excerpt": "ssl_protocols TLSv1 TLSv1.2;",
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "protocol version set by a setting the scan parsed",
       "post_quantum_key_exchange": "not_negotiable",
@@ -4383,6 +4495,8 @@
       "line": 4,
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      },
@@ -4397,6 +4511,8 @@
       "line": 4,
       "in_test_code": false,
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      }
@@ -4646,6 +4762,8 @@
       "evidence_kind": "declaration",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4657,6 +4775,8 @@
       "excerpt": "cipher=ADH-AES256-SHA",
       "evidence_kind": "declaration",
       "in_test_code": false,
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      }
@@ -5034,6 +5154,8 @@
       "in_test_code": false,
       "provider": "liboqs",
       "parameter_set": "768",
+      "use": "use",
+      "use_reason": "argument_of_an_operation",
       "confidence": "high",
       "confidence_basis": "call"
      }
@@ -5198,6 +5320,8 @@
       "in_test_code": false,
       "provider": "liboqs",
       "parameter_set": "768",
+      "use": "use",
+      "use_reason": "argument_of_an_operation",
       "confidence": "high",
       "confidence_basis": "call"
      },
@@ -5211,6 +5335,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -5223,6 +5349,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -5477,6 +5605,8 @@
       "provider": "pyca/cryptography",
       "role": "undetermined",
       "key_size_status": "acceptable",
+      "use": "use",
+      "use_reason": "operation",
       "confidence": "high",
       "confidence_basis": "call"
      },
@@ -5491,6 +5621,8 @@
       "provider": "liboqs",
       "not_a_use_rule": "template",
       "parameter_set": "768",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -5714,6 +5846,8 @@
       "evidence_kind": "declaration",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -5725,6 +5859,8 @@
       "excerpt": "cipher=ADH-AES256-SHA",
       "evidence_kind": "declaration",
       "in_test_code": false,
+      "use": "use",
+      "use_reason": "setting",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -5738,6 +5874,8 @@
       "not_a_use_rule": "template",
       "in_test_code": false,
       "key_size": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      },
@@ -5750,6 +5888,8 @@
       "evidence_kind": "comment",
       "not_a_use_rule": "template",
       "in_test_code": false,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -5926,6 +6066,8 @@
       "role": "undetermined",
       "key_size_status": "disallowed",
       "weak_key": true,
+      "use": "mention",
+      "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
@@ -5942,6 +6084,8 @@
       "key_size": 1024,
       "in_a_template": true,
       "in_test_code": false,
+      "use": "use",
+      "use_reason": "key_material",
       "confidence": "high",
       "confidence_basis": "key material parsed"
      }

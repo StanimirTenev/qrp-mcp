@@ -421,24 +421,30 @@ pub fn mark(source: &mut [Finding], iac: &mut [Finding], files_read: &[String], 
 // -- Row 1031: use or mention (the second half of `notuse.py`), function by function -------------
 const DESCRIBES: &[&str] = &["desc", "descriptor", "impl", "method", "ops", "vtable"];
 const CONVERTS: &[&str] = &["alg", "algorithm", "algorithms", "id", "identifier", "kind", "name", "oid", "type"];
-const PARTS: &[&str] = &["args", "attribute", "block", "event", "message", "msg", "packet", "point"];
+const PARTS: &[&str] = &["args", "attribute", "attributes", "block", "comparator", "converter", "deserializer", "entry", "event", "factory", "formatter", "info", "listener", "message", "msg", "packet", "parms", "point", "record", "reply", "request", "response", "serializer", "session", "value"];
+const EXPORTS: &[&str] = &["export", "marshal", "serialize"];
+const FORMS: &[&str] = &["array", "base64", "bin", "blob", "buffer", "bytes", "der", "hex", "json", "jwk", "jwks", "mpint", "name", "nid", "oid", "pem", "slice", "str", "string", "text"];
+const RECORDS: &[&str] = &["attribute", "attributes", "capabilities", "capability", "descriptor", "entry", "info", "mechanism", "mechanisms"];
+const CHOSEN_BY: &[&str] = &["attribute", "attributes", "curve", "curves", "scheme", "schemes", "suite"];
+const LOOKUPS: &[&str] = &["by", "create", "find", "for", "from", "get", "lookup", "new", "of", "parse", "try", "value"];
+const NUMBERED: &[&str] = &["message", "msg", "packet"];
 const CHECKS: &[&str] = &["check", "ensure", "valid", "validate"];
-const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
+const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "prove", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
 const BEGINS: &[&str] = &["create", "decode", "decrypt", "derive", "encrypt", "from", "gen", "generate", "import", "keygen", "load", "make", "new", "parse", "read", "sign", "unmarshal", "verify"];
 const TEXT_TYPES: &[&str] = &["array", "bigint", "buffer", "bytes", "encoding", "integer", "list", "path", "set", "string", "stringbuilder", "uint8array", "utf8", "vec"];
 const TEXT_NAME: &[&str] = &["banner", "context", "desc", "description", "domain", "header", "help", "info", "label", "magic", "message", "msg", "name", "prefix", "suffix", "title", "usage"];
-const MEASURES: &[&str] = &["bytes", "count", "len", "length", "magic", "max", "min", "num", "offset", "prefix", "size", "sizes"];
+const MEASURES: &[&str] = &["bits", "bytes", "columns", "count", "dimension", "exponent", "iterations", "len", "length", "magic", "max", "min", "modulus", "multiplier", "num", "offset", "prefix", "rounds", "rows", "shift", "size", "sizes"];
 const ITERATES: &[&str] = &["each", "each_with_index", "entries", "every", "filter", "flatMap", "forEach", "items", "iter", "keys", "map", "pop", "shift", "some", "stream", "values"];
 const FACTORY: &[&str] = &["cipher", "decryptor", "digest", "encryptor", "generator", "hash", "hasher", "mac", "signer", "verifier"];
 const PICKS: &[&str] = &["allowed", "available", "best", "default", "expected", "known", "preferred", "requested", "supported", "valid"];
 const KEY_WORDS: &[&str] = &["key", "keypair", "keys", "pk", "pkey", "priv", "private", "pub", "public", "signer", "sk"];
 const KEYED: &[&str] = &["agree", "decaps", "decapsulate", "decrypt", "derive", "encaps", "encapsulate", "encrypt", "exchange", "seal", "sign", "unwrap", "verify", "wrap"];
-const FREES: &[&str] = &["cleanse", "cleanup", "clear", "delete", "destroy", "dispose", "drop", "erase", "free", "memzero", "release", "wipe", "zero", "zeroise", "zeroize"];
+const FREES: &[&str] = &["cleanse", "cleanup", "clear", "close", "delete", "destroy", "dispose", "drop", "erase", "free", "memzero", "release", "wipe", "zero", "zeroise", "zeroize"];
 const ACCESSES: &[&str] = &["bits", "bytes", "clone", "comment", "copy", "count", "curve", "der", "describe", "display", "dump", "dumps", "eq", "equal", "equals", "export", "fingerprint", "format", "has", "hashcode", "hex", "id", "index", "info", "is", "json", "kind", "label", "len", "length", "marshal", "name", "names", "params", "pem", "print", "public", "repr", "serialize", "size", "str", "string", "supported", "supports", "text", "to", "tostring", "type"];
 const COMPARE_CALLS: &[&str] = &["arrayequal", "assert", "asserteq", "assertequal", "assertequals", "assertfalse", "assertin", "assertisinstance", "assertne", "assertsame", "assertthat", "asserttrue", "compare", "compareto", "contains", "containskey", "containsstring", "deepequal", "deepstrictequal", "endswith", "eq", "equal", "equalfold", "equals", "equalsignorecase", "expect", "expected", "has", "hasattr", "haskey", "hasprefix", "hassuffix", "inarray", "includes", "indexof", "isinstance", "ismember", "issubclass", "match", "matches", "member", "memcmp", "notequal", "qcompare", "qverify", "require", "should", "startswith", "strcasecmp", "strcmp", "streq", "stricmp", "strictequal", "strncasecmp", "strncmp", "strstr", "tobe", "tocontain", "toequal", "toequals", "tomatch", "tostrictequal"];
 const LOGS: &[&str] = &["abort", "anyhow", "bail", "console", "critical", "debug", "debugf", "describe", "die", "echo", "ensure", "eprint", "eprintln", "err", "error", "errorf", "errornew", "exception", "fatal", "fatalf", "format", "fprintf", "fprintln", "help", "info", "infof", "log", "logger", "message", "msg", "notice", "nslog", "panic", "perror", "print", "printf", "println", "puts", "raise", "snprintf", "sprint", "sprintf", "strerror", "syslog", "throw", "todo", "trace", "unimplemented", "unreachable", "usage", "warn", "warnf", "warning", "write", "write_line", "writeline", "writeln"];
 const TESTS: &[&str] = &["context", "describe", "displayname", "feature", "fit", "it", "run", "scenario", "specify", "subtest", "suite", "test", "xit"];
-const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "box", "buildlist", "byte", "bytes", "dict", "entry", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
+const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "box", "buildlist", "byte", "bytes", "dict", "entry", "forwardastuple", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "makepair", "maketuple", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
 const CONTAINS: &[&str] = &["add", "addall", "append", "concat", "emplace", "emplaceback", "extend", "insert", "join", "push", "pushback", "put", "unshift"];
 const MAKES_ONE: &[&str] = &["allocate_shared", "emplace", "make_optional", "make_shared", "make_unique", "new", "shared_ptr", "unique_ptr"];
 const CHOOSES: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algos", "algs", "cipher", "ciphers", "ciphersuite", "ciphersuites", "crv", "curve", "curves", "digest", "digestmod", "group", "groups", "hash", "hmac", "hostkeyalgorithms", "kdf", "kem", "kems", "kex", "keytype", "kty", "mac", "macs", "mechanism", "method", "padding", "prf", "scheme", "schemes", "serverhostkey", "sigalg", "sigalgs", "signature", "signingmethod", "suites", "type"];
@@ -543,6 +549,20 @@ fn words_of(name: &str) -> Vec<String> {
 
 fn flat(name: &str) -> String {
     name.chars().filter(|c| !matches!(c, '_' | '-' | '$')).collect::<String>().to_ascii_lowercase()
+}
+
+/// Whether a name's last word is a number's format: u64, be32, storage.
+fn number(word: &str) -> bool {
+    let kind = word.trim_end_matches(|c: char| c.is_ascii_digit());
+    word == "storage" || kind != word && matches!(kind, "u" | "i" | "int" | "uint" | "signed" | "unsigned" | "be" | "le")
+}
+
+fn upper(name: &str) -> bool {
+    !name.bytes().any(|c| c.is_ascii_lowercase())
+}
+
+fn capital(name: &str) -> bool {
+    name.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
 }
 
 /// The words of a piece of code.
@@ -876,6 +896,33 @@ impl<'a> Places<'a> {
         let has = |w: &str| words.iter().any(|x| x == w);
         let (first, end) = (words[0].as_str(), words[words.len() - 1].as_str());
         let keyed = any_in(&words, KEYED);
+        if fl.ends_with("getdigestbyname") || fl.ends_with("getcipherbyname") {
+            return "use"; // EVP_get_digestbyname("sha1"): the hash an operation is given
+        }
+        if first == "log" && words.len() > 1 && !matches!(words[1].as_str(), "in" | "on") {
+            return "log"; // log_build_warn_hmac(log, WINPR_MD_MD5)
+        }
+        let c = cpp(self.ext());
+        let prior = if words.len() > 1 { words[words.len() - 2].as_str() } else { "" };
+        const OPENS: &[&str] = &["begin", "check", "final", "import", "init", "issue", "load", "open", "request", "setup", "start", "update"];
+        if c && upper(last) && any_in(&words, OPERATES) && words.iter().all(|w| !is_in(OPERATES, w) || is_in(OPENS, w)) {
+            return ""; // LIST_BEGIN(...), PROVIDE_INIT(...): a macro that only opens something
+        }
+        if matches!(end, "padding" | "option" | "options" | "arg" | "args") && matches!(first, "parse" | "read" | "load") {
+            return ""; // parse_rsa_padding(arg)
+        }
+        if end == "update" && matches!(prior, "group" | "groups" | "algo" | "algos" | "list" | "state" | "config" | "settings") {
+            return "";
+        }
+        if has("wrap") && any_in(&words, &["private", "pkey"]) && !has("un") {
+            return "cast"; // wrapRsaPrivateKey(asn1): a key put in another envelope
+        }
+        if c && words.len() > 2 && prior == "from" && matches!(end, "str" | "string" | "chars") && !any_in(&words, KEY_WORDS) && !any_in(&words, &["create", "new", "parse", "load"]) {
+            return "holder"; // chunk_from_str("nistp521")
+        }
+        if end == "ptr" && upper(last) && c {
+            return "cast"; // CK_ECDH1_DERIVE_PARAMS_PTR(p)->pPublicData
+        }
         if is_in(LOGS, fl) || matches!(owner.as_str(), "log" | "logger" | "logging" | "console" | "slog" | "klog" | "tracing" | "fmt") {
             return "log";
         }
@@ -901,6 +948,9 @@ impl<'a> Places<'a> {
         if segments.len() > 1 && words_of(segments[segments.len() - 2]).last().is_some_and(|w| is_in(CONVERTS, w)) && (last.as_bytes()[0].is_ascii_uppercase() || first == "new") {
             return "holder";
         }
+        if let Some(what) = self.turns(&segments, &words) {
+            return what;
+        }
         if is_in(BEGINS, first) {
             return "use";
         }
@@ -916,7 +966,7 @@ impl<'a> Places<'a> {
         if has("instance") || matches!(fl, "setalgorithm" | "setsignaturealgorithm" | "withalgorithm") {
             return "use";
         }
-        if is_in(FREES, first) || is_in(FREES, end) {
+        if is_in(FREES, first) || is_in(FREES, end) || any_in(&words, &["cleanup", "free", "destroy", "close"]) {
             return "free";
         }
         if has("get0") && !keyed {
@@ -950,6 +1000,93 @@ impl<'a> Places<'a> {
             return "accessor";
         }
         ""
+    }
+
+    /// Row 1031, second round: what turns a key into bytes, a name into an identifier, or a type into
+    /// its neighbour, though its name holds the word of an operation.
+    fn turns(&self, segments: &[&str], words: &[String]) -> Option<&'static str> {
+        let (c, go) = (cpp(self.ext()), self.ext() == ".go");
+        let last = segments[segments.len() - 1];
+        let n = words.len();
+        let has = |w: &str| words.iter().any(|x| x == w);
+        let word = |i: usize| words.get(i).map_or("", String::as_str);
+        let (first, end, prior) = (word(0), word(n - 1), if n > 1 { word(n - 2) } else { "" });
+        if c && (matches!(last, "begin" | "end") || end == "convert" || number(end) && (has("from") || has("read"))) {
+            return Some("cast"); // out.begin(), signature_convert(...), scalar_from_u64(...), read_be32(...)
+        }
+        let from = words.iter().position(|w| w == "from");
+        if c && (from.is_some_and(|i| any_in(&words[..i], &["pub", "pubkey"])) || has("keypair")) && matches!(end, "pub" | "pubkey")
+            && !any_in(words, KEYED) && !words.iter().any(|w| w != "from" && is_in(BEGINS, w))
+        {
+            return Some("accessor"); // xonly_pubkey_from_pubkey(...), keypair_xonly_pub(...)
+        }
+        if c && end == "verify" && matches!(prior, "seckey" | "privkey") {
+            return Some(""); // ec_seckey_verify(key): whether a number is a key
+        }
+        // The words after the last operation of the name.
+        let rest = words.iter().rposition(|w| is_in(KEYED, w)).map_or(0, |i| i + 1);
+        let keyed = rest > 0;
+        if any_in(&words[rest..], EXPORTS) {
+            return Some("accessor"); // sign_export_private_key(...)
+        }
+        if (rest.max(1)..n).any(|i| words[i] == "to" && is_in(FORMS, word(i + 1))) {
+            return Some("accessor"); // ed25519_signature_to_blob(sig)
+        }
+        if (1..n).any(|i| matches!(word(i), "from" | "into" | "as") && matches!(word(i - 1), "type" | "types" | "nid" | "oid" | "id" | "alg" | "algorithm" | "name" | "kind")) {
+            return Some("cast"); // types_from_17_35(...), nid_from_name(...)
+        }
+        if let Some(i) = (1..n).find(|i| words[*i] == "get")
+            && is_in(KEY_WORDS, end) && !any_in(&words[i..], KEYED) && !any_in(&words[i..], &["generate", "gen", "load"])
+        {
+            return Some("accessor"); // dh_keypair_get_keys(...)
+        }
+        if matches!(end, "oid" | "nid" | "id") && n > 1 && !keyed && !any_in(words, BEGINS) && !any_in(words, &["new", "by", "for", "with", "set", "get"]) {
+            return Some(""); // rsa_hash_alg_oid(...)
+        }
+        if is_in(RECORDS, end) && has("register") {
+            return Some("");
+        }
+        if flat(last).starts_with("extend") {
+            return Some("contain");
+        }
+        if matches!(first, "match" | "matches" | "compare") && !keyed {
+            return Some("compare");
+        }
+        if go && matches!(segments[0], "io" | "binary" | "bufio" | "bytes") {
+            return Some("");
+        }
+        if go && first == "from" && has("key") && !any_in(words, FORMS) && !any_in(words, &["raw", "seed", "pkcs1", "pkcs8"]) {
+            return Some("cast"); // fromRsaPublicKey(key): a key written as a JWK
+        }
+        if is_in(RECORDS, end) && any_in(words, &["new", "create", "make", "build", "add", "register", "init"]) && !keyed {
+            return Some(""); // new_mechanism(CKM_RSA_PKCS, ...): an entry of a table
+        }
+        if is_in(CONVERTS, end) && n > 1 && !matches!(prior, "by" | "from" | "for" | "with" | "new" | "set")
+            && matches!(first, "load" | "read" | "parse" | "decode" | "import" | "lookup" | "find") && !keyed
+        {
+            return Some("");
+        }
+        if segments.len() > 1 && is_in(LOOKUPS, first) && capital(segments[segments.len() - 2]) {
+            let owner = words_of(segments[segments.len() - 2]);
+            if owner.last().is_some_and(|w| is_in(CHOSEN_BY, w)) || owner.ends_with(&["parameter".into(), "set".into()]) {
+                return Some(""); // EcCurve::from_oid(oid), RsaAttributes::parse(...)
+            }
+        }
+        if go && first == "new" && is_in(CONVERTS, end) && n > 2 && !keyed {
+            return Some(""); // NewSignatureAlgorithm("ES256"): a name of the library's own table
+        }
+        if matches!(end, "bits" | "bitlen" | "len" | "length" | "size") && !has("set") && (!is_in(BEGINS, first) || any_in(words, &["min", "max", "default"]))
+            || has("get") && any_in(words, &["min", "max"])
+        {
+            return Some("accessor"); // keygen_min_bits(PGP_PKA_RSA), ecdsa_get_min_hash(curve)
+        }
+        if end == "key" && has("check") {
+            return Some(""); // EC_KEY_check_key(key)
+        }
+        if matches!(end, "flag" | "flags") && has("set") {
+            return Some(""); // EC_GROUP_set_asn1_flag(...): how a key is written
+        }
+        None
     }
 
     /// Where the value written at [a, b) goes. A name it is given to is added to `names`.
@@ -1009,6 +1146,11 @@ impl<'a> Places<'a> {
                 && !(self.ext() == ".go" && self.word(self.close(opener) + 1))
                 && (!ruby(self.ext()) || at == opener - 1)
             {
+                let to = self.close(opener) + 1;
+                let step = if self.char(to) == b'.' { 1 } else { 2 };
+                if cpp(self.ext()) && (step == 1 || self.cut(to, to + 2) == "->") && upper(self.cut(a, b)) && self.char(self.after(self.chain(to + step).1)) != b'(' {
+                    return ("mention", "lookup"); // el[KEYEL_RSA_N].len: a part of a key, by its number
+                }
                 return ("not_established", "lookup");
             }
         }
@@ -1050,25 +1192,30 @@ impl<'a> Places<'a> {
             }
             // if (...) name = "x"; hash = "sha-1": declared elsewhere, `label` asks who reads it
             let plain = split(&left[left.rfind(')').map_or(0, |i| i + 1)..]).into_iter().filter(|w| !is_in(CONTROL, w)).count();
-            if depth == 0 && !name.is_empty() && plain == 1 && (cpp(self.ext()) || matches!(self.ext(), ".java" | ".cs") || self.js()) && self.in_function(a)
+            let named = words_of(name);
+            let says_type = cpp(self.ext()) && named.last().is_some_and(|w| w == "type");
+            if depth == 0 && !name.is_empty() && plain == 1 && !says_type && (cpp(self.ext()) || matches!(self.ext(), ".java" | ".cs") || self.js()) && self.in_function(a)
                 && let Some(names) = names.as_mut()
             {
                 names.push(name.to_string());
                 return ("mention", "assigned");
             }
-            let named = words_of(name);
-            if (named.last().is_some_and(|w| is_in(OPTION, w) || is_in(CHOOSES, w)) || is_in(TEXT_NAME, &name.to_lowercase()))
+            if !name.is_empty() && !says_type && (named.last().is_some_and(|w| is_in(OPTION, w) || is_in(CHOOSES, w)) || is_in(TEXT_NAME, &name.to_lowercase()))
                 && let Some(names) = names.as_mut()
             {
                 names.push(name.to_string());
                 return ("mention", "assigned"); // algorithm = "...": who reads it, or not settled
             }
-            if any_in(&named, TEXT_NAME) {
+            let ends_in = |set: &[&str]| named.last().is_some_and(|w| is_in(set, w));
+            if any_in(&named, TEXT_NAME) && !(ends_in(&["name", "names"]) && any_in(&named, CHOOSES)) || ends_in(MEASURES) {
                 return ("mention", "constant");
+            }
+            if says_type {
+                return ("not_established", "field"); // key_type = KEY_RSA: says what the key is
             }
             if !name.is_empty() && let Some(names) = names.as_mut() {
                 names.push(name.to_string());
-                return ("mention", "constant");
+                return ("mention", if any_in(&named, PICKS) { "assigned" } else { "constant" }); // _preferred_pubkeys = (...)
             }
             return ("not_established", "not_settled");
         }
@@ -1197,6 +1344,9 @@ impl<'a> Places<'a> {
 
     fn argument(&self, opener: i64, a: i64, _b: i64, names: Option<&mut Names>, depth: usize) -> Said {
         let word = self.callee(opener).map_or("", |c| self.last(c));
+        if self.callee(opener).is_some_and(|c| self.cut(c.0, c.1) == "case") {
+            return self.branch(self.close(opener) + 1, names.is_some()); // case (self::HMAC_SHA1):
+        }
         let called = match self.callee(opener) {
             Some(c) if !is_in(CONTROL, word) => c,
             _ => {
@@ -1212,7 +1362,13 @@ impl<'a> Places<'a> {
             }
             return ("mention", "declaration");
         }
-        let does = self.does(called);
+        let does = self.does(self.object(called.0).unwrap_or(called));
+        if cpp(self.ext()) && self.cut(called.0, called.1).starts_with("ENUM") {
+            return ("mention", "table"); // ENUM_BEGIN(cipher_names, FIRST, LAST, "RSA", ...): names of numbers
+        }
+        if self.ext() == ".go" && matches!(self.cut(called.0, called.1), "new" | "make") {
+            return ("not_established", "creates"); // new(dsa.PrivateKey): filled later
+        }
         if self.word_before(called.0) == "new" && words_of(word).last().is_some_and(|w| is_in(CONVERTS, w)) {
             return self.goes(called.0, self.close(opener) + 1, names, depth + 1); // new SignatureAlgorithm(JCA_ML_DSA_65)
         }
@@ -1393,7 +1549,7 @@ impl<'a> Places<'a> {
             return self.char(n) == b'{' && !is_in(NOT_TYPE, before) && matches!(p, b'{' | b'}' | b';' | 0) && !is_in(CONTROL, self.last((start, end)));
         }
         let number = !before.is_empty() && before.bytes().all(|c| c.is_ascii_digit());
-        if !(wordy(p) && !is_in(NOT_TYPE, before) && !number || matches!(p, b'*' | b'&' | b'>' | b']')) {
+        if !(wordy(p) && !is_in(NOT_TYPE, before) && !number || matches!(p, b'*' | b'&' | b'>' | b']') && !matches!(self.cut(self.before(start) - 1, self.before(start) + 1), "=>" | "->")) {
             return self.member(start);
         }
         let tail = self.first_after(n);
@@ -1405,6 +1561,13 @@ impl<'a> Places<'a> {
             return self.parameters(opener);
         }
         matches!(tail, b';' | b'{' | 0) && !self.values(opener) || self.parameters(opener) || !matches!(tail, b';' | b'{' | b'=' | b':')
+    }
+
+    /// The type, where the name is an object declared in a body with its arguments: `Attribute type(value)`.
+    fn object(&self, start: i64) -> Option<(i64, i64)> {
+        let (at, word) = (self.before(start), self.word_before(start));
+        let one = cpp(self.ext()) && at >= 0 && self.word(at) && !is_in(NOT_TYPE, word) && !is_in(CONTROL, word) && word != "const";
+        (one && !self.cut(at, start).contains('\n') && self.in_function(start)).then(|| self.chain(at))
     }
 
     /// Whether the name stands where a class body declares a constructor or a destructor, or is the
@@ -1626,6 +1789,10 @@ fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> S
         }
         return ("mention", if line_head.contains("include") { "declaration" } else { "constant" });
     }
+    let opener = p.opener(at);
+    if p.ext() == ".go" && (opener >= 0 && p.word_before(opener) == "import" || p.first_word(p.statement(at)) == "import") {
+        return ("mention", "declaration"); // import x "crypto/ecdsa"
+    }
     let said = p.goes(at, to, Some(names), 0);
     if trimmed.contains(SPACES) {
         if said.0 == "use" && trimmed.starts_with('{') {
@@ -1667,8 +1834,9 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
             "if" | "ifdef" | "ifndef" | "elif" | "undef" => return ("mention", "build"),
             "include" | "import" | "pragma" | "error" | "warning" => return ("mention", "declaration"),
             "define" if words.len() == 1 || words.len() == 2 && text.ends_with(words[1]) => return ("mention", "constant"),
+            "define" if renames(p, line_start) => return ("mention", "declaration"),
             "define" if p.char(p.after(end)) != b'(' && p.opener(at) == p.opener(line_start) => {
-                if words.len() == 2 {
+                if words.len() == 2 && !any_in(&words_of(words[1]), NUMBERED) {
                     names.push(words[1].to_string());
                 }
                 return ("mention", "constant");
@@ -1676,10 +1844,20 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
             _ => {}
         }
     }
+    if cpp(ext) {
+        let mut above = line_start;
+        while above > 1 && p.char(above - 2) == b'\\' {
+            above = p.cut(0, above - 1).rfind('\n').map_or(0, |i| i as i64 + 1); // the second line of a macro
+        }
+        if above < line_start && split(p.cut(above, line_start)).first() == Some(&"define") && renames(p, above) {
+            return ("mention", "declaration");
+        }
+    }
     let statement = p.statement(at);
     let first = p.first_word(statement);
     let head = p.cut(statement, start);
-    if matches!(first, "import" | "from" | "use" | "using" | "package" | "require" | "include") && !head.split("import").next().unwrap_or("").contains('{') {
+    let of_use = matches!(ext, ".rs" | ".php");
+    if (first != "use" || of_use) && matches!(first, "import" | "from" | "use" | "using" | "package" | "require" | "include") && !head.split("import").next().unwrap_or("").contains('{') {
         let called = first == "using" && (head.contains('(') || p.cut(statement, p.header_end(statement) + 1).contains('=')) || matches!(first, "require" | "include") && head.contains('(');
         if !called {
             return ("mention", "declaration");
@@ -1690,7 +1868,7 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
     let around = p.opener(at);
     if around >= 0 {
         let from = p.statement(around);
-        if matches!(p.first_word(from), "import" | "from" | "use" | "require_once") && !(p.js() && p.cut(from, around).contains('=')) {
+        if (matches!(p.first_word(from), "import" | "from") || of_use && matches!(p.first_word(from), "use" | "require_once")) && !(p.js() && p.cut(from, around).contains('=')) {
             return ("mention", "declaration");
         }
     }
@@ -1702,6 +1880,15 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
     }
     if matches!(first, "class" | "interface" | "impl" | "struct" | "trait" | "typedef" | "type" | "enum" | "extension") && start < p.header_end(statement) {
         return ("mention", "type");
+    }
+    if cpp(ext) {
+        let mut q = n;
+        while matches!(p.char(q), b'*' | b'&') {
+            q = p.after(q + 1);
+        }
+        if q > n && p.char(q) == b'>' {
+            n = q; // dynamic_cast<const RsaMaterial *>(&sig)
+        }
     }
     if matches!(p.char(n), b'>' | b',') && p.char(n + 1) != b'=' {
         let mut i = start;
@@ -1717,11 +1904,21 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
                 let m = p.before(i - 1);
                 let maker = p.chain(m);
                 let name = if p.word(m) { p.last(maker) } else { "" };
+                if name.ends_with("_cast") {
+                    return ("mention", "cast");
+                }
                 if is_in(MAKES_ONE, name) {
-                    return ("use", "creates");
+                    return (made(last), "creates");
                 }
                 if any_in(&words_of(name), KEYED) || p.does(maker) == "use" {
                     return ("use", "argument_of_an_operation");
+                }
+            }
+            let to = p.after(close + 1);
+            if p.cut(to, to + 2) == "::" {
+                let called = p.chain(to + 2);
+                if p.char(p.after(called.1)) == b'(' && p.does(called) == "use" {
+                    return ("use", "argument_of_an_operation"); // Groth16::<Bls12_381>::prove(&pk, c)
                 }
             }
             return ("mention", "type");
@@ -1751,7 +1948,10 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         return ("mention", "type");
     }
     if p.char(n) == b'(' {
-        return of_call(p, start, end, n, held, last, segments.len(), names, in_test);
+        return of_call(p, start, end, n, held, &segments, family, names, in_test);
+    }
+    if ruby(ext) && segments.len() > 1 && verb_of_ruby(&segments, p.does((start, end))) {
+        return ("use", "operation"); // Digest::MD5.new: Ruby calls without brackets
     }
     if ruby(ext) && (p.word(n) || matches!(p.char(n), b'"' | b'\'' | b':')) && p.f.line_of(n as usize) == p.f.line_of(end as usize - 1) && p.does((start, end)) == "use" && n > end {
         return ("use", "operation");
@@ -1766,7 +1966,7 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         let at_open = p.after(to);
         if !is_in(NOT_TYPE, word) && !is_in(CONTROL, word) {
             if matches!(p.char(at_open), b'(' | b'{') && q == n && cpp(ext) {
-                if p.pieces(at_open) != [""] && !p.parameters(at_open) && (p.in_function(start) || p.values(at_open)) {
+                if p.pieces(at_open) != [""] && !p.parameters(at_open) && (p.in_function(start) || p.char(p.after(p.close(at_open) + 1)) != b'{' && p.values(at_open)) {
                     return (made(last), "creates");
                 }
                 return ("mention", "declaration");
@@ -1775,12 +1975,12 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         }
     }
     if before == "new" {
-        return ("use", "creates");
+        return (if p.char(n) == b'[' { "not_established" } else { "use" }, "creates"); // new PrimeInfo[n]: an empty array
     }
     if cpp(ext) && p.cut(n, n + 2) == "::" && p.char(n + 2) == b'~' {
         return ("mention", "declaration");
     }
-    if ext == ".go" && p.char(start - 1) == b'(' && p.char(start - 2) == b'.' && p.char(n) == b')' {
+    if ext == ".go" && p.char(n) == b')' && [".(", ".(*"].iter().any(|s| p.cut(start - 3, start).ends_with(s)) {
         return ("mention", "cast");
     }
     if before == "as" {
@@ -1824,10 +2024,10 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
     if p.char(n) == b':' && p.char(n + 1) != b':' && (opener < 0 || p.char(opener) == b'{' && p.block(opener) == "literal") {
         return ("mention", "table");
     }
-    let verb = p.does((start, end));
+    let verb = if last == "INSTANCE" { "" } else { p.does((start, end)) }; // KeyConverter.INSTANCE: an object, not a call
     let said = p.goes(start, end, Some(names), 0);
     let (low, words) = (last.to_ascii_lowercase(), words_of(last));
-    if any_in(&words, MEASURES) {
+    if any_in(&words, MEASURES) || ["BYTES", "LEN", "LENGTH", "SIZE"].iter().any(|s| last.ends_with(s)) {
         if said.0 == "use" {
             return ("not_established", "size");
         }
@@ -1835,14 +2035,22 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         return ("mention", if matches!(said.1, "comparison" | "table" | "build") { said.1 } else { "constant" });
     }
     let constant = last != low && (last.to_ascii_uppercase() == last || last.as_bytes()[0].is_ascii_uppercase() || segments.len() > 1);
+    if upper(last) && any_in(&words, NUMBERED) {
+        names.clear();
+        return ("mention", if matches!(said.1, "comparison" | "table") { said.1 } else { "constant" }); // SSH2_MSG_KEX_ECDH_INIT
+    }
     if cpp(ext) && !constant && matches!(said.1, "argument" | "argument_of_an_operation") && words.last().is_some_and(|w| is_in(DESCRIBES, w)) {
         return ("not_established", "argument"); // register_cipher(&des3_desc)
     }
     if said.0 == "use" {
-        if constant || verb == "use" || segments.len() > 1 {
+        let value = cpp(ext) && words.last().is_some_and(|w| matches!(w.as_str(), "digest" | "hash" | "signature" | "mac")) && !is_function(p, last);
+        let keyed = opener >= 0 && p.char(opener) == b'(' && p.callee(opener).is_some_and(|c| any_in(&words_of(p.last(c)), KEYED));
+        if constant || verb == "use" && !value || segments.len() > 1 && (!cpp(ext) || keyed) {
             return said;
         }
-        let keyed = opener >= 0 && p.char(opener) == b'(' && p.callee(opener).is_some_and(|c| any_in(&words_of(p.last(c)), KEYED));
+        if segments.len() > 1 && any_in(&words, KEY_WORDS) {
+            return ("not_established", "argument"); // read_binary(&x, session->curve25519_privkey)
+        }
         if keyed && any_in(&words, KEY_WORDS) {
             return ("use", "key_of_an_operation");
         }
@@ -1864,10 +2072,69 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
     if said.1 == "argument" && !constant {
         return if any_in(&words, KEY_WORDS) || low == family.to_lowercase() { ("not_established", "argument") } else { ("mention", "passed_on") };
     }
+    if !names.is_empty() && (cpp(ext) || ext == ".go") && record(p, start) {
+        names.clear();
+        return ("not_established", "table"); // {TLS_RSA_WITH_RC4_128_SHA, 16, 20, rsaKA, cipherRC4}
+    }
+    if !constant && !names.is_empty() && matches!(said.1, "constant" | "assigned") && (cpp(ext) || matches!(ext, ".java" | ".cs" | ".go")) {
+        names.clear(); // loc = &crypto->curve25519_pubkey: a value carried on
+        return (if ext == ".go" && segments.len() == 1 { "not_established" } else { "mention" }, "passed_on");
+    }
     if said.1 == "not_settled" && !constant {
         return ("mention", "passed_on");
     }
     said
+}
+
+/// Whether a macro only gives a call another name: `#define rsa_new(a, b) lib_rsa_new(a, b)`. Its body
+/// is one call and every argument of it is a parameter of the macro.
+fn renames(p: &Places, line_start: i64) -> bool {
+    let Some(at) = p.cut(line_start, p.len()).find("define") else { return false };
+    let opener = p.chain(p.after(line_start + at as i64 + 6)).1;
+    if p.char(opener) != b'(' {
+        return false;
+    }
+    let given = p.pieces(opener);
+    let mut start = p.after(p.close(opener) + 1);
+    while matches!(p.char(start), b'(' | b'\\' | b' ' | b'\t' | b'\n') {
+        start += 1;
+    }
+    if !p.word(start) {
+        return false;
+    }
+    let opener = p.after(p.chain(start).1);
+    if p.char(opener) != b'(' {
+        return false;
+    }
+    let rest = p.cut(p.close(opener) + 1, p.len()).split('\n').next().unwrap_or("");
+    rest.trim_matches([' ', '\t', '\r', ')', ';']).is_empty()
+        && p.pieces(opener).iter().all(|x| given.contains(&x.trim_matches([' ', '\t', '\r', '\n', '\\', '(', ')'])))
+}
+
+/// What the object made here with `new` is: a message, a point, parameters to be filled in or a copy
+/// is no key and no operation.
+fn made_with(p: &Places, name: &str, opener: i64) -> &'static str {
+    let (words, given) = (words_of(name), p.pieces(opener));
+    let empty = match words.last().map_or("", String::as_str) {
+        "" => false,
+        "material" if any_in(&words, &["sig", "enc", "signature", "encrypted"]) => true,
+        "param" | "params" | "parameter" | "parameters" if given == [""] => true,
+        w => is_in(PARTS, w) || cpp(p.ext()) && given.len() == 1 && given[0].contains("*this"),
+    };
+    if empty { "not_established" } else { "use" }
+}
+
+/// Whether the name is in a row of a table of records: `{ {A, 16, f}, {B, 32, g} }`, values without keys.
+fn record(p: &Places, at: i64) -> bool {
+    let opener = p.opener(at);
+    let around = if opener >= 0 && p.char(opener) == b'{' { p.opener(opener) } else { -1 };
+    around >= 0 && p.char(around) == b'{' && p.block(around) == "literal" && p.pieces(opener).len() >= 4 && p.key(opener, at).is_empty()
+}
+
+/// `Digest::MD5.new`, `OpenSSL::PKey::RSA.generate`: a method of a constant, called.
+fn verb_of_ruby(segments: &[&str], does: &str) -> bool {
+    let last = segments[segments.len() - 1];
+    last.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && capital(segments[segments.len() - 2]) && (does == "use" || last == "file" && segments.contains(&"Digest"))
 }
 
 fn is_function(p: &Places, name: &str) -> bool {
@@ -1924,13 +2191,14 @@ fn named(p: &Places, start: i64, word: &str, name: &str, in_test: bool) -> &'sta
     if is_in(TYPE_WORD, word) { "type" } else { "declaration" }
 }
 
-#[allow(clippy::too_many_arguments)]
 /// What creating a value of this type is: a point or a message is no key.
 fn made(name: &str) -> &'static str {
     if words_of(name).last().is_some_and(|w| is_in(PARTS, w)) { "not_established" } else { "use" }
 }
 
-fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, last: &str, count: usize, names: &mut Names, in_test: bool) -> Said {
+#[allow(clippy::too_many_arguments)]
+fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments: &[&str], family: &str, names: &mut Names, in_test: bool) -> Said {
+    let (last, count) = (segments[segments.len() - 1], segments.len());
     let close = p.close(opener);
     if p.arm(start, close + 1) {
         return p.branch(close + 1, true);
@@ -1943,36 +2211,47 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, last: &st
     if p.defines(start, end, opener) {
         return ("mention", if in_test && any_in(&words, &["test"]) { "test_name" } else { "declaration" });
     }
-    let does = p.does((start, end));
+    let does = p.does(p.object(start).unwrap_or((start, end)));
+    if family == "Pairing" && matches!(flat(last).as_str(), "pair" | "pairing" | "pairingcheck" | "millerloop" | "finalexponentiation" | "multimillerloop") {
+        return ("use", "operation");
+    }
     if does == "log" && any_in(&words, ERRORS) {
         return ("mention", "type");
     }
     if p.word_before(start) == "new" {
-        return (made(last), "creates");
+        return (made_with(p, last, opener), "creates");
     }
     if matches!(last, "begin" | "end") && p.pieces(opener) == [""] && cpp(p.ext()) {
         return ("not_established", "unknown_function");
+    }
+    if cpp(p.ext()) && does == "use" && upper(last) && words.last().is_some_and(|w| w == "verify") && p.pieces(opener).len() == 1 {
+        return ("not_established", "unknown_function"); // FE_VERIFY(r): one argument, no signature
     }
     let flat_last = flat(last);
     if does == "use" || flat_last.contains("tocurve25519") || flat_last.contains("tox25519") {
         return ("use", "operation");
     }
+    let after = p.after(close + 1);
+    let operated = || {
+        p.char(after) == b'.' && p.word(after + 1) && {
+            let chained = p.chain(after + 1);
+            p.char(p.after(chained.1)) == b'(' && p.does((after + 1, chained.1)) == "use"
+        }
+    };
     match does {
         "compare" => return ("mention", "comparison"),
         "free" => return ("mention", "free"),
         "accessor" => return ("mention", "accessor"),
         "cast" => return ("mention", "cast"),
         "log" => return ("mention", "text"),
+        "holder" if operated() => return ("use", "operation"), // Curve.from_name("P-256").generate()
+        "holder" if p.goes(start, close + 1, None, 0).0 == "use" => return ("not_established", "argument"),
         "holder" | "contain" | "test" => return ("mention", "passed_on"),
         _ => {}
     }
-    let after = p.after(close + 1);
     if held == count - 1 {
-        if p.char(after) == b'.' && p.word(after + 1) {
-            let chained = p.chain(after + 1);
-            if p.char(p.after(chained.1)) == b'(' && p.does((after + 1, chained.1)) == "use" {
-                return ("use", "operation");
-            }
+        if operated() {
+            return ("use", "operation");
         }
         if p.pieces(opener) == [""] {
             let said = p.goes(start, close + 1, Some(names), 0);
@@ -1999,11 +2278,14 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     let name = path.rsplit('/').next().unwrap_or("").to_lowercase();
     let kind = row.get("evidence_kind").and_then(Value::as_str);
     let starts = |s: &[&str]| s.iter().any(|x| low.starts_with(x));
-    if COMMANDS.iter().any(|c| low.contains(&c.to_ascii_lowercase())) && !starts(&["echo ", "#", "description", "help"]) {
+    if COMMANDS.iter().any(|c| low.contains(&c.to_ascii_lowercase())) && !starts(&["echo ", "#", "description", "help", "message("]) {
         return ("use", "command");
     }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {
         return ("use", "key_material");
+    }
+    if ext == ".zone" && line.split_whitespace().take(6).any(|w| matches!(w, "RRSIG" | "DNSKEY" | "CDNSKEY")) {
+        return ("use", "key_material"); // a signature or a key that is published
     }
     for k in LOADS_FILE {
         if let Some(at) = low.find(k) {
@@ -2013,7 +2295,7 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
             }
         }
     }
-    if name == "cargo.toml" || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
+    if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
         return ("mention", "build");
     }
     if is_in(SCRIPT, ext) {
@@ -2042,6 +2324,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
             }
             if is_in(SHOWN, &key) {
                 return ("mention", "text");
+            }
+            if key.ends_with("proposals") {
+                return ("use", "setting"); // esp_proposals = aes128-sha256-modp3072
             }
             let value = low[at + 1..].trim_matches([' ', '\t', '"', '\'', ',', '[', '{']);
             if !value.is_empty() && (is_in(OPTION, &key) || is_in(CHOOSES, &key) || split(&low[..at].replace(['_', '-'], " ")).iter().any(|w| is_in(OPTION, w))) {
@@ -2138,7 +2423,7 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
 }
 
 /// How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a
-/// call it does not know, or nothing.
+/// call it does not know, `compared` where it only chooses a branch, or nothing.
 fn read_as(p: &Places, name: &str) -> &'static str {
     let mut found = "";
     for (i, j) in p.stands(name) {
@@ -2146,7 +2431,8 @@ fn read_as(p: &Places, name: &str) -> &'static str {
             continue;
         }
         let (start, mut end) = p.chain(i);
-        if p.char(j) == b'.' && is_in(ITERATES, p.cut(j + 1, p.chain(j + 1).1)) {
+        let member = p.cut(j + 1, p.chain(j + 1).1);
+        if p.char(j) == b'.' && (is_in(ITERATES, member) || matches!(member, "get" | "at" | "first" | "last")) {
             found = "not_established";
             end = j;
         }
@@ -2162,6 +2448,9 @@ fn read_as(p: &Places, name: &str) -> &'static str {
             return if said.1 == "option" { "option" } else { "use" };
         }
         let opener = p.opener(start);
+        if found.is_empty() && said == ("mention", "comparison") && !matches!(p.word_before(i), "const" | "define") {
+            found = "compared";
+        }
         let looped = p.char(opener) == b'(' && p.callee(opener).is_some_and(|c| matches!(p.last(c), "for" | "foreach"));
         if said == ("not_established", "argument") || looped || matches!(p.word_before(start), "of" | "in" | "range") {
             found = "not_established";
@@ -2178,24 +2467,38 @@ fn given_twice(p: &Places, name: &str) -> bool {
     }).count() > 1
 }
 
+/// Whether the file reads this name of another module: `a.words`, where `a` begins with a small letter.
+fn qualified(p: &Places, name: &str) -> bool {
+    p.f.bare.match_indices(&format!(".{name}")).any(|(i, dotted)| {
+        let (i, to) = (i as i64, (i + dotted.len()) as i64);
+        let owner = p.word_before(i);
+        !p.word(to) && p.char(to) != b'(' && p.word(i - 1) && owner.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && !matches!(owner, "self" | "this")
+            && p.char(p.after(to)) != b'='
+    })
+}
+
 struct Wait {
     row: (String, usize),
+    /// The row is a call or a setting, not a name alone.
+    placed: bool,
     names: Names,
     reason: &'static str,
 }
 
 /// What the reads of a constant's name say of it. An operation that reads a table takes one of its
 /// names; only a setting (`algorithms=ALGS`) takes them all.
-fn settle(reason: &'static str, said: &[&str]) -> Option<Said> {
+fn settle(reason: &'static str, said: &[&str], placed: bool) -> Option<Said> {
     if said.contains(&"option") || said.contains(&"use") && matches!(reason, "constant" | "assigned") {
         Some(("use", "constant_of_an_operation"))
     } else {
-        said.iter().any(|s| !s.is_empty()).then_some(("not_established", reason))
+        // compared: the name chooses a branch
+        said.iter().any(|s| !matches!(*s, "" | "compared") || *s == "compared" && reason == "constant" && placed).then_some(("not_established", reason))
     }
 }
 
 /// Set `use` and `use_reason` on every located row, and give the counts.
-pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Path) -> Value {
+/// `files_skipped` gives the component files (.vue and the like) that may read a constant.
+pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_skipped: &[String], root: &Path) -> Value {
     let mut by_file: Vec<(String, Vec<(String, usize)>)> = vec![];
     let mut index: HashMap<String, usize> = HashMap::new();
     for (cat, items) in evidence.iter() {
@@ -2239,38 +2542,49 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
     let mut waits: Vec<Wait> = vec![];
     for ((_, items), answers) in by_file.iter().zip(answers) {
         for (row, (said, names, reads)) in items.iter().zip(answers) {
-            let settled = if names.is_empty() { None } else { settle(said.1, &reads) };
+            let placed = evidence_ref[&row.0][row.1].get("evidence_kind").and_then(Value::as_str) != Some("identifier");
+            let settled = if names.is_empty() { None } else { settle(said.1, &reads, placed) };
             let now = settled.unwrap_or(said);
             said_of.insert(row.clone(), now);
             if !names.is_empty() && now.0 != "use" {
-                waits.push(Wait { row: row.clone(), names, reason: now.1 });
+                waits.push(Wait { row: row.clone(), placed, names, reason: now.1 });
             }
         }
     }
     let wanted: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).filter(|n| n.chars().count() >= 6).map(String::as_str).collect();
-    if !wanted.is_empty() {
-        let code: Vec<String> = files_read.iter().filter(|p| label_code(&suffix_lower(p))).cloned().collect();
+    let short: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).filter(|n| n.chars().count() < 6).map(String::as_str).collect();
+    if !wanted.is_empty() || !short.is_empty() {
+        let component = |p: &str| UNREAD_COMPONENTS.contains(&suffix_lower(p).as_str());
+        let code: Vec<String> = files_read.iter().chain(files_skipped).filter(|p| label_code(&suffix_lower(p)) || component(p)).cloned().collect();
         let reads = crate::text::par_map(&code, |path| {
             let ext = suffix_lower(path);
             let Some(lines) = read(path) else { return vec![] };
             let text = lines.join("\n");
+            if component(path) {
+                // Its text shows who reads the name, not how.
+                return split(&text).into_iter().filter_map(|w| wanted.get(w).map(|n| (*n, "not_established"))).collect();
+            }
             let here: Vec<&str> = wanted.iter().copied().filter(|n| memchr::memmem::find(text.as_bytes(), n.as_bytes()).is_some()).collect();
-            if here.is_empty() {
+            let dotted: Vec<&str> = short.iter().copied().filter(|n| text.contains(&format!(".{n}"))).collect();
+            if here.is_empty() && dotted.is_empty() {
                 return vec![];
             }
             let p = Places::new(&text, &ext);
-            here.into_iter().map(|n| (n, read_as(&p, n))).map(|(n, s)| (n, if !s.is_empty() && n.chars().count() < 8 { "not_established" } else { s })).filter(|(_, s)| !s.is_empty()).collect::<Vec<_>>()
+            // for w in a.words: a short name, written with its module's
+            let mut out: Vec<(&str, &'static str)> = dotted.into_iter().filter(|n| qualified(&p, n)).map(|n| (n, "not_established")).collect();
+            out.extend(here.into_iter().map(|n| (n, read_as(&p, n))).map(|(n, s)| (n, if !matches!(s, "" | "compared") && n.chars().count() < 8 { "not_established" } else { s })).filter(|(_, s)| !s.is_empty()));
+            out
         });
         let mut known: HashMap<&str, &'static str> = HashMap::new();
         for (n, s) in reads.into_iter().flatten() {
-            let rank = |s: &str| ["", "not_established", "use", "option"].iter().position(|x| *x == s);
+            let rank = |s: &str| ["", "compared", "not_established", "use", "option"].iter().position(|x| *x == s);
             if rank(s) > rank(known.get(n).copied().unwrap_or("")) {
                 known.insert(n, s);
             }
         }
         for w in &waits {
             let said: Vec<&str> = w.names.iter().map(|n| known.get(n.as_str()).copied().unwrap_or("")).collect();
-            if let Some(now) = settle(w.reason, &said) {
+            if let Some(now) = settle(w.reason, &said, w.placed) {
                 said_of.insert(w.row.clone(), now);
             }
         }
