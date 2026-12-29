@@ -781,6 +781,7 @@ pub struct Material {
     pub public_keys: BTreeMap<usize, Map<String, Value>>,
     pub problems: Vec<Value>,
     pub parsed_blocks: HashSet<usize>,
+    pub pkcs12_key: Map<String, Value>,
 }
 
 /// `_C_ARRAY.finditer` over bytes, each match's DER (with its leading 0x30) and start.
@@ -973,10 +974,17 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
             }) {
                 m.keys.insert(1, k);
             } else if iter_oids(raw).iter().any(|o| pkcs12_marker(o)) {
-                // pkcs12.load_pkcs12(raw, None): only a password-less PKCS#12 loads; this port
-                // does not decode PKCS#12 bags, so every one is reported as qrp-mcp reports
-                // one that needs a password (see OTCHET-M1R2.md).
-                problem(&mut m, 1, "PKCS#12", "password_protected");
+                // Row 1024: pkcs12.load_pkcs12(raw, None), the bags in clear or under the empty password.
+                let opened = crate::pkcs12::open(raw);
+                match opened.as_ref().and_then(|b| b.certificates.iter().map(|c| pki::load_certificate(c)).collect::<Option<Vec<_>>>()) {
+                    None => problem(&mut m, 1, "PKCS#12", "password_protected"),
+                    Some(found) => {
+                        add(&mut m, 1, "PKCS#12 file".into(), "PKCS#12", found);
+                        if let Some(key) = opened.as_ref().and_then(|b| b.key.as_ref()) {
+                            m.pkcs12_key = der_private_key_fields(key);
+                        }
+                    }
+                }
             } else if CERTIFICATE_SUFFIXES.contains(&suffix.as_str()) && !pki::is_csr_or_crl(raw) {
                 problem(&mut m, 1, "DER", "not_parsed_as_certificate");
             }
@@ -1215,7 +1223,7 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
         }
     }
 
-    if blobs.is_empty() && !found_blocks && material.certificates.is_empty() && !py_lstrip(&text).starts_with("-----BEGIN") {
+    if blobs.is_empty() && !found_blocks && material.certificates.is_empty() && material.pkcs12_key.is_empty() && !py_lstrip(&text).starts_with("-----BEGIN") {
         blobs.push(raw.to_vec());
         if material.keys.get(&1).is_some_and(|k| k.contains_key("key_algorithm")) {
             parsed_key_blobs.insert(0, 1);
@@ -1385,6 +1393,23 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
 
     for (line, excerpt, d) in &material.certificates {
         rec.rows.extend(certificate_rows(rel_path, *line, excerpt, d));
+    }
+
+    // Row 1024: the private key of a PKCS#12 file that opened.
+    if !material.pkcs12_key.is_empty() {
+        let opened = &material.pkcs12_key;
+        keys.push(key_row(1, "PKCS#12 private key", "private key material in a PKCS#12 file that opens without a password".into(), Some(opened)));
+        if let Some(family) = opened.get("key_algorithm").and_then(Value::as_str) {
+            rec.record(family, format!("{family} private key in a PKCS#12 file that opens without a password"), 1, "PKCS#12 file", "declaration");
+            let last = rec.rows.last_mut().unwrap();
+            if last["algorithm"] == json!(family) {
+                for k in ["key_size", "curve", "parameter_set"] {
+                    if let Some(v) = opened.get(k) {
+                        last.insert(k.into(), v.clone());
+                    }
+                }
+            }
+        }
     }
 
     if rec.rows.is_empty() && keys.is_empty() && iter_oids(raw).iter().any(|o| pkcs12_key_bag(o)) {

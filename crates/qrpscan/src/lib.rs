@@ -96,6 +96,7 @@ mod tests063g;
 #[cfg(test)]
 mod tests1024;
 pub mod signkeys;
+pub mod pkcs12;
 pub mod sigcheck;
 pub mod sizes;
 pub mod srcpasses;

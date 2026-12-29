@@ -20,7 +20,7 @@ pub fn signature_hash(oid: &str) -> Option<&'static str> {
     })
 }
 
-const HASHES: [(&str, &str); 10] = [
+pub const HASHES: [(&str, &str); 10] = [
     ("MD5", "1.2.840.113549.2.5"),
     ("SHA1", "1.3.14.3.2.26"),
     ("SHA256", "2.16.840.1.101.3.4.2.1"),

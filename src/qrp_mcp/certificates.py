@@ -1196,6 +1196,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
     public_keys: dict[int, dict[str, Any]] = {}
     problems: list[dict[str, Any]] = []
     parsed_blocks: set[int] = set()
+    pkcs12_key: dict[str, Any] = {}
     # Row 517: a certificate's index is its place in the file, not in its block -- a PEM block
     # holds one, so every certificate of a bundle was 1 and a chain's root read as its leaf.
     placed = [0]
@@ -1337,10 +1338,12 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                         found = ([bundle.cert.certificate] if bundle.cert else []) + [
                             c.certificate for c in bundle.additional_certs]
                         add(1, "PKCS#12 file", "PKCS#12", found)
+                        if bundle.key is not None:
+                            pkcs12_key = _key_fields(_key_info(bundle.key))
                 elif suffix in _CERTIFICATE_SUFFIXES and not _other_x509(raw):
                     problem(1, "DER", "not_parsed_as_certificate")
     return {"certificates": certs, "keys": keys, "public_keys": public_keys,
-            "problems": problems, "parsed_blocks": parsed_blocks}
+            "problems": problems, "parsed_blocks": parsed_blocks, "pkcs12_key": pkcs12_key}
 
 
 _LAST_MATERIAL: list[Any] = [None, None, None]
@@ -1357,7 +1360,7 @@ def _material_once(rel_path: str, raw: bytes) -> dict[str, Any]:
         result = _material(rel_path, raw)
     except Exception:  # noqa: BLE001 -- never raises
         result = {"certificates": [], "keys": {}, "public_keys": {}, "problems": [],
-                  "parsed_blocks": set()}
+                  "parsed_blocks": set(), "pkcs12_key": {}}
     _LAST_MATERIAL[:] = [rel_path, raw, result]
     return result
 
@@ -1710,7 +1713,7 @@ def scan_certificate_file(path: Path, rel_path: str,
                     algorithms[-1]["key_size"] = fields["key_size"]
 
     # A .der or .p12 is the same content without the armour -- unless it was parsed.
-    if not blobs and not found_blocks and not material["certificates"] \
+    if not blobs and not found_blocks and not material["certificates"] and not material["pkcs12_key"] \
             and not text.lstrip().startswith("-----BEGIN"):
         blobs.append(raw)
         if "key_algorithm" in material["keys"].get(1, {}):
@@ -1863,6 +1866,20 @@ def scan_certificate_file(path: Path, rel_path: str,
     # which set one file-wide curve and size: a certificate's are its own.
     for line_no, excerpt, cert, families in material["certificates"]:
         algorithms.extend(_certificate_rows(rel_path, line_no, excerpt, cert, families))
+
+    # Row 1024: a PKCS#12 file that opened gave its certificates and lost its private key, which
+    # anyone who has the file has too.
+    opened = material["pkcs12_key"]
+    if opened:
+        keys.append({"path": rel_path, "line": 1, "type": "PKCS#12 private key",
+                     "description": "private key material in a PKCS#12 file that opens without a password",
+                     **opened})
+        family = opened.get("key_algorithm")
+        if family:
+            record(family, f"{family} private key in a PKCS#12 file that opens without a password",
+                   1, "PKCS#12 file")
+            if algorithms[-1]["algorithm"] == family:
+                algorithms[-1].update({k: opened[k] for k in ("key_size", "curve", "parameter_set") if k in opened})
 
     # PKCS#12. The wrapper is not encrypted even when everything inside it is, so
     # it still names its bags: a shrouded key bag means a private key is in the

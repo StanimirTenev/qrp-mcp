@@ -44,6 +44,22 @@ mod tests {
     }
 
     #[test]
+    fn r1024_the_same_pkcs12_as_python() {
+        same("pkcs12", include_str!("../tests/fixtures/row1024_pkcs12.json"), 36);
+    }
+
+    /// RC2's table is a permutation, and the DES of FIPS 46-3's well-known example.
+    #[test]
+    fn r1024_the_tables_of_the_old_ciphers() {
+        let mut seen = crate::pkcs12::RC2_PI.to_vec();
+        seen.sort();
+        assert!(seen.iter().enumerate().all(|(n, v)| n == *v as usize));
+        let keys = crate::pkcs12::des_schedule(&0x133457799BBCDFF1u64.to_be_bytes());
+        assert_eq!(crate::pkcs12::des(0x0123456789ABCDEF, &keys, false), 0x85E813540F0AB405);
+        assert_eq!(crate::pkcs12::des(0x85E813540F0AB405, &keys, true), 0x0123456789ABCDEF);
+    }
+
+    #[test]
     fn r1024_the_hashes() {
         let hex = |name: &str| crate::pki::hex(&crate::sigcheck::hash(name, b"abc"));
         assert_eq!(hex("MD5"), "900150983cd24fb0d6963f7d28e17f72");
