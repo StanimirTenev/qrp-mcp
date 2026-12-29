@@ -8,8 +8,9 @@ use crate::sigcheck::{HASHES, hash};
 
 const DATA: &str = "1.2.840.113549.1.7.1";
 const ENCRYPTED: &str = "1.2.840.113549.1.7.6";
-/// More rounds than this are not derived: the count is the file's, and the time ours.
-const MOST_ROUNDS: usize = 10_000_000;
+/// More rounds than this are not derived: the count is the file's, and the time ours. As
+/// derread.MOST_ROUNDS.
+const MOST_ROUNDS: usize = 1_000_000;
 
 pub struct Bundle {
     /// The certificate of the key first, then the others in the order of the file.

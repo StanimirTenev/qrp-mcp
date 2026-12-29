@@ -270,3 +270,25 @@ def pkcs7_certificates(der: bytes) -> list[Any]:
         raise ValueError("not signed data")
     signed = _whole(content.body, 0x30).parts(0x02, 0x31, 0x30, 0xA0)
     return [load_certificate(c.whole) for c in signed[3].parts()]
+
+
+# A PKCS#12 file says how many rounds its keys take, and the library derives them all: a file of 2 KB
+# can ask for minutes. Files in use ask for 2,000 to 600,000. As pkcs12.rs.
+MOST_ROUNDS = 1_000_000
+
+
+def refuse_costly_pkcs12(der: bytes, depth: int = 0) -> None:
+    """ValueError where a count of rounds is over MOST_ROUNDS. In MacData, in the parameters of PBES1
+    and in PBKDF2 it is the INTEGER right after the OCTET STRING of the salt. A count inside a part
+    that is itself encrypted is not seen."""
+    at, before = 0, 0
+    while at < len(der) and depth < 32:
+        try:
+            element = _Element(der, at, len(der))
+        except ValueError:
+            return
+        if element.tag == 0x02 and before == 0x04 and int.from_bytes(element.body, "big") > MOST_ROUNDS:
+            raise ValueError("rounds")
+        if element.tag & 0x20 or element.tag == 0x04:
+            refuse_costly_pkcs12(element.body, depth + 1)
+        at, before = element.end, element.tag

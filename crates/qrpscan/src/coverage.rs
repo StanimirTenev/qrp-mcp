@@ -566,7 +566,7 @@ fn unparsed_reason(r: &str) -> &'static str {
         "not_parsed_as_certificate" => "a certificate block or file that `cryptography` did not parse: truncated, malformed, or not a certificate",
         "not_parsed_as_pkcs7" => "a PKCS#7 block that did not parse as a certificate bundle",
         "not_parsed_as_key" => "a private-key block whose body did not parse as a key",
-        "password_protected" => "encrypted under a password, or damaged: it did not open without one",
+        "password_protected" => "encrypted under a password, damaged, or asking for more than 1,000,000 key derivation rounds: it was not opened",
         "format_not_parsed" => "a format `cryptography` does not read (a Java keystore)",
         "setting_not_decoded" => "a recognised security setting (`label`) whose value this tool does not decode into an algorithm, and no other row on its line",
         "grammar_not_parsed" => "a device configuration recognised by its form (FortiOS, Cisco IOS, Junos), read by the words it names and by some of its settings; each entry says in `read` which, and in `not_read` what is not parsed, such as which proposal a tunnel uses",

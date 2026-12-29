@@ -526,7 +526,8 @@ UNPARSED_REASONS = {
                                  "parse: truncated, malformed, or not a certificate",
     "not_parsed_as_pkcs7": "a PKCS#7 block that did not parse as a certificate bundle",
     "not_parsed_as_key": "a private-key block whose body did not parse as a key",
-    "password_protected": "encrypted under a password, or damaged: it did not open without one",
+    "password_protected": ("encrypted under a password, damaged, or asking for more than 1,000,000 "
+                           "key derivation rounds: it was not opened"),
     "format_not_parsed": "a format `cryptography` does not read (a Java keystore)",
     # Rows 229 and 333; see grammar.py.
     "grammar_not_parsed": ("a device configuration recognised by its form (FortiOS, Cisco IOS, "
@@ -1345,6 +1346,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                     keys[1] = der_key
                 elif _iter_oids(raw) & _PKCS12_MARKERS:
                     try:
+                        derread.refuse_costly_pkcs12(raw)
                         bundle = pkcs12.load_pkcs12(raw, None)
                     except Exception:  # noqa: BLE001
                         problem(1, "PKCS#12", "password_protected")

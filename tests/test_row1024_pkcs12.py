@@ -33,3 +33,13 @@ def test_a_pkcs12_with_only_a_key(scan):
 def test_a_pkcs12_under_a_password_stays_closed(scan):
     assert key_of(scan, "password.p12")["type"] == "PKCS#12 shrouded key bag"
     assert partly(scan, "password.p12") == ["password_protected"]
+
+
+@pytest.mark.parametrize("name", ["rounds_over", "rounds_over_no_mac"])
+def test_a_file_that_asks_for_too_many_rounds_is_not_derived(scan, name):
+    """2 KB could ask for minutes of the scan."""
+    assert partly(scan, f"{name}.p12") == ["password_protected"]
+
+
+def test_the_rounds_of_files_in_use_are_derived(scan):
+    assert key_of(scan, "rounds_usual.p12")["type"] == "PKCS#12 private key"
