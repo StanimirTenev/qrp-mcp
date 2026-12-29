@@ -2,7 +2,8 @@
 //! recognised and not decoded. The patterns and tables come from rules.json.
 use crate::components::MAC_OR_KDF_NOTE;
 use crate::text::{py_strip, take_chars};
-use fancy_regex::{Captures, Regex};
+use crate::pyre::Regex;
+use fancy_regex::Captures;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::sync::OnceLock;

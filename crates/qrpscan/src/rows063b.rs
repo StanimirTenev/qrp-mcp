@@ -1,6 +1,6 @@
 //! Rows 1044, 1048, 1049, 1025, 1021 of batch 0.63.0 (Python: detectors.py, by the row numbers).
 use crate::detect::Finding;
-use fancy_regex::Regex;
+use crate::pyre::Regex;
 use serde_json::json;
 use std::sync::OnceLock;
 
