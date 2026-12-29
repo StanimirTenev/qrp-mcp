@@ -5999,6 +5999,188 @@
    ]
   }
  },
+ "oldtls": {
+  "_VERSION": {
+   "pattern": "^(ssl|tls|dtls)[ _-]?v?([0-9])?[._-]?([0-9])?(?:_20[0-9]{2})?$",
+   "flags": "i",
+   "bytes": false
+  },
+  "_TOKEN": {
+   "pattern": "[A-Za-z][\\w.]*",
+   "flags": "",
+   "bytes": false
+  },
+  "_CUT": {
+   "pattern": "\\s(?:#|;|//).*$",
+   "flags": "",
+   "bytes": false
+  },
+  "_SWITCH": {
+   "pattern": "^(ssl_(?:sslv[23]|tlsv1))=(\\w+)[ \\t]*$|^[ \\t]*(tlsdisablev1[12]?)[ \\t]*=>?[ \\t]*(\\w+)|^[ \\t]*((?:enable_)?(?:back|front)end_(?:ssl30|tls1[01])(?:_enabled)?)[ \\t]*=[ \\t]*(\\w+)",
+   "flags": "im",
+   "bytes": false
+  },
+  "_SWITCH_VERSION": {
+   "pattern": "(sslv?|tlsv?|disablev)([0-9])([0-9])?",
+   "flags": "i",
+   "bytes": false
+  },
+  "_VSFTPD_OFF": {
+   "pattern": "^ssl_enable=(?:no|false|0)[ \\t]*$",
+   "flags": "im",
+   "bytes": false
+  },
+  "_VSFTPD_ON": {
+   "pattern": "^ssl_enable=(?:yes|true|1)[ \\t]*$",
+   "flags": "im",
+   "bytes": false
+  },
+  "_PROFTPD": {
+   "pattern": "^[ \\t]*(TLSProtocol)[ \\t]+([^\\n]*)",
+   "flags": "im",
+   "bytes": false
+  },
+  "_SIGNED": {
+   "pattern": "([+-]?)([A-Za-z][\\w.]*)",
+   "flags": "",
+   "bytes": false
+  },
+  "_EXIM": {
+   "pattern": "^[ \\t]*(openssl_options)[ \\t]*=((?:[^\\n\\\\]|\\\\.|\\\\\\n)*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_EXIM_ITEM": {
+   "pattern": "([+-])\\s*no_(sslv[23]|tlsv1(?:_[123])?)(?!\\w)",
+   "flags": "i",
+   "bytes": false
+  },
+  "_GNUTLS": {
+   "pattern": "(?<![\\w.])([+!-])VERS-((?:D?TLS|SSL)[0-9]\\.[0-9]|(?:TLS-)?ALL)(?![\\w.])",
+   "flags": "",
+   "bytes": false
+  },
+  "_SQUID": {
+   "pattern": "^[ \\t]*(https?_port|ftp_port|cache_peer|tls_outgoing_options|icap_service|sslproxy_options|sslproxy_version)[ \\t]+((?:[^\\n\\\\]|\\\\.|\\\\\\n)*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_SQUID_MIN": {
+   "pattern": "(?<![\\w-])((?:tls-)?min-version)=1\\.([0-3])(?!\\S)",
+   "flags": "",
+   "bytes": false
+  },
+  "_SQUID_ONLY": {
+   "pattern": "(?<![\\w-])((?:ssl)?version)=([2-6])(?!\\S)",
+   "flags": "",
+   "bytes": false
+  },
+  "_SQUID_VERSION": {
+   "pattern": "^([2-6])\\s*$",
+   "flags": "",
+   "bytes": false
+  },
+  "_SQUID_NO": {
+   "pattern": "(?<![\\w!-])NO_(SSLv[23]|TLSv1(?:_[123])?)(?!\\w)",
+   "flags": "",
+   "bytes": false
+  },
+  "_LDAP": {
+   "pattern": "(?:^[ \\t]*(TLSProtocolMin|olcTLSProtocolMin|TLS_PROTOCOL_MIN)[ \\t]*:?[ \\t]+|(?<!\\w)(tls_protocol_min)=)([0-9])(?:\\.([0-9]+))?(?!\\S)",
+   "flags": "im",
+   "bytes": false
+  },
+  "_TF_MIN": {
+   "pattern": "^[ \\t]*((?:scm_)?min(?:imum)?_tls_version|ssl_minimal_tls_version_enforced|min(?:imum)?_protocol_version|(?:tls_)?security_policy)[ \\t]*=[ \\t]*\\\"([^\\\"$\\n]*)\\\"",
+   "flags": "m",
+   "bytes": false
+  },
+  "_TF_POLICY": {
+   "pattern": "^Policy-Min-TLS-1-([0-3])-",
+   "flags": "",
+   "bytes": false
+  },
+  "_CASSANDRA": {
+   "pattern": "^(\\w*encryption_options)[ \\t]*:[^\\n]*((?:\\n(?:[ \\t][^\\n]*)?)*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_CASSANDRA_SETTING": {
+   "pattern": "^[ \\t]+(accepted_protocols|protocol)[ \\t]*:[ \\t]*(\\[[^\\]]*\\]|(?:\\n[ \\t]*-[^\\n]*)+|[^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_PJSIP": {
+   "pattern": "^[ \\t]*\\[[^\\n]*((?:\\n(?![ \\t]*\\[)[^\\n]*)*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_PJSIP_TRANSPORT": {
+   "pattern": "^[ \\t]*type[ \\t]*=>?[ \\t]*transport[ \\t]*$",
+   "flags": "m",
+   "bytes": false
+  },
+  "_PJSIP_METHOD": {
+   "pattern": "^[ \\t]*(method)[ \\t]*=>?[ \\t]*(\\w+)",
+   "flags": "m",
+   "bytes": false
+  },
+  "_REG_KEY": {
+   "pattern": "^\\[(-?)([^\\n]*)\\][ \\t]*$",
+   "flags": "",
+   "bytes": false
+  },
+  "_REG_PROTOCOL": {
+   "pattern": "\\\\SCHANNEL\\\\Protocols\\\\((?:SSL|D?TLS|PCT) [0-9]\\.[0-9])\\\\(Client|Server)$",
+   "flags": "i",
+   "bytes": false
+  },
+  "_REG_VALUE": {
+   "pattern": "^\\\"(Enabled|DisabledByDefault|DefaultSecureProtocols|SecureProtocols)\\\"=dword:([0-9a-f]{1,8})[ \\t]*$",
+   "flags": "i",
+   "bytes": false
+  },
+  "cyrus": {
+   "pattern": "^(tls_versions)[ \\t]*:([^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "asterisk": {
+   "pattern": "^[ \\t]*(tlsclientmethod)[ \\t]*=>?[ \\t]*([^\\n]*)",
+   "flags": "im",
+   "bytes": false
+  },
+  "rabbitmq": {
+   "pattern": "^[ \\t]*([\\w.]*(?:ssl|tls)\\w*\\.versions\\.\\w+)[ \\t]*=[ \\t]*([^\\n]*)",
+   "flags": "m",
+   "bytes": false
+  },
+  "erlang": {
+   "pattern": "\\{\\s*(versions)\\s*,\\s*\\[([^\\]]*)\\]",
+   "flags": "",
+   "bytes": false
+  },
+  "wcf": {
+   "pattern": "(?<![\\w-])(sslProtocols)\\s*=\\s*\\\"([^\\\"]*)\\\"",
+   "flags": "",
+   "bytes": false
+  },
+  "kestrel": {
+   "pattern": "\\\"(SslProtocols)\\\"\\s*:\\s*\\[([^\\]]*)\\]",
+   "flags": "i",
+   "bytes": false
+  },
+  "cloudfront": {
+   "pattern": "^[ \\t]*(origin_ssl_protocols)[ \\t]*=[ \\t]*\\[([^\\]]*)\\]",
+   "flags": "m",
+   "bytes": false
+  },
+  "app_gateway": {
+   "pattern": "^[ \\t]*(disabled_protocols)[ \\t]*=[ \\t]*\\[([^\\]]*)\\]",
+   "flags": "m",
+   "bytes": false
+  }
+ },
  "owner_names": [
   {
    "pattern": "(?:github\\.com|gitlab\\.com|bitbucket\\.org|codeberg\\.org|gitee\\.com|git\\.sr\\.ht|raw\\.githubusercontent\\.com|codeload\\.github\\.com|api\\.github\\.com/repos|jitpack\\.io|gopkg\\.in|ghcr\\.io|quay\\.io|docker\\.io|hub\\.docker\\.com/r)[/:]~?([\\w.-]+)/",
@@ -6236,6 +6418,7 @@
    "GNUmakefile",
    "Kconfig",
    "Makefile",
+   "advanced.config",
    "authorized_keys",
    "go.work",
    "java.policy",
@@ -6246,6 +6429,7 @@
    "makefile",
    "master.cf",
    "openid-configuration",
+   "rabbitmq.config",
    "ssh_config",
    "sshd_config",
    "ssl.conf"

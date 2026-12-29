@@ -15,6 +15,7 @@ import qrp_mcp.dnssec as dnssec
 import qrp_mcp.libcalls as libcalls
 import qrp_mcp.registry as registry
 import qrp_mcp.secsettings as ss
+import qrp_mcp.oldtls as oldtls
 
 
 def rx(p):
@@ -46,6 +47,9 @@ out = {
                                                        "_SMB_SETTING", "_CHANNEL", "_SSH1", "_ANY", "_STRONG")},
                     "wifi_known": sorted(ss._WIFI_KNOWN), "auth": ss._AUTH, "priv": ss._PRIV, "usm_auth": ss._USM_AUTH,
                     "usm_priv": ss._USM_PRIV, "mq_ssl3": ss._MQ_SSL3},
+    # Row 1020: oldtls.py's patterns.
+    "oldtls": {**{n: rx(p) for n, p in vars(oldtls).items() if isinstance(p, re.Pattern)},
+               **{n: rx(p) for n, p in oldtls._LISTS.items()}},
     # Row 1048: who owns a module and where it is served from.
     "owner_names": [rx(p) for p in d._OWNER_NAMES],
     "jca": {"call": rx(d._JCA_CALL), "name_family": dict(d._JCA_NAME_FAMILY)},

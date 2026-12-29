@@ -1087,6 +1087,9 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         }
     }
     policies_and_profiles(r, &sfx, &rel_path, &raw, &lines, in_test);
+    if !c.source_ext.contains(&sfx) {
+        crate::oldtls::report(&rel_path, &sfx, &lines, &mut r.protocols, &mut r.material_problems); // row 1020
+    }
     // Row 795: framework secrets written in the file are embedded keys.
     if crate::framework_keys::BYTES.iter().any(|b| memchr::memmem::find(&raw, b).is_some()) {
         for mut k in crate::framework_keys::scan(&lines) {

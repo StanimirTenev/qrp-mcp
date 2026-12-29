@@ -23,7 +23,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
-               linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, secsettings, snk, statements, suppression,
+               linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, snk, statements, suppression,
                switches,
                wireguard)
 from . import grammar, notuse, rust_tests
@@ -185,7 +185,9 @@ CONFIG_FILENAMES = {"sshd_config", "ssh_config", "ssl.conf", "krb5.conf",
                     # OpenID Connect Discovery 1.0, 4: "a JSON document ... at the path formed
                     # by concatenating the string /.well-known/openid-configuration"; it lists
                     # the JWS algorithms (id_token_signing_alg_values_supported; row 352).
-                    "openid-configuration"}
+                    "openid-configuration",
+                    # RabbitMQ's Erlang-term configuration (row 1020).
+                    "rabbitmq.config", "advanced.config"}
 
 # The same names with a variant after them (Dockerfile-QUIC, Dockerfile.alpine,
 # Kconfig.defconfig) or before them (nginx.Dockerfile).
@@ -10300,6 +10302,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         embedded_key_findings.extend(key_findings)
         material_problems.extend(_device_grammar(rel_path, lines))
     _policies_and_profiles(path, rel_path, raw, lines, protocol_findings, source_findings)
+    if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS:  # row 1020
+        oldtls.report(rel_path, pathname.suffix(path).lower(), lines, protocol_findings, material_problems)
     if any(b in raw for b in framework_keys.BYTES):  # row 795
         embedded_key_findings.extend({**k, "path": rel_path} for k in framework_keys.scan(lines))
 

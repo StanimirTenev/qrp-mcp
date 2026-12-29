@@ -1,0 +1,52 @@
+"""Batch 0.63.0: old protocol versions in service settings (row 1020), XML settings of servers and
+firewalls (row 1022) and the details of keys at rest (row 1023). The inputs are in _cases_063g.py."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+import _cases_063g as cases
+from qrp_mcp.scan import scan_directory
+
+
+@pytest.fixture(autouse=True)
+def _python(monkeypatch):
+    monkeypatch.setenv("QRP_ENGINE", "python")
+
+
+def _versions(result: dict, banned: bool) -> dict[int, set]:
+    out: dict[int, set] = {}
+    for p in result["evidence"]["protocols"]:
+        if p.get("version") and bool(p.get("banned")) == banned:
+            out.setdefault(p["line"], set()).add(p["version"])
+    return out
+
+
+@pytest.mark.parametrize("row", cases.ROWS)
+def test_the_rust_fixture_holds_todays_answers(row):
+    path = cases.FIXTURES / f"row{row}g.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(cases.answers(row)))
+
+
+@pytest.mark.parametrize("name", cases.ROWS[1020])
+def test_the_versions_a_setting_enables_and_forbids(tmp_path, name):
+    files, on, off, unread = cases.ROWS[1020][name]
+    cases.write(tmp_path, files)
+    result = scan_directory(tmp_path)
+    assert _versions(result, False) == {n: set(v) for n, v in on.items()}
+    assert _versions(result, True) == {n: set(v) for n, v in off.items()}
+    assert [(i["line"], i["label"]) for i in result["coverage"]["examined_partly"]["items"]] == list(unread)
+
+
+def test_a_utf16_registry_export_is_read(tmp_path):
+    text = cases.ROWS[1020]["schannel"][0]["s.reg"].replace("\n", "\r\n")
+    (tmp_path / "s.reg").write_bytes(b"\xff\xfe" + text.encode("utf-16-le"))
+    assert _versions(scan_directory(tmp_path), False) == {3: {"SSLv3"}}
+
+
+@pytest.mark.parametrize("name", ["squid_only", "slapd"])
+def test_a_password_on_the_line_is_not_in_the_output(tmp_path, name):
+    cases.write(tmp_path, cases.ROWS[1020][name][0])
+    assert "sesame" not in json.dumps(scan_directory(tmp_path))
