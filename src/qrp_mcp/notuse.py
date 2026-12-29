@@ -320,7 +320,7 @@ _CPP = _C | {".cxx"}
 # Words of a name (`_words_of`). What a function does is read from the words of its last segment.
 _OPERATES = frozenset("""generate gen keygen genkey keypair create make new build init setup begin start prepare load read parse
 import from open decode unmarshal sign signs signer signing signature verify verifies verifier verification check validate encrypt
-encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encaps decaps derive agree agreement
+encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encapsulation decapsulation encaps decaps derive agree agreement
 exchange compute shared digest hash hmac mac update final finalize hexdigest instance recover
 connect accept handshake negotiate issue request multiply scalarmult mult""".split())
 _BEGINS = frozenset("generate gen keygen create make new load read parse import from decode unmarshal sign verify encrypt decrypt derive".split())
@@ -752,6 +752,8 @@ class _Places:
             typed = _split(left)
             if self.ext in (".rs", ".py", ".kt", ".kts", ".scala", ".swift", *JS_ONLY) and ":" in left:
                 before = left.split(":", 1)[0]
+                if self.ext == ".py" and _split(before)[:1] and _split(before)[0] in _CONTROL | {"try", "finally"}:
+                    before = left.rsplit(":", 1)[1]                      # if x: alg = "..."
                 name = (_split(before) or [name])[-1]
                 whole = before
             if i and whole[:i].rstrip(_SPACE)[-1:] in (".", ">") and self.ext != ".java" or whole.lstrip(_SPACE).startswith(("this.", "self.", "@")):
@@ -762,6 +764,9 @@ class _Places:
             if depth == 0 and name and names is not None and len(plain) == 1 and self.ext in _CPP | {".java", ".cs", *JS_ONLY} and self.in_function(a):
                 names.append((name, 0))                                 # hash = "sha-1": declared elsewhere, `label` asks who reads it
                 return "mention", "assigned"
+            if name and names is not None and (_words_of(name)[-1:] and _words_of(name)[-1] in _OPTION | _CHOOSES or name.lower() in _TEXT_NAME):
+                names.append((name, 0))
+                return "mention", "assigned"                            # algorithm = "...": who reads it, or not settled
             if set(_words_of(name)) & _TEXT_NAME:
                 return "mention", "constant"
             if name and names is not None:
@@ -864,6 +869,8 @@ class _Places:
                 return "mention", "passed_on"
             return self.goes(opener, self.close(opener) + 1, names, depth + 1)
         if self.defines(called[0], called[1], opener):
+            if self.char(self.before(a)) == "=":
+                return "not_established", "default"                     # def f(alg="ML-KEM-768"): the caller decides
             return "mention", "declaration"
         does = self.does(*called)
         made = _words_of(self.segments(*called)[-1])
@@ -873,7 +880,7 @@ class _Places:
             return "not_established", "argument"
         key = self.key(opener, a)
         if key and _flat(key) in _SHOWN and does != "use":
-            return "mention", "text"
+            return ("not_established", "table") if self.shown_is_read(key, a) else ("mention", "text")
         if does == "use":
             return "use", "argument_of_an_operation"
         if does == "test" and self.char(a) not in ('"', "'", "`"):
@@ -895,13 +902,43 @@ class _Places:
             return "mention", does
         return "not_established", "argument"
 
+    def shown_is_read(self, key: str, a: int) -> bool:
+        """Whether the value under a label may choose something: the file reads the label back
+        (`row["label"]`, `row.label`, `row.getLabel()`), or the table is given to other files."""
+        if self.first_word(self.statement(a)) == "export" or _split(self.bare[self.statement(a):a])[:1] == ["export"]:
+            return True
+        opener = self.f.opener(a)
+        if opener >= 0 and _split(self.bare[self.statement(opener):opener])[:1] == ["export"]:
+            return True
+        text, want = self.low, key.lower()
+        i = text.find(want)
+        while i >= 0:
+            j = i + len(want)
+            if text[i - 1:i] in ("'", '"') and text[j:j + 1] == text[i - 1]:
+                before = self.before(i - 1)
+                if self.char(before) == "[" and self.char(before - 1) in _WORD | {")", "]"} and self.char(before - 1):
+                    return True
+                if self.char(before) == "(" and self.bare[max(0, before - 4):before] in (".get", "etch"):
+                    return True
+            elif text[i - 2:i] == "[:" and text[j:j + 1] == "]":
+                return True
+            elif (text[i - 1:i] == "." or text[i - 2:i] == "->" or text[i - 4:i] == ".get") and self.char(i) in _WORD and self.char(i) \
+                    and self.char(j) not in _WORD and self.char(self.after(j)) not in ("=", ":"):
+                return True
+            i = text.find(want, j)
+        return False
+
     def key(self, opener: int, a: int) -> str:
         """The key or the keyword the value at `a` is written under, or the empty string."""
         i = self.before(a)
         if self.char(i) == ">" and self.char(i - 1) == "=":
             i = self.before(i - 1)
         elif self.char(i) in (":", "=") and self.char(i - 1) not in ("=", "!", ":", "<", ">"):
+            colon = self.char(i) == ":"
             i = self.before(i)
+            string = self.f.string_at(i) if i >= 0 else None
+            if colon and self.char(self.before(string[0] if string else self.chain(i)[0])) == "?":
+                return ""                                               # alg: x ? "a" : "b"
         else:
             return ""
         if i <= opener:
@@ -921,6 +958,10 @@ class _Places:
             return "mention", "table"                                   # the key of a table
         key = self.key(opener, a)
         if key and _flat(key) in _SHOWN:
+            if _flat(key) == "name" and self.goes(opener, self.close(opener) + 1, None, depth + 1)[0] == "use":
+                return "use", "option"                                  # generateKey({ name: "RSA-OAEP" })
+            if _flat(key) == "name" and self.ext in JS_ONLY or self.shown_is_read(key, a):
+                return "not_established", "table"
             return "mention", "test_name" if _flat(key) in ("desc", "name", "title", "description") else "text"
         start = opener
         if self.bare[opener] == "{" and self.char(self.before(opener)) in _WORD | {"]", ">"}:    # Type{...}, []string{...}
@@ -937,14 +978,14 @@ class _Places:
         chooses = bool(key) and _flat(key) in _OPTION and (verdict == "use" or _flat(key) not in ("crv", "kty"))
         if verdict == "use" and (not key or chooses or _flat(key) in _CHOOSES):
             return "use", "option"
-        if chooses and start < opener and self.char(start) in _WORD and reason in ("constant", "table"):   # Certificate{Algorithm: X}
+        if chooses and start < opener and self.char(start) in _WORD and reason in ("constant", "table", "assigned", "choices"):   # Certificate{Algorithm: X}
             return "use", "option"
         if chooses and reason in ("argument", "returned", "field", "passed_on"):
             return "use", "option"
         if names is not None:
             names.extend(given)
-        if verdict == "mention" and reason == "constant":
-            return "mention", "table"
+        if verdict == "mention" and reason in ("constant", "assigned"):
+            return "mention", "choices" if reason == "assigned" or chooses else "table"
         if verdict == "use":
             return "not_established", "option"
         return verdict, reason
@@ -1152,9 +1193,13 @@ def _random_text(value: str) -> bool:
     return odd * 8 > len(value)
 
 
-def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]]) -> _Said:
+def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]], at: int) -> _Said:
     f = p.f
     value = f.text[a + 1:b - 1]
+    if "\n" in value:                                                  # CONF = """ssl_ciphers AES128-SHA; ...
+        line = p.low[p.low.rfind("\n", 0, at) + 1:b].lstrip(" \t")
+        if any(line.startswith(k) and line[len(k):len(k) + 1] in (" ", "=", ":", "\t") for k in _LOADS_FILE):
+            return "not_established", "option"
     if _random_text(value):
         return "mention", "text"
     trimmed = value.strip(_SPACE)
@@ -1163,6 +1208,8 @@ def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]]) -> _Sai
         return "mention", "text"
     line_head = p.bare[p.statement(a):a].strip(_SPACE)
     if p.ext in _CPP | {".inc"} and line_head.startswith("#"):
+        if _split(line_head)[:1] == ["define"] and len(_split(line_head)) == 2:
+            names.append((_split(line_head)[1], 1))
         return "mention", "declaration" if "include" in line_head else "constant"
     said = p.goes(a, b, names)
     if any(c in trimmed for c in _SPACE):
@@ -1201,6 +1248,8 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
         if directive == "define" and (len(words) == 1 or len(words) == 2 and words[1] and text.endswith(words[1])):
             return "mention", "constant"
         if directive == "define" and p.char(p.after(end)) != "(" and f.opener(at) == f.opener(line_start):
+            if len(words) == 2:
+                names.append((words[1], 1))
             return "mention", "constant"
     statement = p.statement(at)
     first = p.first_word(statement)
@@ -1504,6 +1553,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         at = low.find(sep)
         if at > 0:
             key = _flat(low[:at].strip(" \t\"'-").rsplit(".", 1)[-1])
+            if key == "name" and "alias/" in low:                       # the alias of a key that is held
+                return "not_established", "not_settled"
             if key in _SHOWN:
                 return "mention", "text"
             if low[at + 1:].strip(" \t\"',[{") and (key in _OPTION or key in _CHOOSES or any(w in _OPTION for w in _split(low[:at].replace("_", " ").replace("-", " ")))):
@@ -1559,7 +1610,7 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
             if string in done:
                 continue
             done.add(string)
-            said.append((_of_string(p, *string, names), names))
+            said.append((_of_string(p, *string, names, at), names))
         elif f.code[at] in _SPACE and f.text[at] not in _SPACE:
             said.append((("mention", "text"), names))                    # in a comment
         else:
@@ -1580,10 +1631,10 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
                 return ("use", "operation"), []
             at = p.bare.find("(", at + 1, end)
         return ("not_established", "not_settled"), []
-    best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on"))
+    best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on", said[i][0][1] not in ("assigned", "choices")))
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
-    given = [n for s, names in said if s[1] in ("constant", "table", "assigned") for n in names]
+    given = [n for s, names in said if s[1] in ("constant", "table", "assigned", "choices") for n in names]
     return said[best][0], given if said[best][0][0] == "mention" else []
 
 
@@ -1620,7 +1671,10 @@ def _read_as(p: _Places, name: str) -> str:
                 said = p.goes(start, end, None)
                 if said[0] == "use":
                     return "option" if said[1] == "option" else "use"
-                if said == ("not_established", "argument") or p.word_before(start) in ("of", "in", "range") :
+                opener = p.f.opener(start)
+                called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+                if said == ("not_established", "argument") or p.word_before(start) in ("of", "in", "range") \
+                        or called and p.segments(*called)[-1] in ("for", "foreach"):
                     found = "not_established"
         i = p.bare.find(name, j)
     return found
@@ -1667,6 +1721,8 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
     _follow(waits, places, files_read, lines_of)
     for items in by_file.values():
         for _, row in items:
+            if row["use_reason"] == "choices":                          # groups = ["..."]: a list that chooses, no reader found
+                row["use"], row["use_reason"] = "not_established", "table"
             if row["use_reason"] == "assigned":                         # no reader found: the file does not settle it
                 row["use"], row["use_reason"] = "not_established", "field"
     _only_defined(by_file)
@@ -1699,7 +1755,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
                 for n in names}
         _settle(row, said)
         if row["use"] != "use":
-            wanted |= {n for n in names if len(n) >= 8}
+            wanted |= {n for n in names if len(n) >= 6}
     if not wanted:
         return
     for path in files_read:
@@ -1718,6 +1774,8 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[str]]], places: dict[str
         for n in wanted:
             if read.get(n) != "option" and n in p.bare:
                 said = _read_as(p, n)
+                if said and len(n) < 8:
+                    said = "not_established"                            # a short name may be another's
                 if said:
                     read[n] = max(said, read.get(n, said), key=("not_established", "use", "option").index)
     for row, _, names in waits:

@@ -25,6 +25,19 @@
   "text": "int f(RSA *r) {\n    return RSA_generate_key_ex(r, RSA_size(o), e, 0);\n}\n",
   "use": "use"
  },
+ "after_else": {
+  "family": "ML-KEM",
+  "file": "a.py",
+  "line": 3,
+  "rows": [
+   [
+    "not_established",
+    "field"
+   ]
+  ],
+  "text": "import oqs\nif x: alg = \"ML-KEM-512\"\nelse: alg = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(alg)\n",
+  "use": "not_established"
+ },
  "arm_php": {
   "family": "RSA",
   "file": "a.php",
@@ -519,6 +532,19 @@
   "text": "HostKeyAlgorithms ssh-rsa\n",
   "use": "use"
  },
+ "config_in_text": {
+  "family": "RSA",
+  "file": "conf.py",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "not_settled"
+   ]
+  ],
+  "text": "CONF = \"\"\"\nssl_ciphers AES128-SHA;\nssl_ecdh_curve prime256v1;\nssl_protocols TLSv1;\n\"\"\"\n",
+  "use": "not_established"
+ },
  "const_c": {
   "family": "RSA",
   "file": "a.c",
@@ -646,7 +672,7 @@
     "constant"
    ]
   ],
-  "text": "const NAME: &str = \"ssh-rsa\";\nfn f(t: &str) -> bool { t == NAME }\n",
+  "text": "const HOST_KIND: &str = \"ssh-rsa\";\nfn f(t: &str) -> bool { t == HOST_KIND }\n",
   "use": "mention"
  },
  "const_text_name": {
@@ -818,6 +844,32 @@
   "text": "int f(void) {\n    return RSA_verify(NID_sha1, m, len, s, l, rsa);\n}\n",
   "use": "use"
  },
+ "default_argument": {
+  "family": "ML-KEM",
+  "file": "a.py",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "default"
+   ]
+  ],
+  "text": "def f(alg=\"ML-KEM-768\"):\n    return K(alg)\n",
+  "use": "not_established"
+ },
+ "define_read": {
+  "family": "ML-KEM",
+  "file": "a.c",
+  "line": 1,
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "text": "#define KEM_ALG \"ML-KEM-768\"\nvoid f(void) {\n    k = OQS_KEM_new(KEM_ALG);\n}\n",
+  "use": "use"
+ },
  "des_go": {
   "family": "3DES",
   "file": "a.go",
@@ -921,6 +973,19 @@
   ],
   "text": "class A {\n  void F() {\n    var k = X25519DiffieHellman.GenerateKey();\n  }\n}\n",
   "use": "mention"
+ },
+ "display_name_read": {
+  "family": "ML-KEM",
+  "file": "a.py",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "text": "import oqs\nlabel = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(label)\n",
+  "use": "use"
  },
  "dtor_cpp": {
   "family": "RSA",
@@ -1037,6 +1102,45 @@
    ]
   ],
   "text": "const inputs = [\n  { args: ['ed25519'], t: 1 },\n];\nwhile (inputs.length) { const x = inputs.shift(); go(x); }\n",
+  "use": "not_established"
+ },
+ "label_read_back": {
+  "family": "ECDSA",
+  "file": "a.py",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "text": "row = {\"label\": \"ECDSA\"}\nk = generate_key(row[\"label\"])\n",
+  "use": "not_established"
+ },
+ "label_shown": {
+  "family": "ECDSA",
+  "file": "a.py",
+  "line": 1,
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ],
+  "text": "row = {\"label\": \"ECDSA\"}\n",
+  "use": "mention"
+ },
+ "list_that_chooses": {
+  "family": "ML-KEM",
+  "file": "a.py",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "text": "groups = [\"ML-KEM-768\"]\n",
   "use": "not_established"
  },
  "named_java": {
@@ -1355,6 +1459,19 @@
   "text": "NAMES = ['ssh-rsa', 'x'].freeze\n",
   "use": "mention"
  },
+ "ternary_js": {
+  "family": "RSA",
+  "file": "a.js",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "argument"
+   ]
+  ],
+  "text": "use({ alg: x ? 'none' : 'ssh-rsa' });\n",
+  "use": "not_established"
+ },
  "test_js": {
   "family": "RSA",
   "file": "a.test.js",
@@ -1627,6 +1744,19 @@
   ],
   "text": "use p384::ecdsa::SigningKey;\npub enum Keys {\n    P384(EcdsaKeys),\n}\n",
   "use": "mention"
+ },
+ "webcrypto_name": {
+  "family": "RSA",
+  "file": "a.js",
+  "line": 1,
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "text": "const k = crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048 }, true, ['encrypt']);\n",
+  "use": "use"
  },
  "when_kt": {
   "family": "RSA",

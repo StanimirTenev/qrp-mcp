@@ -68,7 +68,7 @@ CASES = {
     "const_go": ("a.go", 'package a\n\nconst sshRSA = "ssh-rsa"\n\nfunc f(t string) bool { return t == sshRSA }\n', 3, "RSA", M),
     "const_c": ("a.c", "#define LIBSSH2_RSA_SHA1 1\n#define MY_ALG EVP_PKEY_RSA\n", 2, "RSA", M),
     "const_c_passed": ("a.c", "static int alg = EVP_PKEY_RSA;\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(alg, NULL);\n    return 0;\n}\n", 1, "RSA", U),
-    "const_rs": ("a.rs", 'const NAME: &str = "ssh-rsa";\nfn f(t: &str) -> bool { t == NAME }\n', 1, "RSA", M),
+    "const_rs": ("a.rs", 'const HOST_KIND: &str = "ssh-rsa";\nfn f(t: &str) -> bool { t == HOST_KIND }\n', 1, "RSA", M),
     "const_cs_passed": ("A.cs", 'class A {\n  const string Alg = "SHA256withRSA";\n  void F() { SignerUtilities.GetSigner(Alg); }\n}\n', 2, "RSA", U),
     # -- type ------------------------------------------------------------------------------------------
     "type_go": ("a.go", 'package a\n\ntype K struct {\n\tkey *rsa.PrivateKey\n}\nfunc f() { rsa.GenerateKey(rand.Reader, 2048) }\n', 6, "RSA", U),
@@ -156,6 +156,17 @@ CASES = {
     "named_java_twin": ("A.java", "class A {\n  Signature f() throws Exception {\n    return Signature.getInstance(\"SHA256withRSA\");\n  }\n}\n", 3, "RSA", U),
     "descriptor_c": ("a.c", "void f(void) {\n    register_hash (&sha1_desc);\n    SHA1_Init(&c);\n}\n", 2, "SHA1", N),
     "descriptor_c_twin": ("a.c", "void f(void) {\n    register_hash (&sha1_desc);\n    SHA1_Init(&c);\n}\n", 3, "SHA1", U),
+    # -- a choice made through a name (found with the inputs of row 1017) ---------------------------
+    "label_shown": ("a.py", "row = {\"label\": \"ECDSA\"}\n", 1, "ECDSA", M),
+    "label_read_back": ("a.py", "row = {\"label\": \"ECDSA\"}\nk = generate_key(row[\"label\"])\n", 1, "ECDSA", N),
+    "ternary_js": ("a.js", "use({ alg: x ? 'none' : 'ssh-rsa' });\n", 1, "RSA", N),
+    "webcrypto_name": ("a.js", "const k = crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048 }, true, ['encrypt']);\n", 1, "RSA", U),
+    "define_read": ("a.c", "#define KEM_ALG \"ML-KEM-768\"\nvoid f(void) {\n    k = OQS_KEM_new(KEM_ALG);\n}\n", 1, "ML-KEM", U),
+    "default_argument": ("a.py", "def f(alg=\"ML-KEM-768\"):\n    return K(alg)\n", 1, "ML-KEM", N),
+    "display_name_read": ("a.py", "import oqs\nlabel = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(label)\n", 2, "ML-KEM", U),
+    "after_else": ("a.py", "import oqs\nif x: alg = \"ML-KEM-512\"\nelse: alg = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(alg)\n", 3, "ML-KEM", N),
+    "list_that_chooses": ("a.py", "groups = [\"ML-KEM-768\"]\n", 1, "ML-KEM", N),
+    "config_in_text": ("conf.py", "CONF = \"\"\"\nssl_ciphers AES128-SHA;\nssl_ecdh_curve prime256v1;\nssl_protocols TLSv1;\n\"\"\"\n", 2, "RSA", N),
     # -- configuration ----------------------------------------------------------------------------------------------------
     "conf_sshd": ("sshd_config", "HostKeyAlgorithms ssh-rsa\n", 1, "RSA", U),
     "conf_make": ("Makefile", "EXTRA = keys/ssh-rsa.pub \\\n", 1, "RSA", M),

@@ -423,7 +423,7 @@ const DESCRIBES: &[&str] = &["desc", "descriptor", "impl", "method", "ops", "vta
 const CONVERTS: &[&str] = &["alg", "algorithm", "algorithms", "id", "identifier", "kind", "name", "oid", "type"];
 const PARTS: &[&str] = &["args", "attribute", "block", "event", "message", "msg", "packet", "point"];
 const CHECKS: &[&str] = &["check", "ensure", "valid", "validate"];
-const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
+const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
 const BEGINS: &[&str] = &["create", "decode", "decrypt", "derive", "encrypt", "from", "gen", "generate", "import", "keygen", "load", "make", "new", "parse", "read", "sign", "unmarshal", "verify"];
 const TEXT_TYPES: &[&str] = &["array", "bigint", "buffer", "bytes", "encoding", "integer", "list", "path", "set", "string", "stringbuilder", "uint8array", "utf8", "vec"];
 const TEXT_NAME: &[&str] = &["banner", "context", "desc", "description", "domain", "header", "help", "info", "label", "magic", "message", "msg", "name", "prefix", "suffix", "title", "usage"];
@@ -1038,6 +1038,9 @@ impl<'a> Places<'a> {
             let mut name = &whole[i..];
             if (matches!(self.ext(), ".rs" | ".py" | ".kt" | ".kts" | ".scala" | ".swift") || self.js()) && left.contains(':') {
                 whole = left.split(':').next().unwrap_or("");
+                if self.ext() == ".py" && split(whole).first().is_some_and(|w| is_in(CONTROL, w) || matches!(*w, "try" | "finally")) {
+                    whole = left.rsplit(':').next().unwrap_or(""); // if x: alg = "..."
+                }
                 name = split(whole).last().copied().unwrap_or(name);
             }
             let owned = i > 0 && whole.get(..i).unwrap_or(whole).trim_end_matches(SPACES).ends_with(['.', '>']) && self.ext() != ".java";
@@ -1053,7 +1056,14 @@ impl<'a> Places<'a> {
                 names.push(name.to_string());
                 return ("mention", "assigned");
             }
-            if any_in(&words_of(name), TEXT_NAME) {
+            let named = words_of(name);
+            if (named.last().is_some_and(|w| is_in(OPTION, w) || is_in(CHOOSES, w)) || is_in(TEXT_NAME, &name.to_lowercase()))
+                && let Some(names) = names.as_mut()
+            {
+                names.push(name.to_string());
+                return ("mention", "assigned"); // algorithm = "...": who reads it, or not settled
+            }
+            if any_in(&named, TEXT_NAME) {
                 return ("mention", "constant");
             }
             if !name.is_empty() && let Some(names) = names.as_mut() {
@@ -1197,6 +1207,9 @@ impl<'a> Places<'a> {
             }
         };
         if self.defines(called.0, called.1, opener) {
+            if self.char(self.before(a)) == b'=' {
+                return ("not_established", "default"); // def f(alg="ML-KEM-768"): the caller decides
+            }
             return ("mention", "declaration");
         }
         let does = self.does(called);
@@ -1208,7 +1221,7 @@ impl<'a> Places<'a> {
         }
         let key = flat(&self.key(opener, a));
         if is_in(SHOWN, &key) && does != "use" {
-            return ("mention", "text");
+            return if self.shown_is_read(&self.key(opener, a), a) { ("not_established", "table") } else { ("mention", "text") };
         }
         if does == "use" {
             return ("use", "argument_of_an_operation");
@@ -1243,12 +1256,53 @@ impl<'a> Places<'a> {
     }
 
     /// The key or the keyword the value at `a` is written under, or the empty string.
+    /// Whether the value under a label may choose something: the file reads the label back
+    /// (`row["label"]`, `row.label`, `row.getLabel()`), or the table is given to other files.
+    fn shown_is_read(&self, key: &str, a: i64) -> bool {
+        let exported = |at: i64| split(self.cut(self.statement(at), at)).first() == Some(&"export");
+        let opener = self.opener(a);
+        if self.first_word(self.statement(a)) == "export" || exported(a) || opener >= 0 && exported(opener) {
+            return true;
+        }
+        let (text, want) = (self.low.as_bytes(), key.to_ascii_lowercase());
+        let at = |i: i64| if i >= 0 { text.get(i as usize).copied().unwrap_or(0) } else { 0 };
+        let ends = |i: i64, s: &str| i >= s.len() as i64 && text[..i as usize].ends_with(s.as_bytes());
+        let mut from = 0;
+        while let Some(found) = self.low.get(from..).and_then(|t| t.find(want.as_str())) {
+            let i = (from + found) as i64;
+            let j = i + want.len() as i64;
+            from = j as usize;
+            if matches!(at(i - 1), b'\'' | b'"') && at(j) == at(i - 1) {
+                let before = self.before(i - 1);
+                let c = self.char(before);
+                if c == b'[' && (self.word(before - 1) || matches!(self.char(before - 1), b')' | b']')) {
+                    return true;
+                }
+                if c == b'(' && matches!(self.cut(before - 4, before), ".get" | "etch") {
+                    return true;
+                }
+            } else if ends(i, "[:") && at(j) == b']' {
+                return true;
+            } else if (ends(i, ".") || ends(i, "->") || ends(i, ".get")) && self.word(i) && !self.word(j) && !matches!(self.char(self.after(j)), b'=' | b':') {
+                return true;
+            }
+        }
+        false
+    }
+
     fn key(&self, opener: i64, a: i64) -> String {
         let mut i = self.before(a);
         if self.char(i) == b'>' && self.char(i - 1) == b'=' {
             i = self.before(i - 1);
         } else if matches!(self.char(i), b':' | b'=') && !matches!(self.char(i - 1), b'=' | b'!' | b':' | b'<' | b'>') {
+            let colon = self.char(i) == b':';
             i = self.before(i);
+            if i >= 0 {
+                let from = self.f.string_at(i as usize).map_or_else(|| self.chain(i).0, |s| s.0 as i64);
+                if colon && self.char(self.before(from)) == b'?' {
+                    return String::new(); // alg: x ? "a" : "b"
+                }
+            }
         } else {
             return String::new();
         }
@@ -1273,6 +1327,12 @@ impl<'a> Places<'a> {
         }
         let key = flat(&self.key(opener, a));
         if is_in(SHOWN, &key) {
+            if key == "name" && self.goes(opener, self.close(opener) + 1, None, depth + 1).0 == "use" {
+                return ("use", "option"); // generateKey({ name: "RSA-OAEP" })
+            }
+            if key == "name" && self.js() || self.shown_is_read(&self.key(opener, a), a) {
+                return ("not_established", "table");
+            }
             return ("mention", if matches!(key.as_str(), "desc" | "name" | "title" | "description") { "test_name" } else { "text" });
         }
         let mut start = opener;
@@ -1296,7 +1356,7 @@ impl<'a> Places<'a> {
         if verdict == "use" && (key.is_empty() || chooses || is_in(CHOOSES, &key)) {
             return ("use", "option");
         }
-        if chooses && start < opener && self.word(start) && matches!(reason, "constant" | "table") {
+        if chooses && start < opener && self.word(start) && matches!(reason, "constant" | "table" | "assigned" | "choices") {
             return ("use", "option");
         }
         if chooses && matches!(reason, "argument" | "returned" | "field" | "passed_on") {
@@ -1305,8 +1365,8 @@ impl<'a> Places<'a> {
         if let Some(names) = names {
             names.extend(given);
         }
-        if verdict == "mention" && reason == "constant" {
-            return ("mention", "table");
+        if verdict == "mention" && matches!(reason, "constant" | "assigned") {
+            return ("mention", if reason == "assigned" || chooses { "choices" } else { "table" });
         }
         if verdict == "use" {
             return ("not_established", "option");
@@ -1541,9 +1601,16 @@ fn random_text(value: &str) -> bool {
     value.len() >= 24 && value.bytes().filter(|c| !(c.is_ascii_alphanumeric() || b" _.,:;/+=-()'\\\n".contains(c))).count() * 8 > value.len()
 }
 
-fn of_string(p: &Places, a: usize, b: usize, names: &mut Names) -> Said {
+fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> Said {
     let text = &p.f.text;
     let value = if b - a >= 2 { &text[a + 1..b - 1] } else { "" };
+    if value.contains('\n') {
+        // CONF = """ssl_ciphers AES128-SHA; ...
+        let line = p.low[p.low[..hit].rfind('\n').map_or(0, |i| i + 1)..b].trim_start_matches([' ', '\t']);
+        if LOADS_FILE.iter().any(|k| line.strip_prefix(k).is_some_and(|rest| rest.starts_with([' ', '=', ':', '\t']))) {
+            return ("not_established", "option");
+        }
+    }
     if random_text(value) {
         return ("mention", "text");
     }
@@ -1554,6 +1621,9 @@ fn of_string(p: &Places, a: usize, b: usize, names: &mut Names) -> Said {
     }
     let line_head = p.cut(p.statement(at), at).trim_matches(SPACES);
     if cpp(p.ext()) && line_head.starts_with('#') {
+        if let ["define", name] = split(line_head)[..] {
+            names.push(name.to_string());
+        }
         return ("mention", if line_head.contains("include") { "declaration" } else { "constant" });
     }
     let said = p.goes(at, to, Some(names), 0);
@@ -1597,7 +1667,12 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
             "if" | "ifdef" | "ifndef" | "elif" | "undef" => return ("mention", "build"),
             "include" | "import" | "pragma" | "error" | "warning" => return ("mention", "declaration"),
             "define" if words.len() == 1 || words.len() == 2 && text.ends_with(words[1]) => return ("mention", "constant"),
-            "define" if p.char(p.after(end)) != b'(' && p.opener(at) == p.opener(line_start) => return ("mention", "constant"),
+            "define" if p.char(p.after(end)) != b'(' && p.opener(at) == p.opener(line_start) => {
+                if words.len() == 2 {
+                    names.push(words[1].to_string());
+                }
+                return ("mention", "constant");
+            }
             _ => {}
         }
     }
@@ -1962,6 +2037,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     for sep in [':', '='] {
         if let Some(at) = low.find(sep).filter(|at| *at > 0) {
             let key = flat(low[..at].trim_matches([' ', '\t', '"', '\'', '-']).rsplit('.').next().unwrap_or(""));
+            if key == "name" && low.contains("alias/") {
+                return ("not_established", "not_settled"); // the alias of a key that is held
+            }
             if is_in(SHOWN, &key) {
                 return ("mention", "text");
             }
@@ -2030,7 +2108,7 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
         let i = at as usize;
         if let Some((a, b)) = p.f.string_at(i) {
             if done.insert((a as i64, b as i64)) {
-                let s = of_string(p, a, b, &mut names);
+                let s = of_string(p, a, b, &mut names, at as usize);
                 said.push((s, names));
             }
         } else if space(p.f.code.as_bytes()[i]) && !space(p.f.text.as_bytes()[i]) {
@@ -2049,14 +2127,14 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
         let operates = p.calls(from, to).into_iter().any(|(c, at)| p.does(c) == "use" && !p.defines(c.0, c.1, at));
         return plain(if operates { ("use", "operation") } else { ("not_established", "not_settled") });
     }
-    let best = said.iter().map(|s| s.0).min_by_key(|s| rank(*s)).unwrap();
+    let best = said.iter().map(|s| s.0).min_by_key(|s| (rank(*s), !matches!(s.1, "assigned" | "choices"))).unwrap();
     if best.0 != "mention" {
         return plain(best);
     }
     if is_in(ELSEWHERE, best.1) && p.operates_here(from, to) {
         return plain(("not_established", "operation_beside_the_name"));
     }
-    (best, said.into_iter().filter(|s| matches!(s.0.1, "constant" | "table" | "assigned")).flat_map(|s| s.1).collect())
+    (best, said.into_iter().filter(|s| matches!(s.0.1, "constant" | "table" | "assigned" | "choices")).flat_map(|s| s.1).collect())
 }
 
 /// How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a
@@ -2083,7 +2161,9 @@ fn read_as(p: &Places, name: &str) -> &'static str {
         if said.0 == "use" {
             return if said.1 == "option" { "option" } else { "use" };
         }
-        if said == ("not_established", "argument") || matches!(p.word_before(start), "of" | "in" | "range") {
+        let opener = p.opener(start);
+        let looped = p.char(opener) == b'(' && p.callee(opener).is_some_and(|c| matches!(p.last(c), "for" | "foreach"));
+        if said == ("not_established", "argument") || looped || matches!(p.word_before(start), "of" | "in" | "range") {
             found = "not_established";
         }
     }
@@ -2167,7 +2247,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
             }
         }
     }
-    let wanted: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).filter(|n| n.len() >= 8).map(String::as_str).collect();
+    let wanted: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).filter(|n| n.chars().count() >= 6).map(String::as_str).collect();
     if !wanted.is_empty() {
         let code: Vec<String> = files_read.iter().filter(|p| label_code(&suffix_lower(p))).cloned().collect();
         let reads = crate::text::par_map(&code, |path| {
@@ -2179,7 +2259,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
                 return vec![];
             }
             let p = Places::new(&text, &ext);
-            here.into_iter().map(|n| (n, read_as(&p, n))).filter(|(_, s)| !s.is_empty()).collect::<Vec<_>>()
+            here.into_iter().map(|n| (n, read_as(&p, n))).map(|(n, s)| (n, if !s.is_empty() && n.chars().count() < 8 { "not_established" } else { s })).filter(|(_, s)| !s.is_empty()).collect::<Vec<_>>()
         });
         let mut known: HashMap<&str, &'static str> = HashMap::new();
         for (n, s) in reads.into_iter().flatten() {
@@ -2195,8 +2275,13 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
             }
         }
     }
-    for said in said_of.values_mut().filter(|s| s.1 == "assigned") {
-        *said = ("not_established", "field"); // no reader found: the file does not settle it
+    // groups = ["..."], algorithm = "...": no reader found, the file does not settle it
+    for said in said_of.values_mut() {
+        match said.1 {
+            "choices" => *said = ("not_established", "table"),
+            "assigned" => *said = ("not_established", "field"),
+            _ => {}
+        }
     }
     // A function named after an operation of the family, in a file with no other line of it that is a use.
     for (_, items) in &by_file {
