@@ -369,3 +369,18 @@ def test_the_versions_of_the_new_settings_reach_the_cbom_and_the_gate(tmp_path):
             if off and not on:
                 assert "deprecated protocol version" not in why, name
     assert seen["enabled"] > 20 and seen["forbidden"] > 5, seen
+
+
+# --- the gate and the label ---------------------------------------------------------------------
+
+def test_a_mention_does_not_trip_the_weak_gate_and_is_counted(tmp_path):
+    from qrp_mcp import failon
+    from qrp_mcp.scan import scan_directory
+    (tmp_path / "a.js").write_text("if (x === 'md5') { y = 1; }\n")
+    named = scan_directory(tmp_path)
+    assert not failon.apply(named, ["weak"])
+    assert named["fail_on"]["weak"]["not_counted"]["mention"] == 1
+    (tmp_path / "b.js").write_text("const h = require('crypto').createHash('md5');\n")   # control
+    used = scan_directory(tmp_path)
+    assert failon.apply(used, ["weak"])
+    assert [p["path"] for p in used["fail_on"]["weak"]["places"]] == ["b.js"]

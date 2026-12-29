@@ -10,7 +10,7 @@ Both are read from the finished result; nothing is detected here.
          computer, or a signing or public-key encryption command in a pipeline or script.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
-use (a comment, a ban, an identifier). The block counts them, so the reader sees what was set
+use (a comment, a ban, an identifier, a row labelled `use: mention`). The block counts them, so the reader sees what was set
 aside. A new post-quantum use does not trip `new` and is counted.
 
 A baseline that does not say its scope, or was written for another one, cannot answer `new`:
@@ -63,7 +63,8 @@ class Families:
 
 
 def is_use(item: dict[str, Any]) -> bool:
-    return item.get("evidence_kind") not in _NOT_USE and not item.get("banned")
+    return (item.get("evidence_kind") not in _NOT_USE and not item.get("banned")
+            and item.get("use") != "mention")
 
 
 def why_weak(category: str, item: dict[str, Any], families: Families) -> str | None:
@@ -158,19 +159,26 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
     for value in [v for v in VALUES if v in values]:
         why = why_weak if value == "weak" else why_counts_as_new
         places: dict[tuple[str, int, str], dict[str, Any]] = {}
-        aside = {"suppressed": 0, "test_code": 0, "template": 0}
+        aside = {"suppressed": 0, "test_code": 0, "template": 0, "mention": 0}
         if value == "new":
             aside["post_quantum"] = 0
 
+        def asked(item: dict[str, Any]) -> bool:
+            return value != "new" or item.get("baseline_state") == "new"
+
         def due(item: dict[str, Any]) -> bool:
-            return is_use(item) and (value != "new" or item.get("baseline_state") == "new")
+            return is_use(item) and asked(item)
 
         for category, items in sorted(((result.get("suppressed") or {}).get("evidence")
                                        or {}).items()):
             aside["suppressed"] += sum(1 for i in items if due(i) and why(category, i, families))
         for category, items in sorted(result["evidence"].items()):
             for item in items:
-                if not isinstance(item, dict) or "path" not in item or not due(item):
+                if not isinstance(item, dict) or "path" not in item:
+                    continue
+                if not due(item):
+                    if item.get("use") == "mention" and asked(item) and why(category, item, families):
+                        aside["mention"] += 1
                     continue
                 because = why(category, item, families)
                 if because is None:

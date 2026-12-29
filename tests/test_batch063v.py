@@ -98,7 +98,9 @@ def test_1043_a_pinned_version_stays_with_its_provider(tmp_path):
 def test_1043_the_familys_own_component_does_not_speak_for_a_variant(tmp_path):
     found = _by_ref(tmp_path, "beside_the_family")
     family = found["crypto:ml-kem"]
-    assert _places(family) == {"a.js:1"}
+    # Row 1031: the import only names the family, so its place is named and is no occurrence.
+    assert "evidence" not in family
+    assert [(x["location"], x["line"]) for x in _list(family, "named_not_used")] == [("a.js", 1)]
     assert "providers" not in _props(family) and "standalone_pqc" not in _props(family)
     assert _list(found["crypto:ml-kem-1024"], "providers") == ["Go standard library"]
 
@@ -261,11 +263,11 @@ def _contexts(component: dict) -> dict[str, str]:
 def test_1030_a_line_switched_off_says_so_and_a_removal_is_no_occurrence(tmp_path):
     key = _by_ref(tmp_path, "switched_off")["crypto:ed25519"]
     said = _contexts(key)
-    assert said["crypto_config.h:3"].startswith("[build: off] ")
-    assert said["crypto_config.h:1"].startswith("[build: conditional] ")
-    # `#undef LIBSSH2_ED25519` takes it out: named, and not an occurrence.
-    assert "crypto_config.h:2" not in said
-    assert [(x["line"], x["rule"]) for x in _list(key, "named_not_used")] == [(2, "switch off")]
+    # The three lines of the header name a switch, `#undef` among them: named with the reason
+    # (row 1031), and the call is the only occurrence.
+    assert set(said) == {"key.c:2"}
+    assert [(x["line"], x["use_reason"]) for x in _list(key, "named_not_used")] == [
+        (1, "build"), (2, "ban"), (3, "constant")]
     # Control: the call is plain code.
     assert not said["key.c:2"].startswith("[")
     assert _list(key, "occurrence_evidence")[-1] == {"evidence_kind": "call",
@@ -275,14 +277,17 @@ def test_1030_a_line_switched_off_says_so_and_a_removal_is_no_occurrence(tmp_pat
 def test_1030_a_hybrid_says_what_its_place_says(tmp_path):
     found = _by_ref(tmp_path, "hybrid_left_out")
     for ref in ("hybrid:x25519mlkem768", "crypto:ml-kem-768", "crypto:x25519"):
-        assert _contexts(found[ref])["a.c:4"].startswith("[build: off] "), ref
-        assert _list(found[ref], "occurrence_evidence")[0]["build_state"] == "off"
+        assert "evidence" not in found[ref], ref
+        assert [(x["line"], x["rule"]) for x in _list(found[ref], "named_not_used")] == [
+            (4, "build_off")], ref
 
 
 def test_1030_available_is_not_ready_in_the_cbom_too(tmp_path):
     offered = _by_ref(tmp_path, "only_offered")["crypto:ml-kem-768"]
     assert "only offered" in _props(offered)["available_not_ready"]
-    assert _contexts(offered)["kem.h:1"].startswith("[offered: constant] ")
+    assert "evidence" not in offered
+    assert [(x["location"], x["rule"]) for x in _list(offered, "named_not_used")] == [
+        ("kem.h", "mention")]
     used = _by_ref(tmp_path, "node_and_go")["crypto:ml-kem-768"]       # control
     assert "available_not_ready" not in _props(used)
     # A group offered alone is another sense of the word, and no tag.

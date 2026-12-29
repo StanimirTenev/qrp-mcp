@@ -51,9 +51,11 @@ def test_the_states_reach_the_cbom(tmp_path):
     (tmp_path / "a.c").write_text(C)
     bom = build(scan_directory(tmp_path))
     kem = _props(bom, "ML-KEM")
-    # ML-KEM at line 2 (the macro's name), ML-KEM-768 at line 3 (the call).
-    assert _joined(kem["qrp:build_state"]) == ["conditional", "conditional"]
-    assert _joined(kem["qrp:build_gate"]) == ["2: #ifdef WITH_MLKEM_SECRET"] * 2
+    # ML-KEM-768 at line 3 (the call). Line 2 is the macro's name: a mention (row 1031), named
+    # and not an occurrence.
+    assert _joined(kem["qrp:build_state"]) == ["conditional"]
+    assert _joined(kem["qrp:build_gate"]) == ["2: #ifdef WITH_MLKEM_SECRET"]
+    assert [x["line"] for x in _joined(kem["qrp:named_not_used"])] == [2]
     assert [json.loads(v) for v in kem["qrp:build_states"]] == [{"active": 0, "conditional": 2, "off": 0}]
     assert kem["qrp:not_built_by_default"][0].startswith("ML-KEM is named only on lines the build")
     # RSA is active only: no state, as before.
