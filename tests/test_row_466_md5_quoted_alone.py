@@ -69,5 +69,8 @@ def test_md5_quoted_alone_on_every_exit(tmp_path):
               getattr(export_cbom, "fn", export_cbom)(str(src))):
         b = b if isinstance(b, dict) else json.loads(b)
         md5 = [c for c in b["components"] if c["name"] == "MD5"]
-        assert md5 and {o["location"] for o in md5[0]["evidence"]["occurrences"]} >= {
-            "Wrapper.java", "AppModule.java", "defaults.py"}
+        # Where the use is not established (row 1031) the place is in the list beside, never gone.
+        doubt = [x for p in md5[0]["properties"] if p["name"] == "qrp:not_established"
+                 for x in json.loads(p["value"])]
+        assert "Wrapper.java" in {o["location"] for o in md5[0]["evidence"]["occurrences"]}
+        assert {x["location"] for x in doubt} >= {"AppModule.java", "defaults.py"}

@@ -95,7 +95,9 @@ def test_the_findings_and_the_cbom_components_stay(tmp_path):
         assert {"crypto:ml-dsa-65", "crypto:ecdsa-p-256"} <= refs
         (mldsa,) = [c for c in doc["components"] if c["bom-ref"] == "crypto:ml-dsa-65"]
         props = {p["name"]: p["value"] for p in mldsa["properties"]}
-        assert json.loads(props["qrp:confidence"]) == ["low", "low"]
+        # One place is an occurrence, the other is not established: both are still said.
+        assert json.loads(props["qrp:confidence"]) == ["low"]
+        assert len(json.loads(props["qrp:not_established"])) == 1
 
 
 def test_a_haproxy_bind_line_keeps_a_family_its_settings_name(tmp_path):
