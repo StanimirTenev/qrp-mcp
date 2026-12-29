@@ -147,6 +147,7 @@ def build(result: dict[str, Any], keys: dict[int, str]) -> dict[str, Any]:
             **({"baseline": {k: result["baseline"][k] for k in ("new", "baselined", "absent")}}
                if result.get("baseline") else {}),
             **({"mandates": result["mandates"]} if result.get("mandates") else {}),
+            **({"fail_on": result["fail_on"]} if result.get("fail_on") else {}),
             **({"findings_fingerprint": result["findings_fingerprint"]}
                if result.get("findings_fingerprint") else {}),
         },

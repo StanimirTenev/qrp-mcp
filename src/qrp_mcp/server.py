@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, jsonout, mandates, profiles, sarif, subject
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, profiles, sarif, subject, whatfirst
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -601,6 +601,9 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                         "name starred out, 'trimmed' nothing. Files and line numbers "
                         "stay in all three. Default: the config file's, else "
                         "masked")
+    p.add_argument("--symmetric", action="store_true",
+                   help="also list hashes, MACs, ciphers, key derivation, password functions and "
+                        "random generators, each place proven by its import and its syntax")
     if cbom:
         p.add_argument("--subject-type", choices=subject.TYPES, default=None,
                        help="what the CBOM describes, written to metadata.component as "
@@ -615,8 +618,9 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         p.add_argument("--profile", choices=profiles.names(), default=None,
                        help="whose rules each replacement follows (default: the config "
                             "file's, else nist)")
-        p.add_argument("--format", choices=("json", "sarif"), default="json",
-                       help="json (default) or SARIF 2.1.0 for code scanning")
+        p.add_argument("--format", choices=("json", "sarif", "markdown"), default="json",
+                       help="json (default), SARIF 2.1.0 for code scanning, or markdown: the "
+                            "scan grouped by what to do, with what was not read")
         p.add_argument("--mandate", action="append", choices=sorted(mandates.MANDATES),
                        help="give each quantum-vulnerable occurrence the dated clause of "
                             "this mandate (repeatable)")
@@ -627,6 +631,10 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                        help="with --mandate: exit 1 when fewer than PERCENT of the files "
                             "present were read (coverage.scope.coverage_pct); without it a "
                             "gate over unread files reads not_established and exits 0")
+        p.add_argument("--fail-on", action="append", choices=failon.VALUES,
+                       help="exit 1 on a finding that is not in --baseline (new), or on a use "
+                            "that is broken or too short today (weak), in product code; "
+                            "suppressed rows, test code and templates do not count (repeatable)")
         p.add_argument("--as-of", type=date.fromisoformat, metavar="YYYY-MM-DD", default=None,
                        help="the date a certificate's `expired` is relative to and, with "
                             "--mandate, the deadlines are counted from (default: today)")
@@ -681,6 +689,14 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     if min_coverage is not None and not 0 <= min_coverage <= 100:
         p.error("--min-coverage is a percentage, 0 to 100")
 
+    fail_on = getattr(a, "fail_on", None) or []
+    known = a.baseline or values.get("baseline")
+    if "new" in fail_on and write_baseline is not None:
+        p.error("--fail-on new compares with a baseline and --write-baseline replaces it: "
+                "run them apart")
+    if "new" in fail_on and not known:
+        p.error("--fail-on new needs --baseline FILE (or `baseline` in the config file)")
+
     # The result must not become part of the next run's input. Writing it inside
     # the scanned tree made a second run see one more file, quote the findings out
     # of its own output and produce a different corpus digest for an unchanged
@@ -688,15 +704,21 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level, --no-config and the subject keeps the whole run in Python.
+    # the path, --out, --level, --no-config, --symmetric, the subject and --fail-on and --format
+    # markdown, which read the finished result, keeps the whole run in Python (--fail-on new does
+    # so by its baseline).
     defaults = vars(p.parse_args([a.path]))
-    rust = all(v == defaults[k] for k, v in vars(a).items()
+    rust = all(v == defaults[k] or (k, v) == ("format", "markdown") for k, v in vars(a).items()
                if k not in ("path", "out", "level", "no_config", "subject_type",
-                            "subject_identifier"))
+                            "subject_identifier", "symmetric", "fail_on"))
     try:
+        held = failon.read_baseline(str(known)) if "new" in fail_on else None
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,
-                                use_baseline=write_baseline is None, rust=rust)
+                                use_baseline=write_baseline is None, rust=rust,
+                                symmetric=a.symmetric)
+        if held is not None:
+            failon.check_baseline(result, held, str(known))
     except ValueError as err:
         p.error(str(err))
     if a.control_seed is not None:
@@ -726,25 +748,31 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
         for name in mandates.stale(result):
             print(f"qrp-mcp: --mandate {name}: {result['mandates'][name]['stale_because']}",
                   file=sys.stderr)
+    tripped = bool(fail_on) and failon.apply(result, fail_on)
+    said = failon.messages(result) if fail_on else []
     result = _at_level(result, level)
     fingerprint = (result.get("findings_fingerprint") or {}).get("sha256")
     if cbom:
         result = cyclonedx.build(result, a.subject_type, a.subject_identifier)
     elif a.format == "sarif":
         result = sarif.build(result, keys)
+    elif a.format == "markdown":
+        result = whatfirst.build(result)
     code = _write(result, out_path, level, fingerprint)
     if failed:
         print("qrp-mcp: a mandate deadline has passed or falls within --lead-months, or "
               "fewer files were read than --min-coverage, or how many there are is not known; "
               "see mandates.*.gate", file=sys.stderr)
-        return code or 1
-    return code
+    for line in said:
+        print(f"qrp-mcp: {line}", file=sys.stderr)
+    return code or int(failed or tripped)
 
 
-def _write(result: dict[str, Any], out_path: Path | None, label: str,
+def _write(result: dict[str, Any] | str, out_path: Path | None, label: str,
            fingerprint: str | None = None) -> int:
     # json.dumps(result, indent=2, ensure_ascii=False), byte for byte (jsonout).
-    data = (jsonout.dumps(result) + "\n").encode()
+    data = (result if isinstance(result, str) else jsonout.dumps(result) + "\n").encode(
+        "utf-8", "surrogatepass")
     if out_path is not None:
         try:
             out_path.write_bytes(data)
@@ -888,15 +916,44 @@ def build_gap_to_file(argv: list[str]) -> int:
     return _write(result, out_path, "build-gap")
 
 
+def algorithms_command(argv: list[str]) -> int:
+    """`qrp-mcp algorithms [NAME]`: what this version detects, from the data it carries."""
+    p = argparse.ArgumentParser(
+        prog="qrp-mcp algorithms",
+        description="List the algorithm families this version detects, or, for a NAME, the "
+                    "families, libraries and calls it reads. Scans nothing; no network call.")
+    p.add_argument("name", nargs="?", metavar="NAME",
+                   help="a family (ML-KEM), a library (openssl) or part of a call "
+                        "(EVP_PKEY_RSA), in any case")
+    p.add_argument("--format", choices=("text", "json"), default="text")
+    a = p.parse_args(argv)
+    if a.name is not None and not a.name.strip():
+        p.error("NAME is empty")
+    answer = libraries.describe(a.name)
+    data = (json.dumps(answer, indent=2, ensure_ascii=False) + "\n" if a.format == "json"
+            else libraries.text(answer))
+    if a.name and not (answer["families"] or answer["libraries"] or answer["calls"]):
+        print(f"qrp-mcp: nothing this version reads is named {a.name!r}. That does not say a "
+              "scanned tree is free of it.", file=sys.stderr)
+        if a.format == "json":
+            sys.stdout.buffer.write(data.encode())
+        return 1
+    sys.stdout.buffer.write(data.encode())
+    return 0
+
+
 USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MCP clients run)
        qrp-mcp scan PATH [--out FILE] [--level full|masked|trimmed] [--profile NAME]
-                    [--format json|sarif] [--mandate NAME]
+                    [--format json|sarif|markdown] [--mandate NAME]
                     [--lead-months N] [--min-coverage PERCENT] [--as-of YYYY-MM-DD]
                     [--config FILE | --no-config] [--baseline FILE] [--write-baseline FILE]
-                    [--control-seed N]
-                               scan a directory and write the result as JSON or SARIF;
+                    [--fail-on new|weak] [--control-seed N]
+                               scan a directory and write the result as JSON, SARIF
+                               or Markdown grouped by what to do;
                                exit 1 when a --mandate deadline has passed or falls
-                               within --lead-months, or coverage is below --min-coverage;
+                               within --lead-months, or coverage is below --min-coverage,
+                               or --fail-on finds one: new (not in --baseline) or weak
+                               (broken or too short today), in product code;
                                NAME: cnsa-2.0, nist-ir-8547, eu-pqc-roadmap, uk-ncsc,
                                ca-cccs, au-ism, nl-rqs, se-ncsc, jp-gov, sg-csa-cii,
                                in-dst, de-bsi (repeatable); a mandate read from
@@ -930,6 +987,10 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
                                read: sha256 of copies you downloaded against the hash at
                                read time; without --document, the documents and a curl
                                for each (this tool fetches nothing); exit 1 if changed
+       qrp-mcp algorithms [NAME] [--format text|json]
+                               the algorithm families this version detects; for a NAME (a
+                               family, a library or part of a call) the libraries and calls
+                               it reads. Scans nothing; exit 1 when NAME is not known
        qrp-mcp --version
 """
 
@@ -951,6 +1012,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(build_gap_to_file(argv[1:]))
     if argv[0] == "mandate-check":
         raise SystemExit(mandate_check_to_file(argv[1:]))
+    if argv[0] == "algorithms":
+        raise SystemExit(algorithms_command(argv[1:]))
     if argv[0] in ("-h", "--help", "help"):
         print(USAGE, end="")
         raise SystemExit(0)

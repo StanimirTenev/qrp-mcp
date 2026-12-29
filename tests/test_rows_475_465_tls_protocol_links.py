@@ -8,7 +8,9 @@ into RSA/ECDH/3DES on the right line, but the suite itself never reached
 `protocolProperties.cipherSuites`.
 
 Now a TLS protocol component carries, in CycloneDX 1.6's own fields:
-- `protocolProperties.cryptoRefArray`: the bom-refs of the TLS groups the same file configures;
+- `protocolProperties.cipherSuites[]`, one entry under the name of the version: the bom-refs of the
+  TLS groups the same file configures (until 0.62.0 they stood in `cryptoRefArray`, which says what is
+  in use: row 1027);
 - `protocolProperties.cipherSuites[]`: each suite the same file enables, by its IANA name where
   OpenSSL's table gives one, with `algorithms` pointing at the families it names.
 
@@ -112,6 +114,14 @@ def _tls(doc: dict, version: str) -> list[dict]:
             and c["cryptoProperties"]["protocolProperties"].get("version") == version]
 
 
+def _groups(protocol: dict) -> list[str]:
+    """The refs of the entry that stands under the name of the version."""
+    pp = protocol["cryptoProperties"]["protocolProperties"]
+    assert "cryptoRefArray" not in pp
+    return [r for s in pp.get("cipherSuites", []) if s["name"] == protocol["name"]
+            for r in s["algorithms"]]
+
+
 def test_the_reader_resolves_the_key_exchange_without_qrp_properties(tmp_path):
     root = _write(tmp_path / "r", {"web/nginx.conf": NGINX_PQ})
     for doc in _cboms(root, tmp_path):
@@ -120,8 +130,7 @@ def test_the_reader_resolves_the_key_exchange_without_qrp_properties(tmp_path):
         plain = _without_properties(doc)
         by_ref = {c["bom-ref"]: c for c in plain["components"]}
         (tls13,) = _tls(plain, "TLSv1.3")
-        groups = [by_ref[r] for r in tls13["cryptoProperties"]["protocolProperties"]
-                  ["cryptoRefArray"]]
+        groups = [by_ref[r] for r in _groups(tls13)]
         names = sorted(g["name"] for g in groups)
         assert names == ["X25519 (TLS group offered alone)", "X25519MLKEM768"], names
         for g in groups:
@@ -168,8 +177,7 @@ def test_links_stay_in_their_file_and_an_unlinked_pin_keeps_its_ref(tmp_path):
                                                         "b.conf": plain_pin})))
     pins = _tls(both, "TLSv1.3")
     assert len(pins) == 2
-    unlinked = [c for c in pins if "cryptoRefArray" not in
-                c["cryptoProperties"]["protocolProperties"]]
+    unlinked = [c for c in pins if not _groups(c)]
     (unlinked,) = unlinked
     assert unlinked["bom-ref"] == before["bom-ref"]
     assert [o["location"] for o in unlinked["evidence"]["occurrences"]] == ["b.conf"]
@@ -196,10 +204,8 @@ def test_a_hybrid_goes_to_tls_1_3_and_a_classical_group_to_both(tmp_path):
     by_ref = {c["bom-ref"]: c["name"] for c in doc["components"]}
     (tls12,) = _tls(doc, "TLSv1.2")
     (tls13,) = _tls(doc, "TLSv1.3")
-    assert [by_ref[r] for r in tls12["cryptoProperties"]["protocolProperties"]
-            ["cryptoRefArray"]] == ["X25519 (TLS group offered alone)"]
-    assert sorted(by_ref[r] for r in tls13["cryptoProperties"]["protocolProperties"]
-                  ["cryptoRefArray"]) == ["X25519 (TLS group offered alone)", "X25519MLKEM768"]
+    assert [by_ref[r] for r in _groups(tls12)] == ["X25519 (TLS group offered alone)"]
+    assert sorted(by_ref[r] for r in _groups(tls13)) == ["X25519 (TLS group offered alone)", "X25519MLKEM768"]
 
 
 def test_a_version_apache_enables_by_all_is_linked_too(tmp_path):

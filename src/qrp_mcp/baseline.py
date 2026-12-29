@@ -71,6 +71,7 @@ def _occurrences(evidence: dict[str, list[dict[str, Any]]]):
 
 def document(result: dict[str, Any]) -> dict[str, Any]:
     """The baseline file for one full-level result: every occurrence, suppressed ones too."""
+    from . import failon
     entries = []
     for evidence in (result["evidence"], (result.get("suppressed") or {}).get("evidence") or {}):
         for category, item in _occurrences(evidence):
@@ -78,7 +79,9 @@ def document(result: dict[str, Any]) -> dict[str, Any]:
                             "family": family(item)})
     entries.sort(key=lambda e: (e["path"], e["family"], e["key"]))
     return {"format": FORMAT, "tool": "qrp-mcp", "version": result["coverage"]["instrument"]
-            ["version"], "target": result["target"], "entries": entries}
+            ["version"], "target": result["target"],
+            # What the run read, for --fail-on new, which refuses a baseline of another scope.
+            "scope": failon.scope_of(result), "entries": entries}
 
 
 def read(path: str | Path) -> dict[str, Any]:

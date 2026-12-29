@@ -85,13 +85,16 @@ A TLS version a file pins (`ssl_protocols TLSv1.3`, `MinProtocol`) is linked to 
 cipher suites **the same file** sets, in the schema's own fields, so a reader that skips `qrp:`
 properties can resolve the key exchange (rows 465, 475):
 
-- `protocolProperties.cryptoRefArray` — the bom-refs of the TLS groups: a hybrid such as
-  `hybrid:x25519mlkem768` (whose `dependencies` point at its two halves) and each classical group
-  offered alone (`tls-group:x25519-offered-alone`).
 - `protocolProperties.cipherSuites[]` — each suite the file enables, `name` its IANA name where
   OpenSSL's table gives one (openssl-ciphers(1), "CIPHER SUITE NAMES", OpenSSL 3.6.5:
   `ECDHE-RSA-AES128-GCM-SHA256` is `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`), and `algorithms` the
   bom-refs of the families it names (ECDH, RSA, 3DES, ...).
+- One more entry of `cipherSuites[]`, under the name of the version, with the bom-refs of the TLS groups,
+  which belong to no suite: a hybrid such as `hybrid:x25519mlkem768` (whose `dependencies` point at its two
+  halves) and each classical group offered alone (`tls-group:x25519-offered-alone`). And one property
+  `pkic:profile:keyExchangeSupported` per group, with its IANA name (`secp256r1` for nginx's `prime256v1`).
+  Until 0.62.0 the groups stood in `cryptoRefArray`, which says what is in use; a setting says what is
+  offered (row 1027).
 
 The rules: the link is by file, and `qrp:linked_by` says so; it does not say which group or suite a
 connection negotiates. A hybrid (a TLS 1.3 group) goes to TLS 1.3 or an unversioned pin, a
@@ -148,6 +151,15 @@ show that. Before 0.62.0 an OPC UA policy was a name with nothing under it.
 | DLMS/COSEM security suites 0-2, ISO 15118-2 and -20, IEEE 2030.5 | the algorithms or suites of `qrp:profile_algorithms` | as in `qrp:profile_source` |
 | SSH, IKE | the algorithm components found on the component's own lines | the line |
 | a TLS version a file pins | the groups and suites the same file sets (above) | the file |
+
+From 0.63.0 (row 1028) a protocol other than TLS also declares what it supports in the PKI Consortium
+profile's own properties, one per algorithm, by the names of the components it links to:
+`pkic:profile:keyExchangeSupported` and `pkic:profile:authenticationSupported` ("Services and other protocols
+have no `cipherSuites`. They declare the supported sets as repeated properties", pkic/cbom,
+`docs/methodology/mapping-cyclonedx-spdx.md` at `216dc19e`). An SSH or IKE key exchange has the name the line
+offers it under (`curve25519-sha256`). An OPC UA policy without a key agreement names its RSA encryption; the
+two PubSub policies and `None` have no such property; every OPC UA policy has `pkic:profile:protocol` "OPC UA",
+because the type `other` states no protocol. The `cipherSuites` entries stay.
 
 `qrp:linked_by` says which of these it is, and `qrp:algorithms` on an OPC UA policy gives each role
 in the database's own words. Policy `None` has an entry without algorithms and `qrp:algorithms`
@@ -229,6 +241,38 @@ From 0.54.0 a component also carries these:
 - an Android `<pin-set>`: its own protocol component, "TLS public-key pin (SHA-256)" (row 556).
 - `qrp:verified_after_only`: `JWT-unverified` where every row is a decode a verification follows
   in the same block; the summary does not count it (row 594).
+
+From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
+
+- `qrp:occurrence_evidence` on every component with occurrences: a JSON array, one object per occurrence in
+  order, with the fields its row has: `evidence_kind`, `not_a_use_rule`, `build_state`, `offered`,
+  `in_a_template`, `in_test_code`, `in_build_output`, `provider`, `possible_algorithms`, `verified_after`,
+  `setting`, `proposal`, `ike_group`, `post_quantum_key_exchange`, `baseline_state`, `use`, `use_reason`. A field that is absent
+  was not found.
+- A place that is not the code doing the thing says so in `additionalContext` as well: `[build: conditional]`,
+  `[offered: file_scope]` (and the other shapes), `[template]`, beside `[identifier]` and `[test]`. A place without a tag is plain code in plain code.
+- **An occurrence is a use, or a place whose use is not established** (row 1031). A place that names the
+  algorithm and does not use it is in `qrp:named_not_used` of its component: `location`, `line`, `rule`,
+  `context`, `use_reason` (a comparison, a type, a text ...), and `operation`, `build_gate` or `names`
+  where there is one. `rule` is `mention`; `build_off` for a line the build leaves out (`#if 0`);
+  `unused_constant`; `ban` for a line that takes the algorithm out (`#undef LIBSSH2_ED25519`, `!SSLv3`, so
+  also for a protocol that is forbidden); or the rule that closed a comment. The list has the first 50
+  places, `qrp:named_not_used:count` the number of all of them.
+- A place whose use is not established is an occurrence with the tag `[use: not_established]`;
+  `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`.
+- A component whose places are all named and not used stays, with its classification and without
+  `evidence`. To count what is in use, count the components with `evidence.occurrences`.
+- The rows of `evidence.source_code` and `evidence.iac` can be counted in the document: the occurrences and
+  the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
+  nothing but comments and bans has no component) and `qrp:evidence:ec_rows_on_a_key_line` (the curve of a
+  key on the line of its ECDSA or ECDH row).
+- A library stands for the package, so the manifest that declares it is its occurrence.
+- `scope: excluded` stands on every kind of component whose places are all test code: also a protocol, a
+  key and a library.
+- `qrp:available_not_ready`: the family is only offered, not used, so the summary does not count it.
+- A component of one parameter set, curve or key size says its provider, version pin, places and build states
+  from its own rows. The classification is the family's. The family's own component, where it stands beside
+  them, speaks for the rows left to it; only its `qrp:build_states` counts the whole family.
 
 ⚠️ A banned algorithm is not marked, it is **absent**: `!RC4` in a cipher list never
 becomes a component. What the line forbids is not inventory; what it enables is.

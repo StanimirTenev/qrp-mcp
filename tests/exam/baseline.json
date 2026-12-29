@@ -1,0 +1,272 @@
+{
+ "table": {
+  "c": {
+   "hash": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "key_establishment": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "ci": {
+   "signature": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 1
+   }
+  },
+  "config": {
+   "key_establishment": {
+    "labelled": 3,
+    "found": 3,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "csharp": {
+   "hash": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "key_establishment": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "go": {
+   "key_establishment": {
+    "labelled": 3,
+    "found": 3,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 3,
+    "found": 3,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "java": {
+   "hash": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "key_establishment": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 3,
+    "found": 3,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "javascript": {
+   "hash": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "key_establishment": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "undetermined": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "php": {
+   "hash": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "undetermined": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "python": {
+   "hash": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   },
+   "key_establishment": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 3,
+    "found": 3,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "ruby": {
+   "hash": {
+    "labelled": 1,
+    "found": 0,
+    "missed": 1,
+    "false": 0
+   },
+   "undetermined": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   }
+  },
+  "rust": {
+   "key_establishment": {
+    "labelled": 1,
+    "found": 1,
+    "missed": 0,
+    "false": 0
+   },
+   "signature": {
+    "labelled": 2,
+    "found": 2,
+    "missed": 0,
+    "false": 0
+   }
+  }
+ },
+ "labels": [
+  ".github/workflows/release.yml:8 cosign_sign signature",
+  "c/seal.c:11 X25519 key_establishment",
+  "c/seal.c:16 RSA signature",
+  "c/seal.c:21 MD5 hash",
+  "c/seal.c:6 Ed25519 signature",
+  "config/nginx.conf:4 ML-KEM key_establishment",
+  "config/nginx.conf:4 X25519 key_establishment",
+  "config/sshd_config:2 X25519 key_establishment",
+  "config/sshd_config:3 Ed25519 signature",
+  "csharp/Seal.cs:11 MD5 hash",
+  "csharp/Seal.cs:5 ECDSA signature",
+  "csharp/Seal.cs:7 RSA signature",
+  "csharp/Seal.cs:9 ECDH key_establishment",
+  "go/exchange.go:10 X25519 key_establishment",
+  "go/exchange.go:14 ML-KEM key_establishment",
+  "go/sign.go:12 ECDSA signature",
+  "go/sign.go:16 Ed25519 signature",
+  "go/sign.go:20 RSA signature",
+  "go/sign.go:24 RSA key_establishment",
+  "java/Seal.java:13 RSA signature",
+  "java/Seal.java:17 ECDH key_establishment",
+  "java/Seal.java:21 RSA key_establishment",
+  "java/Seal.java:25 ML-DSA signature",
+  "java/Seal.java:29 MD5 hash",
+  "java/Seal.java:9 ECDSA signature",
+  "javascript/seal.js:12 ECDH key_establishment",
+  "javascript/seal.js:16 MD5 hash",
+  "javascript/seal.js:4 Ed25519 signature",
+  "javascript/seal.js:8 RSA undetermined",
+  "php/seal.php:11 MD5 hash",
+  "php/seal.php:3 RSA undetermined",
+  "php/seal.php:7 Ed25519 signature",
+  "python/exchange.py:10 ECDH key_establishment",
+  "python/exchange.py:5 X25519 key_establishment",
+  "python/legacy.py:5 MD5 hash",
+  "python/legacy.py:9 SHA1 hash",
+  "python/sign.py:10 Ed25519 signature",
+  "python/sign.py:15 ECDSA signature",
+  "python/sign.py:6 RSA signature",
+  "ruby/seal.rb:13 MD5 hash",
+  "ruby/seal.rb:5 RSA undetermined",
+  "ruby/seal.rb:9 EC undetermined",
+  "rust/seal.rs:11 X25519 key_establishment",
+  "rust/seal.rs:14 ECDSA signature",
+  "rust/seal.rs:7 Ed25519 signature"
+ ],
+ "quiet": [
+  ".github/workflows/release.yml:7 gpg_sign",
+  ".github/workflows/release.yml:9 cosign_sign",
+  "c/quiet.c:1 RSA",
+  "c/quiet.c:4 RSA",
+  "config/sshd_config:1 DSA",
+  "csharp/Quiet.cs:5 ECDSA",
+  "csharp/Quiet.cs:6 RSA",
+  "go/quiet.go:3 RSA",
+  "go/quiet.go:6 RSA",
+  "java/Quiet.java:2 RSA",
+  "java/Quiet.java:4 DES",
+  "javascript/quiet.js:1 ECDH",
+  "javascript/quiet.js:4 RSA",
+  "php/quiet.php:2 RSA",
+  "php/quiet.php:3 RSA",
+  "python/quiet.py:1 ECDSA",
+  "python/quiet.py:12 RSA",
+  "python/quiet.py:4 DSA",
+  "python/quiet.py:5 X25519",
+  "ruby/quiet.rb:1 RSA",
+  "ruby/quiet.rb:4 RSA",
+  "rust/quiet.rs:1 ECDSA",
+  "rust/quiet.rs:2 RSA"
+ ],
+ "missed": [
+  "ruby/seal.rb:13 MD5 hash"
+ ],
+ "false": [
+  ".github/workflows/release.yml:7 gpg_sign signature"
+ ]
+}

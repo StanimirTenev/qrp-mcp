@@ -59,12 +59,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-PKCS1-1.5"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-1"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -130,12 +146,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-OAEP-SHA-1-MGF1-SHA-1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-1"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -201,12 +233,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -272,12 +320,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -343,12 +407,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X25519"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed25519"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -413,12 +493,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X25519"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed25519"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -484,12 +580,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X448"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed448"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -554,12 +666,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X448"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed448"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -625,12 +753,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -696,12 +840,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -768,12 +928,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-OAEP-SHA-1-MGF1-SHA-1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -839,12 +1015,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-OAEP-SHA-256-MGF1-SHA-256"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PSS-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -911,12 +1103,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-OAEP-SHA-1-MGF1-SHA-1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -981,12 +1189,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1051,12 +1275,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1121,12 +1361,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1191,12 +1447,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-brainpoolP384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1261,12 +1533,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X25519"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed25519"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1331,12 +1619,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X25519"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed25519"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1401,12 +1705,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X448"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed448"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1471,12 +1791,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X448"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed448"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1541,12 +1877,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1611,12 +1963,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp256r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1681,12 +2049,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1751,12 +2135,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE-secp384r1"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-SHA-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1815,12 +2215,20 @@
        "value": "the name: this policy fixes no algorithm, so its entry in cipherSuites links to nothing. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1883,12 +2291,20 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1951,12 +2367,20 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2022,12 +2446,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "FFDHE"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2093,12 +2533,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "FFDHE"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3176,12 +3632,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "RSA-PKCS1-1.5"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "RSA-PKCS1-1.5-SHA-1"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3410,12 +3882,20 @@
        "value": "not established"
       },
       {
+       "name": "pkic:profile:protocol",
+       "value": "OPC UA"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3514,6 +3994,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3586,12 +4070,24 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDH-P-256"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-P-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"declaration+protocol_profile\"]"
+       "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3664,12 +4160,24 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: GuruxDLMS.c development/include/enums.h:157-172 (DLMS_SECURITY_SUITE)"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDH-P-384"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-P-384"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"declaration+protocol_profile\"]"
+       "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3732,12 +4240,24 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: EPRI IEEE-2030.5-Client cipher_suite.md"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3814,12 +4334,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDH"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ECDHE"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-P-256"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3882,12 +4418,24 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
       },
       {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "ECDSA-secp521r1-SHA-512"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed448"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3942,6 +4490,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4000,6 +4552,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4565,7 +5121,11 @@
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"declaration+protocol_profile\"]"
+       "value": "[\"protocol_profile\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"protocol_profile\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4795,7 +5355,11 @@
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4915,12 +5479,28 @@
        "value": "the name: the algorithms this policy or profile fixes; a component with qrp:basis implied_by_protocol was not seen in the files. Source: AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "X25519MLKEM768"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "SecP256r1MLKEM768"
+      },
+      {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "SecP384r1MLKEM1024"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4975,6 +5555,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5478,6 +6062,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5528,12 +6116,24 @@
        "value": "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "curve25519-sha256"
+      },
+      {
+       "name": "pkic:profile:authenticationSupported",
+       "value": "Ed25519"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\", \"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+reference\", \"configured_kex+configured_protocol+reference\"]"
+       "value": "[\"configured_protocol\", \"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}, {\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5631,12 +6231,20 @@
        "value": "same line: the algorithms found on the lines of these occurrences; what the protocol uses besides them is not stated by those lines"
       },
       {
+       "name": "pkic:profile:keyExchangeSupported",
+       "value": "ecp384-ke1_mlkem768"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"configured_protocol+declaration\"]"
+       "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -5712,6 +6320,10 @@
       {
        "name": "qrp:evidence_kind",
        "value": "[\"configured_protocol\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"configured_protocol\", \"post_quantum_key_exchange\": \"not_negotiable\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {

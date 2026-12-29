@@ -12,10 +12,10 @@ from typing import Any
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
                confidence, config, coverage, declared, detectors, dnssec, engine, ike, opcua, operations,
                preproc,
-               profiles, randomness, reached, remediation, suppression)
+               profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import pathname, rust_tests
+from . import notuse, pathname, rust_tests
 
 
 def _version() -> str:
@@ -149,7 +149,8 @@ def _instrument_inputs() -> dict[str, Any]:
 def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                    profile: str = "nist", *, settings: Any = DISCOVER,
                    baseline: str | Path | None = None,
-                   use_baseline: bool = True, rust: bool = False) -> dict[str, Any]:
+                   use_baseline: bool = True, rust: bool = False,
+                   symmetric: bool = False) -> dict[str, Any]:
     """Scan a directory for classical crypto usage and classify what was found.
 
     Everything runs locally: no network calls, no data leaves the machine.
@@ -161,6 +162,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     applies none, for the run that writes a fresh one.
     `rust=True` lets the Rust core read the tree where it implements the run (engine.py); the
     result is the same, and `coverage.instrument.engine` says which engine ran.
+    `symmetric=True` adds the `symmetric` section (symuse.py).
     """
     if profile not in profiles.names():
         raise ValueError(f"unknown profile {profile!r}; known: {', '.join(profiles.names())}")
@@ -181,7 +183,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     fallback = None
     if rust:
         try:
-            result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
+            result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out, symmetric)
         except engine.CoreFailed as failed:
             fallback = failed.record
         else:
@@ -494,6 +496,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
             # configuration, never "validated".
             "fips_provider": scan_result.get("fips_provider_findings", []),
         },
+        # Row 1031: how many of those rows are a use, a mention or not established, and why.
+        "use_counts": None,
         # Hybrids named on a line with their two halves, for the CBOM's hybrid components
         # and their `dependencies`. Outside `evidence`: the halves are already there, and
         # counting the hybrid again would count one line twice.
@@ -515,6 +519,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     }
 
     _profile_parameter_sets(result, profile)
+    # Row 1031: use or mention, one decision for every row (`use`, `use_reason`); it moves no count.
+    result["use_counts"] = notuse.label(result["evidence"], result.get("files_read") or [],
+                                        lambda rel: detectors._read_lines(repo_path / rel))
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
     confidence.annotate(result["evidence"])
@@ -606,6 +613,14 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     rust_tests.RustTests(repo_path, files_read or []).mark(      # row 787
         row for part in (result["randomness"] or {}).values() if isinstance(part, list)
         for row in part if isinstance(row, dict))
+    if symmetric:       # after the fingerprint, outside findings and gates
+        result["symmetric"] = symuse.section(files_read or [], detectors.text_reader(repo_path),
+                                             (result["randomness"] or {}).get("calls") or [])
+        rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
+        coverage_block["claims"]["out_of_scope_by_design"] = {
+            **coverage_block["claims"]["out_of_scope_by_design"], "what": [
+                w for w in coverage_block["claims"]["out_of_scope_by_design"]["what"]
+                if not w.startswith(("symmetric ciphers", "hashes and MACs", "key derivation"))]}
     # Stage 3: the ecosystems used and how far the catalogue closes them, the angles that
     # contradict each other, the leads followed or not, and where to look first. Built here, after
     # the fingerprint and on the finished result, for the same reason: they can move nothing.

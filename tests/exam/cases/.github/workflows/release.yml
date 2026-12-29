@@ -1,0 +1,9 @@
+name: release
+on: [push]
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      # gpg --detach-sign was replaced by cosign
+      - run: cosign sign --key cosign.key registry.example.org/app:1.0
+      - run: echo "the design is signed off"

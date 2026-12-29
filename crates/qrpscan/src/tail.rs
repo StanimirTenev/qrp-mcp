@@ -456,6 +456,10 @@ pub fn assess(category: &str, item: &Map<String, Value>) -> (String, String) {
     if let Some(k @ ("comment" | "ban")) = kind {
         return ("low".into(), format!("{k}: named, not used"));
     }
+    // Row 1031.
+    if item.get("use").is_some_and(|v| v == "mention") && item.get("use_reason").is_some_and(|v| v == "text") {
+        return ("low".into(), "text in quotes: named, not used".into());
+    }
     if category == "embedded_keys" {
         if item.get("key_unread").is_some_and(|v| v == crate::keybody::KEY_BLOCK_NOT_WHOLE) {
             return ("medium".into(), "key header and base64 after it seen, no whole block put together".into());

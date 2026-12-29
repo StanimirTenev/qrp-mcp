@@ -83,6 +83,9 @@ impl Regex {
         self.0.captures_iter(s).map(noted)
     }
     /// The text as it is where the search gives up (fancy-regex's own `replace_all` panics).
+    pub fn capture_names(&self) -> fancy_regex::CaptureNames<'_> {
+        self.0.capture_names()
+    }
     pub fn replace_all<'t, R: fancy_regex::Replacer>(&self, s: &'t str, rep: R) -> std::borrow::Cow<'t, str> {
         noted(self.0.try_replacen(s, 0, rep)).unwrap_or(std::borrow::Cow::Borrowed(s))
     }

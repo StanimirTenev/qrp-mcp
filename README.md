@@ -6,6 +6,14 @@
 
 **Offline post-quantum scanner for code: CycloneDX CBOM, RNG calls next to keys, what it did not read.**
 
+| Who you are | First command, in your project | What you get |
+|---|---|---|
+| Developer | `uvx qrp-mcp scan . --format markdown --out what-first.md` | One page, grouped by what to do: weak now, key establishment, certificates, signatures, not established. Each group with its places, the replacement and the document it comes from; then what was not read, with the reason (from 0.63.0) |
+| Security team | `uvx qrp-mcp cbom . --out cbom.json` | A CycloneDX 1.6 CBOM with the coverage of the scan inside it |
+| Compliance | `uvx qrp-mcp scan . --mandate eu-pqc-roadmap --out result.json` | The dated clause of the document you name beside each quantum-vulnerable place, and the next deadline; exit 1 when one has passed |
+| CI | `uvx qrp-mcp scan . --fail-on weak --out result.json` | Exit 1, with the places on stderr, when product code uses something broken or too short today (from 0.63.0) |
+| AI agent user | `uvx qrp-mcp`, as an MCP server ([Quick start](#quick-start)) | Six tools for your agent: scan, CBOM, algorithm list, comparison of two scans, proof of closure, control |
+
 Every signature in your wallet, contract and validator rests on elliptic-curve cryptography, and
 a large quantum computer breaks it. Plenty of tools will tell you what they found. This one also
 tells you what it read, what it could not read, and which question it is not answering — in the
@@ -213,8 +221,24 @@ jobs:
           category: qrp-mcp
 ```
 
-The inputs are only those `scan` already has; there is no "fail on" switch, and the step exits 0
-on findings. Every file not read is in the SARIF as a tool execution notification with its
+The action's inputs are the path, the level and the output file, and its step exits 0 on findings.
+To stop a build on something new, commit a baseline once and add a last step (from 0.63.0):
+
+```
+uvx qrp-mcp scan . --write-baseline .qrp-baseline.json --out result.json
+```
+
+```yaml
+      - name: Fail on a new finding
+        run: >-
+          uvx "qrp-mcp>=0.63.0" scan .
+          --baseline .qrp-baseline.json --fail-on new --out qrp-mcp.json
+```
+
+It stands after the upload, so the results are in the Security tab when it fails. The message names
+the places. Suppressed rows, test code and templates do not trip it, and a baseline that cannot be
+read or was made with another scope is an error (exit 2). `--fail-on weak` needs no baseline
+([the gate](docs/gate-and-suppression.md)). Every file not read is in the SARIF as a tool execution notification with its
 reason. Locations are relative to `path`, and code scanning reads them from the repository
 root, so keep `path` at `.` when uploading.
 

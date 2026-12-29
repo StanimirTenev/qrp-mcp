@@ -1,0 +1,847 @@
+"""The --symmetric module: hashes, MACs, ciphers, key derivation, password hashing and random
+generators, each place proven. Off by default; it adds a section and moves nothing of the core.
+
+A row needs two proofs: the name resolves through the file's own imports to a library name of the
+table (data/symuse.json), and it stands where a program computes or selects: called, assigned,
+passed. The rules, and every pattern this reader uses, are in that one table;
+crates/qrpscan/src/symuse.rs is this file again, function by function, reading the same table.
+
+One lexer reads every language: it blanks comments and the insides of strings. The text is first
+made ASCII, one character for one (`_ascii`), so a place is the same number in both engines.
+The module opens no file: the core hands it the text (`read`) and its generator rows.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Iterable
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from . import detectors, pathname
+
+Row = dict[str, Any]
+
+
+@cache
+def table() -> dict[str, Any]:
+    return json.loads((Path(__file__).parent / "data" / "symuse.json").read_text(encoding="utf-8"))
+
+
+@cache
+def _rx(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.S)
+
+
+def _p(name: str) -> re.Pattern[str]:
+    return _rx(table()["places"][name])
+
+
+# --- One algorithm from one whole name: "aes-256-gcm", "HmacSHA256", "AES/CBC/PKCS5Padding" ------
+
+@cache
+def _forms() -> list[tuple[re.Pattern[str], str]]:
+    names = table()["names"]
+    out = []
+    for pattern, algorithm in names["forms"]:
+        for key, value in names["macros"].items():
+            pattern = pattern.replace("{" + key + "}", value)
+        out.append((_rx(pattern), algorithm))
+    return out
+
+
+@cache
+def _hash_name(s: str) -> str | None:
+    for pattern, name in table()["names"]["hashes"]:
+        m = _rx(pattern).fullmatch(s)
+        if m:
+            return name.replace("$1", m[1]) if "$1" in name else name
+    return None
+
+
+@cache
+def named(text: str) -> dict[str, str] | None:
+    """The algorithm a whole name says, or None. A public-key name is None: not this section's."""
+    names = table()["names"]
+    s = _rx(names["strip"]).sub("", text.lower())
+    for t in (s, _rx(names["tail"]).sub("", s)):
+        algorithm = _hash_name(t)
+        if algorithm:
+            return {"algorithm": algorithm}
+        for rx, algorithm in _forms():
+            m = rx.fullmatch(t)
+            if m:
+                g = m.groupdict()
+                digest = g.get("digest") and _hash_name(g["digest"])
+                bits = g.get("b1") or g.get("b2")
+                return {"algorithm": algorithm, **({"digest": digest} if digest else {}),
+                        **({"mode": g["mode"]} if g.get("mode") else {}),
+                        **({"bits": bits} if bits else {})}
+    return None
+
+
+@cache
+def kind(algorithm: str) -> str:
+    return next(k for k, rx in table()["names"]["kinds"] if _rx(rx).fullmatch(algorithm))
+
+
+# --- The rules ------------------------------------------------------------------------------------
+
+@cache
+def _rules(lang: str) -> list[tuple[re.Pattern[str], str, str, dict[str, str]]]:
+    """(key, key as written, algorithm, flags) of a language, in the table's order."""
+    out = []
+    for key, value in table()["languages"][lang]["rules"].items():
+        algorithm, *flags = value.split(" | ")
+        pattern = key.replace(".", r"\.").replace("(|", "(?:|").replace("{}", r"(?P<alg>\w+?)")
+        out.append((_rx(pattern), key, algorithm,
+                    {f.partition("=")[0]: f.partition("=")[2] for f in flags}))
+    return out
+
+
+@cache
+def _look(lang: str, name: str) -> tuple[str, dict[str, str], dict[str, str]] | None:
+    """(what the arguments must name or "", the algorithm, the flags) for a resolved name."""
+    for rx, _, value, flags in _rules(lang):
+        m = rx.fullmatch(name)
+        if not m:
+            continue
+        if "$" in flags.get("mode", ""):
+            mode = (m[int(flags["mode"][1:])] or "").lower()
+            flags = {**flags, "mode": table()["modes"].get(mode, mode)}
+        if value.startswith("@"):
+            return value, {}, flags
+        part = m.groupdict().get("alg") or (m[1] if "$1" in value else "") or ""
+        said = value.replace("{}", part).replace("$1", part)
+        found = named(said)
+        if not found:
+            if said != value:
+                continue
+            found = {"algorithm": value}
+        return "", found, flags
+    return None
+
+
+# --- The text -------------------------------------------------------------------------------------
+
+def _ascii(text: str) -> str:
+    """One ASCII character for each character: places are the same in characters and in bytes."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return _rx(r"[^\t\n\x0b\x0c\x20-\x7e]").sub("\x01", text)
+
+
+def _spaces(s: str) -> str:
+    return _rx(r"[^\n]").sub(" ", s)
+
+
+def _lexed(text: str, spec: dict[str, Any]) -> tuple[str, str, list[tuple[int, int]]]:
+    """(`code`: comments and the insides of strings blanked; `said`: comments blanked; the
+    strings). Same length, same lines. What a string interpolates is code."""
+    code, said, strings, last = [], [], [], 0
+    prefix, inter = spec.get("inter") or (None, None)
+    for m in _rx(spec["blank"]).finditer(text):
+        s, a = m[0], m.start()
+        code.append(text[last:a])
+        said.append(text[last:a])
+        last = m.end()
+        if not s:
+            continue
+        if m["c"] is not None:
+            code.append(_spaces(s))
+            said.append(_spaces(s))
+            continue
+        blank = s[0] + _spaces(s[1:-1]) + s[-1] if len(s) > 1 else s
+        if prefix and _rx(prefix).match(s):
+            for i in _rx(inter).finditer(s, 1, len(s) - 1):
+                blank = blank[:i.start()] + i[0] + blank[i.end():]
+        code.append(blank)
+        said.append(s)
+        strings.append((a, last))
+    code.append(text[last:])
+    said.append(text[last:])
+    return "".join(code), "".join(said), strings
+
+
+def _call_end(code: str, at: int, limit: int = 1500) -> int:
+    """The end of the bracket that opens at `at` (its own closing bracket, or the limit)."""
+    depth, end = 0, min(len(code), at + limit)
+    for i in range(at, end):
+        if code[i] in "([{":
+            depth += 1
+        elif code[i] in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return end
+
+
+def _around(code: str, at: int, limit: int = 2000) -> list[int]:
+    """The brackets open at `at`, the innermost first."""
+    out, depth = [], 0
+    for i in range(at - 1, max(-1, at - limit), -1):
+        if code[i] in ")]}":
+            depth += 1
+        elif code[i] in "([{":
+            if depth:
+                depth -= 1
+            else:
+                out.append(i)
+                if len(out) == 5:
+                    break
+    return out
+
+
+def _callee(code: str, bracket: int) -> str:
+    m = _rx(r"([A-Za-z_]\w*)[ \t]*(?:<[^()<>]*>)?[ \t]*\Z").search(code[max(0, bracket - 60):bracket])
+    return m[1] if m and code[bracket] == "(" else ""
+
+
+def _bodies(code: str) -> list[tuple[int, int]]:
+    """C: the spans inside braces, `extern "C" {` and `namespace x {` aside."""
+    code = _rx(r"\b(?:extern\s*\"[^\"]*\"|namespace(?:\s+[\w:]+)?)\s*\{").sub(
+        lambda m: " " * len(m[0]), code)
+    depth, spans, start = 0, [], 0
+    for m in _rx(r"[{}]").finditer(code):
+        if m[0] == "{":
+            depth += 1
+            start = m.start() if depth == 1 else start
+        elif depth:
+            depth -= 1
+            if not depth:
+                spans.append((start, m.start()))
+    return [*spans, (start, len(code))] if depth else spans
+
+
+# --- Imports: local name -> the name it was imported from; the statements are blanked -------------
+
+def _imports(style: str, code: str, said: str) -> tuple[dict[str, str], str]:
+    out: dict[str, str] = {}
+    spans: list[tuple[int, int]] = []
+
+    def star(package: str) -> None:
+        out["*"] = out.get("*", "") + package + " "
+
+    if style == "python":
+        for m in _rx(r"(?m)^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]*(\([^)]*\)|(?:[^\n\\]|\\\n)*)"
+                     r"|import[ \t]+((?:[^\n\\]|\\\n)*))").finditer(code):
+            spans.append(m.span())
+            for part in _rx(r"[()\\\n;]").sub(" ", m[2] or m[3] or "").split(","):
+                w = part.split()
+                if not w or (m[1] or "").startswith("."):
+                    continue
+                local = w[2] if len(w) > 2 and w[1] == "as" else ""
+                if m[1] and w[0] == "*":
+                    star(m[1])
+                elif m[1]:
+                    out[local or w[0]] = m[1] + "." + w[0]
+                else:
+                    head = w[0].split(".")[0]
+                    out[local or head] = w[0] if local else head
+    elif style == "go":
+        for m in _rx(r"(?m)^import\s*(?:\(([^)]*)\)|([^\n(]+))").finditer(said):
+            spans.append(m.span())
+            for i in _rx(r"(?:^|\n)\s*(?:([\w.]+)\s+)?\"([\w./-]+)\"").finditer(m[1] or m[2]):
+                last = _rx(r"/v\d+\Z").sub("", i[2]).rsplit("/", 1)[-1]
+                out[i[1] or last.removesuffix("-simd")] = i[2]
+    elif style == "js":
+        out.update({"crypto": "crypto", "subtle": "crypto.subtle", "CryptoJS": "crypto-js"})
+        for m in _rx(r"\b(?:import|export)\s+([^;'\"()=]+?)\s+from\s*['\"]([^'\"\n]+)['\"]|"
+                     r"\b(?:const|let|var)\s+([\w$]+|\{[^}]*\})\s*=\s*(?:await\s+)?(?:\w+\()?"
+                     r"(?:require|import)\(\s*['\"]([^'\"\n]+)['\"]\s*\)(?!\s*\.)").finditer(said):
+            spans.append(m.span())
+            what, module = m[1] or m[3], (m[2] or m[4]).removeprefix("node:")
+            braces = _rx(r"\{([^}]*)\}").search(what)
+            for part in braces[1].split(",") if braces else ():
+                names = _rx(r"\s+as\s+|\s*:\s*").split(part.strip())
+                if names[0]:
+                    out[names[-1]] = f"{module}.{names[0]}"
+            whole = _rx(r"(?:\*\s+as\s+)?([\w$]+)").match(what)
+            if whole and whole[1] != "type":
+                out[whole[1]] = module
+        # require('crypto').createHash(...): the call stands as the module's name, padded.
+        for m in _rx(r"\brequire\(\s*['\"](?:node:)?(crypto|bcrypt|bcryptjs|argon2)['\"]\s*\)(?=\s*\.)"
+                     ).finditer(said):
+            out.setdefault(m[1], m[1])
+            code = code[:m.start()] + m[1].ljust(len(m[0])) + code[m.end():]
+    elif style in ("java", "cs"):
+        word = r"import(?:\s+static)?" if style == "java" else r"(?:global\s+)?using"
+        for m in _rx(rf"(?m)^[ \t]*{word}[ \t]+(?:(\w+)[ \t]*=[ \t]*)?([\w.]+?)(\.\*)?[ \t]*"
+                     r"(?:as[ \t]+(\w+)[ \t]*)?;?[ \t]*$").finditer(code):
+            spans.append(m.span())
+            if m[3] or (style == "cs" and not m[1]):
+                star(m[2])
+            else:
+                out[m[1] or m[4] or m[2].rsplit(".", 1)[-1]] = m[2]
+    elif style == "rust":
+        for m in _rx(r"\buse\s+([^;]+);").finditer(code):
+            spans.append(m.span())
+            for local, path in _rust_use(m[1], ""):
+                out[local] = path
+        for m in _rx(r"([A-Za-z_]\w*)\s*::").finditer(code):
+            if m[1] in _crates():
+                out.setdefault(m[1], m[1])
+    elif style == "php":
+        for m in _rx(r"(?m)^[ \t]*use[ \t]+\\?([\w\\]+)(?:[ \t]+as[ \t]+(\w+))?[ \t]*;").finditer(code):
+            spans.append(m.span())
+            path = m[1].replace("\\", ".")
+            out[m[2] or path.rsplit(".", 1)[-1]] = path
+    for a, b in spans:
+        code = code[:a] + _spaces(code[a:b]) + code[b:]
+    return out, code
+
+
+@cache
+def _first(key: str) -> list[str]:
+    """The first part of a key: `(md5|sha1).{}` gives both."""
+    m = _rx(r"\(+([\w|]+)|(\w+)").match(key)
+    return (m[1] or m[2]).split("|") if m else []
+
+
+@cache
+def _crates() -> frozenset[str]:
+    return frozenset(c for key in table()["languages"]["Rust"]["rules"] for c in _first(key))
+
+
+def _rust_use(tree: str, prefix: str) -> list[tuple[str, str]]:
+    tree = tree.strip()
+    m = _rx(r"((?:\w+\s*::\s*)*)\{(.*)\}\Z").match(tree)
+    if m:
+        parts, depth, start = [], 0, 0
+        for i, c in enumerate(m[2] + ","):
+            depth += (c == "{") - (c == "}")
+            if c == "," and depth == 0:
+                parts.append(m[2][start:i])
+                start = i + 1
+        base = prefix + _rx(r"\s").sub("", m[1]).replace("::", ".")
+        return [x for p in parts if p.strip() for x in _rust_use(p, base)]
+    m = _rx(r"([\w:\s]+?)(?:\s+as\s+(\w+))?\Z").match(tree)
+    if not m:
+        return []
+    path = (prefix + _rx(r"\s").sub("", m[1]).replace("::", ".")).removesuffix(".self")
+    return [(m[2] or path.rsplit(".", 1)[-1], path)]
+
+
+@cache
+def _in_package(lang: str, package: str, head: str) -> bool:
+    """Whether the table names `head` in the package: for `import p.*` and `using p`."""
+    for _, key, _, _ in _rules(lang):
+        if key.startswith(package + "."):
+            rest = key[len(package) + 1:]
+            if rest.startswith("{}") or any(head.startswith(f) for f in _first(rest)):
+                return True
+    return False
+
+
+def _resolved(lang: str, name: str, imports: dict[str, str]) -> list[str]:
+    style = table()["languages"][lang]["imports"]
+    if not style:
+        return [name.removeprefix("::")]
+    head, dot, rest = name.partition(".")
+    if head in imports:
+        q = imports[head] + dot + rest
+        if style == "js":
+            q = _rx(r"^crypto\.webcrypto\b").sub("crypto", q).replace(".default.", ".")
+            q = q.removesuffix(".default")
+        return [q]
+    if style == "js":
+        return [rest] if head in ("window", "globalThis", "self", "global") else []
+    if style == "php":
+        return [name if dot else name.lower()]
+    out = [p + "." + name for p in imports.get("*", "").split() if _in_package(lang, p, head)]
+    return out + ([name] if style in ("java", "cs") and "." in rest else [])
+
+
+# --- What the arguments name -----------------------------------------------------------------------
+
+def _constants(code: str, said: str, strings: list[tuple[int, int]]) -> dict[str, str]:
+    """The names bound to a string that is wholly an algorithm's name, and to nothing else in the
+    file: neither another value nor a parameter."""
+    found: dict[str, set[str]] = {}
+    for a, b in strings:
+        m = _p("value").fullmatch(said, a, b)
+        if m and named(m[1]):
+            line = said[max(0, a - 80):a]
+            to = _p("given").search(line)
+            if to and not to[3] and (_rx(r"\([^()\n]*\Z").search(line) or (
+                    line.rstrip().endswith("=") and _rx(r"[ \t]*,").match(said, b))):
+                continue                             # f(algo="sha1"): an argument, not a constant
+            if to:
+                found.setdefault(to[1] or to[2] or to[3], set()).add(m[1])
+    out = {}
+    for name, values in sorted(found.items()):
+        if len(values) == 1 and not _bound_elsewhere(name, code, said):
+            out[name] = next(iter(values))
+    return out
+
+
+def _bound_elsewhere(name: str, code: str, said: str) -> bool:
+    if _rx(rf"\b(?:String|string|str|auto|char|CharSequence)\b\??[ \t*&]*\$?{name}\s*[,)]").search(code):
+        return True
+    if _rx(rf"\b(?:def|function|func|fn|fun)\b[^\n{{;]*[(,][ \t]*[$&]*{name}[ \t]*(?::[^,)=\n]*)?(?:[,)]|=)"
+           ).search(code):
+        return True
+    for m in _rx(rf"\b{name}[ \t]*(?:(?::[ \t]*[\w.<>&' ]+)?(?::=|=(?![=>]))|:(?![=:]))[ \t]*").finditer(code):
+        value = _rx(r"[\"'`]([^\"'`\n]*)[\"'`]").match(said, m.end())
+        if not value or not named(value[1]):
+            return True
+    return False
+
+
+def _flat(raw: str, code: str) -> str:
+    """The arguments themselves: what stands in the brackets of a nested call is blanked."""
+    out, depth = [], 0
+    for r, c in zip(raw, code):
+        if c == ")":
+            depth -= 1
+        out.append(r if depth < 2 or r == "\n" else " ")
+        if c == "(":
+            depth += 1
+    return "".join(out)
+
+
+def _fits(algorithm: str, wanted: str) -> bool:
+    k = kind(algorithm)
+    return not wanted or k == wanted or {k, wanted} == {"kdf", "password"}
+
+
+def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], wanted: str
+                    ) -> tuple[dict[str, str] | None, list[str]]:
+    """(the algorithm the arguments name, the identifiers that may hold it)."""
+    if _p("public_key").search(raw):
+        return None, []                              # a public-key name: the other rules' work
+    said: list[tuple[int, dict[str, str]]] = []
+    for m in _p("word").finditer(raw):
+        found = named(m[1])
+        if found:
+            said.append((m.start(), {**found, "named": m[1]}))
+    if spec.get("arg"):
+        for m in _rx(spec["arg"]).finditer(raw):
+            found = named(m[1])
+            if found:
+                said.append((m.start(), found))
+    said.sort(key=lambda x: x[0])
+    names = [m[0] for m in _rx(r"[A-Za-z_]\w*").finditer(_p("word").sub(" ", raw))]
+    if not said:
+        said = [(0, {**named(constants[n]), "named": constants[n]}) for n in names if n in constants]
+    if wanted == "hash":                             # PBKDF2(..., KeyDerivationPrf.HMACSHA256)
+        said = [(at, {**f, "algorithm": f["digest"]} if "digest" in f else f) for at, f in said]
+    fits = [f for _, f in said if _fits(f["algorithm"], wanted)]
+    if not fits:
+        return None, names
+    first = next((f for f in fits if not wanted and kind(f["algorithm"]) in ("mac", "kdf")), fits[0])
+    if kind(first["algorithm"]) in ("mac", "kdf") and "digest" not in first:
+        digest = next((f["algorithm"] for _, f in said if kind(f["algorithm"]) == "hash"), None)
+        first = {**first, **({"digest": digest} if digest else {})}
+    return dict(first), names
+
+
+# --- One file ----------------------------------------------------------------------------------------
+
+def _head(name: str) -> str:
+    return _rx(r"\w*").match(name)[0]
+
+
+def _selected(code: str, start: int, end: int, before: str, spec: dict[str, Any],
+              flags: dict[str, str]) -> bool:
+    """A name that is not called: handed on, never where a type or a table of names may stand."""
+    if not _p("selected_after").search(before) or not _p("selected_before").match(code, end):
+        return False
+    around = _around(code, start)
+    if not around:
+        return not _rx(r":\s*&?\Z").search(before)
+    at = around[0]
+    keyed = bool(_p("key").search(before))
+    if code[at] == "{":
+        if ("id" in flags or spec.get("braces")) and not keyed:
+            return False
+    elif code[at] == "[":
+        if "id" in flags or _rx(r"[\w\])]\s*\Z").search(code[max(0, at - 20):at]):
+            return False
+    else:
+        asked = next((c for b in around for c in [_callee(code, b)] if c or code[b] != "("), "")
+        if _rx(table()["places"]["asks"]).fullmatch(asked):
+            return False
+        if _rx(r"\b(?:class|def|fn|func|function)\s+\w+\s*\Z").search(code[max(0, at - 60):at]) \
+                and not _rx(r"=\s*\Z").search(before):
+            return False
+        if _rx(r":\s*&?\Z").search(before):
+            return False
+    return code[at] == "{" or not _rx(r":\s*&?\Z").search(before)
+
+
+def _own_role(algorithm: str) -> str:
+    roles = table()["roles"]
+    return roles["algorithms"].get(algorithm) or roles["kinds"].get(kind(algorithm), "not established")
+
+
+def _role(row: Row, flags: dict[str, str], code: str, arguments: str, line: str) -> None:
+    """From the API, the function it is handed to, or a registered name on the line; never from a
+    variable's name."""
+    roles = table()["roles"]
+    for pattern, role in roles["arguments"]:
+        m = _rx(pattern).search(arguments)
+        if m:
+            row["role"], row["role_basis"] = role, _rx(r"\s").sub("", m[0])
+            return
+    k = kind(row["algorithm"])
+    if k == "hash" and "role" not in flags:
+        for bracket in _around(code, row["at"]) if code else ():
+            to = _callee(code, bracket)
+            for pattern, role in roles["passed_to"]:
+                if to and _rx(pattern).fullmatch(to):
+                    row["role"], row["role_basis"] = role, f"passed to {to}()"
+                    return
+        for pattern, role in roles["line"]:
+            m = _rx("(?i)" + pattern).search(line)
+            if m:
+                row["role"], row["role_basis"] = role, f"named {m[0]}"
+                return
+        row["role"], row["role_basis"] = "not established", "the code does not say"
+        return
+    row["role"] = flags.get("role") or _own_role(row["algorithm"])
+    row["role_basis"] = "the setting" if row["how"] == "configured" else "the function called"
+
+
+def _line_of(text: str, at: int) -> str:
+    end = text.find("\n", at)
+    return text[text.rfind("\n", 0, at) + 1:end if end >= 0 else len(text)]
+
+
+def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, str]) -> list[Row]:
+    """The names of the table in a using position. A row that waits for a constant of another file
+    holds `names`; `general` is its name where none is found ("" = no row then)."""
+    spec = table()["languages"][lang]
+    imports, code = _imports(spec["imports"], code, said)
+    if spec["imports"] in ("python", "go", "rust") and not imports:
+        return []
+    bodies = None
+    if spec.get("bodies"):
+        code = _rx(r"(?m)^[ \t]*#(?:\\\n|[^\n])*").sub(lambda m: _spaces(m[0]), code)
+        bodies = _bodies(code)
+    alias = {m[1]: m[2] for m in _rx(r"\btype\s+(\w+)(?:<[^=]*>)?\s*=\s*([^;]+);").finditer(code)
+             } if lang == "Rust" else {}
+    words = frozenset(table()["places"]["words"].split())
+    only = _rx(spec["only"]) if "only" in spec else None
+    # Without a star import a name counts only where its head was imported.
+    known = {*imports, *alias} if spec["imports"] in ("python", "go", "rust") and "*" not in imports else None
+    hits: list[Row] = []
+    for m in _rx(spec["name"]).finditer(code):
+        name, start, end = m[0], m.start(), m.end()
+        if only and not only.match(name):
+            continue
+        if known is not None and _head(name) not in known:
+            continue
+        if _rx(r"(?:[\w.$]|->|::)\Z").search(code[max(0, start - 2):start]):
+            continue
+        generic = ""
+        if lang == "Rust":
+            head = _rx(r"\w+").match(name)[0]
+            whole = alias.get(head, head).strip() + name[len(head):]
+            g = _rx(r"<\s*(?:[\w:]*::)?(\w+)\s*[<>,]").search(
+                whole + "".join(alias.get(w, "") for w in _rx(r"[A-Za-z_]\w*").findall(name[len(head):])))
+            generic = g[1] if g else ""
+            name = _rx(r"\s").sub("", _rx(r"(?:::\s*)?<.*?>+").sub("", whole)).replace("::", ".")
+        elif lang == "PHP":
+            name = name.removeprefix("\\").replace("::", ".").replace("\\", ".")
+        elif lang == "Ruby":
+            name = _rx(r"[\s&]").sub("", name)
+        else:
+            name = _rx(r"[\s?]").sub("", name)
+        found, symbol = None, ""
+        for symbol in _resolved(lang, name, imports):
+            found = _look(lang, symbol)
+            if found:
+                break
+        if not found:
+            continue
+        by_argument, algorithm, flags = found
+        call = _p("called").match(code, end)
+        called = call is not None
+        if bodies is not None and not any(a < start < b for a, b in bodies):
+            continue
+        after = _call_end(code, call.end() - 1) if call else end
+        if call and not generic and lang == "Rust":
+            g = _rx(r"<\s*(?:[\w:]*::)?(\w+)").search(call[0])
+            generic = g[1] if g else ""
+        if spec.get("line_args"):                    # Ruby: a method is called with or without ()
+            if "." not in name:
+                continue
+            called = True
+            if not call:
+                after = code.find("\n", end) if "\n" in code[end:] else len(code)
+        before = code[max(0, start - 80):start]
+        same_line = before[before.rfind("\n") + 1:]
+        if _p("not_after").search(same_line) or _p("not_before").match(code, after):
+            continue
+        # `md == EVP_sha256()` asks which one it is; `hash('sha256', y) === x`, `HMAC(..) != NULL` compute.
+        if (not called or bodies is not None and _rx(r"\(\s*\)").match(code, call.end() - 1)) and (_p("equal_before").search(before)
+                                                   or _p("equal_after").match(code, after)):
+            continue
+        new = _p("new").search(before) is not None
+        if "new" in flags and not (called and (new or suffix in spec.get("bare_new", "").split())):
+            continue
+        if called and not new and lang != "Ruby":
+            d = _p("declared").search(same_line)
+            if d and d[1] not in words:
+                continue
+        if not called:
+            alone = "id" in flags or "value" in flags
+            if by_argument or "call" in flags or not alone and spec.get("select") != ".*":
+                continue
+            if lang == "Rust" and not _rx(spec["select"]).fullmatch(symbol):
+                continue
+            if not _selected(code, start, end, before, spec, flags):
+                continue
+        raw = said[end:after]
+        flat = raw if spec.get("line_args") else _flat(raw, code[end:after])
+        row: Row = {"at": start, "stop": after, "symbol": symbol,
+                    "how": "call" if called else "selected"}
+        if by_argument == "@generic":
+            inner = named(generic)
+            row.update(inner if inner and kind(inner["algorithm"]) == "cipher"
+                       else {"algorithm": "block cipher"})
+        elif by_argument:
+            wanted = by_argument[1:]
+            got, names = _from_arguments(flat, spec, constants, wanted)
+            if got:
+                row.update(got)
+            else:
+                if _p("public_key").search(flat):
+                    continue
+                general = table()["names"]["general"].get(wanted, "")
+                row.update({"names": names, "wanted": wanted, "general": general,
+                            "algorithm": general or "hash"})
+        else:
+            row.update(algorithm)
+        k = kind(row["algorithm"])
+        if k in ("mac", "kdf") and "digest" not in row:
+            got, names = _from_arguments(flat, spec, constants, "hash")
+            d = named(generic) if generic else None
+            for f in (d, got):
+                if f and "digest" not in row and kind(f["algorithm"]) == "hash":
+                    row["digest"] = f["algorithm"]
+        if k == "cipher":
+            if flags.get("mode"):
+                row["mode"] = flags["mode"]
+            if called and "mode" not in row and "mode" in spec:
+                g = _rx(spec["mode"]).search(flat)
+                g2 = _rx(spec["after"]).match(code, after) if "after" in spec else None
+                mode = (next((x for x in g.groups() if x), "") if g else g2[1] if g2 else "").lower()
+                if named("aes" + mode) and mode:
+                    row["mode"] = mode
+        if called and "bits" in spec and "bits" not in row and (k == "cipher" or row["algorithm"] == "SHA-2"):
+            g = _rx(spec["bits"]).search(flat)
+            if g:
+                row["bits"] = g[1]
+        _role(row, flags, code, flat, _line_of(said, start))
+        hits.append(row)
+    return _absorb(_ciphers(hits, code))
+
+
+def _ciphers(hits: list[Row], code: str) -> list[Row]:
+    """`NewGCM(block)` is the cipher `block` was made of: the one constructed inside it, or the one
+    its argument was assigned from, above in the file. Neither: "block cipher"."""
+    gone = []
+    for n, h in enumerate(hits):
+        if h["algorithm"] != "block cipher":
+            continue
+        inside = [x for x in hits if h["at"] < x["at"] < h["stop"] and kind(x["algorithm"]) == "cipher"]
+        if inside:
+            if "mode" in h:
+                inside[-1].setdefault("mode", h["mode"])
+            gone.append(n)
+            continue
+        names = _rx(r"[A-Za-z_]\w*").findall(code[h["at"]:h["stop"]])[1:]
+        for x in reversed(hits[:n]):
+            line = code[code.rfind("\n", 0, x["at"]) + 1:x["at"]]
+            to = _rx(r"([A-Za-z_]\w*)(?:\s*,\s*\w+)?\s*:?=\s*(?:new\s+)?\Z").search(line)
+            if to and to[1] in names and kind(x["algorithm"]) == "cipher" and x["algorithm"] != "block cipher":
+                h["algorithm"] = x["algorithm"]
+                if "bits" in x:
+                    h["bits"] = x["bits"]
+                break
+    return [h for n, h in enumerate(hits) if n not in gone]
+
+
+def _absorb(hits: list[Row]) -> list[Row]:
+    """The digest handed to a MAC or a key derivation is its parameter, not a row; a hash that is
+    itself computed there (`hmac.New(sha256.New, sha256.Sum256(k))`) stays one."""
+    out = []
+    for h in hits:
+        inside = [p for p in hits if p["at"] < h["at"] < p["stop"]
+                  and kind(p["algorithm"]) in ("mac", "kdf")]
+        if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not (
+                h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"])):
+            inside[-1].setdefault("digest", h["algorithm"])
+            continue
+        out.append(h)
+    return out
+
+
+# --- Configuration, SQL, registered SSH names -----------------------------------------------------
+
+def _config(text: str) -> list[Row]:
+    """A key that asks for an algorithm, and a value that is wholly one (or a list of them)."""
+    rows, at = [], 0
+    for line in text.split("\n"):
+        m = _rx(table()["config"]["setting"]).search(line) if len(line) <= 400 else None
+        if m:
+            values = [v.strip(" +^-") for v in _rx(r"[,:]").split(m[2]) if v.strip()]
+            found = [(v, named(v)) for v in values]
+            if found and all(f for _, f in found):
+                rows += [{"at": at, "symbol": f"setting {m[1]}", "how": "configured", "named": v, **f}
+                         for v, f in found]
+        at += len(line) + 1
+    return rows
+
+
+def _sql_possible(text: str) -> bool:
+    low = text.lower()
+    return any(w in low for w in table()["sql"]["hint"].split()) \
+        and _rx(table()["sql"]["call"]).search(text) is not None
+
+
+def _sql(said: str, strings: list[tuple[int, int]] | None) -> list[Row]:
+    """The functions of PostgreSQL, pgcrypto and MySQL, in a .sql file or in a string that is SQL."""
+    spec, rows = table()["sql"], []
+    if not _sql_possible(said):
+        return []
+    for a, b in [(0, len(said))] if strings is None else strings:
+        part = said[a:b]
+        if strings is not None and not _rx(spec["statement"]).search(part):
+            continue
+        for m in _rx(spec["call"]).finditer(part):
+            salt = (m[5] or "").lower()
+            word = m[2] or m[3] or m[4] or {"bf": "bcrypt", "md5": "MD5"}[salt]
+            found = named(word)
+            function = _rx(r"\w+").match(m[1])[0].lower()
+            if found and function == "hmac":
+                found = {"algorithm": "HMAC", "digest": found["algorithm"]}
+            if found:
+                rows.append({"at": a + m.start(1), "how": "call", "symbol": "SQL " + function, **found})
+    return rows
+
+
+def _ssh_names(said: str, code: str) -> list[Row]:
+    """The registered SSH names of ciphers and MACs, quoted whole, where a value stands."""
+    spec, rows = table()["ssh"], []
+    for m in _rx(spec["name"]).finditer(said):
+        before, after = code[max(0, m.start() - 80):m.start()], code[m.end():m.end() + 20]
+        if (_rx(spec["after"]).search(before) and _rx(spec["before"]).match(after)
+                and not _rx(spec["not_after"]).search(before)
+                and not _rx(spec["not_before"]).match(after)):
+            rows.append({"at": m.start(), "how": "configured", "symbol": "registered SSH name",
+                         "named": m[1], **named(m[1])})
+    return rows
+
+
+# --- The section ----------------------------------------------------------------------------------
+
+@cache
+def _suffixes() -> dict[str, str]:
+    t = table()
+    out = {s: lang for lang, spec in t["languages"].items() for s in spec["suffixes"].split()}
+    out.update({s: "SQL" for s in t["sql"]["suffixes"].split()})
+    out.update({s: "config" for s in t["config"]["suffixes"].split()})
+    return out
+
+
+def _language(path: str) -> str | None:
+    name = path.rsplit("/", 1)[-1]
+    lang = _suffixes().get(pathname.suffix(path).lower())
+    if lang is None and (name.startswith(".env") or name in table()["config"]["names"].split()):
+        return "config"
+    return lang
+
+
+def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
+    """The rows of one file, with their line, and the constants it gives."""
+    text = _ascii(raw)
+    constants: dict[str, str] = {}
+    if lang == "config":
+        said = text
+        rows = [] if _rx(table()["config"]["not"]).search(path) else _config(text)
+    elif lang == "SQL":
+        said = _rx(table()["sql"]["blank"]).sub(lambda m: _spaces(m[0]), text)
+        rows = _sql(said, None)
+    else:
+        spec = table()["languages"][lang]
+        if "skip" in spec and _rx(spec["skip"]).search(path):
+            return [], constants                     # declarations only
+        hinted = _rx(spec["hint"]).search(text) is not None
+        if not hinted and not _sql_possible(text) \
+                and not any(named(m[1]) for m in _p("value").finditer(text)):
+            return [], constants                     # no word of the table: nothing to read
+        code, said, strings = _lexed(text, spec)
+        constants = _constants(code, said, strings)
+        rows = _source(lang, pathname.suffix(path).lower(), code, said, constants) \
+            if hinted else []
+        rows += _sql(said, strings) + _ssh_names(said, code)
+    line, last = 1, 0
+    for row in sorted(rows, key=lambda r: r["at"]):
+        line += text.count("\n", last, row["at"])
+        last = row["at"]
+        row["line"] = line
+        if "role" not in row:
+            _role(row, {}, "", "", _line_of(said, row["at"]))
+    return rows, constants
+
+
+def section(files_read: list[str], read: Callable[[str], str | None] | Path,
+            generators: Iterable[Row] = ()) -> dict[str, Any]:
+    """The `symmetric` section: one row per proven place (path, line, algorithm). `read` gives the
+    text of a path (the core's reader, detectors.text_reader, for a directory); `generators` are
+    the core's own rows of named random generators (randomness.section)."""
+    if isinstance(read, Path):
+        read = detectors.text_reader(read)
+    t = table()
+    waiting: list[Row] = []
+    everywhere: dict[str, set[str]] = {}
+    not_read: dict[str, int] = {}
+    for path in files_read:
+        lang = _language(path)
+        if lang is None:
+            other = t["no_table"].get(pathname.suffix(path).lower())
+            if other:
+                not_read[other] = not_read.get(other, 0) + 1
+            continue
+        raw = read(path)
+        if raw is None:
+            continue
+        rows, constants = _file(path, lang, raw)
+        for key, value in constants.items():
+            everywhere.setdefault(key, set()).add(value)
+        waiting += [{"path": path, **row} for row in rows]
+    for g in generators:
+        if g.get("class") == "csprng" and not g.get("drbg_family"):
+            waiting.append({"path": g["path"], "line": g["line"], "algorithm": "CSPRNG",
+                            "symbol": g["api"], "how": "call", "role": "random numbers",
+                            "role_basis": "the function called"})
+    unresolved, seen = [], {}
+    for row in waiting:
+        if "names" in row:
+            # A constant of another file, where its name stands for one algorithm in the whole tree.
+            value = next((next(iter(everywhere[n])) for n in row["names"] if len(n) > 3
+                          and n.upper() == n and len(everywhere.get(n, ())) == 1), None)
+            f = named(value) if value else None
+            if f and _fits(f["algorithm"], row["wanted"]):
+                row = {**row, **f, "named": value}
+                if kind(f["algorithm"]) != "hash":
+                    row.update(role=_own_role(f["algorithm"]), role_basis="the function called")
+            else:
+                unresolved.append({"path": row["path"], "line": row["line"], "symbol": row["symbol"]})
+                if not row["general"]:
+                    continue
+        seen.setdefault((row["path"], row["line"], row["algorithm"]), row)
+    places = [{"path": r["path"], "line": r["line"], "kind": kind(r["algorithm"]),
+               **{k: r[k] for k in ("algorithm", "digest", "bits", "mode", "named", "symbol", "how",
+                                    "role", "role_basis") if k in r},
+               "in_test_code": detectors.in_test_code(r["path"])}
+              for _, r in sorted(seen.items())]
+    unresolved.sort(key=lambda r: (r["path"], r["line"], r["symbol"]))
+    return {"meaning": t["meaning"], "count": len(places), "places": places,
+            "algorithm_not_established": unresolved,
+            "not_read": {"languages_without_a_table": dict(sorted(not_read.items())),
+                         "what": t["not_read"]}}

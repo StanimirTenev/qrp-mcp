@@ -289,6 +289,11 @@ fn excluded_directories(by_path: &[(String, Vec<String>)], listed: usize) -> Vec
 
 /// The result document, with qrp-mcp's key names for what is ported.
 pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
+    document_with(target, r, seconds, false)
+}
+
+/// The document, and with `symmetric` the section of the --symmetric module (symuse.rs) in it.
+pub fn document_with(target: &str, r: &mut ScanResult, seconds: f64, symmetric: bool) -> Value {
     crate::pyre::take_gave_up();
     crate::srcpasses::join_properties(r);
     crate::libsupport::link_kms_keys(&mut r.hybrid_names, &r.kms_refs);
@@ -334,7 +339,7 @@ pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
     for (k, v) in post {
         doc[k] = v;
     }
-    tail(&mut doc, std::path::Path::new(target), r);
+    tail(&mut doc, std::path::Path::new(target), r, symmetric);
     crate::coverage::stamp("2");
     let sha = crate::post::fingerprint(doc["findings"].as_array().unwrap(), doc["evidence"].as_object().unwrap());
     doc["findings_fingerprint"] = crate::step6::fingerprint_block(&sha);
@@ -360,10 +365,10 @@ const PASS_GAVE_UP: &str = "A pass over the files already read gave up on a line
 const TOP_ORDER: &[&str] = &["target", "verdict", "coverage", "files_scanned", "files_present", "files_left_out", "files_skipped_by_type",
     "files_read", "templates", "test_code", "tls_termination", "codeowners", "weak_key_check", "named_but_not_used", "named_but_not_used_lines",
     "unreadable_files", "symlinks_not_followed", "claimed_but_not_decoded", "unreadable_directories", "detected_algorithms",
-    "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "hybrid_names",
+    "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "use_counts", "hybrid_names",
     "cipher_suites", "oids_not_known", "evidence_file_sha256", "evidence_file_sha256_crlf_as_lf", "suppressed", "dependencies_not_in_table",
     "chosen_outside_files", "tls_listeners", "tls_client_groups", "trust_stores", "layer_disagreements", "findings_fingerprint",
-    "build_output", "operation_closure", "randomness", "ecosystems", "angles", "where_to_look", "excerpt_level"];
+    "build_output", "operation_closure", "randomness", "symmetric", "ecosystems", "angles", "where_to_look", "excerpt_level"];
 const EVIDENCE_ORDER: &[&str] = &["source_code", "ci_pipeline", "iac", "embedded_keys", "protocols", "dependencies", "tls_groups", "ssh_kex",
     "ike_proposals", "static_rsa_kex", "library_support", "weak_keys", "fips_provider"];
 
@@ -382,7 +387,7 @@ fn in_order(v: &mut Value, order: &[&str]) {
 }
 
 /// scan.py after the findings: CODEOWNERS owners, confidence, suppression, `_unowned`.
-fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
+fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, symmetric: bool) {
     use crate::tail as t;
     let (files_read, markers) = (&r.files_read, &r.markers);
     // coverage.corpus and coverage.claims, then the keys in qrp-mcp's order.
@@ -442,6 +447,8 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     if let Some(Value::Array(items)) = evidence.get_mut("source_code") {
         crate::rows060::row_key_size_status(items);
     }
+    // Row 1031: use or mention, one decision for every row; before confidence, which reads it.
+    doc["use_counts"] = crate::notuse::label(&mut evidence, files_read, root);
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);
@@ -522,6 +529,17 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult) {
     let mut rust = crate::rusttests::RustTests::new(root, &read); // row 787
     for rows in doc["randomness"].as_object_mut().into_iter().flat_map(|m| m.values_mut()).filter_map(Value::as_array_mut) {
         rows.iter_mut().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
+    }
+    if symmetric {
+        // After the fingerprint, outside findings and gates; the module opens no file itself.
+        let text = |rel: &str| std::fs::read(root.join(rel)).ok().map(|raw| crate::text::decode_text(&raw));
+        let generators = doc["randomness"]["calls"].as_array().cloned().unwrap_or_default();
+        let mut section = crate::symuse::section(&read, text, &generators);
+        section["places"].as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
+        doc["symmetric"] = section;
+        if let Some(what) = doc["coverage"]["claims"]["out_of_scope_by_design"]["what"].as_array_mut() {
+            what.retain(|w| !["symmetric ciphers", "hashes and MACs", "key derivation"].iter().any(|s| w.as_str().is_some_and(|w| w.starts_with(s))));
+        }
     }
     // Stage 3: ecosystems, angles, chosen_outside_files.leads, where_to_look (adaptive.annotate).
     crate::adaptive::annotate(doc, root);

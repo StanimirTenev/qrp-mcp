@@ -8,6 +8,11 @@ use serde_json::Value;
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 pub fn document(files: &Value) -> Value {
+    document_with(files, false)
+}
+
+/// The same with the `symmetric` section, where asked.
+pub fn document_with(files: &Value, symmetric: bool) -> Value {
     let dir = std::env::temp_dir().join(format!("qrpscan-tree-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
@@ -17,7 +22,7 @@ pub fn document(files: &Value) -> Value {
         std::fs::write(path, text.as_str().unwrap()).unwrap();
     }
     let mut r = crate::scan::scan_repo(&dir);
-    let mut doc = crate::coverage::document(&dir.to_string_lossy(), &mut r, 0.0);
+    let mut doc = crate::coverage::document_with(&dir.to_string_lossy(), &mut r, 0.0, symmetric);
     crate::tail::at_level(&mut doc, "full");
     let _ = std::fs::remove_dir_all(&dir);
     doc
