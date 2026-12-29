@@ -1512,7 +1512,14 @@
      ]
     }
    ],
-   "dependencies": null,
+   "dependencies": [
+    {
+     "ref": "dependency:pypi-cryptography",
+     "provides": [
+      "crypto:rsa-2048"
+     ]
+    }
+   ],
    "compositions": [
     {
      "aggregate": "unknown",

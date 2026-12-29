@@ -1425,6 +1425,34 @@ fn library_purl(rows: &[&Value], versions: &[String]) -> Option<String> {
     Some(if versions.len() == 1 { urls[0].clone() } else { bases.first()?.to_string() })
 }
 
+/// `_library_links`: the algorithms the code takes from a declared library, as `provides`: what a row's
+/// `provider` says, or a symbol of a Python file resolved to the package's own module.
+fn library_links(components: &[Value], libraries: &BTreeMap<(String, String), Vec<String>>) -> Vec<Value> {
+    let modules: HashMap<String, &(String, String)> =
+        libraries.keys().filter(|(e, _)| e == "pypi").map(|k| (crate::reached::module_of(&k.1), k)).collect();
+    let mut given: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for component in components {
+        if component.pointer("/cryptoProperties/assetType").and_then(Value::as_str) != Some("algorithm") {
+            continue;
+        }
+        for o in component.pointer("/evidence/occurrences").and_then(Value::as_array).into_iter().flatten() {
+            let provider = o.pointer("/_row/provider").and_then(Value::as_str).and_then(crate::configrows::provider_package);
+            let refs = match provider {
+                Some((ecosystem, package)) => libraries.get(&(ecosystem.to_string(), package.to_string())),
+                None if s(&o["location"]).ends_with(".py") => {
+                    let symbol = o.get("symbol").and_then(Value::as_str).unwrap_or("");
+                    modules.get(symbol.split('.').next().unwrap()).and_then(|k| libraries.get(*k))
+                }
+                None => None,
+            };
+            if let Some([one]) = refs.map(Vec::as_slice) {
+                given.entry(one).or_default().insert(s(&component["bom-ref"]));
+            }
+        }
+    }
+    given.into_iter().map(|(r, refs)| json!({"ref": r, "provides": refs})).collect()
+}
+
 /// `_implied_components` (row 1012): link each policy to the algorithms it fixes; the components of
 /// those the document does not hold from the scan's own evidence are returned. They are no finding:
 /// no occurrence, no classification, and outside `compositions`. The links stand in `cipherSuites`,
@@ -2095,7 +2123,10 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         let package = rows.iter().map(|d| py_str(&d["package"])).min().unwrap();
         by_installed_version(rows).into_iter().map(move |(installed, group)| (ecosystem.clone(), package.clone(), installed, group))
     });
+    let mut libraries: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
     for (ecosystem, package, installed, group) in by_library {
+        let library = ref_("dependency", &format!("{ecosystem}:{package}{installed}"));
+        libraries.entry(crate::configrows::package_key(&ecosystem, &package)).or_default().push(library.clone());
         let mut families: Vec<String> = vec![];
         for d in &group {
             for f in d["families"].as_array().into_iter().flatten() {
@@ -2116,7 +2147,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
         let mut c = Map::new();
         c.insert("type".into(), json!("library"));
-        c.insert("bom-ref".into(), json!(ref_("dependency", &format!("{ecosystem}:{package}{installed}"))));
+        c.insert("bom-ref".into(), json!(library));
         c.insert("name".into(), json!(package));
         if versions.len() == 1 {
             c.insert("version".into(), json!(versions[0]));
@@ -2180,6 +2211,8 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
     }
     link_same_line(&line_protocols, &mut components, &family_by_ref, &in_use_at, &offered_as, &hybrid_dependencies);
     let implied = implied_components(&named_protocols, &mut components);
+    let mut dependencies = hybrid_dependencies;
+    dependencies.extend(library_links(&components, &libraries));
     let digests = scan.get("evidence_file_sha256").and_then(Value::as_object).cloned().unwrap_or_default();
     let folded = scan.get("evidence_file_sha256_crlf_as_lf").and_then(Value::as_object).cloned().unwrap_or_default();
     let cited: BTreeSet<String> = components
@@ -2506,8 +2539,8 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
     doc.insert("version".into(), json!(1));
     doc.insert("metadata".into(), Value::Object(metadata));
     doc.insert("components".into(), json!(all));
-    if !hybrid_dependencies.is_empty() {
-        doc.insert("dependencies".into(), json!(hybrid_dependencies));
+    if !dependencies.is_empty() {
+        doc.insert("dependencies".into(), json!(dependencies));
     }
     doc.insert("compositions".into(), json!([{"aggregate": aggregate, "assemblies": assemblies}]));
     doc.insert("properties".into(), json!(properties));

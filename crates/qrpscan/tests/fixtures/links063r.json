@@ -1,0 +1,84 @@
+{
+ "trees": [
+  {
+   "name": "used",
+   "files": {
+    "requirements.txt": "cryptography==44.0.0\nparamiko==3.4.0\n",
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n",
+    "b.py": "from cryptography.hazmat.primitives import hashes\nh = hashes.Hash(hashes.SHA256())\n"
+   },
+   "dependencies": [
+    {
+     "ref": "dependency:pypi-cryptography",
+     "provides": [
+      "crypto:rsa-2048",
+      "crypto:sha-256"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "files": {
+    "go.mod": "module example.org/a\nrequire github.com/cloudflare/circl v1.3.7\n",
+    "a.go": "package p\nimport \"github.com/cloudflare/circl/sign/mldsa/mldsa65\"\nvar pk, sk, _ = mldsa65.GenerateKey(nil)\n"
+   },
+   "dependencies": [
+    {
+     "ref": "dependency:go-github-com-cloudflare-circl",
+     "provides": [
+      "crypto:ml-dsa-65"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "declared_only",
+   "files": {
+    "requirements.txt": "cryptography==44.0.0\nparamiko==3.4.0\n",
+    "a.py": "print(1)\n"
+   },
+   "dependencies": null
+  },
+  {
+   "name": "of_the_standard_library",
+   "files": {
+    "requirements.txt": "cryptography==44.0.0\nparamiko==3.4.0\n",
+    "a.py": "import hashlib\nh = hashlib.sha256(b'x').hexdigest()\n"
+   },
+   "dependencies": null
+  },
+  {
+   "name": "not_declared",
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n",
+    "b.py": "from cryptography.hazmat.primitives import hashes\nh = hashes.Hash(hashes.SHA256())\n"
+   },
+   "dependencies": null
+  },
+  {
+   "name": "in_a_comment",
+   "files": {
+    "requirements.txt": "cryptography==44.0.0\nparamiko==3.4.0\n",
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\n# rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+   },
+   "dependencies": null
+  },
+  {
+   "name": "two_installed",
+   "files": {
+    "poetry.lock": "[[package]]\nname = \"cryptography\"\nversion = \"42.0.5\"\n\n[[package]]\nname = \"cryptography\"\nversion = \"44.0.0\"\n\n",
+    "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nk = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+   },
+   "dependencies": null
+  },
+  {
+   "name": "system_package",
+   "files": {
+    "Dockerfile": "FROM x\nRUN apt-get install -y openssl\n",
+    "a.c": "#include <openssl/evp.h>\nvoid f(void) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);\n  EVP_PKEY_keygen_init(c);\n}\n"
+   },
+   "dependencies": null
+  }
+ ]
+}

@@ -54,7 +54,8 @@ from typing import Any
 from . import assets, baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
 from .classifier import SIZED_FAMILIES, classical_status
 from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
-from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
+from .detectors import (PQ_OPERATION_FAMILIES, PROVIDER_PACKAGES, SOURCE_EXTENSIONS, in_test_code,
+                        _package_key)
 from .classifier import known_algorithms
 from . import pathname
 
@@ -1455,6 +1456,29 @@ def _library_purl(rows: list[dict[str, Any]], versions: list[str]) -> dict[str, 
     return {"purl": urls[0] if len(versions) == 1 else bases.pop()}
 
 
+def _library_links(components: list[dict[str, Any]],
+                   libraries: dict[tuple[str, str], list[str]]) -> list[dict[str, Any]]:
+    """The algorithms the code takes from a declared library, as `provides` ("a cryptographic library
+    which implements a cryptographic algorithm"). Only what a row says: its `provider`, whose
+    package detectors.PROVIDER_PACKAGES names, or, in a Python file, a symbol resolved through the
+    file's imports to the package's own module. What a library could do besides stays in
+    `qrp:implements`. With two installed versions the row does not say which one."""
+    modules = {assets._py_module(package): (ecosystem, package)
+               for ecosystem, package in libraries if ecosystem == "pypi"}
+    given: dict[str, set[str]] = {}
+    for component in components:
+        if (component.get("cryptoProperties") or {}).get("assetType") != "algorithm":
+            continue
+        for o in component.get("evidence", {}).get("occurrences", []):
+            package = PROVIDER_PACKAGES.get(o.get("_row", {}).get("provider") or "")
+            if package is None and str(o["location"]).endswith(".py"):
+                package = modules.get(str(o.get("symbol") or "").split(".")[0])
+            refs = libraries.get(package) if package else None
+            if refs and len(refs) == 1:
+                given.setdefault(refs[0], set()).add(component["bom-ref"])
+    return [{"ref": ref, "provides": sorted(refs)} for ref, refs in sorted(given.items())]
+
+
 # The modes CycloneDX 1.6 has a word for (algorithmProperties.mode).
 _SYMMETRIC_MODES = ("cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr")
 
@@ -2047,6 +2071,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         by_library.setdefault((dependency["ecosystem"],
                                _ref("dependency", dependency["package"])),
                               []).append(dependency)
+    libraries: dict[tuple[str, str], list[str]] = {}
     for ecosystem, package, installed, group in (
             (ecosystem, min(d["package"] for d in rows), installed, part)
             for (ecosystem, _), rows in sorted(by_library.items())
@@ -2082,6 +2107,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         }
         _scope(component, group)
         components.append(component)
+        libraries.setdefault(_package_key(ecosystem, package), []).append(component["bom-ref"])
 
     # Each file an occurrence cites, with the SHA-256 of the bytes that were read
     # (release A, 05-novi-merki T2). Occurrences have no hash field in 1.6, so a `file`
@@ -2132,6 +2158,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     _link_same_line(line_protocols, components, family_by_ref, in_use_at, offered_as,
                     {d["ref"]: d["dependsOn"] for d in hybrid_dependencies})
     implied_components = _implied_components(named_protocols, components)
+    dependencies = hybrid_dependencies + _library_links(components, libraries)
     cited = sorted({o["location"] for c in components
                     for o in c.get("evidence", {}).get("occurrences", [])
                     if o.get("location") in digests})
@@ -2215,7 +2242,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                if scan_result.get("summary") else {}),
         },
         "components": components + implied_components + evidence_files,
-        **({"dependencies": hybrid_dependencies} if hybrid_dependencies else {}),
+        **({"dependencies": dependencies} if dependencies else {}),
         "compositions": [{
             "aggregate": aggregate,
             "assemblies": [c["bom-ref"] for c in components],

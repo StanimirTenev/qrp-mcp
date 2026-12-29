@@ -274,6 +274,9 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   whose group is not stated, a Go module a `replace` line swaps and a package of a Linux distribution have
   no URL. Several versions installed according to the lockfiles are a component each; `go.sum`, which keeps
   versions no longer used, and manifests that disagree stay one component with `qrp:versions_pinned`.
+- `dependencies` holds, beside the halves of a hybrid (`dependsOn`), what the code takes from a declared library
+  (`provides`): the algorithms of the rows whose `provider` is that package, or whose symbol a Python file
+  imports from it. What a library can do besides is only in `qrp:implements`.
 - `scope: excluded` stands on every kind of component whose places are all test code: also a protocol, a
   key and a library.
 - `qrp:available_not_ready`: the family is only offered, not used, so the summary does not count it.

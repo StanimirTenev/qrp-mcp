@@ -907,7 +907,7 @@ pub fn dnssec_private_key_file(lines: &[String]) -> Vec<Row> {
 // -- `detectors._join_pins`: the version pinned for a provider's package, from the nearest
 // manifest above the file that uses it ----------------------------------------------------------
 
-fn package_key(ecosystem: &str, name: &str) -> (String, String) {
+pub fn package_key(ecosystem: &str, name: &str) -> (String, String) {
     static SEP: OnceLock<regex::Regex> = OnceLock::new();
     if ecosystem == "pypi" {
         let sep = SEP.get_or_init(|| regex::Regex::new(r"[-_.]+").unwrap());
@@ -921,17 +921,22 @@ fn dirname(p: &str) -> &str {
     p.rsplit_once('/').map(|(d, _)| d).unwrap_or("")
 }
 
+/// `detectors.PROVIDER_PACKAGES`: the manifest package a provider is installed as.
+pub fn provider_package(provider: &str) -> Option<(&'static str, &'static str)> {
+    match provider {
+        "pyca/cryptography" => Some(("pypi", "cryptography")),
+        "Cloudflare CIRCL" => Some(("go", "github.com/cloudflare/circl")),
+        "pqcrypto" => Some(("pypi", "pqcrypto")),
+        _ => None,
+    }
+}
+
 pub fn join_pins(rows: &mut [crate::detect::Finding], pins: &[(String, String, String, String, usize)]) {
     if pins.is_empty() {
         return;
     }
     for f in rows.iter_mut() {
-        let package = match f.extra.get("provider").and_then(Value::as_str) {
-            Some("pyca/cryptography") => ("pypi", "cryptography"),
-            Some("Cloudflare CIRCL") => ("go", "github.com/cloudflare/circl"),
-            Some("pqcrypto") => ("pypi", "pqcrypto"),
-            _ => continue,
-        };
+        let Some(package) = f.extra.get("provider").and_then(Value::as_str).and_then(provider_package) else { continue };
         let key = package_key(package.0, package.1);
         let here = dirname(&f.path);
         let above: Vec<(&str, &str, &str, String)> = pins

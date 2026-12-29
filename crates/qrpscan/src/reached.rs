@@ -270,6 +270,11 @@ fn py_module(package: &str, names: &Value) -> String {
     names.get(&low).and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| low.replace('-', "_"))
 }
 
+/// The same, by the exported table of import names.
+pub fn module_of(package: &str) -> String {
+    py_module(package, &crate::certificates::pki_tables()["join_imports"]["py_import_names"])
+}
+
 /// `assets.join_imports` (row 157): each pypi/npm dependency row gets `imported_in` where a file
 /// read imports it.
 pub fn join_imports(texts_read: &Texts, files_read: &[String], dependencies: &mut [Value]) {
