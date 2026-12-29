@@ -5,7 +5,7 @@ Run with the reference venv:  venv-0570\Scripts\python.exe -I export_pki.py OUT.
 (`ObjectIdentifier._name`), which qrp-mcp prints as a certificate's signature name."""
 import json, sys
 import qrp_mcp
-from qrp_mcp import certificates as c, oids, classifier, cyclonedx, openpgp
+from qrp_mcp import certificates as c, oids, classifier, cyclonedx, keydetails, openpgp
 from cryptography.hazmat._oid import _OID_NAMES
 
 out = {
@@ -21,6 +21,9 @@ out = {
     "pkcs12_pbe": {k: list(v) for k, v in c._PKCS12_PBE.items()},
     "pkcs12_key_bags": sorted(c._PKCS12_KEY_BAGS),
     "pkcs12_markers": sorted(c._PKCS12_MARKERS),
+    # Row 1023: keydetails.py's tables.
+    "curve_oids": {k: list(v) for k, v in c.CURVE_OIDS.items()},
+    "key_locks": {k: [list(v[0]), v[1]] for k, v in keydetails._LOCKS.items()},
     "openpgp": {"algorithms": openpgp._ALGORITHMS, "hashes": openpgp._HASHES,
                 "curves": {k.hex(): list(v) for k, v in openpgp._CURVES.items()}},
 }

@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from .oids import COMPOSITE_ML_DSA
-from . import blocks, pathname
+from . import blocks, keydetails, pathname
 
 # The extensions the material is kept under. .key and .pub are included because a
 # deployment writes them far more often than it writes .pem.
@@ -37,7 +37,7 @@ CERTIFICATE_EXTENSIONS = {
     # needs the password -- so their object identifiers read like a .der's
     # (ZA-OPRAVYANE row 84: spring-security-samples' server.jks, 65 SHA1withRSA
     # certificates, unread). A keystore keytool wrote as PKCS#12 reads like a .p12.
-    ".jks", ".keystore",
+    ".jks", ".keystore", ".jceks",
     # PKCS#7 certificate bundles (release C): a chain as one file, read with `cryptography`.
     ".p7b", ".p7c",
     # A revocation list, signed by its issuer (RFC 2585: "File extension(s): .CRL"; RFC 7468:
@@ -46,10 +46,10 @@ CERTIFICATE_EXTENSIONS = {
 }
 
 _PEM_BLOCK = re.compile(
-    r"-----BEGIN ([A-Z0-9 ]+?)-----(.*?)-----END \1-----", re.DOTALL,
+    r"-----BEGIN ([A-Z0-9 .]+?)-----(.*?)-----END \1-----", re.DOTALL,
 )
-_PEM_BEGIN = re.compile(r"(?=(?P<marker>-----BEGIN (?P<label>[A-Z0-9 ]+)-----))")
-_PEM_END = re.compile(r"(?=-----END (?P<label>[A-Z0-9 ]+)-----)")
+_PEM_BEGIN = re.compile(r"(?=(?P<marker>-----BEGIN (?P<label>[A-Z0-9 .]+)-----))")
+_PEM_END = re.compile(r"(?=-----END (?P<label>[A-Z0-9 .]+)-----)")
 
 
 def pem_blocks(text: str) -> Iterator[re.Match]:
@@ -114,6 +114,7 @@ CURVE_OIDS: dict[str, tuple[str, int]] = {
     "1.3.132.0.34": ("P-384", 384),
     "1.3.132.0.35": ("P-521", 521),
     "1.3.132.0.10": ("secp256k1", 256),
+    **keydetails.CURVES,  # row 1023: every other named curve
 }
 
 # -- A private key recoverable from the public key ---------------------------------------
@@ -636,6 +637,7 @@ def _key_info(key: Any) -> dict[str, Any]:
 
 def _public_key(cert: Any) -> tuple[dict[str, Any], list[str]]:
     """The subject key, and the families it puts in the inventory."""
+    from cryptography.hazmat.primitives import serialization
     from .classifier import _find_oid_family  # local: avoids an import cycle
     try:
         oid = cert.public_key_algorithm_oid.dotted_string
@@ -653,6 +655,9 @@ def _public_key(cert: Any) -> tuple[dict[str, Any], list[str]]:
     if not info:
         entry = _find_oid_family(oid)
         info = {"algorithm": entry[1] if entry else None}
+        curve = keydetails.curve_of(cert.public_bytes(serialization.Encoding.DER)) if info["algorithm"] == "EC" else None
+        if curve:
+            info.update(size=curve[1], curve=curve[0])
     info["oid"] = oid
     return info, [info["algorithm"]] if info["algorithm"] else []
 
@@ -1252,7 +1257,15 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
     if not pem and not text.lstrip().startswith("-----BEGIN"):
         suffix = os.path.splitext(rel_path)[1].lower()
         if raw[:4] in _JKS_MAGIC:
-            problem(1, "JKS", "format_not_parsed")
+            # Row 1023: the certificates of a Java keystore are in clear.
+            ders, _, whole = keydetails.java_keystore(raw)
+            for der in ders:
+                try:
+                    add(1, "a certificate of a Java keystore", "JKS", [x509.load_der_x509_certificate(der)])
+                except Exception:  # noqa: BLE001 -- never raises: the corpus is edge cases
+                    problem(1, "JKS", "not_parsed_as_certificate")
+            if not whole:
+                problem(1, "JKS", "format_not_parsed")
         elif raw[:1] == b"\x30":
             for fmt, load in (("DER", lambda b: [x509.load_der_x509_certificate(b)]),
                               ("PKCS#7", pkcs7.load_der_pkcs7_certificates)):
@@ -1767,7 +1780,7 @@ def scan_certificate_file(path: Path, rel_path: str,
     # The curve of an EC key, from its named-curve identifier. Attached to the EC
     # finding however it was recorded (a PEM label, id-ecPublicKey, the curve OID).
     curves = sorted({CURVE_OIDS[oid] for blob in blobs for oid in _iter_oids(blob)
-                     if oid in CURVE_OIDS}, key=lambda c: c[1])
+                     if oid in CURVE_OIDS}, key=lambda c: (c[1], c[0]))
     for item in algorithms:
         if item["algorithm"] == "EC" and curves:
             item["curve"] = ", ".join(name for name, _ in curves)

@@ -530,6 +530,12 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
                 || (sfx == ".xml" && memchr::memmem::find(&raw[..raw.len().min(4096)], crate::energy::DNP3_PROFILE_MARKER).is_some())
         });
     }
+    // Row 1022: the XML settings of Java servers and firewalls, by their root element.
+    let server_xml = match &sniffed {
+        Some(raw) if !claimed && sfx == ".xml" => crate::serverxml::kind(&splitlines(&decode_text(raw))),
+        _ => None,
+    };
+    claimed = claimed || server_xml.is_some();
     // Row 792: IEC 61850-6 SCL files, by their root element; a file of the same extension that
     // is not SCL stays the declared boundary.
     if !claimed && crate::energy::SCL_EXTENSIONS.contains(&sfx.as_str()) {
@@ -593,6 +599,10 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     }
     r.files_read.push(rel_path.clone());
     let mut lines = splitlines(&decode_text(&raw));
+    let mut xml_settings = server_xml.map(|product| crate::serverxml::read(&lines, product));
+    if let Some(xml) = &mut xml_settings {
+        lines = std::mem::take(&mut xml.lines); // its settings alone: no password reaches a reader
+    }
     let terraform = sfx == ".tf" || sfx == ".tfvars";
     if memchr::memmem::find(&raw, b"alias/").is_some() || (terraform && memchr::memmem::find(&raw, b"aws_kms_key").is_some()) {
         r.kms_refs.extend(crate::libsupport::kms_references(&rel_path, &lines, terraform));
@@ -1087,6 +1097,15 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         }
     }
     policies_and_profiles(r, &sfx, &rel_path, &raw, &lines, in_test);
+    if !c.source_ext.contains(&sfx) {
+        crate::oldtls::report(&rel_path, &sfx, &lines, &mut r.protocols, &mut r.material_problems); // row 1020
+    }
+    if !c.source_ext.contains(&sfx) {
+        crate::keydetails::report(&rel_path, in_test, &raw, &mut r.source_findings, &mut r.embedded_keys); // row 1023
+    }
+    if let Some(xml) = xml_settings {
+        crate::serverxml::report(r, &rel_path, in_test, xml); // row 1022
+    }
     // Row 795: framework secrets written in the file are embedded keys.
     if crate::framework_keys::BYTES.iter().any(|b| memchr::memmem::find(&raw, b).is_some()) {
         for mut k in crate::framework_keys::scan(&lines) {

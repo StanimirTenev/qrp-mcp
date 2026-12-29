@@ -65,7 +65,7 @@ _SSH1 = re.compile(r"(?:^|\s)([0-9]{3,5}) ([0-9]{1,10}) ([0-9]{90,})(?=\s|$)")
 _ANY = re.compile(r"^\s*(?:[-*]\s+)?[\"']?([\w.-]*?(?:cipher[-_]?(?:suites?|specs?|list|s)?|"
                   r"(?:encryption|signature|signing|digest|hash|mac|key[-_]?exchange)[-_]?alg(?:orithm)?s?))[\"']?"
                   r"\s*(?:[:=]\s*|\s)[\"']?([A-Za-z][\w.:+!@/-]*)[\"']?\s*[,;]?\s*(?:#.*)?$", re.IGNORECASE)
-_STRONG = re.compile(r"(?:aes|rijndael|camellia|aria|sm4|seed|x?chacha|poly|gcm|ccm|cbc|ctr|cfb|ofb|ecb|xts|siv|gmac|cmac|umac|"
+_STRONG = re.compile(r"(?:tls|aes|rijndael|camellia|aria|sm4|seed|x?chacha|poly|gcm|ccm|cbc|ctr|cfb|ofb|ecb|xts|siv|gmac|cmac|umac|"
                      r"hmac|mac|etm|openssh|com|sha|blake|bcrypt|scrypt|argon|pbkdf|none|null|no|yes|true|false|on|off)?[\d]*[a-z]?",
                      re.IGNORECASE)
 

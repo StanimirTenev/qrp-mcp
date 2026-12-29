@@ -89,6 +89,11 @@ pub mod samples;
 pub mod rubypkey;
 pub mod scan;
 pub mod secsettings;
+pub mod oldtls;
+pub mod keydetails;
+pub mod serverxml;
+#[cfg(test)]
+mod tests063g;
 pub mod signkeys;
 pub mod sizes;
 pub mod srcpasses;

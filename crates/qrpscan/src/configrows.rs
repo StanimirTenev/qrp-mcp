@@ -32,7 +32,7 @@ fn commented(line: &str, marks: &[char]) -> bool {
 }
 
 /// `ike.IKE_GROUPS[n]`: (family, name, size, curve), from the exported pki table.
-fn ike_group(n: u64) -> Option<(String, String, Option<i64>, Option<String>)> {
+pub fn ike_group(n: u64) -> Option<(String, String, Option<i64>, Option<String>)> {
     let g = crate::certificates::pki_tables()["tags"]["ike_groups"].get(n.to_string())?;
     Some((g[0].as_str()?.to_string(), g[1].as_str()?.to_string(), g[2].as_i64(), g[3].as_str().map(str::to_string)))
 }

@@ -320,3 +320,43 @@ def test_a_group_is_a_use_of_its_own_family_alone(tmp_path, line, families):
     (tmp_path / "a.go").write_text(f'package a\n\nimport "crypto/tls"\n\nvar c = &tls.Config{{{line}}}\n')
     rows = [r for r in scan_directory(tmp_path)["evidence"]["source_code"] if r["line"] == 5]
     assert {r["algorithm"] for r in rows if r["use"] == "use"} == families
+
+
+# -- 7: the versions of the settings of rows 1020 and 1022 reach the CBOM and the gate ----------------
+
+def test_the_versions_of_the_new_settings_reach_the_cbom_and_the_gate(tmp_path):
+    import _cases_063g as settings
+    from qrp_mcp import cyclonedx, failon
+    from qrp_mcp.scan import scan_directory
+    seen = {"enabled": 0, "forbidden": 0}
+    for row in (1020, 1022):
+        for name, case in settings.ROWS[row].items():
+            tree = tmp_path / str(row) / name
+            tree.mkdir(parents=True)
+            settings.write(tree, case[0])
+            result = scan_directory(tree)
+            on, off = set(), set()
+            for p in result["evidence"]["protocols"]:
+                if p.get("version") and p.get("deprecated"):
+                    (off if p.get("banned") else on).add((p["path"], p["line"], p["version"]))
+            used, named = set(), set()
+            for c in cyclonedx.build(result)["components"]:
+                if (c.get("cryptoProperties") or {}).get("assetType") != "protocol":
+                    continue
+                version = c["cryptoProperties"]["protocolProperties"].get("version")
+                used |= {(o["location"], o["line"], version)
+                         for o in c.get("evidence", {}).get("occurrences", [])}
+                named |= {(x["location"], x["line"], version)
+                          for x in json.loads(_props(c).get("named_not_used", "[]"))}
+            assert on <= used and not on & named, name
+            assert off <= named and not off & used, name
+            tripped = failon.apply(result, ["weak"])
+            why = json.dumps(result["fail_on"])
+            assert tripped or not on, name
+            for path, line, _ in on:
+                assert f"{line}" in why and path in why, name
+            seen["enabled"] += len(on)
+            seen["forbidden"] += len(off)
+            if off and not on:
+                assert "deprecated protocol version" not in why, name
+    assert seen["enabled"] > 20 and seen["forbidden"] > 5, seen
