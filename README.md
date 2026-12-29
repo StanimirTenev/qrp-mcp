@@ -420,6 +420,13 @@ block names a key size (`key_size=1024`) is attempted in order to fail, and is n
 block without one (`pytest.raises(InvalidSignature)` over a `verify`) is a use; a function defined inside a test whose
 docstring makes it a rejection test ("... is rejected.") still runs what it calls.
 
+From 0.63.0 an occurrence in the CBOM is a place where the algorithm is used. A place the file does not settle
+(a table of names, a default argument, a value returned) is in the component's `qrp:not_established`, with
+its line and reason, where that component also has an established place; a component with none keeps
+its places and says `qrp:use: not_established`. Nothing is dropped, and nothing undecided is called unused. The scan result
+is unchanged; `--fail-on`, the Markdown page, SARIF and the baseline count such places as before and say
+them apart (`use_not_established` in `fail_on` and `baseline`, `use` in SARIF; [the CBOM](docs/cbom.md)).
+
 ## Measured
 
 Five trees this project did not write, scanned on 25 Nov 2026 with a pre-release build of 0.54.0

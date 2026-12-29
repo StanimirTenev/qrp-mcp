@@ -11,7 +11,7 @@ Both are read from the finished result; nothing is detected here.
 
 What trips neither: a suppressed row, test code, a file read as a template, and a row that is not a
 use (a comment, a ban, an identifier, a row labelled `use: mention`). The block counts them, so the reader sees what was set
-aside. A new post-quantum use does not trip `new` and is counted.
+aside. A row whose use is not established counts, as it always did, and says so (`use_not_established`). A new post-quantum use does not trip `new` and is counted.
 
 A baseline that does not say its scope, or was written for another one, cannot answer `new`:
 read_baseline and check_baseline raise, and the command exits 2, never 0.
@@ -194,11 +194,15 @@ def apply(result: dict[str, Any], values: list[str]) -> bool:
                 else:
                     name = item.get("version") if category == "protocols" else None
                     name = str(name or baseline_mod.family(item))
-                    places.setdefault((path, item.get("line") or 0, name),
-                                      {"path": path, "line": item.get("line"), "family": name,
-                                       "because": because})
+                    place = places.setdefault((path, item.get("line") or 0, name),
+                                              {"path": path, "line": item.get("line"),
+                                               "family": name, "because": because,
+                                               "use": "not_established"})
+                    if item.get("use") != "not_established":        # one row that is a use is enough
+                        place.pop("use", None)
         listed = [places[k] for k in sorted(places)]
         block: dict[str, Any] = {"meaning": MEANING[value], "count": len(listed),
+                                 "use_not_established": sum("use" in p for p in listed),
                                  "gate": "fail" if listed else "pass",
                                  "places": listed[:SHOWN]}
         if len(listed) > SHOWN:
@@ -222,7 +226,9 @@ def messages(result: dict[str, Any]) -> list[str]:
             said = ", ".join(f"{p['path']}:{p['line']} {p['family']} ({p['because']})"
                              for p in block["places"][:SAID])
             more = block["count"] - SAID
-            lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}: {said}"
+            doubt = block["use_not_established"]
+            lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}"
+                         + (f" ({doubt} whose use is not established)" if doubt else "") + f": {said}"
                          + (f", and {more} more (fail_on.{value})" if more > 0 else ""))
         elif block["gate"] == "not_established":
             lines.append(f"--fail-on {value}: none found, and not a pass: "

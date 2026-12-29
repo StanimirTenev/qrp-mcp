@@ -404,7 +404,7 @@ fn said_of_place(item: &Value) -> Map<String, Value> {
 }
 
 /// `_why_named`: why this row is no occurrence, or None where it is one. `use` decides (row 1031); a
-/// row whose use is not established stays an occurrence, tagged. Without the field (a scan written
+/// row whose use is not established is for `set_apart`. Without the field (a scan written
 /// before 0.63.0) the kind of evidence does.
 fn why_named(item: &Value) -> Option<&str> {
     let of = |k: &str| item.get(k).and_then(Value::as_str);
@@ -422,6 +422,44 @@ fn why_named(item: &Value) -> Option<&str> {
         return Some("build_off");
     }
     (matches!(of("offered"), Some("constant" | "declared_only")) && usage == Some("not_established")).then_some("unused_constant")
+}
+
+/// `_in_doubt`: the file does not settle whether this place is a use (row 1031).
+fn in_doubt(occurrence: &Value) -> bool {
+    occurrence["_row"]["use"] == "not_established"
+}
+
+/// `_set_apart`: an occurrence is a place where the algorithm is used. Where a component has such a
+/// place, the ones whose use is not established stand beside it, in `qrp:not_established`; where it has
+/// none, they stay its occurrences and `qrp:use` says that all are in doubt. A library is left alone.
+fn set_apart(components: &mut [Value]) {
+    for c in components.iter_mut().filter(|c| c["type"] == "cryptographic-asset") {
+        let Some(places) = c.pointer("/evidence/occurrences").and_then(Value::as_array) else { continue };
+        let (doubt, settled): (Vec<Value>, Vec<Value>) = places.iter().cloned().partition(in_doubt);
+        if doubt.is_empty() {
+            continue;
+        }
+        let mut more = vec![prop("use", "not_established")];
+        if !settled.is_empty() {
+            let listed: Vec<Value> = doubt
+                .iter()
+                .take(NAMED_LISTED)
+                .map(|o| {
+                    let mut m = json!({"location": o["location"], "line": o["line"], "context": o["additionalContext"]});
+                    for k in ["operation", "use_reason", "build_gate"] {
+                        if truthy(o["_row"].get(k)) {
+                            m[k] = o["_row"][k].clone();
+                        }
+                    }
+                    m
+                })
+                .collect();
+            more = vec![prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", doubt.len().to_string())];
+            c["evidence"]["occurrences"] = json!(settled);
+            c["_apart"] = json!(doubt); // `reached_properties` reads them too
+        }
+        c.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap().extend(more);
+    }
 }
 
 /// `_NOT_A_USE`: a comment or a ban, which the scan itself does not count.
@@ -1154,7 +1192,7 @@ fn confidence_properties(components: &mut [Value], family_by_ref: &HashMap<Strin
 fn reached_properties(components: &mut [Value]) {
     for c in components.iter_mut() {
         let mut found = Map::new();
-        for o in c.pointer("/evidence/occurrences").and_then(Value::as_array).into_iter().flatten() {
+        for o in [c.pointer("/evidence/occurrences"), c.get("_apart")].into_iter().flatten().filter_map(Value::as_array).flatten() {
             if truthy(o["_row"].get("reached_from")) {
                 found.insert(format!("{}:{}", py_str(&o["location"]), py_str(&o["line"])), o["_row"]["reached_from"].clone());
             }
@@ -2232,12 +2270,14 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         })
         .collect();
     named_properties(&mut components);
+    set_apart(&mut components);
     confidence_properties(&mut components, &family_by_ref);
     reached_properties(&mut components);
     for c in components.iter_mut() {
         for o in c.pointer_mut("/evidence/occurrences").and_then(Value::as_array_mut).into_iter().flatten() {
             o.as_object_mut().unwrap().shift_remove("_row");
         }
+        c.as_object_mut().unwrap().shift_remove("_apart");
     }
 
     let control_held = truthy(coverage.pointer("/claims/control").and_then(|c| c.get("held")));

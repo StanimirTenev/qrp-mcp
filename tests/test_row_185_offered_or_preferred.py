@@ -86,7 +86,9 @@ def test_order_reaches_the_cbom(tmp_path):
             for o, v in zip(c["evidence"]["occurrences"], values):
                 said[o["location"]] = v
     assert said["sshd_config"].startswith("offered: position 2 of 2")
-    assert said["a.py"].startswith("seen in code only")
+    # a.py calls a library nobody knows: its place is not established, beside the occurrences.
+    assert "a.py" not in said
+    assert '"a.py"' in out.read_text().replace("\\", "") and "qrp:not_established" in out.read_text()
 
 
 def test_haproxy_bind_line_counts_only_the_curves_value(tmp_path):

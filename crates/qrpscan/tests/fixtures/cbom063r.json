@@ -49,6 +49,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -123,6 +127,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -190,6 +198,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -252,6 +264,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -321,6 +337,10 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -386,6 +406,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -1637,6 +1661,10 @@
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -1698,6 +1726,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -2421,6 +2453,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2495,6 +2531,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2562,6 +2602,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2624,6 +2668,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -2693,6 +2741,10 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2758,6 +2810,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -3649,6 +3705,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -3723,6 +3783,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -3790,6 +3854,10 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -3852,6 +3920,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
@@ -3921,6 +3993,10 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
+       "name": "qrp:use",
+       "value": "not_established"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -3986,6 +4062,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:use",
+       "value": "not_established"
       },
       {
        "name": "qrp:confidence",
