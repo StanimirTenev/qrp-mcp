@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import pathname, rust_tests
+from . import notuse, pathname, rust_tests
 
 
 def _version() -> str:
@@ -496,6 +496,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
             # configuration, never "validated".
             "fips_provider": scan_result.get("fips_provider_findings", []),
         },
+        # Row 1031: how many of those rows are a use, a mention or not established, and why.
+        "use_counts": None,
         # Hybrids named on a line with their two halves, for the CBOM's hybrid components
         # and their `dependencies`. Outside `evidence`: the halves are already there, and
         # counting the hybrid again would count one line twice.
@@ -517,6 +519,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     }
 
     _profile_parameter_sets(result, profile)
+    # Row 1031: use or mention, one decision for every row (`use`, `use_reason`); it moves no count.
+    result["use_counts"] = notuse.label(result["evidence"], result.get("files_read") or [],
+                                        lambda rel: detectors._read_lines(repo_path / rel))
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
     confidence.annotate(result["evidence"])
