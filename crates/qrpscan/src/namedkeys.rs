@@ -137,7 +137,7 @@ fn dumps(key: &str) -> String {
 }
 
 fn json_named_keys(lines: &[String]) -> Option<Vec<Map<String, Value>>> {
-    let doc: Value = serde_json::from_str(&lines.join("\n")).ok()?;
+    let doc: Value = crate::nesting::loads(&lines.join("\n"))?;
     let mut out: Vec<Map<String, Value>> = vec![];
     fn walk(node: &Value, lines: &[String], out: &mut Vec<Map<String, Value>>) {
         if let Value::Array(items) = node {

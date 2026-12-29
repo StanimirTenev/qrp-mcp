@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -34,6 +35,35 @@ _INSTRUCTIONS = (
 )
 
 
+class Refused(ValueError):
+    """An argument this server does not take. The message is ours and holds nothing of a file."""
+
+
+def _reason(exc: BaseException) -> str:
+    """Why a run stopped, without a word of the tree: an error's own text can quote a line of the
+    file it was reading. What refuses an argument, a setting or a path says it in full."""
+    if isinstance(exc, (Refused, config.ConfigError, baseline_mod.BaselineError, OSError)):
+        return str(exc)
+    at = exc.__traceback__
+    while at is not None and at.tb_next is not None:
+        at = at.tb_next
+    where = f" at {Path(at.tb_frame.f_code.co_filename).name}:{at.tb_lineno}" if at else ""
+    return f"internal error, {type(exc).__name__}{where}"
+
+
+def _telling(fn: Any) -> Any:
+    """The tool, with the reason of a failure in the error the client gets: the SDK sends the text
+    of a ToolError alone, and `Error executing tool scan_repo` told an agent nothing (B1 M3)."""
+    @functools.wraps(fn)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        from mcp.server.mcpserver.exceptions import ToolError
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            raise ToolError(f"no result: {_reason(exc)}") from exc
+    return run
+
+
 class _Server:
     """The MCP server, built the first time something asks it for anything.
 
@@ -58,7 +88,7 @@ class _Server:
             from mcp.types import ToolAnnotations
             real = MCPServer("qrp-mcp", version=__version__, instructions=_INSTRUCTIONS)
             for fn, annotations in self._tools:
-                real.tool(annotations=ToolAnnotations(**annotations))(fn)
+                real.tool(annotations=ToolAnnotations(**annotations))(_telling(fn))
             self._real = real
         return self._real
 
@@ -274,7 +304,7 @@ def export_cbom(
     """
     refused = subject.problem(subject_type, subject_identifier)
     if refused:
-        raise ValueError(refused)
+        raise Refused(refused)
     return cyclonedx.build(_at_level(scan_directory(path, rust=True, symmetric=symmetric), level),
                            subject_type, subject_identifier)
 
@@ -388,7 +418,10 @@ def _load_result(path: str) -> dict[str, Any]:
     p = Path(path).expanduser()
     if not p.is_file():
         raise FileNotFoundError(f"no scan result at {p}")
-    return json.loads(p.read_text(encoding="utf-8"))
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError):
+        raise Refused(f"not a JSON scan result: {p}") from None
 
 
 def _evidence_lists(result: dict[str, Any]):
@@ -752,7 +785,7 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
             write_baseline.write_bytes(data)
         except OSError as err:
             print(f"qrp-mcp: could not write {write_baseline}: {err.strerror}", file=sys.stderr)
-            return 1
+            return 2
         print(f"wrote baseline {write_baseline}", file=sys.stderr)
     # Keyed on the full line, before any level masks it.
     keys = {id(item): baseline_mod.key(category, item)
@@ -799,7 +832,7 @@ def _write(result: dict[str, Any] | str, out_path: Path | None, label: str,
             out_path.write_bytes(data)
         except OSError as err:
             print(f"qrp-mcp: could not write {out_path}: {err.strerror}", file=sys.stderr)
-            return 1
+            return 2
         print(f"wrote {out_path} ({label})", file=sys.stderr)
     else:
         sys.stdout.buffer.write(data)
@@ -1016,25 +1049,34 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
 """
 
 
+def _command(run: Any, *args: Any, **kwargs: Any) -> int:
+    """Exit 1 is a gate's answer. A run that broke gave none, and exits 2 with the reason (B1 S5)."""
+    try:
+        return run(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001 -- whatever it is, it is not a failed gate
+        print(f"qrp-mcp: the run did not finish: {_reason(exc)}", file=sys.stderr)
+        return 2
+
+
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
         mcp.run()
         return
     if argv[0] == "scan":
-        raise SystemExit(scan_to_file(argv[1:]))
+        raise SystemExit(_command(scan_to_file, argv[1:]))
     if argv[0] == "cbom":
-        raise SystemExit(scan_to_file(argv[1:], cbom=True))
+        raise SystemExit(_command(scan_to_file, argv[1:], cbom=True))
     if argv[0] == "closure":
-        raise SystemExit(closure_to_file(argv[1:]))
+        raise SystemExit(_command(closure_to_file, argv[1:]))
     if argv[0] == "control":
-        raise SystemExit(control_to_file(argv[1:]))
+        raise SystemExit(_command(control_to_file, argv[1:]))
     if argv[0] == "build-gap":
-        raise SystemExit(build_gap_to_file(argv[1:]))
+        raise SystemExit(_command(build_gap_to_file, argv[1:]))
     if argv[0] == "mandate-check":
-        raise SystemExit(mandate_check_to_file(argv[1:]))
+        raise SystemExit(_command(mandate_check_to_file, argv[1:]))
     if argv[0] == "algorithms":
-        raise SystemExit(algorithms_command(argv[1:]))
+        raise SystemExit(_command(algorithms_command, argv[1:]))
     if argv[0] in ("-h", "--help", "help"):
         print(USAGE, end="")
         raise SystemExit(0)

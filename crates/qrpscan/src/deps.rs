@@ -257,7 +257,7 @@ fn first_line(lines: &[String], needle: &str) -> usize {
 }
 
 fn parse_json(lines: &[String]) -> Option<Value> {
-    serde_json::from_str(&lines.join("\n")).ok()
+    crate::nesting::loads(&lines.join("\n"))
 }
 
 // ---------------------------------------------------------------------------------------------

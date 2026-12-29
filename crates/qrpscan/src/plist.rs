@@ -347,6 +347,9 @@ fn xml_loads(raw: &[u8]) -> Option<PVal> {
                     // The container is placed when it closes (its contents are only known then);
                     // add_object's checks are made now, as plistlib makes them on begin.
                     "dict" | "array" => {
+                        if stack.len() >= crate::nesting::LIMIT {
+                            return None;
+                        }
                         // add_object's checks, made on begin as plistlib makes them.
                         let ok = match (&key, stack.last()) {
                             (Some(_), Some(o)) => matches!(o.frame, Frame::Dict(_)),
@@ -454,10 +457,11 @@ impl Bin<'_> {
     }
     fn object(&mut self, r: u64) -> Option<PVal> {
         self.depth += 1;
-        if self.depth > 500 {
+        // One more than the containers: what lies in the innermost is an object too.
+        if self.depth > crate::nesting::LIMIT + 1 {
             return None;
         }
-        let v = self.object_inner(r);
+        let v = self.object_inner(r).filter(|v| self.depth <= crate::nesting::LIMIT || !matches!(v, PVal::Dict(_) | PVal::Array(_)));
         self.depth -= 1;
         v
     }

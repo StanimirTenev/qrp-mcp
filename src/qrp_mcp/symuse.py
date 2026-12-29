@@ -16,6 +16,7 @@ from __future__ import annotations
 import heapq
 import json
 import re
+import sys
 from collections.abc import Callable, Iterable
 from functools import cache
 from pathlib import Path
@@ -695,7 +696,7 @@ def _absorb(hits: list[Row]) -> list[Row]:
         inside = holders.get(n)
         if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not (
                 h["how"] == "call" and _rx(table()["computes"]).fullmatch(h["symbol"])):
-            inside[-1].setdefault("digest", h["algorithm"])
+            inside.setdefault("digest", h["algorithm"])
             continue
         out.append(h)
     return out
@@ -821,6 +822,7 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
     waiting: list[Row] = []
     everywhere: dict[str, set[str]] = {}
     not_read: dict[str, int] = {}
+    failed: list[str] = []
     for path in files_read:
         lang = _language(path)
         if lang is None:
@@ -831,7 +833,13 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
         raw = read(path)
         if raw is None:
             continue
-        rows, constants = _file(path, lang, raw)
+        try:
+            rows, constants = _file(path, lang, raw)
+        except Exception as exc:  # noqa: BLE001 -- one file, never the others (S5)
+            print(f"qrp-mcp: {path} could not be read for the symmetric section "
+                  f"({type(exc).__name__}); the scan goes on", file=sys.stderr)
+            failed.append(path)
+            continue
         for key, value in constants.items():
             everywhere.setdefault(key, set()).add(value)
         waiting += [{"path": path, **row} for row in rows]
@@ -865,4 +873,4 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
     return {"meaning": t["meaning"], "count": len(places), "places": places,
             "algorithm_not_established": unresolved,
             "not_read": {"languages_without_a_table": dict(sorted(not_read.items())),
-                         "what": t["not_read"]}}
+                         "what": t["not_read"], **({"files_that_failed": failed} if failed else {})}}

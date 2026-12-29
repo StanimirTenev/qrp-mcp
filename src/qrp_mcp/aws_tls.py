@@ -23,9 +23,10 @@ Derived mechanically from the "Protocols by policy" and "Ciphers by policy" tabl
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
+
+from . import nesting
 
 _V = {"3": "TLSv1.3", "2": "TLSv1.2", "1": "TLSv1.1", "0": "TLSv1.0"}
 
@@ -336,7 +337,7 @@ def _cfn_yaml(lines: list[str]) -> list[int]:
 
 def _cfn_json(lines: list[str]) -> list[int]:
     try:
-        doc = json.loads("\n".join(lines))
+        doc = nesting.loads("\n".join(lines))
     except (ValueError, TypeError):
         return []
     resources = doc.get("Resources") if isinstance(doc, dict) else None

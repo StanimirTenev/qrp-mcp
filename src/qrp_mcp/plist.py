@@ -23,6 +23,7 @@ import plistlib
 import re
 from typing import Any
 
+from . import nesting
 from .certificates import _key_info
 
 _TLS_VERSION = re.compile(r"^TLSv1\.([0-3])$")
@@ -47,13 +48,15 @@ def _der(value: bytes) -> tuple[dict[str, Any], str] | None:
     return None
 
 
-def _walk(node: Any, path: tuple[str, ...]):
+def _walk(node: Any, path: tuple[str, ...], depth: int = 0):
+    if isinstance(node, (dict, list)) and depth >= nesting.LIMIT:
+        raise ValueError("nested too deep")
     if isinstance(node, dict):
         for key, value in node.items():
-            yield from _walk(value, path + (str(key),))
+            yield from _walk(value, path + (str(key),), depth + 1)
     elif isinstance(node, list):
         for value in node:
-            yield from _walk(value, path)
+            yield from _walk(value, path, depth + 1)
     else:
         yield path, node
 
@@ -61,11 +64,11 @@ def _walk(node: Any, path: tuple[str, ...]):
 def scan(rel_path: str, raw: bytes, lines: list[str]) -> dict[str, list[dict[str, Any]]] | None:
     """{"source", "keys", "protocols"} of one plist; None when it does not parse."""
     try:
-        data = plistlib.loads(raw)
-    except Exception:  # noqa: BLE001 -- not a plist
+        values = list(_walk(plistlib.loads(raw), ()))
+    except Exception:  # noqa: BLE001 -- not a plist, or nested past nesting.LIMIT (S5)
         return None
     out: dict[str, list[dict[str, Any]]] = {"source": [], "keys": [], "protocols": []}
-    for path, value in _walk(data, ()):
+    for path, value in values:
         name = path[-1] if path else ""
         in_ats = "NSAppTransportSecurity" in path
         if in_ats and name == "NSAllowsArbitraryLoads" and value is True:

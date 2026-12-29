@@ -26,14 +26,13 @@ wording here is ours, and the credit is theirs.
 from __future__ import annotations
 
 import ast
-import json
 import keyword
 import posixpath
 import re
 import warnings
 from pathlib import Path
 from typing import Any
-from . import blocks, pathname
+from . import blocks, nesting, pathname
 
 # ecosystem -> package name -> the classical families it implements
 DEPENDENCY_FAMILIES: dict[str, dict[str, tuple[str, ...]]] = {
@@ -256,7 +255,7 @@ def _names_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int]]:
     if name in {"package-lock.json", "Pipfile.lock"}:
         # JSON, so parsed rather than matched: a lockfile is often one long line.
         try:
-            data = json.loads("\n".join(lines))
+            data = nesting.loads("\n".join(lines))
         except (ValueError, TypeError):
             data = None
         if isinstance(data, dict):
@@ -294,7 +293,7 @@ def _names_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int]]:
     elif name == "composer.lock":
         # JSON, with the names under `packages[]` and `packages-dev[]`.
         try:
-            data = json.loads("\n".join(lines))
+            data = nesting.loads("\n".join(lines))
         except (ValueError, TypeError):
             return out
         if isinstance(data, dict):
@@ -361,7 +360,7 @@ def _packages_from_lock(kind: str, lines: list[str]) -> list[tuple[str, int, str
                 out.append((match.group(1), number, match.group(2)))
         return out
     try:
-        data = json.loads("\n".join(lines))
+        data = nesting.loads("\n".join(lines))
     except (ValueError, TypeError):
         return out
     if not isinstance(data, dict):
@@ -446,7 +445,7 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
         return _names_from_lockfile(name, lines)
     if ecosystem == "npm" or (ecosystem == "composer" and name == "composer.json"):
         try:
-            data = json.loads("\n".join(lines))
+            data = nesting.loads("\n".join(lines))
         except (ValueError, TypeError):
             return []
         if not isinstance(data, dict):
@@ -466,7 +465,7 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
                 for m in _NUGET_PACKAGE.finditer(text)]
     if ecosystem == "swiftpm":
         try:
-            data = json.loads("\n".join(lines))
+            data = nesting.loads("\n".join(lines))
         except (ValueError, TypeError):
             return []
         pins = (data.get("pins") or (data.get("object") or {}).get("pins") or []

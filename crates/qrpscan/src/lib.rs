@@ -68,6 +68,7 @@ mod tests063v;
 mod tests063z;
 mod tests063b_1031;
 mod tests063b_1056;
+pub mod nesting;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

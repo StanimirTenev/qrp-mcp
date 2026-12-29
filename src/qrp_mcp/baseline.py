@@ -84,16 +84,20 @@ def document(result: dict[str, Any]) -> dict[str, Any]:
             "scope": failon.scope_of(result), "entries": entries}
 
 
+class BaselineError(ValueError):
+    """The baseline file is not one. The message is ours: it names the file, never its text."""
+
+
 def read(path: str | Path) -> dict[str, Any]:
     p = Path(path).expanduser()
     if not p.is_file():
-        raise ValueError(f"no baseline file at {path}")
+        raise BaselineError(f"no baseline file at {path}")
     try:
         doc = json.loads(p.read_text(encoding="utf-8"))
     except ValueError:
-        raise ValueError(f"not a JSON baseline: {path}") from None
+        raise BaselineError(f"not a JSON baseline: {path}") from None
     if not isinstance(doc, dict) or doc.get("format") != FORMAT:
-        raise ValueError(f"not a qrp-mcp baseline ({FORMAT!r}): {path}")
+        raise BaselineError(f"not a qrp-mcp baseline ({FORMAT!r}): {path}")
     return doc
 
 

@@ -35,3 +35,24 @@ fn a_long_cipher_list_and_an_owner() {
         }
     }
 }
+
+/// B1 S5: a file nested too deep is named as not decoded and the one beside it is read; 50,000
+/// levels of a property list overflowed the stack.
+#[test]
+fn a_deep_file_never_stops_the_scan() {
+    let md5 = b"import hashlib\nh = hashlib.md5(p)\n".to_vec();
+    let plist = |open: &str, close: &str, n: usize| format!("<?xml version=\"1.0\"?>\n<plist version=\"1.0\">{}{}</plist>\n", open.repeat(n), close.repeat(n)).into_bytes();
+    let json = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n)).into_bytes();
+    let files = [
+        ("a.json", json(50_000)),
+        ("a.plist", plist("<array>", "</array>", 50_000)),
+        ("b.plist", plist("<dict><key>k</key>", "</dict>", 1_000)),
+        ("c.json", json(100)),
+        ("c.plist", plist("<array>", "</array>", 60)),
+        ("z.py", md5),
+    ];
+    let doc = tree("deep", &files);
+    assert_eq!(doc["claimed_but_not_decoded"], serde_json::json!(["a.json", "a.plist", "b.plist"]));
+    let rows = doc["evidence"]["source_code"].as_array().unwrap();
+    assert!(rows.len() == 1 && rows[0]["path"] == "z.py", "{rows:?}");
+}
