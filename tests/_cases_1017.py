@@ -257,6 +257,7 @@ def write(root, files: dict[str, str]) -> None:
             path.write_bytes(text.encode("utf-8"))
 
 
+# Row 1031: ML-KEM-768 as the text of a label or a help is named and not used, so 13 answers are low (were medium or high).
 FIXTURE = Path(__file__).parents[1] / "crates/qrpscan/tests/fixtures/row1017.json"
 
 

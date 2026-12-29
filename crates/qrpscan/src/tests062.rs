@@ -5,6 +5,7 @@
 mod tests {
     use serde_json::{json, Value};
 
+    // Row 1031: ML-KEM-768 as the text of a label or a help is named and not used, so 13 answers are low (were medium or high).
     #[test]
     fn r1017_a_name_only_declared_or_shown_is_not_ready() {
         let cases: Vec<Value> = serde_json::from_str(include_str!("../tests/fixtures/row1017.json")).unwrap();
