@@ -342,7 +342,7 @@ mod tests {
                 for text in texts {
                     let spans = |found: Vec<fancy_regex::Match>| found.iter().map(|m| (m.start(), m.end())).collect::<Vec<_>>();
                     assert_eq!(spans(re.find_iter(text).map(Result::unwrap).collect()), spans(plain.find_iter(text).map(Result::unwrap).collect()), "{pattern} {text}");
-                    let first = |c: Option<fancy_regex::Captures>| c.map(|c| (0..c.len()).map(|i| c.get(i).map(|m| (m.start(), m.end()))).collect::<Vec<_>>());
+                    let first = |c: Option<fancy_regex::Captures<str>>| c.map(|c| (0..c.len()).map(|i| c.get(i).map(|m| (m.start(), m.end()))).collect::<Vec<_>>());
                     for at in (0..=text.len()).filter(|i| text.is_char_boundary(*i)) {
                         assert_eq!(first(re.captures_from_pos(text, at).unwrap()), first(plain.captures_from_pos(text, at).unwrap()), "{pattern} {text} {at}");
                     }
