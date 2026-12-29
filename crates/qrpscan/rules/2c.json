@@ -7748,8 +7748,8 @@
   "LISTENERS_MEANING": "nginx server blocks that listen with ssl or quic, each with the key-exchange groups (ssl_ecdh_curve) and the certificates (ssl_certificate[_key]) set for it in the files read: what each server asks for, not what a connection gets (tls_termination.statement). A setting outside every server block of the same file is reported as set there; `include` is not followed and other terminators are not listed here",
   "LIBRARY_DEFAULT_KEY_EXCHANGE": "No TLS group or curve is set in the files read: the key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it.",
   "LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART": "No TLS group or curve is set in the files read for the servers in `not_settled`: their key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it. The groups found are those of other servers.",
-  "KEY_EXCHANGE_NOT_SET_HERE": "library default, not resolved: no group is set for this server in the files read",
   "KEY_EXCHANGE_NOT_SET": "library default, not resolved: no group is set in the files read",
+  "KEY_EXCHANGE_NOT_SET_HERE": "library default, not resolved: no group is set for this server in the files read",
   "KEY_NOT_READ": "not determined: key not in the files read",
   "KEY_LOCATION_UNKNOWN": "not determined from the line",
   "GPG_UID": "gpg user id ",
@@ -9679,6 +9679,15 @@
     "operation": "keysize",
     "ecosystems": [
      {
+      "ecosystem": "JS",
+      "scope": "The size of a key made in JavaScript or TypeScript: Node.js generateKeyPair(Sync) modulusLength for rsa, rsa-pss and dsa, primeLength and groupName for dh, namedCurve for ec, createDiffieHellman(bits), getDiffieHellman, createDiffieHellmanGroup and DiffieHellmanGroup by name; WebCrypto modulusLength and namedCurve; node-forge rsa.generateKeyPair and createKeyPairGenerationState; node-rsa; jsencrypt default_key_size; jsrsasign KEYUTIL.generateKeypair; node-jose generate and createKey; jose generateKeyPair modulusLength. The size may be a number, a constant the file sets once, or an option of an object the file names once. Not covered: a size from a parameter, an import or an expression, the default when no size is given, divisorLength, the bits of an explicit prime, a spread object, openpgp.js rsaBits, sshpk, ursa, the size of a parsed key; createECDH (read as a name with its curve, not as a call, and over several lines without the curve)."
+     }
+    ]
+   },
+   {
+    "operation": "keysize",
+    "ecosystems": [
+     {
       "ecosystem": "Py",
       "scope": "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params. The size as a literal, a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
      }
@@ -9729,6 +9738,19 @@
      {
       "ecosystem": "Go",
       "scope": "crypto/mlkem GenerateKey768, GenerateKey1024, NewDecapsulationKey768/1024, NewEncapsulationKey768/1024; crypto/tls CurveID MLKEM1024 (standalone) and X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (hybrids). Said of the line: ML-KEM combined with a classical KEM by hand elsewhere is not read as a hybrid. Not covered: crypto/hpke KEM identifiers, golang.org/x/crypto, cloudflare/circl (its scheme registry is row 548)."
+     }
+    ]
+   },
+   {
+    "operation": "protover",
+    "ecosystems": [
+     {
+      "ecosystem": "C",
+      "scope": "The calls of a TLS library that set a protocol version, over any number of lines, in .c .h .cc .cpp .cxx .hh .hpp: OpenSSL 3.5 SSL_CTX_/SSL_set_min|max_proto_version, set_options and clear_options with SSL_OP_NO_*, the version-specific methods, SSL_CONF_cmd MinProtocol, MaxProtocol, Protocol, -min_protocol, -max_protocol, -no_*; curl CURLOPT_SSLVERSION; Mbed TLS 2.28 and 3.6 conf_min|max version; GnuTLS VERS- items of a priority string; wolfSSL SetMinVersion, SetVersion and methods. A minimum is reported as the version it names. Not covered: a version or an option mask held in a variable or passed as a parameter, 0 and None (the library's own limits), the prefix an application gives SSL_CONF_cmd, ALL in Protocol, VERS-ALL, VERS-TLS-ALL, VERS-DTLS-ALL and VERS-DTLS0.9, the version-flexible methods (TLS_method, SSLv23_method, DTLS_method), getters, Boost.Asio and Poco (row 819), NSS SSL_VersionRangeSet, BoringSSL's own names."
+     },
+     {
+      "ecosystem": "services",
+      "scope": "The protocol version in the settings of services that have a grammar of their own: Redis tls-protocols, Mosquitto tls_version and bridge_tls_version, MongoDB disabledProtocols and its command line form, stunnel sslVersion* and options = NO_*, lighttpd ssl-conf-cmd and use-sslv3, Grafana min_tls_version, Prometheus and its exporters min_version and max_version, Kubernetes --tls-min-version and tlsMinVersion, Consul tls_min_version in JSON and HCL, NATS min_version, CouchDB tls_versions, Hitch tls-protos, HAProxy force-* and no-* and ssl-min-ver, ejabberd protocol_options, PostgreSQL ssl_min|max_protocol_version. A minimum gives the version it names and the deprecated ones above it. Read as well, by row 1020, with its tests and not here: vsftpd, Cyrus, Squid, SCHANNEL, .NET, Cassandra, RabbitMQ, Exim, ProFTPD, Asterisk, OpenLDAP, Terraform; nginx, Apache, Postfix, Dovecot, Envoy, Traefik. Not covered: MySQL tls-version with a hyphen and admin_tls_version (no page could be read), a flag in a shell script, a systemd unit (not opened), a value from the environment, Apache Traffic Server records.config and FreeRADIUS files without an extension (not opened), the default when nothing is set."
      }
     ]
    },
