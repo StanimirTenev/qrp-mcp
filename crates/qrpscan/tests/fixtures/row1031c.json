@@ -527,6 +527,208 @@
    ]
   ]
  },
+ "go_errors_new": {
+  "files": {
+   "a.go": "package a\n\nfunc f() bool {\n\treturn rsaVerify(k) == nil\n}\n",
+   "b.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n\t\"errors\"\n)\n\nfunc rsaVerify(k *K) error {\n\tif k.E != 65537 {\n\t\treturn errors.New(\"e\")\n\t}\n\treturn nil\n}\n\nfunc New(k *rsa.PublicKey) error {\n\treturn rsa.VerifyPKCS1v15(k, 0, nil, nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 4,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "go_package_new": {
+  "files": {
+   "a.go": "package a\n\nfunc f() bool {\n\treturn rsaVerify(k) == nil\n}\n",
+   "b.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc rsaVerify(k *K) error {\n\tif k.E != 65537 {\n\t\treturn New(k.pub)\n\t}\n\treturn nil\n}\n\nfunc New(k *rsa.PublicKey) error {\n\treturn rsa.VerifyPKCS1v15(k, 0, nil, nil)\n}\n"
+  },
+  "file": "a.go",
+  "line": 4,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "go_builds_an_object": {
+  "files": {
+   "a.go": "package a\n\nfunc f() bool {\n\treturn rsaSign(k) != nil\n}\n",
+   "b.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc rsaSign(k *K) *S {\n\treturn &S{k.n != nil}\n}\n"
+  },
+  "file": "a.go",
+  "line": 4,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "java_other_class": {
+  "files": {
+   "A.java": "class A {\n  boolean f(byte[] k) throws Exception {\n    return Helper.rsaVerify(k);\n  }\n}\n",
+   "Other.java": "class Other {\n  static boolean rsaVerify(byte[] k) {\n    return k != null;\n  }\n}\n"
+  },
+  "file": "A.java",
+  "line": 3,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "c_if_line": {
+  "files": {
+   "a.c": "int f(key *k) {\n    return my_rsa_verify(k);\n}\nvoid other(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n",
+   "b.c": "int my_rsa_verify(const key *k) {\n#if RSA_verify(1, 1)\n    k = k;\n#endif\n    return k != 0 && k->bits >= 2048;\n}\n"
+  },
+  "file": "a.c",
+  "line": 2,
+  "family": "RSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "body_does_not_operate"
+   ]
+  ]
+ },
+ "c_if_line_twin": {
+  "files": {
+   "a.c": "int f(key *k) {\n    return my_rsa_verify(k);\n}\nvoid other(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n",
+   "b.c": "int my_rsa_verify(const key *k) {\n#if AT_LEAST(1, 1)\n    return RSA_verify(1, k->m, 32, k->s, 256, k->rsa);\n#endif\n    return 0;\n}\n"
+  },
+  "file": "a.c",
+  "line": 2,
+  "family": "RSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_plain_name_mixed": {
+  "files": {
+   "a.c": "int f(key *k) {\n    return my_rsa_job(k);\n}\nvoid other(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n}\n",
+   "b.c": "#ifdef A\nint my_rsa_job(key *k) { return RSA_sign(1, k->m, 32, k->s, &k->n, k->rsa); }\n#else\nint my_rsa_job(key *k) { return vendor_rsa_sign(k); }\n#endif\n"
+  },
+  "file": "a.c",
+  "line": 2,
+  "family": "RSA",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ]
+ },
+ "c_cast_key": {
+  "files": {
+   "a.c": "int f(void *key) {\n    return wc_ecc_verify_hash(s, 64, h, 32, &r, (ecc_key *)key);\n}\n"
+  },
+  "file": "a.c",
+  "line": 2,
+  "family": "EC",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_cast_key_twin": {
+  "files": {
+   "a.c": "int f(void *key) {\n    return keep_it(s, (ecc_key *)key);\n}\nint g(ecc_key *k) {\n    return wc_ecc_make_key(r, 32, k);\n}\n"
+  },
+  "file": "a.c",
+  "line": 2,
+  "family": "EC",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "cast"
+   ]
+  ]
+ },
+ "py_public_key_text": {
+  "files": {
+   "a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAb\"}\n"
+  },
+  "file": "a.py",
+  "line": 1,
+  "family": "ECDSA",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "key_material"
+   ]
+  ]
+ },
+ "py_public_key_twin": {
+  "files": {
+   "a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 is the type of the key of the host\"}\n"
+  },
+  "file": "a.py",
+  "line": 1,
+  "family": "ECDSA",
+  "use": "mention",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ]
+ },
+ "py_constant_same_function": {
+  "files": {
+   "a.py": "import hashlib\n\n\ndef f(d):\n    alg = \"sha1\"\n    return hashlib.new(alg, d)\n"
+  },
+  "file": "a.py",
+  "line": 5,
+  "family": "SHA1",
+  "use": "use",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ]
+ },
+ "py_constant_other_function": {
+  "files": {
+   "a.py": "import hashlib\n\n\ndef f():\n    alg = \"sha1\"\n    show(1)\n\n\ndef g(alg, d):\n    return hashlib.new(alg, d)\n"
+  },
+  "file": "a.py",
+  "line": 5,
+  "family": "SHA1",
+  "use": "not_established",
+  "rows": [
+   [
+    "not_established",
+    "field"
+   ]
+  ]
+ },
  "cs_reads_only": {
   "files": {
    "A.cs": "class A {\n  bool F(byte[] k) {\n    return Helper.RsaVerify(k);\n  }\n}\n",

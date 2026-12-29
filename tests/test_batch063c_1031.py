@@ -31,3 +31,8 @@ def test_1031c_the_rust_fixture_is_these_answers(got):
     assert {n: [[r["use"], r["use_reason"]] for r in rows] for n, rows in got.items()} == {n: c["rows"] for n, c in fixture.items()}
 
 
+
+
+def test_1031c_one_table_of_libraries_for_both_engines():
+    data = cases.ROOT / "src/qrp_mcp/data/operation_roots.json"
+    assert data.read_bytes() == (cases.ROOT / "crates/qrpscan/rules/operation_roots.json").read_bytes()

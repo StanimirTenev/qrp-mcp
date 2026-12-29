@@ -96,6 +96,27 @@ CASES = {
     "java_reads_only": (*_java("  static boolean rsaVerify(byte[] k) throws Exception {\n    return k != null;\n  }"), M),
     "java_own_rsa": (*_java("  static boolean rsaVerify(byte[] k) {\n    return new BigInteger(k).modPow(E, N).equals(M);\n  }"), U),
     "cs_reaches": (*_cs("  public static bool RsaVerify(byte[] k) {\n    using (var r = RSA.Create()) { return r.VerifyData(k, k, H, P); }\n  }"), U),
+    # a call goes to its own package or type, not to any function of that name
+    "go_errors_new": (*_go("func rsaVerify(k *K) error {\n\tif k.E != 65537 {\n\t\treturn errors.New(\"e\")\n\t}\n\treturn nil\n}\n\nfunc New(k *rsa.PublicKey) error {\n\treturn rsa.VerifyPKCS1v15(k, 0, nil, nil)\n}",
+                           "rsaVerify(k) == nil", '"crypto/rsa"\n\t"errors"'), M),
+    "go_package_new": (*_go("func rsaVerify(k *K) error {\n\tif k.E != 65537 {\n\t\treturn New(k.pub)\n\t}\n\treturn nil\n}\n\nfunc New(k *rsa.PublicKey) error {\n\treturn rsa.VerifyPKCS1v15(k, 0, nil, nil)\n}",
+                            "rsaVerify(k) == nil"), U),
+    "go_builds_an_object": (*_go("func rsaSign(k *K) *S {\n\treturn &S{k.n != nil}\n}", "rsaSign(k) != nil"), N),
+    "java_other_class": ({"A.java": "class A {\n  boolean f(byte[] k) throws Exception {\n    return Helper.rsaVerify(k);\n  }\n}\n", "Other.java":
+                          "class Other {\n  static boolean rsaVerify(byte[] k) {\n    return k != null;\n  }\n}\n"}, "A.java", 3, "RSA", N),
+    # #if AT_LEAST(1, 1) is no call of the body and no definition
+    "c_if_line": (*_c("int my_rsa_verify(const key *k) {\n#if RSA_verify(1, 1)\n    k = k;\n#endif\n    return k != 0 && k->bits >= 2048;\n}\n"), M),
+    "c_if_line_twin": (*_c("int my_rsa_verify(const key *k) {\n#if AT_LEAST(1, 1)\n    return RSA_verify(1, k->m, 32, k->s, 256, k->rsa);\n#endif\n    return 0;\n}\n"), U),
+    # definitions that differ are no proof for a name that says nothing
+    "c_plain_name_mixed": (*_c("#ifdef A\nint my_rsa_job(key *k) { return RSA_sign(1, k->m, 32, k->s, &k->n, k->rsa); }\n#else\nint my_rsa_job(key *k) { return vendor_rsa_sign(k); }\n#endif\n",
+                               CALL.replace("my_rsa_verify", "my_rsa_job")), N),
+    # -- the key a cast names, a key written as text, and constants of another function or type
+    "c_cast_key": ({"a.c": "int f(void *key) {\n    return wc_ecc_verify_hash(s, 64, h, 32, &r, (ecc_key *)key);\n}\n"}, "a.c", 2, "EC", U),
+    "c_cast_key_twin": ({"a.c": "int f(void *key) {\n    return keep_it(s, (ecc_key *)key);\n}\nint g(ecc_key *k) {\n    return wc_ecc_make_key(r, 32, k);\n}\n"}, "a.c", 2, "EC", M),
+    "py_public_key_text": ({"a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAb\"}\n"}, "a.py", 1, "ECDSA", U),
+    "py_public_key_twin": ({"a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 is the type of the key of the host\"}\n"}, "a.py", 1, "ECDSA", M),
+    "py_constant_same_function": ({"a.py": "import hashlib\n\n\ndef f(d):\n    alg = \"sha1\"\n    return hashlib.new(alg, d)\n"}, "a.py", 5, "SHA1", U),
+    "py_constant_other_function": ({"a.py": "import hashlib\n\n\ndef f():\n    alg = \"sha1\"\n    show(1)\n\n\ndef g(alg, d):\n    return hashlib.new(alg, d)\n"}, "a.py", 5, "SHA1", N),
     "cs_reads_only": (*_cs("  public static bool RsaVerify(byte[] k) {\n    return k != null;\n  }"), M),
 }
 
