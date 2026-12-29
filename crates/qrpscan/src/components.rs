@@ -361,6 +361,9 @@ fn carried_uncached(name: &str) -> Vec<(&'static str, String)> {
         if words.iter().any(|w| SHORT.contains(w)) && !crypto {
             continue;
         }
+        // The DES of NewTripleDESCipher and New3DESCipher (the part is New3) is triple DES's.
+        let tripled = |i: usize| i > 0 && (parts[i - 1] == "TRIPLE" || parts[i - 1].ends_with('3') && parts[i - 1] != "SHA3");
+        let family = if family == "DES" && (0..parts.len()).filter(|i| words.contains(&parts[*i].as_str())).all(tripled) { "3DES" } else { family };
         if family == "DSA" && upper.contains("SIGNATURE") {
             let only_dss = !words.is_empty() && words.iter().all(|w| *w == "DSS");
             let codec = ["ENCODE", "DECODE", "RAW", "DER", "CONVERT"].iter().any(|w| upper.contains(w));

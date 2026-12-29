@@ -292,3 +292,31 @@ def test_the_cbom_does_not_give_a_server_the_group_of_another(tmp_path):
     assert said["a.conf:8"].startswith("library default, not resolved")
     linked = {next(iter(_places(c))): "X25519MLKEM768" in json.dumps(c) for c in pins}
     assert linked == {"a.conf:3": True, "a.conf:8": False}
+
+
+# -- 5: the neighbour's name --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("line, families", [
+    ("c, _ := des.NewTripleDESCipher(k)", {"3DES"}),
+    ("c := New3DESCipher(k)", {"3DES"}),
+    ("c := newTripleDesKey(k)", {"3DES"}),
+    ("c, _ := des.NewCipher(k)", {"DES"}),                                  # the controls
+    ("c := NewDESCipher(k)", {"DES"}),
+    ("c := des.NewTripleDESCipher(k); d := NewDESCipher(k)", {"3DES", "DES"}),
+])
+def test_triple_des_is_not_des_as_well(tmp_path, line, families):
+    from qrp_mcp.scan import scan_directory
+    (tmp_path / "a.go").write_text(f'package a\n\nimport "crypto/des"\n\nfunc f() {{\n\t{line}\n}}\n')
+    rows = [r for r in scan_directory(tmp_path)["evidence"]["source_code"] if r["line"] == 6]
+    assert {r["algorithm"] for r in rows} == families
+
+
+@pytest.mark.parametrize("line, families", [
+    ("CurvePreferences: []tls.CurveID{tls.X25519}", {"X25519"}),
+    ("CurvePreferences: []tls.CurveID{tls.CurveP256}", {"ECDH"}),            # the control
+])
+def test_a_group_is_a_use_of_its_own_family_alone(tmp_path, line, families):
+    from qrp_mcp.scan import scan_directory
+    (tmp_path / "a.go").write_text(f'package a\n\nimport "crypto/tls"\n\nvar c = &tls.Config{{{line}}}\n')
+    rows = [r for r in scan_directory(tmp_path)["evidence"]["source_code"] if r["line"] == 5]
+    assert {r["algorithm"] for r in rows if r["use"] == "use"} == families
