@@ -6,6 +6,8 @@
 
 use fancy_regex::RegexBuilder;
 use std::cell::Cell;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, OnceLock};
 
 /// The steps back one search may take before it gives up. The count grows with the line: at the
 /// 10 000 000 of 0.62.0 (1 000 000 for the patterns built elsewhere) a search of an ordinary
@@ -52,41 +54,70 @@ fn noted<T>(r: fancy_regex::Result<T>) -> fancy_regex::Result<T> {
     r
 }
 
+/// Searches of one pattern before its quick form is built: building costs more than a few searches.
+const SEARCHES_BEFORE_QUICK: u32 = 64;
+
+/// A pattern with look-around groups, and the same without them for the `regex` crate, which is
+/// linear and many times faster. A look-around only restricts, so where the quick form has no match
+/// the pattern has none, and no match of the pattern starts before the quick form's first.
+#[derive(Debug)]
+struct Quick {
+    pattern: String,
+    searches: AtomicU32,
+    form: OnceLock<Option<regex::Regex>>,
+}
+
 /// `fancy_regex::Regex`, with every search that gives up marked (`take_gave_up`): its callers
 /// read an error as no match, and the file is then one read in part.
 #[derive(Clone, Debug)]
-pub struct Regex(fancy_regex::Regex);
+pub struct Regex(fancy_regex::Regex, Option<Arc<Quick>>);
 
 impl Regex {
     pub fn new(pattern: &str) -> fancy_regex::Result<Regex> {
-        RegexBuilder::new(pattern).backtrack_limit(BACKTRACK_LIMIT).build().map(Regex)
+        let looks = ["(?=", "(?!", "(?<=", "(?<!"].iter().any(|l| pattern.contains(l));
+        let quick = looks.then(|| Arc::new(Quick { pattern: pattern.to_string(), searches: AtomicU32::new(0), form: OnceLock::new() }));
+        RegexBuilder::new(pattern).backtrack_limit(BACKTRACK_LIMIT).build().map(|r| Regex(r, quick))
+    }
+    /// Where a search of `s` from `pos` may start; None where it cannot match.
+    fn from(&self, s: &str, pos: usize) -> Option<usize> {
+        let Some(quick) = &self.1 else { return Some(pos) };
+        if quick.form.get().is_none() && quick.searches.fetch_add(1, Ordering::Relaxed) < SEARCHES_BEFORE_QUICK {
+            return Some(pos);
+        }
+        match quick.form.get_or_init(|| without_looks(&quick.pattern)) {
+            Some(form) => form.find_at(s, pos).map(|m| m.start()),
+            None => Some(pos),
+        }
     }
     pub fn is_match(&self, s: &str) -> fancy_regex::Result<bool> {
-        noted(self.0.is_match(s))
+        self.find(s).map(|m| m.is_some())
     }
     pub fn find<'t>(&self, s: &'t str) -> fancy_regex::Result<Option<fancy_regex::Match<'t>>> {
-        noted(self.0.find(s))
+        self.find_from_pos(s, 0)
     }
     pub fn find_from_pos<'t>(&self, s: &'t str, pos: usize) -> fancy_regex::Result<Option<fancy_regex::Match<'t>>> {
-        noted(self.0.find_from_pos(s, pos))
+        self.from(s, pos).map_or(Ok(None), |at| noted(self.0.find_from_pos(s, at)))
     }
     pub fn captures<'t>(&self, s: &'t str) -> fancy_regex::Result<Option<fancy_regex::Captures<'t, str>>> {
-        noted(self.0.captures(s))
+        self.captures_from_pos(s, 0)
     }
     pub fn captures_from_pos<'t>(&self, s: &'t str, pos: usize) -> fancy_regex::Result<Option<fancy_regex::Captures<'t, str>>> {
-        noted(self.0.captures_from_pos(s, pos))
+        self.from(s, pos).map_or(Ok(None), |at| noted(self.0.captures_from_pos(s, at)))
     }
     pub fn find_iter<'r, 't>(&'r self, s: &'t str) -> impl Iterator<Item = fancy_regex::Result<fancy_regex::Match<'t>>> + use<'r, 't> {
-        self.0.find_iter(s).map(noted)
+        self.from(s, 0).map(|_| self.0.find_iter(s)).into_iter().flatten().map(noted)
     }
     pub fn captures_iter<'r, 't>(&'r self, s: &'t str) -> impl Iterator<Item = fancy_regex::Result<fancy_regex::Captures<'t, str>>> + use<'r, 't> {
-        self.0.captures_iter(s).map(noted)
+        self.from(s, 0).map(|_| self.0.captures_iter(s)).into_iter().flatten().map(noted)
     }
-    /// The text as it is where the search gives up (fancy-regex's own `replace_all` panics).
     pub fn capture_names(&self) -> fancy_regex::CaptureNames<'_> {
         self.0.capture_names()
     }
+    /// The text as it is where the search gives up (fancy-regex's own `replace_all` panics).
     pub fn replace_all<'t, R: fancy_regex::Replacer>(&self, s: &'t str, rep: R) -> std::borrow::Cow<'t, str> {
+        if self.from(s, 0).is_none() {
+            return std::borrow::Cow::Borrowed(s);
+        }
         noted(self.0.try_replacen(s, 0, rep)).unwrap_or(std::borrow::Cow::Borrowed(s))
     }
 }
@@ -172,7 +203,10 @@ pub fn compile(pattern: &str, flags: &str) -> Result<Regex, String> {
 /// (a look-around only restricts), so a line it does not match cannot match the original.
 /// Used as a fast pre-check with the `regex` crate; None where that crate cannot compile it.
 pub fn relaxed(pattern: &str, flags: &str) -> Option<regex::Regex> {
-    let t = translate(pattern, flags);
+    without_looks(&translate(pattern, flags))
+}
+
+fn without_looks(t: &str) -> Option<regex::Regex> {
     let b: Vec<char> = t.chars().collect();
     let mut out = String::with_capacity(t.len());
     let mut i = 0;
@@ -296,6 +330,26 @@ mod tests {
         assert_eq!(translate(r"x{,3}", "i"), r"(?i)x{0,3}");
         assert_eq!(translate(r"[[a]", ""), r"[\[a]");
         assert_eq!(translate(r"[]a]", ""), r"[\]a]");
+    }
+
+    /// The quick form changes no answer: before it is built and after, a pattern finds the same.
+    #[test]
+    fn the_quick_form_finds_what_the_pattern_finds() {
+        let texts = ["", "a.log(x)", "log(y) log(z)", "xlog(y) log (z", "\u{e9}log(q) log(q)", "log(", "log(a) log(b) log(c)"];
+        for pattern in [r"(?<![\w.])log\s*\((\w)", r"(?<=\))\s*log|q(?!\))", r"(?m)^log(?=\()", r"(\w)log(?!x)\1?"] {
+            let (re, plain) = (Regex::new(pattern).unwrap(), fancy_regex::Regex::new(pattern).unwrap());
+            for _ in 0..40 {
+                for text in texts {
+                    let spans = |found: Vec<fancy_regex::Match>| found.iter().map(|m| (m.start(), m.end())).collect::<Vec<_>>();
+                    assert_eq!(spans(re.find_iter(text).map(Result::unwrap).collect()), spans(plain.find_iter(text).map(Result::unwrap).collect()), "{pattern} {text}");
+                    let first = |c: Option<fancy_regex::Captures>| c.map(|c| (0..c.len()).map(|i| c.get(i).map(|m| (m.start(), m.end()))).collect::<Vec<_>>());
+                    for at in (0..=text.len()).filter(|i| text.is_char_boundary(*i)) {
+                        assert_eq!(first(re.captures_from_pos(text, at).unwrap()), first(plain.captures_from_pos(text, at).unwrap()), "{pattern} {text} {at}");
+                    }
+                    assert_eq!(re.replace_all(text, "-"), plain.replace_all(text, "-"));
+                }
+            }
+        }
     }
 }
 
