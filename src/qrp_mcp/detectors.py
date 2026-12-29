@@ -347,6 +347,44 @@ PAIRING_BN254 = "Pairing: the pairing-friendly curve BN254 (alt_bn128)"
 ACME_KEY_TYPE = "named as the key type of the certificates an ACME client requests"
 PAIRING_EIP4844_KZG = "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)"
 PAIRING_CURVES = {PAIRING_BN254: "BN254", PAIRING_EIP4844_KZG: "BLS12-381"}
+# Row 1044: a pairing-friendly curve named is a curve -- commitments, SNARKs, BBS+, IBE and BLS
+# signatures are all built on it -- and a signature only where a signing or verifying call stands.
+# The curves and their spellings, from the libraries' own lists (read 29.12.2026): gnark-crypto
+# ecc/ (bls12-377, bls12-381, bls24-315, bls24-317, bw6-633, bw6-761), arkworks algebra curves/
+# (bls12_377, bls12_381, bw6_761, bw6_767, cp6_782, mnt4_298, mnt4_753, mnt6_298, mnt6_753), mcl
+# curve_type.h (MCL_BN382, MCL_BN462, MCL_BLS12_461, MCL_BLS12_377), relic_ep.h (BN_P254, B12_P381,
+# B24_P315 ...), Apache Milagro AMCL (FP256BN, BLS381). blst is BLS12-381 only ("Multilingual
+# BLS12-381 signature library", README): its name alone is the curve, its sign and verify calls
+# are the signature.
+_PAIRING_FRIENDLY = (
+    ("BLS12-381", r"bls12[-_]?381|\bB12[-_]P381\b|\bBLS381\b|\bblst\b"),
+    ("BLS12-377", r"bls12[-_]?377|\bB12[-_]P377\b"),
+    ("BLS12-461", r"bls12[-_]?461|\bBLS461\b"),
+    ("BLS24-315", r"bls24[-_]?315|\bB24[-_]P315\b"),
+    ("BLS24-317", r"bls24[-_]?317|\bB24[-_]P317\b"),
+    ("BLS48-581", r"bls48[-_]?581"),
+    ("BW6-633", r"(?<![a-z0-9])bw6[-_]?633"),
+    ("BW6-761", r"(?<![a-z0-9])bw6[-_]?761"),
+    ("BW6-767", r"(?<![a-z0-9])bw6[-_]?767"),
+    ("CP6-782", r"(?<![a-z0-9])cp6[-_]?782"),
+    ("MNT4-298", r"(?<![a-z0-9])mnt4[-_]?298"),
+    ("MNT4-753", r"(?<![a-z0-9])mnt4[-_]?753"),
+    ("MNT6-298", r"(?<![a-z0-9])mnt6[-_]?298"),
+    ("MNT6-753", r"(?<![a-z0-9])mnt6[-_]?753"),
+    ("BN382", r"(?<![a-z0-9])bn_?382(?![0-9])|\bBN[-_]P382\b"),
+    ("BN462", r"(?<![a-z0-9])bn_?462(?![0-9])"),
+    ("FP256BN", r"(?<![a-z0-9])fp256bn(?![a-z0-9])"),
+)
+PAIRING_CURVE_RULE = "Pairing: the pairing-friendly curve %s"
+PAIRING_CURVES.update({PAIRING_CURVE_RULE % curve: curve for curve, _ in _PAIRING_FRIENDLY})
+# The curve with a signing word in the same name or call (`bls12381.Aggregate(parts)`,
+# `bls12381_min_sig_verify`, `Bls12381Signature`), not a proof system's verifier over it
+# (`groth16_bls12381.Verify`, `bls12_381_verify_proof`).
+_BLS12_SIGNS = (r"(?<!groth16[-_/])(?<!plonk[-_/])(?<!fflonk[-_/])(?<!kzg[-_/])bls12[-_]?381"
+                r"(?:\w|\.|::|->){0,40}?(?:sign(?!ed|um|if)|sig(?!(?-i:[a-z]))|aggregat|"
+                r"verif(?:y|ied|ication)(?![_.]?(?:ing|proof|kzg|groth|plonk|opening|pairing)))|"
+                r"(?<!(?-i:[a-z]))(?:sign|verify|aggregate)_?bls12[-_]?381"
+                r"(?!\w*(?:proof|kzg|groth|plonk|opening|pairing))")
 PAIRING_KZG_WORD = "Pairing: a KZG polynomial commitment (pairing-checked)"
 
 GENERALIZED_XMSS = ("Generalized XMSS (leanSig / hash-sig, ePrint 2025/055), not RFC 8391 / "
@@ -1046,7 +1084,14 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"\bschnorr\b|\bbip340\b|\btaproot\b", re.IGNORECASE,
     )),
     ("BLS", "BLS signature usage", re.compile(
-        r"bls12[-_]?381|\bblst\b|@chainsafe/bls|\bbls_sig\b", re.IGNORECASE,
+        # Row 1044: the signature's own names. `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_` is a
+        # ciphersuite of draft-irtf-cfrg-bls-signature; blst.h `blst_sign_pk_in_g1`,
+        # `blst_core_verify_pk_in_g2`, `blst_sk_to_pk_in_g1`, `blst_keygen`; relic_cp.h
+        # `cp_bls_gen`, `cp_bls_sig`, `cp_bls_ver`, `cp_bls_agg_*`.
+        _BLS12_SIGNS + r"|@chainsafe/bls|\bbls_(?:sig|pop)(?![a-z])|"
+        r"\bblst\b[^\n]{0,80}?[.)](?:\w*verify|sign|aggregate|keygen|sktopk)\w*\(|"
+        r"\bblst_(?:sign_pk_in|core_verify_pk_in|sk_to_pk_in|keygen)|"
+        r"\bcp_bls_(?:gen|sig|ver|agg)(?![a-z])", re.IGNORECASE,
     )),
     # Rows 562, 563: pairing-based cryptography (classifier.py, role `proof`). Only names that are
     # pairing-based wherever they stand: the Barreto-Naehrig curve (py_ecc's alt_bn128, snarkjs's
@@ -1059,6 +1104,13 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         # Row 721: ffjavascript's `buildBn128()` (snarkjs builds its curve with it); the name is
         # glued to `build`, which the look-behind above refuses.
         r"\bbuildBn128\s*\(", re.IGNORECASE)),
+    # Row 1044. arkworks' ed_on_bls12_381 (Jubjub) and its like are ordinary elliptic curves over
+    # the pairing curve's scalar field, not pairing curves.
+    *(("Pairing", PAIRING_CURVE_RULE % curve, re.compile(
+        r"(?<!ed[-_]on[-_])(?:" + spelled + ")", re.IGNORECASE))
+      for curve, spelled in _PAIRING_FRIENDLY),
+    ("EC", "EC: a twisted Edwards curve over a pairing curve's scalar field (arkworks ed_on_*)",
+     re.compile(r"\b(?:ark[-_])?ed[-_]on[-_](?:bls12|bn254|bw6|cp6|mnt4)", re.IGNORECASE)),
     ("Pairing", PAIRING_EIP4844_KZG, re.compile(
         r"(?<![A-Za-z0-9])c-?kzg(?:-4844)?(?![A-Za-z0-9])|\brust_eth_kzg\b|"
         r"\b(?:blob_to_kzg_commitment|compute_blob_kzg_proof|verify_blob_kzg_proof(?:_batch)?|"
@@ -4437,8 +4489,12 @@ def _drop_imports_covered_by_a_call(findings: list[dict[str, Any]]) -> list[dict
     in the build is evidence, and dropping it would trade a duplicate for a miss.
     """
     called = {f["algorithm"] for f in findings if f.get("evidence_kind") == "call"}
+    # Row 1044: a pairing curve imported and not called keeps its import row beside another's call.
+    curves = {f.get("curve") for f in findings
+              if f.get("evidence_kind") == "call" and f["algorithm"] == "Pairing"}
     return [f for f in findings
-            if not (f.get("evidence_kind") == "import" and f["algorithm"] in called)]
+            if not (f.get("evidence_kind") == "import" and f["algorithm"] in called)
+            or (f["algorithm"] == "Pairing" and f.get("curve") and f["curve"] not in curves)]
 
 
 # Which module implements the algorithm, where a line names it unambiguously. For a
@@ -5325,6 +5381,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
     findings = keycalls.read(findings, lines, rel_path, ext, in_test_code,   # row 1018
                              lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
@@ -5405,6 +5462,33 @@ _CALL_BEFORE = re.compile(r"(?:^|[=(,!{;?:&|.]|->|\breturn|\(\s*\w+\s*\**\s*\))$
 # A parameter: a type, then a name (`uint8_t *pk,`); a cast (`(const unsigned char *)m`) has none.
 _TYPED_ARGUMENT = re.compile(r"\b(?:u?int\d+_t|size_t|char|void|OQS_KEM|OQS_SIG|unsigned)\b"
                              r"[\s*]*\w+\s*[,)\[]|\b\w+\s+\*+\s*\w+\s*[,)]")
+
+
+# Row 1044: the curve BLS12-381 beside a BLS signature. On a line that signs, the curve is the
+# signature's; in a file that signs, so are the import and the types it names. A call that does
+# not sign (`bls12_381.pairing(p, q)`) keeps its own row.
+def _pairing_curve_or_signature(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rule = PAIRING_CURVE_RULE % "BLS12-381"
+
+    def is_curve(f):
+        return f["algorithm"] == "Pairing" and (
+            f.get("description") == rule or libcalls.NOBLE_BLS12 in f.get("description", ""))
+
+    if not any(is_curve(f) for f in findings):
+        return findings
+    signed = {f["line"]: f for f in findings if f["algorithm"] == "BLS"}
+    signs = any(f["algorithm"] == "BLS" and f.get("evidence_kind") == "call" for f in findings)
+    out = []
+    for f in findings:
+        if is_curve(f):
+            held = signed.get(f["line"])
+            if held is not None:
+                held.setdefault("curve", "BLS12-381")
+                continue
+            if signs and f.get("evidence_kind") in ("import", "declaration", "reference"):
+                f["algorithm"], f["description"] = "BLS", "BLS signature usage"
+        out.append(f)
+    return out
 
 
 # Libsodium's crypto_sign, crypto_sign_keypair and crypto_sign_open are Ed25519 ("Single-part

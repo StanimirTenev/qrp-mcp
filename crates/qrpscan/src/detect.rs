@@ -1291,6 +1291,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     tick(4, t0);
+    let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
     let findings = crate::rubypkey::calls(findings, ctx); // row 1018
     let findings = crate::keycalls::read(findings, ctx, |text| {
         let one = vec![text];
@@ -1427,7 +1428,16 @@ fn attach_providers(findings: &mut [Finding], lines: &[String]) {
 fn drop_imports_covered_by_a_call(findings: Vec<Finding>) -> Vec<Finding> {
     let called: HashSet<String> =
         findings.iter().filter(|f| f.evidence_kind == "call").map(|f| f.algorithm.clone()).collect();
-    findings.into_iter().filter(|f| !(f.evidence_kind == "import" && called.contains(&f.algorithm))).collect()
+    // Row 1044: a pairing curve imported and not called keeps its import row beside another's call.
+    let curves: HashSet<Option<Value>> =
+        findings.iter().filter(|f| f.evidence_kind == "call" && f.algorithm == "Pairing").map(|f| f.extra.get("curve").cloned()).collect();
+    findings
+        .into_iter()
+        .filter(|f| {
+            !(f.evidence_kind == "import" && called.contains(&f.algorithm))
+                || (f.algorithm == "Pairing" && f.extra.contains_key("curve") && !curves.contains(&f.extra.get("curve").cloned()))
+        })
+        .collect()
 }
 
 

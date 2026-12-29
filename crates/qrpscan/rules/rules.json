@@ -1,5 +1,5 @@
 {
- "qrp_mcp_version": "0.61.0",
+ "qrp_mcp_version": "0.62.0",
  "patterns": [
   {
    "algorithm": "ECDSA",
@@ -1120,13 +1120,13 @@
   {
    "algorithm": "BLS",
    "description": "BLS signature usage",
-   "pattern": "bls12[-_]?381|\\bblst\\b|@chainsafe/bls|\\bbls_sig\\b",
+   "pattern": "(?<!groth16[-_/])(?<!plonk[-_/])(?<!fflonk[-_/])(?<!kzg[-_/])bls12[-_]?381(?:\\w|\\.|::|->){0,40}?(?:sign(?!ed|um|if)|sig(?!(?-i:[a-z]))|aggregat|verif(?:y|ied|ication)(?![_.]?(?:ing|proof|kzg|groth|plonk|opening|pairing)))|(?<!(?-i:[a-z]))(?:sign|verify|aggregate)_?bls12[-_]?381(?!\\w*(?:proof|kzg|groth|plonk|opening|pairing))|@chainsafe/bls|\\bbls_(?:sig|pop)(?![a-z])|\\bblst\\b[^\\n]{0,80}?[.)](?:\\w*verify|sign|aggregate|keygen|sktopk)\\w*\\(|\\bblst_(?:sign_pk_in|core_verify_pk_in|sk_to_pk_in|keygen)|\\bcp_bls_(?:gen|sig|ver|agg)(?![a-z])",
    "flags": "i",
    "bytes": false,
    "literals": [
     "@chainsafe/bls",
     "bls12",
-    "bls_sig",
+    "bls_",
     "blst"
    ]
   },
@@ -1139,6 +1139,197 @@
    "literals": [
     "128",
     "254"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS12-381",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls12[-_]?381|\\bB12[-_]P381\\b|\\bBLS381\\b|\\bblst\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls12",
+    "bls381",
+    "blst",
+    "p381"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS12-377",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls12[-_]?377|\\bB12[-_]P377\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls12",
+    "p377"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS12-461",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls12[-_]?461|\\bBLS461\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls12",
+    "bls461"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS24-315",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls24[-_]?315|\\bB24[-_]P315\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls24",
+    "p315"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS24-317",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls24[-_]?317|\\bB24[-_]P317\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls24",
+    "p317"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BLS48-581",
+   "pattern": "(?<!ed[-_]on[-_])(?:bls48[-_]?581)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls48"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BW6-633",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])bw6[-_]?633)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bw6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BW6-761",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])bw6[-_]?761)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bw6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BW6-767",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])bw6[-_]?767)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bw6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve CP6-782",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])cp6[-_]?782)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "cp6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve MNT4-298",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])mnt4[-_]?298)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mnt4"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve MNT4-753",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])mnt4[-_]?753)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mnt4"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve MNT6-298",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])mnt6[-_]?298)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mnt6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve MNT6-753",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])mnt6[-_]?753)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "mnt6"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BN382",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])bn_?382(?![0-9])|\\bBN[-_]P382\\b)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "382"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve BN462",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])bn_?462(?![0-9]))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "462"
+   ]
+  },
+  {
+   "algorithm": "Pairing",
+   "description": "Pairing: the pairing-friendly curve FP256BN",
+   "pattern": "(?<!ed[-_]on[-_])(?:(?<![a-z0-9])fp256bn(?![a-z0-9]))",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "fp256bn"
+   ]
+  },
+  {
+   "algorithm": "EC",
+   "description": "EC: a twisted Edwards curve over a pairing curve's scalar field (arkworks ed_on_*)",
+   "pattern": "\\b(?:ark[-_])?ed[-_]on[-_](?:bls12|bn254|bw6|cp6|mnt4)",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "bls12",
+    "bn254",
+    "bw6",
+    "cp6",
+    "mnt4"
    ]
   },
   {
@@ -5187,7 +5378,7 @@
     "key_gen"
    ],
    "binds": [],
-   "import_row": true,
+   "import_row": false,
    "go_names": {},
    "skip_sub": []
   },
@@ -5215,15 +5406,21 @@
    "lang": "js",
    "modules": [
     "@noble/curves/bls12-381",
-    "@noble/curves/bls12-381.js"
+    "@noble/curves/bls12-381.js",
+    "@noble/bls12-381"
    ],
    "family": "BLS",
    "curve": "BLS12-381",
    "what": "noble-curves bls12-381",
-   "classes": [
-    "bls12_381"
+   "classes": [],
+   "functions": [
+    "getPublicKey",
+    "sign",
+    "verify",
+    "aggregatePublicKeys",
+    "aggregateSignatures",
+    "verifyBatch"
    ],
-   "functions": [],
    "methods": [
     "getPublicKey",
     "sign",
@@ -5233,7 +5430,32 @@
     "verifyBatch"
    ],
    "binds": [],
-   "import_row": true,
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "namespaces": [
+    "bls12_381"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves/bls12-381",
+    "@noble/curves/bls12-381.js",
+    "@noble/bls12-381"
+   ],
+   "family": "Pairing",
+   "curve": "BLS12-381",
+   "what": "noble-curves' BLS12-381",
+   "classes": [
+    "bls12_381"
+   ],
+   "functions": [
+    "pairing"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
    "go_names": {},
    "skip_sub": []
   },
@@ -5411,7 +5633,7 @@
     "VerifyCompressed"
    ],
    "binds": [],
-   "import_row": true,
+   "import_row": false,
    "go_names": {
     "github.com/supranational/blst/bindings/go": "blst"
    },

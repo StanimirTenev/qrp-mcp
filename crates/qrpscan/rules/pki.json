@@ -2811,7 +2811,24 @@
   },
   "pairing_curves": {
    "Pairing: the pairing-friendly curve BN254 (alt_bn128)": "BN254",
-   "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)": "BLS12-381"
+   "Pairing: KZG commitments of EIP-4844 (c-kzg-4844, over BLS12-381)": "BLS12-381",
+   "Pairing: the pairing-friendly curve BLS12-381": "BLS12-381",
+   "Pairing: the pairing-friendly curve BLS12-377": "BLS12-377",
+   "Pairing: the pairing-friendly curve BLS12-461": "BLS12-461",
+   "Pairing: the pairing-friendly curve BLS24-315": "BLS24-315",
+   "Pairing: the pairing-friendly curve BLS24-317": "BLS24-317",
+   "Pairing: the pairing-friendly curve BLS48-581": "BLS48-581",
+   "Pairing: the pairing-friendly curve BW6-633": "BW6-633",
+   "Pairing: the pairing-friendly curve BW6-761": "BW6-761",
+   "Pairing: the pairing-friendly curve BW6-767": "BW6-767",
+   "Pairing: the pairing-friendly curve CP6-782": "CP6-782",
+   "Pairing: the pairing-friendly curve MNT4-298": "MNT4-298",
+   "Pairing: the pairing-friendly curve MNT4-753": "MNT4-753",
+   "Pairing: the pairing-friendly curve MNT6-298": "MNT6-298",
+   "Pairing: the pairing-friendly curve MNT6-753": "MNT6-753",
+   "Pairing: the pairing-friendly curve BN382": "BN382",
+   "Pairing: the pairing-friendly curve BN462": "BN462",
+   "Pairing: the pairing-friendly curve FP256BN": "FP256BN"
   }
  },
  "protocols": {
