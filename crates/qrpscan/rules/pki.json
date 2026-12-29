@@ -3752,22 +3752,6 @@
   "provider_validation": "not claimed: the provider is named from the API in the file, not from the build, and whether that module is CMVP-validated (FIPS 140-3) has to be checked against the CMVP list for the version actually deployed",
   "window_not_carried": "not carried in the CBOM: the read time differs on every run and would make two documents of one unchanged tree differ; it is in the scan result's coverage.window",
   "target_basis": "the scanned folder's own name; its absolute path is not carried in the CBOM (it names the machine and differs between two places that hold one tree); it is in the scan result's coverage.corpus.target",
-  "carried": [
-   "qrp:build_states",
-   "qrp:classification_if_used",
-   "qrp:fallback_beside_hybrid",
-   "qrp:identifier_only",
-   "qrp:named_without_a_call",
-   "qrp:not_built_by_default",
-   "qrp:not_enabled",
-   "qrp:not_negotiable_by",
-   "qrp:provider_configuration",
-   "qrp:provider_pins",
-   "qrp:provider_validation",
-   "qrp:providers",
-   "qrp:standalone_pqc",
-   "qrp:verified_after_only"
-  ],
   "curve_bits": {
    "p-192": 192,
    "secp192r1": 192,
@@ -3797,6 +3781,177 @@
    "X25519MLKEM768",
    "curveSM2MLKEM768"
   ],
+  "occurrence_fields": [
+   [
+    "evidence_kind",
+    "[{}]",
+    [
+     "comment",
+     "identifier"
+    ]
+   ],
+   [
+    "not_a_use_rule",
+    null,
+    null
+   ],
+   [
+    "build_state",
+    "[build: {}]",
+    [
+     "off",
+     "conditional"
+    ]
+   ],
+   [
+    "offered",
+    "[offered: {}]",
+    [
+     "constant",
+     "file_scope",
+     "function_header",
+     "parameter_set_not_in_standard",
+     "declared_only",
+     "display_text",
+     "word_list"
+    ]
+   ],
+   [
+    "in_a_template",
+    "[template]",
+    null
+   ],
+   [
+    "in_test_code",
+    "[test]",
+    null
+   ],
+   [
+    "in_build_output",
+    "[build output]",
+    null
+   ],
+   [
+    "provider",
+    null,
+    null
+   ],
+   [
+    "possible_algorithms",
+    null,
+    null
+   ],
+   [
+    "verified_after",
+    null,
+    null
+   ],
+   [
+    "setting",
+    null,
+    null
+   ],
+   [
+    "proposal",
+    null,
+    null
+   ],
+   [
+    "ike_group",
+    null,
+    null
+   ],
+   [
+    "post_quantum_key_exchange",
+    null,
+    null
+   ],
+   [
+    "baseline_state",
+    null,
+    null
+   ]
+  ],
+  "tls_groups": {
+   "iana": {
+    "p256": "secp256r1",
+    "p384": "secp384r1",
+    "p521": "secp521r1",
+    "curvep256": "secp256r1",
+    "curvep384": "secp384r1",
+    "curvep521": "secp521r1",
+    "prime256v1": "secp256r1",
+    "curvesm2": "curveSM2",
+    "brainpoolp256r1": "brainpoolP256r1",
+    "brainpoolp256r1tls13": "brainpoolP256r1tls13",
+    "brainpoolp384r1": "brainpoolP384r1",
+    "brainpoolp384r1tls13": "brainpoolP384r1tls13",
+    "brainpoolp512r1": "brainpoolP512r1",
+    "brainpoolp512r1tls13": "brainpoolP512r1tls13",
+    "gc256a": "GC256A",
+    "gc256b": "GC256B",
+    "gc256c": "GC256C",
+    "gc256d": "GC256D",
+    "gc512a": "GC512A",
+    "gc512b": "GC512B",
+    "gc512c": "GC512C"
+   },
+   "classical": [
+    "brainpoolp256r1",
+    "brainpoolp256r1tls13",
+    "brainpoolp384r1",
+    "brainpoolp384r1tls13",
+    "brainpoolp512r1",
+    "brainpoolp512r1tls13",
+    "curvep256",
+    "curvep384",
+    "curvep521",
+    "curvesm2",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096",
+    "ffdhe6144",
+    "ffdhe8192",
+    "gc256a",
+    "gc256b",
+    "gc256c",
+    "gc256d",
+    "gc512a",
+    "gc512b",
+    "gc512c",
+    "p256",
+    "p384",
+    "p521",
+    "prime256v1",
+    "secp160k1",
+    "secp160r1",
+    "secp160r2",
+    "secp192k1",
+    "secp192r1",
+    "secp224k1",
+    "secp224r1",
+    "secp256k1",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "sect163k1",
+    "sect163r1",
+    "sect163r2",
+    "sect193r1",
+    "sect193r2",
+    "sect233k1",
+    "sect233r1",
+    "sect239k1",
+    "sect283k1",
+    "sect283r1",
+    "sect409k1",
+    "sect409r1",
+    "sect571k1",
+    "sect571r1",
+    "x25519",
+    "x448"
+   ]
+  },
   "not_algorithms": [
    "private_key",
    "public_key_encryption",

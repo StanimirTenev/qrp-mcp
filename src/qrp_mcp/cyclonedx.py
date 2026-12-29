@@ -51,9 +51,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from . import baseline as baseline_mod, confidence, implied, oids, remediation, subject, symuse
+from . import baseline as baseline_mod, confidence, implied, oids, preproc, remediation, subject, symuse
 from .classifier import SIZED_FAMILIES, classical_status
-from .assets import TLS_SETTING_NOTE
+from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import PQ_OPERATION_FAMILIES, SOURCE_EXTENSIONS, in_test_code
 from .classifier import known_algorithms
 from . import pathname
@@ -498,6 +498,15 @@ def _timestamp(coverage: dict[str, Any]) -> tuple[str | None, str]:
                   "not set, so nothing but the clock could give one")
 
 
+def _occurrence(item: dict[str, Any], context: str | None = None) -> dict[str, Any]:
+    """One row as an occurrence. The context is the matched line when the scan kept it (a
+    'trimmed' scan does not), otherwise what the rule looks for -- prefixed with the kind of
+    evidence when it is not code. `_row` is the row itself: `_confidence_properties` reads each
+    occurrence's properties from it, and `build` takes it out (row 1043)."""
+    return {"location": item["path"], "line": item["line"],
+            "additionalContext": _context(item, context), "_row": item}
+
+
 def _occurrences(located: list[dict[str, Any]], family: str,
                  family_of: dict[str, str]) -> list[dict[str, Any]]:
     """Where a family was found. The detector names what it matched ("PPK"); the
@@ -505,33 +514,36 @@ def _occurrences(located: list[dict[str, Any]], family: str,
     through the findings' own raw_value -> family pairs rather than by string
     equality, which silently dropped every PPK location."""
     return [
-        {
-            "location": item["path"],
-            "line": item["line"],
-            # The matched line when the scan kept it (a 'trimmed' scan does not),
-            # otherwise what the rule looks for -- prefixed with the kind of evidence
-            # when it is not code.
-            "additionalContext": _context(item),
-        }
+        _occurrence(item)
         for item in located
         if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
-        and item.get("evidence_kind") != "comment"
+        and item.get("evidence_kind") not in _NOT_A_USE
     ]
 
 
-def _named_not_used(located: list[dict[str, Any]], family: str,
-                    family_of: dict[str, str]) -> list[dict[str, Any]]:
+def _named_not_used(located: list[dict[str, Any]], family: str, family_of: dict[str, str],
+                    variant: str | None = None) -> list[dict[str, Any]]:
     """Row 977: where the family is named and not used -- a comment, a sentence or log message in a
-    string, a key file's name in a string, another scanner's rule. Until 0.60.0 these were
+    string, a key file's name in a string, another scanner's rule -- or taken out (row 1030: `#undef
+    LIBSSH2_ED25519`). Until 0.60.0 these were
     occurrences tagged `[comment]`, and a consumer counting occurrences (BF-CBOM's normalizer)
-    counted each as a use. Kept here, named, outside `evidence.occurrences`."""
+    counted each as a use. Kept here, named, outside `evidence.occurrences`.
+
+    On the component of one variant, a row that names the family or another variant says which
+    in `names` (row 1043)."""
+    def named(item: dict[str, Any]) -> str | None:
+        said = _parameter(item)
+        return said[0] if said else None
+
     return [{"location": item["path"], "line": item["line"],
-             "rule": item.get("not_a_use_rule") or "comment",
+             "rule": item.get("not_a_use_rule") or item["evidence_kind"],
              "context": item.get("excerpt") or item.get("description", ""),
-             **({"operation": item["operation"]} if item.get("operation") else {})}
+             **({"operation": item["operation"]} if item.get("operation") else {}),
+             **({"names": f"{family}-{named(item)}" if named(item) else family}
+                if variant is not None and named(item) != variant else {})}
             for item in located
             if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
-            and item.get("evidence_kind") == "comment"]
+            and item.get("evidence_kind") in _NOT_A_USE]
 
 
 def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -550,146 +562,76 @@ def _parameter(item: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     return None
 
 
-def _reached_properties(components: list[dict[str, Any]], scan_result: dict[str, Any]) -> None:
+def _reached_properties(components: list[dict[str, Any]]) -> None:
     """Row 554: `qrp:reached_from` on a component whose occurrences other files read import and
     call, as {"path:line": [the places]} (an occurrence carries no properties of its own)."""
-    reached = {(i["path"], i["line"]): i["reached_from"]
-               for i in scan_result["evidence"].get("source_code") or []
-               if isinstance(i, dict) and i.get("reached_from")}
-    if not reached:
-        return
     for component in components:
-        found = {f"{o['location']}:{o['line']}": reached[(o["location"], o["line"])]
+        found = {f"{o['location']}:{o['line']}": o["_row"]["reached_from"]
                  for o in component.get("evidence", {}).get("occurrences") or []
-                 if (o.get("location"), o.get("line")) in reached}
+                 if o["_row"].get("reached_from")}
         if found:
             component.setdefault("properties", []).append(
                 {"name": f"{NS}reached_from", "value": json.dumps(found, ensure_ascii=False)})
 
 
-def _confidence_properties(components: list[dict[str, Any]], scan_result: dict[str, Any],
-                           family_of: dict[str, str],
+def _confidence_properties(components: list[dict[str, Any]],
                            family_by_ref: dict[str, str] | None = None) -> None:
     """`qrp:confidence` on every component with occurrences (release E): a JSON array with
     one level per occurrence, in the order of `evidence.occurrences`. CycloneDX 1.6 gives an
     occurrence no properties (`additionalProperties: false`), so the component carries them.
-    An occurrence takes the level of the evidence row of the component's own family on that
-    file:line; where none names it (a protocol, a key block), of the rows there; the highest
-    when several do."""
-    at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # How each occurrence was found (call, declaration, import, reference, default, or the
-    # basis of an asset): in the scan JSON and, until 0.38.0, not in the CBOM (row 149).
-    kinds_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # The role an RSA or EC line shows (row 184) and where ML-KEM stands in a configured
-    # order (row 185): in the scan JSON and, until 0.39.0, not in the CBOM.
-    roles_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 480: the call on the key (sign, verify, encrypt, decrypt), beside the role.
-    operations_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 484: a curve that is a default, not written in the file (Android Keystore).
-    curve_basis_at: dict[tuple[str, int], str] = {}
-    # Row 495: the key an RSA key wraps on this line.
-    wraps_at: dict[tuple[str, int], dict[str, Any]] = {}
-    orders_at: dict[tuple[str, int], list[tuple[str, str]]] = {}
-    # Row 991: the preprocessor state of a row and its deciding directive (row 910).
-    states_at: dict[tuple[str, int], list[tuple[str, str, Any]]] = {}
-    for items in scan_result["evidence"].values():
-        for item in items:
-            if isinstance(item, dict) and "line" in item:
-                name = baseline_mod.family(item)
-                if item.get("role") in ("signature", "key_establishment", "undetermined"):
-                    roles_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["role"]))
-                # Row 494: and a post-quantum KEM's or signature's keygen, encapsulate, decapsulate.
-                if item.get("operation") in ("sign", "verify", "encrypt", "decrypt", "keygen",
-                                             "encapsulate", "decapsulate"):
-                    operations_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["operation"]))
-                if item.get("curve_basis"):
-                    curve_basis_at[(item["path"], item["line"])] = item["curve_basis"]
-                if isinstance(item.get("wraps"), dict) and family_of.get(name, name) == "RSA":
-                    wraps_at[(item["path"], item["line"])] = item["wraps"]
-                if item.get("build_state"):
-                    states_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["build_state"], item.get("build_gate")))
-                if item.get("order"):
-                    orders_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), _order_text(item["order"])))
-                kind = item.get("evidence_kind") or item.get("basis")
-                if kind:
-                    kinds_at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), str(kind)))
-                if item.get("confidence"):
-                    at.setdefault((item["path"], item["line"]), []).append(
-                        (family_of.get(name, name), item["confidence"]))
+
+    Each entry is read from the occurrence's own row (`_row`), never from another row of the
+    same line (row 1043: `ML-KEM-768` called beside a variable named `mlkem1024_key`)."""
     for component in components:
-        occurrences = component.get("evidence", {}).get("occurrences") or []
-        if not occurrences:
+        rows = [o["_row"] for o in component.get("evidence", {}).get("occurrences") or []]
+        if not rows:
             continue
-        levels, kinds = [], []
         own = (family_by_ref or {}).get(component["bom-ref"], component["name"])
-        # Each file:line graded once: occurrences sharing a line (200 000 requirements on one
-        # setup.py line) made this quadratic (third review of 0.50.0, 18.11).
-        graded: dict[tuple[str, Any], tuple[str, str]] = {}
-        for o in occurrences:
-            where = (o["location"], o.get("line"))
-            if where not in graded:
-                rows = at.get(where, [])
-                mine = [lv for name, lv in rows if name == own] or [lv for _, lv in rows]
-                said = kinds_at.get(where, [])
-                mine_kinds = sorted({k for name, k in said if name == own} or {k for _, k in said})
-                graded[where] = (min(mine, key=confidence.LEVELS.index) if mine else "unknown",
-                                 "+".join(mine_kinds) or "not graded")
-            levels.append(graded[where][0])
-            kinds.append(graded[where][1])
-        component.setdefault("properties", []).append(
-            {"name": f"{NS}confidence", "value": json.dumps(levels)})
-        component["properties"].append({"name": f"{NS}evidence_kind", "value": json.dumps(kinds)})
-        # One role per occurrence, only on a component of a family whose role a line can
-        # show (RSA, EC); an occurrence whose line showed none is "not read".
+        properties = component.setdefault("properties", [])
+
+        def say(name: str, values: list[Any], **how: Any) -> None:
+            properties.append({"name": f"{NS}{name}", "value": json.dumps(values, **how)})
+
+        said = [_said_of_place(r) for r in rows]
+        say("confidence", [r.get("confidence") or "unknown" for r in rows])
+        # How it was found: call, declaration, import, reference, default, or the basis of an
+        # asset (row 149).
+        say("evidence_kind", [str(x.get("evidence_kind") or "not graded") for x in said])
+        say("occurrence_evidence", said, ensure_ascii=False)       # row 1030
+        # The role an RSA or EC line shows (row 184), only on a component of a family whose role
+        # a line can show; an occurrence whose line showed none is "not read".
         if own in remediation.ROLE_FAMILIES:
-            roles = []
-            for o in occurrences:
-                said = sorted({r for name, r in roles_at.get((o["location"], o.get("line")), [])
-                               if name == own})
-                roles.append("+".join(said) or "not read")
-            component["properties"].append({"name": f"{NS}role", "value": json.dumps(roles)})
+            say("role", [r["role"] if r.get("role") in ("signature", "key_establishment",
+                                                        "undetermined") else "not read"
+                         for r in rows])
+        # Row 480: the call on the key; row 494: and a post-quantum KEM's or signature's.
         if own in remediation.OPERATION_FAMILIES or own in PQ_OPERATION_FAMILIES:
-            ops = ["+".join(sorted({op for name, op in operations_at.get(
-                (o["location"], o.get("line")), []) if name == own})) or "not read"
-                   for o in occurrences]
-            component["properties"].append({"name": f"{NS}operation", "value": json.dumps(ops)})
-        if own == "RSA" and any((o["location"], o.get("line")) in wraps_at
-                                for o in occurrences):
-            component["properties"].append({"name": f"{NS}wraps", "value": json.dumps(
-                [wraps_at.get((o["location"], o.get("line"))) for o in occurrences],
-                ensure_ascii=False)})
-        if any((o["location"], o.get("line")) in curve_basis_at for o in occurrences):
-            component["properties"].append({"name": f"{NS}curve_basis", "value": json.dumps(
-                [curve_basis_at.get((o["location"], o.get("line")), "read from the file")
-                 for o in occurrences])})
-        # Row 991: one state per occurrence, its own family's row first, where any is not
-        # active; "not evaluated" for a row in no file the preprocessor pass reads.
-        states, gates = [], []
-        for o in occurrences:
-            said = states_at.get((o["location"], o.get("line")), [])
-            mine = [s for s in said if s[0] == own] or said
-            states.append(mine[0][1] if mine else "not evaluated")
-            gates.append(mine[0][2] if mine else None)
+            say("operation", [r["operation"] if r.get("operation") in _OPERATIONS else "not read"
+                              for r in rows])
+        # Row 495: the key an RSA key wraps on this line.
+        if own == "RSA" and any(isinstance(r.get("wraps"), dict) for r in rows):
+            say("wraps", [r["wraps"] if isinstance(r.get("wraps"), dict) else None for r in rows],
+                ensure_ascii=False)
+        # Row 484: a curve that is a default, not written in the file (Android Keystore).
+        if any(r.get("curve_basis") for r in rows):
+            say("curve_basis", [r.get("curve_basis") or "read from the file" for r in rows])
+        # Row 991: one state per occurrence where any is not active; "not evaluated" for a row in
+        # no file the preprocessor pass reads.
+        states = [r.get("build_state") or "not evaluated" for r in rows]
         if any(s not in ("active", "not evaluated") for s in states):
-            component["properties"].append({"name": f"{NS}build_state", "value": json.dumps(states)})
+            say("build_state", states)
+            gates = [r.get("build_gate") for r in rows]
             if any(gates):
-                component["properties"].append({"name": f"{NS}build_gate",
-                                                "value": json.dumps(gates, ensure_ascii=False)})
+                say("build_gate", gates, ensure_ascii=False)
+        # Where ML-KEM stands in a configured order (row 185).
         if own == "ML-KEM":
-            orders = []
-            for o in occurrences:
-                said = [t for name, t in orders_at.get((o["location"], o.get("line")), [])
-                        if name == own]
-                orders.append(said[0] if said else
-                              "seen in code only, or in a list this scan does not read as an "
-                              "order: whether it is negotiated is not established")
-            component["properties"].append({"name": f"{NS}negotiation",
-                                            "value": json.dumps(orders)})
+            say("negotiation", [_order_text(r["order"]) if r.get("order") else
+                                "seen in code only, or in a list this scan does not read as an "
+                                "order: whether it is negotiated is not established"
+                                for r in rows])
+
+
+_OPERATIONS = ("sign", "verify", "encrypt", "decrypt", "keygen", "encapsulate", "decapsulate")
 
 
 def _order_text(order: dict[str, Any]) -> str:
@@ -701,9 +643,8 @@ def _order_text(order: dict[str, Any]) -> str:
             f"(first: {order['first']}); {order['note']}")
 
 
-def _scope(located: list[dict[str, Any]], family: str,
-           family_of: dict[str, str]) -> str | None:
-    """`excluded` when every sighting of this family is test code, otherwise nothing.
+def _scope(component: dict[str, Any], rows: list[dict[str, Any]]) -> None:
+    """`excluded` when every place of the component is test code, otherwise nothing.
 
     The schema has carried this since 1.6 and says it verbatim: "Components that are
     excluded provide the ability to document component usage for test and other
@@ -714,54 +655,62 @@ def _scope(located: list[dict[str, Any]], family: str,
     other tools for. The marker stays, because the two say different things: `scope` is
     a property of the component, the marker is a property of one sighting, and a family
     that runs in production and also appears in a fixture needs both facts.
-    
+
     Nothing is emitted for the mixed case: the schema's default is already `required`,
     and writing it out would claim a judgement where the default carries it.
     """
-    mine = [item for item in located
-            if family_of.get(item.get("algorithm"), item.get("algorithm")) == family]
-    if not mine:
-        return None
-    return "excluded" if all(item.get("in_test_code") for item in mine) else None
+    if rows and all(row.get("in_test_code") for row in rows):
+        component["scope"] = "excluded"
 
 
-# Evidence kinds that are NOT the code doing the thing. `scan_repo` already grades
-# every match and keeps these out of the inventory; the exported document dropped the
-# grade, so a sentence about certificates arrived at an auditor looking exactly like a
-# signature. Measured on certbot 2026-09-26: 78 of 389 source findings (20%) are
-# comment evidence, and all 78 travelled unmarked.
+# What an occurrence says of its place (row 1030). Each line: a field of the evidence row, the tag it
+# puts before `additionalContext`, and the values that put it (None: any). Every field a row has goes
+# into `qrp:occurrence_evidence`, tag or not. A NEW FIELD OF A FINDING IS ONE LINE HERE, and
+# tools/export_pki.py takes the table to the Rust writer.
 #
-# The schema has no field for it, so it is named in `additionalContext` for the same
-# reason classification and the PQC family travel as properties: named, not silently
-# dropped. A reader who filters on `[comment]` gets the inventory the scan itself used.
-#
-# ⚠️ `ban` is deliberately NOT here. A banned algorithm never becomes a component at
-# all -- `!RC4` in a cipher list is excluded upstream, not marked downstream -- so a
-# branch for it would be a line that can never run. Measured, not assumed: a fixture
-# whose only mention of RC4 is `!RC4` produces no RC4 component.
-#
-# Row 470 (QCI CBOM-Benchmark 2.6.6): a name is not a use either. `qrp:evidence_kind` is a
-# list on the component, which no consumer filters an occurrence by. An identifier row (`mlkem_key`, `RSAUtil`) is now
-# tagged on the occurrence as a comment is: `[identifier]`. (`named_but_not_used` is a list of
-# families in the scan result, never an occurrence's kind, so it has no tag here.)
-_NOT_CODE = {"comment", "identifier"}
+# The tags are for the values that are not the code doing the thing, so a reader who sees only the
+# occurrence can tell: an occurrence without a tag is plain code in plain code. Measured on certbot
+# 2026-09-26: 78 of 389 source findings (20%) were comment evidence and travelled unmarked. A row that
+# is no use at all (`comment`, `ban`: _NOT_A_USE) is not an occurrence but in `qrp:named_not_used`.
+_OCCURRENCE_FIELDS: tuple[tuple[str, str | None, tuple[str, ...] | None], ...] = (
+    ("evidence_kind", "[{}]", ("comment", "identifier")),          # row 470
+    ("not_a_use_rule", None, None),
+    ("build_state", "[build: {}]", ("off", "conditional")),        # row 910
+    # Rows 851, 852, 892. A group's `offered: alone` is no such value.
+    ("offered", "[offered: {}]", tuple(preproc.OFFERED_SHAPES)),
+    ("in_a_template", "[template]", None),
+    ("in_test_code", "[test]", None),
+    ("in_build_output", "[build output]", None),                   # row 780
+    ("provider", None, None),
+    ("possible_algorithms", None, None),                           # row 1025
+    ("verified_after", None, None),                                # row 594
+    ("setting", None, None),
+    ("proposal", None, None),
+    ("ike_group", None, None),
+    ("post_quantum_key_exchange", None, None),
+    ("baseline_state", None, None),
+)
+# A comment, a sentence or a message, and a line that takes the algorithm out (`!RC4`, `#undef`).
+_NOT_A_USE = {"comment", "ban"}
 
 
-def _context(item: dict[str, Any]) -> str:
+def _said_of_place(item: dict[str, Any]) -> dict[str, Any]:
+    """The fields of _OCCURRENCE_FIELDS the row has; how it was found is the basis of an asset."""
+    row = {**item, "evidence_kind": item.get("evidence_kind") or item.get("basis")}
+    return {field: row[field] for field, _, _ in _OCCURRENCE_FIELDS if row.get(field)}
+
+
+def _context(item: dict[str, Any], text: str | None = None) -> str:
     """The matched text, prefixed with what kind of place it sits in.
 
-    Composable, because a mention can be both: a comment inside a test fixture gets
-    `[comment][test]`. Anything that is plain code in plain code gets no prefix, so an
+    Composable, because a place can be both: a name inside a test fixture gets
+    `[identifier][test]`. Anything that is plain code in plain code gets no prefix, so an
     unprefixed occurrence means exactly what it used to mean.
     """
-    text = item.get("excerpt") or item.get("description", "")
-    tags = []
-    if item.get("evidence_kind") in _NOT_CODE:
-        tags.append(f"[{item['evidence_kind']}]")
-    if item.get("in_test_code"):
-        tags.append("[test]")
-    if item.get("in_build_output"):  # row 780
-        tags.append("[build output]")
+    if text is None:
+        text = item.get("excerpt") or item.get("description", "")
+    tags = [tag.format(item[field]) for field, tag, values in _OCCURRENCE_FIELDS
+            if tag and item.get(field) and (values is None or item[field] in values)]
     # The code's own statement that this digest is not a security use (row 147): kept in
     # the inventory, and said where the occurrence is, as the scan result says it.
     if item.get("role") == "non_security_use":
@@ -816,13 +765,13 @@ def _certificate_components(located: list[dict[str, Any]],
     says whether it has expired, which would make the document a function of the clock."""
     certs: dict[str, list[dict[str, Any]]] = {}
     for item in located:
-        if item.get("certificate") and item.get("evidence_kind") not in {"comment", "ban"}:
+        if item.get("certificate") and item.get("evidence_kind") not in _NOT_A_USE:
             certs.setdefault(item["certificate"]["sha256"], []).append(item)
 
     def algorithm_ref(family: str | None, detail: Any = None) -> str | None:
-        """The family's component, or where it has none (release 3d) the component of the
-        parameter set, curve or size the key has."""
-        for name in (family, f"{family}-{detail}" if family and detail else None):
+        """The component of the parameter set, curve or size the key has, which holds this
+        certificate's own row; where there is none, the family's."""
+        for name in (f"{family}-{detail}" if family and detail else None, family):
             if name and _ref("crypto", name) in algorithm_refs:
                 return _ref("crypto", name)
         return None
@@ -875,8 +824,7 @@ def _certificate_components(located: list[dict[str, Any]],
         for row in rows:
             if (row["path"], row["line"]) not in seen:
                 seen.add((row["path"], row["line"]))
-                occurrences.append({"location": row["path"], "line": row["line"],
-                                    "additionalContext": _context(row)})
+                occurrences.append(_occurrence(row))
         component: dict[str, Any] = {
             "type": "cryptographic-asset",
             "bom-ref": f"certificate:{digest}",
@@ -910,21 +858,127 @@ def _certificate_components(located: list[dict[str, Any]],
             ],
             "evidence": {"occurrences": occurrences},
         }
-        if all(r.get("in_test_code") for r in rows):
-            component["scope"] = "excluded"
+        _scope(component, rows)
         if nested:
             component["components"] = [nested]
         out.append(component)
     return out
 
 
-# What a family's own component says that its parameter-set components do not (release 3d).
-_CARRIED = {f"{NS}{k}" for k in ("providers", "provider_validation", "provider_pins",
-                                 "provider_configuration", "not_negotiable_by", "not_enabled",
-                                 "build_states", "not_built_by_default",
-                                 "fallback_beside_hybrid", "standalone_pqc", "identifier_only",
-                                 "verified_after_only", "classification_if_used",
-                                 "named_without_a_call")}
+def _finding_properties(finding: dict[str, Any]) -> list[dict[str, str]]:
+    """What a finding says beyond its classification, as properties."""
+    out: list[dict[str, str]] = []
+    # Row 183: present in the files, compiled only under a build switch nothing turns on.
+    if finding.get("not_enabled"):
+        out.append({"name": f"{NS}not_enabled",
+                    "value": finding["not_enabled"]["basis"]})
+    # Row 991: the family's rows by preprocessor state (row 910), and why it is not counted.
+    if finding.get("build_states"):
+        out.append({"name": f"{NS}build_states",
+                    "value": json.dumps(finding["build_states"])})
+    if finding.get("not_built_by_default"):
+        out.append({"name": f"{NS}not_built_by_default",
+                    "value": finding["not_built_by_default"]})
+    # Batch 0.59.0: only constants, declarations and the like name it: available, not counted.
+    if finding.get("available_not_ready"):
+        out.append({"name": f"{NS}available_not_ready", "value": finding["available_not_ready"]})
+    # Row 463: every use is a name this file defines (`mlkem_key`, `kyber_exchange`) or
+    # another identifier row: the summary does not count it, and the component says so.
+    if finding.get("identifier_only"):
+        out.append({"name": f"{NS}identifier_only", "value": "true"})
+    # Row 690: named in Python only by uncalled imports and type annotations: not counted.
+    if finding.get("named_without_a_call"):
+        out.append({"name": f"{NS}named_without_a_call", "value": "true"})
+    # Row 594: every row is a decode a verification follows -- low, and not counted.
+    if finding.get("verified_after_only"):
+        out.append({"name": f"{NS}verified_after_only", "value": "true"})
+    if finding.get("classification_if_used"):
+        out.append({"name": f"{NS}classification_if_used",
+                    "value": finding["classification_if_used"]})
+    # The modules the evidence names, one JSON array like every other list here.
+    # Not `certificationLevel`: that field states a validation, and nothing in a
+    # file establishes one. Not `implementationPlatform`: that is a CPU.
+    if finding.get("providers"):
+        out.append({
+            "name": f"{NS}providers",
+            "value": json.dumps(finding["providers"], ensure_ascii=False)})
+        out.append({
+            "name": f"{NS}provider_validation", "value": PROVIDER_VALIDATION})
+    # The version a manifest pins for the provider, and where an openssl.cnf
+    # activates the FIPS provider -- both read from files, neither a validation.
+    if finding.get("provider_pins"):
+        out.append({
+            "name": f"{NS}provider_pins",
+            "value": json.dumps(finding["provider_pins"], ensure_ascii=False)})
+    if finding.get("fips_provider_configured_in"):
+        out.append({
+            "name": f"{NS}provider_configuration",
+            "value": ("FIPS provider activated in "
+                      + ", ".join(finding["fips_provider_configured_in"])
+                      + "; whether the process running this code loads that "
+                        "configuration is not in the files")})
+    # A pinned image that cannot negotiate the group at every place it is used: the
+    # scan's summary does not count it as ready, and the component says why.
+    if finding.get("not_negotiable_by"):
+        out.append({
+            "name": f"{NS}not_negotiable_by",
+            "value": json.dumps(finding["not_negotiable_by"], ensure_ascii=False)})
+    # Offered alone beside a hybrid on the same line: its classical fallback (row 99).
+    if finding.get("fallback_beside_hybrid"):
+        out.append({
+            "name": f"{NS}fallback_beside_hybrid",
+            "value": json.dumps(finding["fallback_beside_hybrid"], ensure_ascii=False)})
+    # ML-KEM with no classical half at these places (row 555).
+    if finding.get("standalone_pqc"):
+        out.append({
+            "name": f"{NS}standalone_pqc",
+            "value": json.dumps(finding["standalone_pqc"], ensure_ascii=False)})
+    return out
+
+
+# What a finding reads from its rows: a provider, a place, a use. A variant (a parameter set,
+# curve or key size) says these from its own rows only (row 1043); what is left is said of the
+# family as a whole and is true of each variant.
+_FROM_ROWS = {"build_states", "providers", "provider_pins", "fips_provider_configured_in",
+              "not_negotiable_by", "fallback_beside_hybrid", "standalone_pqc"}
+
+
+def _of_rows(finding: dict[str, Any], rows: list[dict[str, Any]],
+             scan_result: dict[str, Any]) -> dict[str, Any]:
+    """The finding as these rows alone say it."""
+    out = {k: v for k, v in finding.items() if k not in _FROM_ROWS}
+    places = {f"{r['path']}:{r['line']}" for r in rows}
+    used = [r for r in rows if r.get("evidence_kind") not in _NOT_A_USE]
+    states = {"active": 0, "conditional": 0, "off": 0}
+    for r in used:
+        states[r.get("build_state", "active")] += 1
+    pins: dict[str, set[str]] = {}
+    for r in rows:
+        if r.get("provider_pin"):
+            pins.setdefault(r["provider"], set()).add(
+                f"{r['provider_pin']['version']} ({r['provider_pin']['pinned_in']})")
+    images = {f"{s['image']} ({s['path']}:{s['line']})"
+              for s in scan_result["evidence"].get("library_support") or []
+              if s.get("not_negotiable") and places & set(s.get("group_places") or [])}
+    own = {
+        "build_states": states if states["conditional"] or states["off"] else None,
+        "providers": sorted({r["provider"] for r in rows if r.get("provider")}),
+        "provider_pins": {name: min(said) for name, said in sorted(pins.items())
+                          if len(said) == 1},
+        "fips_provider_configured_in": [
+            p for p in finding.get("fips_provider_configured_in") or []
+            if any(p in (r.get("fips_provider_configured_in") or []) for r in rows)],
+        "not_negotiable_by": sorted(images) if finding.get("not_negotiable_by") else None,
+        "fallback_beside_hybrid": [p for p in finding.get("fallback_beside_hybrid") or []
+                                   if p in places],
+        "standalone_pqc": sorted({f"{r['path']}:{r['line']}" for r in rows
+                                  if r.get("standalone_pqc")}),
+        "identifier_only": bool(used) and all(r.get("evidence_kind") == "identifier"
+                                              for r in used),
+        "verified_after_only": bool(used) and all(r.get("verified_after") for r in used),
+    }
+    out.update({k: v for k, v in own.items() if v})
+    return out
 
 
 # The order of a named curve's base point, in bits: SEC 2 v2.0 section 2 (secp*), FIPS 186-4
@@ -969,7 +1023,8 @@ def _size_and_status(family: str, finding: dict[str, Any], sizes: list[int],
 
 def _parameter_components(family: str, finding: dict[str, Any],
                           by_parameter: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]],
-                          family_by_ref: dict[str, str]) -> list[dict[str, Any]]:
+                          family_by_ref: dict[str, str],
+                          scan_result: dict[str, Any], beside: bool) -> list[dict[str, Any]]:
     """One algorithm component per (family, parameter set / curve / key size) the occurrences
     name: RSA-2048 apart from RSA-3072, ECDSA-P-256 apart from ECDSA-P-384 (release 3b, M4c;
     CISA M-23-02 item 4 asks for the key length of each asset). `parameterSetIdentifier` is the
@@ -1005,16 +1060,18 @@ def _parameter_components(family: str, finding: dict[str, Any],
                  "value": "true" if finding["quantum_vulnerable"] else "false"},
                 {"name": f"{NS}family", "value": family},
             ],
-            "evidence": {"occurrences": [
-                {"location": item["path"], "line": item["line"],
-                 "additionalContext": _context(item)} for item in items]},
+            "evidence": {"occurrences": [_occurrence(item) for item in items]},
         }
         for key in ("pqc_family", "pqc_status"):
             if finding.get(key):
                 component["properties"].append({"name": f"{NS}{key}", "value": finding[key]})
         component["properties"] += _size_and_status(family, finding, sizes, fields.get("curve"))
-        if all(item.get("in_test_code") for item in items):
-            component["scope"] = "excluded"
+        said = _of_rows(finding, items, scan_result)
+        if beside:       # the family's own component is written, and counts the states of all
+            said.pop("build_states", None)
+            said.pop("not_built_by_default", None)
+        component["properties"] += _finding_properties(said)
+        _scope(component, items)
         family_by_ref[component["bom-ref"]] = family
         out.append(component)
     return out
@@ -1085,9 +1142,10 @@ def _key_components(scan_result: dict[str, Any], components: list[dict[str, Any]
             "cryptoProperties": {"assetType": "related-crypto-material",
                                  "relatedCryptoMaterialProperties": rcm},
             "evidence": {"occurrences": [
-                {"location": k["path"], "line": k["line"],
-                 "additionalContext": k.get("excerpt") or k.get("description", "")}]},
+                _occurrence({"basis": "key_material", **k},
+                            k.get("excerpt") or k.get("description", ""))]},
         }
+        _scope(component, [k])
         if properties:
             component["properties"] = properties
         out.append(component)
@@ -1103,6 +1161,34 @@ _TLS_HYBRIDS = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
                 "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00", "curveSM2MLKEM768",
                 # Row 711 (detectors.HYBRIDS).
                 "SecP256r1MLKEM512", "MLKEM512X25519", "MLKEM1024X448"}
+
+
+# Rows 1027, 1028: what a protocol supports, as the PKI Consortium's profile reads it: "Services and
+# other protocols have no `cipherSuites`. They declare the supported sets as repeated properties
+# `pkic:profile:keyExchangeSupported` and `pkic:profile:authenticationSupported`" (pkic/cbom at
+# 216dc19e, docs/methodology/mapping-cyclonedx-spdx.md, "Supported and in use").
+def _supported(protocol: dict[str, Any], what: str, names: list[str]) -> None:
+    protocol["properties"] += [{"name": f"pkic:profile:{what}Supported", "value": name}
+                               for name in dict.fromkeys(names)]
+
+
+# IANA, TLS Supported Groups (tls-parameters-8, updated 2026-12-23): the registry's spelling of the
+# groups of assets.CLASSICAL_GROUPS where it is not the lower-cased one, and other names of its curves
+# (SEC 2 / FIPS 186-4; Go's CurveP256).
+_IANA_GROUPS = {
+    **{f"{prefix}{bits}": f"secp{bits}r1" for prefix in ("p", "curvep") for bits in (256, 384, 521)},
+    "prime256v1": "secp256r1", "curvesm2": "curveSM2",
+    **{f"brainpoolp{bits}r1{tls13}": f"brainpoolP{bits}r1{tls13}"
+       for bits in (256, 384, 512) for tls13 in ("", "tls13")},
+    **{f"gc{n}": f"GC{n.upper()}" for n in ("256a", "256b", "256c", "256d", "512a", "512b", "512c")},
+}
+
+
+def _iana_group(written: str) -> str:
+    """A classical TLS group by its IANA name; as written where the registry has none."""
+    constant = GROUP_CONSTANT.fullmatch(written)
+    key = (constant.group(1) if constant else written).lower().replace("-", "").replace("_", "")
+    return _IANA_GROUPS.get(key) or (key if key in CLASSICAL_GROUPS else written)
 
 
 def _tls_links(scan_result: dict[str, Any], hybrid_built) -> dict[str, dict[str, Any]]:
@@ -1184,8 +1270,8 @@ def _said_by_name(fixed: dict[str, Any] | None, asset: dict[str, Any]) -> list[d
     return out
 
 
-def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
-                        held: set[str]) -> list[dict[str, Any]]:
+def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any], str]],
+                        held: dict[str, str]) -> list[dict[str, Any]]:
     """Row 1012: link each policy to the algorithms it fixes, and return the components of those
     the document does not already hold from the scan's own evidence. They are no finding: they
     have no occurrence, no classification, and stay out of `compositions`.
@@ -1204,7 +1290,7 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
                 seen.append(value)
         return _ref("implied", name)
 
-    for protocol, fixed in named:
+    for protocol, fixed, kind in named:
         refs = {a: ref(a, protocol["name"], fixed["source"]) for a in fixed["algorithms"]}
         pp = protocol["cryptoProperties"]["protocolProperties"]
         suites = [{"name": s, "algorithms": list(dict.fromkeys(
@@ -1216,33 +1302,71 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
         if rest or not suites:
             suites.append({"name": protocol["name"], "algorithms": rest})
         pp["cipherSuites"] = suites
+
+        # Row 1028: the same as the profile's properties, by the names of the components linked to.
+        # Of a TLS policy only its hybrid groups: ECDHE is no group, and the certificate decides who
+        # signs. An OPC UA policy without a key agreement unit has one for RSA encryption
+        # (opcua.UNITS); `pke` is no key exchange for the profile's tools, so it is said here.
+        def names(*primitives: str) -> list[str]:
+            return [held.get(refs[a], a) for a in fixed["algorithms"]
+                    if implied.ALGORITHMS[a]["primitive"] in primitives]
+
+        if kind == "tls":
+            _supported(protocol, "keyExchange", names("kem"))
+            continue
+        _supported(protocol, "keyExchange",
+                   names("key-agree", "kem") or (names("pke") if kind == "opcua" else []))
+        _supported(protocol, "authentication", names("signature"))
     return [implied.component(name, _ref("implied", name), policies, sources,
                               lambda k, v: {"name": f"{NS}{k}", "value": v})
             for name, (policies, sources) in sorted(by.items())]
 
 
 def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, Any]],
-                    family_by_ref: dict[str, str], in_use_at: set[tuple]) -> None:
+                    family_by_ref: dict[str, str], in_use_at: dict[tuple, dict[str, Any]],
+                    offered_as: dict[str, str], halves: dict[str, list[str]]) -> None:
     """Row 1012: an SSH or IKE row links to the algorithm components the scan found in use on the
     row's own lines (`KexAlgorithms ...`, a key line, the first post-quantum proposal). In
-    `cipherSuites`, as in `_implied_components`: the lines say what is offered."""
-    at: dict[tuple, list[str]] = {}
+    `cipherSuites`, as in `_implied_components`: the lines say what is offered. Row 1028: and in the
+    profile's two properties, a key exchange once, by the name the line offers it under -- not the
+    families and halves the scan reads in that name as well. An EC row is the key or the curve of
+    the algorithm beside it, so it is named only where nothing else is."""
+    at: dict[tuple, list[tuple[str, str | None]]] = {}
     for c in components:
         if (c.get("cryptoProperties") or {}).get("assetType") != "algorithm":
             continue
         family = family_by_ref.get(c["bom-ref"])
         for o in c.get("evidence", {}).get("occurrences", []):
             if family is None or (o["location"], o["line"], family) in in_use_at:
-                at.setdefault((o["location"], o["line"]), []).append(c["bom-ref"])
+                at.setdefault((o["location"], o["line"]), []).append(
+                    (c["bom-ref"], o.get("_row", {}).get("role")))
+    by_ref = {c["bom-ref"]: c for c in components}
     for protocol in protocols:
-        refs = sorted({r for o in protocol["evidence"]["occurrences"]
-                       for r in at.get((o["location"], o["line"]), [])})
+        found = [x for o in protocol["evidence"]["occurrences"]
+                 for x in at.get((o["location"], o["line"]), [])]
+        refs = sorted({r for r, _ in found})
         if refs:
             protocol["cryptoProperties"]["protocolProperties"]["cipherSuites"] = [
                 {"name": protocol["name"], "algorithms": refs}]
             protocol["properties"].append({"name": f"{NS}linked_by", "value": (
                 "same line: the algorithms found on the lines of these occurrences; what the "
                 "protocol uses besides them is not stated by those lines")})
+        named = [r for r in refs if r in offered_as]
+        parts = {family_by_ref.get(half) for r in named for half in halves.get(r, [])} | {
+            p["value"] for r in named for p in by_ref[r]["properties"] if p["name"] == f"{NS}family"}
+
+        def plain(ref: str, *primitives: str) -> bool:
+            return (ref in family_by_ref and by_ref[ref]["cryptoProperties"]["algorithmProperties"]
+                    ["primitive"] in primitives)
+
+        def names(own: list[str]) -> list[str]:
+            return [offered_as.get(r, by_ref[r]["name"]) for r in
+                    [r for r in own if family_by_ref.get(r) != "EC"] or own]
+
+        _supported(protocol, "keyExchange", names(named + [
+            r for r in refs if plain(r, "key-agree", "kem") and family_by_ref[r] not in parts]))
+        _supported(protocol, "authentication", names(
+            [r for r in refs if plain(r, "signature") or (r, "signature") in found]))
 
 
 # The modes CycloneDX 1.6 has a word for (algorithmProperties.mode).
@@ -1347,7 +1471,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     signed_unsized: set[str] = set()
     for item in located:
         cert = item.get("certificate")
-        if cert and item.get("evidence_kind") not in {"comment", "ban"}:
+        if cert and item.get("evidence_kind") not in _NOT_A_USE:
             signers = cert["signature_algorithm"]["families"]
             if signers and not (cert.get("self_signature_verified")
                                 and not cert["public_key"].get("composite")):
@@ -1360,7 +1484,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         # The sightings the inventory itself uses: a comment or a ban cannot set a field.
         in_use = [item for item in located
                   if family_of.get(item.get("algorithm"), item.get("algorithm")) == family
-                  and item.get("evidence_kind") not in {"comment", "ban"}]
+                  and item.get("evidence_kind") not in _NOT_A_USE]
         # M4c (release 3b): one component per parameter set, curve or key size an occurrence
         # names, each with its own occurrences; the family's own component keeps the rest.
         by_parameter: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]] = {}
@@ -1421,82 +1545,40 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             if finding.get(key):
                 component["properties"].append({"name": f"{NS}{key}", "value": finding[key]})
         component["properties"] += _size_and_status(family, finding, family_sizes)
-        # Row 183: present in the files, compiled only under a build switch nothing turns on.
-        if finding.get("not_enabled"):
-            component["properties"].append({"name": f"{NS}not_enabled",
-                                            "value": finding["not_enabled"]["basis"]})
-        # Row 991: the family's rows by preprocessor state (row 910), and why it is not counted.
-        if finding.get("build_states"):
-            component["properties"].append({"name": f"{NS}build_states",
-                                            "value": json.dumps(finding["build_states"])})
-        if finding.get("not_built_by_default"):
-            component["properties"].append({"name": f"{NS}not_built_by_default",
-                                            "value": finding["not_built_by_default"]})
-        # Row 463: every use is a name this file defines (`mlkem_key`, `kyber_exchange`) or
-        # another identifier row: the summary does not count it, and the component says so.
-        if finding.get("identifier_only"):
-            component["properties"].append({"name": f"{NS}identifier_only", "value": "true"})
-        # Row 690: named in Python only by uncalled imports and type annotations: not counted.
-        if finding.get("named_without_a_call"):
-            component["properties"].append({"name": f"{NS}named_without_a_call", "value": "true"})
-        # Row 594: every row is a decode a verification follows -- low, and not counted.
-        if finding.get("verified_after_only"):
-            component["properties"].append({"name": f"{NS}verified_after_only", "value": "true"})
-        if finding.get("classification_if_used"):
-            component["properties"].append({"name": f"{NS}classification_if_used",
-                                            "value": finding["classification_if_used"]})
-        # The modules the evidence names, one JSON array like every other list here.
-        # Not `certificationLevel`: that field states a validation, and nothing in a
-        # file establishes one. Not `implementationPlatform`: that is a CPU.
-        if finding.get("providers"):
-            component["properties"].append({
-                "name": f"{NS}providers",
-                "value": json.dumps(finding["providers"], ensure_ascii=False)})
-            component["properties"].append({
-                "name": f"{NS}provider_validation", "value": PROVIDER_VALIDATION})
-        # The version a manifest pins for the provider, and where an openssl.cnf
-        # activates the FIPS provider -- both read from files, neither a validation.
-        if finding.get("provider_pins"):
-            component["properties"].append({
-                "name": f"{NS}provider_pins",
-                "value": json.dumps(finding["provider_pins"], ensure_ascii=False)})
-        if finding.get("fips_provider_configured_in"):
-            component["properties"].append({
-                "name": f"{NS}provider_configuration",
-                "value": ("FIPS provider activated in "
-                          + ", ".join(finding["fips_provider_configured_in"])
-                          + "; whether the process running this code loads that "
-                            "configuration is not in the files")})
-        # A pinned image that cannot negotiate the group at every place it is used: the
-        # scan's summary does not count it as ready, and the component says why.
-        if finding.get("not_negotiable_by"):
-            component["properties"].append({
-                "name": f"{NS}not_negotiable_by",
-                "value": json.dumps(finding["not_negotiable_by"], ensure_ascii=False)})
-        # Offered alone beside a hybrid on the same line: its classical fallback (row 99).
-        if finding.get("fallback_beside_hybrid"):
-            component["properties"].append({
-                "name": f"{NS}fallback_beside_hybrid",
-                "value": json.dumps(finding["fallback_beside_hybrid"], ensure_ascii=False)})
-        # ML-KEM with no classical half at these places (row 555).
-        if finding.get("standalone_pqc"):
-            component["properties"].append({
-                "name": f"{NS}standalone_pqc",
-                "value": json.dumps(finding["standalone_pqc"], ensure_ascii=False)})
+        # Row 1043: beside its variants, the family's own component says what the rows left to it
+        # say; the count of states is the family's (row 991), and so is a fallback's place no
+        # variant has.
+        rest = [item for item in located if id(item) not in routed
+                and family_of.get(item.get("algorithm"), item.get("algorithm")) == family]
+        said = finding
+        if by_parameter:
+            said = _of_rows(finding, rest, scan_result)
+            theirs = {f"{i['path']}:{i['line']}" for _, items in by_parameter.values()
+                      for i in items}
+            for key, value in (("build_states", finding.get("build_states")),
+                               ("fallback_beside_hybrid",
+                                [p for p in finding.get("fallback_beside_hybrid") or []
+                                 if p not in theirs])):
+                if value:
+                    said[key] = value
+        component["properties"] += _finding_properties(said)
         occurrences = _occurrences([item for item in located if id(item) not in routed],
                                    family, family_of)
-        children = _parameter_components(family, finding, by_parameter, family_by_ref)
+        children = _parameter_components(family, finding, by_parameter, family_by_ref, scan_result,
+                                         bool(occurrences) or family in signed_unsized)
         named_only = _named_not_used(located, family, family_of)
         if children and not occurrences and family not in signed_unsized:
             # Every sighting names its parameter set, curve or size (release 3d, M4c): the
-            # family's own component would be a sizeless asset with nothing in it. What it
-            # says beyond the children (the providers, their pins) goes on each child.
-            carried = [p for p in component["properties"] if p["name"] in _CARRIED]
-            for child in children:
-                child["properties"].extend(carried)
-            if named_only:
-                children[0]["properties"].append({"name": f"{NS}named_not_used",
-                                                  "value": json.dumps(named_only, ensure_ascii=False)})
+            # family's own component would be a sizeless asset with nothing in it. A row that
+            # names and does not use goes to the variant it names, else to the first.
+            labels = [child["name"][len(family) + 1:] for child in children]
+            for n, child in enumerate(children):
+                mine = _named_not_used([item for item in located if (
+                    labels.index(label) if (label := (_parameter(item) or ("",))[0]) in labels
+                    else 0) == n], family, family_of, labels[n])
+                if mine:
+                    child["properties"].append({"name": f"{NS}named_not_used",
+                                                "value": json.dumps(mine, ensure_ascii=False)})
             components.extend(children)
             continue
         if occurrences:
@@ -1504,11 +1586,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         if named_only:
             component["properties"].append({"name": f"{NS}named_not_used",
                                             "value": json.dumps(named_only, ensure_ascii=False)})
-        # ⚠️ NOT `scope` -- this function already binds that name to the coverage
-        # block, and shadowing it made `scope["files_not_examined"]` read None.
-        component_scope = _scope(located, family, family_of)
-        if component_scope:
-            component["scope"] = component_scope
+        _scope(component, [o["_row"] for o in occurrences] or rest or [
+            item for item in located
+            if family_of.get(item.get("algorithm"), item.get("algorithm")) == family])
         components.append(component)
         family_by_ref[component["bom-ref"]] = family
         components.extend(children)
@@ -1531,9 +1611,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     # the groups and suites its own file sets. The link is part of the key, so two files that
     # pin the same version with different groups are two components, and a pin with nothing to
     # link keeps the ref it had.
-    in_use_at = {(item.get("path"), item.get("line"),
-                  family_of.get(item.get("algorithm"), item.get("algorithm")))
-                 for item in located if item.get("evidence_kind") not in {"comment", "ban"}}
+    in_use_at: dict[tuple, dict[str, Any]] = {}
+    for item in located:
+        if item.get("evidence_kind") not in _NOT_A_USE:
+            in_use_at.setdefault((item.get("path"), item.get("line"), family_of.get(
+                item.get("algorithm"), item.get("algorithm"))), item)
     tls_links = _tls_links(scan_result, lambda h: any(
         (h["path"], h["line"], family) in in_use_at for family, _ in h["halves"]))
     suite_by_name = {s["name"]: s for links in tls_links.values() for s in links["suites"]}
@@ -1551,7 +1633,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             []).append(asset)
     linked_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
     # Row 1012: the protocols whose name fixes their algorithms, and the SSH and IKE rows.
-    named_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    named_protocols: list[tuple[dict[str, Any], dict[str, Any], str]] = []
     line_protocols: list[dict[str, Any]] = []
     for (name, version, banned, said, linked), group in sorted(by_protocol.items(),
                                                                key=lambda kv: str(kv[0])):
@@ -1578,6 +1660,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 "version; which of them a connection negotiates is not stated by the files")})
         fixed = implied.fixed(group[0])
         properties += _said_by_name(fixed, group[0])
+        if name == "opcua":
+            # Row 1028: CycloneDX has no type for it, and `other` "state[s] no protocol"
+            # (pkic/cbom, versioning-and-legacy-cboms.md).
+            properties.append({"name": "pkic:profile:protocol", "value": "OPC UA"})
         component = {
             "type": "cryptographic-asset",
             # Stable across runs: the same policy in the same state gets the same ref.
@@ -1594,16 +1680,16 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             },
             "properties": properties,
             "evidence": {"occurrences": [
-                {"location": a["path"], "line": a["line"],
-                 "additionalContext": a.get("excerpt", "")}
+                _occurrence(a, a.get("excerpt", ""))
                 for a in group
             ]},
         }
+        _scope(component, group)
         components.append(component)
         if linked:
             linked_protocols.append((component, json.loads(linked)))
         if fixed:
-            named_protocols.append((component, fixed))
+            named_protocols.append((component, fixed, name))
         elif name in ("ssh", "ike") and not banned:
             line_protocols.append(component)
 
@@ -1615,7 +1701,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("tls_groups", []):
         by_group.setdefault(_ref("tls-group", f"{item['group']}-offered-alone"),
                             []).append(item)
+    # The name each group or key exchange is offered by, for `keyExchangeSupported`.
+    offered_as: dict[str, str] = {}
     for ref, group in sorted(by_group.items()):
+        offered_as[ref] = _iana_group(group[0]["group"])
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1631,13 +1720,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}tls_termination", "value": TLS_SETTING_NOTE},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
-        if all(g.get("in_test_code") for g in group):
-            component["scope"] = "excluded"
+        _scope(component, group)
         components.append(component)
 
     # RSA key exchange enabled by a cipher-suite setting (ZA-OPRAVYANE row 43): one
@@ -1664,13 +1751,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}tls_termination", "value": TLS_SETTING_NOTE},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in static_rsa
             ]},
         }
-        if all(g.get("in_test_code") for g in static_rsa):
-            component["scope"] = "excluded"
+        _scope(component, static_rsa)
         components.append(component)
 
     # A TLS server image pinned beside the hybrid groups the tree configures
@@ -1695,7 +1780,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             "name": image,
             "properties": properties,
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"], "additionalContext": g["description"]}
+                _occurrence(g, g["description"])
                 for g in group
             ]},
         })
@@ -1707,6 +1792,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("ssh_kex", []):
         by_kex.setdefault(_ref("ssh-kex", f"{item['group']}-offered-alone"), []).append(item)
     for ref, group in sorted(by_kex.items()):
+        offered_as[ref] = group[0]["group"]
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1721,13 +1807,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}family", "value": group[0]["family"]},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
-        if all(g.get("in_test_code") for g in group):
-            component["scope"] = "excluded"
+        _scope(component, group)
         components.append(component)
 
     # Row 522: the same for IKE, a strongSwan proposal that can be negotiated classical.
@@ -1735,6 +1819,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("ike_proposals", []):
         by_ike.setdefault(_ref("ike-ke", f"{item['group']}-offered-alone"), []).append(item)
     for ref, group in sorted(by_ike.items()):
+        offered_as[ref] = group[0]["group"]
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1747,13 +1832,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}family", "value": group[0]["family"]},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": _context(g)}
+                _occurrence(g)
                 for g in group
             ]},
         }
-        if all(g.get("in_test_code") for g in group):
-            component["scope"] = "excluded"
+        _scope(component, group)
         components.append(component)
 
     # An EC key whose private scalar is small enough to read off the public key
@@ -1777,13 +1860,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 {"name": f"{NS}bound", "value": str(group[0]["bound"])},
             ],
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": g["description"]}
+                _occurrence(g, g["description"])
                 for g in group
             ]},
         }
-        if all(g.get("in_test_code") for g in group):
-            component["scope"] = "excluded"
+        _scope(component, group)
         components.append(component)
 
     # A hybrid is one asset made of two (release A, M4h): its own component, and a
@@ -1791,12 +1872,12 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     # half is in use on the same line, so a hybrid named in a comment is not an asset.
     # A half the inventory does not hold is named, not pointed at: a ref to a component
     # that is not in the document would be a link to nothing.
-    # A half's own family component, or -- where the family has none (release 3d) -- the
-    # component of the parameter set the hybrid names.
+    # A half's own component is the parameter set's the hybrid names, or -- where the document
+    # has none -- the family's: `crypto:ml-kem` holds the rows of other places.
     family_refs = {c["bom-ref"] for c in components}
 
     def half_ref(family: str, pset: str | None) -> str | None:
-        for name in (family, f"{family}-{pset}" if pset else None):
+        for name in (f"{family}-{pset}" if pset else None, family):
             if name and _ref("crypto", name) in family_refs:
                 return _ref("crypto", name)
         return None
@@ -1809,6 +1890,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for name, group in sorted(by_hybrid.items()):
         halves = group[0]["halves"]
         ref = _ref("hybrid", name)
+        offered_as[ref] = name
         held = [half_ref(family, pset) for family, pset in halves if half_ref(family, pset)]
         missing = [family for family, pset in halves if not half_ref(family, pset)]
         composite = _COMPOSITES.get(name)
@@ -1844,9 +1926,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 **({"oid": composite[0]} if composite else {})},
             "properties": properties,
             "evidence": {"occurrences": [
-                {"location": g["path"], "line": g["line"],
-                 "additionalContext": f"{name}: hybrid of "
-                                      + " and ".join(f for f, _ in halves)}
+                # Row 1030: the place says of the hybrid what it says of its half.
+                _occurrence(next(in_use_at[at] for f, _ in g["halves"]
+                                 if (at := (g["path"], g["line"], f)) in in_use_at),
+                            f"{name}: hybrid of " + " and ".join(f for f, _ in halves))
                 for g in group]},
         }
         if all(in_test_code(g["path"]) for g in group):
@@ -1879,7 +1962,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         # The pinned version (row 165): the component's own field where every manifest that
         # pins it agrees; where they disagree, each one is named instead of one chosen.
         versions = sorted({d["version"] for d in group if d.get("version")})
-        components.append({
+        component = {
             "type": "library",
             "bom-ref": _ref("dependency", f"{ecosystem}:{package}"),
             "name": package,
@@ -1892,13 +1975,14 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                   if len(versions) > 1 else []),
             ],
             "evidence": {"occurrences": [
-                {"location": dependency["path"], "line": dependency["line"],
-                 # Where it is imported (row 157), said beside the manifest's statement.
-                 "additionalContext": dependency["description"] + (
-                     f" [{dependency['imported']}]" if dependency.get("imported") else "")}
+                # Where it is imported (row 157), said beside the manifest's statement.
+                _occurrence(dependency, dependency["description"] + (
+                    f" [{dependency['imported']}]" if dependency.get("imported") else ""))
                 for dependency in group
             ]},
-        })
+        }
+        _scope(component, group)
+        components.append(component)
 
     # Each file an occurrence cites, with the SHA-256 of the bytes that were read
     # (release A, 05-novi-merki T2). Occurrences have no hash field in 1.6, so a `file`
@@ -1907,8 +1991,9 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     digests: dict[str, str] = scan_result.get("evidence_file_sha256") or {}
     folded: dict[str, str] = scan_result.get("evidence_file_sha256_crlf_as_lf") or {}
     # Rows 465, 475: the links of each TLS pin, now that every component they may name exists,
-    # in the schema's own fields: the groups as `cryptoRefArray`, the suites as `cipherSuites`
-    # with the families each one names. A ref the document does not hold is left out.
+    # in the schema's own field for what is supported, `cipherSuites`: each suite with the families
+    # it names, then the groups, which belong to no suite, under the pin's name (row 1027). Not
+    # `cryptoRefArray`, which says what is in use. A ref the document does not hold is left out.
     # Rows 531, 539: a named CSPRNG is a `drbg` component only where its DRBG family is read on the
     # line (OpenSSL's EVP_RAND_fetch with CTR-DRBG, HASH-DRBG or HMAC-DRBG, the registry's names).
     # Every other generator row -- a weak one above all -- stays in the qrp:randomness properties.
@@ -1916,7 +2001,8 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for row in (scan_result.get("randomness") or {}).get("calls") or []:
         if row.get("class") == "csprng" and row.get("drbg_family"):
             drbg.setdefault(row["drbg_family"], []).append(
-                {"location": row["path"], "line": row["line"]})
+                {"location": row["path"], "line": row["line"],
+                 "_row": {"basis": "randomness", **row}})
     for family, occurrences in sorted(drbg.items()):
         components.append({
             "type": "cryptographic-asset",
@@ -1938,13 +2024,16 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 wanted.append(_ref("tls-kex", "RSA-static"))
             algorithms = _resolve_refs(wanted, held_refs)
             suites.append({"name": name, **({"algorithms": algorithms} if algorithms else {})})
-        if suites:
-            pp["cipherSuites"] = suites
         groups = _resolve_refs(link.get("groups", []), held_refs)
         if groups:
-            pp["cryptoRefArray"] = groups
-    _link_same_line(line_protocols, components, family_by_ref, in_use_at)
-    implied_components = _implied_components(named_protocols, held_refs)
+            suites.append({"name": component["name"], "algorithms": groups})
+            _supported(component, "keyExchange", [offered_as[r] for r in groups])
+        if suites:
+            pp["cipherSuites"] = suites
+    _link_same_line(line_protocols, components, family_by_ref, in_use_at, offered_as,
+                    {d["ref"]: d["dependsOn"] for d in hybrid_dependencies})
+    implied_components = _implied_components(
+        named_protocols, {c["bom-ref"]: c["name"] for c in components})
     cited = sorted({o["location"] for c in components
                     for o in c.get("evidence", {}).get("occurrences", [])
                     if o.get("location") in digests})
@@ -1957,8 +2046,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # Row 429: the same across a CRLF and an LF checkout of one commit.
             [{"name": f"{NS}sha256_crlf_as_lf", "value": folded[path]}] if path in folded else []),
     } for path in cited]
-    _confidence_properties(components, scan_result, family_of, family_by_ref)
-    _reached_properties(components, scan_result)
+    _confidence_properties(components, family_by_ref)
+    _reached_properties(components)
+    for component in components:
+        for o in component.get("evidence", {}).get("occurrences", []):
+            o.pop("_row", None)
 
     # `complete` is a claim about the component list, so it is tied to the file
     # count rather than to the run finishing without error. Anything short of
