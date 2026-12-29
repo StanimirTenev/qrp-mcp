@@ -40,6 +40,9 @@ REGEXES = [
     "_TOML_KEY_VALUE", "_TOML_STRING", "_PEP508", "_INLINE_VERSION", "_KEY_VALUE_TABLES",
     "_CFG_SECTION", "_CFG_KEY", "_PY_TOKEN", "_PY_PIN", "_GO_PIN", "_EXACT_REQUEST",
     "_OS_INSTALL",
+    "_LOCK_JSON_KEY", "_LOCK_JSON_VERSION", "_LOCK_YARN_VERSION", "_LOCK_TOML_VERSION", "_RELEASE",
+    "_REPOSITORY", "_BARE_VERSION", "_LITERAL_VERSION", "_CARGO_REQUEST", "_RUBY_REQUEST",
+    "_RUBY_NAME_END", "_NUGET_NEXT", "_NUGET_VERSION", "_POM_BLOCK", "_POM_GROUP", "_GRADLE_GROUP",
 ]
 
 out = {
@@ -58,6 +61,8 @@ out = {
     "os_ecosystem": dict(a._OS_ECOSYSTEM),
     "os_crypto_packages": [{**rx(p), "families": list(f)} for p, f in a._OS_CRYPTO_PACKAGES],
     "regexes": {name.lstrip("_").lower(): rx(getattr(a, name)) for name in REGEXES},
+    "exact": {name: rx(p) for name, p in a._EXACT.items()},
+    "purl_types": dict(a._PURL_TYPES),
     "inline": {
         "requirement_split": inline(a._requirement_request, r"\s--|\s#"),
         "shell_split": inline(a.os_packages, r"&&|;|\|"),

@@ -1411,6 +1411,7 @@
      "bom-ref": "dependency:pypi-cryptography",
      "name": "cryptography",
      "version": "47.0.0",
+     "purl": "pkg:pypi/cryptography@47.0.0",
      "properties": [
       {
        "name": "qrp:basis",
@@ -14059,6 +14060,7 @@
      "bom-ref": "dependency:pypi-pycryptodome",
      "name": "pycryptodome",
      "version": "3.20.0",
+     "purl": "pkg:pypi/pycryptodome@3.20.0",
      "properties": [
       {
        "name": "qrp:basis",
@@ -14101,6 +14103,7 @@
      "bom-ref": "dependency:pypi-rsa",
      "name": "rsa",
      "version": "4.9",
+     "purl": "pkg:pypi/rsa@4.9",
      "properties": [
       {
        "name": "qrp:basis",

@@ -269,6 +269,11 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   nothing but comments and bans has no component) and `qrp:evidence:ec_rows_on_a_key_line` (the curve of a
   key on the line of its ECDSA or ECDH row).
 - A library stands for the package, so the manifest that declares it is its occurrence.
+- From 0.63.0 a library has the `version` a lockfile states or a line pins, and a package URL (`purl`,
+  package-url/purl-spec) with it. A range is not a version, so neither is given. A Maven package
+  whose group is not stated, a Go module a `replace` line swaps and a package of a Linux distribution have
+  no URL. Several versions installed according to the lockfiles are a component each; `go.sum`, which keeps
+  versions no longer used, and manifests that disagree stay one component with `qrp:versions_pinned`.
 - `scope: excluded` stands on every kind of component whose places are all test code: also a protocol, a
   key and a library.
 - `qrp:available_not_ready`: the family is only offered, not used, so the summary does not count it.

@@ -1399,6 +1399,32 @@ fn push_new<T: PartialEq>(list: &mut Vec<T>, value: T) {
     }
 }
 
+/// `_by_installed_version`: the rows of one library, apart where lockfiles say that several versions of
+/// it are installed. The key is the version as the bom-ref spells it, or nothing.
+fn by_installed_version(rows: Vec<&Value>) -> Vec<(String, Vec<&Value>)> {
+    let version = |d: &Value| d.get("version").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_string);
+    let installed: BTreeSet<String> = rows.iter().filter(|d| crate::deps::states_installed(s(&d["path"]))).filter_map(|d| version(d)).collect();
+    if installed.len() < 2 {
+        return vec![(String::new(), rows)];
+    }
+    let mut parts: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    for d in rows {
+        let key = version(d).filter(|v| installed.contains(v)).map_or(String::new(), |v| ref_("", &v));
+        parts.entry(key).or_default().push(d);
+    }
+    parts.into_iter().collect()
+}
+
+/// `_library_purl`: the package URL the rows agree on; without a version where they name several.
+fn library_purl(rows: &[&Value], versions: &[String]) -> Option<String> {
+    let urls: Vec<String> = rows.iter().filter_map(|d| crate::deps::purl(d)).collect();
+    let bases: BTreeSet<&str> = urls.iter().filter_map(|url| Some(url.rsplit_once('@')?.0)).collect();
+    if bases.len() != 1 || rows.iter().any(|d| truthy(d.get("replaced_by"))) {
+        return None;
+    }
+    Some(if versions.len() == 1 { urls[0].clone() } else { bases.first()?.to_string() })
+}
+
 /// `_implied_components` (row 1012): link each policy to the algorithms it fixes; the components of
 /// those the document does not hold from the scan's own evidence are returned. They are no finding:
 /// no occurrence, no classification, and outside `compositions`. The links stand in `cipherSuites`,
@@ -2065,10 +2091,13 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
     for d in ev("dependencies") {
         by_library.entry((py_str(&d["ecosystem"]), ref_("dependency", s(&d["package"])))).or_default().push(d);
     }
-    for ((ecosystem, _), group) in &by_library {
-        let package = group.iter().map(|d| py_str(&d["package"])).min().unwrap();
+    let by_library = by_library.into_iter().flat_map(|((ecosystem, _), rows)| {
+        let package = rows.iter().map(|d| py_str(&d["package"])).min().unwrap();
+        by_installed_version(rows).into_iter().map(move |(installed, group)| (ecosystem.clone(), package.clone(), installed, group))
+    });
+    for (ecosystem, package, installed, group) in by_library {
         let mut families: Vec<String> = vec![];
-        for d in group {
+        for d in &group {
             for f in d["families"].as_array().into_iter().flatten() {
                 let f = py_str(f);
                 if !families.contains(&f) {
@@ -2087,10 +2116,13 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
         let mut c = Map::new();
         c.insert("type".into(), json!("library"));
-        c.insert("bom-ref".into(), json!(ref_("dependency", &format!("{ecosystem}:{package}"))));
+        c.insert("bom-ref".into(), json!(ref_("dependency", &format!("{ecosystem}:{package}{installed}"))));
         c.insert("name".into(), json!(package));
         if versions.len() == 1 {
             c.insert("version".into(), json!(versions[0]));
+        }
+        if let Some(purl) = library_purl(&group, &versions) {
+            c.insert("purl".into(), json!(purl));
         }
         c.insert("properties".into(), json!(props));
         c.insert(

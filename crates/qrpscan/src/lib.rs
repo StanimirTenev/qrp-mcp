@@ -99,6 +99,8 @@ mod tests063g;
 #[cfg(test)]
 mod tests063r;
 #[cfg(test)]
+mod tests063r2;
+#[cfg(test)]
 mod tests1024;
 #[cfg(test)]
 mod tests_speed;

@@ -1,0 +1,6262 @@
+{
+ "cases": [
+  {
+   "name": "npm_v3",
+   "files": {
+    "package-lock.json": "{\n  \"name\": \"a\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"\": {\n      \"name\": \"a\",\n      \"dependencies\": {\n        \"sshpk\": \"^1.7.0\"\n      }\n    },\n    \"node_modules/@peculiar/x509\": {\n      \"version\": \"1.9.2\"\n    },\n    \"node_modules/sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    },\n    \"node_modules/tweetnacl\": {\n      \"version\": \"0.14.5\"\n    }\n  }\n}\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 11,
+     "package": "@peculiar/x509",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "@peculiar/x509 is declared in package-lock.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.9.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 14,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 18,
+     "package": "tweetnacl",
+     "ecosystem": "npm",
+     "families": [
+      "X25519",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "tweetnacl is declared in package-lock.json; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "0.14.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-peculiar-x509",
+     "name": "@peculiar/x509",
+     "version": "1.9.2",
+     "purl": "pkg:npm/%40peculiar/x509@1.9.2",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 11,
+        "additionalContext": "@peculiar/x509 is declared in package-lock.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 14,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-tweetnacl",
+     "name": "tweetnacl",
+     "version": "0.14.5",
+     "purl": "pkg:npm/tweetnacl@0.14.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "X25519, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 18,
+        "additionalContext": "tweetnacl is declared in package-lock.json; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_two_versions",
+   "files": {
+    "package-lock.json": "{\n  \"name\": \"a\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/request/node_modules/sshpk\": {\n      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.16.1.tgz\"\n    },\n    \"node_modules/sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    }\n  }\n}\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 5,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.16.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 9,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-16-1",
+     "name": "sshpk",
+     "version": "1.16.1",
+     "purl": "pkg:npm/sshpk@1.16.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 5,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-18-0",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 9,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_v1_nested",
+   "files": {
+    "package-lock.json": "{\n  \"lockfileVersion\": 1,\n  \"dependencies\": {\n    \"request\": {\n      \"version\": \"2.88.2\",\n      \"requires\": {\n        \"sshpk\": \"^1.7.0\"\n      },\n      \"dependencies\": {\n        \"sshpk\": {\n          \"version\": \"1.16.1\",\n          \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.16.1.tgz\"\n        }\n      }\n    },\n    \"sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    }\n  }\n}"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 10,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.16.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 16,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-16-1",
+     "name": "sshpk",
+     "version": "1.16.1",
+     "purl": "pkg:npm/sshpk@1.16.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 10,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-18-0",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 16,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_v2_says_it_twice",
+   "files": {
+    "package-lock.json": "{\n  \"name\": \"a\",\n  \"lockfileVersion\": 2,\n  \"packages\": {\n    \"node_modules/a/node_modules/sshpk\": {\n      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.16.1.tgz\"\n    },\n    \"node_modules/sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    }\n  },\n  \"dependencies\": {\n    \"a\": {\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"sshpk\": {\n          \"version\": \"1.16.1\",\n          \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.16.1.tgz\"\n        }\n      }\n    },\n    \"sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    }\n  }\n}\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 5,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.16.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 9,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 24,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-16-1",
+     "name": "sshpk",
+     "version": "1.16.1",
+     "purl": "pkg:npm/sshpk@1.16.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 5,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-18-0",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 9,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "package-lock.json",
+        "line": 24,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_one_line",
+   "files": {
+    "package-lock.json": "{\"packages\": {\"node_modules/sshpk\": {\"version\": \"1.18.0\", \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"}}}"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 1,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 1,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_not_a_version",
+   "files": {
+    "package-lock.json": "{\n  \"lockfileVersion\": 1,\n  \"dependencies\": {\n    \"sshpk\": {\n      \"version\": \"git+ssh://git@example.org/x/sshpk.git#0a1b\",\n      \"from\": \"x\"\n    }\n  }\n}"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 4,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 4,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_alias",
+   "files": {
+    "package-lock.json": "{\n  \"name\": \"a\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/jose-4\": {\n      \"name\": \"jose\",\n      \"version\": \"4.15.5\"\n    }\n  }\n}\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 5,
+     "package": "jose",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jose is declared in package-lock.json; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "4.15.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jose",
+     "name": "jose",
+     "version": "4.15.5",
+     "purl": "pkg:npm/jose@4.15.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 5,
+        "additionalContext": "jose is declared in package-lock.json; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_cut",
+   "files": {
+    "package-lock.json": "{\n  \"packages\": {\n    \"node_modules/sshpk\": {\n      \"version\": \"1.18.0\",\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 3,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 3,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "yarn_v1",
+   "files": {
+    "yarn.lock": "# yarn lockfile v1\n\n\n\"@peculiar/x509@^1.9.0\":\n  version \"1.9.2\"\n  resolved \"https://x\"\n\nsshpk@^1.14.1, sshpk@^1.7.0:\n  version \"1.18.0\"\n  dependencies:\n    tweetnacl \"~0.14.0\"\n\ntweetnacl@~0.14.0:\n  version \"0.14.5\"\n"
+   },
+   "rows": [
+    {
+     "path": "yarn.lock",
+     "line": 4,
+     "package": "@peculiar/x509",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "@peculiar/x509 is declared in yarn.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.9.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "yarn.lock",
+     "line": 8,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in yarn.lock; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "yarn.lock",
+     "line": 13,
+     "package": "tweetnacl",
+     "ecosystem": "npm",
+     "families": [
+      "X25519",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "tweetnacl is declared in yarn.lock; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "0.14.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-peculiar-x509",
+     "name": "@peculiar/x509",
+     "version": "1.9.2",
+     "purl": "pkg:npm/%40peculiar/x509@1.9.2",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "yarn.lock",
+        "line": 4,
+        "additionalContext": "@peculiar/x509 is declared in yarn.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "yarn.lock",
+        "line": 8,
+        "additionalContext": "sshpk is declared in yarn.lock; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-tweetnacl",
+     "name": "tweetnacl",
+     "version": "0.14.5",
+     "purl": "pkg:npm/tweetnacl@0.14.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "X25519, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "yarn.lock",
+        "line": 13,
+        "additionalContext": "tweetnacl is declared in yarn.lock; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "yarn_berry",
+   "files": {
+    "yarn.lock": "__metadata:\n  version: 6\n\n\"jose@npm:^4.0.0, jose@npm:^4.1.0\":\n  version: 4.15.5\n  resolution: \"jose@npm:4.15.5\"\n\n\"jws@workspace:packages/jws\":\n  version: 0.0.0-use.local\n"
+   },
+   "rows": [
+    {
+     "path": "yarn.lock",
+     "line": 4,
+     "package": "jose",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jose is declared in yarn.lock; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "4.15.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "yarn.lock",
+     "line": 8,
+     "package": "jws",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jws is declared in yarn.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jose",
+     "name": "jose",
+     "version": "4.15.5",
+     "purl": "pkg:npm/jose@4.15.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "yarn.lock",
+        "line": 4,
+        "additionalContext": "jose is declared in yarn.lock; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jws",
+     "name": "jws",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "yarn.lock",
+        "line": 8,
+        "additionalContext": "jws is declared in yarn.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pnpm",
+   "files": {
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\npackages:\n  '@peculiar/x509@1.9.2':\n    resolution: {integrity: a}\n  sshpk@1.18.0(react@17.0.2):\n    resolution: {integrity: a}\n  /@noble/curves/1.4.0:\n    dev: false\n  /jose/4.15.5_react@17.0.2:\n    dev: false\n"
+   },
+   "rows": [
+    {
+     "path": "pnpm-lock.yaml",
+     "line": 3,
+     "package": "@peculiar/x509",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "@peculiar/x509 is declared in pnpm-lock.yaml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.9.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pnpm-lock.yaml",
+     "line": 5,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in pnpm-lock.yaml; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pnpm-lock.yaml",
+     "line": 7,
+     "package": "@noble/curves",
+     "ecosystem": "npm",
+     "families": [
+      "ECDSA",
+      "ECDH",
+      "EdDSA",
+      "X25519"
+     ],
+     "basis": "declared_dependency",
+     "description": "@noble/curves is declared in pnpm-lock.yaml; it implements ECDSA, ECDH, EdDSA, X25519. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.4.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pnpm-lock.yaml",
+     "line": 9,
+     "package": "jose",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jose is declared in pnpm-lock.yaml; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "4.15.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jose",
+     "name": "jose",
+     "version": "4.15.5",
+     "purl": "pkg:npm/jose@4.15.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pnpm-lock.yaml",
+        "line": 9,
+        "additionalContext": "jose is declared in pnpm-lock.yaml; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-noble-curves",
+     "name": "@noble/curves",
+     "version": "1.4.0",
+     "purl": "pkg:npm/%40noble/curves@1.4.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH, EdDSA, X25519"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pnpm-lock.yaml",
+        "line": 7,
+        "additionalContext": "@noble/curves is declared in pnpm-lock.yaml; it implements ECDSA, ECDH, EdDSA, X25519. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-peculiar-x509",
+     "name": "@peculiar/x509",
+     "version": "1.9.2",
+     "purl": "pkg:npm/%40peculiar/x509@1.9.2",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pnpm-lock.yaml",
+        "line": 3,
+        "additionalContext": "@peculiar/x509 is declared in pnpm-lock.yaml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pnpm-lock.yaml",
+        "line": 5,
+        "additionalContext": "sshpk is declared in pnpm-lock.yaml; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "cargo_lock",
+   "files": {
+    "Cargo.lock": "version = 3\n\n[[package]]\nname = \"p256\"\nversion = \"0.11.1\"\ndependencies = [\n \"ecdsa\",\n]\n\n[[package]]\nname = \"p256\"\nversion = \"0.13.2\"\n\n[[package]]\nname = \"ring\"\n\n[metadata]\nversion = \"9.9.9\"\n"
+   },
+   "rows": [
+    {
+     "path": "Cargo.lock",
+     "line": 4,
+     "package": "p256",
+     "ecosystem": "cargo",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "p256 is declared in Cargo.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "0.11.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.lock",
+     "line": 11,
+     "package": "p256",
+     "ecosystem": "cargo",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "p256 is declared in Cargo.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "0.13.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.lock",
+     "line": 15,
+     "package": "ring",
+     "ecosystem": "cargo",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "ring is declared in Cargo.lock; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-p256-0-11-1",
+     "name": "p256",
+     "version": "0.11.1",
+     "purl": "pkg:cargo/p256@0.11.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.lock",
+        "line": 4,
+        "additionalContext": "p256 is declared in Cargo.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-p256-0-13-2",
+     "name": "p256",
+     "version": "0.13.2",
+     "purl": "pkg:cargo/p256@0.13.2",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.lock",
+        "line": 11,
+        "additionalContext": "p256 is declared in Cargo.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-ring",
+     "name": "ring",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.lock",
+        "line": 15,
+        "additionalContext": "ring is declared in Cargo.lock; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "poetry_lock",
+   "files": {
+    "poetry.lock": "[[package]]\nname = \"PyOpenSSL\"\nversion = \"24.0.0\"\ndescription = \"\"\n\n[package.dependencies]\ncryptography = \">=41\"\n\n[[package]]\nname = \"requests\"\nversion = \"3.3.0\"\n\n[[package]]\nname = \"ecdsa\"\nversion = \"1!0.18.0+local.1\"\n"
+   },
+   "rows": [
+    {
+     "path": "poetry.lock",
+     "line": 2,
+     "package": "PyOpenSSL",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "PyOpenSSL is declared in poetry.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "24.0.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "poetry.lock",
+     "line": 14,
+     "package": "ecdsa",
+     "ecosystem": "pypi",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "ecdsa is declared in poetry.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1!0.18.0+local.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-ecdsa",
+     "name": "ecdsa",
+     "version": "1!0.18.0+local.1",
+     "purl": "pkg:pypi/ecdsa@1%210.18.0%2Blocal.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "poetry.lock",
+        "line": 14,
+        "additionalContext": "ecdsa is declared in poetry.lock; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-pyopenssl",
+     "name": "PyOpenSSL",
+     "version": "24.0.0",
+     "purl": "pkg:pypi/pyopenssl@24.0.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "poetry.lock",
+        "line": 2,
+        "additionalContext": "PyOpenSSL is declared in poetry.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pipfile_lock",
+   "files": {
+    "Pipfile.lock": "{\n    \"_meta\": {},\n    \"default\": {\n        \"cryptography\": {\n            \"hashes\": [],\n            \"version\": \"==42.0.5\"\n        }\n    },\n    \"develop\": {\n        \"rsa\": {\n            \"git\": \"https://example.org/rsa.git\",\n            \"ref\": \"0a1b\"\n        }\n    }\n}"
+   },
+   "rows": [
+    {
+     "path": "Pipfile.lock",
+     "line": 4,
+     "package": "cryptography",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "cryptography is declared in Pipfile.lock; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "42.0.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Pipfile.lock",
+     "line": 10,
+     "package": "rsa",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "rsa is declared in Pipfile.lock; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-cryptography",
+     "name": "cryptography",
+     "version": "42.0.5",
+     "purl": "pkg:pypi/cryptography@42.0.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Pipfile.lock",
+        "line": 4,
+        "additionalContext": "cryptography is declared in Pipfile.lock; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-rsa",
+     "name": "rsa",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Pipfile.lock",
+        "line": 10,
+        "additionalContext": "rsa is declared in Pipfile.lock; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gemfile_lock",
+   "files": {
+    "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ed25519 (1.2.4)\n    ed25519 (1.2.4-java)\n    jwt (2.7.1)\n      ed25519 (>= 1.0)\n    net-ssh (7.2.0.rc1)\n\nDEPENDENCIES\n  jwt\n"
+   },
+   "rows": [
+    {
+     "path": "Gemfile.lock",
+     "line": 4,
+     "package": "ed25519",
+     "ecosystem": "rubygems",
+     "families": [
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "ed25519 is declared in Gemfile.lock; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.2.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile.lock",
+     "line": 5,
+     "package": "ed25519",
+     "ecosystem": "rubygems",
+     "families": [
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "ed25519 is declared in Gemfile.lock; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.2.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile.lock",
+     "line": 6,
+     "package": "jwt",
+     "ecosystem": "rubygems",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jwt is declared in Gemfile.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "2.7.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile.lock",
+     "line": 8,
+     "package": "net-ssh",
+     "ecosystem": "rubygems",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "net-ssh is declared in Gemfile.lock; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "7.2.0.rc1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-ed25519",
+     "name": "ed25519",
+     "version": "1.2.4",
+     "purl": "pkg:gem/ed25519@1.2.4",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile.lock",
+        "line": 4,
+        "additionalContext": "ed25519 is declared in Gemfile.lock; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "Gemfile.lock",
+        "line": 5,
+        "additionalContext": "ed25519 is declared in Gemfile.lock; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-jwt",
+     "name": "jwt",
+     "version": "2.7.1",
+     "purl": "pkg:gem/jwt@2.7.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile.lock",
+        "line": 6,
+        "additionalContext": "jwt is declared in Gemfile.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-net-ssh",
+     "name": "net-ssh",
+     "version": "7.2.0.rc1",
+     "purl": "pkg:gem/net-ssh@7.2.0.rc1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile.lock",
+        "line": 8,
+        "additionalContext": "net-ssh is declared in Gemfile.lock; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "composer_lock",
+   "files": {
+    "composer.lock": "{\n    \"packages\": [\n        {\n            \"name\": \"firebase/php-jwt\",\n            \"version\": \"v6.10.0\"\n        }\n    ],\n    \"packages-dev\": [\n        {\n            \"name\": \"phpseclib/phpseclib\",\n            \"version\": \"dev-master\"\n        }\n    ]\n}"
+   },
+   "rows": [
+    {
+     "path": "composer.lock",
+     "line": 4,
+     "package": "firebase/php-jwt",
+     "ecosystem": "composer",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "firebase/php-jwt is declared in composer.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v6.10.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "composer.lock",
+     "line": 10,
+     "package": "phpseclib/phpseclib",
+     "ecosystem": "composer",
+     "families": [
+      "RSA",
+      "DSA",
+      "ECDSA",
+      "DH"
+     ],
+     "basis": "declared_dependency",
+     "description": "phpseclib/phpseclib is declared in composer.lock; it implements RSA, DSA, ECDSA, DH. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-firebase-php-jwt",
+     "name": "firebase/php-jwt",
+     "version": "v6.10.0",
+     "purl": "pkg:composer/firebase/php-jwt@v6.10.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.lock",
+        "line": 4,
+        "additionalContext": "firebase/php-jwt is declared in composer.lock; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-phpseclib-phpseclib",
+     "name": "phpseclib/phpseclib",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, DSA, ECDSA, DH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.lock",
+        "line": 10,
+        "additionalContext": "phpseclib/phpseclib is declared in composer.lock; it implements RSA, DSA, ECDSA, DH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "files": {
+    "go.mod": "module example.org/a\n\nrequire (\n\tgolang.org/x/crypto v0.17.0\n\tgithub.com/cloudflare/circl v1.3.7 // indirect\n)\n",
+    "go.sum": "golang.org/x/crypto v0.14.0 h1:a=\ngolang.org/x/crypto v0.17.0 h1:b=\ngolang.org/x/crypto v0.17.0/go.mod h1:c=\n"
+   },
+   "rows": [
+    {
+     "path": "go.mod",
+     "line": 4,
+     "package": "golang.org/x/crypto",
+     "ecosystem": "go",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "golang.org/x/crypto is declared in go.mod; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v0.17.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "go.mod",
+     "line": 5,
+     "package": "github.com/cloudflare/circl",
+     "ecosystem": "go",
+     "families": [
+      "ECDH",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "github.com/cloudflare/circl is declared in go.mod; it implements ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v1.3.7",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "go.sum",
+     "line": 1,
+     "package": "golang.org/x/crypto",
+     "ecosystem": "go",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "golang.org/x/crypto is declared in go.sum; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v0.14.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "go.sum",
+     "line": 2,
+     "package": "golang.org/x/crypto",
+     "ecosystem": "go",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "golang.org/x/crypto is declared in go.sum; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v0.17.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:go-github-com-cloudflare-circl",
+     "name": "github.com/cloudflare/circl",
+     "version": "v1.3.7",
+     "purl": "pkg:golang/github.com/cloudflare/circl@v1.3.7",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "go"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDH, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "go.mod",
+        "line": 5,
+        "additionalContext": "github.com/cloudflare/circl is declared in go.mod; it implements ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:go-golang-org-x-crypto",
+     "name": "golang.org/x/crypto",
+     "purl": "pkg:golang/golang.org/x/crypto",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "go"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, ECDH"
+      },
+      {
+       "name": "qrp:versions_pinned",
+       "value": "v0.14.0, v0.17.0"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "go.mod",
+        "line": 4,
+        "additionalContext": "golang.org/x/crypto is declared in go.mod; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "go.sum",
+        "line": 1,
+        "additionalContext": "golang.org/x/crypto is declared in go.sum; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "go.sum",
+        "line": 2,
+        "additionalContext": "golang.org/x/crypto is declared in go.sum; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "go_replaced",
+   "files": {
+    "go.mod": "module example.org/a\nrequire golang.org/x/crypto v0.17.0\nreplace golang.org/x/crypto => example.org/fork v1.0.0\n"
+   },
+   "rows": [
+    {
+     "path": "go.mod",
+     "line": 2,
+     "package": "golang.org/x/crypto",
+     "ecosystem": "go",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "golang.org/x/crypto is declared in go.mod; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "v0.17.0",
+     "replaced_by": "example.org/fork v1.0.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:go-golang-org-x-crypto",
+     "name": "golang.org/x/crypto",
+     "version": "v0.17.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "go"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "go.mod",
+        "line": 2,
+        "additionalContext": "golang.org/x/crypto is declared in go.mod; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gradle_lock",
+   "files": {
+    "gradle.lockfile": "# This is a Gradle generated file\norg.bouncycastle:bcprov-jdk18on:1.78.1=runtimeClasspath\ncom.google.crypto.tink:tink:r09=runtimeClasspath\nempty=\n"
+   },
+   "rows": [
+    {
+     "path": "gradle.lockfile",
+     "line": 2,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in gradle.lockfile; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.78.1",
+     "version": "1.78.1",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "gradle.lockfile",
+     "line": 3,
+     "package": "tink",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECIES"
+     ],
+     "basis": "declared_dependency",
+     "description": "tink is declared in gradle.lockfile; it implements RSA, ECDSA, EdDSA, ECIES. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==r09",
+     "version": "r09",
+     "coordinate": "com.google.crypto.tink/tink",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "version": "1.78.1",
+     "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.78.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "gradle.lockfile",
+        "line": 2,
+        "additionalContext": "bcprov-jdk18on is declared in gradle.lockfile; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-tink",
+     "name": "tink",
+     "version": "r09",
+     "purl": "pkg:maven/com.google.crypto.tink/tink@r09",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, ECIES"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "gradle.lockfile",
+        "line": 3,
+        "additionalContext": "tink is declared in gradle.lockfile; it implements RSA, ECDSA, EdDSA, ECIES. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "nuget_lock",
+   "files": {
+    "packages.lock.json": "{\n  \"version\": 1,\n  \"dependencies\": {\n    \"net472\": {\n      \"BouncyCastle.Cryptography\": {\n        \"type\": \"Direct\",\n        \"requested\": \"[2.2.1, )\",\n        \"resolved\": \"2.2.1\"\n      }\n    },\n    \"net8.0\": {\n      \"BouncyCastle.Cryptography\": {\n        \"type\": \"Direct\",\n        \"requested\": \"[2.4.0, )\",\n        \"resolved\": \"2.4.0\"\n      }\n    }\n  }\n}"
+   },
+   "rows": [
+    {
+     "path": "packages.lock.json",
+     "line": 5,
+     "package": "BouncyCastle.Cryptography",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "BouncyCastle.Cryptography is declared in packages.lock.json; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "2.2.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "packages.lock.json",
+     "line": 5,
+     "package": "BouncyCastle.Cryptography",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "BouncyCastle.Cryptography is declared in packages.lock.json; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "2.4.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-bouncycastle-cryptography-2-2-1",
+     "name": "BouncyCastle.Cryptography",
+     "version": "2.2.1",
+     "purl": "pkg:nuget/BouncyCastle.Cryptography@2.2.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "packages.lock.json",
+        "line": 5,
+        "additionalContext": "BouncyCastle.Cryptography is declared in packages.lock.json; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-bouncycastle-cryptography-2-4-0",
+     "name": "BouncyCastle.Cryptography",
+     "version": "2.4.0",
+     "purl": "pkg:nuget/BouncyCastle.Cryptography@2.4.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "packages.lock.json",
+        "line": 5,
+        "additionalContext": "BouncyCastle.Cryptography is declared in packages.lock.json; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "swift",
+   "files": {
+    "Package.resolved": "{\n  \"pins\": [\n    {\n      \"identity\": \"joseswift\",\n      \"kind\": \"remoteSourceControl\",\n      \"location\": \"https://github.com/airsidemobile/JOSESwift.git\",\n      \"state\": {\n        \"revision\": \"0a1b\",\n        \"version\": \"2.4.0\"\n      }\n    }\n  ],\n  \"version\": 2\n}"
+   },
+   "rows": [
+    {
+     "path": "Package.resolved",
+     "line": 4,
+     "package": "joseswift",
+     "ecosystem": "swiftpm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "joseswift is declared in Package.resolved; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "2.4.0",
+     "coordinate": "github.com/airsidemobile/JOSESwift",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:swiftpm-joseswift",
+     "name": "joseswift",
+     "version": "2.4.0",
+     "purl": "pkg:swift/github.com/airsidemobile/JOSESwift@2.4.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "swiftpm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Package.resolved",
+        "line": 4,
+        "additionalContext": "joseswift is declared in Package.resolved; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "swift_branch",
+   "files": {
+    "Package.resolved": "{\n  \"object\": {\n    \"pins\": [\n      {\n        \"package\": \"JOSESwift\",\n        \"repositoryURL\": \"https://me:sesame@example.org/a/JOSESwift.git\",\n        \"state\": {\n          \"branch\": \"main\",\n          \"revision\": \"0a1b\",\n          \"version\": null\n        }\n      }\n    ]\n  },\n  \"version\": 1\n}"
+   },
+   "rows": [
+    {
+     "path": "Package.resolved",
+     "line": 5,
+     "package": "joseswift",
+     "ecosystem": "swiftpm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "joseswift is declared in Package.resolved; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:swiftpm-joseswift",
+     "name": "joseswift",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "swiftpm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Package.resolved",
+        "line": 5,
+        "additionalContext": "joseswift is declared in Package.resolved; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "requirements",
+   "files": {
+    "requirements.txt": "cryptography==44.0.0 \\\n    --hash=sha256:00\nrsa==4.9 --hash=sha256:00\nPyJWT[crypto]===2.8.0\nparamiko>=3.0 \\\n    --hash=sha256:00\necdsa==0.*\n"
+   },
+   "rows": [
+    {
+     "path": "requirements.txt",
+     "line": 1,
+     "package": "cryptography",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==44.0.0",
+     "version": "44.0.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "requirements.txt",
+     "line": 3,
+     "package": "rsa",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "rsa is declared in requirements.txt; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==4.9",
+     "version": "4.9",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "requirements.txt",
+     "line": 4,
+     "package": "PyJWT",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "PyJWT is declared in requirements.txt; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "===2.8.0",
+     "version": "2.8.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "requirements.txt",
+     "line": 5,
+     "package": "paramiko",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "paramiko is declared in requirements.txt; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": ">=3.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "requirements.txt",
+     "line": 7,
+     "package": "ecdsa",
+     "ecosystem": "pypi",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "ecdsa is declared in requirements.txt; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==0.*",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-cryptography",
+     "name": "cryptography",
+     "version": "44.0.0",
+     "purl": "pkg:pypi/cryptography@44.0.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 1,
+        "additionalContext": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-ecdsa",
+     "name": "ecdsa",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 7,
+        "additionalContext": "ecdsa is declared in requirements.txt; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-paramiko",
+     "name": "paramiko",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 5,
+        "additionalContext": "paramiko is declared in requirements.txt; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-pyjwt",
+     "name": "PyJWT",
+     "version": "2.8.0",
+     "purl": "pkg:pypi/pyjwt@2.8.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 4,
+        "additionalContext": "PyJWT is declared in requirements.txt; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-rsa",
+     "name": "rsa",
+     "version": "4.9",
+     "purl": "pkg:pypi/rsa@4.9",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "requirements.txt",
+        "line": 3,
+        "additionalContext": "rsa is declared in requirements.txt; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pyproject",
+   "files": {
+    "pyproject.toml": "[project]\nname = \"x\"\ndependencies = [\n  \"cryptography==42.0.5\",\n  \"rsa~=4.9\",\n]\n\n[tool.poetry.dependencies]\npyjwt = \"2.8.0\"\nparamiko = \"^3.4\"\necdsa = { version = \"0.18.0\", optional = true }\n"
+   },
+   "rows": [
+    {
+     "path": "pyproject.toml",
+     "line": 4,
+     "package": "cryptography",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "cryptography is declared in pyproject.toml; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==42.0.5",
+     "version": "42.0.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pyproject.toml",
+     "line": 5,
+     "package": "rsa",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "rsa is declared in pyproject.toml; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "~=4.9",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pyproject.toml",
+     "line": 9,
+     "package": "pyjwt",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "pyjwt is declared in pyproject.toml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "2.8.0",
+     "version": "2.8.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pyproject.toml",
+     "line": 10,
+     "package": "paramiko",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "paramiko is declared in pyproject.toml; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "^3.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "pyproject.toml",
+     "line": 11,
+     "package": "ecdsa",
+     "ecosystem": "pypi",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "ecdsa is declared in pyproject.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "0.18.0",
+     "version": "0.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-cryptography",
+     "name": "cryptography",
+     "version": "42.0.5",
+     "purl": "pkg:pypi/cryptography@42.0.5",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pyproject.toml",
+        "line": 4,
+        "additionalContext": "cryptography is declared in pyproject.toml; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-ecdsa",
+     "name": "ecdsa",
+     "version": "0.18.0",
+     "purl": "pkg:pypi/ecdsa@0.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pyproject.toml",
+        "line": 11,
+        "additionalContext": "ecdsa is declared in pyproject.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-paramiko",
+     "name": "paramiko",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pyproject.toml",
+        "line": 10,
+        "additionalContext": "paramiko is declared in pyproject.toml; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-pyjwt",
+     "name": "pyjwt",
+     "version": "2.8.0",
+     "purl": "pkg:pypi/pyjwt@2.8.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pyproject.toml",
+        "line": 9,
+        "additionalContext": "pyjwt is declared in pyproject.toml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-rsa",
+     "name": "rsa",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pyproject.toml",
+        "line": 5,
+        "additionalContext": "rsa is declared in pyproject.toml; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "package_json",
+   "files": {
+    "package.json": "{\n  \"dependencies\": {\n    \"node-forge\": \"1.3.1\",\n    \"jose\": \"4.x\",\n    \"jws\": \"4\",\n    \"elliptic\": \"=6.5.4\",\n    \"sshpk\": \"npm:other@1.0.0\",\n    \"openpgp\": \"5.0.0-beta.1\"\n  },\n  \"peerDependencies\": {\n    \"node-forge\": \"^1.0.0\"\n  }\n}"
+   },
+   "rows": [
+    {
+     "path": "package.json",
+     "line": 3,
+     "package": "node-forge",
+     "ecosystem": "npm",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.3.1",
+     "version": "1.3.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 4,
+     "package": "jose",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jose is declared in package.json; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "4.x",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 5,
+     "package": "jws",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jws is declared in package.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 6,
+     "package": "elliptic",
+     "ecosystem": "npm",
+     "families": [
+      "ECDSA",
+      "ECDH",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "elliptic is declared in package.json; it implements ECDSA, ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==6.5.4",
+     "version": "6.5.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 7,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "npm:other@1.0.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 8,
+     "package": "openpgp",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "openpgp is declared in package.json; it implements RSA, ECDSA, ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==5.0.0-beta.1",
+     "version": "5.0.0-beta.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 11,
+     "package": "node-forge",
+     "ecosystem": "npm",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "^1.0.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-elliptic",
+     "name": "elliptic",
+     "version": "6.5.4",
+     "purl": "pkg:npm/elliptic@6.5.4",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 6,
+        "additionalContext": "elliptic is declared in package.json; it implements ECDSA, ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jose",
+     "name": "jose",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 4,
+        "additionalContext": "jose is declared in package.json; it implements RSA, ECDH, ECDSA, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-jws",
+     "name": "jws",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 5,
+        "additionalContext": "jws is declared in package.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-node-forge",
+     "name": "node-forge",
+     "version": "1.3.1",
+     "purl": "pkg:npm/node-forge@1.3.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 3,
+        "additionalContext": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "package.json",
+        "line": 11,
+        "additionalContext": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-openpgp",
+     "name": "openpgp",
+     "version": "5.0.0-beta.1",
+     "purl": "pkg:npm/openpgp@5.0.0-beta.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 8,
+        "additionalContext": "openpgp is declared in package.json; it implements RSA, ECDSA, ECDH, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 7,
+        "additionalContext": "sshpk is declared in package.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "package_json_one_line",
+   "files": {
+    "package.json": "{\"dependencies\":{\"node-forge\":\"1.3.1\"}}"
+   },
+   "rows": [
+    {
+     "path": "package.json",
+     "line": 1,
+     "package": "node-forge",
+     "ecosystem": "npm",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.3.1",
+     "version": "1.3.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-node-forge",
+     "name": "node-forge",
+     "version": "1.3.1",
+     "purl": "pkg:npm/node-forge@1.3.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 1,
+        "additionalContext": "node-forge is declared in package.json; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "composer_json",
+   "files": {
+    "composer.json": "{\n  \"require\": {\n    \"firebase/php-jwt\": \"6.10.0\",\n    \"phpseclib/phpseclib\": \"~3.0\",\n    \"mdanter/ecc\": \"1.0.*\"\n  },\n  \"require-dev\": {\n    \"lcobucci/jwt\": \"dev-main\"\n  }\n}"
+   },
+   "rows": [
+    {
+     "path": "composer.json",
+     "line": 3,
+     "package": "firebase/php-jwt",
+     "ecosystem": "composer",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "firebase/php-jwt is declared in composer.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==6.10.0",
+     "version": "6.10.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "composer.json",
+     "line": 4,
+     "package": "phpseclib/phpseclib",
+     "ecosystem": "composer",
+     "families": [
+      "RSA",
+      "DSA",
+      "ECDSA",
+      "DH"
+     ],
+     "basis": "declared_dependency",
+     "description": "phpseclib/phpseclib is declared in composer.json; it implements RSA, DSA, ECDSA, DH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "~3.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "composer.json",
+     "line": 5,
+     "package": "mdanter/ecc",
+     "ecosystem": "composer",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "mdanter/ecc is declared in composer.json; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "1.0.*",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "composer.json",
+     "line": 8,
+     "package": "lcobucci/jwt",
+     "ecosystem": "composer",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "lcobucci/jwt is declared in composer.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "dev-main",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-firebase-php-jwt",
+     "name": "firebase/php-jwt",
+     "version": "6.10.0",
+     "purl": "pkg:composer/firebase/php-jwt@6.10.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.json",
+        "line": 3,
+        "additionalContext": "firebase/php-jwt is declared in composer.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-lcobucci-jwt",
+     "name": "lcobucci/jwt",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.json",
+        "line": 8,
+        "additionalContext": "lcobucci/jwt is declared in composer.json; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-mdanter-ecc",
+     "name": "mdanter/ecc",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.json",
+        "line": 5,
+        "additionalContext": "mdanter/ecc is declared in composer.json; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:composer-phpseclib-phpseclib",
+     "name": "phpseclib/phpseclib",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "composer"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, DSA, ECDSA, DH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "composer.json",
+        "line": 4,
+        "additionalContext": "phpseclib/phpseclib is declared in composer.json; it implements RSA, DSA, ECDSA, DH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "cargo_toml",
+   "files": {
+    "Cargo.toml": "[dependencies]\nring = \"=0.17.8\"\nrsa = \"0.9.6\"\np256 = { version = \"=0.13.2\", features = [\"ecdh\"] }\nk256 = { version = \"0.13\" }\np384 = \"=0.13\"\nopenssl = { path = \"../openssl\" }\n"
+   },
+   "rows": [
+    {
+     "path": "Cargo.toml",
+     "line": 2,
+     "package": "ring",
+     "ecosystem": "cargo",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "ring is declared in Cargo.toml; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==0.17.8",
+     "version": "0.17.8",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.toml",
+     "line": 3,
+     "package": "rsa",
+     "ecosystem": "cargo",
+     "families": [
+      "RSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "rsa is declared in Cargo.toml; it implements RSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "0.9.6",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.toml",
+     "line": 4,
+     "package": "p256",
+     "ecosystem": "cargo",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "p256 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==0.13.2",
+     "version": "0.13.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.toml",
+     "line": 5,
+     "package": "k256",
+     "ecosystem": "cargo",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "k256 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "0.13",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.toml",
+     "line": 6,
+     "package": "p384",
+     "ecosystem": "cargo",
+     "families": [
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "p384 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "=0.13",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Cargo.toml",
+     "line": 7,
+     "package": "openssl",
+     "ecosystem": "cargo",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "openssl is declared in Cargo.toml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-k256",
+     "name": "k256",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 5,
+        "additionalContext": "k256 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-openssl",
+     "name": "openssl",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 7,
+        "additionalContext": "openssl is declared in Cargo.toml; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-p256",
+     "name": "p256",
+     "version": "0.13.2",
+     "purl": "pkg:cargo/p256@0.13.2",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 4,
+        "additionalContext": "p256 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-p384",
+     "name": "p384",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 6,
+        "additionalContext": "p384 is declared in Cargo.toml; it implements ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-ring",
+     "name": "ring",
+     "version": "0.17.8",
+     "purl": "pkg:cargo/ring@0.17.8",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 2,
+        "additionalContext": "ring is declared in Cargo.toml; it implements RSA, ECDSA, EdDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:cargo-rsa",
+     "name": "rsa",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cargo"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Cargo.toml",
+        "line": 3,
+        "additionalContext": "rsa is declared in Cargo.toml; it implements RSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "ruby",
+   "files": {
+    "Gemfile": "gem 'jwt', '2.7.1', require: false\ngem \"net-ssh\", \">= 6\", \"< 8\"\ngem 'rbnacl'\ngem 'ed25519', '~> 1.2'\n",
+    "a.gemspec": "Gem::Specification.new do |s|\n  s.add_dependency 'jwt'.freeze, '= 2.7.1'.freeze\n  s.add_dependency(\"ed25519\", [\">= 1.0\"])\nend\n",
+    "A.podspec": "Pod::Spec.new do |s|\n  s.dependency 'JOSESwift', '2.4.0'\nend\n",
+    "B.podspec": "Pod::Spec.new do |s|\n  s.dependency 'JOSESwift/Core', '~> 2.4'\nend\n"
+   },
+   "rows": [
+    {
+     "path": "A.podspec",
+     "line": 2,
+     "package": "JOSESwift",
+     "ecosystem": "cocoapods",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "JOSESwift is declared in A.podspec; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==2.4.0",
+     "version": "2.4.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "B.podspec",
+     "line": 2,
+     "package": "JOSESwift",
+     "ecosystem": "cocoapods",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "JOSESwift is declared in B.podspec; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "~> 2.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile",
+     "line": 1,
+     "package": "jwt",
+     "ecosystem": "rubygems",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jwt is declared in Gemfile; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==2.7.1",
+     "version": "2.7.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile",
+     "line": 2,
+     "package": "net-ssh",
+     "ecosystem": "rubygems",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "net-ssh is declared in Gemfile; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": ">= 6, < 8",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile",
+     "line": 3,
+     "package": "rbnacl",
+     "ecosystem": "rubygems",
+     "families": [
+      "X25519",
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "rbnacl is declared in Gemfile; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "Gemfile",
+     "line": 4,
+     "package": "ed25519",
+     "ecosystem": "rubygems",
+     "families": [
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "ed25519 is declared in Gemfile; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "~> 1.2",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "a.gemspec",
+     "line": 2,
+     "package": "jwt",
+     "ecosystem": "rubygems",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "jwt is declared in a.gemspec; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==2.7.1",
+     "version": "2.7.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "a.gemspec",
+     "line": 3,
+     "package": "ed25519",
+     "ecosystem": "rubygems",
+     "families": [
+      "EdDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "ed25519 is declared in a.gemspec; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": ">= 1.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:cocoapods-joseswift",
+     "name": "JOSESwift",
+     "version": "2.4.0",
+     "purl": "pkg:cocoapods/JOSESwift@2.4.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "cocoapods"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "A.podspec",
+        "line": 2,
+        "additionalContext": "JOSESwift is declared in A.podspec; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "B.podspec",
+        "line": 2,
+        "additionalContext": "JOSESwift is declared in B.podspec; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-ed25519",
+     "name": "ed25519",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile",
+        "line": 4,
+        "additionalContext": "ed25519 is declared in Gemfile; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "a.gemspec",
+        "line": 3,
+        "additionalContext": "ed25519 is declared in a.gemspec; it implements EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-jwt",
+     "name": "jwt",
+     "version": "2.7.1",
+     "purl": "pkg:gem/jwt@2.7.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile",
+        "line": 1,
+        "additionalContext": "jwt is declared in Gemfile; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "a.gemspec",
+        "line": 2,
+        "additionalContext": "jwt is declared in a.gemspec; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-net-ssh",
+     "name": "net-ssh",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile",
+        "line": 2,
+        "additionalContext": "net-ssh is declared in Gemfile; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:rubygems-rbnacl",
+     "name": "rbnacl",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "rubygems"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "X25519, EdDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Gemfile",
+        "line": 3,
+        "additionalContext": "rbnacl is declared in Gemfile; it implements X25519, EdDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pom",
+   "files": {
+    "pom.xml": "<project>\n<groupId>com.example</groupId><artifactId>app</artifactId>\n<dependencies>\n<dependency>\n  <groupId>org.bouncycastle</groupId>\n  <artifactId>bcprov-jdk18on</artifactId>\n  <version>1.78.1</version>\n</dependency>\n</dependencies>\n</project>\n"
+   },
+   "rows": [
+    {
+     "path": "pom.xml",
+     "line": 6,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.78.1",
+     "version": "1.78.1",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "version": "1.78.1",
+     "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.78.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pom.xml",
+        "line": 6,
+        "additionalContext": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pom_property",
+   "files": {
+    "pom.xml": "<project>\n<groupId>com.example</groupId><artifactId>app</artifactId>\n<dependencies>\n<dependency>\n  <groupId>org.bouncycastle</groupId>\n  <artifactId>bcprov-jdk18on</artifactId>\n  <version>${bc.version}</version>\n</dependency>\n</dependencies>\n</project>\n"
+   },
+   "rows": [
+    {
+     "path": "pom.xml",
+     "line": 6,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "${bc.version}",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pom.xml",
+        "line": 6,
+        "additionalContext": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pom_range",
+   "files": {
+    "pom.xml": "<project>\n<groupId>com.example</groupId><artifactId>app</artifactId>\n<dependencies>\n<dependency>\n  <groupId>org.bouncycastle</groupId>\n  <artifactId>bcprov-jdk18on</artifactId>\n  <version>[1.70,1.80)</version>\n</dependency>\n</dependencies>\n</project>\n"
+   },
+   "rows": [
+    {
+     "path": "pom.xml",
+     "line": 6,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "[1.70,1.80)",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pom.xml",
+        "line": 6,
+        "additionalContext": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pom_hard",
+   "files": {
+    "pom.xml": "<project>\n<groupId>com.example</groupId><artifactId>app</artifactId>\n<dependencies>\n<dependency>\n  <groupId>org.bouncycastle</groupId>\n  <artifactId>bcprov-jdk18on</artifactId>\n  <version>[1.78.1]</version>\n</dependency>\n</dependencies>\n</project>\n"
+   },
+   "rows": [
+    {
+     "path": "pom.xml",
+     "line": 6,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.78.1",
+     "version": "1.78.1",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "version": "1.78.1",
+     "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.78.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pom.xml",
+        "line": 6,
+        "additionalContext": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pom_no_group",
+   "files": {
+    "pom.xml": "<project>\n<groupId>com.example</groupId><artifactId>app</artifactId>\n<dependencies>\n<dependency>\n  <artifactId>bcprov-jdk18on</artifactId>\n  <version>1.78.1</version>\n</dependency>\n</dependencies>\n</project>\n"
+   },
+   "rows": [
+    {
+     "path": "pom.xml",
+     "line": 5,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.78.1",
+     "version": "1.78.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "version": "1.78.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "pom.xml",
+        "line": 5,
+        "additionalContext": "bcprov-jdk18on is declared in pom.xml; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "gradle",
+   "files": {
+    "build.gradle": "dependencies {\n  implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'\n  implementation 'org.bouncycastle:bcpkix-jdk18on:1.+'\n  implementation group: 'com.auth0', name: 'java-jwt', version: '4.4.0'\n  implementation 'com.nimbusds:nimbus-jose-jwt:9.37!!'\n}\n"
+   },
+   "rows": [
+    {
+     "path": "build.gradle",
+     "line": 2,
+     "package": "bcprov-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcprov-jdk18on is declared in build.gradle; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.78.1",
+     "version": "1.78.1",
+     "coordinate": "org.bouncycastle/bcprov-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "build.gradle",
+     "line": 3,
+     "package": "bcpkix-jdk18on",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "bcpkix-jdk18on is declared in build.gradle; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "1.+",
+     "coordinate": "org.bouncycastle/bcpkix-jdk18on",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "build.gradle",
+     "line": 4,
+     "package": "java-jwt",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "java-jwt is declared in build.gradle; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==4.4.0",
+     "version": "4.4.0",
+     "coordinate": "com.auth0/java-jwt",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "build.gradle",
+     "line": 5,
+     "package": "nimbus-jose-jwt",
+     "ecosystem": "maven",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH"
+     ],
+     "basis": "declared_dependency",
+     "description": "nimbus-jose-jwt is declared in build.gradle; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==9.37",
+     "version": "9.37",
+     "coordinate": "com.nimbusds/nimbus-jose-jwt",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcpkix-jdk18on",
+     "name": "bcpkix-jdk18on",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "build.gradle",
+        "line": 3,
+        "additionalContext": "bcpkix-jdk18on is declared in build.gradle; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-bcprov-jdk18on",
+     "name": "bcprov-jdk18on",
+     "version": "1.78.1",
+     "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.78.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "build.gradle",
+        "line": 2,
+        "additionalContext": "bcprov-jdk18on is declared in build.gradle; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-java-jwt",
+     "name": "java-jwt",
+     "version": "4.4.0",
+     "purl": "pkg:maven/com.auth0/java-jwt@4.4.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "build.gradle",
+        "line": 4,
+        "additionalContext": "java-jwt is declared in build.gradle; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:maven-nimbus-jose-jwt",
+     "name": "nimbus-jose-jwt",
+     "version": "9.37",
+     "purl": "pkg:maven/com.nimbusds/nimbus-jose-jwt@9.37",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "maven"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "build.gradle",
+        "line": 5,
+        "additionalContext": "nimbus-jose-jwt is declared in build.gradle; it implements RSA, ECDSA, ECDH. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "nuget",
+   "files": {
+    "a.csproj": "<Project>\n<PackageReference Include=\"BouncyCastle.Cryptography\" Version=\"2.4.0\" />\n<PackageReference Version=\"[7.0.3]\" Include=\"System.IdentityModel.Tokens.Jwt\" />\n<PackageReference Include=\"Microsoft.IdentityModel.Tokens\">\n  <Version>7.*</Version>\n</PackageReference>\n</Project>\n",
+    "packages.config": "<packages>\n  <package id=\"Portable.BouncyCastle\" version=\"1.9.0\" targetFramework=\"net472\" />\n</packages>\n"
+   },
+   "rows": [
+    {
+     "path": "a.csproj",
+     "line": 2,
+     "package": "BouncyCastle.Cryptography",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "BouncyCastle.Cryptography is declared in a.csproj; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "2.4.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "a.csproj",
+     "line": 3,
+     "package": "System.IdentityModel.Tokens.Jwt",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "System.IdentityModel.Tokens.Jwt is declared in a.csproj; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==7.0.3",
+     "version": "7.0.3",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "a.csproj",
+     "line": 4,
+     "package": "Microsoft.IdentityModel.Tokens",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "Microsoft.IdentityModel.Tokens is declared in a.csproj; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "7.*",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "packages.config",
+     "line": 2,
+     "package": "Portable.BouncyCastle",
+     "ecosystem": "nuget",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "ECDH",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "Portable.BouncyCastle is declared in packages.config; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==1.9.0",
+     "version": "1.9.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-bouncycastle-cryptography",
+     "name": "BouncyCastle.Cryptography",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.csproj",
+        "line": 2,
+        "additionalContext": "BouncyCastle.Cryptography is declared in a.csproj; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-microsoft-identitymodel-tokens",
+     "name": "Microsoft.IdentityModel.Tokens",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.csproj",
+        "line": 4,
+        "additionalContext": "Microsoft.IdentityModel.Tokens is declared in a.csproj; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-portable-bouncycastle",
+     "name": "Portable.BouncyCastle",
+     "version": "1.9.0",
+     "purl": "pkg:nuget/Portable.BouncyCastle@1.9.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, ECDH, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "packages.config",
+        "line": 2,
+        "additionalContext": "Portable.BouncyCastle is declared in packages.config; it implements RSA, ECDSA, ECDH, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:nuget-system-identitymodel-tokens-jwt",
+     "name": "System.IdentityModel.Tokens.Jwt",
+     "version": "7.0.3",
+     "purl": "pkg:nuget/System.IdentityModel.Tokens.Jwt@7.0.3",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "nuget"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.csproj",
+        "line": 3,
+        "additionalContext": "System.IdentityModel.Tokens.Jwt is declared in a.csproj; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "dockerfile",
+   "files": {
+    "Dockerfile": "FROM x\nRUN apt-get install -y openssl=3.0.15-1~deb12u1\n"
+   },
+   "rows": [
+    {
+     "path": "Dockerfile",
+     "line": 2,
+     "package": "openssl",
+     "ecosystem": "deb",
+     "families": [
+      "RSA",
+      "ECDSA"
+     ],
+     "basis": "os_package",
+     "description": "openssl is installed by apt-get here; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "3.0.15-1~deb12u1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:deb-openssl",
+     "name": "openssl",
+     "version": "3.0.15-1~deb12u1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "os_package"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "deb"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"os_package\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"os_package\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "Dockerfile",
+        "line": 2,
+        "additionalContext": "openssl is installed by apt-get here; it implements RSA, ECDSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "npm_request_and_two",
+   "files": {
+    "package.json": "{\n  \"dependencies\": {\n    \"sshpk\": \"^1.7.0\"\n  }\n}\n",
+    "package-lock.json": "{\n  \"name\": \"a\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/a/node_modules/sshpk\": {\n      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.16.1.tgz\"\n    },\n    \"node_modules/sshpk\": {\n      \"version\": \"1.18.0\",\n      \"resolved\": \"https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz\"\n    }\n  }\n}\n"
+   },
+   "rows": [
+    {
+     "path": "package-lock.json",
+     "line": 5,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.16.1",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package-lock.json",
+     "line": 9,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "version": "1.18.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "package.json",
+     "line": 3,
+     "package": "sshpk",
+     "ecosystem": "npm",
+     "families": [
+      "RSA",
+      "ECDSA",
+      "EdDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "sshpk is declared in package.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "^1.7.0",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk",
+     "name": "sshpk",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package.json",
+        "line": 3,
+        "additionalContext": "sshpk is declared in package.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-16-1",
+     "name": "sshpk",
+     "version": "1.16.1",
+     "purl": "pkg:npm/sshpk@1.16.1",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 5,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    },
+    {
+     "type": "library",
+     "bom-ref": "dependency:npm-sshpk-1-18-0",
+     "name": "sshpk",
+     "version": "1.18.0",
+     "purl": "pkg:npm/sshpk@1.18.0",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "npm"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDSA, EdDSA, DSA"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "package-lock.json",
+        "line": 9,
+        "additionalContext": "sshpk is declared in package-lock.json; it implements RSA, ECDSA, EdDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "pins_disagree",
+   "files": {
+    "a/requirements.txt": "cryptography==42.0.5\n",
+    "b/requirements.txt": "cryptography==45.0.4\n"
+   },
+   "rows": [
+    {
+     "path": "a/requirements.txt",
+     "line": 1,
+     "package": "cryptography",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==42.0.5",
+     "version": "42.0.5",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    },
+    {
+     "path": "b/requirements.txt",
+     "line": 1,
+     "package": "cryptography",
+     "ecosystem": "pypi",
+     "families": [
+      "RSA",
+      "ECDH",
+      "ECDSA",
+      "DSA"
+     ],
+     "basis": "declared_dependency",
+     "description": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it.",
+     "requested": "==45.0.4",
+     "version": "45.0.4",
+     "in_test_code": false,
+     "use": "mention",
+     "use_reason": "declaration",
+     "confidence": "low",
+     "confidence_basis": "package declared; the family is what it implements, not observed"
+    }
+   ],
+   "libraries": [
+    {
+     "type": "library",
+     "bom-ref": "dependency:pypi-cryptography",
+     "name": "cryptography",
+     "purl": "pkg:pypi/cryptography",
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "declared_dependency"
+      },
+      {
+       "name": "qrp:ecosystem",
+       "value": "pypi"
+      },
+      {
+       "name": "qrp:implements",
+       "value": "RSA, ECDH, ECDSA, DSA"
+      },
+      {
+       "name": "qrp:versions_pinned",
+       "value": "42.0.5, 45.0.4"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"low\", \"low\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"declared_dependency\", \"declared_dependency\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}, {\"evidence_kind\": \"declared_dependency\", \"use\": \"mention\", \"use_reason\": \"declaration\"}]"
+      }
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a/requirements.txt",
+        "line": 1,
+        "additionalContext": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       },
+       {
+        "location": "b/requirements.txt",
+        "line": 1,
+        "additionalContext": "cryptography is declared in requirements.txt; it implements RSA, ECDH, ECDSA, DSA. Declared, not observed: nothing here says a line of code calls it."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

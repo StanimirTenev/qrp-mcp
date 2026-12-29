@@ -31,8 +31,10 @@ import keyword
 import posixpath
 import re
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
 from . import blocks, pathname
 
 # ecosystem -> package name -> the classical families it implements
@@ -231,14 +233,24 @@ _CATALOG_VERSION = re.compile(r"""^\s*([\w-]+)\s*=\s*['"]([^'"\s]+)['"]""")
 _GEM = re.compile(r"""^\s*gem\s+['"]([^'"]+)['"]""")
 _NUGET_PACKAGE = re.compile(r"""<(?:PackageReference|PackageVersion|package)\s[^>]*?(?:Include|id)\s*=\s*["']([^"']+)["']""")
 _LOCK_NPM_PATH = re.compile(r'^\s*"node_modules/((?:@[^/"]+/)?[^/"]+)"\s*:')
-_LOCK_YARN = re.compile(r'^"?((?:@[^/@"]+/)?[^@"\s][^@"]*)@[^"\s]+"?\s*:\s*$')
+# One entry may answer several requests: `sshpk@^1.7.0, sshpk@^1.14.1:`.
+_LOCK_YARN = re.compile(r'^"?((?:@[^/@"]+/)?[^@"\s][^@"]*)@[^"\s]+"?(?:,\s+"?[^"\s]+"?)*\s*:\s*$')
 _LOCK_TOML_NAME = re.compile(r'^\s*name\s*=\s*"([^"]+)"')
-_LOCK_GEM = re.compile(r"^\s{4}([A-Za-z0-9._-]+)\s*\(")
+# `ed25519 (1.2.4-java)`: a platform follows the version.
+_LOCK_GEM = re.compile(r"^\s{4}([A-Za-z0-9._-]+)\s*\(([^)\s-]*)")
 # pnpm writes its package keys two ways across lockfile versions:
 #   v9:  `  node-forge@1.3.1:`   ·  scoped `  @scope/pkg@1.2.3:`
 #   v6:  `  /node-forge/1.3.1:`  ·  scoped `  /@scope/pkg/1.2.3:`
+# v9 quotes a scoped key, and the peers follow the version: `1.0.0(react@17.0.2)`, `1.0.0_react@17.0.2`.
 _LOCK_PNPM = re.compile(
-    r"^\s+/?((?:@[^/@\s]+/)?[^/@\s]+)[@/]\d[^\s:]*:\s*$")
+    r"""^\s+['"]?/?((?:@[^/@\s]+/)?[^/@\s'"]+)[@/](\d[^\s:(_/'"]*)(?:[(_/'"][^\s:]*)?:\s*$""")
+# The version beside a name, in the block that name opens. A version is a release's number: npm writes
+# a URL or `npm:other@1.0` there for what is not from the registry, Composer `dev-main` for a branch.
+_LOCK_JSON_KEY = re.compile(r'"((?:[^"\\]|\\.)*)"\s*:\s*\{')
+_LOCK_JSON_VERSION = re.compile(r'^\s*"version"\s*:\s*"([^"]*)"')
+_LOCK_YARN_VERSION = re.compile(r'^\s+"?version"?:?\s+"?([^"\s]+)"?\s*$')
+_LOCK_TOML_VERSION = re.compile(r'^\s*version\s*=\s*"([^"]+)"')
+_RELEASE = re.compile(r"v?\d[0-9A-Za-z.+!_-]*")
 
 # Every lockfile this tool claims, routed by its exact name. Routing by the
 # `.lock` suffix sent `pnpm-lock.yaml` to a JSON parser and `composer.lock` --
@@ -250,9 +262,45 @@ _LOCKFILES = {
 }
 
 
-def _names_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int]]:
-    """Package names out of a lockfile, read by its own shape."""
-    out: list[tuple[str, int]] = []
+def _release(value: Any) -> str | None:
+    return value if isinstance(value, str) and _RELEASE.fullmatch(value) else None
+
+
+def _version_below(lines: list[str], number: int, version: re.Pattern[str],
+                   ends: Callable[[str], bool]) -> str | None:
+    """The version in the block opened on line `number`, up to the line that ends the block."""
+    for text in lines[number:]:
+        if ends(text):
+            return None
+        match = version.match(text)
+        if match:
+            return _release(match.group(1))
+    return None
+
+
+def _entries_of_json_lock(data: dict[str, Any]) -> list[tuple[str, Any, bool]]:
+    """(key, entry, listed) in the order of the file. npm's first lockfile version nests the second
+    copy of a package under the one that needs it; the later ones list every copy in `packages`, and
+    what is nested in their `dependencies` is there already."""
+    out: list[tuple[str, Any, bool]] = []
+    nested = not isinstance(data.get("packages"), dict)
+    for key in ("packages", "dependencies", "default", "develop"):
+        block = data.get(key)
+        todo = [(raw, entry, True) for raw, entry in reversed(block.items())] if isinstance(
+            block, dict) else []
+        while todo:
+            raw, entry, listed = todo.pop()
+            out.append((raw, entry, listed))
+            below = entry.get("dependencies") if key == "dependencies" and isinstance(
+                entry, dict) else None
+            if isinstance(below, dict):
+                todo += [(k, e, nested) for k, e in reversed(below.items())]
+    return out
+
+
+def _packages_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int, str | None]]:
+    """(package, line, version) out of a lockfile, read by its own shape."""
+    out: list[tuple[str, int, str | None]] = []
     if name in {"package-lock.json", "Pipfile.lock"}:
         # JSON, so parsed rather than matched: a lockfile is often one long line.
         try:
@@ -260,37 +308,53 @@ def _names_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int]]:
         except (ValueError, TypeError):
             data = None
         if isinstance(data, dict):
-            for key in ("packages", "dependencies", "default", "develop"):
-                block = data.get(key)
-                if not isinstance(block, dict):
+            # The lines on which each key opens a block; its nth entry is on the nth.
+            opens: dict[str, list[int]] = {}
+            for number, text in enumerate(lines, 1):
+                for match in _LOCK_JSON_KEY.finditer(text):
+                    opens.setdefault(match.group(1), []).append(number)
+            for raw, entry, listed in _entries_of_json_lock(data):
+                at = opens.get(raw) or []
+                line = at.pop(0) if at else None
+                package = raw.split("node_modules/")[-1] if raw else ""
+                if not package or not listed:
                     continue
-                for raw in block:
-                    package = raw.split("node_modules/")[-1] if raw else ""
-                    if not package:
-                        continue
-                    line = next((n for n, text in enumerate(lines, 1) if raw in text), 1)
-                    out.append((package, line))
+                entry = entry if isinstance(entry, dict) else {}
+                # An alias: `node_modules/jose-4` holding `"name": "jose"`.
+                if "node_modules/" in raw and entry.get("name") and isinstance(entry["name"], str):
+                    package = entry["name"]
+                version = entry.get("version")
+                if name == "Pipfile.lock" and isinstance(version, str):
+                    version = version.removeprefix("==")
+                out.append((package, line or _first_line(lines, raw), _release(version)))
         if out:
             return out
         for number, text in enumerate(lines, 1):
             match = _LOCK_NPM_PATH.match(text)
             if match:
-                out.append((match.group(1), number))
-    elif name == "pnpm-lock.yaml":
+                out.append((match.group(1), number, _version_below(
+                    lines, number, _LOCK_JSON_VERSION, lambda t: "}" in t or "{" in t)))
+    elif name in {"pnpm-lock.yaml", "Gemfile.lock"}:
+        pattern = _LOCK_PNPM if name == "pnpm-lock.yaml" else _LOCK_GEM
         for number, text in enumerate(lines, 1):
-            match = _LOCK_PNPM.match(text)
+            match = pattern.match(text)
             if match:
-                out.append((match.group(1), number))
+                out.append((match.group(1), number, _release(match.group(2))))
     elif name == "yarn.lock":
         for number, text in enumerate(lines, 1):
             match = _LOCK_YARN.match(text) or _LOCK_NPM_PATH.match(text)
             if match:
-                out.append((match.group(1), number))
+                version = _version_below(lines, number, _LOCK_YARN_VERSION,
+                                         lambda t: not t[:1].isspace())
+                # Berry's word for a package of the project itself.
+                out.append((match.group(1), number,
+                            None if version == "0.0.0-use.local" else version))
     elif name in {"Cargo.lock", "poetry.lock"}:
         for number, text in enumerate(lines, 1):
             match = _LOCK_TOML_NAME.match(text)
             if match:
-                out.append((match.group(1), number))
+                out.append((match.group(1), number, _version_below(
+                    lines, number, _LOCK_TOML_VERSION, lambda t: t.lstrip().startswith("["))))
     elif name == "composer.lock":
         # JSON, with the names under `packages[]` and `packages-dev[]`.
         try:
@@ -304,12 +368,7 @@ def _names_from_lockfile(name: str, lines: list[str]) -> list[tuple[str, int]]:
                     if not package:
                         continue
                     line = next((n for n, text in enumerate(lines, 1) if package in text), 1)
-                    out.append((package, line))
-    elif name == "Gemfile.lock":
-        for number, text in enumerate(lines, 1):
-            match = _LOCK_GEM.match(text)
-            if match:
-                out.append((match.group(1), number))
+                    out.append((package, line, _release(entry.get("version"))))
     return out
 
 
@@ -337,6 +396,13 @@ def _lock_kind(path: Path) -> str | None:
 def is_lockfile(path: Path) -> bool:
     """A file read only for the packages it lists, never matched as text."""
     return path.name in _LOCKFILES or _lock_kind(path) is not None
+
+
+def states_installed(rel_path: str) -> bool:
+    """A file that lists the versions installed. go.sum also keeps hashes of versions not used."""
+    path = Path(rel_path)
+    return path.name != "go.sum" and (
+        is_lockfile(path) or path.name.endswith("gradle.lockfile") or path.name in _RESOLVED_NAMES)
 
 
 def _first_line(lines: list[str], text: str) -> int:
@@ -439,11 +505,36 @@ def _gradle_without_colon_version(text: str) -> list[tuple[str, str | None, str 
         m.groups() for m in _GRADLE_BARE.finditer(text) if m.group(1) in DEPENDENCY_FAMILIES["maven"]]
 
 
+_JSON_SECTIONS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies",
+                  "require", "require-dev")
+_REPOSITORY = re.compile(r"(?:https?://|ssh://git@|git@)([\w.-]+)[:/]((?:[\w.-]+/)+[\w.-]+?)(?:\.git)?/?")
+
+
+def _resolved_pins(lines: list[str]) -> list[tuple[str, int, str | None, str | None]]:
+    """(package, line, version, `host/owner/repository`) out of SwiftPM's Package.resolved."""
+    try:
+        data = json.loads("\n".join(lines))
+    except (ValueError, TypeError):
+        return []
+    out: list[tuple[str, int, str | None, str | None]] = []
+    pins = (data.get("pins") or (data.get("object") or {}).get("pins") or []
+            if isinstance(data, dict) else [])
+    for pin in pins if isinstance(pins, list) else []:
+        package = pin.get("identity") or pin.get("package") if isinstance(pin, dict) else None
+        if isinstance(package, str):
+            state = pin.get("state")
+            where = _REPOSITORY.fullmatch(str(pin.get("location") or pin.get("repositoryURL")))
+            out.append((package.lower(), _first_line(lines, f'"{package}"'),
+                        _release(state.get("version")) if isinstance(state, dict) else None,
+                        f"{where.group(1)}/{where.group(2)}" if where else None))
+    return out
+
+
 def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tuple[str, int]]:
     """(package name, line number) pairs, read structurally."""
     out: list[tuple[str, int]] = []
     if name in _LOCKFILES:
-        return _names_from_lockfile(name, lines)
+        return [(package, number) for package, number, _ in _packages_from_lockfile(name, lines)]
     if ecosystem == "npm" or (ecosystem == "composer" and name == "composer.json"):
         try:
             data = json.loads("\n".join(lines))
@@ -451,8 +542,7 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
             return []
         if not isinstance(data, dict):
             return []
-        for section in ("dependencies", "devDependencies", "peerDependencies",
-                        "optionalDependencies", "require", "require-dev"):
+        for section in _JSON_SECTIONS:
             block = data.get(section)
             if isinstance(block, dict):
                 for package in block:
@@ -465,18 +555,7 @@ def _names_from_manifest(ecosystem: str, name: str, lines: list[str]) -> list[tu
         return [(m.group(1), n) for n, text in enumerate(lines, 1)
                 for m in _NUGET_PACKAGE.finditer(text)]
     if ecosystem == "swiftpm":
-        try:
-            data = json.loads("\n".join(lines))
-        except (ValueError, TypeError):
-            return []
-        pins = (data.get("pins") or (data.get("object") or {}).get("pins") or []
-                if isinstance(data, dict) else [])
-        for pin in pins if isinstance(pins, list) else []:
-            package = pin.get("identity") or pin.get("package") if isinstance(pin, dict) else None
-            if isinstance(package, str):
-                line = next((n for n, text in enumerate(lines, 1) if f'"{package}"' in text), 1)
-                out.append((package.lower(), line))
-        return out
+        return [(package, number) for package, number, _, _ in _resolved_pins(lines)]
     inside_cargo_deps = excluded = False
     # external/Go: only the lines of a require directive are requirements.
     go_directives = _go_mod_directives(lines) if ecosystem == "go" and name == "go.mod" else None
@@ -597,7 +676,8 @@ def _pep_requests(name: str, lines: list[str]) -> list[tuple[str, int, str | Non
 
 def _requirement_request(text: str) -> str | None:
     """What a requirements-file line asks for, as written, without its marker or options."""
-    requirement = _PEP508.match(re.split(r"\s--|\s#", text, 1)[0])
+    # `cryptography==44.0.0 \\` and its hashes on the next lines.
+    requirement = _PEP508.match(re.split(r"\s--|\s#", text, 1)[0].rstrip().removesuffix("\\"))
     return _requested(requirement.group(2)) if requirement else None
 
 
@@ -845,10 +925,11 @@ def _setup_rows(strings: list[list[tuple[str, str, int]]]) -> list[tuple[str, in
 # Hash-checking Mode )", requirements file format).
 _PY_PIN = re.compile(
     r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*===?\s*"
-    r"([A-Za-z0-9][A-Za-z0-9.+!_-]*)\s*(?:[;#]|--|$)")
+    r"([A-Za-z0-9][A-Za-z0-9.+!_-]*)\s*(?:[;#\\]|--|$)")
 _GO_PIN = re.compile(r"^\s*(?:require\s+)?([a-z0-9][\w./-]*\.[a-z]{2,}/[\w./-]+)\s+(v[\w.+-]+)")
 
 
+_BARE_VERSION = re.compile(r"^(\d[A-Za-z0-9.+!_-]*)$")
 _EXACT_REQUEST = re.compile(r"^===?\s*([A-Za-z0-9][A-Za-z0-9.+!_-]*)\s*$")
 
 
@@ -960,12 +1041,50 @@ def _ecosystem_of(path: Path) -> str | None:
 # literal version is `==` (so the row's `version`); a property or a range stays a request.
 _POM_VERSION = re.compile(r"<version>\s*([^<\s]+)\s*</version>")
 _GRADLE_COORDINATE = re.compile(r"""['"][\w.-]+:([\w.-]+):([^'"@:\s]+)""")
-_NPM_DEPENDENCY = re.compile(r'^\s*"((?:@[^/"]+/)?[^"]+)"\s*:\s*"([^"]*)"')
-_LITERAL_VERSION = re.compile(r"\d[\w.+-]*")
+_LITERAL_VERSION = re.compile(r"\d(?:[\w.+-]*[\w-])?")       # Gradle's `1.+` is a range
+# One exact version, by each tool's own rule. npm (node-semver, "X-Ranges"): "a partial version range is
+# treated as an X-Range", so all three numbers. Cargo ("Comparison requirements"): `=1.2.3`, while a bare
+# `1.2.3` is a caret range. Composer ("Exact Version Constraint") and RubyGems, whose rule CocoaPods
+# follows: a bare version. Maven and NuGet ("Version ranges"): `[1.0]`; a bare one in a NuGet project
+# is "minimum version, inclusive".
+_EXACT = {
+    "npm": re.compile(r"=?\s*v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?)"),
+    "cargo": re.compile(r"=\s*(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?)"),
+    "composer": re.compile(r"={0,2}\s*(v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.]+)?)"),
+    "ruby": re.compile(r"(?:=\s*)?(\d+(?:\.[0-9A-Za-z]+)*)"),
+    "bracket": re.compile(r"\[\s*(\d[\w.+-]*)\s*\]"),
+}
+_CARGO_REQUEST = re.compile(r"""^\s*([A-Za-z0-9][\w-]*)\s*=\s*(?:\{.*?\bversion\s*=\s*)?"([^"]*)\"""")
+_RUBY_REQUEST = re.compile(r"""\s*,\s*\[?\s*['"]\s*((?:[=<>~!]+\s*)?\d[^'"]*?)\s*['"](?:\.freeze)?""")
+# What may follow the name before the requirements: `.freeze`, a subspec's `/Core'`.
+_RUBY_NAME_END = re.compile(r"""(?:/?[^'",]*['"])?(?:\.freeze)?""")
+_NUGET_NEXT = re.compile(r"</?Package")
+_NUGET_VERSION = re.compile(r"""\s[Vv]ersion\s*=\s*["']([^"']+)["']|<Version>\s*([^<\s]+)\s*</Version>""")
 
 
-def _as_request(value: str) -> str:
+def _as_request(value: str, rule: re.Pattern[str] | None = None) -> str:
+    if rule is not None:
+        exact = rule.fullmatch(value.strip())
+        return f"=={exact.group(1)}" if exact else value
     return f"=={value}" if _LITERAL_VERSION.fullmatch(value) else value
+
+
+def _json_requests(ecosystem: str, lines: list[str]) -> list[tuple[str, int, str | None]]:
+    """(package, line, what it asks for) of a package.json or a composer.json."""
+    try:
+        data = json.loads("\n".join(lines))
+    except (ValueError, TypeError):
+        return []
+    out: list[tuple[str, int, str | None]] = []
+    for section in _JSON_SECTIONS if isinstance(data, dict) else ():
+        block = data.get(section)
+        for package, value in block.items() if isinstance(block, dict) else ():
+            value = value if isinstance(value, str) else ""
+            line = next((n for n, text in enumerate(lines, 1)
+                         if f'"{package}"' in text and f'"{value}"' in text),
+                        _first_line(lines, f'"{package}"'))
+            out.append((package, line, _as_request(value, _EXACT[ecosystem]) if value else None))
+    return out
 
 
 def _manifest_requests(name: str, lines: list[str]) -> dict[tuple[str, int], str]:
@@ -978,7 +1097,8 @@ def _manifest_requests(name: str, lines: list[str]) -> dict[tuple[str, int], str
             for later in lines[number - 1:number + 6]:
                 version = _POM_VERSION.search(later)
                 if version:
-                    out[(artifact.group(1), number)] = _as_request(version.group(1))
+                    out[(artifact.group(1), number)] = _as_request(
+                        version.group(1), _EXACT["bracket"] if "[" in version.group(1) else None)
                     break
                 if "</dependency>" in later or "</plugin>" in later or "</parent>" in later:
                     break
@@ -988,16 +1108,109 @@ def _manifest_requests(name: str, lines: list[str]) -> dict[tuple[str, int], str
             versions = {m.group(1): m.group(2) for m in map(_CATALOG_VERSION.match, lines) if m}
         for number, text in enumerate(lines, 1):
             for m in _GRADLE_COORDINATE.finditer(text):
-                out[(m.group(1), number)] = _as_request(m.group(2))
+                # `1.2.3!!` is Gradle's short form of `strictly`.
+                out[(m.group(1), number)] = _as_request(m.group(2).removesuffix("!!"))
             for package, key, value in _gradle_without_colon_version(text):
                 value = versions.get(value or "") if key == "version.ref" else value
                 if value:
-                    out[(package, number)] = _as_request(value)
-    elif name == "package.json":
+                    # A line of a lockfile names the version resolved, a number or not (`r09`).
+                    out[(package, number)] = (f"=={value}" if name.endswith("gradle.lockfile")
+                                              else _as_request(value))
+    elif name == "Cargo.toml":
         for number, text in enumerate(lines, 1):
-            m = _NPM_DEPENDENCY.match(text)
-            if m and m.group(2):
-                out[(m.group(1), number)] = _as_request(m.group(2))
+            m = _CARGO_REQUEST.match(text)
+            if m and _requested(m.group(2)):
+                out[(m.group(1), number)] = _as_request(m.group(2), _EXACT["cargo"])
+    elif name == "Gemfile" or name.endswith((".gemspec", ".podspec")):
+        pattern = _GEM if name == "Gemfile" else _GEMSPEC_DEP if name.endswith(
+            ".gemspec") else _PODSPEC_DEP
+        for number, text in enumerate(lines, 1):
+            m = pattern.match(text)
+            if not m:
+                continue
+            rest, asked = text[m.end():], []
+            rest = rest[_RUBY_NAME_END.match(rest).end():]
+            while (one := _RUBY_REQUEST.match(rest)):
+                asked.append(one.group(1))
+                rest = rest[one.end():]
+            if asked:
+                out[(m.group(1), number)] = (_as_request(asked[0], _EXACT["ruby"])
+                                             if len(asked) == 1 else ", ".join(asked))
+    elif name in _NUGET_FILENAMES or pathname.suffix(Path(name)) in _NUGET_SUFFIXES:
+        for number, text in enumerate(lines, 1):
+            for m in _NUGET_PACKAGE.finditer(text):
+                tag = text[m.start():].split(">", 1)[0]
+                version = _NUGET_VERSION.search(tag)
+                if version is None and not tag.endswith("/"):
+                    below = "\n".join([text[m.end():], *lines[number:number + 5]])
+                    version = _NUGET_VERSION.search(_NUGET_NEXT.split(below, maxsplit=1)[0])
+                if version:
+                    asked_for = version.group(1) or version.group(2)
+                    out[(m.group(1), number)] = _as_request(
+                        asked_for, None if name == "packages.config" else _EXACT["bracket"])
+    return out
+
+
+# --- what a package is called outside its ecosystem: the package URL ---------------------------
+#
+# package-url/purl-spec, types/*-definition.json at 08c6a3bb. npm: "The npm scope @ sign prefix is
+# always percent encoded"; pypi: lower case, "Replace runs of consecutive dash '-', underscore '_', or
+# dot '.' characters with a single dash '-'"; golang and composer: lower case; maven: "The group id is
+# the namespace", required; swift: "The namespace is source host and user/organization and is
+# required". Without the part a type requires there is no package URL. `deb`, `apk` and `rpm` need the
+# distribution, which a Dockerfile's install line does not name.
+_PURL_TYPES = {"npm": "npm", "pypi": "pypi", "go": "golang", "cargo": "cargo", "maven": "maven",
+               "rubygems": "gem", "composer": "composer", "nuget": "nuget", "cocoapods": "cocoapods",
+               "swiftpm": "swift"}
+_POM_BLOCK = re.compile(r"</?(?:dependency|plugin|parent|exclusion|project)\b[^>]*>")
+_POM_GROUP = re.compile(r"<groupId>\s*([\w.-]+)\s*</groupId>")
+_GRADLE_GROUP = re.compile(r"""(?:['"]|^)([\w.-]+):([\w.-]+)(?=[:'"@])|"""
+                           r"""\bgroup\s*[:=]\s*['"]([\w.-]+)['"]\s*,\s*name\s*[:=]\s*['"]([\w.-]+)['"]""")
+
+
+def _percent_encoded(text: str, safe: str) -> str:
+    """Letters, digits, `_.-~` and `safe` stay (not urllib: this package imports nothing of it)."""
+    return "".join(chr(b) if chr(b).isascii() and (chr(b).isalnum() or chr(b) in "_.-~" + safe)
+                   else f"%{b:02X}" for b in text.encode("utf-8"))
+
+
+def purl(row: dict[str, Any]) -> str | None:
+    """The package URL of a dependency row that has a version. What a go.mod's replace directive puts
+    in the module's place is another module, so that row has none."""
+    ecosystem, package, version = row["ecosystem"], row["package"], row.get("version")
+    if ecosystem not in _PURL_TYPES or not version or row.get("replaced_by"):
+        return None
+    path: str | None = package
+    if ecosystem in ("maven", "swiftpm"):
+        path = row.get("coordinate")
+    elif ecosystem == "pypi":
+        path = re.sub(r"[-_.]+", "-", package).lower()
+    elif ecosystem in ("go", "composer"):
+        path = package.lower()
+    if not path:
+        return None
+    # "/" parts the segments; "@" and "+" are encoded, ":" is not (purl-specification, "Rules for each
+    # purl component").
+    return f"pkg:{_PURL_TYPES[ecosystem]}/{_percent_encoded(path, '/')}@{_percent_encoded(version, ':')}"
+
+
+def _maven_coordinates(name: str, lines: list[str]) -> dict[tuple[str, int], str]:
+    """(artifact, line) -> `group/artifact`, where the same block or notation states the group."""
+    out: dict[tuple[str, int], str] = {}
+    if name != "pom.xml":
+        for number, text in enumerate(lines, 1):
+            for m in _GRADLE_GROUP.finditer(text):
+                group, artifact = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+                out[(artifact, number)] = f"{group}/{artifact}"
+        return out
+    for number, text in enumerate(lines, 1):
+        for artifact in _MAVEN_ARTIFACT.finditer(text):
+            above = _POM_BLOCK.split("\n".join([*lines[max(0, number - 7):number - 1],
+                                               text[:artifact.start()]]))[-1]
+            below = _POM_BLOCK.split("\n".join([text[artifact.end():], *lines[number:number + 6]]))[0]
+            group_id = _POM_GROUP.search(above) or _POM_GROUP.search(below)
+            if group_id:
+                out[(artifact.group(1), number)] = f"{group_id.group(1)}/{artifact.group(1)}"
     return out
 
 
@@ -1009,29 +1222,38 @@ def scan_manifest(path: Path, rel_path: str, lines: list[str]) -> list[dict[str,
     table = DEPENDENCY_FAMILIES.get(ecosystem, {})
     findings: list[dict[str, Any]] = []
     kind = _lock_kind(path)
-    lock_versions: dict[tuple[str, int], str] = {}
-    if kind is not None:
-        found = _packages_from_lock(kind, lines)
-        named = [(package, number, None) for package, number, _ in found]
-        lock_versions = {(package.lower(), number): version
-                         for package, number, version in found if version}
-    elif path.name in {"pyproject.toml", "Pipfile"}:
-        named = _pep_requests(path.name, lines)
-    elif path.name in {"setup.cfg", "setup.py"}:
-        named = _setuptools_requests(path.name, lines)
-    elif path.name == "requirements.txt":
-        named = [(package, number, _requirement_request(lines[number - 1]))
-                 for package, number in _names_from_manifest(ecosystem, path.name, lines)]
+    # (package, line, what is asked for, the version a lockfile states)
+    named: list[tuple[str, int, str | None, str | None]]
+    coordinates = _maven_coordinates(path.name, lines) if ecosystem == "maven" else {}
+    if kind is not None or path.name in _LOCKFILES:
+        named = [(package, number, None, version) for package, number, version in (
+            _packages_from_lock(kind, lines) if kind is not None
+            else _packages_from_lockfile(path.name, lines))]
+    elif ecosystem == "swiftpm":
+        pins = _resolved_pins(lines)
+        named = [(package, number, None, version) for package, number, version, _ in pins]
+        coordinates = {(package, number): where for package, number, _, where in pins if where}
     else:
-        requests = _manifest_requests(path.name, lines)
-        named = [(package, number, requests.get((package, number))) for package, number
-                 in _names_from_manifest(ecosystem, path.name, lines)]
+        if path.name in {"pyproject.toml", "Pipfile"}:
+            requests = _pep_requests(path.name, lines)
+        elif path.name in {"setup.cfg", "setup.py"}:
+            requests = _setuptools_requests(path.name, lines)
+        elif path.name == "requirements.txt":
+            requests = [(package, number, _requirement_request(lines[number - 1]))
+                        for package, number in _names_from_manifest(ecosystem, path.name, lines)]
+        elif path.name in {"package.json", "composer.json"}:
+            requests = _json_requests(ecosystem, lines)
+        else:
+            asked = _manifest_requests(path.name, lines)
+            requests = [(package, number, asked.get((package, number))) for package, number
+                        in _names_from_manifest(ecosystem, path.name, lines)]
+        named = [(*request, None) for request in requests]
     # The one version a manifest pins (ZA-OPRAVYANE row 165): requirements.txt and go.mod by
     # pinned_versions, and a pyproject/Pipfile request that is a single `==` (below).
     pinned = {(package.lower(), number): version
               for _, package, version, number in pinned_versions(path, lines)}
     replacements = _go_mod_replacements(lines) if path.name == "go.mod" else {}
-    for package, number, requested in named:
+    for package, number, requested, locked in named:
         families = table.get(package)
         if families is None and ecosystem in ("pypi", "nuget"):
             # NuGet ids are case-insensitive; a lockfile spells them as restored.
@@ -1054,8 +1276,11 @@ def scan_manifest(path: Path, rel_path: str, lines: list[str]) -> list[dict[str,
         # What the manifest asks for, as written: `>=47.0.0` is a request, not a version.
         if requested:
             item["requested"] = requested
-        exact = _EXACT_REQUEST.match(requested or "")
-        version = (pinned.get((package.lower(), number)) or lock_versions.get((package.lower(), number))
+        exact = _EXACT_REQUEST.match(requested or "") or (
+            # Poetry: "`1.2.3` is an example of an exact version specification". In a PEP 508 string
+            # a version never stands without an operator.
+            _BARE_VERSION.match(requested or "") if path.name == "pyproject.toml" else None)
+        version = (pinned.get((package.lower(), number)) or locked
                    or (exact.group(1) if exact else None))
         if version:
             item["version"] = version
@@ -1066,6 +1291,9 @@ def scan_manifest(path: Path, rel_path: str, lines: list[str]) -> list[dict[str,
             replaced, target = replacements[package]
             if replaced is None or replaced == item.get("version"):
                 item["replaced_by"] = target
+        # The part of the package's name its own field does not hold, for the package URL.
+        if (package, number) in coordinates:
+            item["coordinate"] = coordinates[(package, number)]
         findings.append(item)
     return findings
 

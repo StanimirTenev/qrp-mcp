@@ -1430,6 +1430,31 @@ def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, 
             [r for r in refs if plain(r, "signature") or (r, "signature") in found]))
 
 
+def _by_installed_version(rows: list[dict[str, Any]]
+                          ) -> list[tuple[str | None, list[dict[str, Any]]]]:
+    """The rows of one library, apart where lockfiles say that several versions of it are installed:
+    each is a component. go.sum is no such list, it keeps the hashes of versions no longer used
+    (go.dev/ref/mod#go-sum-files), and what manifests ask for stays together (row 165)."""
+    installed = {d["version"] for d in rows if d.get("version") and assets.states_installed(d["path"])}
+    if len(installed) < 2:
+        return [(None, rows)]
+    # Keyed as the bom-ref will spell it, so that no two components share one.
+    parts: dict[str, list[dict[str, Any]]] = {}
+    for d in rows:
+        version = d.get("version")
+        parts.setdefault(_ref("", version) if version in installed else "", []).append(d)
+    return [(key or None, part) for key, part in sorted(parts.items())]
+
+
+def _library_purl(rows: list[dict[str, Any]], versions: list[str]) -> dict[str, str]:
+    """The package URL the rows agree on; without a version where they name several."""
+    urls = [url for d in rows if (url := assets.purl(d))]
+    bases = {url.rpartition("@")[0] for url in urls}
+    if len(bases) != 1 or any(d.get("replaced_by") for d in rows):
+        return {}
+    return {"purl": urls[0] if len(versions) == 1 else bases.pop()}
+
+
 # The modes CycloneDX 1.6 has a word for (algorithmProperties.mode).
 _SYMMETRIC_MODES = ("cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr")
 
@@ -2022,8 +2047,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         by_library.setdefault((dependency["ecosystem"],
                                _ref("dependency", dependency["package"])),
                               []).append(dependency)
-    for (ecosystem, _), group in sorted(by_library.items()):
-        package = min(dependency["package"] for dependency in group)
+    for ecosystem, package, installed, group in (
+            (ecosystem, min(d["package"] for d in rows), installed, part)
+            for (ecosystem, _), rows in sorted(by_library.items())
+            for installed, part in _by_installed_version(rows)):
         families: list[str] = []
         for dependency in group:
             for family in dependency["families"]:
@@ -2034,9 +2061,11 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         versions = sorted({d["version"] for d in group if d.get("version")})
         component = {
             "type": "library",
-            "bom-ref": _ref("dependency", f"{ecosystem}:{package}"),
+            "bom-ref": _ref("dependency", f"{ecosystem}:{package}" + (
+                installed or "")),
             "name": package,
             **({"version": versions[0]} if len(versions) == 1 else {}),
+            **_library_purl(group, versions),
             "properties": [
                 {"name": f"{NS}basis", "value": group[0].get("basis", "declared_dependency")},
                 {"name": f"{NS}ecosystem", "value": ecosystem},

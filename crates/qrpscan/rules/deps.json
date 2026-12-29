@@ -653,7 +653,7 @@
    "flags": ""
   },
   "lock_yarn": {
-   "pattern": "^\"?((?:@[^/@\"]+/)?[^@\"\\s][^@\"]*)@[^\"\\s]+\"?\\s*:\\s*$",
+   "pattern": "^\"?((?:@[^/@\"]+/)?[^@\"\\s][^@\"]*)@[^\"\\s]+\"?(?:,\\s+\"?[^\"\\s]+\"?)*\\s*:\\s*$",
    "flags": ""
   },
   "lock_toml_name": {
@@ -661,11 +661,11 @@
    "flags": ""
   },
   "lock_gem": {
-   "pattern": "^\\s{4}([A-Za-z0-9._-]+)\\s*\\(",
+   "pattern": "^\\s{4}([A-Za-z0-9._-]+)\\s*\\(([^)\\s-]*)",
    "flags": ""
   },
   "lock_pnpm": {
-   "pattern": "^\\s+/?((?:@[^/@\\s]+/)?[^/@\\s]+)[@/]\\d[^\\s:]*:\\s*$",
+   "pattern": "^\\s+['\"]?/?((?:@[^/@\\s]+/)?[^/@\\s'\"]+)[@/](\\d[^\\s:(_/'\"]*)(?:[(_/'\"][^\\s:]*)?:\\s*$",
    "flags": ""
   },
   "project_lock": {
@@ -729,7 +729,7 @@
    "flags": ""
   },
   "py_pin": {
-   "pattern": "^\\s*([A-Za-z0-9][A-Za-z0-9._-]*)\\s*(?:\\[[^\\]]*\\])?\\s*===?\\s*([A-Za-z0-9][A-Za-z0-9.+!_-]*)\\s*(?:[;#]|--|$)",
+   "pattern": "^\\s*([A-Za-z0-9][A-Za-z0-9._-]*)\\s*(?:\\[[^\\]]*\\])?\\s*===?\\s*([A-Za-z0-9][A-Za-z0-9.+!_-]*)\\s*(?:[;#\\\\]|--|$)",
    "flags": ""
   },
   "go_pin": {
@@ -743,7 +743,105 @@
   "os_install": {
    "pattern": "\\b(?:(apt-get|apt)\\s+(?:-\\S+\\s+)*install|(apk)\\s+(?:-\\S+\\s+)*add|(dnf|yum|microdnf)\\s+(?:-\\S+\\s+)*install)\\b(?P<rest>[^&;|]*)",
    "flags": ""
+  },
+  "lock_json_key": {
+   "pattern": "\"((?:[^\"\\\\]|\\\\.)*)\"\\s*:\\s*\\{",
+   "flags": ""
+  },
+  "lock_json_version": {
+   "pattern": "^\\s*\"version\"\\s*:\\s*\"([^\"]*)\"",
+   "flags": ""
+  },
+  "lock_yarn_version": {
+   "pattern": "^\\s+\"?version\"?:?\\s+\"?([^\"\\s]+)\"?\\s*$",
+   "flags": ""
+  },
+  "lock_toml_version": {
+   "pattern": "^\\s*version\\s*=\\s*\"([^\"]+)\"",
+   "flags": ""
+  },
+  "release": {
+   "pattern": "v?\\d[0-9A-Za-z.+!_-]*",
+   "flags": ""
+  },
+  "repository": {
+   "pattern": "(?:https?://|ssh://git@|git@)([\\w.-]+)[:/]((?:[\\w.-]+/)+[\\w.-]+?)(?:\\.git)?/?",
+   "flags": ""
+  },
+  "bare_version": {
+   "pattern": "^(\\d[A-Za-z0-9.+!_-]*)$",
+   "flags": ""
+  },
+  "literal_version": {
+   "pattern": "\\d(?:[\\w.+-]*[\\w-])?",
+   "flags": ""
+  },
+  "cargo_request": {
+   "pattern": "^\\s*([A-Za-z0-9][\\w-]*)\\s*=\\s*(?:\\{.*?\\bversion\\s*=\\s*)?\"([^\"]*)\\\"",
+   "flags": ""
+  },
+  "ruby_request": {
+   "pattern": "\\s*,\\s*\\[?\\s*['\"]\\s*((?:[=<>~!]+\\s*)?\\d[^'\"]*?)\\s*['\"](?:\\.freeze)?",
+   "flags": ""
+  },
+  "ruby_name_end": {
+   "pattern": "(?:/?[^'\",]*['\"])?(?:\\.freeze)?",
+   "flags": ""
+  },
+  "nuget_next": {
+   "pattern": "</?Package",
+   "flags": ""
+  },
+  "nuget_version": {
+   "pattern": "\\s[Vv]ersion\\s*=\\s*[\"']([^\"']+)[\"']|<Version>\\s*([^<\\s]+)\\s*</Version>",
+   "flags": ""
+  },
+  "pom_block": {
+   "pattern": "</?(?:dependency|plugin|parent|exclusion|project)\\b[^>]*>",
+   "flags": ""
+  },
+  "pom_group": {
+   "pattern": "<groupId>\\s*([\\w.-]+)\\s*</groupId>",
+   "flags": ""
+  },
+  "gradle_group": {
+   "pattern": "(?:['\"]|^)([\\w.-]+):([\\w.-]+)(?=[:'\"@])|\\bgroup\\s*[:=]\\s*['\"]([\\w.-]+)['\"]\\s*,\\s*name\\s*[:=]\\s*['\"]([\\w.-]+)['\"]",
+   "flags": ""
   }
+ },
+ "exact": {
+  "npm": {
+   "pattern": "=?\\s*v?(\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?)",
+   "flags": ""
+  },
+  "cargo": {
+   "pattern": "=\\s*(\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?)",
+   "flags": ""
+  },
+  "composer": {
+   "pattern": "={0,2}\\s*(v?\\d+(?:\\.\\d+){0,3}(?:-[0-9A-Za-z.]+)?)",
+   "flags": ""
+  },
+  "ruby": {
+   "pattern": "(?:=\\s*)?(\\d+(?:\\.[0-9A-Za-z]+)*)",
+   "flags": ""
+  },
+  "bracket": {
+   "pattern": "\\[\\s*(\\d[\\w.+-]*)\\s*\\]",
+   "flags": ""
+  }
+ },
+ "purl_types": {
+  "npm": "npm",
+  "pypi": "pypi",
+  "go": "golang",
+  "cargo": "cargo",
+  "maven": "maven",
+  "rubygems": "gem",
+  "composer": "composer",
+  "nuget": "nuget",
+  "cocoapods": "cocoapods",
+  "swiftpm": "swift"
  },
  "inline": {
   "requirement_split": {

@@ -110,6 +110,9 @@ impl Rx {
     fn full(&self, s: &str) -> bool {
         self.full.is_match(s).expect("deps pattern (fullmatch)")
     }
+    fn fullmatch<'t>(&self, s: &'t str) -> Option<Captures<'t, str>> {
+        self.full.captures(s).expect("deps pattern (fullmatch)")
+    }
     /// `re.search`
     fn first<'t>(&self, s: &'t str) -> Option<Captures<'t, str>> {
         self.search.captures(s).expect("deps pattern (search)")
@@ -154,6 +157,9 @@ struct Data {
     os_ecosystem: HashMap<String, String>,
     os_crypto_packages: Vec<(Rx, Vec<String>)>,
     re: HashMap<String, Rx>,
+    /// `_EXACT`: one exact version, by each tool's own rule.
+    exact: HashMap<String, Rx>,
+    purl_types: HashMap<String, String>,
     requirement_split: Rx,
     shell_split: Rx,
 }
@@ -224,6 +230,8 @@ fn data() -> &'static Data {
                 .iter()
                 .map(|(k, v)| (k.clone(), rx_of(v)))
                 .collect(),
+            exact: j["exact"].as_object().expect("exact").iter().map(|(k, v)| (k.clone(), rx_of(v))).collect(),
+            purl_types: string_map(&j["purl_types"]),
             requirement_split: rx_of(&j["inline"]["requirement_split"]),
             shell_split: rx_of(&j["inline"]["shell_split"]),
         }
@@ -315,55 +323,121 @@ pub fn is_manifest(name: &str, parent_name: &str) -> bool {
 // ---------------------------------------------------------------------------------------------
 // Lockfiles
 
-fn names_from_lockfile(name: &str, lines: &[String]) -> Vec<(String, usize)> {
-    let d = data();
-    let mut out = Vec::new();
-    let each = |rx: &Rx, out: &mut Vec<(String, usize)>| {
-        for (i, text) in lines.iter().enumerate() {
-            if let Some(m) = rx.at(text) {
-                out.push((group(&m, 1).unwrap().to_string(), i + 1));
+/// `_release`: a version is a release's number, not a URL, an alias or a branch.
+fn release(value: Option<&str>) -> Option<String> {
+    value.filter(|v| data().rx("release").full(v)).map(str::to_string)
+}
+
+/// `_version_below`: the version in the block opened on line `number`, up to the line that ends it.
+fn version_below(lines: &[String], number: usize, version: &str, ends: impl Fn(&str) -> bool) -> Option<String> {
+    for text in &lines[number..] {
+        if ends(text) {
+            return None;
+        }
+        if let Some(m) = data().rx(version).at(text) {
+            return release(group(&m, 1));
+        }
+    }
+    None
+}
+
+/// `_entries_of_json_lock`: (key, entry, listed) in the order of the file.
+fn entries_of_json_lock(data: &Map<String, Value>) -> Vec<(&str, &Value, bool)> {
+    let mut out = vec![];
+    let nested = !data.get("packages").is_some_and(Value::is_object);
+    for key in ["packages", "dependencies", "default", "develop"] {
+        let Some(Value::Object(block)) = data.get(key) else { continue };
+        let mut todo: Vec<(&str, &Value, bool)> = block.iter().rev().map(|(k, e)| (k.as_str(), e, true)).collect();
+        while let Some((raw, entry, listed)) = todo.pop() {
+            out.push((raw, entry, listed));
+            if key == "dependencies" {
+                if let Some(Value::Object(below)) = entry.get("dependencies") {
+                    todo.extend(below.iter().rev().map(|(k, e)| (k.as_str(), e, nested)));
+                }
             }
         }
-    };
+    }
+    out
+}
+
+/// `_packages_from_lockfile`: (package, line, version), each lockfile by its own shape.
+fn packages_from_lockfile(name: &str, lines: &[String]) -> Vec<(String, usize, Option<String>)> {
+    let d = data();
+    let mut out = Vec::new();
     match name {
         "package-lock.json" | "Pipfile.lock" => {
             if let Some(Value::Object(data)) = parse_json(lines) {
-                for key in ["packages", "dependencies", "default", "develop"] {
-                    let Some(Value::Object(block)) = data.get(key) else { continue };
-                    for raw in block.keys() {
-                        let package = if raw.is_empty() { "" } else { raw.rsplit("node_modules/").next().unwrap() };
-                        if package.is_empty() {
-                            continue;
-                        }
-                        out.push((package.to_string(), first_line(lines, raw)));
+                // The lines on which each key opens a block; its nth entry is on the nth.
+                let mut opens: HashMap<String, std::collections::VecDeque<usize>> = HashMap::new();
+                for (i, text) in lines.iter().enumerate() {
+                    for m in d.rx("lock_json_key").all(text) {
+                        opens.entry(group(&m, 1).unwrap().to_string()).or_default().push_back(i + 1);
                     }
+                }
+                for (raw, entry, listed) in entries_of_json_lock(&data) {
+                    let line = opens.get_mut(raw).and_then(|at| at.pop_front());
+                    let mut package = raw.rsplit("node_modules/").next().unwrap();
+                    if package.is_empty() || !listed {
+                        continue;
+                    }
+                    // An alias: `node_modules/jose-4` holding `"name": "jose"`.
+                    if raw.contains("node_modules/") {
+                        if let Some(own) = entry.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()) {
+                            package = own;
+                        }
+                    }
+                    let mut version = entry.get("version").and_then(Value::as_str);
+                    if name == "Pipfile.lock" {
+                        version = version.map(|v| v.strip_prefix("==").unwrap_or(v));
+                    }
+                    out.push((package.to_string(), line.unwrap_or_else(|| first_line(lines, raw)), release(version)));
                 }
             }
             if !out.is_empty() {
                 return out;
             }
-            each(d.rx("lock_npm_path"), &mut out);
+            for (i, text) in lines.iter().enumerate() {
+                if let Some(m) = d.rx("lock_npm_path").at(text) {
+                    let version = version_below(lines, i + 1, "lock_json_version", |t| t.contains(['{', '}']));
+                    out.push((group(&m, 1).unwrap().to_string(), i + 1, version));
+                }
+            }
         }
-        "pnpm-lock.yaml" => each(d.rx("lock_pnpm"), &mut out),
+        "pnpm-lock.yaml" | "Gemfile.lock" => {
+            let rx = d.rx(if name == "pnpm-lock.yaml" { "lock_pnpm" } else { "lock_gem" });
+            for (i, text) in lines.iter().enumerate() {
+                if let Some(m) = rx.at(text) {
+                    out.push((group(&m, 1).unwrap().to_string(), i + 1, release(group(&m, 2))));
+                }
+            }
+        }
         "yarn.lock" => {
             for (i, text) in lines.iter().enumerate() {
                 let m = d.rx("lock_yarn").at(text).or_else(|| d.rx("lock_npm_path").at(text));
                 if let Some(m) = m {
-                    out.push((group(&m, 1).unwrap().to_string(), i + 1));
+                    let version = version_below(lines, i + 1, "lock_yarn_version", |t| !t.chars().next().is_some_and(is_py_space));
+                    // Berry's word for a package of the project itself.
+                    out.push((group(&m, 1).unwrap().to_string(), i + 1, version.filter(|v| v != "0.0.0-use.local")));
                 }
             }
         }
-        "Cargo.lock" | "poetry.lock" => each(d.rx("lock_toml_name"), &mut out),
+        "Cargo.lock" | "poetry.lock" => {
+            for (i, text) in lines.iter().enumerate() {
+                if let Some(m) = d.rx("lock_toml_name").at(text) {
+                    let version = version_below(lines, i + 1, "lock_toml_version", |t| py_lstrip(t).starts_with('['));
+                    out.push((group(&m, 1).unwrap().to_string(), i + 1, version));
+                }
+            }
+        }
         "composer.lock" => {
             let Some(Value::Object(data)) = parse_json(lines) else { return out };
             for key in ["packages", "packages-dev"] {
                 // `data.get(key) or []`: only a list gives entries that can be dicts.
                 let Some(Value::Array(entries)) = data.get(key) else { continue };
                 for entry in entries {
-                    let Some(Value::Object(entry)) = Some(entry) else { continue };
                     match entry.get("name") {
                         Some(Value::String(p)) if !p.is_empty() => {
-                            out.push((p.clone(), first_line(lines, p)));
+                            out.push((p.clone(), first_line(lines, p), release(entry.get("version").and_then(Value::as_str))));
                         }
                         // A truthy non-string name raises TypeError in the Python (assets.py:289).
                         _ => continue,
@@ -371,7 +445,6 @@ fn names_from_lockfile(name: &str, lines: &[String]) -> Vec<(String, usize)> {
                 }
             }
         }
-        "Gemfile.lock" => each(d.rx("lock_gem"), &mut out),
         _ => {}
     }
     out
@@ -483,18 +556,54 @@ fn go_mod_replacements(lines: &[String]) -> HashMap<String, (Option<String>, Str
 // ---------------------------------------------------------------------------------------------
 // Manifests other than the Python ones
 
+const JSON_SECTIONS: [&str; 6] = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "require", "require-dev"];
+
+/// `_resolved_pins`: (package, line, version, `host/owner/repository`) out of SwiftPM's Package.resolved.
+fn resolved_pins(lines: &[String]) -> Vec<(String, usize, Option<String>, Option<String>)> {
+    let mut out = vec![];
+    let Some(file) = parse_json(lines) else { return out };
+    let empty = Value::Array(vec![]);
+    let pins: &Value = match &file {
+        Value::Object(o) => {
+            let direct = o.get("pins").filter(|v| truthy(v));
+            match direct {
+                Some(p) => p,
+                None => match o.get("object").filter(|v| truthy(v)) {
+                    None => &empty,
+                    Some(Value::Object(obj)) => obj.get("pins").filter(|v| truthy(v)).unwrap_or(&empty),
+                    // `.get` on a truthy non-dict raises AttributeError (assets.py:445).
+                    Some(_) => return out,
+                },
+            }
+        }
+        _ => &empty,
+    };
+    let Value::Array(pins) = pins else { return out };
+    for pin in pins {
+        let Value::Object(pin) = pin else { continue };
+        let either = |a: &str, b: &str| pin.get(a).filter(|v| truthy(v)).or_else(|| pin.get(b)).and_then(Value::as_str);
+        if let Some(package) = either("identity", "package") {
+            let location = either("location", "repositoryURL");
+            out.push((
+                package.to_lowercase(),
+                first_line(lines, &format!("\"{package}\"")),
+                release(pin.get("state").and_then(|s| s.get("version")).and_then(Value::as_str)),
+                location.and_then(|l| data().rx("repository").fullmatch(l)).map(|m| format!("{}/{}", group(&m, 1).unwrap(), group(&m, 2).unwrap())),
+            ));
+        }
+    }
+    out
+}
+
 fn names_from_manifest(ecosystem: &str, name: &str, lines: &[String]) -> Vec<(String, usize)> {
     let d = data();
     let mut out = Vec::new();
     if d.lockfiles.contains(name) {
-        return names_from_lockfile(name, lines);
+        return packages_from_lockfile(name, lines).into_iter().map(|(p, n, _)| (p, n)).collect();
     }
     if ecosystem == "npm" || (ecosystem == "composer" && name == "composer.json") {
         let Some(Value::Object(data)) = parse_json(lines) else { return vec![] };
-        for section in [
-            "dependencies", "devDependencies", "peerDependencies", "optionalDependencies",
-            "require", "require-dev",
-        ] {
+        for section in JSON_SECTIONS {
             if let Some(Value::Object(block)) = data.get(section) {
                 for package in block.keys() {
                     out.push((package.clone(), first_line(lines, &format!("\"{package}\""))));
@@ -512,33 +621,7 @@ fn names_from_manifest(ecosystem: &str, name: &str, lines: &[String]) -> Vec<(St
         return out;
     }
     if ecosystem == "swiftpm" {
-        let Some(data) = parse_json(lines) else { return vec![] };
-        let empty = Value::Array(vec![]);
-        let pins: &Value = match &data {
-            Value::Object(o) => {
-                let direct = o.get("pins").filter(|v| truthy(v));
-                match direct {
-                    Some(p) => p,
-                    None => match o.get("object").filter(|v| truthy(v)) {
-                        None => &empty,
-                        Some(Value::Object(obj)) => obj.get("pins").filter(|v| truthy(v)).unwrap_or(&empty),
-                        // `.get` on a truthy non-dict raises AttributeError (assets.py:445).
-                        Some(_) => return vec![],
-                    },
-                }
-            }
-            _ => &empty,
-        };
-        let Value::Array(pins) = pins else { return out };
-        for pin in pins {
-            let Value::Object(pin) = pin else { continue };
-            let identity = pin.get("identity").unwrap_or(&Value::Null);
-            let package = if truthy(identity) { Some(identity) } else { pin.get("package") };
-            if let Some(Value::String(package)) = package {
-                out.push((package.to_lowercase(), first_line(lines, &format!("\"{package}\""))));
-            }
-        }
-        return out;
+        return resolved_pins(lines).into_iter().map(|(p, n, _, _)| (p, n)).collect();
     }
     let (mut inside_cargo_deps, mut excluded) = (false, false);
     let go_directives = (ecosystem == "go" && name == "go.mod").then(|| go_mod_directives(lines));
@@ -601,7 +684,7 @@ fn names_from_manifest(ecosystem: &str, name: &str, lines: &[String]) -> Vec<(St
 // ---------------------------------------------------------------------------------------------
 // pyproject.toml, Pipfile
 
-type Request = (String, usize, Option<String>);
+pub type Request = (String, usize, Option<String>);
 
 fn requested(spec: &str) -> Option<String> {
     let spec = py_strip(spec);
@@ -705,7 +788,9 @@ fn requirement_request(text: &str) -> Option<String> {
         Some(m) => &text[..m.get(0).unwrap().start()],
         None => text,
     };
-    pep508(head).and_then(|(_, rest, _)| requested(&rest))
+    // `cryptography==44.0.0 \` and its hashes on the next lines.
+    let head = py_rstrip(head);
+    pep508(head.strip_suffix('\\').unwrap_or(head)).and_then(|(_, rest, _)| requested(&rest))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1252,27 +1337,27 @@ pub fn pinned_versions(name: &str, lines: &[String]) -> Vec<(String, String, Str
 // ---------------------------------------------------------------------------------------------
 // scan_manifest
 
-/// The (package, line, request) list scan_manifest filters, and the versions it looks up
-/// (lock and pin, keyed by lower-cased package and line). Exposed for the conformance check.
-#[doc(hidden)]
-pub fn named_requests(name: &str, parent_name: &str, lines: &[String]) -> Vec<(String, usize, Option<String>)> {
-    named(name, parent_name, lines).0
-}
+/// The (package, line, request, the version a lockfile states) list scan_manifest filters, and the
+/// coordinates of what the name alone does not place (maven, swiftpm).
+type Named = (String, usize, Option<String>, Option<String>);
+type Coordinates = HashMap<(String, usize), String>;
 
-type Versions = HashMap<(String, usize), String>;
-
-fn named(name: &str, parent_name: &str, lines: &[String]) -> (Vec<Request>, Versions) {
-    let mut lock_versions = HashMap::new();
-    let Some(ecosystem) = ecosystem_of(name, parent_name) else { return (vec![], lock_versions) };
-    let named = if let Some(kind) = lock_kind(name, parent_name) {
-        let found = packages_from_lock(kind, lines);
-        for (package, number, version) in &found {
-            if let Some(v) = version.as_ref().filter(|v| !v.is_empty()) {
-                lock_versions.insert((package.to_lowercase(), *number), v.clone());
-            }
-        }
-        found.into_iter().map(|(p, n, _)| (p, n, None)).collect()
-    } else if name == "pyproject.toml" || name == "Pipfile" {
+fn named(name: &str, parent_name: &str, lines: &[String]) -> (Vec<Named>, Coordinates) {
+    let Some(ecosystem) = ecosystem_of(name, parent_name) else { return (vec![], HashMap::new()) };
+    let coordinates = if ecosystem == "maven" { maven_coordinates(name, lines) } else { HashMap::new() };
+    let locked = |found: Vec<(String, usize, Option<String>)>| found.into_iter().map(|(p, n, v)| (p, n, None, v)).collect();
+    if let Some(kind) = lock_kind(name, parent_name) {
+        return (locked(packages_from_lock(kind, lines)), coordinates);
+    }
+    if data().lockfiles.contains(name) {
+        return (locked(packages_from_lockfile(name, lines)), coordinates);
+    }
+    if ecosystem == "swiftpm" {
+        let pins = resolved_pins(lines);
+        let coordinates = pins.iter().filter_map(|(p, n, _, w)| Some(((p.clone(), *n), w.clone()?))).collect();
+        return (pins.into_iter().map(|(p, n, v, _)| (p, n, None, v)).collect(), coordinates);
+    }
+    let requests: Vec<Request> = if name == "pyproject.toml" || name == "Pipfile" {
         pep_requests(name, lines)
     } else if name == "setup.cfg" || name == "setup.py" {
         setuptools_requests(name, lines)
@@ -1284,14 +1369,22 @@ fn named(name: &str, parent_name: &str, lines: &[String]) -> (Vec<Request>, Vers
                 (p, n, r)
             })
             .collect()
+    } else if name == "package.json" || name == "composer.json" {
+        json_requests(&ecosystem, lines)
     } else {
-        let requests = manifest_requests(name, lines);
+        let asked = manifest_requests(name, lines);
         names_from_manifest(&ecosystem, name, lines).into_iter().map(|(p, n)| {
-            let r = requests.get(&(p.clone(), n)).cloned();
+            let r = asked.get(&(p.clone(), n)).cloned();
             (p, n, r)
         }).collect()
     };
-    (named, lock_versions)
+    (requests.into_iter().map(|(p, n, r)| (p, n, r, None)).collect(), coordinates)
+}
+
+/// The (package, line, request) part of `named`, exposed for the conformance check.
+#[doc(hidden)]
+pub fn named_requests(name: &str, parent_name: &str, lines: &[String]) -> Vec<Request> {
+    named(name, parent_name, lines).0.into_iter().map(|(p, n, r, _)| (p, n, r)).collect()
 }
 
 /// assets.scan_manifest: dependencies that carry classical cryptography, as declared assets.
@@ -1301,14 +1394,14 @@ pub fn scan_manifest(name: &str, parent_name: &str, rel_path: &str, lines: &[Str
     let Some(ecosystem) = ecosystem_of(name, parent_name) else { return vec![] };
     let empty = Vec::new();
     let table = d.families.iter().find(|(e, _)| *e == ecosystem).map_or(&empty, |(_, t)| t);
-    let (named, lock_versions) = named(name, parent_name, lines);
-    let mut pinned: Versions = HashMap::new();
+    let (named, coordinates) = named(name, parent_name, lines);
+    let mut pinned: HashMap<(String, usize), String> = HashMap::new();
     for (_, package, version, number) in pinned_versions(name, lines) {
         pinned.insert((package.to_lowercase(), number), version);
     }
     let replacements = if name == "go.mod" { go_mod_replacements(lines) } else { HashMap::new() };
     let mut findings = Vec::new();
-    for (package, number, requested) in named {
+    for (package, number, requested, locked) in named {
         let mut families = table.iter().find(|(k, _)| *k == package).map(|(_, f)| f);
         if families.is_none() && (ecosystem == "pypi" || ecosystem == "nuget") {
             let lower = package.to_lowercase();
@@ -1338,11 +1431,15 @@ pub fn scan_manifest(name: &str, parent_name: &str, rel_path: &str, lines: &[Str
         if let Some(r) = &requested {
             item.insert("requested".into(), r.clone().into());
         }
-        let exact = requested.as_deref().and_then(|r| d.rx("exact_request").at(r)).and_then(|m| group(&m, 1).map(str::to_string));
-        let key = (package.to_lowercase(), number);
-        let version = pinned.get(&key).cloned().or_else(|| lock_versions.get(&key).cloned()).or(exact);
-        if let Some(v) = version.filter(|v| !v.is_empty()) {
-            item.insert("version".into(), v.into());
+        // Poetry: "`1.2.3` is an example of an exact version specification". In a PEP 508 string a
+        // version never stands without an operator.
+        let exact = requested
+            .as_deref()
+            .and_then(|r| d.rx("exact_request").at(r).or_else(|| if name == "pyproject.toml" { d.rx("bare_version").at(r) } else { None }))
+            .and_then(|m| group(&m, 1).map(str::to_string));
+        let version = pinned.get(&(package.to_lowercase(), number)).cloned().or(locked).or(exact);
+        if let Some(v) = &version {
+            item.insert("version".into(), v.clone().into());
         }
         if let Some((replaced, target)) = replacements.get(&package) {
             let current = item.get("version").and_then(Value::as_str);
@@ -1350,9 +1447,106 @@ pub fn scan_manifest(name: &str, parent_name: &str, rel_path: &str, lines: &[Str
                 item.insert("replaced_by".into(), target.clone().into());
             }
         }
+        // The part of the package's name its own field does not hold, for the package URL.
+        if let Some(c) = coordinates.get(&(package.clone(), number)) {
+            item.insert("coordinate".into(), c.clone().into());
+        }
         findings.push(item);
     }
     findings
+}
+
+/// `_percent_encoded`: letters, digits, `_.-~` and `safe` stay.
+fn quote(text: &str, safe: char) -> String {
+    let mut out = String::new();
+    for b in text.bytes() {
+        if b.is_ascii_alphanumeric() || b"_.-~".contains(&b) || b as char == safe {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// `assets.purl`: the package URL of a dependency row that has a version, and no replacement.
+pub fn purl(row: &Value) -> Option<String> {
+    let (ecosystem, package) = (row["ecosystem"].as_str()?, row["package"].as_str()?);
+    let version = row.get("version").and_then(Value::as_str).filter(|v| !v.is_empty())?;
+    if row.get("replaced_by").is_some_and(truthy) {
+        return None;
+    }
+    let kind = data().purl_types.get(ecosystem)?;
+    let path = match ecosystem {
+        "maven" | "swiftpm" => row.get("coordinate")?.as_str()?.to_string(),
+        "pypi" => {
+            let mut out = String::new();
+            for c in package.chars() {
+                match c {
+                    '-' | '_' | '.' if out.ends_with('-') => {}
+                    '-' | '_' | '.' => out.push('-'),
+                    c => out.push(c),
+                }
+            }
+            out.to_lowercase()
+        }
+        "go" | "composer" => package.to_lowercase(),
+        _ => package.to_string(),
+    };
+    if path.is_empty() {
+        return None;
+    }
+    Some(format!("pkg:{kind}/{}@{}", quote(&path, '/'), quote(version, ':')))
+}
+
+/// `_maven_coordinates`: (artifact, line) -> `group/artifact`, where the same block states the group.
+fn maven_coordinates(name: &str, lines: &[String]) -> Coordinates {
+    let d = data();
+    let mut out = HashMap::new();
+    if name != "pom.xml" {
+        for (i, text) in lines.iter().enumerate() {
+            for m in d.rx("gradle_group").all(text) {
+                let at = if m.get(1).is_some() { 1 } else { 3 };
+                let artifact = group(&m, at + 1).unwrap();
+                out.insert((artifact.to_string(), i + 1), format!("{}/{artifact}", group(&m, at).unwrap()));
+            }
+        }
+        return out;
+    }
+    for (i, text) in lines.iter().enumerate() {
+        for m in d.rx("maven_artifact").all(text) {
+            let whole = m.get(0).unwrap();
+            let mut above = lines[i.saturating_sub(6)..i].join("\n");
+            if i > 0 {
+                above.push('\n');
+            }
+            above.push_str(&text[..whole.start()]);
+            let mut below = text[whole.end()..].to_string();
+            for next in &lines[i + 1..(i + 7).min(lines.len())] {
+                below.push('\n');
+                below.push_str(next);
+            }
+            let from = d.rx("pom_block").all(&above).last().map_or(0, |c| c.get(0).unwrap().end());
+            let to = d.rx("pom_block").first(&below).map_or(below.len(), |c| c.get(0).unwrap().start());
+            let found = d.rx("pom_group").first(&above[from..]).or_else(|| d.rx("pom_group").first(&below[..to]));
+            if let Some(g) = found {
+                let artifact = group(&m, 1).unwrap();
+                out.insert((artifact.to_string(), i + 1), format!("{}/{artifact}", group(&g, 1).unwrap()));
+            }
+        }
+    }
+    out
+}
+
+/// `states_installed`: a file that lists the versions installed.
+pub fn states_installed(rel_path: &str) -> bool {
+    let mut parts = rel_path.rsplit('/');
+    let (name, parent) = (parts.next().unwrap(), parts.next().unwrap_or(""));
+    name != "go.sum"
+        && (data().lockfiles.contains(name)
+            || lock_kind(name, parent).is_some()
+            || name.ends_with("gradle.lockfile")
+            || data().resolved_names.contains_key(name))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1692,21 +1886,47 @@ fn gradle_without_colon_version(text: &str) -> Vec<(String, Option<String>, Opti
     out
 }
 
-/// `_manifest_requests` (row 779, qrp-mcp 0.60.0): what a pom.xml, a Gradle build or a
-/// package.json asks for, by (package, line). A literal version is `==` (so the row's
-/// `version`); a property or a range stays a request.
+/// `_as_request`: a literal version is `==` (so the row's `version`); a property or a range stays a
+/// request, as written. `rule`: the tool's own rule for one exact version (`_EXACT`).
+fn as_request(value: &str, rule: Option<&str>) -> String {
+    let d = data();
+    match rule {
+        Some(rule) => match d.exact[rule].fullmatch(py_strip(value)) {
+            Some(m) => format!("=={}", group(&m, 1).unwrap()),
+            None => value.to_string(),
+        },
+        None if d.rx("literal_version").full(value) => format!("=={value}"),
+        None => value.to_string(),
+    }
+}
+
+/// `_json_requests`: what a package.json or a composer.json asks for.
+fn json_requests(ecosystem: &str, lines: &[String]) -> Vec<Request> {
+    let mut out = vec![];
+    let Some(Value::Object(data)) = parse_json(lines) else { return out };
+    for section in JSON_SECTIONS {
+        let Some(Value::Object(block)) = data.get(section) else { continue };
+        for (package, value) in block {
+            let value = value.as_str().unwrap_or("");
+            let (key, said) = (format!("\"{package}\""), format!("\"{value}\""));
+            let line = lines.iter().position(|t| t.contains(&key) && t.contains(&said)).map_or_else(|| first_line(lines, &key), |i| i + 1);
+            out.push((package.clone(), line, (!value.is_empty()).then(|| as_request(value, Some(ecosystem)))));
+        }
+    }
+    out
+}
+
+/// `_manifest_requests` (row 779, qrp-mcp 0.60.0): what the other manifests ask for, by (package, line).
 fn manifest_requests(name: &str, lines: &[String]) -> HashMap<(String, usize), String> {
-    static R: std::sync::OnceLock<[regex::Regex; 5]> = std::sync::OnceLock::new();
-    let [artifact, pom_version, gradle, npm, literal] = R.get_or_init(|| {
+    static R: std::sync::OnceLock<[regex::Regex; 3]> = std::sync::OnceLock::new();
+    let [artifact, pom_version, gradle] = R.get_or_init(|| {
         [
             regex::Regex::new(r"<artifactId>\s*([^<\s]+)\s*</artifactId>").unwrap(),
             regex::Regex::new(r"<version>\s*([^<\s]+)\s*</version>").unwrap(),
             regex::Regex::new(r#"['"][\w.-]+:([\w.-]+):([^'"@:\s]+)"#).unwrap(),
-            regex::Regex::new(r#"^\s*"((?:@[^/"]+/)?[^"]+)"\s*:\s*"([^"]*)""#).unwrap(),
-            regex::Regex::new(r"^\d[\w.+-]*$").unwrap(),
         ]
     });
-    let as_request = |v: &str| if literal.is_match(v) { format!("=={v}") } else { v.to_string() };
+    let d = data();
     let mut out = HashMap::new();
     match name {
         "pom.xml" => {
@@ -1714,7 +1934,7 @@ fn manifest_requests(name: &str, lines: &[String]) -> HashMap<(String, usize), S
                 let Some(a) = artifact.captures(text) else { continue };
                 for later in &lines[i..(i + 7).min(lines.len())] {
                     if let Some(v) = pom_version.captures(later) {
-                        out.insert((a[1].to_string(), i + 1), as_request(&v[1]));
+                        out.insert((a[1].to_string(), i + 1), as_request(&v[1], v[1].contains('[').then_some("bracket")));
                         break;
                     }
                     if later.contains("</dependency>") || later.contains("</plugin>") || later.contains("</parent>") {
@@ -1726,27 +1946,70 @@ fn manifest_requests(name: &str, lines: &[String]) -> HashMap<(String, usize), S
         _ if [".gradle", ".gradle.kts", ".versions.toml", "gradle.lockfile"].iter().any(|e| name.ends_with(e)) => {
             let mut versions: HashMap<String, String> = HashMap::new();
             if name.ends_with(".versions.toml") {
-                for m in lines.iter().filter_map(|l| data().rx("catalog_version").at(l)) {
+                for m in lines.iter().filter_map(|l| d.rx("catalog_version").at(l)) {
                     versions.insert(group(&m, 1).unwrap().to_string(), group(&m, 2).unwrap().to_string());
                 }
             }
             for (i, text) in lines.iter().enumerate() {
                 for m in gradle.captures_iter(text) {
-                    out.insert((m[1].to_string(), i + 1), as_request(&m[2]));
+                    // `1.2.3!!` is Gradle's short form of `strictly`.
+                    out.insert((m[1].to_string(), i + 1), as_request(m[2].strip_suffix("!!").unwrap_or(&m[2]), None));
                 }
                 for (package, key, value) in gradle_without_colon_version(text) {
                     let value = if key.as_deref() == Some("version.ref") { versions.get(&value.unwrap_or_default()).cloned() } else { value };
                     if let Some(value) = value {
-                        out.insert((package, i + 1), as_request(&value));
+                        // A line of a lockfile names the version resolved, a number or not (`r09`).
+                        let asked = if name.ends_with("gradle.lockfile") { format!("=={value}") } else { as_request(&value, None) };
+                        out.insert((package, i + 1), asked);
                     }
                 }
             }
         }
-        "package.json" => {
+        "Cargo.toml" => {
             for (i, text) in lines.iter().enumerate() {
-                if let Some(m) = npm.captures(text) {
-                    if !m[2].is_empty() {
-                        out.insert((m[1].to_string(), i + 1), as_request(&m[2]));
+                let Some(m) = d.rx("cargo_request").at(text) else { continue };
+                let value = group(&m, 2).unwrap();
+                if requested(value).is_some() {
+                    out.insert((group(&m, 1).unwrap().to_string(), i + 1), as_request(value, Some("cargo")));
+                }
+            }
+        }
+        _ if name == "Gemfile" || name.ends_with(".gemspec") || name.ends_with(".podspec") => {
+            let rx = d.rx(if name == "Gemfile" { "gem" } else if name.ends_with(".gemspec") { "gemspec_dep" } else { "podspec_dep" });
+            for (i, text) in lines.iter().enumerate() {
+                let Some(m) = rx.at(text) else { continue };
+                let mut rest = &text[m.get(0).unwrap().end()..];
+                rest = &rest[d.rx("ruby_name_end").at(rest).map_or(0, |c| c.get(0).unwrap().end())..];
+                let mut asked: Vec<&str> = vec![];
+                while let Some(one) = d.rx("ruby_request").at(rest) {
+                    asked.push(group(&one, 1).unwrap());
+                    rest = &rest[one.get(0).unwrap().end()..];
+                }
+                if !asked.is_empty() {
+                    let said = if asked.len() == 1 { as_request(asked[0], Some("ruby")) } else { asked.join(", ") };
+                    out.insert((group(&m, 1).unwrap().to_string(), i + 1), said);
+                }
+            }
+        }
+        _ if d.nuget_filenames.contains(name) || d.nuget_suffixes.iter().any(|s| s == suffix(name)) => {
+            for (i, text) in lines.iter().enumerate() {
+                for m in d.rx("nuget_package").all(text) {
+                    let whole = m.get(0).unwrap();
+                    let tag = text[whole.start()..].split('>').next().unwrap();
+                    let version = |t: &str| d.rx("nuget_version").first(t).map(|v| group(&v, 1).or(group(&v, 2)).unwrap().to_string());
+                    let mut asked = version(tag);
+                    if asked.is_none() && !tag.ends_with('/') {
+                        let mut below = text[whole.end()..].to_string();
+                        for next in &lines[i + 1..(i + 6).min(lines.len())] {
+                            below.push('\n');
+                            below.push_str(next);
+                        }
+                        let to = d.rx("nuget_next").first(&below).map_or(below.len(), |c| c.get(0).unwrap().start());
+                        asked = version(&below[..to]);
+                    }
+                    if let Some(asked) = asked {
+                        let rule = (name != "packages.config").then_some("bracket");
+                        out.insert((group(&m, 1).unwrap().to_string(), i + 1), as_request(&asked, rule));
                     }
                 }
             }
