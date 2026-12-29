@@ -1103,9 +1103,9 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
         let unread = scope["files_not_examined"].as_u64().unwrap() - reports;
         if unread > 0 {
             because.push(format!(
-                "{unread} of {} files were not read ({}% read); see coverage.not_examined",
+                "{unread} of {} files were not read{}; see coverage.not_examined",
                 scope["files_present"],
-                crate::coverage::pct_text(scope["coverage_pct"].as_f64().unwrap())
+                scope["coverage_pct"].as_f64().map(|p| format!(" ({}% read)", crate::coverage::pct_text(p))).unwrap_or_default()
             ));
         }
         // Row 816: a template names what a file outside the tree would set.

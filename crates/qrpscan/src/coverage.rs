@@ -107,8 +107,10 @@ pub fn build(r: &ScanResult) -> Value {
             m
         })
         .collect();
-    let coverage_pct = if present > 0 { Some(round2(100.0 * examined as f64 / present as f64)) } else { None };
-    let block = json!({
+    // Row 1035: with a folder not entered the number of files is not known, so no share is given.
+    let accounts = accounted == present && r.unreadable_dirs.is_empty() && hiding == 0;
+    let coverage_pct = if present > 0 && accounts { Some(round2(100.0 * examined as f64 / present as f64)) } else { None };
+    let mut block = json!({
         "instrument": {"tool": "qrpscan", "version": env!("CARGO_PKG_VERSION"),
                        "port_of": crate::PORT_OF},
         "scope": {
@@ -122,7 +124,7 @@ pub fn build(r: &ScanResult) -> Value {
             "files_not_examined": present - examined,
             "coverage_pct": coverage_pct,
             "read_in_part": partly.len(),
-            "read_in_full_pct": if present > 0 { Some(round2(100.0 * (examined - partly.len()) as f64 / present as f64)) } else { None },
+            "read_in_full_pct": if present > 0 && accounts { Some(round2(100.0 * (examined - partly.len()) as f64 / present as f64)) } else { None },
         },
         "not_examined": not_examined,
         "examined_without_result": {"reason": "claimed_but_not_decoded", "meaning": reason("claimed_but_not_decoded"), "count": r.undecoded.len(), "paths": r.undecoded},
@@ -132,9 +134,27 @@ pub fn build(r: &ScanResult) -> Value {
                                   "directories_into_tree": linked_dirs.len() - hiding, "paths": links},
         "directories_not_entered": {"count": r.unreadable_dirs.len(), "paths": r.unreadable_dirs,
                                     "meaning": "could not be entered or listed; the files inside are unknown and are not in files_present"},
-        "accounts_for_every_file": accounted == present && r.unreadable_dirs.is_empty() && hiding == 0,
+        "accounts_for_every_file": accounts,
     });
+    if !accounts {
+        block["scope"]["coverage_pct_not_established"] = json!(unaccounted(r.unreadable_dirs.len(), hiding));
+    }
     block
+}
+
+/// `_unaccounted`: why no share of the files can be given.
+fn unaccounted(not_entered: usize, linked: usize) -> String {
+    let mut why = vec![];
+    if not_entered > 0 {
+        why.push(format!("{not_entered} director{} could not be entered (coverage.directories_not_entered)", if not_entered == 1 { "y" } else { "ies" }));
+    }
+    if linked > 0 {
+        why.push(format!("{linked} linked director{} not followed (coverage.symlinks_not_followed)", if linked == 1 { "y was" } else { "ies were" }));
+    }
+    if why.is_empty() {
+        return "the reasons given for files not read do not add up to the files present".into();
+    }
+    format!("how many files there are is not known: {}", why.join(" and "))
 }
 
 /// `verdict_line` / `_verdict`

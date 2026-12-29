@@ -735,7 +735,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     code = _write(result, out_path, level, fingerprint)
     if failed:
         print("qrp-mcp: a mandate deadline has passed or falls within --lead-months, or "
-              "fewer files were read than --min-coverage; see mandates.*.gate", file=sys.stderr)
+              "fewer files were read than --min-coverage, or how many there are is not known; "
+              "see mandates.*.gate", file=sys.stderr)
         return code or 1
     return code
 

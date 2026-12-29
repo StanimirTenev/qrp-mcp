@@ -104,21 +104,18 @@ pub fn walk(root: &Path) -> Walk {
     // os.walk, top-down: (directory, its parts below the root)
     let mut stack: Vec<(PathBuf, Vec<String>)> = vec![(root.to_path_buf(), vec![])];
     while let Some((dir, dir_parts)) = stack.pop() {
-        let entries = match std::fs::read_dir(&dir) {
-            Ok(e) => e,
-            Err(_) => {
-                if !dir_parts.is_empty() {
-                    w.problems.push(Problem::Dir(dir_parts.join("/")));
-                }
-                continue;
-            }
+        // A folder that cannot be opened, or whose listing breaks off, is one not entered, the
+        // root included (os.walk: onerror, and none of its names).
+        let Ok(entries) = std::fs::read_dir(&dir).and_then(|e| e.collect::<Result<Vec<_>, _>>()) else {
+            w.problems.push(Problem::Dir(if dir_parts.is_empty() { ".".into() } else { dir_parts.join("/") }));
+            continue;
         };
         let mut dirnames: Vec<String> = vec![];
         let mut filenames: Vec<String> = vec![];
         let mut link_dirs: HashSet<String> = HashSet::new();
         // The name as the filesystem has it, by its display form (a name that is not UTF-8).
         let mut real: std::collections::HashMap<String, std::ffi::OsString> = std::collections::HashMap::new();
-        for entry in entries.flatten() {
+        for entry in entries {
             let name = display_name(&entry.file_name());
             real.insert(name.clone(), entry.file_name());
             let Ok(ft) = entry.file_type() else {

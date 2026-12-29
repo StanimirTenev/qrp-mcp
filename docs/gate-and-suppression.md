@@ -87,7 +87,11 @@ one place. The CHANGELOG entry named beside each item is the full text.
   files present were read (`coverage.scope.coverage_pct`), the gate is `fail`, exit 1, and
   `gate_failed_because` says how many files were not read. It measures files opened; a file read
   only in part counts as opened (`read_in_full_pct` is reported beside it, see
-  [coverage](coverage.md)). Command line only (0.41.0, 0.42.0).
+  [coverage](coverage.md)). Command line only (0.41.0, 0.42.0). Where a folder could not be entered,
+  or a link out of the tree was not followed, how many files there are is not known: there is no
+  percentage, and any minimum above 0 fails.
+- `left_out_before_counting` on the gate says how many files sit under a directory left out by its
+  name (`build/`, `target/`, `vendor/`, ...). They are in no percentage and do not move the gate.
 - `--profile` (CLI) and `profile` (the `scan_repo` tool) choose whose words fill the
   `replacement` and the profile notes; see [closure, replacements and profiles](closure-and-profiles.md).
 

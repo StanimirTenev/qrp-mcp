@@ -1471,8 +1471,10 @@ def _withhold_reassurance(summary: Any, block: dict[str, Any], scan_result: dict
     unread = scope["files_not_examined"] - sum(
         r["count"] for r in block["not_examined"] if r["reason"] == "report_document")
     if unread:
-        because.append(f"{unread} of {scope['files_present']} files were "
-                       f"not read ({scope['coverage_pct']}% read); see coverage.not_examined")
+        pct = scope["coverage_pct"]
+        because.append(f"{unread} of {scope['files_present']} files were not read"
+                       + (f" ({pct}% read)" if pct is not None else "")
+                       + "; see coverage.not_examined")
     # Row 816: a template names what a file outside the tree would set.
     named = sum(1 for t in (scan_result.get("templates") or {}).get("files", ())
                 if t["algorithms"] or t["settings"])

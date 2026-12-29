@@ -138,7 +138,8 @@ def build(result: dict[str, Any], keys: dict[int, str]) -> dict[str, Any]:
         "properties": {
             "coverage": {k: scope[k] for k in ("files_present", "files_examined",
                                                "files_not_examined", "coverage_pct")}
-                         | {k: scope[k] for k in ("read_in_part", "read_in_full_pct")
+                         | {k: scope[k] for k in ("read_in_part", "read_in_full_pct",
+                                                 "coverage_pct_not_established")
                                            if k in scope},
             "verdict": result.get("verdict"),
             "accounts_for_every_file": cov.get("accounts_for_every_file"),

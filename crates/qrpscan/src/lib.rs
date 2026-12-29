@@ -56,6 +56,7 @@ mod tests0611;
 mod tests062;
 mod tests062b;
 mod tests062c;
+mod tests063a;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;

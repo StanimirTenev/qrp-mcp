@@ -115,7 +115,8 @@ beside a package manifest)`. The other names still exclude wherever they are.
   and reason.
 - `coverage.scope.read_in_full_pct` — the share of the files present that were read and are not
   among those. `coverage_pct` is unchanged beside it: the share of the files present that were
-  opened, which is what `--min-coverage` measures.
+  opened, which is what `--min-coverage` measures. Both are `null` when
+  `accounts_for_every_file` is false, and `coverage_pct_not_established` says why.
 - `examined_partly.items[]` with the reason `grammar_not_parsed` (FortiOS, Cisco IOS, Junos) carry
   `read` and `not_read`: which settings of that grammar the scan reads, and what it does not
   parse, such as which proposal a tunnel uses.

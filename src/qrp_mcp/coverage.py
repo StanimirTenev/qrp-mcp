@@ -625,6 +625,12 @@ def build(
 
     excluded = scan_result.get("files_excluded_by_dir", {})
 
+    # Row 1035: a folder that was not entered holds an unknown number of files, so the
+    # denominator is unknown and there is no percentage to give: 100.0 stood beside "this scan
+    # cannot account for every file", and `--min-coverage 100` passed on it.
+    accounts = accounted == present and not dirs_not_entered and not hiding_dirs
+    unknown = _unaccounted(len(dirs_not_entered), len(hiding_dirs)) if not accounts else None
+
     return {
         "instrument": instrument(tool_version=tool_version, tool_name=tool_name, ruleset=ruleset,
                                  claimed_types=claimed_types, excluded_dirs=excluded_dirs,
@@ -685,14 +691,16 @@ def build(
                                             partition="files by extension", top=2),
             "files_examined": examined,
             "files_not_examined": present - examined,
-            "coverage_pct": round(100 * examined / present, 2) if present else None,
+            "coverage_pct": (round(100 * examined / present, 2)
+                             if present and accounts else None),
             # Stanimir's decision, 04.11.2026: a file read only in part (examined_partly) or
             # read and decoded to nothing (examined_without_result) is counted separately.
             # coverage_pct stays files opened / files given, so --min-coverage is unchanged;
             # read_in_full_pct is the files read in full / files given.
             "read_in_part": len(partly),
             "read_in_full_pct": (round(100 * (examined - len(partly)) / present, 2)
-                                 if present else None),
+                                 if present and accounts else None),
+            **({"coverage_pct_not_established": unknown} if unknown else {}),
         },
         # Every figure above is a reading claim. Said here rather than left to be
         # inferred: a correct number invites the stronger reading, and nothing in
@@ -725,9 +733,22 @@ def build(
         # present == examined + every not-examined reason, and nothing was hidden
         # from the walk. Asserted in the output rather than in a test, so a reader
         # can check it without trusting us.
-        "accounts_for_every_file": (accounted == present and not dirs_not_entered
-                                    and not hiding_dirs),
+        "accounts_for_every_file": accounts,
     }
+
+
+def _unaccounted(not_entered: int, linked: int) -> str:
+    """Why no share of the files can be given (`scope.coverage_pct_not_established`)."""
+    why = []
+    if not_entered:
+        why.append(f"{not_entered} director{'y' if not_entered == 1 else 'ies'} could not be "
+                   f"entered (coverage.directories_not_entered)")
+    if linked:
+        why.append(f"{linked} linked director{'y was' if linked == 1 else 'ies were'} not "
+                   f"followed (coverage.symlinks_not_followed)")
+    if not why:
+        return "the reasons given for files not read do not add up to the files present"
+    return "how many files there are is not known: " + " and ".join(why)
 
 
 # Why two runs are not comparable. A closed set, for the reason the other two in

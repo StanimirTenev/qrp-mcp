@@ -653,15 +653,25 @@ def apply(result: dict[str, Any], names: list[str], day: date,
     scope = (result.get("coverage") or {}).get("scope") or {}
     pct = scope.get("coverage_pct")
     short = min_coverage is not None and pct is not None and pct < min_coverage
+    # Row 1035: no percentage, because a folder was not entered, reaches no minimum above 0.
+    unknown = scope.get("coverage_pct_not_established")
+    left_out = _left_out(scope)
     for block in blocks.values():
         if min_coverage is not None:
             block["min_coverage"] = min_coverage
+        if left_out:
+            block["left_out_before_counting"] = left_out
         if short:
             block["gate"] = "fail"
             block["gate_failed_because"] = (
                 f"coverage {pct}% is below --min-coverage {min_coverage:g}%: "
                 f"{scope.get('files_not_examined')} of {scope.get('files_present')} files were "
                 f"not read (coverage.not_examined)")
+            failed = True
+        elif unknown and min_coverage:
+            block["gate"] = "fail"
+            block["gate_failed_because"] = (
+                f"--min-coverage {min_coverage:g}% cannot be shown to be met: {unknown}")
             failed = True
         elif unread and block["gate"] == "pass":
             block["gate"] = "not_established"
@@ -718,8 +728,24 @@ def _count_date(block: dict[str, Any], clause: dict[str, Any], item: dict[str, A
     return False
 
 
+def _left_out(scope: dict[str, Any]) -> dict[str, Any] | None:
+    """Row 1035: the files under a directory excluded by its name (build/, target/, vendor/) are
+    in no count the gate reads. Said on the gate; it does not move it. `.git` is not the tree."""
+    by_dir = {d: n for d, n in ((scope.get("files_excluded_before_counting") or {})
+                                .get("by_directory") or {}).items() if d != ".git" and n}
+    if not by_dir:
+        return None
+    return {"files": sum(by_dir.values()), "by_directory": by_dir,
+            "meaning": "files under a directory left out by its name; not read, not in "
+                       "coverage_pct and not judged by this gate "
+                       "(coverage.scope.files_excluded_before_counting)"}
+
+
 def _unread(result: dict[str, Any]) -> str | None:
     scope = (result.get("coverage") or {}).get("scope") or {}
+    unknown = scope.get("coverage_pct_not_established")
+    if unknown:
+        return f"{unknown}; the files inside were not judged"
     reports = sum(r["count"] for r in (result.get("coverage") or {}).get("not_examined") or []
                   if r.get("reason") == "report_document")
     unread = (scope.get("files_not_examined") or 0) - reports
