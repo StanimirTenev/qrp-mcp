@@ -79,7 +79,9 @@ def test_negatives_stay_silent(tmp_path):
         # A commented-out aliased call.
         "c.py": "from cryptography.hazmat.primitives.asymmetric import rsa as k\n"
                 "# k.generate_private_key(public_exponent=3, key_size=512)\n"})
-    assert not [r for r in rows if r[0] in ("a.py", "b.js", "App.java")]
+    assert not [r for r in rows if r[0] in ("a.py", "b.js")]
+    # Row 1025: the call is a row that names no algorithm.
+    assert [r[2] for r in rows if r[0] == "App.java"] == ["public-key algorithm not settled by the file"]
     assert [r for r in rows if r[0] == "c.py" and r[3] not in ("comment", "import")] == []
 
 

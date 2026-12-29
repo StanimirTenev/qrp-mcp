@@ -40,7 +40,9 @@ def test_the_literal_passed_to_the_parameter(tmp_path):
 def test_not_resolved(tmp_path, calls):
     body = SIGNER.replace('return fresh("RSA");', calls + " return null;")
     rows = _scan(tmp_path, body)["evidence"]["source_code"]
-    assert not [r for r in rows if r["line"] == 5], rows
+    # Row 1025: the call is a row that names no algorithm, never one picked from the values.
+    here = [r for r in rows if r["line"] == 5]
+    assert [r["algorithm"] for r in here] == ["public-key algorithm not settled by the file"], rows
 
 
 @pytest.mark.parametrize("line", [
