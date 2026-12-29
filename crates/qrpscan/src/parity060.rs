@@ -174,7 +174,7 @@ mod tests {
     #[test]
     fn py_split() {
         let d = scan(&[("u.ts", "import * as jsrsasign from 'jsrsasign';\nexport function make() {\n  const keyPair = jsrsasign.KEYUTIL.generateKeypair(\n    'RSA',\n    2048,\n  );\n  return keyPair;\n}\n")]);
-        assert_eq!(rows(&d), r#"[{"line": 4, "algorithm": "RSA", "description": "RSA usage (the call opens on the line above)", "evidence_kind": "call", "in_test_code": false, "role": "undetermined", "key_size": "undetermined", "use": "use", "use_reason": "argument_of_an_operation", "confidence": "high", "confidence_basis": "call"}]"#);
+        assert_eq!(rows(&d), r#"[{"line": 4, "algorithm": "RSA", "description": "RSA key pair: KEYUTIL.generateKeypair", "evidence_kind": "call", "in_test_code": false, "key_size": 2048, "role": "undetermined", "key_size_status": "acceptable", "use": "use", "use_reason": "argument_of_an_operation", "confidence": "high", "confidence_basis": "call"}]"#);
     }
     // row 172(a)/492 `_drop_ecdh_named_only_by_the_setting`; expected = Python 0.60.0 (fx/ecdhset).
     #[test]
