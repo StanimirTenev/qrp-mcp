@@ -691,11 +691,11 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     # for a baseline this run writes.
     left_out = [x for x in (out_path, write_baseline) if x is not None]
     # The Rust core reads the tree only for a plain scan or CBOM (engine.py): any option but
-    # the path, --out, --level, --no-config and the subject keeps the whole run in Python.
+    # the path, --out, --level, --no-config, --symmetric and the subject keeps the run in Python.
     defaults = vars(p.parse_args([a.path]))
     rust = all(v == defaults[k] for k, v in vars(a).items()
                if k not in ("path", "out", "level", "no_config", "subject_type",
-                            "subject_identifier"))
+                            "subject_identifier", "symmetric"))
     try:
         result = scan_directory(a.path, left_out or None, profile, settings=settings,
                                 baseline=Path(a.baseline).expanduser() if a.baseline else None,

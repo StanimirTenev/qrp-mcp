@@ -291,7 +291,7 @@
   },
   "passed_to": [
    [
-    "(?:sign|verify|ECDSA|PSS|PKCS1v15|PKCS1_v1_5|Sign(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|Verify(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|EVP_Digest(?:Sign|Verify)Init(?:_ex)?|X509_sign|X509_REQ_sign|RSA_sign|RSA_verify)",
+    "(?:sign|verify|ECDSA|PSS|PKCS1v15|PKCS1_v1_5|Sign(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|Verify(?:PKCS1v15|PSS|Data|Hash|ASN1|Final)?|EVP_Digest(?:Sign|Verify)Init(?:_ex)?|CertificateRequest|X509_sign|X509_REQ_sign|RSA_sign|RSA_verify)",
     "signature"
    ],
    [
@@ -414,7 +414,7 @@
     "https://pkg.go.dev/golang.org/x/crypto"
    ],
    "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|`[^`]*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
-   "hint": "\"(?:crypto|golang\\.org/x/crypto|github\\.com/minio/sha256-simd|github\\.com/zeebo/blake3|lukechampine\\.com/blake3)[/\"]",
+   "hint": "\"(?:crypto|golang\\.org/x/crypto|github\\.com/minio/sha256-simd|github\\.com/zeebo/blake3|lukechampine\\.com/blake3|github\\.com/jzelinskie/whirlpool)[/\"]",
    "name": "[A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*",
    "select": ".*",
    "rules": {
@@ -437,6 +437,7 @@
     "golang.org/x/crypto/blake2s.(New256|New128|NewXOF|Sum256)": "BLAKE2s",
     "(github.com/zeebo/blake3|lukechampine.com/blake3).(New|NewKeyed|Sum256|Sum512)": "BLAKE3",
     "golang.org/x/crypto/ripemd160.New": "RIPEMD-160",
+    "github.com/jzelinskie/whirlpool.New": "Whirlpool",
     "golang.org/x/crypto/md4.New": "MD4",
     "crypto.{}.New": "{} | call",
     "crypto.{}": "{} | id",
@@ -717,20 +718,24 @@
     "https://mbed-tls.readthedocs.io/projects/api/en/development/",
     "https://www.wolfssl.com/documentation/manuals/wolfssl/",
     "https://doc.libsodium.org/",
-    "https://doc.qt.io/qt-6/qcryptographichash.html"
+    "https://doc.qt.io/qt-6/qcryptographichash.html",
+    "https://github.com/P-H-C/phc-winner-argon2/blob/master/include/argon2.h",
+    "https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptgenrandom"
    ],
    "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\\bR\"\\(.*?\\)\"|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
-   "hint": "EVP_|HMAC|CMAC|PBKDF2|_Init|MD\\d|SHA\\d|_set_\\w+_key|RC4|mbedtls_|MBEDTLS_|PSA_ALG_|GCRY_|gcry_|BCRYPT_|CALG_|CC_|crypto_|bcrypt|wc_|QCryptographicHash|RAND_|randombytes",
+   "hint": "EVP_|HMAC|CMAC|PBKDF2|_Init|MD\\d|SHA\\d|_set_\\w+_key|RC4|mbedtls_|MBEDTLS_|PSA_ALG_|GCRY_|gcry_|BCRYPT_|CALG_|CC_|crypto_|bcrypt|wc_|QCryptographicHash|RAND_|randombytes|argon2|GenRandom",
    "name": "[A-Za-z_]\\w*(?:::\\w+)*",
    "arg": "\\b(?:EVP_|MBEDTLS_MD_|MBEDTLS_CIPHER_ID_|WC_HASH_TYPE_|WC_|PSA_ALG_|kCCAlgorithm|kCCHmacAlg|QCryptographicHash::)(\\w+)",
    "bits": ",\\s*(128|192|256)\\s*[,)]",
-   "only": "EVP_|HMAC|CMAC|PKCS5|mbedtls_|MBEDTLS_|PSA_ALG|GCRY|gcry|BCRYPT|CALG|CC|crypto_|bcrypt|MD\\d|SHA|AES|DES|RC\\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\\d|WHIRLPOOL|IDEA|SEED|wc_|QCrypto|QMessageAuth|randombytes|RAND_|CHACHA",
+   "only": "EVP_|HMAC|CMAC|PKCS5|mbedtls_|MBEDTLS_|PSA_ALG|GCRY|gcry|BCRYPT|CALG|CC|crypto_|bcrypt|MD\\d|SHA|AES|DES|RC\\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\\d|WHIRLPOOL|IDEA|SEED|wc_|QCrypto|QMessageAuth|randombytes|RAND_|CHACHA|argon2|CryptGenRandom|BCryptGenRandom",
    "rules": {
     "(EVP_get_digestbyname|EVP_MD_fetch|EVP_Q_digest)": "@hash | call",
     "(EVP_get_cipherbyname|EVP_CIPHER_fetch)": "@cipher | call",
     "(EVP_MAC_fetch|EVP_Q_mac)": "@mac | call",
     "EVP_KDF_fetch": "@kdf | call",
     "EVP_{}": "{} | call",
+    "argon2(id|i|d)?_(hash_encoded|hash_raw|hash|verify|ctx|verify_ctx)": "Argon2 | call",
+    "(CryptGenRandom|BCryptGenRandom|RAND_priv_bytes)": "CSPRNG | call",
     "PKCS5_PBKDF2_HMAC": "PBKDF2 | call",
     "PKCS5_PBKDF2_HMAC_SHA1": "PBKDF2-SHA1 | call",
     "EVP_PBE_scrypt(_ex)?": "scrypt | call",

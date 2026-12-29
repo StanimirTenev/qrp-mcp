@@ -22,6 +22,11 @@ static int f(void) {
   DES_ede3_cbc_encrypt(in, out, n, &a, &b, &c, &iv, DES_ENCRYPT);
   RC4_set_key(&key, 16, data); /*~ RC4 */
   RAND_bytes(buf, 16); /*~ CSPRNG */
+  if (PKCS5_PBKDF2_HMAC(p, (int)strlen(p), s, sl, 9, md, 32, out) != 1) return 0; /*~ PBKDF2 */
+  if (HMAC(EVP_sha256(), k, kl, d, dl, out, &ol) == NULL) return 0; /*~ HMAC;digest=SHA-256 */
+  if (1 != RAND_priv_bytes(buf, 16)) return 0; /*~ CSPRNG */
+  if (argon2id_verify(encoded, p, pl) == ARGON2_OK) return 1; /*~ Argon2 */
+  if (EVP_sha256( ) != md) return 1;
   size = EVP_MD_size(EVP_sha256());
   if (md == EVP_sha256()) return 1;
   EVP_MD_CTX_free(ctx);

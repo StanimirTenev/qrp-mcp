@@ -129,12 +129,13 @@ def test_the_module_takes_nothing_from_the_core_and_changes_nothing(tree):
         == _json({k: v for k, v in on.items() if k not in skip})
     a, b = cyclonedx.build(off), cyclonedx.build(on)
     assert a["serialNumber"] != b["serialNumber"]
+    own = ("qrp:proof", "qrp:roles", "qrp:proof:places_already_listed")
     new = {c["bom-ref"]: c for c in b["components"]}
     for old in a["components"]:
         now = new[old["bom-ref"]]
         assert old["evidence"]["occurrences"] == now["evidence"]["occurrences"][:len(old["evidence"]["occurrences"])] \
             if "evidence" in old else True
-        assert (old.get("properties") or []) == (now.get("properties") or [])[:len(old.get("properties") or [])]
+        assert (old.get("properties") or []) == [p for p in now.get("properties") or [] if p["name"] not in own]
         assert {k: v for k, v in old.items() if k not in ("evidence", "properties")} \
             == {k: v for k, v in now.items() if k not in ("evidence", "properties")}
     md5 = new["crypto:md5"]                          # its line was listed: once there, the proof beside it
@@ -183,7 +184,7 @@ def test_both_engines_write_the_same_bytes(command, option, tree, tmp_path, monk
         pytest.skip("the installed core has no module")
     # The moment of the run and the name of the engine are the only things that differ.
     moment = re.compile(r'"(?:started_at|finished_at|timestamp)": "[^"]*"|"seconds": [\d.]+|qrpscan \d[\d.]*'
-                        r'|"engine": "python"|"qrp:coverage:(?:window|instrument:engine)[^}]*')
+                        r'|"engine": "[^"]*"|"qrp:coverage:(?:window|instrument:engine)[^}]*')
     for project in (tree, FIXTURES / "symuse"):
         texts = []
         for name in ("python", "rust"):

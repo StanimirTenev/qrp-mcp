@@ -575,8 +575,8 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
         same_line = before[before.rfind("\n") + 1:]
         if _p("not_after").search(same_line) or _p("not_before").match(code, after):
             continue
-        # `md == EVP_sha256()` asks which one it is; `x === hash('sha256', y)` computes.
-        if (not called or bodies is not None) and (_p("equal_before").search(before)
+        # `md == EVP_sha256()` asks which one it is; `hash('sha256', y) === x`, `HMAC(..) != NULL` compute.
+        if (not called or bodies is not None and _rx(r"\(\s*\)").match(code, call.end() - 1)) and (_p("equal_before").search(before)
                                                    or _p("equal_after").match(code, after)):
             continue
         new = _p("new").search(before) is not None

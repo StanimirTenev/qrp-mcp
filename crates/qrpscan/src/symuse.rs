@@ -964,7 +964,8 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         if p("not_after").has(same_line) || p("not_before").begins(&code[after..]).is_some() {
             continue;
         }
-        if (!called || c) && (p("equal_before").has(left) || p("equal_after").begins(&code[after..]).is_some()) {
+        let empty = call.is_some_and(|n| re!(r"\(\s*\)").begins(&code[end + n - 1..]).is_some());
+        if (!called || c && empty) && (p("equal_before").has(left) || p("equal_after").begins(&code[after..]).is_some()) {
             continue;
         }
         let new = p("new").has(left);

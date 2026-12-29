@@ -35,6 +35,7 @@ class App {
         var w = new RC2CryptoServiceProvider(); //~ RC2
         var y = $"{Convert.ToHexString(SHA1.HashData(x))}"; //~ SHA1
         Console.WriteLine("SHA256.Create() failed");
+        var cr = new CertificateRequest("CN=a", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1); //~ SHA-256;role=signature
         if (name == HashAlgorithmName.SHA256) { }
         var z = (SHA256)a;
         var type = typeof(MD5);
