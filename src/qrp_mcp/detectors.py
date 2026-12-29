@@ -22,7 +22,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, keycalls, libcalls,
+from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, libcalls,
                linegate, mqsc, oids, openpgp, opcua, plist, registry, rubypkey, snk, statements, suppression,
                switches,
                wireguard)
@@ -10154,8 +10154,11 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         _key_attributes(lines, found)
         source_findings.extend(found)
         # Uses reached through an alias, folded literals or another file's constant.
-        source_findings.extend(indirection.resolve(path, rel_path, lines, found,
-                                                   repo_path, scan_source_file))
+        through = indirection.resolve(path, rel_path, lines, found, repo_path, scan_source_file)
+        source_findings.extend(through)
+        # Row 1025: a JCA call whose algorithm the file does not settle.
+        source_findings.extend(jcachoice.calls(found + through, lines, rel_path,
+                                               pathname.suffix(path).lower(), in_test_code))
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)

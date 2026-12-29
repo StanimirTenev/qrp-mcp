@@ -41,6 +41,7 @@ pub mod declared;
 pub mod detect;
 pub mod implied;
 pub mod indirection;
+pub mod jcachoice;
 pub mod jose;
 pub mod tlsclients;
 pub mod tlsnames;

@@ -118,6 +118,46 @@ ROWS[1049] = {
     "both": _one("a.ts", "  use3DES(group3DestinationCreated);\n", (1, "3DES", {"evidence_kind": "call"})),
 }
 
+_NS = "public-key algorithm not settled by the file"
+
+
+def _java(body: str, *rows, absent=(), file="A.java") -> tuple:
+    return _one(file, "import java.security.*;\n" + body + "\n", *rows, absent=absent)
+
+
+def _of(*names) -> dict:
+    return {"evidence_kind": "call", "possible_algorithms": list(names)}
+
+
+_PICKED = ("RSA", "EC", "DSA", "ECDSA", "ECDH", "DH", "3DES")
+ROWS[1025] = {
+    "array": _java('class A { static final String[] LABELS = {"RSA", "EC"};\n KeyPairGenerator f(int i) { return KeyPairGenerator.getInstance(LABELS[i]); } }',
+                   (3, _NS, _of("RSA", "EC"))),
+    "array_over_lines": _java('class A { private static final String[] L = new String[] {\n  "SHA256withRSA", // the old one\n  "SHA256withECDSA",\n };\n'
+                              " void f(int i) {\n  Signature.getInstance(L[i], P);\n } }", (7, _NS, _of("SHA256withRSA", "SHA256withECDSA"))),
+    "list_get": _java('class A { List<String> names = List.of("DH", "X25519");\n void f(int i) { KeyAgreement.getInstance(names.get(i)); } }', (3, _NS, _of("DH", "X25519"))),
+    "for_each": _java('class A { static final String[] L = {"RSA", "EC"};\n void f() {\n  for (String s : L) {\n   KeyPairGenerator.getInstance(s);\n  } } }', (5, _NS, _of("RSA", "EC"))),
+    "assigned_twice": _java('class A { void f(boolean b) {\n  String a = "DSA";\n  if (b) a = "RSA";\n  KeyPairGenerator.getInstance(a);\n } }', (5, _NS, _of("DSA", "RSA"))),
+    "ternary": _java('class A { void f(boolean b) {\n  String a = b ? "RSA" : "EC";\n  KeyFactory.getInstance(a);\n } }', (4, _NS, _of("RSA", "EC"))),
+    "parameter": _java('class A {\n void f(String a) {\n  KeyPairGenerator.getInstance(a); }\n void g() { f("RSA"); f("EC"); } }', (4, _NS, _of("RSA", "EC"))),
+    "cipher": _java('class A { static final String[] L = {"DESede/CBC/PKCS5Padding", "AES/GCM/NoPadding"};\n void f(int i) { Cipher.getInstance(L[i]); } }',
+                    (3, _NS, _of("DESede/CBC/PKCS5Padding", "AES/GCM/NoPadding"))),
+    "not_visible": _java("class A { void f(Cert c) {\n  Signature.getInstance(c.getSigAlgName()); } }", (3, _NS, {"evidence_kind": "call"})),
+    "kotlin": _java('val names = arrayOf("RSA", "EC")\nfun f(i: Int) = KeyPairGenerator.getInstance(names[i])', (3, _NS, _of("RSA", "EC")), file="A.kt"),
+    # Controls: what is settled keeps its family; what is no public key has no row.
+    "literal": _java('class A { void f() { KeyPairGenerator.getInstance("RSA"); } }', (2, "RSA", {"evidence_kind": "call"}), absent=(_NS,)),
+    "constant_on_the_next_line": _java('class A { void f() {\n  KeyPairGenerator.getInstance(\n    KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");\n } }',
+                                       (4, "RSA", {}), absent=(_NS,)),
+    "constant": _java('class A { static final String K = "RSA";\n void f() { KeyPairGenerator.getInstance(K); } }', (3, "RSA", {"evidence_kind": "call"}), absent=(_NS,)),
+    "one_literal_passed": _java('class A {\n void f(String a) {\n  KeyPairGenerator.getInstance(a); }\n void g() { f("RSA"); } }', (4, "RSA", {}), absent=(_NS,)),
+    "aes_only": _java('class A { static final String[] L = {"AES/CBC/PKCS5Padding", "AES/GCM/NoPadding"};\n void f(int i) { Cipher.getInstance(L[i]); } }', absent=(_NS,)),
+    "cipher_unknown": _java("class A { void f(String a) { Cipher.getInstance(a); MessageDigest.getInstance(a); } }", absent=(_NS,)),
+    "comment": _java("class A {\n // KeyPairGenerator.getInstance(names[i]);\n /* Signature.getInstance(x) */\n}", absent=(_NS,)),
+    "environment": _java('class A { void f() { String a = System.getenv("ALG"); KeyPairGenerator.getInstance(a); } }', absent=(_NS,)),
+}
+# Never one of several: no family stands on the call's line, and the arrays' own rows are not calls of it.
+NEVER_PICKED = ("array", "list_get", "for_each", "assigned_twice", "ternary", "parameter", "not_visible", "kotlin")
+
 
 def write(directory: Path, files: dict[str, str]) -> None:
     for name, text in files.items():

@@ -862,8 +862,10 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         crate::srcpasses::kms_key_location(&lines, &mut found);
         crate::srcpasses::key_attributes(&lines, &mut found);
         let through = crate::indirection::resolve(&f.abs, &ctx, &found, root);
+        let choices = crate::jcachoice::calls(&found, &through, &ctx, &sfx); // row 1025
         r.source_findings.extend(found);
         r.source_findings.extend(through);
+        r.source_findings.extend(choices);
         let mut source_keys = certificates::scan_embedded_keys(&rel_path, &lines);
         embedded_pem_keys(r, &rel_path, &raw, in_test, &mut source_keys);
         r.embedded_keys.extend(source_keys);

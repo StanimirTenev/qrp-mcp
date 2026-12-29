@@ -35,3 +35,12 @@ def test_the_case(tmp_path, row, name):
 def test_the_rust_fixture_holds_todays_answers(row):
     path = cases.FIXTURES / f"row{row}b.json"
     assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(cases.answers(row)))
+
+
+@pytest.mark.parametrize("name", getattr(cases, "NEVER_PICKED", ()))
+def test_none_of_several_algorithms_is_picked(tmp_path, name):
+    files, ((_, line, _, _),), _ = cases.ROWS[1025][name]
+    cases.write(tmp_path, files)
+    result = scan_directory(tmp_path)
+    assert [r["algorithm"] for r in result["evidence"]["source_code"] if r["line"] == line] == [cases._NS]
+    assert "unknown" in {f["classification"] for f in result["findings"]}
