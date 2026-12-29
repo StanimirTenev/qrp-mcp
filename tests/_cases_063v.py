@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from _cases_1012 import TREES as _1012
+
 FIXTURE = Path(__file__).parent.parent / "crates" / "qrpscan" / "tests" / "fixtures" / "cbom063v.json"
 
 NODE_768 = "const { MlKem768 } = require('mlkem');\nconst k = new MlKem768();\n"
@@ -51,6 +53,13 @@ TREES: dict[str, dict[str, str]] = {
     "tls_no_group": {"nginx.conf": (
         "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.2;\n"
         "  ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;\n}\n")},
+    # -- 1028
+    "opcua": _1012["opcua"], "opcua_unknown": _1012["opcua_unknown"], "energy": _1012["energy"],
+    "aws": _1012["aws"], "ssh": _1012["ssh"], "ike": _1012["ike"],
+    "ssh_hybrid": {"sshd_config": "KexAlgorithms mlkem768x25519-sha256,diffie-hellman-group14-sha256\n"
+                                  "HostKeyAlgorithms ssh-rsa,rsa-sha2-512,ecdsa-sha2-nistp256\n"
+                                  "KexAlgorithms -diffie-hellman-group1-sha1\n"},
+    "ssh_no_algorithm": {"sshd_config": "Protocol 2\nPort 22\n"},
 }
 
 

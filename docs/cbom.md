@@ -152,6 +152,15 @@ show that. Before 0.62.0 an OPC UA policy was a name with nothing under it.
 | SSH, IKE | the algorithm components found on the component's own lines | the line |
 | a TLS version a file pins | the groups and suites the same file sets (above) | the file |
 
+From 0.63.0 (row 1028) a protocol other than TLS also declares what it supports in the PKI Consortium
+profile's own properties, one per algorithm, by the names of the components it links to:
+`pkic:profile:keyExchangeSupported` and `pkic:profile:authenticationSupported` ("Services and other protocols
+have no `cipherSuites`. They declare the supported sets as repeated properties", pkic/cbom,
+`docs/methodology/mapping-cyclonedx-spdx.md` at `216dc19e`). An SSH or IKE key exchange has the name the line
+offers it under (`curve25519-sha256`). An OPC UA policy without a key agreement names its RSA encryption; the
+two PubSub policies and `None` have no such property; every OPC UA policy has `pkic:profile:protocol` "OPC UA",
+because the type `other` states no protocol. The `cipherSuites` entries stay.
+
 `qrp:linked_by` says which of these it is, and `qrp:algorithms` on an OPC UA policy gives each role
 in the database's own words. Policy `None` has an entry without algorithms and `qrp:algorithms`
 `none`; a name outside the database has no entry and `not established`.

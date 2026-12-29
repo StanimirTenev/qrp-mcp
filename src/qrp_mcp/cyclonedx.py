@@ -1287,8 +1287,8 @@ def _said_by_name(fixed: dict[str, Any] | None, asset: dict[str, Any]) -> list[d
     return out
 
 
-def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
-                        held: set[str]) -> list[dict[str, Any]]:
+def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any], str]],
+                        held: dict[str, str]) -> list[dict[str, Any]]:
     """Row 1012: link each policy to the algorithms it fixes, and return the components of those
     the document does not already hold from the scan's own evidence. They are no finding: they
     have no occurrence, no classification, and stay out of `compositions`.
@@ -1307,7 +1307,7 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
                 seen.append(value)
         return _ref("implied", name)
 
-    for protocol, fixed in named:
+    for protocol, fixed, kind in named:
         refs = {a: ref(a, protocol["name"], fixed["source"]) for a in fixed["algorithms"]}
         pp = protocol["cryptoProperties"]["protocolProperties"]
         suites = [{"name": s, "algorithms": list(dict.fromkeys(
@@ -1319,33 +1319,71 @@ def _implied_components(named: list[tuple[dict[str, Any], dict[str, Any]]],
         if rest or not suites:
             suites.append({"name": protocol["name"], "algorithms": rest})
         pp["cipherSuites"] = suites
+
+        # Row 1028: the same as the profile's properties, by the names of the components linked to.
+        # Of a TLS policy only its hybrid groups: ECDHE is no group, and the certificate decides who
+        # signs. An OPC UA policy without a key agreement unit has one for RSA encryption
+        # (opcua.UNITS); `pke` is no key exchange for the profile's tools, so it is said here.
+        def names(*primitives: str) -> list[str]:
+            return [held.get(refs[a], a) for a in fixed["algorithms"]
+                    if implied.ALGORITHMS[a]["primitive"] in primitives]
+
+        if kind == "tls":
+            _supported(protocol, "keyExchange", names("kem"))
+            continue
+        _supported(protocol, "keyExchange",
+                   names("key-agree", "kem") or (names("pke") if kind == "opcua" else []))
+        _supported(protocol, "authentication", names("signature"))
     return [implied.component(name, _ref("implied", name), policies, sources,
                               lambda k, v: {"name": f"{NS}{k}", "value": v})
             for name, (policies, sources) in sorted(by.items())]
 
 
 def _link_same_line(protocols: list[dict[str, Any]], components: list[dict[str, Any]],
-                    family_by_ref: dict[str, str], in_use_at: set[tuple]) -> None:
+                    family_by_ref: dict[str, str], in_use_at: set[tuple],
+                    offered_as: dict[str, str], halves: dict[str, list[str]]) -> None:
     """Row 1012: an SSH or IKE row links to the algorithm components the scan found in use on the
     row's own lines (`KexAlgorithms ...`, a key line, the first post-quantum proposal). In
-    `cipherSuites`, as in `_implied_components`: the lines say what is offered."""
-    at: dict[tuple, list[str]] = {}
+    `cipherSuites`, as in `_implied_components`: the lines say what is offered. Row 1028: and in the
+    profile's two properties, a key exchange once, by the name the line offers it under -- not the
+    families and halves the scan reads in that name as well. An EC row is the key or the curve of
+    the algorithm beside it, so it is named only where nothing else is."""
+    at: dict[tuple, list[tuple[str, str | None]]] = {}
     for c in components:
         if (c.get("cryptoProperties") or {}).get("assetType") != "algorithm":
             continue
         family = family_by_ref.get(c["bom-ref"])
         for o in c.get("evidence", {}).get("occurrences", []):
             if family is None or (o["location"], o["line"], family) in in_use_at:
-                at.setdefault((o["location"], o["line"]), []).append(c["bom-ref"])
+                at.setdefault((o["location"], o["line"]), []).append(
+                    (c["bom-ref"], o.get("_row", {}).get("role")))
+    by_ref = {c["bom-ref"]: c for c in components}
     for protocol in protocols:
-        refs = sorted({r for o in protocol["evidence"]["occurrences"]
-                       for r in at.get((o["location"], o["line"]), [])})
+        found = [x for o in protocol["evidence"]["occurrences"]
+                 for x in at.get((o["location"], o["line"]), [])]
+        refs = sorted({r for r, _ in found})
         if refs:
             protocol["cryptoProperties"]["protocolProperties"]["cipherSuites"] = [
                 {"name": protocol["name"], "algorithms": refs}]
             protocol["properties"].append({"name": f"{NS}linked_by", "value": (
                 "same line: the algorithms found on the lines of these occurrences; what the "
                 "protocol uses besides them is not stated by those lines")})
+        named = [r for r in refs if r in offered_as]
+        parts = {family_by_ref.get(half) for r in named for half in halves.get(r, [])} | {
+            p["value"] for r in named for p in by_ref[r]["properties"] if p["name"] == f"{NS}family"}
+
+        def plain(ref: str, *primitives: str) -> bool:
+            return (ref in family_by_ref and by_ref[ref]["cryptoProperties"]["algorithmProperties"]
+                    ["primitive"] in primitives)
+
+        def names(own: list[str]) -> list[str]:
+            return [offered_as.get(r, by_ref[r]["name"]) for r in
+                    [r for r in own if family_by_ref.get(r) != "EC"] or own]
+
+        _supported(protocol, "keyExchange", names(named + [
+            r for r in refs if plain(r, "key-agree", "kem") and family_by_ref[r] not in parts]))
+        _supported(protocol, "authentication", names(
+            [r for r in refs if plain(r, "signature") or (r, "signature") in found]))
 
 
 def build(scan_result: dict[str, Any], subject_type: str | None = None,
@@ -1552,7 +1590,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             []).append(asset)
     linked_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
     # Row 1012: the protocols whose name fixes their algorithms, and the SSH and IKE rows.
-    named_protocols: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    named_protocols: list[tuple[dict[str, Any], dict[str, Any], str]] = []
     line_protocols: list[dict[str, Any]] = []
     for (name, version, banned, said, linked), group in sorted(by_protocol.items(),
                                                                key=lambda kv: str(kv[0])):
@@ -1579,6 +1617,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
                 "version; which of them a connection negotiates is not stated by the files")})
         fixed = implied.fixed(group[0])
         properties += _said_by_name(fixed, group[0])
+        if name == "opcua":
+            # Row 1028: CycloneDX has no type for it, and `other` "state[s] no protocol"
+            # (pkic/cbom, versioning-and-legacy-cboms.md).
+            properties.append({"name": "pkic:profile:protocol", "value": "OPC UA"})
         component = {
             "type": "cryptographic-asset",
             # Stable across runs: the same policy in the same state gets the same ref.
@@ -1603,7 +1645,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
         if linked:
             linked_protocols.append((component, json.loads(linked)))
         if fixed:
-            named_protocols.append((component, fixed))
+            named_protocols.append((component, fixed, name))
         elif name in ("ssh", "ike") and not banned:
             line_protocols.append(component)
 
@@ -1708,6 +1750,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("ssh_kex", []):
         by_kex.setdefault(_ref("ssh-kex", f"{item['group']}-offered-alone"), []).append(item)
     for ref, group in sorted(by_kex.items()):
+        offered_as[ref] = group[0]["group"]
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1735,6 +1778,7 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
     for item in scan_result["evidence"].get("ike_proposals", []):
         by_ike.setdefault(_ref("ike-ke", f"{item['group']}-offered-alone"), []).append(item)
     for ref, group in sorted(by_ike.items()):
+        offered_as[ref] = group[0]["group"]
         component = {
             "type": "cryptographic-asset",
             "bom-ref": ref,
@@ -1942,8 +1986,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             _supported(component, "keyExchange", [offered_as[r] for r in groups])
         if suites:
             pp["cipherSuites"] = suites
-    _link_same_line(line_protocols, components, family_by_ref, in_use_at)
-    implied_components = _implied_components(named_protocols, held_refs)
+    _link_same_line(line_protocols, components, family_by_ref, in_use_at, offered_as,
+                    {d["ref"]: d["dependsOn"] for d in hybrid_dependencies})
+    implied_components = _implied_components(
+        named_protocols, {c["bom-ref"]: c["name"] for c in components})
     cited = sorted({o["location"] for c in components
                     for o in c.get("evidence", {}).get("occurrences", [])
                     if o.get("location") in digests})

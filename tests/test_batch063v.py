@@ -186,3 +186,66 @@ def test_1027_the_iana_names():
     assert _iana_group("SSL_GROUP_SECP384R1") == "secp384r1"
     assert _iana_group("CurveP521") == "secp521r1"
     assert _iana_group("some-curve") == "some-curve"         # never a guess
+
+
+# --- 1028 -----------------------------------------------------------------------------------
+
+WITHOUT_AGREEMENT = {"Basic128Rsa15": "RSA-PKCS1-1.5", "Basic256": "RSA-OAEP-SHA-1-MGF1-SHA-1",
+                     "Basic256Sha256": "RSA-OAEP-SHA-1-MGF1-SHA-1",
+                     "Aes128_Sha256_RsaOaep": "RSA-OAEP-SHA-1-MGF1-SHA-1",
+                     "Aes256_Sha256_RsaPss": "RSA-OAEP-SHA-256-MGF1-SHA-256"}
+
+
+def test_1028_opcua_policies_declare_what_they_support(tmp_path):
+    found = {name.removeprefix("OPC UA SecurityPolicy "): c
+             for name, c in _protocols(tmp_path, "opcua").items()}
+    assert len(found) == 30
+    names = {ref: c["name"] for ref, c in _by_ref(tmp_path / "again", "opcua").items()}
+    for policy, protocol in found.items():
+        exchange, signs = (_supported(protocol, w) for w in ("keyExchange", "authentication"))
+        assert {"name": "pkic:profile:protocol", "value": "OPC UA"} in protocol["properties"]
+        # Each name is that of an algorithm the policy links to.
+        assert {*exchange, *signs} <= {names[r] for r in _entry(protocol)}, policy
+        if policy == "None" or policy.startswith("PubSub-"):
+            assert exchange == signs == [], policy
+        else:
+            assert len(exchange) == len(signs) == 1, policy
+        if policy in WITHOUT_AGREEMENT:
+            assert exchange == [WITHOUT_AGREEMENT[policy]]
+        elif exchange:
+            assert exchange[0].startswith(("ECDHE-", "X25519", "X448", "FFDHE")), policy
+
+
+def test_1028_an_unknown_policy_supports_nothing_known(tmp_path):
+    [unknown] = _protocols(tmp_path, "opcua_unknown").values()
+    assert _supported(unknown, "keyExchange") == _supported(unknown, "authentication") == []
+
+
+def test_1028_ssh_and_ike_by_the_name_the_line_offers(tmp_path):
+    [plain] = [c for n, c in _protocols(tmp_path, "ssh").items() if n == "SSH"]
+    assert _supported(plain, "keyExchange") == ["curve25519-sha256"]
+    assert _supported(plain, "authentication") == ["Ed25519"]
+    [hybrid] = _protocols(tmp_path, "ssh_hybrid").values()
+    # The hybrid once, not its halves; the group the third line removes is not offered.
+    assert _supported(hybrid, "keyExchange") == ["mlkem768x25519-sha256",
+                                                 "diffie-hellman-group14-sha256"]
+    assert _supported(hybrid, "authentication") == ["ECDSA-P-256", "RSA"]
+    [ike] = _protocols(tmp_path, "ike").values()
+    assert _supported(ike, "keyExchange") == ["ecp384-ke1_mlkem768"]
+    # Control: a line that names no algorithm supports none.
+    [bare] = [c for n, c in _protocols(tmp_path, "ssh_no_algorithm").items() if n == "SSHv2"]
+    assert _supported(bare, "keyExchange") == [] and _entry(bare) is None
+
+
+def test_1028_other_policies(tmp_path):
+    energy = _protocols(tmp_path, "energy")
+    suite = energy["DLMS/COSEM security suite 1"]
+    assert _supported(suite, "keyExchange") == ["ECDH-P-256"]
+    assert _supported(suite, "authentication") == ["ECDSA-P-256"]
+    assert _supported(energy["DLMS/COSEM security suite 0"], "keyExchange") == []
+    # A TLS policy: its groups only; ECDHE is no group and the certificate decides who signs.
+    aws = _protocols(tmp_path, "aws")
+    assert _supported(aws["ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"], "keyExchange") == [
+        "X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"]
+    old = aws["ELBSecurityPolicy-2016-08"]
+    assert _supported(old, "keyExchange") == _supported(old, "authentication") == []
