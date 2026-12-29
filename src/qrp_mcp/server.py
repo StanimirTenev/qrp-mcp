@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, mandates, profiles, sarif, subject
+from . import __version__, adaptive, buildgap, certificates, closure, config, control, coverage, cyclonedx, detectors, failon, jsonout, libraries, mandates, profiles, sarif, subject
 from . import baseline as baseline_mod
 from .classifier import known_algorithms
 from .scan import scan_directory
@@ -907,6 +907,32 @@ def build_gap_to_file(argv: list[str]) -> int:
     return _write(result, out_path, "build-gap")
 
 
+def algorithms_command(argv: list[str]) -> int:
+    """`qrp-mcp algorithms [NAME]`: what this version detects, from the data it carries."""
+    p = argparse.ArgumentParser(
+        prog="qrp-mcp algorithms",
+        description="List the algorithm families this version detects, or, for a NAME, the "
+                    "families, libraries and calls it reads. Scans nothing; no network call.")
+    p.add_argument("name", nargs="?", metavar="NAME",
+                   help="a family (ML-KEM), a library (openssl) or part of a call "
+                        "(EVP_PKEY_RSA), in any case")
+    p.add_argument("--format", choices=("text", "json"), default="text")
+    a = p.parse_args(argv)
+    if a.name is not None and not a.name.strip():
+        p.error("NAME is empty")
+    answer = libraries.describe(a.name)
+    data = (json.dumps(answer, indent=2, ensure_ascii=False) + "\n" if a.format == "json"
+            else libraries.text(answer))
+    if a.name and not (answer["families"] or answer["libraries"] or answer["calls"]):
+        print(f"qrp-mcp: nothing this version reads is named {a.name!r}. That does not say a "
+              "scanned tree is free of it.", file=sys.stderr)
+        if a.format == "json":
+            sys.stdout.buffer.write(data.encode())
+        return 1
+    sys.stdout.buffer.write(data.encode())
+    return 0
+
+
 USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MCP clients run)
        qrp-mcp scan PATH [--out FILE] [--level full|masked|trimmed] [--profile NAME]
                     [--format json|sarif] [--mandate NAME]
@@ -951,6 +977,10 @@ USAGE = """usage: qrp-mcp                 start the MCP server on stdio (what MC
                                read: sha256 of copies you downloaded against the hash at
                                read time; without --document, the documents and a curl
                                for each (this tool fetches nothing); exit 1 if changed
+       qrp-mcp algorithms [NAME] [--format text|json]
+                               the algorithm families this version detects; for a NAME (a
+                               family, a library or part of a call) the libraries and calls
+                               it reads. Scans nothing; exit 1 when NAME is not known
        qrp-mcp --version
 """
 
@@ -972,6 +1002,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(build_gap_to_file(argv[1:]))
     if argv[0] == "mandate-check":
         raise SystemExit(mandate_check_to_file(argv[1:]))
+    if argv[0] == "algorithms":
+        raise SystemExit(algorithms_command(argv[1:]))
     if argv[0] in ("-h", "--help", "help"):
         print(USAGE, end="")
         raise SystemExit(0)
