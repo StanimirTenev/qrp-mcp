@@ -8256,6 +8256,8 @@ def _without_yaml_comment(line: str) -> str:
         elif c in "\"'":
             quote = c
         elif c == "#" and (i == 0 or line[i - 1] in " \t"):
+            if line[:i].strip() and any(line.count(q, i) % 2 for q in "\"'"):
+                return line                                 # `b # c" && gpg ...`: inside a string begun on a line above
             return line[:i]
     return line
 

@@ -85,6 +85,9 @@ fn without_yaml_comment(line: &str) -> &str {
         } else if c == '"' || c == '\'' {
             quote = Some(c);
         } else if c == '#' && (i == 0 || before == ' ' || before == '\t') {
+            if !line[..i].trim().is_empty() && ['"', '\''].iter().any(|q| line[i..].matches(*q).count() % 2 == 1) {
+                return line; // `b # c" && gpg ...`: inside a string begun on a line above
+            }
             return &line[..i];
         }
         before = c;

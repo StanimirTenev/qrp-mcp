@@ -272,6 +272,19 @@
   "text": "package a\n\nimport ec \"crypto/ecdsa\"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n",
   "use": "mention"
  },
+ "import_go_twin": {
+  "family": "ECDSA",
+  "file": "a.go",
+  "line": 7,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "package a\n\nimport ec \"crypto/ecdsa\"\n\nfunc f() { ec.SignASN1(rand.Reader, k, ecdsa.Hash(h)) }\n\nvar k, _ = ecdsa.GenerateKey(c, r)\n",
+  "use": "use"
+ },
  "jwk_go": {
   "family": "RSA",
   "file": "a.go",
@@ -597,6 +610,19 @@
   "text": "RSA_LIST_BEGIN(names)\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
   "use": "not_established"
  },
+ "opens_a_list_c_twin": {
+  "family": "RSA",
+  "file": "a.c",
+  "line": 2,
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "text": "int f(void *a, void *b) {\n    RSA_SIGN(ctx, digest, sig, key);\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
+  "use": "use"
+ },
  "own_table_go": {
   "family": "ECDSA",
   "file": "a.go",
@@ -688,6 +714,19 @@
   "text": "connections {\n  a {\n    proposals = aes128-sha256-modp2048\n  }\n}\n",
   "use": "use"
  },
+ "proposals_conf_twin": {
+  "family": "DH",
+  "file": "swanctl.conf",
+  "line": 3,
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ],
+  "text": "connections {\n  a {\n    comment = aes128-sha256-modp2048\n  }\n}\n",
+  "use": "mention"
+ },
  "record_c": {
   "family": "RSA",
   "file": "a.c",
@@ -726,6 +765,19 @@
   ],
   "text": "def f(b)\n  d = OpenSSL::Digest::SHA1.new\nend\n",
   "use": "use"
+ },
+ "ruby_no_brackets_twin": {
+  "family": "SHA1",
+  "file": "a.rb",
+  "line": 2,
+  "rows": [
+   [
+    "not_established",
+    "not_settled"
+   ]
+  ],
+  "text": "def f(b)\n  b.is_a?(OpenSSL::Digest::SHA1)\nend\n",
+  "use": "not_established"
  },
  "seckey_check_c": {
   "family": "ECDSA",
@@ -869,5 +921,18 @@
   ],
   "text": "example.com. 3600 IN RRSIG A RSASHA1 2 3600 20300101000000 20200101000000 1 example.com. AbCdEf==\n",
   "use": "use"
+ },
+ "zone_signature_twin": {
+  "family": "RSA",
+  "file": "example.zone",
+  "line": 1,
+  "rows": [
+   [
+    "not_established",
+    "not_settled"
+   ]
+  ],
+  "text": "example.com. 3600 IN DS 6109 8 2 CF017A68F34CCC1A4F72FB998385A5E9EEB60CFD9FF8043AB6E6B4F9495A4A6F\n",
+  "use": "not_established"
  }
 }

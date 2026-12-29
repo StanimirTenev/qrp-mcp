@@ -137,6 +137,36 @@
    ]
   ]
  },
+ "hash_in_a_string_of_two_lines": {
+  "file": ".github/workflows/release.yml",
+  "rows": {
+   "ci_pipeline": [
+    {
+     "command_type": "gpg_sign",
+     "confidence": "medium",
+     "confidence_basis": "ci_pipeline evidence",
+     "excerpt": "b # c\" && gpg --detach-sign a.tgz",
+     "in_test_code": false,
+     "key_algorithm": "not determined: key not in the files read",
+     "key_location": "not determined from the line",
+     "line": 7,
+     "path": ".github/workflows/release.yml",
+     "use": "use",
+     "use_reason": "command"
+    }
+   ],
+   "source_code": []
+  },
+  "text": "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"a\n          b # c\" && gpg --detach-sign a.tgz\n",
+  "want": [
+   [
+    "ci_pipeline",
+    7,
+    "gpg_sign",
+    ""
+   ]
+  ]
+ },
  "hash_in_a_word": {
   "file": ".github/workflows/release.yml",
   "rows": {

@@ -63,6 +63,7 @@ CASES = {
     "seckey_check_c": ("a.c", _c('ok = secp256k1_ec_seckey_verify(ctx, k);', EC_C), 2, "ECDSA", N),
     "seckey_check_c_twin": ("a.c", _c('ok = EC_KEY_generate_key(k);', EC_C), 2, "EC", U),
     "opens_a_list_c": ("a.c", "RSA_LIST_BEGIN(names)\n" + RSA_C, 1, "RSA", N),
+    "opens_a_list_c_twin": ("a.c", _c("RSA_SIGN(ctx, digest, sig, key);"), 2, "RSA", U),
     "close_c": ("a.c", _c('rsa_key_close(k);'), 2, "RSA", M),
     "close_c_twin": ("a.c", _c('rsa_key_generate(k);'), 2, "RSA", U),
     # -- a name for a call, a record, a table of names --------------------------------------------
@@ -87,6 +88,7 @@ CASES = {
     "new_go": ("a.go", _go("k := new(dsa.PrivateKey)"), 4, "DSA", N),
     "new_go_twin": ("a.go", _go("err := dsa.GenerateKey(k, rand.Reader)"), 4, "DSA", U),
     "import_go": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n', 3, "ECDSA", M),
+    "import_go_twin": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, ecdsa.Hash(h)) }\n\nvar k, _ = ecdsa.GenerateKey(c, r)\n', 7, "ECDSA", U),
     "turbofish_rs": ("a.rs", "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n", 2, "Pairing", U),
     "turbofish_rs_twin": ("a.rs", "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n", 1, "Pairing", M),
     "carried_c": ("a.c", _c("loc = crypto->curve25519_pubkey;"), 2, "X25519", M),
@@ -103,6 +105,9 @@ CASES = {
     # -- a setting ------------------------------------------------------------------------------------
     "zone_signature": ("example.zone", "example.com. 3600 IN RRSIG A RSASHA1 2 3600 20300101000000 20200101000000 1 example.com. AbCdEf==\n", 1, "RSA", U),
     "proposals_conf": ("swanctl.conf", "connections {\n  a {\n    proposals = aes128-sha256-modp2048\n  }\n}\n", 3, "DH", U),
+    "ruby_no_brackets_twin": ("a.rb", "def f(b)\n  b.is_a?(OpenSSL::Digest::SHA1)\nend\n", 2, "SHA1", N),
+    "zone_signature_twin": ("example.zone", "example.com. 3600 IN DS 6109 8 2 CF017A68F34CCC1A4F72FB998385A5E9EEB60CFD9FF8043AB6E6B4F9495A4A6F\n", 1, "RSA", N),
+    "proposals_conf_twin": ("swanctl.conf", "connections {\n  a {\n    comment = aes128-sha256-modp2048\n  }\n}\n", 3, "DH", M),
     "case_brackets_php": ("a.php", "<?php\nswitch ($t) {\n    case ('ssh-rsa'):\n        return 1;\n}\n", 3, "RSA", M),
     "case_brackets_php_twin": ("a.php", "<?php\nuse phpseclib3\\Crypt\\RSA;\n$k = RSA::createKey(2048);\n", 3, "RSA", U),
 }

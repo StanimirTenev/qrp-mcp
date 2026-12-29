@@ -37,6 +37,7 @@ CASES = {
     "comment_after": (CI, _job("make dist  # later: gpg --detach-sign dist/app.tgz"), []),
     "comment_after_twin": (CI, _job("gpg --detach-sign dist/app.tgz  # signs the archive"), [[C, 6, "gpg_sign", ""]]),
     "hash_in_quotes": (CI, _job('git log --format="# %s" && gpg --detach-sign a.tgz'), [[C, 6, "gpg_sign", ""]]),
+    "hash_in_a_string_of_two_lines": (CI, _job('echo "a', 'b # c" && gpg --detach-sign a.tgz'), [[C, 7, "gpg_sign", ""]]),
     "hash_in_a_word": (CI, _job("gpg --output a#1.sig --detach-sign a.tgz"), [[C, 6, "gpg_sign", ""]]),
 }
 
