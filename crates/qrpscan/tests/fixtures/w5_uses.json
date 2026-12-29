@@ -1,0 +1,895 @@
+{
+ "a_row_has_its_owner": {
+  "family": "SHA1",
+  "files": {
+   "CODEOWNERS": "* @someone\n",
+   "a.c": "#include <openssl/evp.h>\n\n#define DIGEST EVP_sha1()\n\nint f(void) {\n    return EVP_Digest(m, n, out, &len, DIGEST, NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "auth0": {
+  "family": "ECDSA",
+  "files": {
+   "A.java": "import com.auth0.jwt.JWT;\nimport x.Algorithm;\n\npublic class A {\n    void f() {\n        Algorithm a = Algorithm.ECDSA256(pub, priv);\n    }\n}\n"
+  },
+  "line": 6,
+  "path": "A.java",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_byname": {
+  "family": "MD5",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic const char NAME[] = \"MD5\";\n\nint f(void) {\n    md = EVP_get_digestbyname(NAME);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_field": {
+  "family": "3DES",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic struct conf conf = {\n    .cipher = EVP_des_ede3_cbc,\n};\n\nint f(void) {\n    return EVP_EncryptInit_ex(c, conf.cipher(), NULL, k, iv);\n}\n"
+  },
+  "line": 8,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_field_set_again": {
+  "family": "3DES",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic struct conf conf = {\n    .cipher = EVP_des_ede3_cbc,\n};\n\nint f(void) {\n    conf.cipher = x; return EVP_EncryptInit_ex(c, conf.cipher(), NULL, k, iv);\n}\n"
+  },
+  "line": 8,
+  "path": "a.c",
+  "rows": []
+ },
+ "c_keytype": {
+  "family": "X448",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define KEX EVP_PKEY_X448\n\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(KEX, NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_length_macro": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define ML_KEM_NAME_LEN sizeof(\"ML-KEM-768\")\n\nint f(void) {\n    OQS_KEM *k = OQS_KEM_new(ML_KEM_NAME_LEN);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "not_established",
+    "size"
+   ]
+  ]
+ },
+ "c_macro": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define DIGEST EVP_sha1()\n\nint f(void) {\n    return EVP_Digest(m, n, out, &len, DIGEST, NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_macro_given_twice": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define DIGEST EVP_sha1()\n#define DIGEST EVP_sha256()\n\nint f(void) {\n    return EVP_Digest(m, n, out, &len, DIGEST, NULL);\n}\n"
+  },
+  "line": 7,
+  "path": "a.c",
+  "rows": []
+ },
+ "c_macro_not_handed": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define DIGEST EVP_sha1()\n\nint f(void) {\n    log_it(DIGEST);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": []
+ },
+ "c_macro_to_a_helper": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define DIGEST EVP_sha1()\n\nint f(void) {\n    return EVP_Digest(m, n, out, &len, pick(DIGEST), NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": []
+ },
+ "c_mbed": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n#define HASH_ALG MBEDTLS_MD_SHA1\n\nint f(void) {\n    i = mbedtls_md_info_from_type(HASH_ALG);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_other_file": {
+  "family": "SHA1",
+  "files": {
+   "a.h": "#define FILE_DIGEST EVP_sha1()\n",
+   "b.c": "#include \"a.h\"\nint f(void) {\n    return EVP_Digest(m, n, out, &len, FILE_DIGEST, NULL);\n}\n"
+  },
+  "line": 3,
+  "path": "b.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_other_file_two": {
+  "family": "SHA1",
+  "files": {
+   "a.h": "#define FILE_DIGEST EVP_sha1()\n",
+   "b.c": "#include \"a.h\"\nint f(void) {\n    return EVP_Digest(m, n, out, &len, FILE_DIGEST, NULL);\n}\n",
+   "c.h": "#define FILE_DIGEST EVP_sha256()\n"
+  },
+  "line": 3,
+  "path": "b.c",
+  "rows": []
+ },
+ "c_pointer": {
+  "family": "MD5",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic const md_fn pick = EVP_md5;\n\nint f(void) {\n    return EVP_DigestInit_ex(c, pick(), NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_pointer_printed": {
+  "family": "MD5",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic const md_fn pick = EVP_md5;\n\nint f(void) {\n    return describe(c, pick(), NULL);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": []
+ },
+ "c_string": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic const char *KEM_NAME = \"ML-KEM-768\";\n\nint f(void) {\n    OQS_KEM *k = OQS_KEM_new(KEM_NAME);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "c_string_other": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\nstatic const char *KEM_NAME = \"ML-KEM-768\";\n\nint f(void) {\n    OQS_KEM *k = OQS_KEM_new(OTHER_NAME);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": []
+ },
+ "dalek_another_type": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "use mycrate::{Signature, Signer, SigningKey};\n\npub fn f(m: &[u8]) {\n    let k = SigningKey::generate(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": []
+ },
+ "dalek_from_bytes": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "use ed25519_dalek::{Signature, Signer, SigningKey};\n\npub fn f(m: &[u8]) {\n    let k = SigningKey::from_bytes(&seed);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "dalek_generate": {
+  "family": "Ed25519",
+  "files": {
+   "a.rs": "use ed25519_dalek::{Signature, Signer, SigningKey};\n\npub fn f(m: &[u8]) {\n    let k = SigningKey::generate(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "go_box": {
+  "family": "X25519",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"golang.org/x/crypto/nacl/box\"\n)\n\nfunc f() {\n\tout := box.Seal(nil, m, &n, pub, priv)\n}\n"
+  },
+  "line": 8,
+  "path": "a.go",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "go_dcrec": {
+  "family": "ECDSA",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"github.com/decred/dcrd/dcrec/secp256k1/v4\"\n)\n\nfunc f() {\n\tk, _ := secp256k1.GeneratePrivateKey()\n}\n"
+  },
+  "line": 8,
+  "path": "a.go",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "go_dot": {
+  "family": "MD5",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t. \"crypto/md5\"\n)\n\nfunc f() {\n\tx := Sum([]byte(\"a\"))\n}\n"
+  },
+  "line": 8,
+  "path": "a.go",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "go_dot_method": {
+  "family": "MD5",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t. \"crypto/md5\"\n)\n\nfunc f() {\n\tx := h.Sum(nil)\n}\n"
+  },
+  "line": 8,
+  "path": "a.go",
+  "rows": []
+ },
+ "go_dot_other": {
+  "family": "MD5",
+  "files": {
+   "a.go": "package a\n\nimport (\n\t. \"example.org/sum\"\n)\n\nfunc f() {\n\tx := Sum([]byte(\"a\"))\n}\n"
+  },
+  "line": 8,
+  "path": "a.go",
+  "rows": []
+ },
+ "java_constant": {
+  "family": "MD5",
+  "files": {
+   "A.java": "class A {\n    static final String NAME = \"MD5\";\n    void f() {\n        MessageDigest.getInstance(NAME);\n    }\n}\n"
+  },
+  "line": 4,
+  "path": "A.java",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "java_constant_printed": {
+  "family": "MD5",
+  "files": {
+   "A.java": "class A {\n    static final String NAME = \"MD5\";\n    void f() {\n        log.info(NAME);\n    }\n}\n"
+  },
+  "line": 4,
+  "path": "A.java",
+  "rows": []
+ },
+ "java_enum": {
+  "family": "MD5",
+  "files": {
+   "A.java": "import java.security.MessageDigest;\n\npublic class A {\n    enum Algo {\n        FAST(\"MD5\");\n        final String jca;\n        Algo(String jca) { this.jca = jca; }\n    }\n    byte[] f(Algo a) throws Exception {\n        return MessageDigest.getInstance(a.jca).digest(m);\n    }\n    void g() { f(Algo.FAST); }\n}\n"
+  },
+  "line": 10,
+  "path": "A.java",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "java_enum_other_field": {
+  "family": "MD5",
+  "files": {
+   "A.java": "import java.security.MessageDigest;\n\npublic class A {\n    enum Algo {\n        FAST(\"MD5\");\n        final String jca;\n        Algo(String jca) { this.jca = jca; }\n    }\n    byte[] f(Algo a) throws Exception {\n        return MessageDigest.getInstance(a.label).digest(m);\n    }\n    void g() { f(Algo.FAST); }\n}\n"
+  },
+  "line": 10,
+  "path": "A.java",
+  "rows": []
+ },
+ "java_enum_unnamed": {
+  "family": "MD5",
+  "files": {
+   "A.java": "import java.security.MessageDigest;\n\npublic class A {\n    enum Algo {\n        FAST(\"MD5\");\n        final String jca;\n        Algo(String jca) { this.jca = jca; }\n    }\n    byte[] f(Algo a) throws Exception {\n        return MessageDigest.getInstance(a.jca).digest(m);\n    }\n    void g() { f(null); }\n}\n"
+  },
+  "line": 10,
+  "path": "A.java",
+  "rows": []
+ },
+ "jwt_py": {
+  "family": "RSA",
+  "files": {
+   "a.py": "import jwt\n\nALG = \"RS256\"\n\ndef f(c, k):\n    return jwt.encode(c, k, algorithm=ALG)\n"
+  },
+  "line": 6,
+  "path": "a.py",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ]
+ },
+ "jwt_py_list": {
+  "family": "ECDSA",
+  "files": {
+   "a.py": "import jwt\n\nALG = \"ES256\"\n\ndef f(c, k):\n    return jwt.decode(c, k, algorithms=[ALG])\n"
+  },
+  "line": 6,
+  "path": "a.py",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "jwt_py_other_object": {
+  "family": "RSA",
+  "files": {
+   "a.py": "import jwt\n\nALG = \"RS256\"\n\ndef f(c, k):\n    return codec.encode(c, k, algorithm=ALG)\n"
+  },
+  "line": 6,
+  "path": "a.py",
+  "rows": []
+ },
+ "jwt_py_other_scope": {
+  "family": "ECDSA",
+  "files": {
+   "a.py": "import jwt\n\ndef g():\n    alg = \"ES256\"\n\ndef f(c, k, alg):\n    return jwt.decode(c, k, algorithms=[alg])\n"
+  },
+  "line": 7,
+  "path": "a.py",
+  "rows": []
+ },
+ "jwt_rb": {
+  "family": "ECDSA",
+  "files": {
+   "a.rb": "require 'jwt'\n\nclass B\n  ALGORITHM = 'ES256'.freeze\n\n  def f(c, k)\n    JWT.encode(c, k, ALGORITHM)\n  end\nend\n"
+  },
+  "line": 7,
+  "path": "a.rb",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ]
+ },
+ "jwt_rb_other": {
+  "family": "ECDSA",
+  "files": {
+   "a.rb": "require 'jwt'\n\nclass B\n  ALGORITHM = 'ES256'.freeze\n\n  def f(c, k)\n    puts(ALGORITHM)\n  end\nend\n"
+  },
+  "line": 7,
+  "path": "a.rb",
+  "rows": []
+ },
+ "jwt_rs": {
+  "family": "RSA",
+  "files": {
+   "a.rs": "use jsonwebtoken::{Algorithm, Validation};\n\nconst POLICY: Algorithm = Algorithm::RS256;\n\nfn f() {\n    let v = Validation::new(POLICY);\n}\n"
+  },
+  "line": 6,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "jwt_rs_other_crate": {
+  "family": "RSA",
+  "files": {
+   "a.rs": "use mycrate::{Algorithm, Validation};\n\nconst POLICY: Algorithm = Algorithm::RS256;\n\nfn f() {\n    let v = Validation::new(POLICY);\n}\n"
+  },
+  "line": 6,
+  "path": "a.rs",
+  "rows": []
+ },
+ "key_in_a_comment": {
+  "family": "RSA",
+  "files": {
+   "a.h": "/* ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7u1SU1LfVLPHCozMxH2Mo */\nint f(void);\n"
+  },
+  "line": 1,
+  "path": "a.h",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ]
+ },
+ "key_pem_in_a_string": {
+  "family": "EC",
+  "files": {
+   "a.h": "static const char PIN[] =\n    \"-----BEGIN PUBLIC KEY-----\\n\"\n    \"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaxfR8uEsQkf4vOblY6RA8ncDfYEt\\n\"\n    \"6zOg9KE5RdiYwpZP40Li/hp/m47n60p8D54WK84zV2sxXs7LtkBoN79R9Q==\\n\"\n    \"-----END PUBLIC KEY-----\\n\";\n"
+  },
+  "line": 2,
+  "path": "a.h",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ]
+ },
+ "key_pem_no_key": {
+  "family": "RSA",
+  "files": {
+   "a.py": "PIN = \"\"\"-----BEGIN PUBLIC KEY-----\nQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJD\n-----END PUBLIC KEY-----\"\"\"\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": []
+ },
+ "key_pem_shortened": {
+  "family": "RSA",
+  "files": {
+   "a.py": "PIN = \"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n-----END PUBLIC KEY-----\"\"\"\n"
+  },
+  "line": 1,
+  "path": "a.py",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ]
+ },
+ "key_ssh_in_a_string": {
+  "family": "RSA",
+  "files": {
+   "a.h": "static const char *const PIN =\n    \"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7u1SU1LfVLPHCozMxH2Mo\";\n"
+  },
+  "line": 2,
+  "path": "a.h",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ]
+ },
+ "key_ssh_only_said": {
+  "family": "RSA",
+  "files": {
+   "a.h": "static const char *const PIN =\n    \"uses the ssh-rsa host key\";\n"
+  },
+  "line": 2,
+  "path": "a.h",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ]
+ },
+ "nacl_alias": {
+  "family": "Ed25519",
+  "files": {
+   "a.py": "from nacl.signing import SigningKey as SK\n\ndef f(m):\n    return SK.generate().sign(m)\n"
+  },
+  "line": 4,
+  "path": "a.py",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "nacl_alias_other": {
+  "family": "Ed25519",
+  "files": {
+   "a.py": "from mylib import SigningKey as SK\n\ndef f(m):\n    return SK.generate().sign(m)\n"
+  },
+  "line": 4,
+  "path": "a.py",
+  "rows": []
+ },
+ "nacl_box": {
+  "family": "X25519",
+  "files": {
+   "a.py": "from nacl.public import PrivateKey as PK, Box\n\nk = PK.generate()\n"
+  },
+  "line": 3,
+  "path": "a.py",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "nacl_key_from_bytes": {
+  "family": "X25519",
+  "files": {
+   "a.py": "from nacl.public import PrivateKey\n\nk1 = PrivateKey(b'0' * crypto_box_SECRETKEYBYTES)\n"
+  },
+  "line": 3,
+  "path": "a.py",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "nid": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    md = EVP_get_digestbynid(NID_sha1);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "nid_compared": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    if (type == NID_sha1) return 1;\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "comparison"
+   ]
+  ]
+ },
+ "nid_printed": {
+  "family": "SHA1",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    s = OBJ_nid2ln(NID_sha1);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "not_established",
+    "argument"
+   ]
+  ]
+ },
+ "number_in_a_message": {
+  "family": "RSA",
+  "files": {
+   "a.js": "const e = 'the ssh-rsa key 48c264cdd57d3c24d79990b0f865674eb62a0f9018277a95011b41bfc193b831 is not known';\n"
+  },
+  "line": 1,
+  "path": "a.js",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ]
+ },
+ "p256_ecdh": {
+  "family": "ECDH",
+  "files": {
+   "a.rs": "use p256::ecdh::EphemeralSecret;\n\npub fn f(m: &[u8], q: &Q) {\n    let k = EphemeralSecret::random(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "p256_nested": {
+  "family": "ECDSA",
+  "files": {
+   "a.rs": "use p256::{ecdsa::{SigningKey as Key}, ecdh};\n\npub fn f(m: &[u8], q: &Q) {\n    let k = Key::random(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "p256_nested_other": {
+  "family": "ECDSA",
+  "files": {
+   "a.rs": "use p256::{elliptic_curve::{SigningKey as Key}, ecdh};\n\npub fn f(m: &[u8], q: &Q) {\n    let k = Key::random(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": []
+ },
+ "p256_random": {
+  "family": "ECDSA",
+  "files": {
+   "a.rs": "use p256::ecdsa::{signature::Signer, Signature, SigningKey};\n\npub fn f(m: &[u8], q: &Q) {\n    let k = SigningKey::random(&mut rng);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "prime_in_a_string": {
+  "family": "DH",
+  "files": {
+   "a.go": "package a\n\nconst modp2048Prime = \"FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74\"\n"
+  },
+  "line": 3,
+  "path": "a.go",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ]
+ },
+ "prime_in_a_string_short": {
+  "family": "DH",
+  "files": {
+   "a.go": "package a\n\nconst modp2048Prime = \"a prime\"\n"
+  },
+  "line": 3,
+  "path": "a.go",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ]
+ },
+ "rsa_rs_new": {
+  "family": "RSA",
+  "files": {
+   "a.rs": "use rsa::pkcs1v15::{SigningKey, VerifyingKey};\n\npub fn f(m: &[u8]) {\n    let k = SigningKey::<H>::new(key);\n    let s = k.sign(m);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "rsa_rs_sign": {
+  "family": "RSA",
+  "files": {
+   "a.rs": "use rsa::pkcs1v15::{SigningKey, VerifyingKey};\n\npub fn f(m: &[u8]) {\n    let k = SigningKey::<H>::new(key);\n    let s = k.sign(m);\n}\n"
+  },
+  "line": 5,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "wolf_group_by_int": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    return wolfSSL_CTX_UseSupportedCurve(ctx, WOLFSSL_X25519MLKEM768);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "wolf_groups_list": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    return wolfSSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768\");\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "wolf_mlkem": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    return wolfSSL_UseKeyShare(ssl, WOLFSSL_X25519MLKEM768);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "wolf_named": {
+  "family": "ML-KEM",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    return group_name(WOLFSSL_X25519MLKEM768);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "mention",
+    "accessor"
+   ]
+  ]
+ },
+ "wolf_x25519": {
+  "family": "X25519",
+  "files": {
+   "a.c": "#include <openssl/evp.h>\n\n\n\nint f(void) {\n    return wolfSSL_UseKeyShare(ssl, WOLFSSL_X25519MLKEM768);\n}\n"
+  },
+  "line": 6,
+  "path": "a.c",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ]
+ },
+ "x25519_agree": {
+  "family": "X25519",
+  "files": {
+   "a.rs": "use x25519_dalek::{EphemeralSecret, PublicKey};\n\npub fn f(peer: &PublicKey) {\n    let a = EphemeralSecret::random_from_rng(OsRng);\n    let s = a.diffie_hellman(peer);\n}\n"
+  },
+  "line": 5,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "x25519_not_its": {
+  "family": "X25519",
+  "files": {
+   "a.rs": "use x25519_dalek::{EphemeralSecret, PublicKey};\n\npub fn f(peer: &PublicKey) {\n    let a = other();\n    let s = a.diffie_hellman(peer);\n}\n"
+  },
+  "line": 5,
+  "path": "a.rs",
+  "rows": []
+ },
+ "x25519_random": {
+  "family": "X25519",
+  "files": {
+   "a.rs": "use x25519_dalek::{EphemeralSecret, PublicKey};\n\npub fn f(peer: &PublicKey) {\n    let a = EphemeralSecret::random_from_rng(OsRng);\n    let s = a.diffie_hellman(peer);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "x448_agree": {
+  "family": "X448",
+  "files": {
+   "a.rs": "use x448::Secret;\n\npub fn f(q: &Q) {\n    let b = Secret::new(&mut rng);\n    let t = b.as_diffie_hellman(q);\n}\n"
+  },
+  "line": 5,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ },
+ "x448_new": {
+  "family": "X448",
+  "files": {
+   "a.rs": "use x448::Secret;\n\npub fn f(q: &Q) {\n    let b = Secret::new(&mut rng);\n    let t = b.as_diffie_hellman(q);\n}\n"
+  },
+  "line": 4,
+  "path": "a.rs",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
+ }
+}

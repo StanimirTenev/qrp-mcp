@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 pub const REASON: &str = "consumer_not_seen";
-const C: [&str; 8] = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
+pub(crate) const C: [&str; 8] = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 /// The general name of a key, and the names its operations are read under.
 const COVERED_BY: [(&str, [&str; 2]); 2] = [("EC", ["ECDSA", "ECDH"]), ("EdDSA", ["Ed25519", "Ed448"])];
 /// A line whose row says this was read to its end: what stands there is no operation.
@@ -18,11 +18,11 @@ const SEEN: [&str; 8] = ["comparison", "text", "ban", "build", "free", "accessor
 const IMPORTS: [&str; 8] = ["import", "from", "use", "using", "require", "require_once", "include", "require_relative"];
 const OPEN: [&str; 5] = ["declaration", "constant", "type", "table", "passed_on"];
 
-fn code(ext: &str) -> bool {
+pub(crate) fn code(ext: &str) -> bool {
     matches!(ext, ".py" | ".rb" | ".rake" | ".php" | ".go") || JS.contains(&ext) || C_LIKE.contains(&ext)
 }
 
-fn language(ext: &str) -> &str {
+pub(crate) fn language(ext: &str) -> &str {
     match ext {
         e if JS.contains(&e) => "js",
         e if C.contains(&e) => "c",
@@ -32,12 +32,12 @@ fn language(ext: &str) -> &str {
     }
 }
 
-fn wordy(c: u8) -> bool {
+pub(crate) fn wordy(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_' || c == b'$'
 }
 
 /// (word, start, end) of each word.
-fn words(text: &str) -> Vec<(&str, usize, usize)> {
+pub(crate) fn words(text: &str) -> Vec<(&str, usize, usize)> {
     let (b, mut out, mut at) = (text.as_bytes(), vec![], None);
     for (i, &c) in b.iter().enumerate() {
         if wordy(c) {
@@ -52,7 +52,7 @@ fn words(text: &str) -> Vec<(&str, usize, usize)> {
     out
 }
 
-fn flat(name: &str) -> String {
+pub(crate) fn flat(name: &str) -> String {
     name.chars().filter(|c| !"_-$ ./".contains(*c)).collect::<String>().to_lowercase()
 }
 
@@ -212,7 +212,7 @@ fn bound(f: &File, line: usize, ext: &str, (at, stop): (usize, usize), family: &
 }
 
 /// The name of the enum this position stands directly in, and the line it is declared on.
-fn enumeration(f: &File, position: usize) -> Option<(String, usize)> {
+pub(crate) fn enumeration(f: &File, position: usize) -> Option<(String, usize)> {
     let opener = f.opener(position).filter(|o| f.byte(*o) == b'{')?;
     let head = f.bare[..opener].rfind([';', '{', '}']).map_or(0, |i| i + 1);
     let all = words(&f.bare[head..opener]);
@@ -222,7 +222,7 @@ fn enumeration(f: &File, position: usize) -> Option<(String, usize)> {
 }
 
 /// The name of the variable whose value the brackets around this position are.
-fn table(f: &File, position: usize) -> Option<String> {
+pub(crate) fn table(f: &File, position: usize) -> Option<String> {
     let mut opener = f.opener(position);
     while let Some(o) = opener {
         if let Some(given) = f.declares(f.line_of(o)).filter(|g| g.2 <= o) {
@@ -234,6 +234,25 @@ fn table(f: &File, position: usize) -> Option<String> {
         opener = f.opener(o);
     }
     None
+}
+
+/// Whether the value given on this line is a key or a prime itself: a PEM, or a long run of base64 or hex.
+/// Such a constant is what a program carries, whoever reads it.
+pub(crate) fn material(f: &File, line: usize) -> bool {
+    let (start, mut end) = f.span(line);
+    if end - start > LONGEST_LINE {
+        return false;
+    }
+    if f.bare[start..end].trim_end_matches([' ', '\t', '\r', '\n']).ends_with(['=', '(']) && line + 1 < f.starts.len() {
+        end = f.span(line + 1).1; // the value stands on the next line
+    }
+    f.strings.iter().filter(|s| start <= s.0 && s.0 < end).any(|s| {
+        let text = f.text[s.0..s.1].trim_matches(['"', '\'', '`']).replace("\\n", " ");
+        let words: Vec<&str> = text.split_whitespace().collect();
+        // The string is the run and nothing else, or holds an SSH key: ssh-rsa AAAAB3NzaC1yc2E... (RFC 4253 6.6)
+        text.contains("-----BEGIN ")
+            || words.iter().any(|w| w.len() >= 40 && w.bytes().all(|c| c.is_ascii_alphanumeric() || b"+/=".contains(&c)) && (words.len() == 1 || w.starts_with("AAAA")))
+    })
 }
 
 type Given = (Option<Vec<String>>, bool);
@@ -268,6 +287,7 @@ fn given(f: &File, line: usize, ext: &str, family: &str, reason: &str) -> Option
         return Some((Some([w.to_string(), name].into_iter().filter(|n| !n.is_empty()).collect()), true));
     }
     match reason {
+        "constant" if material(f, line) => Some((None, false)),
         "constant" => f.declares(line).and_then(|g| one(g.0)),
         "table" => match f.declares(line).map(|g| g.0.to_string()).or_else(|| table(f, first)) {
             Some(name) => one(&name),
@@ -435,7 +455,7 @@ fn count(evidence: &Map<String, Value>, counts: &mut Value) {
 
 /// The inputs of tests/_cases_w5_net.py with the Python engine's answers on them.
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use crate::tests063b_1031::tests::scan;
     use serde_json::{Value, json};
 

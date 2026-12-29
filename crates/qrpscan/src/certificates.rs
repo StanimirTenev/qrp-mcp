@@ -779,6 +779,7 @@ pub struct Material {
     pub certificates: Vec<(usize, String, Described)>,
     pub keys: BTreeMap<usize, Map<String, Value>>,
     pub public_keys: BTreeMap<usize, Map<String, Value>>,
+    pub named_keys: BTreeMap<usize, Map<String, Value>>,
     pub problems: Vec<Value>,
     pub parsed_blocks: HashSet<usize>,
     pub pkcs12_key: Map<String, Value>,
@@ -854,6 +855,18 @@ fn base64_pem_runs(text: &str) -> Vec<(usize, &str)> {
     out
 }
 
+/// `_identified`: the algorithm of a SubjectPublicKeyInfo that does not load whole, by its AlgorithmIdentifier.
+fn identified(body: &str) -> Map<String, Value> {
+    let family = || {
+        let der = b64decode_strict(body.get(..body.len().min(64) / 4 * 4)?.as_bytes())?;
+        let outer = der_header(&der, 0, 0x30)?;
+        let alg = der_header(&der, outer.1, 0x30)?;
+        let oid = der_header(&der, alg.1, 0x06).filter(|o| o.1 + o.0 <= der.len())?;
+        find_oid_family(&crate::der::decode_oid(&der[oid.1..oid.1 + oid.0])).map(|e| e[1])
+    };
+    family().map(|f| Map::from_iter([("key_algorithm".to_string(), json!(f))])).unwrap_or_default()
+}
+
 /// `_material`
 pub fn material(rel_path: &str, raw: &[u8]) -> Material {
     let mut m = Material::default();
@@ -903,6 +916,8 @@ pub fn material(rel_path: &str, raw: &[u8]) -> Material {
             let fields = load_public_key(&format!("-----BEGIN {label}-----\n{bare}\n-----END {label}-----\n"));
             if fields.contains_key("key_algorithm") {
                 m.public_keys.insert(line, fields);
+            } else if label == "PUBLIC KEY" {
+                m.named_keys.insert(line, identified(&bare));
             }
         } else if is_private_key_label(label) {
             let whole = &text[b.start..b.end];
@@ -1024,11 +1039,33 @@ fn first_tlv(blob: &[u8]) -> &[u8] {
 }
 
 /// `embedded_material`: certificate rows, private keys' fields by line, blocks that did not parse.
+pub const PUBLIC_KEY_IN_CODE: &str = " public key in a PEM block of the code";
+
 pub fn embedded_material(rel_path: &str, raw: &[u8]) -> (Vec<Row>, BTreeMap<usize, Map<String, Value>>, Vec<Value>) {
     let m = material(rel_path, raw);
     let mut rows = vec![];
     for (line, excerpt, d) in &m.certificates {
         rows.extend(certificate_rows(rel_path, *line, excerpt, d));
+    }
+    if crate::unseen::code(&crate::preproc::suffix_lower(rel_path)) {
+        // A public key a program carries in a string: read as in a file of its own.
+        let mut keys = m.named_keys.clone();
+        keys.extend(m.public_keys.clone());
+        for (line, fields) in keys.iter().filter(|(_, f)| f.contains_key("key_algorithm")) {
+            let mut row = Row::new();
+            row.insert("path".into(), json!(rel_path));
+            row.insert("line".into(), json!(line));
+            row.insert("algorithm".into(), fields["key_algorithm"].clone());
+            row.insert("description".into(), json!(format!("{}{PUBLIC_KEY_IN_CODE}", fields["key_algorithm"].as_str().unwrap_or(""))));
+            row.insert("excerpt".into(), json!("-----BEGIN PUBLIC KEY-----"));
+            row.insert("evidence_kind".into(), json!("reference"));
+            for k in ["key_size", "curve", "parameter_set"] {
+                if let Some(v) = fields.get(k) {
+                    row.insert(k.into(), v.clone());
+                }
+            }
+            rows.push(row);
+        }
     }
     (rows, m.keys, m.problems)
 }

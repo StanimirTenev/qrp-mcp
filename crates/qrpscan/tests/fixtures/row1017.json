@@ -5634,6 +5634,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 2)",
+    "excerpt": "kem = oqs.KeyEncapsulation(alg)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -5688,6 +5701,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 4,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 2)",
+    "excerpt": "kem = oqs.KeyEncapsulation(alg)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -5742,6 +5768,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 2)",
+    "excerpt": "print(oqs.KeyEncapsulation(alg))",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -5850,6 +5889,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable label (line 2)",
+    "excerpt": "kem = oqs.KeyEncapsulation(label)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -8747,6 +8799,19 @@
     "use_reason": "table",
     "confidence": "high",
     "confidence_basis": "call"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable row (line 2)",
+    "excerpt": "print(oqs.KeyEncapsulation(row.label))",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9343,6 +9408,19 @@
     "use_reason": "table",
     "confidence": "high",
     "confidence_basis": "call"
+   },
+   {
+    "path": "a.kt",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable r (line 2)",
+    "excerpt": "KEM.getInstance(r.getLabel())",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9511,6 +9589,19 @@
     ],
     "reached_from_count": 1,
     "reached": "reached from 1 place(s) in other files read, the first ten in reached_from -- a call of the function or class this line is in, or, for a line at module level or a name imported and not called, the import: static, by import and name; a call through another name, a re-export, importlib or a module outside the tree is not followed, so the list can be short; and an import is matched by name only, so a place can be wrong: `import jwt` meant for an installed module beside a local jwt.py of the same name is linked to the local file"
+   },
+   {
+    "path": "m.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the constant KEM_ALG (cfg.py:1)",
+    "excerpt": "k = oqs.KeyEncapsulation(cfg.KEM_ALG)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9702,6 +9793,19 @@
     "use_reason": "field",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "m.kt",
+    "line": 1,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the constant NAME (c.kt:1)",
+    "excerpt": "fun f() = KEM.getInstance(NAME)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9868,6 +9972,20 @@
     "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "m.c",
+    "line": 2,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the macro KEM_ALG (cfg.h:1)",
+    "excerpt": "EVP_KEM_fetch(0, KEM_ALG, 0);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "build_state": "active",
+    "use": "use",
+    "use_reason": "constant_of_an_operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9923,6 +10041,20 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "m.c",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the macro NAME (line 1)",
+    "excerpt": "OQS_KEM_new(NAME);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "build_state": "active",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -9977,6 +10109,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 2)",
+    "excerpt": "k = oqs.KeyEncapsulation(alg)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -10031,6 +10176,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 3,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 2)",
+    "excerpt": "k = oqs.KeyEncapsulation(alg)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}
@@ -11299,6 +11457,19 @@
     "use_reason": "constant_of_an_operation",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.py",
+    "line": 4,
+    "algorithm": "ML-KEM",
+    "description": "ML-KEM usage; read through the variable alg (line 3)",
+    "excerpt": "kem = oqs.KeyEncapsulation(alg)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "medium",
+    "confidence_basis": "call; resolved through an indirection"
    }
   ],
   "available_not_ready": {}

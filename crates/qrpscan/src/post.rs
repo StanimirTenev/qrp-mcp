@@ -524,6 +524,9 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
     let key_files: BTreeMap<String, Vec<String>> = r.key_files.iter().cloned().collect();
     crate::signkeys::link_signing_keys(&mut r.ci_rows, &key_files, &generated);
     crate::signkeys::link_fwtool_signatures(&mut r.ci_rows); // row 912
+    // A macro, a constant or an entry of an enum, handed to the operation that takes it.
+    let more = crate::handed::rows(&r.source_findings, &r.files_read, root, &|p| crate::claim::claim().in_test_code(p));
+    r.source_findings.extend(more);
     mark_owner_point(r);
     // Row 787: Rust says test code in the file, by an attribute, where the path says nothing.
     let mut rust = crate::rusttests::RustTests::new(root, &r.files_read);

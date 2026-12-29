@@ -26,7 +26,7 @@ from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirec
                linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
-from . import grammar, notuse, rust_tests
+from . import grammar, handed, notuse, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -10892,6 +10892,8 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
     _link_signing_keys(ci_findings, key_files,
                        _generated_keys(generations + source_findings + ci_findings))
     _link_fwtool_signatures(ci_findings)
+    # A macro, a constant or an entry of an enum, handed to the operation that takes it.
+    source_findings += handed.rows(source_findings, files_read, lambda rel: _read_lines(repo_path / rel), in_test_code)
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(

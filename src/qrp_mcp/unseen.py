@@ -27,6 +27,7 @@ from typing import Any, Callable
 from . import pathname
 from .declared import _C_LIKE, _LONGEST_LINE, _TOKENS_OF, JS, _File
 
+_BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/="
 REASON = "consumer_not_seen"
 _CODE = frozenset(_TOKENS_OF) - {".json"} | _C_LIKE | {".cxx"}
 _C = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
@@ -220,6 +221,23 @@ def _table(f: _File, position: int) -> str | None:
     return None
 
 
+def _material(f: _File, line: int) -> bool:
+    """Whether the value given on this line is a key or a prime itself: a PEM, or a long run of base64 or hex.
+    Such a constant is what a program carries, whoever reads it."""
+    start, end = f.span(line)
+    if end - start > _LONGEST_LINE:
+        return False
+    if f.bare[start:end].rstrip(_SPACE)[-1:] in ("=", "(") and line + 1 < len(f.starts):
+        end = f.span(line + 1)[1]                               # the value stands on the next line
+    for a, b in ((s[0], s[1]) for s in f.strings if start <= s[0] < end):
+        text = f.text[a:b].strip("\"'`").replace("\\n", " ")
+        words = text.split()
+        # The string is the run and nothing else, or holds an SSH key: ssh-rsa AAAAB3NzaC1yc2E... (RFC 4253 6.6)
+        if "-----BEGIN " in text or any(len(w) >= 40 and not w.strip(_BASE64) and (len(words) == 1 or w.startswith("AAAA")) for w in words):
+            return True
+    return False
+
+
 def _given(f: _File, line: int, ext: str, family: str, row: dict[str, Any]) -> tuple[list[str] | None, bool] | None:
     """What a row gives on: (its names, whether other files may read them), names being None where they
     cannot be followed. None: the row is no import, definition, entry or name passed on."""
@@ -248,6 +266,8 @@ def _given(f: _File, line: int, ext: str, family: str, row: dict[str, Any]) -> t
                 return None, False                              # FAST("MD5"): given to the constructor
             return [n for n in (word, enum[0]) if n], True
     if reason == "constant":
+        if _material(f, line):
+            return None, False
         given = f.declares(line)
         return ([given[0]], True) if given else None
     if reason == "table":
