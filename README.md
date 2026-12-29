@@ -494,8 +494,9 @@ recall or precision figure is cited here as current.
 ## Added in 0.46.0 to 0.49.0
 
 From 0.46.0 a TLS version a file pins is linked, in CycloneDX's own fields, to what the same file
-configures: the TLS groups in `protocolProperties.cryptoRefArray`, and the cipher suites in
-`protocolProperties.cipherSuites` by their IANA names, each pointing at the algorithms it names. A
+configures, in `protocolProperties.cipherSuites`: the cipher suites by their IANA names, each pointing
+at the algorithms it names, and (from 0.63.0; before that in `cryptoRefArray`) one entry under the
+version's name that points at the TLS groups. A
 reader that skips `qrp:` properties can resolve the key exchange of `TLS 1.3`
 ([details][docs-cbom]).
 
