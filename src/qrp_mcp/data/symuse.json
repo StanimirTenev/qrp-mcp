@@ -533,6 +533,7 @@
    }
   },
   "JS": {
+   "skip": "\\.d\\.[cm]?ts\\Z",
    "suffixes": ".js .mjs .cjs .jsx .ts .tsx .mts .cts",
    "imports": "js",
    "source": [
@@ -675,11 +676,11 @@
     "hmac.(Hmac|SimpleHmac).(new|new_from_slice)": "HMAC",
     "cmac.Cmac.(new|new_from_slice)": "CMAC",
     "poly1305.Poly1305.(new|new_from_slice)": "Poly1305",
+    "aes_gcm.AesGcm.(new|new_from_slice)": "@generic | mode=gcm",
     "(aes|aes_gcm|aes_gcm_siv|aes_siv|chacha20|chacha20poly1305|des|blowfish|rc4|salsa20|camellia|twofish|serpent|sm4).{}.(new|new_from_slice|new_from_slices|generate_key)": "{}",
     "cbc.(Encryptor|Decryptor).(new|new_from_slices)": "@generic | mode=cbc",
     "ctr.(Ctr128BE|Ctr128LE|Ctr64BE|Ctr32BE|Ctr32LE).(new|new_from_slices)": "@generic | mode=ctr",
     "ecb.(Encryptor|Decryptor).(new|new_from_slice)": "@generic | mode=ecb",
-    "aes_gcm.AesGcm.(new|new_from_slice)": "@generic | mode=gcm",
     "ccm.Ccm.(new|new_from_slice)": "@generic | mode=ccm",
     "pbkdf2.(pbkdf2|pbkdf2_hmac|pbkdf2_hmac_array|pbkdf2_array)": "PBKDF2 | call",
     "hkdf.(Hkdf|SimpleHkdf).(new|extract|from_prk)": "HKDF",
@@ -723,7 +724,7 @@
    "name": "[A-Za-z_]\\w*(?:::\\w+)*",
    "arg": "\\b(?:EVP_|MBEDTLS_MD_|MBEDTLS_CIPHER_ID_|WC_HASH_TYPE_|WC_|PSA_ALG_|kCCAlgorithm|kCCHmacAlg|QCryptographicHash::)(\\w+)",
    "bits": ",\\s*(128|192|256)\\s*[,)]",
-   "only": "EVP_|HMAC|CMAC|PKCS5|mbedtls_|MBEDTLS_|PSA_ALG|GCRY|gcry|BCRYPT|CALG|CC|crypto_|bcrypt|MD\\d|SHA|AES|DES|RC\\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\\d|WHIRLPOOL|wc_|QCrypto|QMessageAuth|randombytes|RAND_|CHACHA",
+   "only": "EVP_|HMAC|CMAC|PKCS5|mbedtls_|MBEDTLS_|PSA_ALG|GCRY|gcry|BCRYPT|CALG|CC|crypto_|bcrypt|MD\\d|SHA|AES|DES|RC\\d|BF|CAST|Camellia|RIPEMD|BLAKE2|SM\\d|WHIRLPOOL|IDEA|SEED|wc_|QCrypto|QMessageAuth|randombytes|RAND_|CHACHA",
    "rules": {
     "(EVP_get_digestbyname|EVP_MD_fetch|EVP_Q_digest)": "@hash | call",
     "(EVP_get_cipherbyname|EVP_CIPHER_fetch)": "@cipher | call",
@@ -913,12 +914,12 @@
   "not_before": "\\s*(?:\\(\\s*\\))?\\s*\\.\\s*(?:digest_size|block_size|Size|BlockSize|output_len|Available|HashFunc|name|Name|getDigestSize|getAlgorithmName|class|BYTES|blockLen|outputLen)\\b",
   "equal_before": "[=!]=\\s*(?:\\(\\w+\\)\\s*)?\\(?\\s*&?\\Z",
   "equal_after": "\\s*(?:\\(\\s*\\))?\\s*[=!]=",
-  "declared": "(?:^|[^\\w$>.])([A-Za-z_][\\w:]*)(?:<[^<>()]*>)?[ \\t]*[*&]*[ \\t]+[*&]*\\Z",
+  "declared": "(?:^|[^\\w$>.])([A-Za-z_]\\w*(?:::\\w+)*)(?:<[^<>()]*>)?[ \\t]*[*&]*[ \\t]+[*&]*\\Z",
   "words": "return new await in and or not else yield throw if elif assert lambda raise defer go do echo print while puts unless when then case from co_return const move unsafe ref out mut is as with del begin rescue until delete match of void",
   "selected_after": "(?:[=(\\[{,:?&|]|=>|\\breturn|\\bor|\\belse|\\byield|\\bawait|\\bfrom|\\band)\\s*&?\\s*\\Z",
   "selected_before": "[ \\t]*(?:[,)\\]};|\\n\\\\]|\\.[a-z]|\\Z|if\\b|else\\b|or\\b|for\\b)",
   "asks": "(?:isinstance|issubclass|hasattr|cast|typeof|nameof|sizeof|assertIs|assertIsInstance)",
-  "key": "(?:[A-Za-z_]\\w*|\\.\\w+)\\s*(?::|=)\\s*&?\\Z",
+  "key": "(?:\\w\\s*(?::=|:|=)|\\breturn)\\s*&?\\Z",
   "new": "\\bnew\\s+[\\\\\\w.]*\\Z",
   "word": "[\\\"'`]([A-Za-z0-9][\\w./@ -]{1,40})[\\\"'`]",
   "public_key": "[\\\"'`](?:RSA|ECDSA|ECDH|ECIES|EC\\b|Ed25519|X25519|DSA|DH\\b)",
@@ -933,6 +934,7 @@
  },
  "sql": {
   "suffixes": ".sql",
+  "hint": "md5 sha1 sha2 sha3 sha5 digest hmac aes_ gen_salt",
   "blank": "(?P<c>--[^\\n]*|/\\*.*?\\*/)",
   "statement": "(?i)\\b(?:select\\s|insert\\s+into\\s|update\\s+\\S+\\s+set\\s|delete\\s+from\\s|on\\s+conflict\\s|(?:create|alter)\\s+(?:unique\\s+)?(?:table|index|function|view)\\s|where\\s)",
   "call": "(?i)(?:^|[^\\w.])((?:(md5|sha1|sha224|sha256|sha384|sha512)|(aes)_(?:en|de)crypt)\\s*\\(\\s*[^)\\s]|(?:digest|hmac)\\s*\\([^;]{1,200}?,\\s*'(\\w+)'\\s*\\)|gen_salt\\s*\\(\\s*'(bf|md5)')"

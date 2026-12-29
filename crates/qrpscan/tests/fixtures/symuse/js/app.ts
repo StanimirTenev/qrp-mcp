@@ -44,6 +44,7 @@ const ab = require('crypto').createHash('md5'); //~ MD5
 const ac = randomBytes(16); //~ CSPRNG
 const ad = `${md5(x)}-id`; //~ MD5
 if (sig !== createHash('sha1').update(x).digest('hex')) { } //~ SHA1
+const ae = { id: md5(x), hash: sha256 }; //~ MD5,SHA-256
 // createHash('md5')
 console.log("createHash('md5')", 'sha256');
 const names = ['sha256', 'aes-256-cbc'];

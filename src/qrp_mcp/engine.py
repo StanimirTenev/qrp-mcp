@@ -40,7 +40,7 @@ def _inside(p: Path, root: Path) -> bool:
 
 
 def rust_scan(repo_path: Path, profile: str, settings: Any, baseline_doc: Any,
-              left_out: list[Path]) -> dict[str, Any] | None:
+              left_out: list[Path], symmetric: bool = False) -> dict[str, Any] | None:
     """The Rust core's result for this run, or None where the Python scan must run."""
     if os.environ.get("QRP_ENGINE", "").strip().lower() == "python":
         return None
@@ -55,9 +55,12 @@ def rust_scan(repo_path: Path, profile: str, settings: Any, baseline_doc: Any,
     from . import __version__, coverage
     if getattr(qrpscan, "PORT_OF", None) != f"qrp-mcp {__version__}":
         return None                  # a port of another release: its rules are not these
+    if symmetric and not getattr(qrpscan, "SYMMETRIC", False):
+        return None                  # a core built without the module
     from .scan import _instrument_inputs
     try:
-        result = qrpscan.scan_repo(str(repo_path))
+        result = (qrpscan.scan_repo(str(repo_path), symmetric=True) if symmetric
+                  else qrpscan.scan_repo(str(repo_path)))
     except (KeyboardInterrupt, SystemExit, GeneratorExit):
         raise
     except BaseException as exc:     # pyo3's PanicException is a BaseException, not an Exception

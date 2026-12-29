@@ -279,10 +279,9 @@ def _imports(style: str, code: str, said: str) -> tuple[dict[str, str], str]:
             spans.append(m.span())
             for local, path in _rust_use(m[1], ""):
                 out[local] = path
-        for key in table()["languages"]["Rust"]["rules"]:
-            for crate in _first(key):
-                if crate not in out and _rx(rf"\b{crate}\s*::").search(code):
-                    out[crate] = crate
+        for m in _rx(r"([A-Za-z_]\w*)\s*::").finditer(code):
+            if m[1] in _crates():
+                out.setdefault(m[1], m[1])
     elif style == "php":
         for m in _rx(r"(?m)^[ \t]*use[ \t]+\\?([\w\\]+)(?:[ \t]+as[ \t]+(\w+))?[ \t]*;").finditer(code):
             spans.append(m.span())
@@ -298,6 +297,11 @@ def _first(key: str) -> list[str]:
     """The first part of a key: `(md5|sha1).{}` gives both."""
     m = _rx(r"\(+([\w|]+)|(\w+)").match(key)
     return (m[1] or m[2]).split("|") if m else []
+
+
+@cache
+def _crates() -> frozenset[str]:
+    return frozenset(c for key in table()["languages"]["Rust"]["rules"] for c in _first(key))
 
 
 def _rust_use(tree: str, prefix: str) -> list[tuple[str, str]]:
@@ -435,6 +439,10 @@ def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], w
 
 # --- One file ----------------------------------------------------------------------------------------
 
+def _head(name: str) -> str:
+    return _rx(r"\w*").match(name)[0]
+
+
 def _selected(code: str, start: int, end: int, before: str, spec: dict[str, Any],
               flags: dict[str, str]) -> bool:
     """A name that is not called: handed on, never where a type or a table of names may stand."""
@@ -516,10 +524,14 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
              } if lang == "Rust" else {}
     words = frozenset(table()["places"]["words"].split())
     only = _rx(spec["only"]) if "only" in spec else None
+    # Without a star import a name counts only where its head was imported.
+    known = {*imports, *alias} if spec["imports"] in ("python", "go", "rust") and "*" not in imports else None
     hits: list[Row] = []
     for m in _rx(spec["name"]).finditer(code):
         name, start, end = m[0], m.start(), m.end()
         if only and not only.match(name):
+            continue
+        if known is not None and _head(name) not in known:
             continue
         if _rx(r"(?:[\w.$]|->|::)\Z").search(code[max(0, start - 2):start]):
             continue
@@ -685,10 +697,16 @@ def _config(text: str) -> list[Row]:
     return rows
 
 
+def _sql_possible(text: str) -> bool:
+    low = text.lower()
+    return any(w in low for w in table()["sql"]["hint"].split()) \
+        and _rx(table()["sql"]["call"]).search(text) is not None
+
+
 def _sql(said: str, strings: list[tuple[int, int]] | None) -> list[Row]:
     """The functions of PostgreSQL, pgcrypto and MySQL, in a .sql file or in a string that is SQL."""
     spec, rows = table()["sql"], []
-    if not _rx(spec["call"]).search(said):
+    if not _sql_possible(said):
         return []
     for a, b in [(0, len(said))] if strings is None else strings:
         part = said[a:b]
@@ -750,10 +768,16 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
         rows = _sql(said, None)
     else:
         spec = table()["languages"][lang]
+        if "skip" in spec and _rx(spec["skip"]).search(path):
+            return [], constants                     # declarations only
+        hinted = _rx(spec["hint"]).search(text) is not None
+        if not hinted and not _sql_possible(text) \
+                and not any(named(m[1]) for m in _p("value").finditer(text)):
+            return [], constants                     # no word of the table: nothing to read
         code, said, strings = _lexed(text, spec)
         constants = _constants(code, said, strings)
         rows = _source(lang, pathname.suffix(path).lower(), code, said, constants) \
-            if _rx(spec["hint"]).search(text) else []
+            if hinted else []
         rows += _sql(said, strings) + _ssh_names(said, code)
     line, last = 1, 0
     for row in sorted(rows, key=lambda r: r["at"]):

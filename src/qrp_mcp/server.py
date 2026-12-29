@@ -602,8 +602,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
                         "stay in all three. Default: the config file's, else "
                         "masked")
     p.add_argument("--symmetric", action="store_true",
-                   help="prototype: also list hashes, MACs, ciphers, key derivation and password "
-                        "functions, each place proven by its import and its syntax (Python engine)")
+                   help="also list hashes, MACs, ciphers, key derivation, password functions and "
+                        "random generators, each place proven by its import and its syntax")
     if cbom:
         p.add_argument("--subject-type", choices=subject.TYPES, default=None,
                        help="what the CBOM describes, written to metadata.component as "

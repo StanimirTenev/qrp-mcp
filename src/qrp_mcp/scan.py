@@ -162,7 +162,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     applies none, for the run that writes a fresh one.
     `rust=True` lets the Rust core read the tree where it implements the run (engine.py); the
     result is the same, and `coverage.instrument.engine` says which engine ran.
-    `symmetric=True` adds the `symmetric` section (symuse.py, prototype A; Python engine only).
+    `symmetric=True` adds the `symmetric` section (symuse.py).
     """
     if profile not in profiles.names():
         raise ValueError(f"unknown profile {profile!r}; known: {', '.join(profiles.names())}")
@@ -181,9 +181,9 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                 *([Path(values["baseline"])] if values.get("baseline") else []),
                 *([Path(baseline)] if baseline else [])]
     fallback = None
-    if rust and not symmetric:
+    if rust:
         try:
-            result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out)
+            result = engine.rust_scan(repo_path, profile, settings, baseline_doc, left_out, symmetric)
         except engine.CoreFailed as failed:
             fallback = failed.record
         else:
@@ -608,7 +608,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     rust_tests.RustTests(repo_path, files_read or []).mark(      # row 787
         row for part in (result["randomness"] or {}).values() if isinstance(part, list)
         for row in part if isinstance(row, dict))
-    if symmetric:       # prototype A; after the fingerprint, outside findings and gates
+    if symmetric:       # after the fingerprint, outside findings and gates
         result["symmetric"] = symuse.section(files_read or [], detectors.text_reader(repo_path),
                                              (result["randomness"] or {}).get("calls") or [])
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])

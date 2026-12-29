@@ -79,6 +79,7 @@ az = sc.hash(p, s)  #~ scrypt
 ba = blake3.blake3(b"x")  #~ BLAKE3
 bb = Fernet(key)  #~ Fernet
 bc = {"sha256": hashlib.sha256}  #~ SHA-256
+bf = lambda x: hashlib.md5(x)  #~ MD5
 # hashlib.md5(b"x")
 log.info("computed hashlib.md5() of %s", name)
 size = hashlib.sha256().digest_size

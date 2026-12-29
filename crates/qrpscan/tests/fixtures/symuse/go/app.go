@@ -60,6 +60,7 @@ func f(key []byte, h crypto.Hash) {
 	x, _ := rand.Read(key)               //~ CSPRNG
 	y, _ := rsa.SignPKCS1v15(rand.Reader, k, crypto.SHA256, d) //~ CSPRNG,SHA-256;role=signature
 	z := rsa.PSSOptions{Hash: crypto.SHA512} //~ SHA-512
+	alg := crypto.SHA384 //~ SHA-384
 	if h == crypto.SHA256 {
 	}
 	switch h {
