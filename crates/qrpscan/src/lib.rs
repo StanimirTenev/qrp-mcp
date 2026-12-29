@@ -62,6 +62,7 @@ mod tests063b;
 mod tests_symuse;
 mod tests063_1031;
 mod tests063b_1031;
+mod tests063b_1056;
 pub mod keycalls;
 pub mod keygen;
 pub mod libcalls;
