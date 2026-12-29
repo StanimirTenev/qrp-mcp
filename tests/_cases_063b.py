@@ -103,6 +103,21 @@ ROWS[1048] = {
                           (1, "DH", {}), (2, "DH", {}), (3, "DH", {})),
 }
 
+_ENGLISH = ("group3DestinationCreated", "step3Description", "page3DesignId", "row3DescText", "GROUP3DESIGN", "GROUP3DESTINATION_X",
+            "group_3describable", "nodesEden", "web3Desktop", "col3Desc", "addr3dest", "v3DhList", "src4rc", "table4Rc2023",
+            "page2DhcpServer", "level2EcoMode", "is3DSecure")
+_CIPHERS = ("create3DESCipher(k)", "use3Des(k)", "new3DesCipher(k)", "make3DesEde(k)", "SSH_3DESCBC(k)", "OPT_3DES_WRAP(k)",
+            "x3DESDecrypt(k)", "c3desdecrypt(k)", "group3DESKey(k)", "OIDEncryptionAlgorithmDESEDE3CBC(k)", 'f("3desede")', 'f("des-ede3-cbc")',
+            'f("3DES")', 'f("DESedeKeySpec")', "newTripleDESCipher(k)")
+ROWS[1049] = {
+    **{f"word_{n}": _one("a.ts", f"  await expect({n}).toBe(1);\n  let {n} = 5;\n", absent=("3DES", "DES", "DH", "RC4", "RC2", "EC")) for n in _ENGLISH},
+    "word_go": _one("a.go", _GO + "func f() {\n  group3DestinationCreated := 1\n}\n", absent=("3DES",)),
+    "word_yaml": _one("a.yaml", "group3DestinationCreated: 1\n", absent=("3DES",)),
+    **{f"cipher_{i}": _one("a.ts", f"  await {c};\n", (1, "3DES", {"evidence_kind": "call"})) for i, c in enumerate(_CIPHERS)},
+    **{f"identifier_{n}": _one("a.ts", f"import crypto from 'crypto';\n  let {n} = 5;\n", (2, "3DES", {})) for n in ("tripleDesKey", "useDES3", "des3_ede")},
+    "both": _one("a.ts", "  use3DES(group3DestinationCreated);\n", (1, "3DES", {"evidence_kind": "call"})),
+}
+
 
 def write(directory: Path, files: dict[str, str]) -> None:
     for name, text in files.items():

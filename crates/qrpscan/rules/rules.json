@@ -910,7 +910,7 @@
   {
    "algorithm": "3DES",
    "description": "3DES (triple DES) usage",
-   "pattern": "3DES|DES[-_]?EDE3?|TripleDES|EVP_des_ede3\\w*|\\bDES_ecb3_encrypt\\b|Crypto(?:dome)?\\.Cipher\\s+import\\s+[^\\n#]*\\bDES3\\b|Crypto(?:dome)?\\.Cipher\\.DES3\\b|\\bDES3\\.new\\b",
+   "pattern": "3DES(?:(?=ede|cbc|cfb|ofb|ecb|ctr|cmac|hmac|mac|enc|dec(?!e)|crypt|key|wrap|cipher|with|and|kek|iv|lib|aes|md5|sha|rsa|x(?-i:[^a-z]))|(?!(?-i:[a-z]|[A-Z]{2}|K(?![a-z]))))|DES[-_]?EDE3?(?:(?=ede|cbc|cfb|ofb|ecb|ctr|cmac|hmac|mac|enc|dec(?!e)|crypt|key|wrap|cipher|with|and|kek|iv|lib|aes|md5|sha|rsa|x(?-i:[^a-z]))|(?!(?-i:[a-z]|[A-Z]{2}|K(?![a-z]))))|TripleDES|EVP_des_ede3\\w*|\\bDES_ecb3_encrypt\\b|Crypto(?:dome)?\\.Cipher\\s+import\\s+[^\\n#]*\\bDES3\\b|Crypto(?:dome)?\\.Cipher\\.DES3\\b|\\bDES3\\.new\\b",
    "flags": "i",
    "bytes": false,
    "literals": [

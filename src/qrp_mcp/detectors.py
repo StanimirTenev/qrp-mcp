@@ -406,6 +406,12 @@ SECP256K1_RULE = "secp256k1 (ECDSA) usage"
 # The description of the CNG macro rule below (`BCRYPT_RSA_ALGORITHM`), read by _cng_key_pair_size.
 CNG_MACRO_RULE = "%s named by its CNG algorithm identifier macro"
 
+# Row 1049: what may follow `3DES` with no boundary between -- a cipher mode or an API word
+# (`3desede`, `3DESEDECBC`, `3deskey`) or a camelCase word (`3DESCipher`); any other lower-case
+# letter or run of capitals goes on an English word (3Destination, 3DESIGN).
+_GLUED_AFTER_DES = (r"(?:(?=ede|cbc|cfb|ofb|ecb|ctr|cmac|hmac|mac|enc|dec(?!e)|crypt|key|wrap|cipher|with|and|kek|"
+                    r"iv|lib|aes|md5|sha|rsa|x(?-i:[^a-z]))|(?!(?-i:[a-z]|[A-Z]{2}|K(?![a-z]))))")
+
 ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # Row 708 (06.12.2026): the key of the certificate an ACME client requests. Traefik's
     # `keyType` (EC256, EC384, RSA2048, RSA4096, RSA8192) in its file (YAML/TOML), as a CLI flag
@@ -935,7 +941,9 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("3DES", "3DES (triple DES) usage", re.compile(
         # No word boundaries: the real spellings are glued into identifiers
         # (OPT_3DES_WRAP, OIDEncryptionAlgorithmDESEDE3CBC, NewTripleDESCipher).
-        r"3DES|DES[-_]?EDE3?|TripleDES|EVP_des_ede3\w*|"
+        # But a name ends where a word begins: `group3DestinationCreated`, `step3Description`,
+        # `GROUP3DESIGN` and `nodesEden` name no cipher (row 1049; see _GLUED_AFTER_DES).
+        r"3DES" + _GLUED_AFTER_DES + r"|DES[-_]?EDE3?" + _GLUED_AFTER_DES + r"|TripleDES|EVP_des_ede3\w*|"
         # include/openssl/des.h: three-key DES in ECB, by its own name (row 65).
         r"\bDES_ecb3_encrypt\b|"
         # pycryptodome (Crypto/Cipher/DES3.py), row 71.

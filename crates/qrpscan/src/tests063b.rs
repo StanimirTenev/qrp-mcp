@@ -51,4 +51,9 @@ mod tests {
     fn r1048_the_same_answers_as_python() {
         same(include_str!("../tests/fixtures/row1048b.json"), 24);
     }
+
+    #[test]
+    fn r1049_the_same_answers_as_python() {
+        same(include_str!("../tests/fixtures/row1049b.json"), 38);
+    }
 }
