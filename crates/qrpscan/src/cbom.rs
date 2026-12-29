@@ -513,7 +513,7 @@ fn evidence(component: &mut Value, group: &[&Value], text: impl Fn(&Value) -> Op
 const NAMED_LISTED: usize = 50;
 
 /// `NAMED_ONLY`: what a reader who knows none of our properties sees on an asset that is only named.
-const NAMED_ONLY: &str = "Named in the files read, and not used there: no place that uses it was found.";
+const NAMED_ONLY: &str = "Named in the files read; no place that uses it was found.";
 
 /// `_named_only`: an asset with no place of use, only names, is `scope: excluded` with a description,
 /// both the schema's own fields. Not one that an asset in use points to.

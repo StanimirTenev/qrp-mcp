@@ -298,6 +298,8 @@ What a variant says stands in the schema's own fields: `parameterSetIdentifier`,
   `not_stated` in that property says what it says instead. **A level is a maximum**: that of an HMAC or a
   key derivation holds for a key at least as strong, and PBKDF2 and the password functions have none,
   because a password sets theirs.
+- `ChaCha20-Poly1305` has no identifier: the name also covers `chacha20-poly1305@openssh.com`, another
+  construction than the one RFC 8103 registers.
 - `qrp:family` on a variant is the algorithm's name without its size, mode and digest.
 
 **An asset that is only named** (`Pairing` in a comment, no place that uses it) has `scope: excluded` and

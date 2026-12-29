@@ -2801,8 +2801,7 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "ae"
-      },
-      "oid": "1.2.840.113549.1.9.16.3.18"
+      }
      },
      "properties": [
       {
@@ -2820,10 +2819,6 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
-      },
-      {
-       "name": "qrp:standard",
-       "value": "{\"oid\": \"RFC 8103, 3\"}"
       }
      ]
     },
@@ -6024,8 +6019,7 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "ae"
-      },
-      "oid": "1.2.840.113549.1.9.16.3.18"
+      }
      },
      "properties": [
       {
@@ -6043,10 +6037,6 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
-      },
-      {
-       "name": "qrp:standard",
-       "value": "{\"oid\": \"RFC 8103, 3\"}"
       }
      ]
     },

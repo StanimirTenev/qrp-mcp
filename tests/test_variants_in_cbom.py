@@ -130,7 +130,9 @@ def test_the_public_key_components_that_had_none(tmp_path):
             "diffie-hellman-group14-sha256 (SSH key exchange offered alone)": (None, 112, 0),
             "ECDHE-brainpoolP256r1": ("1.3.132.1.12", 128, 0), "ECDSA-SHA-256": ("1.2.840.10045.4.3.2", None, 0),
             "ECDSA": (None, None, 0), "ECDSA-secp384r1-SHA-256": ("1.2.840.10045.4.3.2", None, 0),
-            "ML-KEM": (None, None, None), "X25519MLKEM768": (None, None, None), "RSAES": (None, None, None)}
+            "ML-KEM": (None, None, None),
+            "ChaCha20-Poly1305": (None, None, None),    # also the name of OpenSSH's own construction
+            "X25519MLKEM768": (None, None, None), "RSAES": (None, None, None)}
     made = [{"name": n, "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {}}} for n in want]
     standards.describe(made)
     for c in made:
@@ -234,7 +236,7 @@ def test_an_asset_that_is_only_named_does_not_look_used(tmp_path):
     got = {c["name"]: c for c in bom["components"] if c["type"] == "cryptographic-asset"}
     assert got["RSA-2048"].get("scope") is None and "description" not in got["RSA-2048"]
     named = got["X25519"]
-    assert not places(named) and named["scope"] == "excluded" and "not used" in named["description"]
+    assert not places(named) and named["scope"] == "excluded" and "no place that uses it" in named["description"]
     assert any(p["name"] == "qrp:named_not_used" for p in named["properties"])
 
 

@@ -577,7 +577,7 @@ def _named_properties(components: list[dict[str, Any]]) -> None:
 
 
 # What a reader who knows none of our properties sees on an asset that is only named (loss 5 of W3).
-NAMED_ONLY = "Named in the files read, and not used there: no place that uses it was found."
+NAMED_ONLY = "Named in the files read; no place that uses it was found."
 
 
 def _refs(value: Any) -> set[str]:
