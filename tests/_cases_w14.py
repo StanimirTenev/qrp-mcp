@@ -116,6 +116,16 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "psa_md5": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_status_t s = psa_hash_setup(&op, PSA_ALG_MD5);\n}\n", "psa_hash_setup", "MD5"),
     "psa_sign": ("a.c", "#include <psa/crypto.h>\nint f(void) {\n  return psa_sign_hash(id, PSA_ALG_RSA_PSS(PSA_ALG_SHA_256), h, 32, s, n, &len);\n}\n", "psa_sign_hash", "RSA"),
     "psa_agree": ("a.c", "#include <psa/crypto.h>\nint f(void) {\n  return psa_raw_key_agreement(PSA_ALG_ECDH, id, p, n, o, m, &len);\n}\n", "psa_raw_key", "ECDH"),
+}, 5: {
+    "hpke_kem": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() (hpke.PrivateKey, error) {\n\treturn hpke.MLKEM768X25519().GenerateKey()\n}\n', "hpke.MLKEM768X25519", "ML-KEM"),
+    "hpke_kem_x": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() (hpke.PrivateKey, error) {\n\treturn hpke.MLKEM768X25519().GenerateKey()\n}\n', "hpke.MLKEM768X25519", "X25519"),
+    "hpke_plain": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() {\n\tk := hpke.MLKEM1024()\n\tsk, _ := k.GenerateKey()\n\t_ = sk\n}\n', "hpke.MLKEM1024", "ML-KEM"),
+    "hpke_p256": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() {\n\tsk, _ := hpke.MLKEM768P256().GenerateKey()\n\t_ = sk\n}\n', "hpke.MLKEM768P256", "ML-KEM"),
+    "circl_hybrid": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/hybrid"\n\nfunc f() {\n\tpk, sk, err := hybrid.X25519MLKEM768().GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n', "hybrid.X25519", "ML-KEM"),
+    "circl_hybrid_var": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/hybrid"\n\nfunc f() {\n\ts := hybrid.Kyber768X25519()\n\tpk, sk, err := s.GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n', "hybrid.Kyber", "Kyber"),
+    "circl_schemes": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() {\n\ts := schemes.ByName("X25519MLKEM768")\n\tpk, sk, err := s.GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n', "ByName", "ML-KEM"),
+    "circl_schemes_one": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() {\n\tpk, _, _ := schemes.ByName("ML-KEM-768").GenerateKeyPair()\n\t_ = pk\n}\n', "ByName", "ML-KEM"),
+    "circl_sign": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/sign/schemes"\n\nfunc f() {\n\ts := schemes.ByName("ML-DSA-65")\n\tpk, _, _ := s.GenerateKey()\n\t_ = pk\n}\n', "ByName", "ML-DSA"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -166,6 +176,11 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "psa_own": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_note(PSA_ALG_ECDSA_ANY);\n}\n", "psa_note", "ECDSA"),
     "kt_function": ("A.kt", "import org.bouncycastle.crypto.generators.*\nfun RSAKeyPairGenerator(): Any = other()\nfun f() {\n    val g = RSAKeyPairGenerator()\n}\n", "val g", "RSA"),
     "psa_usage": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, table[PSA_ALG_ECDH == alg]);\n}\n", "PSA_ALG_ECDH", "ECDH"),
+}, 5: {
+    "own_schemes": ("a.go", 'package a\n\nimport "example.com/shop/schemes"\n\nfunc f() {\n\ts := schemes.ByName("X25519MLKEM768")\n\t_ = s\n}\n', "ByName", "ML-KEM"),
+    "circl_names": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() string {\n\treturn schemes.ByName("X25519MLKEM768").Name()\n}\n', "ByName", "ML-KEM"),
+    "circl_sizes": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/hybrid"\n\nfunc f() int {\n\treturn hybrid.X25519MLKEM768().PublicKeySize()\n}\n', "hybrid.X25519", "ML-KEM"),
+    "hpke_id": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n', "hpke.MLKEM", "ML-KEM"),
 }}
 
 

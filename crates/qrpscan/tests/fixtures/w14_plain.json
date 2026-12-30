@@ -44,6 +44,10 @@
   "twins/4/psa_own/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_note(PSA_ALG_ECDSA_ANY);\n}\n",
   "twins/4/psa_size/a.c": "#include <psa/crypto.h>\nunsigned char b[PSA_HASH_LENGTH(PSA_ALG_SHA_1)];\n",
   "twins/4/psa_usage/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, table[PSA_ALG_ECDH == alg]);\n}\n",
+  "twins/5/circl_names/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/schemes\"\n\nfunc f() string {\n\treturn schemes.ByName(\"X25519MLKEM768\").Name()\n}\n",
+  "twins/5/circl_sizes/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/hybrid\"\n\nfunc f() int {\n\treturn hybrid.X25519MLKEM768().PublicKeySize()\n}\n",
+  "twins/5/hpke_id/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n",
+  "twins/5/own_schemes/a.go": "package a\n\nimport \"example.com/shop/schemes\"\n\nfunc f() {\n\ts := schemes.ByName(\"X25519MLKEM768\")\n\t_ = s\n}\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -132,7 +136,16 @@
   "uses/4/psa_sha1/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_hash_compute(PSA_ALG_SHA_1, m, n, out, 20, &len);\n}\n",
   "uses/4/psa_sign/a.c": "#include <psa/crypto.h>\nint f(void) {\n  return psa_sign_hash(id, PSA_ALG_RSA_PSS(PSA_ALG_SHA_256), h, 32, s, n, &len);\n}\n",
   "uses/4/psa_type/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_RSA_KEY_PAIR);\n  psa_generate_key(&a, &id);\n}\n",
-  "uses/4/psa_type_ec/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));\n  psa_generate_key(&a, &id);\n}\n"
+  "uses/4/psa_type_ec/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));\n  psa_generate_key(&a, &id);\n}\n",
+  "uses/5/circl_hybrid/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/hybrid\"\n\nfunc f() {\n\tpk, sk, err := hybrid.X25519MLKEM768().GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n",
+  "uses/5/circl_hybrid_var/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/hybrid\"\n\nfunc f() {\n\ts := hybrid.Kyber768X25519()\n\tpk, sk, err := s.GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n",
+  "uses/5/circl_schemes/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/schemes\"\n\nfunc f() {\n\ts := schemes.ByName(\"X25519MLKEM768\")\n\tpk, sk, err := s.GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n",
+  "uses/5/circl_schemes_one/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/schemes\"\n\nfunc f() {\n\tpk, _, _ := schemes.ByName(\"ML-KEM-768\").GenerateKeyPair()\n\t_ = pk\n}\n",
+  "uses/5/circl_sign/a.go": "package a\n\nimport \"github.com/cloudflare/circl/sign/schemes\"\n\nfunc f() {\n\ts := schemes.ByName(\"ML-DSA-65\")\n\tpk, _, _ := s.GenerateKey()\n\t_ = pk\n}\n",
+  "uses/5/hpke_kem/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() (hpke.PrivateKey, error) {\n\treturn hpke.MLKEM768X25519().GenerateKey()\n}\n",
+  "uses/5/hpke_kem_x/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() (hpke.PrivateKey, error) {\n\treturn hpke.MLKEM768X25519().GenerateKey()\n}\n",
+  "uses/5/hpke_p256/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() {\n\tsk, _ := hpke.MLKEM768P256().GenerateKey()\n\t_ = sk\n}\n",
+  "uses/5/hpke_plain/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() {\n\tk := hpke.MLKEM1024()\n\tsk, _ := k.GenerateKey()\n\t_ = sk\n}\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -560,6 +573,78 @@
     "undetermined",
     "mention",
     "comparison"
+   ]
+  ],
+  "twins/5/circl_names/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ]
+  ],
+  "twins/5/circl_sizes/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ]
+  ],
+  "twins/5/hpke_id/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "returned"
+   ]
+  ],
+  "twins/5/own_schemes/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "constant"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "constant"
    ]
   ],
   "uses/1/authlib/a.py": [
@@ -1578,6 +1663,144 @@
     "undetermined",
     "use",
     "argument_of_an_operation"
+   ]
+  ],
+  "uses/5/circl_hybrid/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/circl_hybrid_var/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "Kyber",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/circl_schemes/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/circl_schemes_one/a.go": [
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/circl_sign/a.go": [
+   [
+    6,
+    "ML-DSA",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/hpke_kem/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/hpke_kem_x/a.go": [
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/hpke_p256/a.go": [
+   [
+    6,
+    "ECDH",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/5/hpke_plain/a.go": [
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
    ]
   ]
  }

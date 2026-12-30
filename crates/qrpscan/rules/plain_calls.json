@@ -24,7 +24,12 @@
     {"New": [0, [], -1], "NewWithClaims": [0, [], -1], "WithValidMethods": [0, [], -1]}]
   ]
  },
- "made": [],
+ "made": [
+  [["github.com/cloudflare/circl/kem/schemes", "github.com/cloudflare/circl/kem/hybrid"],
+   ["GenerateKeyPair", "DeriveKeyPair", "Encapsulate", "EncapsulateDeterministically", "Decapsulate"]],
+  [["github.com/cloudflare/circl/sign/schemes"], ["GenerateKey", "DeriveKey", "Sign", "Verify"]],
+  [["crypto/hpke"], ["GenerateKey", "DeriveKeyPair", "NewPrivateKey", "NewPublicKey"]]
+ ],
  "java": [
   ["", "signWith", "io.jsonwebtoken", -1, []],
   ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []],
