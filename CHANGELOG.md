@@ -33,6 +33,9 @@ together.
   Where `classical_only` stands beside a post-quantum family whose use is open, `readiness_open` names it and says what
   the value could read.
   *To do:* if you act on `classical_only`, treat `not_established` as open: look at the places it names.
+- **Test code no longer decides the headline** where the rest of the tree says something; `test_code_set_aside` says
+  what it would have read. A TLS server without a group no longer holds back the answer about SSH: `tls_question_open`
+  names it.
 - **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
   pin TLS 1.3, one of them sets `X25519MLKEM768`: 0.62.0 read `hybrid_partial`, 0.63.0 reads
   `not_established` and names the other server.
@@ -109,6 +112,10 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   import of `node:crypto`, a call broken over two lines, a .NET class under an alias, and a PEM key handed to a
   loader of its file. These rows were there, and read `not_established`.
 
+- **A default list in the code is a use** (`use_reason: offered`): the key exchanges an SSH client offers, or the group
+  list handed to a TLS library. A client with `mlkem768x25519-sha256` first read `classical_only`; it is `hybrid_partial`.
+- **A call that agrees on a key or unwraps one says that keys are established.** `none_found` is not said beside it, and
+  `decided_by_the_key` lists the calls whose algorithm only the key tells.
 - **A call that works with a key is a use, also where the file does not say which algorithm**: `openssl_sign`,
   `EVP_PKEY_derive`, `tls.LoadX509KeyPair`, `jwt.Parse` with a key function, `SSL_CTX_use_PrivateKey_file`, nginx's
   `ssl_certificate_key`. They gave no row. Now they give `public-key algorithm not settled by the file`, and the
@@ -157,6 +164,13 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 - **An algorithm handed to the class above is a use** where that class gives it to the JCA: `super(pass,
   "PBEWithMD5AndDES")`. So is one kept in a constant and handed to a JWT library by its name in PHP, Java, C# and
   TypeScript, one in a Django settings dictionary (`SIMPLE_JWT`), and a key of the Stellar SDK.
+- **A copy of a cryptography library in the tree is read by what each function does.** Field and point arithmetic, the
+  reading and writing of keys, and the library's own SHA-256 are named and not used: `secp256k1_sha256_finalize` was
+  ECDSA. Creating keys, signing, verifying and key agreement stay uses.
+- **Tables of functions (`RSA_meth_*`), a prototype of `arc4random`, a stored key type and the `alg` of a token nobody
+  signs are no uses, and the digits `ed448c02` are not Ed448.**
+- **A line has one answer in the CBOM**: an occurrence is not listed as undecided for the same family.
+- **The Markdown page and the `--fail-on` message count the places in use first**, the unsettled beside them.
 - **A long line with a character outside ASCII is no longer slow.** One accented letter in a minified file had each
   rule read the whole line by a slow engine. A repository with such scripts took 354 seconds in the Rust core on our
   machine, and now takes 22, with the same output.

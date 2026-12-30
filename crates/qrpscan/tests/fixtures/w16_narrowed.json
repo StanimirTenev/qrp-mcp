@@ -72,7 +72,6 @@
   "open/4/cert_lines/LinesTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----&n=1\";\n$same = $reply === $other;\n",
   "twins/1/not_established/donna_mult/a.c": "\nint work(void)\n{\n    curve25519_donna(shared, key, peer);\n    return 1;\n}\n",
   "twins/1/not_established/k1_word/a.c": "/* secp256k1_sha256 */\nconst char *name = \"secp256k1\";\n",
-  "twins/1/not_established/mbed_agree/a.c": "#include \"mbedtls/ecdh.h\"\nint work(void)\n{\n    mbedtls_ecdh_calc_secret(&ctx, &len, buf, sizeof(buf), rng, state);\n    return 1;\n}\n",
   "twins/1/not_established/openssl_point/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    EC_POINT_mul(group, r, NULL, peer, key, ctx);\n    return 1;\n}\n",
   "twins/1/not_established/pqclean_enc/a.c": "\nint work(void)\n{\n    PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(ct, ss, pk);\n    return 1;\n}\n",
   "twins/1/use/bear_sign/a.c": "#include \"bearssl.h\"\nint work(void)\n{\n    len = br_ecdsa_i31_sign_asn1(ec, &br_sha256_vtable, hash, &key, sig);\n    return 1;\n}\n",
@@ -85,6 +84,7 @@
   "twins/1/use/k1_sign/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    secp256k1_ecdsa_sign(ctx, &sig, msg, key, NULL, NULL);\n    return 1;\n}\n",
   "twins/1/use/k1_tweak/a.c": "#include <secp256k1_extrakeys.h>\nint work(void)\n{\n    ok = secp256k1_xonly_pubkey_tweak_add_check(ctx, out, parity, &key, tweak);\n    return 1;\n}\n",
   "twins/1/use/k1_verify/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    if (!secp256k1_ecdsa_verify(ctx, &sig, msg, &pub)) return 0;\n    return 1;\n}\n",
+  "twins/1/use/mbed_agree/a.c": "#include \"mbedtls/ecdh.h\"\nint work(void)\n{\n    mbedtls_ecdh_calc_secret(&ctx, &len, buf, sizeof(buf), rng, state);\n    return 1;\n}\n",
   "twins/1/use/mbed_jpake/a.c": "#include \"mbedtls/ecjpake.h\"\nint work(void)\n{\n    ret = mbedtls_ecjpake_read_round_one(&ctx, buf, len);\n    return 1;\n}\n",
   "twins/1/use/mbed_key/a.c": "#include \"mbedtls/rsa.h\"\nint work(void)\n{\n    mbedtls_rsa_gen_key(&rsa, rng, state, 2048, 65537);\n    return 1;\n}\n",
   "twins/1/use/mbed_sign/a.c": "#include \"mbedtls/ecdsa.h\"\nint work(void)\n{\n    mbedtls_ecdsa_write_signature(&key, md, hash, 32, sig, 80, &len, rng, state);\n    return 1;\n}\n",
@@ -1051,24 +1051,6 @@
     "field"
    ]
   ],
-  "twins/1/not_established/mbed_agree/a.c": [
-   [
-    1,
-    "ECDH",
-    "declaration",
-    null,
-    "mention",
-    "declaration"
-   ],
-   [
-    4,
-    "ECDH",
-    "call",
-    null,
-    "not_established",
-    "unknown_function"
-   ]
-  ],
   "twins/1/not_established/openssl_point/a.c": [
    [
     1,
@@ -1255,6 +1237,24 @@
    [
     4,
     "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/mbed_agree/a.c": [
+   [
+    1,
+    "ECDH",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDH",
     "call",
     null,
     "use",
@@ -1646,6 +1646,14 @@
    ]
   ],
   "twins/4/use/cert_alone/KeyTest.php": [
+   [
+    21,
+    "public-key algorithm not settled by the file",
+    "call",
+    null,
+    "use",
+    "operation"
+   ],
    [
     2,
     "RSA",

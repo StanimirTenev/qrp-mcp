@@ -2378,30 +2378,18 @@
   "summary": {
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
-    "key_establishment": "not_established",
+    "key_establishment": "classical_only",
     "signature": "classical_only",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "readiness_open": null,
    "by_role": {
     "key_establishment": {
-     "families": [],
-     "pqc_readiness": "not_established",
-     "decided_by_the_key": {
-      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
-      "count": 1,
-      "places": [
-       {
-        "path": "b.php",
-        "line": 3,
-        "call": "openssl_private_decrypt"
-       }
-      ]
-     },
-     "because": [
-      "openssl_private_decrypt at b.php:3 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
-     ]
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
     },
     "signature": {
      "families": [
@@ -2537,8 +2525,8 @@
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
     "key_establishment": "classical_only",
-    "signature": "not_established",
-    "roles_differ": true
+    "signature": "classical_only",
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "readiness_open": null,
@@ -2553,13 +2541,7 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "not_established",
-     "use_not_established": [
-      "ECDSA"
-     ],
-     "because": [
-      "ECDSA is named at a.py:5, and no row settles that it is used"
-     ]
+     "pqc_readiness": "classical_only"
     },
     "role_not_determined": []
    },
@@ -2828,6 +2810,54 @@
      "pqc_readiness": "classical_only"
     },
     "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_pq_behind_a_switch": {
+  "files": {
+   "a.c": "#include <oqs/oqs.h>\n#ifdef WITH_MLKEM_SECRET\nOQS_KEM *k = OQS_KEM_new(OQS_KEM_alg_ml_kem_768);\n#endif\nRSA *r = RSA_new();\n"
+  },
+  "path": "a.c",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "no_quantum_vulnerable_detected",
+    "signature": "none_found",
+    "undetermined": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "no_quantum_vulnerable_detected"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": [
+     "RSA"
+    ]
    },
    "test_code_set_aside": null,
    "tls_question_open": null
