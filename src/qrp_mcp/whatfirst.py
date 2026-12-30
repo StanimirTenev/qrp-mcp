@@ -148,6 +148,15 @@ def _not_read(result: dict[str, Any]) -> list[str]:
     return lines[:-1] if lines[-1] == "" else lines
 
 
+def _authorities(evidence: dict[str, list[dict[str, Any]]]) -> set[str]:
+    """The files that are lists of certificate authorities: ten certificates or more, nine in ten of them an authority's."""
+    held: dict[str, dict[str, bool]] = {}
+    for row in evidence.get("source_code") or ():
+        if cert := isinstance(row, dict) and row.get("certificate"):
+            held.setdefault(row["path"], {})[str(cert.get("sha256"))] = cert.get("is_ca") is True
+    return {path for path, all_ in held.items() if len(all_) >= 10 and sum(all_.values()) * 10 >= len(all_) * 9}
+
+
 def build(result: dict[str, Any]) -> str:
     families = failon.Families(result)
     kinds = {a["family"]: a["kind"] for a in known_algorithms()}
@@ -175,7 +184,14 @@ def build(result: dict[str, Any]) -> str:
              f"{_code(result['replacement_profile'])} profile and are suggestions, not applied.", "",
              "| Group | In use | Named, use not settled |", "|---|---|---|"]
     used = {key: sum((key, place) in settled for place in groups[key]) for key, _, _ in GROUPS}
-    lines += [f"| {title} | {used[key]} | {len(groups[key]) - used[key]} |" for key, title, _ in GROUPS]
+    lists = _authorities(result["evidence"])
+    trusted = [place for place in groups["weak"] if place[0] in lists]
+    for key, title, _ in GROUPS:
+        apart = trusted if key == "weak" else []
+        sure = sum((key, place) in settled for place in apart)
+        lines.append(f"| {title} | {used[key] - sure} | {len(groups[key]) - used[key] - len(apart) + sure} |")
+        if apart:
+            lines.append(f"| {title}, in lists of certificate authorities | {sure} | {len(apart) - sure} |")
     lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) | |", ""]
     # The scan's own verdict: a post-quantum name that is only declared or listed is set aside there.
     said = result["summary"].get("readiness_by_role") or {}
@@ -196,6 +212,12 @@ def build(result: dict[str, Any]) -> str:
         doubt = {place for place in held if (key, place) not in settled}
         lines += [f"## {title}", "", f"{meaning} {failon.counted(len(held), len(doubt))}."
                   + (" Where it is not settled, the place says so." if doubt else ""), ""]
+        if key == "weak" and trusted:
+            by_file = {path: sum(p[0] == path for p in trusted) for path in sorted({p[0] for p in trusted})}
+            lines += [f"{len(trusted)} of these place(s) are in lists of certificate authorities, which the program trusts and does not sign with: "
+                      + ", ".join(f"{_code(path)} ({n})" for path, n in list(by_file.items())[:SHOWN])
+                      + (f" and {len(by_file) - SHOWN} more file(s)" if len(by_file) > SHOWN else "")
+                      + f". The program's own places are {len(held) - len(trusted)}, and stand first.", ""]
         by_key = result["summary"]["by_role"]["key_establishment"].get("decided_by_the_key") if key == "key_establishment" else None
         if by_key:
             lines += [f"{by_key['count']} call(s) agree on a key or unwrap one, and the key says by which algorithm: " + ", ".join(
@@ -208,7 +230,7 @@ def build(result: dict[str, Any]) -> str:
             continue
         # The places that are used first; the ones no file settles stand apart below them.
         for apart in (False, True):
-            places = sorted(where for where in held if (where in doubt) == apart)
+            places = sorted((where for where in held if (where in doubt) == apart), key=lambda w: (key == "weak" and w[0] in lists, w))
             if apart and places:
                 lines += [*([""] if len(places) < len(held) else []), "Named, and no file settles that it is used:", ""]
             for where in places[:SHOWN]:
