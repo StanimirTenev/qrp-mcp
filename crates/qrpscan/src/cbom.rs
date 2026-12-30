@@ -430,17 +430,33 @@ fn in_doubt(occurrence: &Value) -> bool {
     occurrence["_row"]["use"] == "not_established"
 }
 
+/// `_family_said`: the family of an algorithm's component, or of a variant's.
+fn family_said(c: &Value) -> Option<String> {
+    let said = c["properties"].as_array().into_iter().flatten().find(|p| p["name"] == "qrp:family").and_then(|p| p["value"].as_str());
+    said.or_else(|| c["name"].as_str().filter(|_| c["cryptoProperties"]["assetType"] == "algorithm")).map(str::to_string)
+}
+
 /// `_set_apart`: an occurrence is a place where the algorithm is used. Where a component has such a
 /// place, the ones whose use is not established stand beside it, in `qrp:not_established`; where it has
 /// none, they stay its occurrences and `qrp:use` says that all are in doubt. A library is left alone.
+/// One line has one answer for one family: where another component of the family uses it on the same line, the open place
+/// is counted and not listed.
 fn set_apart(components: &mut [Value]) {
+    let place = |o: &Value, family: &str| (o["location"].to_string(), o["line"].to_string(), family.to_string());
+    let used: std::collections::HashSet<(String, String, String)> = components
+        .iter()
+        .filter_map(|c| family_said(c).map(|family| (c, family)))
+        .flat_map(|(c, family)| c.pointer("/evidence/occurrences").and_then(Value::as_array).into_iter().flatten().filter(|o| !in_doubt(o)).map(move |o| place(o, &family)).collect::<Vec<_>>())
+        .collect();
     for c in components.iter_mut().filter(|c| c["type"] == "cryptographic-asset") {
         let Some(places) = c.pointer("/evidence/occurrences").and_then(Value::as_array) else { continue };
         let (doubt, settled): (Vec<Value>, Vec<Value>) = places.iter().cloned().partition(in_doubt);
         if doubt.is_empty() {
             continue;
         }
-        let listed: Vec<Value> = doubt
+        let family = family_said(c);
+        let open: Vec<&Value> = doubt.iter().filter(|o| !family.as_ref().is_some_and(|f| used.contains(&place(o, f)))).collect();
+        let listed: Vec<Value> = open
             .iter()
             .take(NAMED_LISTED)
             .map(|o| {
@@ -464,8 +480,13 @@ fn set_apart(components: &mut [Value]) {
         } else {
             c["evidence"]["occurrences"] = json!(settled);
         }
-        more.extend(cut("not_established", doubt.len()));
-        more.extend([prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", doubt.len().to_string())]);
+        if open.len() < doubt.len() {
+            more.push(prop("used_on_the_same_line:count", (doubt.len() - open.len()).to_string()));
+        }
+        if !open.is_empty() {
+            more.extend(cut("not_established", open.len()));
+            more.extend([prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", open.len().to_string())]);
+        }
         c["_apart"] = json!(doubt); // `reached_properties` reads them too
         c.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap().extend(more);
     }

@@ -271,11 +271,13 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
 - The reason `consumer_not_seen` is for a family that a file only imports, defines or passes on: something
   reads that name, and the scan did not see what it does with it. A name nothing in the files read refers to
   stays in `qrp:named_not_used`.
+- **One line has one answer.** Where a line is an occurrence of a family in one component (`RSA key transport`) and undecided in
+  another of the same family (`RSA`), the use stands and the second list leaves it out; `qrp:used_on_the_same_line:count` says how many.
 - A component whose places are all named and not used stays, with its classification and without
   `evidence`. To count what is in use, count the components with `evidence.occurrences` and without
   `qrp:use`.
 - The rows of `evidence.source_code` and `evidence.iac` can be counted in the document: the occurrences, the
-  places not established and the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
+  places not established (with `qrp:used_on_the_same_line:count`) and the named places of the algorithm components, the document's own `qrp:named_not_used` (a family with
   nothing but comments and bans has no component) and `qrp:evidence:ec_rows_on_a_key_line` (the curve of a
   key on the line of its ECDSA or ECDH row).
 - A library stands for the package, so the manifest that declares it is its occurrence.

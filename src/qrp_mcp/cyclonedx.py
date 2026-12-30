@@ -793,11 +793,24 @@ def _in_doubt(occurrence: dict[str, Any]) -> bool:
     return occurrence["_row"].get("use") == "not_established"
 
 
+def _family_said(component: dict[str, Any]) -> str | None:
+    """The family of an algorithm's component, or of a variant's; None for a key, a certificate or a library."""
+    for p in component.get("properties", ()):
+        if p["name"] == f"{NS}family":
+            return p["value"]
+    algorithm = component.get("cryptoProperties", {}).get("assetType") == "algorithm"
+    return component["name"] if algorithm else None
+
+
 def _set_apart(components: list[dict[str, Any]]) -> None:
     """An occurrence is a place where the algorithm is used. A place whose use is not established
     stands in `qrp:not_established`, and where the component has no other, `qrp:use` says so too: the
     row alone decides, not what another file holds. By component, so by variant, and never as unused.
-    A library, whose occurrence is its manifest line, is left alone."""
+    A library, whose occurrence is its manifest line, is left alone. One line has one answer for one
+    family: where another component of the family uses it on the same line (a variant, the static RSA
+    key exchange of a suite), the open place is counted and not listed."""
+    used = {(o["location"], o.get("line"), family) for c in components if (family := _family_said(c))
+            for o in (c.get("evidence") or {}).get("occurrences") or [] if not _in_doubt(o)}
     for component in components:
         places = (component.get("evidence") or {}).get("occurrences") or []
         doubt = [o for o in places if _in_doubt(o)]
@@ -812,6 +825,12 @@ def _set_apart(components: list[dict[str, Any]]) -> None:
         else:
             component["evidence"]["occurrences"] = [o for o in places if not _in_doubt(o)]
         component["_apart"] = doubt                         # `_reached_properties` reads them too
+        family, every = _family_said(component), len(doubt)
+        doubt = [o for o in doubt if (o["location"], o.get("line"), family) not in used]
+        if len(doubt) < every:
+            properties.append({"name": f"{NS}used_on_the_same_line:count", "value": str(every - len(doubt))})
+        if not doubt:
+            continue
         listed = [{"location": o["location"], "line": o["line"], "context": o["additionalContext"],
                    **{k: o["_row"][k] for k in ("operation", "use_reason", "build_gate")
                       if o["_row"].get(k)}} for o in doubt[:_NAMED_LISTED]]
