@@ -2440,13 +2440,20 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "EC is named at a.ts:2, and no row settles that it is used",
+     "ECDSA is named at a.ts:2, and no row settles that it is used",
+     "Ed25519 is named at a.ts:1 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2459,7 +2466,17 @@
       "ECDSA",
       "Ed25519"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDSA",
+      "Ed25519"
+     ],
+     "because": [
+      "EC is named at a.ts:2, and no row settles that it is used",
+      "ECDSA is named at a.ts:2, and no row settles that it is used",
+      "Ed25519 is named at a.ts:1 and 1 more, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -2528,6 +2545,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
     }
    },
    {
@@ -2584,6 +2606,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
     }
    },
    {
@@ -2636,6 +2663,11 @@
       }
      ],
      "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 2
     }
    }
   ],
@@ -2749,13 +2781,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "RSA is named at a.py:1 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2766,7 +2803,13 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.py:1 and 1 more, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -2835,6 +2878,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 2
     }
    }
   ],
@@ -2903,13 +2951,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "EC is named at a.go:2, and no row settles that it is used",
+     "ECDSA is named at a.go:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2921,7 +2975,15 @@
       "EC",
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDSA"
+     ],
+     "because": [
+      "EC is named at a.go:2, and no row settles that it is used",
+      "ECDSA is named at a.go:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -2990,6 +3052,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    },
    {
@@ -3046,6 +3113,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
     }
    }
   ],
@@ -3192,6 +3264,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -3229,13 +3306,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3246,7 +3328,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -3306,6 +3394,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -3343,13 +3436,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3360,7 +3458,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -3420,6 +3524,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -3458,13 +3567,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3475,7 +3589,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -3535,6 +3655,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -3575,13 +3700,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3592,7 +3722,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -3652,6 +3788,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -3687,13 +3828,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3704,7 +3850,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -3764,6 +3916,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -3862,6 +4019,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -3918,6 +4080,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -3969,14 +4136,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
     "signature": "none_found",
-    "undetermined": "classical_only",
+    "undetermined": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "RSA is named at a.py:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3991,7 +4163,13 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.py:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": [
      "RSA"
@@ -4070,7 +4248,12 @@
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
     },
-    "identifier_only": true
+    "identifier_only": true,
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
+    }
    }
   ],
   "source_code": [
@@ -4213,6 +4396,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -4328,6 +4516,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -4436,6 +4629,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -4519,6 +4717,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -4555,6 +4758,11 @@
       }
      ],
      "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -4724,7 +4932,12 @@
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
     },
-    "identifier_only": true
+    "identifier_only": true,
+    "use_counts": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    }
    }
   ],
   "source_code": [
@@ -4853,6 +5066,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -4918,6 +5136,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -4970,13 +5193,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.go:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4987,7 +5215,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.go:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -5047,6 +5281,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -5084,26 +5323,45 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
-    "signature": "classical_only",
+    "key_establishment": "not_established",
+    "signature": "not_established",
     "roles_differ": false
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at A.java:2, and no row settles that it is used",
+     "ECDSA is named at A.java:2, and no row settles that it is used",
+     "TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -5147,6 +5405,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    },
    {
@@ -5203,6 +5466,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -5254,26 +5522,44 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
-    "signature": "classical_only",
+    "key_establishment": "not_established",
+    "signature": "not_established",
     "roles_differ": false
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at A.java:2, and no row settles that it is used",
+     "ECDSA is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -5317,6 +5603,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    },
    {
@@ -5373,6 +5664,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -5422,13 +5718,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.rs:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5439,7 +5740,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.rs:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -5499,6 +5806,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -5534,14 +5846,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
-    "undetermined": "classical_only",
+    "signature": "not_established",
+    "undetermined": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "RSA is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5552,13 +5869,25 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "undetermined": {
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": [
      "RSA"
@@ -5647,6 +5976,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
     }
    }
   ],
@@ -5698,14 +6032,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
-    "undetermined": "classical_only",
+    "signature": "not_established",
+    "undetermined": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "RSA is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5716,13 +6055,25 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "undetermined": {
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": [
      "RSA"
@@ -5811,6 +6162,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 1
     }
    }
   ],
@@ -5939,6 +6295,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -5988,13 +6349,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "EC is named at a.tf:3, and no row settles that it is used",
+     "ECDSA is named at a.tf:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6006,7 +6373,15 @@
       "EC",
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDSA"
+     ],
+     "because": [
+      "EC is named at a.tf:3, and no row settles that it is used",
+      "ECDSA is named at a.tf:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -6075,6 +6450,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    },
    {
@@ -6131,6 +6511,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -6183,13 +6568,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.tf:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6200,7 +6590,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.tf:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -6260,6 +6656,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -6356,6 +6757,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -6391,13 +6797,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.yaml:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6408,7 +6819,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -6468,6 +6885,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -6503,26 +6925,44 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
-    "signature": "classical_only",
+    "key_establishment": "not_established",
+    "signature": "not_established",
     "roles_differ": false
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at a.yaml:3, and no row settles that it is used",
+     "ECDSA is named at a.yaml:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -6566,6 +7006,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    },
    {
@@ -6622,6 +7067,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],
@@ -6748,6 +7198,11 @@
     "classical_status": {
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -6891,6 +7346,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -6931,6 +7391,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
     }
    },
    {
@@ -6987,6 +7452,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -7151,6 +7621,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
     }
    }
   ],
@@ -7289,7 +7764,12 @@
      "status": "undetermined",
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
     },
-    "identifier_only": true
+    "identifier_only": true,
+    "use_counts": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    }
    }
   ],
   "source_code": [
@@ -7355,13 +7835,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.json:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7372,7 +7857,13 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.json:1, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -7432,6 +7923,11 @@
     "classical_status": {
      "status": "meets_minimum_length",
      "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+    },
+    "use_counts": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
     }
    }
   ],

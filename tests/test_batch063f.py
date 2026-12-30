@@ -24,6 +24,42 @@ def test_a_code_of_a_place_is_no_algorithm_and_a_choice_is_one(got, name):
     assert want <= found if want else not found, got[name]["rows"]
 
 
+@pytest.mark.parametrize("name", cases.headlines())
+def test_the_headline_is_of_what_is_used(got, name):
+    _, headline, named = cases.headlines()[name]
+    summary = got[name]["summary"]
+    assert summary["pqc_readiness"] == headline, got[name]["rows"]
+    because = (summary["readiness_not_established"] or {}).get("because") or []
+    said = {b.split(" ", 1)[0] for b in because if "no row settles that it is used" in b}
+    assert said == named, because
+    # The parts say no more than the headline.
+    parts = {v for k, v in summary["readiness_by_role"].items() if k != "roles_differ"}
+    if headline in ("not_established", "unknown", "pqc_ready", "no_quantum_vulnerable_detected"):
+        assert not parts & {"classical_only", "hybrid_partial"}, summary["by_role"]
+
+
+@pytest.mark.parametrize("name", cases.uses())
+def test_what_the_headline_rests_on_is_read_as_a_use(got, name):
+    _, family, wanted = cases.uses()[name]
+    said = {r[5] for group in got[name]["rows"].values() for r in group if r[2] == family}
+    if wanted == "use":
+        assert "use" in said, got[name]["rows"]
+    else:
+        assert "use" not in said and (wanted == "other" or wanted in said), got[name]["rows"]
+
+
+def test_each_finding_says_how_many_of_its_rows_are_a_use(got):
+    for name, said in got.items():
+        rows = [r for group in said["rows"].values() for r in group]
+        for family, counts in said["findings"]:
+            assert set(counts) == {"use", "mention", "not_established"}, (name, family)
+        for family, counts in said["findings"]:
+            of_it = [r[5] for r in rows if r[2] == family]
+            if of_it and not {"tls_groups", "embedded_keys"} & set(said["rows"]):
+                assert counts == {u: of_it.count(u) for u in counts}, (name, family)
+    assert dict(map(tuple, ((f, c["use"]) for f, c in got["head/one_use_among_many_names.py"]["findings"])))["RSA"] >= 1
+
+
 def test_the_rust_fixture_holds_todays_answers(got):
     want = json.loads(cases.FIXTURE.read_text(encoding="utf-8"))
     assert {n: t["files"] for n, t in want.items()} == {n: t[0] for n, t in cases.trees().items()}

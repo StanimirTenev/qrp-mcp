@@ -76,7 +76,9 @@ def test_keygen_and_decapsulation_are_rows_in_the_scan_json(tree, tmp_path):
     assert row["parameter_set"] == "512"
     # One finding per family, as before: the verdict and the count do not move.
     assert r["summary"]["total_findings"] == 1
-    assert r["summary"]["pqc_readiness"] == "pqc_ready"
+    # Task F (0.63.0): the Makefile picks the scheme and the call names none: no verdict, and it is named.
+    assert r["summary"]["pqc_readiness"] == "not_established"
+    assert r["summary"]["readiness_not_established"]["would_read"] == "pqc_ready"
 
 
 def test_operations_reach_the_mcp_tool_sarif_and_the_cbom(tree, tmp_path):

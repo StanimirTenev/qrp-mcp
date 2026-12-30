@@ -47,8 +47,145 @@ def codes() -> dict:
     }
 
 
+_CHOICES = "class Method:\n    RSA_SIGNATURES = 'rsa-signatures'\n    DSA_SIGNATURES = 'dsa-signatures'\n    CHOICES = (Choice(RSA_SIGNATURES, 'RSA'), Choice(DSA_SIGNATURES, 'DSA'))\n    X25519_GROUP = 'x25519'\n    G = Choice(X25519_GROUP, 'X')\n"
+_WORKFLOW = "on: push\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n      - run: scp -i ~/.ssh/id_rsa app.apk host:/srv\n"
+_RSA = "from Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n"
+_MLKEM = "import oqs\nkem = oqs.KeyEncapsulation('ML-KEM-768')\npublic = kem.generate_keypair()\n"
+_MLKEM_IN_DOUBT = "PREFERRED_KEM = 'ML-KEM-768'\nregister(PREFERRED_KEM, 'the new one')\n"
+_COMPARED = "def kind(alg):\n    return 1 if alg == 'RSA' else 0\n"
+# A throwaway key, certificate and OpenPGP key, made for this file with openssl and gpg.
+_KEY = """-----BEGIN PRIVATE KEY-----
+MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDTYCngf14lE6TR
+t2rjmIclL7Gi20/z9ysXIJ8Weul+lrCLTXFU0H84261aWVPO/806lCDql6aYK7U5
+K/f0EpN/MC+mYGbggRBeFzZzId78JLCf4YH+dGjYYiOILXfgAdim19nXygFnd0w/
+toBTw/WAJQ2+3oyE96Ji4OzypCaKYHD6txSuJRFelEGV6ayOqaFwBLIfelxkRZvW
+qYXrCCrxj39+ib4BBY1Bvkb0UwMIFSnW6PfX+VdjKjZd6CGtIz7dR0AxzVmJJ25/
+y7UzC62cTndhCS7XGqE3QoE9D881y/mFaCGIPJL4xQB5aJ60TbT2BwSuj0gxQie4
+uQQIkcypAgMBAAECggEAHZyCIVYWfUE0PMDiM4IhpJ761qK8n6PHoJTMVJzhav93
+OfyeXNBckj2MGnUbHYuOV596wQJ/rx+oYpr7QHD9wrqgYkFtCBRsk5HS6ewbzdzh
+9XPk/x2VtoKBEcm02mfHzw+8D9PXwIPg5agOcC2qjcojE9Mfgl0inZF/ADrov0ek
+PLYZlvvkNZwB2OttScAlzjMgAyUmMSnAyle63HPvuiet1P5/Lrg+HveZQGI3nkDl
+Z5wqWMaqKOURF59JpfJnnfvgr2NvCfwGsIoZokI3WozD5syM/k5gFve++7+7fUbd
+UL42ETW0TtkwMMDxXCuB7nSliXgi5FLAV8fWoCHBNQKBgQDsm2pFnCt3ko5I/Svx
+3Vr0CjNr5q8ogiJXOCKE5NUiKhoYVIm3sqZ+IHbKKg55PUF2yOvTdg7Bwpaw7Nf4
++dQ+qZrLr0KmqxMz3/Hxy0CHXzwASnpBe28UfTJh08ZjpGNxT42yOquc7diTH0yg
+sl+A9KettTEcNJ5N2w74265MkwKBgQDks1T/jr2zhQaEGcd0ct0XdSCnOLvGCnWG
+s2z0eLIC8ur9Ia58460xj3u8QPu74tksleDB+44Ym/D1tcIFeg/bPsHvTV1Dp98Q
+XWjipy1k9Jlhtqdb67waAPnKC6lONMv6A7tLQ/sLRk1LQHsEQBY9xAMg7qttasM6
+vy6syjnDUwKBgBboQRS2NvsfpEjqwftrq+eeqTXUIrcwSjTZiXYGVaA2JUqfvKmd
+UUM6z2VpRvdz98eRUkupzWny9fXxKEPBpEvgzczUjgZm37gRAXKgdAHnNX7ttwJp
++eoo6NzRzQ5OlxYcVqKfzYem+2XbDOct/dMVXLqTpUqOyZjOEZgEZM6jAoGAEiAM
+WnyrmDCwxYNthVMdJqDHx7j9WMK3cceCmRV/tjAeY5VpyMgaj9T5T4Au80MVRy1R
+tM4FAvpI7JBNIjX8T7n3kMmm3JfPW/KrP1tUg63HAjGBrg1OyRjOsy6dam9Qwy3M
+iDiJCum1coNXvIx/tsF0JgYEXBWcB2njfxo/3bUCgYAjETFS0BM/c492s7azW5MA
+QLWm+eVp1Z4WAXHZZZqUxSW10r4NxUmTMzunykJZldMi1j4q5sWtPVWcG/Ww0n8g
+BSWwTRert7lA42mDdjHmdWr/CFYeb4kbxnLy/VPefy8m4J7PP2ZG++gV5kEHlwcE
+B8JyGcOpwiohp6NlFoIRvA==
+-----END PRIVATE KEY-----
+"""
+_CERTIFICATE = """-----BEGIN CERTIFICATE-----
+MIIDCzCCAfOgAwIBAgIUQ01CUpomLSVJjoW7gWd5pLoYG30wDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJZi5leGFtcGxlMCAXDTI2MTIzMDA3NTIxOVoYDzIxMjYx
+MjA2MDc1MjE5WjAUMRIwEAYDVQQDDAlmLmV4YW1wbGUwggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQDcR3EBsbKzSypnVMIs6w8rR5/Nnu/wzqno9LFq5v0k
+d+3E6REkwXE0EEOwzI+hVCqv4XYzYdnsUcYXKWV2IG4jUJIkPv+T8Mz+LIdy0Fi8
+KXJRYidQat0viFfUMcxWHpDYwzrH4nG6e9gXl5UJV4vQwxYEZ/NkunfO97XceR+v
+/Q0xEJTT2le72Yk8gGA7B0Lf0HNOjsPgTYEciFKIjIGifXjzXE1oRQs7YM+O+ShT
+hrzXmknUtDzUHnHcfqmREyHg65jJGpqFrFf+TalFp7V9XKxLZeSZQEL3xf42Dtxv
+pkXRZz59fA88zYMCcrfMZ8Bbciap+fPSWeEIDP02F949AgMBAAGjUzBRMB0GA1Ud
+DgQWBBSzEbTWzr1Mb3rOxeVHc9ynxPSg9zAfBgNVHSMEGDAWgBSzEbTWzr1Mb3rO
+xeVHc9ynxPSg9zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQAA
+AoJQ27DhCyiyVdW13jWgKPXN4oWWJw9fUuPTld1NCeb9cfj2BF1KSp5ZeVQh9bl1
+NrzYl+APapVvc7b1zlj/7EuTRcvvjGILcMPYzMmS04aicJvBiHAFCAFiyC2RuupF
+GNzgWx9vPMrdJmNcp3iPyiM0snsqYZUEJg+kke5I18tmJDip7yN5Exx5Uocb6DM2
+1+2ckvkNJVTAOMnTR0gsxjHLkHsOj1469rjVaC/rakT7ZHEOkMTzH9/rHBkkvMIF
+ZDFcyNLMUZVS74btXB+dqsvxB/iUAdNOJ+BN3vZu1w0Cb1KPr434x4YKNASe1MN/
+D/Vl/UkGHxpx7P5RwQHj
+-----END CERTIFICATE-----
+"""
+
+
+_ARMOR = """-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mDMEazS9KhYJKwYBBAHaRw8BAQdA5G5BAhV/J7uCocpPFCeLdcmNNw9DAU8wt6Q5
+YZvB2vO0GWYgZXhhbXBsZSA8ZkBleGFtcGxlLm9yZz6IkwQTFgoAOxYhBCp5GMgM
+KTXTi1wLYJmvLnqYhjNzBQJrNL0qAhsDBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4H
+AheAAAoJEJmvLnqYhjNz7JIA/1ouA95LmAbod3T1aeUg9N2SgstXRzXKH4JacCWh
+fwrZAP9u4EMO+a4bM41KPxZTuUXcqNyWWXbc1WjwGWYbrdQ5BA==
+=CKgD
+-----END PGP PUBLIC KEY BLOCK-----
+"""
+
+
+def headlines() -> dict:
+    """Point 2: files, the headline, and the families that `because` names."""
+    doubt = "not_established"
+    return {
+        # Named and never seen used: no verdict on the tree.
+        "head/choices.py": ({"vpn/choices.py": _CHOICES}, doubt, {"RSA", "DSA", "X25519"}),
+        "head/a_key_file_in_a_workflow.yml": ({".github/workflows/release.yml": _WORKFLOW}, doubt, {"RSA"}),
+        "head/codes_and_choices.py": ({"vpn/choices.py": _CHOICES, "iata.py": codes()["codes/airports.py"][0]["iata.py"]}, doubt, {"RSA", "DSA", "X25519"}),
+        "head/the_new_one_in_doubt.py": ({"a.py": _MLKEM_IN_DOUBT}, doubt, {"ML-KEM"}),
+        # In use beside it: that decides, and a doubt adds nothing to it.
+        "head/used.py": ({"a.py": _RSA}, "classical_only", set()),
+        "head/used_and_a_workflow.py": ({"a.py": _RSA, ".github/workflows/release.yml": _WORKFLOW}, "classical_only", set()),
+        "head/used_and_the_new_one_in_doubt.py": ({"a.py": _RSA, "b.py": _MLKEM_IN_DOUBT}, "classical_only", set()),
+        "head/both_used.py": ({"a.py": _RSA, "b.py": _MLKEM}, "hybrid_partial", set()),
+        "head/used_and_suppressed.py": ({"a.py": _RSA.replace("(2048)", "(2048)  # qrp:ignore[RSA] reason=\"a test\"")}, "classical_only", set()),
+        "head/one_use_among_many_names.py": ({"vpn/choices.py": _CHOICES, "a.py": _RSA}, "classical_only", set()),
+        # Reassuring only until the doubt is settled.
+        "head/the_new_one_used_and_rsa_in_doubt.py": ({"a.py": _MLKEM, "vpn/choices.py": _CHOICES}, doubt, {"RSA", "DSA", "X25519"}),
+        # A mention says nothing of the tree.
+        "head/compared.py": ({"a.py": _COMPARED}, "unknown", set()),
+        "head/compared_beside_the_new_one.py": ({"a.py": _MLKEM, "b.py": _COMPARED}, "pqc_ready", set()),
+        # A hash in doubt is no doubt of the public-key question.
+        "head/a_hash_in_doubt.py": ({"a.py": "DIGEST = 'md5'\nregister(DIGEST, 'the old one')\n"}, "no_quantum_vulnerable_detected", set()),
+        # The import names the algorithm, the call its operation.
+        "head/an_operation_of_its_module.py": ({"kem.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\npk, sk = generate_keypair()\n"}, "pqc_ready", set()),
+        "head/an_operation_of_its_module.rs": ({"src/main.rs": "use pqcrypto_mlkem::mlkem768::{\n    keypair,\n};\nfn main() { let (pk, sk) = keypair(); }\n"}, "pqc_ready", set()),
+        "head/an_operation_not_called.py": ({"kem.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\nregister(generate_keypair)\n"}, doubt, {"ML-KEM"}),
+        "head/an_operation_of_another.py": ({"kem.py": "from pqcrypto.kem.ml_kem_768 import generate_keypair\npk = other.generate_keypair()\n\ndef generate_keypair():\n    pass\n"}, doubt, {"ML-KEM"}),
+        # Always a use: a key, a certificate, a group of TLS.
+        "head/a_key_in_the_tree.pem": ({"k.pem": _KEY}, "classical_only", set()),
+        "head/a_certificate.crt": ({"c.crt": _CERTIFICATE}, "classical_only", set()),
+        "head/a_tls_group.conf": ({"nginx.conf": "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519;\n}\n"}, "classical_only", set()),
+        "head/a_server_without_a_group_and_a_name.conf": ({"nginx.conf": "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.3;\n}\n", "vpn/choices.py": _CHOICES},
+                                                          doubt, {"RSA", "DSA", "X25519"}),
+    }
+
+
+def uses() -> dict:
+    """What the reading of 185 public trees found in use and labelled as a doubt, each with its twin."""
+    java = "import software.amazon.awssdk.services.kms.model.*;\nclass K {\n  void f(KmsClient kms) {\n    %s\n  }\n}\n"
+    net = "using Amazon.KeyManagementService;\nclass K {\n  async Task F() {\n    %s\n  }\n}\n"
+    web = "const RSA = {\n  name: 'RSASSA-PKCS1-v1_5',\n  modulusLength: 2048,\n  hash: 'SHA-256',\n};\nexport function pick(x) {\n  return %s;\n}\n"
+    go = ('package a\n\nimport "github.com/ProtonMail/go-crypto/openpgp/packet"\n\nfunc alg() packet.PublicKeyAlgorithm {\n'
+          "\treturn packet.PubKeyAlgoRSA\n}\n%s")
+    own = "class Api {\n  string Get(string t) {\n    return RSAEncode(t);\n  }\n  static string RSAEncode(string text) {\n    %s\n  }\n}\n"
+    return {
+        "uses/kms.java": ({"K.java": java % "kms.createKey(CreateKeyRequest.builder().keySpec(KeySpec.RSA_2048).build());"}, "RSA", "use"),
+        "uses/kms.cs": ({"K.cs": net % "await kms.EncryptAsync(new EncryptRequest { KeyId = id, EncryptionAlgorithm = EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256 });"}, "RSA", "use"),
+        "uses/kms.py": ({"k.py": "import boto3\nkms = boto3.client('kms')\nkms.create_key(KeySpec='RSA_2048', KeyUsage='SIGN_VERIFY')\n"}, "RSA", "use"),
+        "twins/kms_compared.cs": ({"K.cs": net % "if (key.KeySpec == KeySpec.RSA_2048) return;"}, "RSA", "other"),
+        "uses/web_crypto.js": ({"a.js": web % "crypto.subtle.generateKey(x, true, ['sign'])"}, "RSA", "use"),
+        "twins/no_web_crypto.js": ({"a.js": web % "names[x]"}, "RSA", "other"),
+        "uses/openpgp_config.go": ({"a.go": go % '\nfunc f() {\n\tcfg := &packet.Config{Algorithm: alg()}\n\topenpgp.NewEntity("a", "", "b", cfg)\n}\n'}, "RSA", "use"),
+        "twins/openpgp_name.go": ({"a.go": go % ""}, "RSA", "other"),
+        "uses/the_login_hash.rs": ({"a.rs": "async fn f(s: &mut Handle) -> Result<()> {\n    let hash = s.best_supported_rsa_hash().await?.flatten();\n    Ok(())\n}\n"}, "RSA", "use"),
+        "uses/own_power.cs": ({"Api.cs": own % 'return BigInteger.ModPow(N(text), N(KEY), N(MODULUS)).ToString("x");'}, "RSA", "use"),
+        "twins/own_text.cs": ({"Api.cs": own % 'return text.Replace("+", "-");'}, "RSA", "other"),
+        "uses/wireguard.conf": ({"wg0.conf": "[Interface]\nAddress = 10.0.0.1/24\nListenPort = 51820\n\n[Peer]\nPublicKey = CGgIv+Ava2kpGUsLfu1UEbP7mMQSCYL5ByPvBWfAPws=\nAllowedIPs = 10.0.0.2/32\n"}, "X25519", "use"),
+        "uses/a_key_block_in_a_text.py": ({"t.py": "KEY = '''" + _ARMOR + "'''\n"}, "Ed25519", "use"),
+        "uses/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"}, "ML-KEM", "use"),
+        "twins/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\n"}, "ML-KEM", "other"),
+        "twins/built_in.cfg": ({"u-boot.cfg": "CONFIG_ECDSA=y\nCONFIG_RSA=y\n"}, "RSA", "not_established"),
+        "twins/left_out.cfg": ({"u-boot.cfg": "CONFIG_ECDSA=n\nCONFIG_RSA=n\n"}, "RSA", "other"),
+        "twins/a_constant_that_is_read.php": ({"J.php": "<?php\nclass J {\n    const RS256 = 'RS256';\n    function f($t) {\n        switch ($this->a) {\n            case self::RS256:\n                return $this->g($t);\n        }\n    }\n}\n"}, "RSA", "not_established"),
+    }
+
+
 def trees() -> dict:
-    return {**codes()}
+    return {**codes(), **headlines(), **uses()}
 
 
 def answer(root: Path) -> dict:

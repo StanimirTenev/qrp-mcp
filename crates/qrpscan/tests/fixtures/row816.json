@@ -3444,6 +3444,11 @@
      "classical_status": {
       "status": "undetermined",
       "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed) not applied"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -3480,6 +3485,11 @@
        }
       ],
       "note": "Disallowed for signature generation; verification allowed for legacy use."
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -3696,6 +3706,11 @@
      "classical_status": {
       "status": "meets_minimum_length",
       "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -3736,6 +3751,11 @@
      "classical_status": {
       "status": "meets_minimum_length",
       "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+     },
+     "use_counts": {
+      "use": 3,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -3801,6 +3821,11 @@
      "classical_status": {
       "status": "undetermined",
       "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -3837,6 +3862,11 @@
        }
       ],
       "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+     },
+     "use_counts": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -4214,6 +4244,11 @@
      "classical_status": {
       "status": "meets_minimum_length",
       "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -4254,6 +4289,11 @@
      "classical_status": {
       "status": "meets_minimum_length",
       "source": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+     },
+     "use_counts": {
+      "use": 3,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -4319,6 +4359,11 @@
      "classical_status": {
       "status": "undetermined",
       "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -4355,6 +4400,11 @@
        }
       ],
       "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
+     },
+     "use_counts": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -4714,6 +4764,11 @@
      "classical_status": {
       "status": "undetermined",
       "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed) not applied"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     },
     {
@@ -4750,6 +4805,11 @@
        }
       ],
       "note": "Disallowed for signature generation; verification allowed for legacy use."
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -5143,6 +5203,11 @@
      "negotiation": {
       "configured_order_read": false,
       "statement": "seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established; no connection is made"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -5309,6 +5374,11 @@
      "negotiation": {
       "configured_order_read": false,
       "statement": "seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established; no connection is made"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -5592,6 +5662,11 @@
      "classical_status": {
       "status": "acceptable",
       "source": "len(n) >= 2048: NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed)"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
      }
     }
    ],
@@ -5800,6 +5875,11 @@
      "classical_status": {
       "status": "undetermined",
       "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 4 (finite-field DH: len(p) < 2048 or len(q) < 224 disallowed) not applied"
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 1,
+      "not_established": 0
      }
     },
     {
@@ -5836,6 +5916,11 @@
        }
       ],
       "note": "Disallowed for signature generation; verification allowed for legacy use."
+     },
+     "use_counts": {
+      "use": 1,
+      "mention": 1,
+      "not_established": 0
      }
     }
    ],
@@ -6054,7 +6139,12 @@
      "quantum_vulnerable": false,
      "weak_key": true,
      "severity": "critical",
-     "reason": "Embedded private key material committed to the repository; rotate the key and remove it from version control history."
+     "reason": "Embedded private key material committed to the repository; rotate the key and remove it from version control history.",
+     "use_counts": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
     }
    ],
    "evidence": {

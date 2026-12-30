@@ -704,32 +704,24 @@
        "value": "[\"a.go:3\"]"
       },
       {
-       "name": "qrp:not_established",
-       "value": "[{\"location\": \"b.py\", \"line\": 1, \"context\": \"[use: not_established] from pqcrypto.kem.ml_kem_768 import generate_keypair\", \"use_reason\": \"consumer_not_seen\"}]"
-      },
-      {
-       "name": "qrp:not_established:count",
-       "value": "1"
-      },
-      {
        "name": "qrp:confidence",
-       "value": "[\"high\"]"
+       "value": "[\"high\", \"low\"]"
       },
       {
        "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
+       "value": "[\"call\", \"import\"]"
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"provider\": \"Go standard library\", \"use\": \"use\", \"use_reason\": \"operation\"}, {\"evidence_kind\": \"import\", \"provider\": \"pqcrypto\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       },
       {
        "name": "qrp:operation",
-       "value": "[\"not read\"]"
+       "value": "[\"not read\", \"not read\"]"
       },
       {
        "name": "qrp:negotiation",
-       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
+       "value": "[\"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\", \"seen in code only, or in a list this scan does not read as an order: whether it is negotiated is not established\"]"
       }
      ],
      "evidence": {
@@ -738,6 +730,11 @@
         "location": "a.go",
         "line": 3,
         "additionalContext": "var k, _ = mlkem.GenerateKey768()"
+       },
+       {
+        "location": "b.py",
+        "line": 1,
+        "additionalContext": "from pqcrypto.kem.ml_kem_768 import generate_keypair"
        }
       ]
      }

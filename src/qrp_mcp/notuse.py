@@ -433,7 +433,9 @@ hash digest digestmod kdf prf hmac mac macs padding scheme schemes mechanism gro
 serverhostkey hostkeyalgorithms signingmethod type method""".split())
 _OPTION = frozenset("""alg algs algo algorithm algorithms curve namedcurve cipher ciphers ciphersuites kex kem digestmod padding prf kdf
 crv kty serverhostkey signaturealgorithm signaturealgorithms sigalg sigalgs keyalgorithm hostkeyalgorithms kexalgorithms
-curvepreferences publickeyalgorithm keytype signingmethod signingalgorithm""".split())
+curvepreferences publickeyalgorithm keytype signingmethod signingalgorithm keyspec customermasterkeyspec""".split())
+# The members of a Web Crypto algorithm that no other `{ name: ... }` has (W3C, RsaHashedKeyGenParams, EcKeyGenParams).
+_WEB_CRYPTO = ("namedCurve", "modulusLength", "publicExponent", "hash")
 _SHOWN = frozenset("desc description name title label help message text caption tooltip placeholder comment reason summary note usage".split())
 _TYPE_WORD = frozenset("class struct enum interface trait type typedef record object namespace module mod package impl union protocol extension actor".split())
 _FUNCTION_WORD = frozenset("def fn func fun function sub".split())
@@ -457,8 +459,15 @@ _DOCUMENTED = {
     ".swift": ("signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
                "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(",
                "seckeyverifysignature(", "ksecattrkeytype as string: ksecattrkeytype"),
+    # AWS KMS, the request a key is made, used or agreed with; russh, the hash an RSA key signs the login with (RFC 8332).
+    ".java": (".keyspec(keyspec.", ".signingalgorithm(signingalgorithmspec.", ".encryptionalgorithm(encryptionalgorithmspec.",
+              ".keyagreementalgorithm(keyagreementalgorithmspec."),
+    ".cs": ("keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
+            "keyagreementalgorithm = keyagreementalgorithmspec."),
+    ".rs": (".best_supported_rsa_hash()",),
     ".sol": ("ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"),
     ".vy": ("ecrecover(",)}
+_DOCUMENTED[".kt"] = _DOCUMENTED[".java"]
 _STORES = frozenset({".p12", ".pfx", ".jks", ".jceks", ".keystore", ".der", ".crl", ".p7b", ".cer", ".crt"})
 _CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", ".cairo", ".circom"})
 _NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms integrity authentication".split())
@@ -534,6 +543,8 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     if flat.endswith(("getdigestbyname", "getcipherbyname", "getdiffiehellman", "fingerprintlegacymd5")) \
             or last in ("X25519", "X448") and ext in _CPP:          # BoringSSL's X25519(shared, private, peer)
         return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
+    if flat in ("rsaencode", "rsadecode"):
+        return "use"                                                # m^e mod n under another word: its body says it
     if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
         return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
     if last.upper() == last and ext in _CPP and not set(words) & (_OPERATES - {"begin", "start", "open", "setup", "issue", "request", "update",
@@ -1262,6 +1273,9 @@ class _Places:
         if key and _flat(key) in _SHOWN:
             if _flat(key) == "name" and self.goes(opener, self.close(opener) + 1, None, depth + 1)[0] == "use":
                 return "use", "option"                                  # generateKey({ name: "RSA-OAEP" })
+            if _flat(key) == "name" and self.ext in JS_ONLY and self.f.places("subtle") and any(
+                    opener < i < self.close(opener) for w in _WEB_CRYPTO for i in self.f.places(w)):
+                return "use", "option"                                  # { name: "ECDSA", namedCurve: "P-256" }, beside crypto.subtle
             if _flat(key) == "name" and self.ext in JS_ONLY or self.shown_is_read(key, a):
                 return "not_established", "table"
             return "mention", "test_name" if _flat(key) in ("desc", "name", "title", "description") else "text"
@@ -2295,6 +2309,12 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         at = low.find(k)
         if at >= 0 and low[at + len(k):at + len(k) + 1] in (" ", "=", ":", "\t", '"') and (at == 0 or low[at - 1] not in _WORD):
             return "use", "setting"
+    if low.startswith("config_") and low[low.find("="):] in ("=y", "=m"):
+        return "not_established", "build"                               # built in: what calls it is not said here
+    if name.startswith(("makefile", "gnumakefile")) or ext == ".mk":
+        head, sign, value = low.partition("=")
+        if sign and value.strip(" \t") and _flat(head.strip(" \t:?+")) in ("scheme", "kem", "alg", "algorithm", "sigalg"):
+            return "not_established", "build"                           # SCHEME = crypto_kem/ml-kem-512/m4fspeed: the scheme that is built
     if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
     if ext in (".ps1", ".psm1") and (called := _calls_dotnet(line, str(row.get("algorithm") or ""))):
@@ -2381,6 +2401,10 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("use", "key_material"), []
     if kind == "import":
         return ("mention", "declaration"), []
+    if str(row.get("excerpt") or "").startswith("OpenPGP ") and " packet, algorithm " in str(row["excerpt"]):
+        return ("use", "key_material"), []                              # a key block, in whatever file it stands
+    if str(row.get("description") or "").startswith("WireGuard ["):
+        return ("use", "setting"), []
     resolved = "how" in row and "symbol" in row                         # a row of the hash and cipher section
     own = resolved and bool(row.get("defined_here"))
     if resolved and not own and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
@@ -2461,6 +2485,9 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         below = _value_below(p, start, end, family, said[best][0][0], bool(row.get("in_test_code"))) or _key_to_load(p, start, end, said[best][0])
         if below:
             return below, []
+    if said[best][0] == ("not_established", "returned") and ext == ".go" and "packet.PubKeyAlgo" in f.bare[start:end] \
+            and "packet.Config{" in f.bare and "openpgp.NewEntity(" in f.bare:
+        return ("use", "option"), []                                    # Config.Algorithm: the algorithm of the key NewEntity makes
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
     if said[best][0] == ("mention", "passed_on") and "-----BEGIN " in f.text[start:end] \
@@ -2746,6 +2773,10 @@ def settle_by_symmetric(result: dict[str, Any]) -> None:
         counts["occurrences"]["not_established"] -= 1
         counts["occurrences"]["use"] += 1
         row["use"], row["use_reason"] = "use", reason
+        for f in result["findings"]:
+            if row["algorithm"] in (f["raw_value"], f["algorithm_family"]):
+                f["use_counts"]["not_established"] -= 1
+                f["use_counts"]["use"] += 1
 
 
 USE_MEANING = ("use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a "

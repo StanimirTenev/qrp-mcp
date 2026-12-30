@@ -13,6 +13,8 @@ the program runs on left the inventory without a word. Here, over the finished r
 * unless the name it gives was followed and nothing refers to it: no line of its own file and, for a
   definition, no other file read. What refers to it on a line whose own row says what happens there
   (it compares, prints, frees, asks for a size) was seen. Then the answer stays;
+* an import that names the family in its module and gives an operation the file then calls is a use:
+  `from pqcrypto.kem.ml_kem_768 import generate_keypair` (or `import *`) with `generate_keypair()`;
 * a name that cannot be followed proves nothing: `import *`, a Go dot import, a C header, a value given
   to an enum's constructor.
 
@@ -38,6 +40,10 @@ _COVERED_BY = {"EC": ("ECDSA", "ECDH"), "EdDSA": ("Ed25519", "Ed448")}
 # A line whose row says this was read to its end: what stands there is no operation.
 _SEEN = frozenset({"comparison", "text", "ban", "build", "free", "accessor", "test_name", "file_name"})
 _IMPORTS = frozenset({"import", "from", "use", "using", "require", "require_once", "include", "require_relative"})
+# The operations of a module that is one algorithm, as its import gives them (`_flat`).
+_CALLED = frozenset("""keypair keygen newkeys generatekeypair generatekeys generatekey generateprivatekey sign signdetached verify
+verifydetached encapsulate decapsulate encaps decaps encrypt decrypt""".split())
+_AS_WRITTEN = ("generate_keypair", "keypair", "encapsulate", "decapsulate", "encaps", "decaps", "sign", "verify", "encrypt", "decrypt")
 _LANGUAGE = {**dict.fromkeys(JS, "js"), **dict.fromkeys(_C, "c"), ".kt": "java", ".kts": "java", ".java": "java",
              ".scala": "java", ".rake": ".rb"}
 
@@ -250,7 +256,7 @@ def _given(f: _File, line: int, ext: str, family: str, row: dict[str, Any]) -> t
             if _LANGUAGE.get(ext, ext) == "java" and f.bare[first + to:first + to + 1] == "(":
                 return None, False                              # FAST("MD5"): given to the constructor
             return [n for n in (word, enum[0]) if n], True
-    if reason == "constant":
+    if reason in ("constant", "type"):                          # const RS256 = "RS256", in a class too
         if _material(f, line):
             return None, False
         given = f.declares(line)
@@ -260,6 +266,21 @@ def _given(f: _File, line: int, ext: str, family: str, row: dict[str, Any]) -> t
         name = given[0] if given else _table(f, first)
         return ([name], True) if name else (None, False)
     return None
+
+
+def _calls_what_it_imports(f: _File, line: int, ext: str, family: str) -> bool:
+    """`use pqcrypto_mlkem::mlkem768::{keypair, encapsulate};` and `keypair()` further on."""
+    if not 0 <= line < len(f.starts) or f.span(line)[1] - f.span(line)[0] > _LONGEST_LINE:
+        return False
+    said = _statement(f, line, ext)
+    if said is None:
+        return False
+    names = _bound(f, line, ext, said, family)
+    if names is None and ext == ".py" and "import *" in f.bare[said[0]:said[1]]:
+        names = _AS_WRITTEN
+    return any(f.bare.startswith("(", i + len(name)) and not said[0] <= i < said[1] and f.bare[max(0, i - 1):i] not in (".", ":")
+               and not f.bare[max(0, i - 9):i].endswith(("def ", "fn ", "func ", "function "))
+               for name in names or () if _flat(name) in _CALLED for i in f.places(name))
 
 
 def settle(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], files_read: list[str],
@@ -281,10 +302,15 @@ def settle(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], fi
 
     # Set at the end: whether EC is covered by ECDSA is read from the labels as they came.
     now: list[dict[str, Any]] = []
+    uses: list[dict[str, Any]] = []
     waits: list[tuple[dict[str, Any], str, list[str]]] = []
     for path, families in groups.items():
         ext = pathname.suffix(path).lower()
         for family, rows in families.items():
+            given_by = [r for r in rows if r["use_reason"] in ("declaration", "defines_an_operation") and not r.get("banned")
+                        and r.get("evidence_kind") not in ("comment", "ban") and r.get("build_state") != "off"]
+            if given_by and not any(r.get("use") == "use" for r in rows) and (f := read(path)) is not None:
+                uses += [r for r in given_by if _calls_what_it_imports(f, r["line"] - 1, ext, family)]
             near = [r for k in _COVERED_BY.get(family, ()) for r in families.get(k, ())]
             if any(r.get("use") != "mention" for r in rows + near):
                 continue
@@ -322,7 +348,9 @@ def settle(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], fi
         now += _abroad(waits, files, files_read, lines_of)
     for row in now:
         row["use"], row["use_reason"] = "not_established", REASON
-    if now:
+    for row in uses:
+        row["use"], row["use_reason"] = "use", "operation"
+    if now or uses:
         _count(evidence, counts)
 
 

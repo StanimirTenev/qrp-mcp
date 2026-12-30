@@ -360,41 +360,6 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         if detected_by_name.get(f.raw_value) in verified_later:
             f.severity = "low"
             notes.setdefault(f.algorithm_family, {})["verified_after_only"] = True
-    # Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary, by_role and the reason the
-    # headline is withheld are counted from the findings the result lists -- the same list as
-    # total_findings. A classical family named only by identifiers (row 799: DSA in
-    # src/dsa/dsa_utils.cpp) is a quantum-vulnerable finding and counts as one: a name over-reports
-    # a risk, never readiness. A post-quantum family named only so is set aside (row 463), and one
-    # read only before a verification keeps out of weak_count (row 594).
-    counted = list(response.findings)
-    for f in counted:
-        if (detected_by_name.get(f.raw_value) in by_name_only
-                and f.classification in ("pqc_ready", "pqc_pre_standard")):
-            set_aside.add(f.algorithm_family)
-    not_weak = {f.algorithm_family for f in counted
-                if detected_by_name.get(f.raw_value) in verified_later}
-    summary = summarize(counted, set_aside, protected, not_weak)
-    summary.by_role = _by_role(counted, roles, detected_by_name, set_aside, protected,
-                               {f.algorithm_family for f in counted
-                                if detected_by_name.get(f.raw_value) in by_name_only})
-    fallbacks = {family: note["fallback_beside_hybrid"] for family, note in sorted(notes.items())
-                 if note.get("fallback_beside_hybrid")}
-    if fallbacks:
-        part = summary.by_role["key_establishment"]
-        part["fallback_beside_hybrid"] = fallbacks
-        # Row 522: an IKE hybrid's classical half is not a key-establishment family here, so a
-        # classical proposal beside it left the part `pqc_ready`. A fallback offered alone is
-        # not ready: the part says the hybrid is partial, as a TLS fallback's does.
-        if part["pqc_readiness"] == "pqc_ready":
-            part["pqc_readiness"] = "hybrid_partial"
-            part["because"] = ["a classical key exchange is offered alone beside the hybrid: "
-                               + ", ".join(p for places in fallbacks.values() for p in places)]
-
-    standalone = {family: note["standalone_pqc"] for family, note in sorted(notes.items())
-                  if note.get("standalone_pqc")}
-    if standalone:
-        summary.by_role["key_establishment"]["standalone_pqc"] = standalone
-
     coverage_block = coverage.build(
         repo_path=repo_path,
         scan_result=scan_result,
@@ -406,17 +371,6 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     )
     if fallback:
         coverage_block["instrument"]["engine_fallback"] = fallback
-
-    _withhold_reassurance(summary, coverage_block, scan_result, response.findings)
-    _unestablished_negotiation(summary, notes, set_aside)
-    if summary.readiness_not_established:
-        for part in ("key_establishment", "signature"):
-            if summary.by_role[part]["pqc_readiness"] in _REASSURING:
-                summary.by_role[part]["pqc_readiness"] = "not_established"
-    # ZA-OPRAVYANE row 63: evidence.protocols said TLSv1.0 was enabled; the summary did not.
-    summary.deprecated_protocols = sorted({
-        p["version"] for p in scan_result["protocol_findings"]
-        if p.get("deprecated") and not p.get("banned") and p.get("version")})
 
     result = {
         "target": detectors.display_path(str(repo_path)),
@@ -484,7 +438,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                      for f in response.findings],
         # Whose rules the replacements follow; NIST unless asked.
         "replacement_profile": profile,
-        "summary": summary.model_dump(),
+        "summary": None,            # counted below, once every row says whether it is a use
         "evidence": {
             "source_code": _row_key_size_status(scan_result["source_code_findings"]),
             "ci_pipeline": scan_result["ci_pipeline_findings"],
@@ -540,7 +494,6 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         "evidence_file_sha256_crlf_as_lf": _cited_digests(scan_result, "file_digests_lf"),
     }
 
-    _profile_parameter_sets(result, profile)
     # Row 1031: use or mention, one decision for every row (`use`, `use_reason`); it moves no count.
     components_too = [p for p in scan_result.get("files_skipped") or []
                       if pathname.suffix(p).lower() in (".vue", ".svelte", ".astro")]
@@ -552,13 +505,19 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # in a file, its consumer not seen.
     handed.label(result["evidence"], lines_of)
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
+    # Before the suppression, so the inventory is the code as it is: a suppressed RSA is still RSA in
+    # the code.
+    family_of = {detected_by_name[f.raw_value]: f.algorithm_family for f in response.findings
+                 if f.raw_value in detected_by_name}
+    places = _places_by_use(result["evidence"], family_of)
+    _count_uses(result, places)
+    result["summary"] = _summary(scan_result, response.findings, places, roles, detected_by_name, notes,
+                                 set_aside, protected, by_name_only, verified_later,
+                                 coverage_block).model_dump()
+    _profile_parameter_sets(result, profile)
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
     confidence.annotate(result["evidence"])
-    # Applied last, on the finished evidence, so the inventory above is the code as it is:
-    # a suppressed RSA is still RSA in the code.
-    family_of ={detected_by_name[f.raw_value]: f.algorithm_family for f in response.findings
-                 if f.raw_value in detected_by_name}
     held = suppression.apply(result["evidence"], scan_result.get("suppression_markers") or [],
                              family_of)
     result["suppressed"] = held
@@ -997,10 +956,12 @@ def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
             asset["key_exchange"] = KEY_EXCHANGE_NOT_SET_HERE if in_part else KEY_EXCHANGE_NOT_SET
     summary = result["summary"]
     role = summary["by_role"]["key_establishment"]
+    doubted = role.get("use_not_established") or []
+    settled = set(role["families"]) - set(doubted)      # a family only named answers for no server
     reads_ready = role["pqc_readiness"] in (*_REASSURING, "hybrid_partial")
     # A group of another server, or a post-quantum family found elsewhere in the tree, does not
     # answer for a server that sets none.
-    beside = bool(open_at) and (in_part or bool(role["families"]) and reads_ready)
+    beside = bool(open_at) and (in_part or bool(settled) and reads_ready)
     if beside:
         named = [f"{x['server']} at {x['path']}:{x['line']}" for x in open_at]
         because = [
@@ -1008,13 +969,13 @@ def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
             + (f" and {len(named) - 10} more" if len(named) > 10 else "")
             + ": TLS is configured and no key exchange is set for it in the files read: the TLS "
               "library's default applies and is not resolved (tls_termination.key_exchange)"]
-        role["because"] = list(because)
-    elif role["families"]:
+        role["because"] = [*(role.get("because", []) if doubted else []), *because]
+    elif settled:
         return
     else:
         because = ["TLS is configured and no key exchange is set in the files read: the TLS library's "
                    "default applies and is not resolved (tls_termination.key_exchange)"]
-    if not role["families"] or reads_ready:
+    if not settled or reads_ready:
         role["pqc_readiness"] = "not_established"
     if beside and summary["pqc_readiness"] == "hybrid_partial":      # as with a pinned image, row 117
         summary["readiness_not_established"] = {"would_read": "hybrid_partial", "because": because}
@@ -1062,9 +1023,10 @@ def _authentication_not_read(result: dict[str, Any], root: Path) -> None:
                + " (tls_termination.authentication_not_read)"]
     summary = result["summary"]
     part = summary["by_role"]["signature"]
-    if part["pqc_readiness"] in ("none_found", *_REASSURING):
+    doubted = part.get("use_not_established") if part["pqc_readiness"] == "not_established" else None
+    if doubted or part["pqc_readiness"] in ("none_found", *_REASSURING):
         part["pqc_readiness"] = "not_established"
-        part["because"] = because
+        part["because"] = [*(part.get("because", []) if doubted else []), *because]
         _not_established(summary, because)
 
 
@@ -1585,7 +1547,148 @@ def _withhold_reassurance(summary: Any, block: dict[str, Any], scan_result: dict
         summary.pqc_readiness = "not_established"
 
 
-def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
+def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str, dict[str, list[str]]],
+             roles: dict[str, dict[str, int]], detected_by_name: dict[str, str],
+             notes: dict[str, dict[str, Any]], set_aside: set[str], protected: set[str],
+             by_name_only: set[str], verified_later: set[str],
+             coverage_block: dict[str, Any]) -> Any:
+    """The summary, after every row has its `use`: `places` is `_places_by_use`."""
+    # Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary, by_role and the reason the
+    # headline is withheld are counted from the findings the result lists -- the same list as
+    # total_findings. A classical family named only by identifiers (row 799: DSA in
+    # src/dsa/dsa_utils.cpp) is a quantum-vulnerable finding and counts as one: a name over-reports
+    # a risk, never readiness. A post-quantum family named only so is set aside (row 463), and one
+    # read only before a verification keeps out of weak_count (row 594).
+    counted = list(findings)
+    for f in counted:
+        if (detected_by_name.get(f.raw_value) in by_name_only
+                and f.classification in ("pqc_ready", "pqc_pre_standard")):
+            set_aside.add(f.algorithm_family)
+    not_weak = {f.algorithm_family for f in counted
+                if detected_by_name.get(f.raw_value) in verified_later}
+    summary = summarize(counted, set_aside, protected, not_weak)
+    # Task F (0.63.0): the counts above are of the findings listed; the readiness is of what is used.
+    # A family named only in mentions says nothing of it, one whose use no row settles is a doubt.
+    counted, doubt = _by_use(counted, places)
+    summary.pqc_readiness, would_read = _settled(counted, doubt, set_aside, protected)
+    summary.by_role = _by_role(counted, doubt, roles, detected_by_name, set_aside, protected,
+                               {f.algorithm_family for f in counted
+                                if detected_by_name.get(f.raw_value) in by_name_only})
+    fallbacks = {family: note["fallback_beside_hybrid"] for family, note in sorted(notes.items())
+                 if note.get("fallback_beside_hybrid")}
+    if fallbacks:
+        part = summary.by_role["key_establishment"]
+        part["fallback_beside_hybrid"] = fallbacks
+        # Row 522: an IKE hybrid's classical half is not a key-establishment family here, so a
+        # classical proposal beside it left the part `pqc_ready`. A fallback offered alone is
+        # not ready: the part says the hybrid is partial, as a TLS fallback's does.
+        if part["pqc_readiness"] == "pqc_ready":
+            part["pqc_readiness"] = "hybrid_partial"
+            part["because"] = ["a classical key exchange is offered alone beside the hybrid: "
+                               + ", ".join(p for places in fallbacks.values() for p in places)]
+
+    standalone = {family: note["standalone_pqc"] for family, note in sorted(notes.items())
+                  if note.get("standalone_pqc")}
+    if standalone:
+        summary.by_role["key_establishment"]["standalone_pqc"] = standalone
+
+    _withhold_reassurance(summary, coverage_block, scan_result, findings)
+    _unestablished_negotiation(summary, notes, set_aside)
+    if summary.readiness_not_established:
+        for part in ("key_establishment", "signature"):
+            if summary.by_role[part]["pqc_readiness"] in _REASSURING:
+                summary.by_role[part]["pqc_readiness"] = "not_established"
+    if would_read:
+        said = (summary.readiness_not_established or {}).get("because") or []
+        summary.readiness_not_established = {
+            "would_read": would_read,
+            "because": [*said, *(_doubted(family, places) for family in sorted(doubt))]}
+        summary.pqc_readiness = "not_established"
+    for part in summary.by_role.values():
+        if isinstance(part, dict) and part.pop("in_doubt", False):
+            part["because"] = [*part.get("because", []),
+                               *(_doubted(family, places) for family in part["use_not_established"])]
+    # ZA-OPRAVYANE row 63: evidence.protocols said TLSv1.0 was enabled; the summary did not.
+    summary.deprecated_protocols = sorted({
+        p["version"] for p in scan_result["protocol_findings"]
+        if p.get("deprecated") and not p.get("banned") and p.get("version")})
+
+    return summary
+
+
+def _places_by_use(evidence: dict[str, list[dict[str, Any]]],
+                   family_of: dict[str, str]) -> dict[str, dict[str, list[str]]]:
+    """By family, the places of its rows under `use`, `mention` and `not_established`. A group, a
+    proposal and a key name their family too and are always a use; a package is none of an
+    algorithm."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for category in _SAYS_A_FAMILY:
+        for item in evidence.get(category) or ():
+            name = item.get("algorithm") or item.get("family") or item.get("key_algorithm")
+            if name:
+                out.setdefault(family_of.get(name, name), {}).setdefault(item["use"], []).append(
+                    f"{item['path']}:{item['line']}")
+    return out
+
+
+_SAYS_A_FAMILY = ("source_code", "iac", "tls_groups", "ssh_kex", "ike_proposals", "static_rsa_kex", "weak_keys",
+                  "embedded_keys")
+_USES = ("use", "mention", "not_established")
+
+
+def _count_uses(result: dict[str, Any], places: dict[str, dict[str, list[str]]]) -> None:
+    """On each finding, how many of its rows are a use, a mention and not established."""
+    at: dict[str, dict[str, int]] = {}
+    for category in ("ci_pipeline", "embedded_keys"):       # a command's or a key's finding has its place
+        for item in result["evidence"].get(category) or ():
+            here = at.setdefault(f"{item['path']}:{item['line']}", dict.fromkeys(_USES, 0))
+            here[item["use"]] += 1
+    for f in result["findings"]:
+        said = places.get(f["algorithm_family"]) or {}
+        f["use_counts"] = (dict(at.get(f["location"]) or dict.fromkeys(_USES, 0)) if str(f["source"]).startswith("repo_")
+                           else {use: len(said.get(use, ())) for use in _USES})
+
+
+def _by_use(findings: list[Any], places: dict[str, dict[str, list[str]]]) -> tuple[list[Any], set[str]]:
+    """The findings that may decide the readiness, and the families of them whose use no row settles.
+    Left out: a family whose every row is a mention. A hash or a cipher in doubt is no doubt here:
+    the readiness asks of public-key and post-quantum algorithms, and used or not it answers neither."""
+    counted, doubt = [], set()
+    for f in findings:
+        said = places.get(f.algorithm_family)
+        if not said or said.get("use"):
+            counted.append(f)
+        elif said.get("not_established"):
+            counted.append(f)
+            if (f.quantum_vulnerable or _post_quantum(f)
+                    or f.classification == "quantum_resistant_mechanism"):
+                doubt.add(f.algorithm_family)
+    return counted, doubt
+
+
+# Values that name something found in use: a doubt beside them takes nothing away.
+_DECIDED = ("classical_only", "hybrid_partial", "hybrid_pre_standard", "broken_pqc_present")
+
+
+def _settled(findings: list[Any], doubt: set[str], set_aside: set[str], protected: set[str],
+             nothing: str = "unknown") -> tuple[str, str | None]:
+    """The readiness of what is used, and -- where the families in doubt would change a value that
+    names nothing in use -- what they would make of it."""
+    sure = [f for f in findings if f.algorithm_family not in doubt]
+    said = summarize(sure, set_aside, protected).pqc_readiness if sure else nothing
+    if len(sure) == len(findings) or said in _DECIDED:
+        return said, None
+    whole = summarize(findings, set_aside, protected).pqc_readiness
+    return said, whole if whole != said else None
+
+
+def _doubted(family: str, places: dict[str, dict[str, list[str]]]) -> str:
+    at = places[family]["not_established"]
+    more = f" and {len(at) - 1} more" if len(at) > 1 else ""
+    return f"{family} is named at {at[0]}{more}, and no row settles that it is used"
+
+
+def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, int]],
              detected_by_name: dict[str, str], set_aside: set[str],
              protected: set[str], named_only: set[str] = frozenset()) -> dict[str, Any]:
     """Readiness for key establishment and for signatures apart (ZA-OPRAVYANE row 100: nginx
@@ -1596,7 +1699,7 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
     go where the lines read for them showed a role (`_read_roles`), to both where both, and
     are named under `role_not_determined` where any line's role could not be read. The
     readiness of each part is `summarize` over that part's findings only; `none_found` where
-    the part has none."""
+    the part has none. `use_not_established` names its families in `doubt`."""
     kinds = {a["family"]: a["kind"] for a in known_algorithms()}
     parts: dict[str, list[Any]] = {"key_establishment": [], "signature": []}
     undetermined: set[str] = set()
@@ -1624,27 +1727,24 @@ def _by_role(findings: list[Any], roles: dict[str, dict[str, int]],
             if seen.get("undetermined") or not (seen.get("key_establishment")
                                                 or seen.get("signature")):
                 undetermined.add(f.algorithm_family)
-    out: dict[str, Any] = {}
-    for part, chosen in parts.items():
-        out[part] = {
-            "families": sorted({f.algorithm_family for f in chosen}),
-            "pqc_readiness": (summarize(chosen, set_aside, protected).pqc_readiness
-                              if chosen else "none_found"),
-        }
+    def told(chosen: list[Any]) -> dict[str, Any]:
+        said, would_read = _settled(chosen, doubt, set_aside, protected, "none_found")
+        here = {f.algorithm_family for f in chosen}
+        return {"families": sorted(here), "pqc_readiness": "not_established" if would_read else said,
+                **({"use_not_established": sorted(here & doubt)} if here & doubt else {}),
+                **({"in_doubt": True} if would_read else {})}
+
+    out: dict[str, Any] = {part: told(chosen) for part, chosen in parts.items()}
     if vrf:
-        out["vrf"] = {"families": sorted({f.algorithm_family for f in vrf}),
-                      "pqc_readiness": summarize(vrf, set_aside, protected).pqc_readiness}
+        out["vrf"] = told(vrf)
     if proof:
-        out["proof"] = {"families": sorted({f.algorithm_family for f in proof}),
-                        "pqc_readiness": summarize(proof, set_aside, protected).pqc_readiness}
+        out["proof"] = told(proof)
     # Batch 0.59.0 K26a (rows 627, 446): RSA or EC whose role could not be read is counted as a
     # part of its own, `undetermined`, with its readiness -- not dropped. It is not put into both
     # parts (row 446's proposal): that would undo row 703 (EC point validation is not key
     # establishment) and row 522 (a hybrid's classical half), PARTIDA §6 item 3.
     if undetermined:
-        chosen = [f for f in findings if f.algorithm_family in undetermined]
-        out["undetermined"] = {"families": sorted(undetermined),
-                               "pqc_readiness": summarize(chosen, set_aside, protected).pqc_readiness}
+        out["undetermined"] = told([f for f in findings if f.algorithm_family in undetermined])
     out["role_not_determined"] = sorted(undetermined)
     return out
 

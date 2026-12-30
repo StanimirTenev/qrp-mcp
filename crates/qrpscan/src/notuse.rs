@@ -522,7 +522,9 @@ const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "box", "buildlis
 const CONTAINS: &[&str] = &["add", "addall", "append", "concat", "emplace", "emplaceback", "extend", "insert", "join", "push", "pushback", "put", "unshift"];
 const MAKES_ONE: &[&str] = &["allocate_shared", "emplace", "make_optional", "make_shared", "make_unique", "new", "shared_ptr", "unique_ptr"];
 const CHOOSES: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algos", "algs", "cipher", "ciphers", "ciphersuite", "ciphersuites", "crv", "curve", "curves", "digest", "digestmod", "group", "groups", "hash", "hmac", "hostkeyalgorithms", "kdf", "kem", "kems", "kex", "keytype", "kty", "mac", "macs", "mechanism", "method", "padding", "prf", "scheme", "schemes", "serverhostkey", "sigalg", "sigalgs", "signature", "signingmethod", "suites", "type"];
-const OPTION: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algs", "cipher", "ciphers", "ciphersuites", "crv", "curve", "curvepreferences", "digestmod", "hostkeyalgorithms", "kdf", "kem", "kex", "kexalgorithms", "keyalgorithm", "keytype", "kty", "namedcurve", "padding", "prf", "publickeyalgorithm", "serverhostkey", "sigalg", "sigalgs", "signaturealgorithm", "signaturealgorithms", "signingalgorithm", "signingmethod"];
+const OPTION: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algs", "cipher", "ciphers", "ciphersuites", "crv", "curve", "curvepreferences", "customermasterkeyspec", "digestmod", "hostkeyalgorithms", "kdf", "kem", "kex", "kexalgorithms", "keyalgorithm", "keyspec", "keytype", "kty", "namedcurve", "padding", "prf", "publickeyalgorithm", "serverhostkey", "sigalg", "sigalgs", "signaturealgorithm", "signaturealgorithms", "signingalgorithm", "signingmethod"];
+/// The members of a Web Crypto algorithm that no other `{ name: ... }` has (W3C, RsaHashedKeyGenParams, EcKeyGenParams).
+const WEB_CRYPTO: [&str; 4] = ["namedCurve", "modulusLength", "publicExponent", "hash"];
 const SHOWN: &[&str] = &["caption", "comment", "desc", "description", "help", "label", "message", "name", "note", "placeholder", "reason", "summary", "text", "title", "tooltip", "usage"];
 const TYPE_WORD: &[&str] = &["actor", "class", "enum", "extension", "impl", "interface", "mod", "module", "namespace", "object", "package", "protocol", "record", "struct", "trait", "type", "typedef", "union"];
 const FUNCTION_WORD: &[&str] = &["def", "fn", "fun", "func", "function", "sub"];
@@ -543,6 +545,12 @@ fn documented(ext: &str) -> &'static [&'static str] {
         ".swift" => &["signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
             "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(", "seckeyverifysignature(",
             "ksecattrkeytype as string: ksecattrkeytype"],
+        // AWS KMS, the request a key is made, used or agreed with; russh, the hash an RSA key signs the login with (RFC 8332).
+        ".java" | ".kt" => &[".keyspec(keyspec.", ".signingalgorithm(signingalgorithmspec.", ".encryptionalgorithm(encryptionalgorithmspec.",
+            ".keyagreementalgorithm(keyagreementalgorithmspec."],
+        ".cs" => &["keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
+            "keyagreementalgorithm = keyagreementalgorithmspec."],
+        ".rs" => &[".best_supported_rsa_hash()"],
         ".sol" => &["ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"],
         ".vy" => &["ecrecover("],
         _ => &[],
@@ -714,6 +722,9 @@ fn verb(segments: &[&str], ext: &str) -> &'static str {
         || matches!(last, "X25519" | "X448") && cpp(ext)
     {
         return "use"; // EVP_get_digestbyname("sha1"): the hash an operation is given
+    }
+    if matches!(fl, "rsaencode" | "rsadecode") {
+        return "use"; // m^e mod n under another word: its body says it
     }
     if first == "log" && words.len() > 1 && !matches!(words[1].as_str(), "in" | "on") {
         return "log"; // log_build_warn_hmac(log, WINPR_MD_MD5)
@@ -1745,6 +1756,11 @@ impl<'a> Places<'a> {
         if is_in(SHOWN, &key) {
             if key == "name" && self.goes(opener, self.close(opener) + 1, None, depth + 1).0 == "use" {
                 return ("use", "option"); // generateKey({ name: "RSA-OAEP" })
+            }
+            if key == "name" && self.js() && !self.f.places("subtle").is_empty()
+                && WEB_CRYPTO.iter().any(|w| self.f.places(w).iter().any(|i| opener < *i as i64 && (*i as i64) < self.close(opener)))
+            {
+                return ("use", "option"); // { name: "ECDSA", namedCurve: "P-256" }, beside crypto.subtle
             }
             if key == "name" && self.js() || self.shown_is_read(&self.key(opener, a), a) {
                 return ("not_established", "table");
@@ -2911,6 +2927,17 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
             }
         }
     }
+    if low.starts_with("config_") && low.find('=').is_some_and(|at| matches!(&low[at..], "=y" | "=m")) {
+        return ("not_established", "build"); // built in: what calls it is not said here
+    }
+    if ["makefile", "gnumakefile"].iter().any(|s| name.starts_with(s)) || ext == ".mk" {
+        if let Some((head, value)) = low.split_once('=')
+            && !value.trim_matches([' ', '\t']).is_empty()
+            && matches!(flat(head.trim_matches([' ', '\t', ':', '?', '+'])).as_str(), "scheme" | "kem" | "alg" | "algorithm" | "sigalg")
+        {
+            return ("not_established", "build"); // SCHEME = crypto_kem/ml-kem-512/m4fspeed: the scheme that is built
+        }
+    }
     if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
         return ("mention", "build");
     }
@@ -3118,6 +3145,13 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if kind == Some("import") {
         return plain(("mention", "declaration"));
     }
+    let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("");
+    if text("excerpt").starts_with("OpenPGP ") && text("excerpt").contains(" packet, algorithm ") {
+        return plain(("use", "key_material")); // a key block, in whatever file it stands
+    }
+    if text("description").starts_with("WireGuard [") {
+        return plain(("use", "setting"));
+    }
     // A row of the hash and cipher section.
     let how = row.get("how").and_then(Value::as_str).filter(|_| row.contains_key("symbol"));
     let own = how.is_some() && crate::post::truthy(row.get("defined_here"));
@@ -3212,6 +3246,11 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         if let Some(said) = value_below(p, from, to, family, best.0, in_test).or_else(|| key_to_load(p, from, to, best)) {
             return plain(said);
         }
+    }
+    if best == ("not_established", "returned") && ext == ".go" && p.f.bare[start..end].contains("packet.PubKeyAlgo")
+        && p.f.bare.contains("packet.Config{") && p.f.bare.contains("openpgp.NewEntity(")
+    {
+        return plain(("use", "option")); // Config.Algorithm: the algorithm of the key NewEntity makes
     }
     if best.0 != "mention" {
         return plain(best);
@@ -3502,12 +3541,21 @@ pub fn settle_by_symmetric(doc: &mut Value) {
         }
     }
     let mut settled: Vec<String> = vec![];
+    let mut names: Vec<Value> = vec![];
     for row in doc["evidence"]["source_code"].as_array_mut().into_iter().flatten().filter(|r| r["use"] == "not_established") {
         let key = (row["path"].as_str().unwrap_or("").to_string(), row["line"].as_i64().unwrap_or(0), row["algorithm"].as_str().unwrap_or("").to_string());
         if let Some(reason) = computed.get(&key) {
             settled.push(row["use_reason"].as_str().unwrap_or("").to_string());
             row["use"] = "use".into();
             row["use_reason"] = reason.clone();
+            names.push(row["algorithm"].clone());
+        }
+    }
+    for name in names {
+        for f in doc["findings"].as_array_mut().into_iter().flatten().filter(|f| f["raw_value"] == name || f["algorithm_family"] == name) {
+            for (k, by) in [("not_established", -1), ("use", 1)] {
+                f["use_counts"][k] = (f["use_counts"][k].as_i64().unwrap() + by).into();
+            }
         }
     }
     let counts = &mut doc["use_counts"];

@@ -506,7 +506,7 @@ fn mark_owner_point(r: &mut ScanResult) {
 }
 
 /// The inventory, the roles and the findings, as document sections.
-pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<String, Value> {
+pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> (Map<String, Value>, Headline) {
     let mut doc = Map::new();
     // detectors.scan_repo: the key-generation rows out of the ci rows, then each signing step
     // joined to the key it names (_link_signing_keys), before the findings read them.
@@ -1053,172 +1053,17 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
             notes.entry(f.algorithm_family.clone()).or_default().insert("verified_after_only".into(), json!(true));
         }
     }
-    // Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary and by_role are counted from
-    // the findings the result lists; a post-quantum family named only by identifiers is set aside
-    // (row 463), a classical one counts.
-    let counted: Vec<&CFinding> = findings.iter().collect();
-    let named_only_of = |f: &CFinding| by_name.get(&f.raw_value).is_some_and(|n| by_name_only.contains(n));
-    for f in &counted {
-        if named_only_of(f) && (f.classification == "pqc_ready" || f.classification == "pqc_pre_standard") {
-            set_aside.insert(f.algorithm_family.clone());
-        }
-    }
-    let named_only: BTreeSet<String> = counted.iter().filter(|f| named_only_of(f)).map(|f| f.algorithm_family.clone()).collect();
-    let not_weak: BTreeSet<String> =
-        counted.iter().filter(|f| by_name.get(&f.raw_value).is_some_and(|n| verified_later.contains(n))).map(|f| f.algorithm_family.clone()).collect();
-    let s = crate::classifier::summarize_not_weak(&counted, &set_aside, Some(&protected), &not_weak);
-    let mut readiness = s.pqc_readiness.clone();
-    let mut by_role = by_role(&counted, &roles, &by_name, &set_aside, &protected, &named_only);
-    let fallbacks: Map<String, Value> =
-        notes.iter().filter(|(_, n)| truthy(n.get("fallback_beside_hybrid"))).map(|(fam, n)| (fam.clone(), n["fallback_beside_hybrid"].clone())).collect();
-    if !fallbacks.is_empty() {
-        if let Some(part) = by_role.get_mut("key_establishment").and_then(Value::as_object_mut) {
-            part.insert("fallback_beside_hybrid".into(), Value::Object(fallbacks.clone()));
-            // Row 522: a classical proposal offered alone beside an IKE hybrid.
-            if part.get("pqc_readiness").and_then(Value::as_str) == Some("pqc_ready") {
-                part.insert("pqc_readiness".into(), json!("hybrid_partial"));
-                let places: Vec<&str> = fallbacks.values().flat_map(|v| v.as_array().unwrap().iter().filter_map(Value::as_str)).collect();
-                part.insert("because".into(), json!([format!("a classical key exchange is offered alone beside the hybrid: {}", places.join(", "))]));
-            }
-        }
-    }
-    let standalone: Map<String, Value> =
-        notes.iter().filter(|(_, n)| truthy(n.get("standalone_pqc"))).map(|(fam, n)| (fam.clone(), n["standalone_pqc"].clone())).collect();
-    if !standalone.is_empty() {
-        if let Some(part) = by_role.get_mut("key_establishment").and_then(Value::as_object_mut) {
-            part.insert("standalone_pqc".into(), Value::Object(standalone));
-        }
-    }
-    // _withhold_reassurance
-    let mut not_established = Value::Null;
-    const REASSURING: [&str; 4] = ["pqc_ready", "pqc_pre_standard", "mechanism_protected", "no_quantum_vulnerable_detected"];
-    if REASSURING.contains(&readiness.as_str()) {
-        let mut because: Vec<String> = vec![];
-        let scope = &block["scope"];
-        let hidden = block["directories_not_entered"]["count"].as_u64().unwrap_or(0);
-        if hidden > 0 {
-            because.push(format!("{hidden} director{} could not be entered", if hidden == 1 { "y" } else { "ies" }));
-        }
-        let linked = block["symlinks_not_followed"]["directories"].as_u64().unwrap_or(0);
-        if linked > 0 {
-            because.push(format!("{linked} linked director{} not followed", if linked == 1 { "y was" } else { "ies were" }));
-        }
-        if block["accounts_for_every_file"] != json!(true) {
-            because.push("the reasons given for files not read do not add up to the files present".into());
-        }
-        let reports: u64 = block["not_examined"].as_array().unwrap().iter().filter(|x| x["reason"] == "report_document").map(|x| x["count"].as_u64().unwrap()).sum();
-        let unread = scope["files_not_examined"].as_u64().unwrap() - reports;
-        if unread > 0 {
-            because.push(format!(
-                "{unread} of {} files were not read{}; see coverage.not_examined",
-                scope["files_present"],
-                scope["coverage_pct"].as_f64().map(|p| format!(" ({}% read)", crate::coverage::pct_text(p))).unwrap_or_default()
-            ));
-        }
-        // Row 816: a template names what a file outside the tree would set.
-        let named = crate::samples::naming(&r.samples);
-        if named > 0 {
-            because.push(format!(
-                "{named} template{} of a file that is not known to run as written name{} cryptography; see templates",
-                if named == 1 { "" } else { "s" },
-                if named == 1 { "s" } else { "" }
-            ));
-        }
-        // A zone signed with an algorithm number this scan gives no family (row 102). 0 is
-        // DELETE, a signal and not an algorithm.
-        for a in &r.protocols {
-            match a.get("dnssec_algorithm") {
-                None | Some(Value::Null) => {}
-                Some(v) if v == &json!(0) => {}
-                Some(v) => because.push(format!(
-                    "DNSSEC algorithm {v} at {}:{} is not named by this scan",
-                    a.get("path").and_then(Value::as_str).unwrap_or(""),
-                    a.get("line").map(|l| l.to_string()).unwrap_or_default()
-                )),
-            }
-        }
-        let mut named_at: BTreeSet<(String, String)> = uses.values().flatten().map(|i| (i.path.clone(), i.line.to_string())).collect();
-        // Row 526: a PPK's secret is a shared secret of a known kind, not a key of unknown family.
-        for k in &r.embedded_keys {
-            if k.get("key_material").and_then(Value::as_str) == Some("shared secret") {
-                named_at.insert((k.get("path").and_then(Value::as_str).unwrap_or("").to_string(), k.get("line").map(|v| v.to_string()).unwrap_or_default()));
-            }
-        }
-        for f in &findings {
-            if f.algorithm_family == "private_key" && f.classification == "unknown" {
-                let (path, line) = f.location.rsplit_once(':').unwrap_or(("", &f.location));
-                if !named_at.contains(&(path.to_string(), line.to_string())) {
-                    because.push(format!("a private key at {} whose algorithm was not determined", f.location));
-                }
-            }
-        }
-        if !because.is_empty() {
-            not_established = json!({"would_read": readiness, "because": because});
-            readiness = "not_established".into();
-        }
-    }
-    if !not_established.is_null() {
-        for part in ["key_establishment", "signature"] {
-            let p = by_role[part]["pqc_readiness"].as_str().unwrap().to_string();
-            if REASSURING.contains(&p.as_str()) {
-                by_role[part]["pqc_readiness"] = json!("not_established");
-            }
-        }
-    }
-    // _unestablished_negotiation (row 117).
-    let because: Vec<String> = notes
-        .iter()
-        .filter(|(family, n)| truthy(n.get("negotiation_not_established_by")) && !set_aside.contains(*family))
-        .map(|(family, n)| {
-            let images: Vec<String> = n["negotiation_not_established_by"].as_array().unwrap().iter().filter_map(|v| v.as_str().map(str::to_string)).collect();
-            format!("{} pinned beside {family}: whether that image can negotiate it is not established (evidence.library_support)", images.join(", "))
-        })
-        .collect();
-    if !because.is_empty() {
-        let mut changed = true;
-        if readiness == "not_established" && !not_established.is_null() {
-            not_established["because"].as_array_mut().unwrap().extend(because.into_iter().map(Value::from));
-        } else if REASSURING.contains(&readiness.as_str()) || readiness == "hybrid_partial" {
-            not_established = json!({"would_read": readiness, "because": because});
-            readiness = "not_established".into();
-        } else {
-            changed = false;
-        }
-        if changed {
-            let p = by_role["key_establishment"]["pqc_readiness"].as_str().unwrap_or("").to_string();
-            if REASSURING.contains(&p.as_str()) || p == "hybrid_partial" {
-                by_role["key_establishment"]["pqc_readiness"] = json!("not_established");
-            }
-        }
-    }
-    let mut parts = Map::new();
-    for part in ["key_establishment", "signature", "vrf", "proof", "undetermined"] {
-        if let Some(p) = by_role.get(part) {
-            parts.insert(part.into(), p["pqc_readiness"].clone());
-        }
-    }
-    let distinct: BTreeSet<String> = parts.values().map(|v| v.to_string()).collect();
-    parts.insert("roles_differ".into(), json!(distinct.len() > 1));
-    let deprecated_protocols: BTreeSet<String> = r
-        .protocols
-        .iter()
-        .filter(|p| truthy(p.get("deprecated")) && !truthy(p.get("banned")) && truthy(p.get("version")))
-        .filter_map(|p| p["version"].as_str().map(str::to_string))
-        .collect();
-    let summary = json!({
-        "total_findings": s.total_findings,
-        "quantum_vulnerable_count": s.quantum_vulnerable_count,
-        "pqc_ready_count": s.pqc_ready_count,
-        "pqc_pre_standard_count": s.pqc_pre_standard_count,
-        "broken_pqc_count": s.broken_pqc_count,
-        "weak_count": s.weak_count,
-        "highest_severity": s.highest_severity,
-        "pqc_readiness": readiness,
-        "readiness_by_role": parts,
-        "readiness_not_established": not_established,
-        "deprecated_protocols": deprecated_protocols,
-        "by_role": by_role,
-    });
+    let headline = Headline {
+        findings: findings.clone(),
+        roles: roles.clone(),
+        by_name: by_name.clone(),
+        notes: notes.clone(),
+        set_aside,
+        protected,
+        by_name_only,
+        verified_later,
+        named_at: uses.values().flatten().map(|i| (i.path.clone(), i.line.to_string())).collect(),
+    };
     // scan.py: the providers, parameter sets and pinned provider versions the rows name, by
     // detector name; said on the finding (_with_providers) beside the replacement.
     let mut providers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -1291,11 +1136,295 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> Map<
     doc.insert("named_but_not_used_lines".into(), json!(nbnu_lines));
     doc.insert("findings".into(), json!(findings_out));
     doc.insert("replacement_profile".into(), json!("nist"));
-    doc.insert("summary".into(), summary);
     // scan.py's family_of (detector name -> family), for the suppression pass; taken out of the
     // document by coverage::document.
     doc.insert("_family_of".into(), json!(family_of));
-    doc
+    (doc, headline)
+}
+
+/// What the summary is counted from, once every row says whether it is a use.
+pub struct Headline {
+    findings: Vec<CFinding>,
+    roles: BTreeMap<String, BTreeMap<&'static str, i64>>,
+    by_name: BTreeMap<String, String>,
+    notes: BTreeMap<String, Map<String, Value>>,
+    set_aside: BTreeSet<String>,
+    protected: BTreeSet<String>,
+    by_name_only: BTreeSet<String>,
+    verified_later: BTreeSet<String>,
+    /// The lines that name a family in use.
+    named_at: BTreeSet<(String, String)>,
+}
+
+/// `_places_by_use`: by family, the places of its rows under `use`, `mention` and `not_established`.
+pub type PlacesByUse = BTreeMap<String, BTreeMap<String, Vec<String>>>;
+
+const SAYS_A_FAMILY: [&str; 8] = ["source_code", "iac", "tls_groups", "ssh_kex", "ike_proposals", "static_rsa_kex", "weak_keys", "embedded_keys"];
+const USES: [&str; 3] = ["use", "mention", "not_established"];
+
+fn place_of(item: &Value) -> String {
+    format!("{}:{}", item["path"].as_str().unwrap_or(""), item["line"])
+}
+
+pub fn places_by_use(evidence: &Map<String, Value>, family_of: &BTreeMap<String, String>) -> PlacesByUse {
+    let mut out = PlacesByUse::new();
+    for category in SAYS_A_FAMILY {
+        for item in evidence.get(category).and_then(Value::as_array).into_iter().flatten() {
+            let name = ["algorithm", "family", "key_algorithm"].iter().filter_map(|k| item.get(*k).and_then(Value::as_str)).find(|n| !n.is_empty());
+            if let Some(name) = name {
+                let family = family_of.get(name).cloned().unwrap_or_else(|| name.to_string());
+                out.entry(family).or_default().entry(item["use"].as_str().unwrap_or("").to_string()).or_default().push(place_of(item));
+            }
+        }
+    }
+    out
+}
+
+/// `_count_uses`: on each finding, how many of its rows are a use, a mention and not established.
+pub fn count_uses(findings: &mut Value, evidence: &Map<String, Value>, places: &PlacesByUse) {
+    let mut at: BTreeMap<String, BTreeMap<&str, usize>> = BTreeMap::new();
+    for category in ["ci_pipeline", "embedded_keys"] {
+        for item in evidence.get(category).and_then(Value::as_array).into_iter().flatten() {
+            *at.entry(place_of(item)).or_default().entry(item["use"].as_str().unwrap_or("")).or_default() += 1;
+        }
+    }
+    for f in findings.as_array_mut().into_iter().flatten() {
+        let family = f["algorithm_family"].as_str().unwrap_or("");
+        let count = |u: &str| {
+            if f["source"].as_str().is_some_and(|s| s.starts_with("repo_")) {
+                at.get(f["location"].as_str().unwrap_or("")).and_then(|c| c.get(u)).copied().unwrap_or(0)
+            } else {
+                places.get(family).and_then(|p| p.get(u)).map_or(0, Vec::len)
+            }
+        };
+        let counts: Map<String, Value> = USES.iter().map(|u| (u.to_string(), json!(count(u)))).collect();
+        f["use_counts"] = Value::Object(counts);
+    }
+}
+
+/// `_by_use`: the findings that may decide the readiness, and the families of them whose use no row settles.
+fn by_use<'a>(findings: &[&'a CFinding], places: &PlacesByUse) -> (Vec<&'a CFinding>, BTreeSet<String>) {
+    let (mut counted, mut doubt) = (vec![], BTreeSet::new());
+    for f in findings {
+        let Some(said) = places.get(&f.algorithm_family).filter(|s| !s.contains_key("use")) else {
+            counted.push(*f);
+            continue;
+        };
+        if said.contains_key("not_established") {
+            counted.push(*f);
+            if f.quantum_vulnerable || post_quantum(f) || f.classification == "quantum_resistant_mechanism" {
+                doubt.insert(f.algorithm_family.clone());
+            }
+        }
+    }
+    (counted, doubt)
+}
+
+/// `_settled`: the readiness of what is used and, where the families in doubt would change a value that names
+/// nothing in use, what they would make of it.
+fn settled(findings: &[&CFinding], doubt: &BTreeSet<String>, set_aside: &BTreeSet<String>, protected: &BTreeSet<String>, nothing: &str) -> (String, Option<String>) {
+    let sure: Vec<&CFinding> = findings.iter().copied().filter(|f| !doubt.contains(&f.algorithm_family)).collect();
+    let said = if sure.is_empty() { nothing.to_string() } else { summarize(&sure, set_aside, Some(protected)).pqc_readiness };
+    if sure.len() == findings.len() || ["classical_only", "hybrid_partial", "hybrid_pre_standard", "broken_pqc_present"].contains(&said.as_str()) {
+        return (said, None);
+    }
+    let whole = summarize(findings, set_aside, Some(protected)).pqc_readiness;
+    let changed = (whole != said).then_some(whole);
+    (said, changed)
+}
+
+fn doubted(family: &str, places: &PlacesByUse) -> String {
+    let at = &places[family]["not_established"];
+    let more = if at.len() > 1 { format!(" and {} more", at.len() - 1) } else { String::new() };
+    format!("{family} is named at {}{more}, and no row settles that it is used", at[0])
+}
+
+/// `_summary`
+pub fn summary(h: &Headline, r: &ScanResult, block: &Value, places: &PlacesByUse) -> Value {
+    let (by_name, by_name_only, verified_later, notes, protected) = (&h.by_name, &h.by_name_only, &h.verified_later, &h.notes, &h.protected);
+    let mut set_aside = h.set_aside.clone();
+    // Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary and by_role are counted from
+    // the findings the result lists; a post-quantum family named only by identifiers is set aside
+    // (row 463), a classical one counts.
+    let counted: Vec<&CFinding> = h.findings.iter().collect();
+    let named_only_of = |f: &CFinding| by_name.get(&f.raw_value).is_some_and(|n| by_name_only.contains(n));
+    for f in &counted {
+        if named_only_of(f) && (f.classification == "pqc_ready" || f.classification == "pqc_pre_standard") {
+            set_aside.insert(f.algorithm_family.clone());
+        }
+    }
+    let named_only: BTreeSet<String> = counted.iter().filter(|f| named_only_of(f)).map(|f| f.algorithm_family.clone()).collect();
+    let not_weak: BTreeSet<String> =
+        counted.iter().filter(|f| by_name.get(&f.raw_value).is_some_and(|n| verified_later.contains(n))).map(|f| f.algorithm_family.clone()).collect();
+    let s = crate::classifier::summarize_not_weak(&counted, &set_aside, Some(protected), &not_weak);
+    // Task F (0.63.0): the counts above are of the findings listed; the readiness is of what is used.
+    // A family named only in mentions says nothing of it, one whose use no row settles is a doubt.
+    let (counted, doubt) = by_use(&counted, places);
+    let (mut readiness, would_read) = settled(&counted, &doubt, &set_aside, protected, "unknown");
+    let mut by_role = by_role(&counted, &doubt, &h.roles, by_name, &set_aside, protected, &named_only);
+    let fallbacks: Map<String, Value> =
+        notes.iter().filter(|(_, n)| truthy(n.get("fallback_beside_hybrid"))).map(|(fam, n)| (fam.clone(), n["fallback_beside_hybrid"].clone())).collect();
+    if !fallbacks.is_empty() {
+        if let Some(part) = by_role.get_mut("key_establishment").and_then(Value::as_object_mut) {
+            part.insert("fallback_beside_hybrid".into(), Value::Object(fallbacks.clone()));
+            // Row 522: a classical proposal offered alone beside an IKE hybrid.
+            if part.get("pqc_readiness").and_then(Value::as_str) == Some("pqc_ready") {
+                part.insert("pqc_readiness".into(), json!("hybrid_partial"));
+                let places: Vec<&str> = fallbacks.values().flat_map(|v| v.as_array().unwrap().iter().filter_map(Value::as_str)).collect();
+                part.insert("because".into(), json!([format!("a classical key exchange is offered alone beside the hybrid: {}", places.join(", "))]));
+            }
+        }
+    }
+    let standalone: Map<String, Value> =
+        notes.iter().filter(|(_, n)| truthy(n.get("standalone_pqc"))).map(|(fam, n)| (fam.clone(), n["standalone_pqc"].clone())).collect();
+    if !standalone.is_empty() {
+        if let Some(part) = by_role.get_mut("key_establishment").and_then(Value::as_object_mut) {
+            part.insert("standalone_pqc".into(), Value::Object(standalone));
+        }
+    }
+    // _withhold_reassurance
+    let mut not_established = Value::Null;
+    const REASSURING: [&str; 4] = ["pqc_ready", "pqc_pre_standard", "mechanism_protected", "no_quantum_vulnerable_detected"];
+    if REASSURING.contains(&readiness.as_str()) {
+        let mut because: Vec<String> = vec![];
+        let scope = &block["scope"];
+        let hidden = block["directories_not_entered"]["count"].as_u64().unwrap_or(0);
+        if hidden > 0 {
+            because.push(format!("{hidden} director{} could not be entered", if hidden == 1 { "y" } else { "ies" }));
+        }
+        let linked = block["symlinks_not_followed"]["directories"].as_u64().unwrap_or(0);
+        if linked > 0 {
+            because.push(format!("{linked} linked director{} not followed", if linked == 1 { "y was" } else { "ies were" }));
+        }
+        if block["accounts_for_every_file"] != json!(true) {
+            because.push("the reasons given for files not read do not add up to the files present".into());
+        }
+        let reports: u64 = block["not_examined"].as_array().unwrap().iter().filter(|x| x["reason"] == "report_document").map(|x| x["count"].as_u64().unwrap()).sum();
+        let unread = scope["files_not_examined"].as_u64().unwrap() - reports;
+        if unread > 0 {
+            because.push(format!(
+                "{unread} of {} files were not read{}; see coverage.not_examined",
+                scope["files_present"],
+                scope["coverage_pct"].as_f64().map(|p| format!(" ({}% read)", crate::coverage::pct_text(p))).unwrap_or_default()
+            ));
+        }
+        // Row 816: a template names what a file outside the tree would set.
+        let named = crate::samples::naming(&r.samples);
+        if named > 0 {
+            because.push(format!(
+                "{named} template{} of a file that is not known to run as written name{} cryptography; see templates",
+                if named == 1 { "" } else { "s" },
+                if named == 1 { "s" } else { "" }
+            ));
+        }
+        // A zone signed with an algorithm number this scan gives no family (row 102). 0 is
+        // DELETE, a signal and not an algorithm.
+        for a in &r.protocols {
+            match a.get("dnssec_algorithm") {
+                None | Some(Value::Null) => {}
+                Some(v) if v == &json!(0) => {}
+                Some(v) => because.push(format!(
+                    "DNSSEC algorithm {v} at {}:{} is not named by this scan",
+                    a.get("path").and_then(Value::as_str).unwrap_or(""),
+                    a.get("line").map(|l| l.to_string()).unwrap_or_default()
+                )),
+            }
+        }
+        let mut named_at = h.named_at.clone();
+        // Row 526: a PPK's secret is a shared secret of a known kind, not a key of unknown family.
+        for k in &r.embedded_keys {
+            if k.get("key_material").and_then(Value::as_str) == Some("shared secret") {
+                named_at.insert((k.get("path").and_then(Value::as_str).unwrap_or("").to_string(), k.get("line").map(|v| v.to_string()).unwrap_or_default()));
+            }
+        }
+        for f in &h.findings {
+            if f.algorithm_family == "private_key" && f.classification == "unknown" {
+                let (path, line) = f.location.rsplit_once(':').unwrap_or(("", &f.location));
+                if !named_at.contains(&(path.to_string(), line.to_string())) {
+                    because.push(format!("a private key at {} whose algorithm was not determined", f.location));
+                }
+            }
+        }
+        if !because.is_empty() {
+            not_established = json!({"would_read": readiness, "because": because});
+            readiness = "not_established".into();
+        }
+    }
+    // _unestablished_negotiation (row 117).
+    let because: Vec<String> = notes
+        .iter()
+        .filter(|(family, n)| truthy(n.get("negotiation_not_established_by")) && !set_aside.contains(*family))
+        .map(|(family, n)| {
+            let images: Vec<String> = n["negotiation_not_established_by"].as_array().unwrap().iter().filter_map(|v| v.as_str().map(str::to_string)).collect();
+            format!("{} pinned beside {family}: whether that image can negotiate it is not established (evidence.library_support)", images.join(", "))
+        })
+        .collect();
+    if !because.is_empty() {
+        let mut changed = true;
+        if readiness == "not_established" && !not_established.is_null() {
+            not_established["because"].as_array_mut().unwrap().extend(because.into_iter().map(Value::from));
+        } else if REASSURING.contains(&readiness.as_str()) || readiness == "hybrid_partial" {
+            not_established = json!({"would_read": readiness, "because": because});
+            readiness = "not_established".into();
+        } else {
+            changed = false;
+        }
+        if changed {
+            let p = by_role["key_establishment"]["pqc_readiness"].as_str().unwrap_or("").to_string();
+            if REASSURING.contains(&p.as_str()) || p == "hybrid_partial" {
+                by_role["key_establishment"]["pqc_readiness"] = json!("not_established");
+            }
+        }
+    }
+    if !not_established.is_null() {
+        for part in ["key_establishment", "signature"] {
+            let p = by_role[part]["pqc_readiness"].as_str().unwrap().to_string();
+            if REASSURING.contains(&p.as_str()) {
+                by_role[part]["pqc_readiness"] = json!("not_established");
+            }
+        }
+    }
+    if let Some(whole) = would_read {
+        let mut because = not_established["because"].as_array().cloned().unwrap_or_default();
+        because.extend(doubt.iter().map(|family| json!(doubted(family, places))));
+        not_established = json!({"would_read": whole, "because": because});
+        readiness = "not_established".into();
+    }
+    for part in by_role.as_object_mut().unwrap().values_mut().filter_map(Value::as_object_mut) {
+        if part.shift_remove("in_doubt").is_some() {
+            let mut because = part.get("because").and_then(Value::as_array).cloned().unwrap_or_default();
+            because.extend(part["use_not_established"].as_array().unwrap().iter().map(|f| json!(doubted(f.as_str().unwrap(), places))));
+            part.insert("because".into(), json!(because));
+        }
+    }
+    let mut parts = Map::new();
+    for part in ["key_establishment", "signature", "vrf", "proof", "undetermined"] {
+        if let Some(p) = by_role.get(part) {
+            parts.insert(part.into(), p["pqc_readiness"].clone());
+        }
+    }
+    let distinct: BTreeSet<String> = parts.values().map(|v| v.to_string()).collect();
+    parts.insert("roles_differ".into(), json!(distinct.len() > 1));
+    let deprecated_protocols: BTreeSet<String> = r
+        .protocols
+        .iter()
+        .filter(|p| truthy(p.get("deprecated")) && !truthy(p.get("banned")) && truthy(p.get("version")))
+        .filter_map(|p| p["version"].as_str().map(str::to_string))
+        .collect();
+    json!({
+        "total_findings": s.total_findings,
+        "quantum_vulnerable_count": s.quantum_vulnerable_count,
+        "pqc_ready_count": s.pqc_ready_count,
+        "pqc_pre_standard_count": s.pqc_pre_standard_count,
+        "broken_pqc_count": s.broken_pqc_count,
+        "weak_count": s.weak_count,
+        "highest_severity": s.highest_severity,
+        "pqc_readiness": readiness,
+        "readiness_by_role": parts,
+        "readiness_not_established": not_established,
+        "deprecated_protocols": deprecated_protocols,
+        "by_role": by_role,
+    })
 }
 
 /// `_post_quantum` (batch 0.59.0 P3 step 6): ready, pre-standard, or a scheme withdrawn, broken
@@ -1309,6 +1438,7 @@ fn post_quantum(f: &CFinding) -> bool {
 /// `_by_role`
 fn by_role(
     findings: &[&CFinding],
+    doubt: &BTreeSet<String>,
     roles: &BTreeMap<String, BTreeMap<&'static str, i64>>,
     by_name: &BTreeMap<String, String>,
     set_aside: &BTreeSet<String>,
@@ -1355,7 +1485,16 @@ fn by_role(
     }
     let part = |chosen: &[&CFinding]| -> Value {
         let fams: BTreeSet<String> = chosen.iter().map(|f| f.algorithm_family.clone()).collect();
-        json!({"families": fams, "pqc_readiness": if chosen.is_empty() { "none_found".to_string() } else { summarize(chosen, set_aside, Some(protected)).pqc_readiness }})
+        let (said, would_read) = settled(chosen, doubt, set_aside, protected, "none_found");
+        let unsure: Vec<&String> = fams.intersection(doubt).collect();
+        let mut out = json!({"families": fams, "pqc_readiness": if would_read.is_some() { "not_established" } else { said.as_str() }});
+        if !unsure.is_empty() {
+            out["use_not_established"] = json!(unsure);
+        }
+        if would_read.is_some() {
+            out["in_doubt"] = json!(true);
+        }
+        out
     };
     let mut out = Map::new();
     out.insert("key_establishment".into(), part(&parts["key_establishment"]));
@@ -1369,7 +1508,7 @@ fn by_role(
     // Batch 0.59.0 K26a (rows 627, 446): a family whose role could not be read is a part of its own.
     if !undetermined.is_empty() {
         let chosen: Vec<&CFinding> = findings.iter().copied().filter(|f| undetermined.contains(&f.algorithm_family)).collect();
-        out.insert("undetermined".into(), json!({"families": undetermined, "pqc_readiness": summarize(&chosen, set_aside, Some(protected)).pqc_readiness}));
+        out.insert("undetermined".into(), part(&chosen));
     }
     out.insert("role_not_determined".into(), json!(undetermined));
     Value::Object(out)

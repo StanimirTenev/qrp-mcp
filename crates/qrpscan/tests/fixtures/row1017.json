@@ -50,20 +50,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -213,20 +211,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -270,20 +266,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -327,20 +321,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -384,20 +376,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -441,20 +444,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -498,20 +512,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -555,20 +580,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:4, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:4, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -612,20 +648,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -669,20 +716,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1 and 1 more, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -751,7 +809,7 @@
    "readiness_not_established": {
     "would_read": "no_quantum_vulnerable_detected",
     "because": [
-     "1 of 2 files were not read (50.0% read); see coverage.not_examined"
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
    "deprecated_protocols": [],
@@ -760,7 +818,13 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "not_established"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -804,20 +868,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -861,20 +936,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.mjs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.mjs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -918,20 +1004,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -975,20 +1072,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.ts:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.ts:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1032,20 +1140,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.ts:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.ts:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1089,20 +1208,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1146,20 +1276,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.java:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1203,20 +1344,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1260,20 +1412,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.kt:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.kt:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1317,20 +1480,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.kt:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.kt:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1374,20 +1548,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.scala:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.scala:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1431,20 +1616,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.swift:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.swift:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1488,20 +1684,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.swift:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.swift:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1545,20 +1752,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1602,20 +1820,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:4, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:4, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1659,20 +1888,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1716,20 +1956,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rs:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rs:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1773,20 +2024,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1830,20 +2092,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.cs:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1887,20 +2160,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1944,20 +2228,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rb:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2001,20 +2296,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2058,20 +2351,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2115,20 +2406,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2173,20 +2475,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.c:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2231,20 +2544,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.cpp:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cpp:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2289,20 +2613,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2346,20 +2668,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2403,20 +2723,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2460,20 +2791,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2517,20 +2846,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2574,20 +2901,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2631,20 +2956,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.json:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.json:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2688,20 +3024,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2745,20 +3079,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2802,20 +3134,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2859,20 +3202,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2916,20 +3257,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -2973,20 +3312,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3030,20 +3367,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3087,20 +3422,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3144,20 +3477,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3201,20 +3532,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3258,20 +3587,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3315,20 +3642,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3372,20 +3697,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3429,20 +3752,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3486,20 +3807,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3543,20 +3875,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -3600,20 +3930,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3657,20 +3998,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3714,20 +4066,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3772,20 +4135,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3829,20 +4203,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3886,20 +4271,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -3943,20 +4339,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4000,20 +4407,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4057,20 +4475,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4114,20 +4543,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4171,20 +4611,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -4228,20 +4666,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4285,20 +4734,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.kt:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.kt:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4342,20 +4802,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4399,20 +4870,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4456,20 +4938,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4513,20 +5006,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4570,20 +5074,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4627,20 +5142,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4684,20 +5210,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4741,20 +5278,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4798,20 +5346,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4855,20 +5414,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -4912,20 +5482,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -4970,20 +5538,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5028,20 +5607,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5091,20 +5681,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at cfg.h:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at cfg.h:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5149,20 +5750,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5206,20 +5818,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -5260,20 +5870,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.tsx:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.tsx:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5317,20 +5938,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -5374,20 +5993,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "unknown",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "none_found",
     "signature": "none_found",
-    "roles_differ": true
+    "roles_differ": false
    },
    "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
-     "families": [
-      "ML-KEM"
-     ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "signature": {
      "families": [],
@@ -5431,20 +6048,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "no_quantum_vulnerable_detected",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "no_quantum_vulnerable_detected",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "no_quantum_vulnerable_detected",
+    "because": [
+     "ML-KEM is named at a.mts:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "no_quantum_vulnerable_detected"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.mts:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5799,20 +6427,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5920,20 +6559,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2 and 1 more, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -5989,20 +6639,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6049,20 +6710,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6109,20 +6781,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6163,20 +6846,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6217,20 +6911,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6271,20 +6976,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:4, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:4, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6325,20 +7041,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6433,20 +7160,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6487,20 +7225,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6541,20 +7290,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6595,20 +7355,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6649,20 +7420,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6703,20 +7485,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6811,20 +7604,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -6973,20 +7777,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7027,20 +7842,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7081,20 +7907,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7135,20 +7972,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7189,20 +8037,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7244,20 +8103,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7299,20 +8169,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7353,20 +8234,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7407,20 +8299,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7461,20 +8364,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.kt:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.kt:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7515,20 +8429,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.swift:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.swift:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7569,20 +8494,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7623,20 +8559,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7677,20 +8624,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7731,20 +8689,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7785,20 +8754,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7839,20 +8819,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7893,20 +8884,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7947,20 +8949,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8001,20 +9014,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8055,20 +9079,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8109,20 +9144,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8163,20 +9209,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8218,20 +9275,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8277,20 +9345,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8331,20 +9410,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8385,20 +9475,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8439,20 +9540,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at A.java:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at A.java:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8493,20 +9605,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.go:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8547,20 +9670,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8601,20 +9735,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8655,20 +9800,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8709,20 +9865,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8830,20 +9997,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8884,20 +10062,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8939,20 +10128,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.json:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.json:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -8994,20 +10194,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.ts:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.ts:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9048,20 +10259,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.go:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9102,20 +10324,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9156,20 +10389,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9210,20 +10454,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.php:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.php:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9264,20 +10519,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9318,20 +10584,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.rb:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.rb:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9439,20 +10716,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9493,20 +10781,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.swift:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.swift:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9621,20 +10920,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at C.java:2 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at C.java:2 and 1 more, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9689,20 +10999,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at c.ts:1 and 1 more, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at c.ts:1 and 1 more, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9825,20 +11146,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at c.cs:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at c.cs:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -9880,20 +11212,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at c.go:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at c.go:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10207,20 +11550,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10261,20 +11615,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10315,20 +11680,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10369,20 +11745,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.tsx:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.tsx:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10423,20 +11810,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.cjs:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.cjs:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10487,7 +11885,7 @@
    "readiness_not_established": {
     "would_read": "pqc_ready",
     "because": [
-     "1 of 2 files were not read (50.0% read); see coverage.not_examined"
+     "ML-KEM is named at c.js:1, and no row settles that it is used"
     ]
    },
    "deprecated_protocols": [],
@@ -10496,7 +11894,13 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "not_established"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at c.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10547,7 +11951,7 @@
    "readiness_not_established": {
     "would_read": "pqc_ready",
     "because": [
-     "1 of 2 files were not read (50.0% read); see coverage.not_examined"
+     "ML-KEM is named at c.ts:1, and no row settles that it is used"
     ]
    },
    "deprecated_protocols": [],
@@ -10556,7 +11960,13 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "not_established"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at c.ts:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10597,20 +12007,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10652,20 +12073,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10706,20 +12138,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10760,20 +12203,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10814,20 +12268,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -10922,20 +12387,31 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.js:1, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at a.js:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],

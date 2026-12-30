@@ -64,7 +64,9 @@ def test_js_fallback_call_is_a_use(tmp_path):
 def test_python_except_unsupported_fallback_is_a_use(tmp_path):
     result = _scan(tmp_path, "kex.py", PY)
     assert "EC" in result["detected_algorithms"]
-    assert result["summary"]["pqc_readiness"] == "hybrid_partial"
+    # Task F (0.63.0): `fallback` is a parameter, so whose `ec` it is no file says.
+    assert result["summary"]["pqc_readiness"] == "not_established"
+    assert result["summary"]["readiness_not_established"]["would_read"] == "hybrid_partial"
 
 
 def test_a_list_under_a_denial_word_is_still_a_ban(tmp_path):

@@ -17,7 +17,8 @@ from qrp_mcp.scan import scan_directory
 def test_four_term_identity_with_a_linked_file(tmp_path):
     tree = tmp_path / "repo"
     tree.mkdir()
-    (tree / "kem.py").write_text("from pqcrypto.kem.ml_kem_768 import generate_keypair\n")
+    (tree / "kem.py").write_text("from pqcrypto.kem.ml_kem_768 import generate_keypair\n"
+                                 "pk, sk = generate_keypair()\n")
     outside = tmp_path / "outside_rsa.py"
     outside.write_text("from cryptography.hazmat.primitives.asymmetric import rsa\n")
     os.symlink(outside, tree / "legacy.py")
