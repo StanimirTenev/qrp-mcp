@@ -366,7 +366,7 @@ def test_embedded_key_is_not_also_an_algorithm_component(tmp_path):
 
 
 def test_occurrence_carries_the_matched_line(tmp_path):
-    (tmp_path / "a.py").write_text("h = hashlib.md5(data)\n")
+    (tmp_path / "a.py").write_text("import hashlib\nh = hashlib.md5(data)\n")
     occ = [c for c in _cbom(tmp_path)["components"]
            if c["name"] == "MD5"][0]["evidence"]["occurrences"][0]
     assert "hashlib.md5" in occ["additionalContext"]

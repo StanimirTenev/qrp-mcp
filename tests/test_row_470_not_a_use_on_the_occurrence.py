@@ -19,13 +19,16 @@ WASHING = ("from cryptography.hazmat.primitives.asymmetric import ec\n"
 
 
 def _contexts(bom, prefix):
-    return [o["additionalContext"] for c in bom["components"] if c["name"].startswith(prefix)
-            for o in c.get("evidence", {}).get("occurrences", [])]
+    """Of the occurrences and, since 0.63.0, of the places whose use is not established."""
+    parts = [c for c in bom["components"] if c["name"].startswith(prefix)]
+    return [o["additionalContext"] for c in parts for o in c.get("evidence", {}).get("occurrences", [])] + [
+        o["context"] for c in parts for p in c.get("properties", []) if p["name"] == "qrp:not_established"
+        for o in json.loads(p["value"])]
 
 
 def _check(bom):
     pq = _contexts(bom, "ML-KEM")
-    assert pq and all(c.startswith("[identifier]") for c in pq), pq
+    assert pq and all("[identifier]" in c for c in pq), pq
     ec = _contexts(bom, "EC")
     assert ec and not any(c.startswith("[") for c in ec), ec
 

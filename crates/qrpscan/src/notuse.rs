@@ -468,7 +468,19 @@ const ELSEWHERE: &[&str] = &["accessor", "cast", "comparison", "constant", "pass
 const COMMANDS: &[&str] = &["openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign ", "cfssl", "certbot", "-newkey", "genrsa", "ssh-keyscan", "dnssec-keygen", "New-SelfSignedCertificate", "minisign", "easyrsa", "step ca", "step certificate"];
 /// The names under which a configuration file chooses, beside OPTION: openssl.cnf's req section, ipsec.conf, the KMS of a
 /// cloud provider, and the operations themselves (`"signing": "ECDSA-P256"`).
-const SETTING: &[&str] = &["ah", "customermasterkeyspec", "defaultbits", "defaultmd", "encrypt", "encryption", "esp", "ike", "keyagreement", "keyexchange", "keyspec", "phase2alg", "policy", "securitypolicy", "sign", "signature", "signing", "tokensignature"];
+const SETTING: &[&str] = &["ah", "customermasterkeyspec", "defaultbits", "defaultmd", "encrypt", "encryption", "esp", "ike", "keyagreement", "keyexchange", "keyspec", "phase2alg", "policy", "ppk", "securitypolicy", "sign", "signature", "signing", "tokensignature"];
+/// Swift, whose types say what is made, and the languages no lexer here reads: only the operation written out, as CryptoKit, Security and Solidity document it.
+fn documented(ext: &str) -> &'static [&'static str] {
+    match ext {
+        ".swift" => &["signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
+            "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(", "seckeyverifysignature(",
+            "ksecattrkeytype as string: ksecattrkeytype"],
+        ".sol" => &["ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"],
+        ".vy" => &["ecrecover("],
+        _ => &[],
+    }
+}
+
 /// The words that lists stand under in files of directives (nginx, Apache, HAProxy, OpenVPN, sshd).
 const NAMED_LISTS: &[&str] = &["authentication", "ciphers", "curves", "groups", "integrity", "kexalgorithms", "macs", "sigalgs"];
 const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
@@ -3047,6 +3059,9 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     }
     if how.is_some() && p.is_none() {
         return plain(("not_established", "not_settled"));
+    }
+    if !documented(ext).is_empty() && documented(ext).iter().any(|call| lines[line - 1].to_lowercase().contains(call)) {
+        return plain(("use", "operation"));
     }
     let Some(p) = p else { return plain(of_setting(path, ext, &lines[line - 1], row)) };
     let (start, end) = p.f.span(line - 1);

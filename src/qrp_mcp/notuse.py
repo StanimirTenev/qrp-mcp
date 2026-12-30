@@ -393,9 +393,16 @@ _COMMANDS = ("openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign "
 # The names under which a configuration file chooses, beside _OPTION: openssl.cnf's req section, ipsec.conf, the KMS
 # of a cloud provider, and the operations themselves (`"signing": "ECDSA-P256"`).
 _SETTING = frozenset("""defaultmd defaultbits ike esp ah phase2alg customermasterkeyspec keyspec signing sign signature tokensignature
-encryption encrypt keyexchange keyagreement policy securitypolicy""".split())
+encryption encrypt keyexchange keyagreement policy securitypolicy ppk""".split())
 # Files of directives, one on a line, and the words their lists stand under (nginx, Apache, HAProxy, OpenVPN, sshd).
 _DIRECTIVES = frozenset({".conf", ".cfg", ".cnf", ".ovpn", ".ini", ".vhost"})
+# Swift, whose types say what is made, and the languages no lexer here reads: only the operation written out, as CryptoKit, Security and Solidity document it.
+_DOCUMENTED = {
+    ".swift": ("signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
+               "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(",
+               "seckeyverifysignature(", "ksecattrkeytype as string: ksecattrkeytype"),
+    ".sol": ("ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"),
+    ".vy": ("ecrecover(",)}
 _STORES = frozenset({".p12", ".pfx", ".jks", ".jceks", ".keystore", ".der", ".crl", ".p7b", ".cer", ".crt"})
 _CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", ".cairo", ".circom"})
 _NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms integrity authentication".split())
@@ -2329,6 +2336,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     ext = pathname.suffix(path).lower()
     if resolved and p is None:
         return ("not_established", "not_settled"), []
+    if ext in _DOCUMENTED and any(call in lines[line - 1].lower() for call in _DOCUMENTED[ext]):
+        return ("use", "operation"), []
     if p is None:
         return _of_setting(path, ext, lines[line - 1], row), []
     f = p.f

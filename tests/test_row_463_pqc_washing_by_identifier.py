@@ -142,7 +142,7 @@ def test_washing_in_the_cbom_is_marked_identifier_only(tmp_path):
             assert props.get("qrp:identifier_only") == "true", (c["name"], props)
             assert props.get("qrp:classification") == "identifier_only", (c["name"], props)
             assert props.get("qrp:classification_if_used") in ("pqc_ready", "pqc_pre_standard")
-            kinds = json.loads(props["qrp:evidence_kind"])
+            kinds = json.loads(props.get("qrp:evidence_kind", "[]"))   # none where no place is an occurrence
             assert set(kinds) <= {"comment", "identifier"}, kinds
 
 

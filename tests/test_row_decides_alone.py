@@ -58,6 +58,8 @@ CALLS = {
     "haproxy.cfg": ("frontend f\n  bind :443 ssl crt a.pem curves X25519MLKEM768:X25519\n", 2, "ML-KEM"),
     "router.cfg": ("crypto ikev2 proposal P\n encryption aes-cbc-128 3des\n integrity sha1\n", 2, "3DES"),
     "srx.conf": ("set security ike proposal P1 dh-group group2\n", 1, "DH"),
+    "a.swift": ("import CryptoKit\nlet k = P256.Signing.PrivateKey()\n", 2, "ECDSA"),
+    "a.sol": ("contract A {\n  function f() public {\n    address s = ECDSA.recover(h, sig);\n  }\n}\n", 3, "ECDSA"),
     "nginx.conf": ("server {\n  proxy_ssl_conf_command Groups X25519MLKEM768;\n}\n", 2, "ML-KEM"),
     "server.json5": ('{ policies: [\n  { policy: "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" },\n] }\n', 2, "RSA"),
 }
@@ -75,6 +77,7 @@ TWINS = {
     "a.c": ("void X25519(int a);\n", 1, "X25519"),
     "kms.tf": ('resource "aws_kms_key" "a" {\n  description = "signing key, RSA 2048"\n}\n', 2, "RSA"),
     "profile.json": ('{\n  "description": "ECDSA-P256 is planned"\n}\n', 2, "ECDSA"),
+    "a.sol": ("contract A {\n  error ECDSAInvalidSignature();\n}\n", 2, "ECDSA"),
     "a.groovy": ("def VALID_SIGN_2004_RSA = () -> load('certs/a.p12')\n", 1, "RSA"),
     "haproxy.cfg": ("frontend f\n  # curves X25519MLKEM768 one day\n", 2, "ML-KEM"),
     "p.yaml": ("on: push\njobs:\n  a:\n    steps:\n      - run: chmod 600 ~/.ssh/id_rsa\n", 5, "RSA"),
