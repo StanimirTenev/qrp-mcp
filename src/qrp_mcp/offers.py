@@ -132,6 +132,7 @@ class _Value:
 
     def __init__(self, path: str, at: int, keys: tuple[str, ...], names: tuple[str, ...]):
         self.path, self.at, self.keys, self.names = path, at, keys, names
+        self.within: tuple[int, int] | None = None              # the function the last name is local to
 
 
 class _Flow:
@@ -239,21 +240,72 @@ class _Flow:
             return None
         opener = f.opener(at)
         while opener >= 0:
-            if f.bare[opener] == "{" and not self.literal(f, opener):
-                head = max(f.bare.rfind(c, 0, opener) for c in ";}{") + 1
-                text = f.bare[head:opener]
-                given = text.rfind(")")
-                first = text.split("(")[0].split()
-                if "=>" in text:
-                    name = [w for w, _, _ in _words(text.split("=")[0])][-1:]
-                    return (name or [""])[0], [w for w, _, _ in _words(text.partition("=")[2])]
-                if given >= 0 and first and first[-1] not in _CONTROL and first[0] not in _CONTROL and not first[-1].endswith("}"):
-                    open_at = f.opener(head + given)
-                    if open_at < 0:
-                        return None
-                    return self.callee(f, open_at)[0].replace("::", ".").rpartition(".")[2], [w for w, _, _ in _words(f.bare[open_at:head + given])]
+            if said := self.heads(f, opener):
+                return said
             opener = f.opener(opener)
         return None
+
+    def heads(self, f: _File, opener: int) -> tuple[str, list[str]] | None:
+        """The name and the parameters of the function whose body this bracket opens."""
+        if f.bare[opener] != "{" or self.literal(f, opener):
+            return None
+        head = max(f.bare.rfind(c, 0, opener) for c in ";}{") + 1
+        text = f.bare[head:opener]
+        given = text.rfind(")")
+        first = text.split("(")[0].split()
+        if "=>" in text:
+            name = [w for w, _, _ in _words(text.split("=")[0])][-1:]
+            return (name or [""])[0], [w for w, _, _ in _words(text.partition("=")[2])]
+        if given >= 0 and first and first[-1] not in _CONTROL and first[0] not in _CONTROL and not first[-1].endswith("}"):
+            open_at = f.opener(head + given)
+            if open_at < 0:
+                return None
+            return self.callee(f, open_at)[0].replace("::", ".").rpartition(".")[2], [w for w, _, _ in _words(f.bare[open_at:head + given])]
+        return None
+
+    def scope(self, f: _File, at: int) -> tuple[int, int] | None:
+        """From where to where the outermost function around this place goes."""
+        out = None
+        if f.ext not in _BY_INDENT:
+            opener = f.opener(at)
+            while opener >= 0:
+                if self.heads(f, opener):
+                    out = opener, f.closer(opener)
+                opener = f.opener(opener)
+            return out
+        line, at_def = f.line_of(at), None
+        text = f.bare[slice(*f.span(line))]
+        indent = len(text) - len(text.lstrip(" \t"))
+        while line and indent:
+            line -= 1
+            text = f.bare[slice(*f.span(line))]
+            body = text.lstrip(" \t")
+            if not body.strip(" \t\r") or len(text) - len(body) >= indent:
+                continue
+            indent = len(text) - len(body)
+            words = body.split()
+            if words[0] in ("class", "module"):
+                break
+            if words[0] == "def" or words[:2] == ["async", "def"]:
+                at_def = line, indent
+        if at_def is None:
+            return None
+        stop = at_def[0] + 1
+        while stop < len(f.starts):
+            text = f.bare[slice(*f.span(stop))]
+            body = text.lstrip(" \t")
+            if body.strip(" \t\r") and len(text) - len(body) <= at_def[1] and not body.startswith(")"):
+                break
+            stop += 1
+        return f.starts[at_def[0]], f.span(stop - 1)[1]
+
+    def local(self, f: _File, at: int, name: str) -> tuple[int, int] | None:
+        """The function a name given here is known in, or None where the file knows it outside any function."""
+        for p in f.places(name):
+            opener = f.opener(p)
+            if (opener < 0 or f.bare[opener] != "(") and self.scope(f, p) is None:
+                return None
+        return self.scope(f, at)
 
     # -- what takes a list -------------------------------------------------------------------------------------------
     def call_takes(self, f: _File, name: str, opener: int, kind: str) -> bool:
@@ -318,8 +370,12 @@ class _Flow:
                     setters = _SSH_CALLS if kind == "ssh" else _TLS_CALLS
                     if around and around[0] in setters and not setters[around[0]] and key in around[1]:
                         return True, []                                         # the setter itself gives its default
-                    member = head[:sign].rstrip(_SPACE).endswith("]") or any(mark + key in head for mark in (".", "->"))
-                    return False, [(key, gives_back, around is None or member, _Value(v.path, start, keys, (*v.names, key)))]
+                    owner, _, inside = head[:sign].rstrip(_SPACE).rpartition("[")
+                    member = inside.endswith("]") and [w for w, _, _ in _words(owner)][-1:] != [key] or any(mark + key in head for mark in (".", "->"))
+                    to = _Value(v.path, start, keys, (*v.names, key))
+                    if around is not None and not member and "@" + key not in head:
+                        to.within = self.local(f, start, key)
+                    return False, [(key, gives_back, around is None or member, to)]
                 keys = (*keys, key)
             elif block:
                 return nothing
@@ -344,6 +400,8 @@ class _Flow:
                     return nothing                                              # table[NAME]
                 at = opener
             elif bracket == "{":
+                if not key and (f.ext in _C or f.ext == ".go") and f.bare[:opener].rstrip(_SPACE)[-1:] in ("{", ","):
+                    return nothing                                              # { { GROUP, 1 } }: a record, not a list
                 at = opener
             else:
                 return nothing
@@ -439,7 +497,7 @@ class _Flow:
         if around and after == ":" and f.bare[opener:opener + 1] == "{":
             return False                                                        # { 'curve25519-sha256': Curve }
         waits = [_Value(path, begins, (), ())]
-        seen: set[tuple[str, str, bool]] = set()
+        seen: set[tuple] = set()
         found = False
         for _ in range(_HOPS):
             nexts: list[_Value] = []
@@ -448,13 +506,13 @@ class _Flow:
                 if found:
                     break
                 for name, function, abroad, to in given:
-                    if not name or set(_parts(name)) & _REFUSES or (to.path, name, function) in seen:
+                    if not name or set(_parts(name)) & _REFUSES or (to.path, name, function, to.within) in seen:
                         continue
-                    seen.add((to.path, name, function))
+                    seen.add((to.path, name, function, to.within))
                     e = pathname.suffix(to.path).lower()
                     others = [p for p in self.with_word(name, _LANGUAGE.get(e, e)) if p != to.path] if abroad and len(name) > 4 else []
                     for p in (to.path, *others):
-                        places = self.reads(p, name, function, to.keys)
+                        places = [a for a in self.reads(p, name, function, to.keys) if not to.within or to.within[0] <= a < to.within[1]]
                         nexts += [_Value(p, place, to.keys, to.names) for place in places]
                     if kind == "ssh" and nexts and self.own_default(to, nexts):
                         found = True

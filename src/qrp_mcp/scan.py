@@ -1796,7 +1796,7 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
                              set_aside, protected, "none_found")
             if first[0] in headline.SAYS or first[1] and said != "classical_only":    # a doubt outside the tests stays one
                 said, would_read, open_here = *first, doubt | outside[1]
-            elif the_rest_says and chosen and said not in ("classical_only", "none_found", "unknown"):
+            elif the_rest_says and chosen and first[0] == "none_found" and said not in ("classical_only", "none_found", "unknown"):
                 only_tests = [headline.only_tests(f.algorithm_family for f in chosen)]
         here = {f.algorithm_family for f in chosen}
         return {"families": sorted(here), "pqc_readiness": "not_established" if would_read or only_tests else said,

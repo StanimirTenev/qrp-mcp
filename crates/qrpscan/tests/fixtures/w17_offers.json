@@ -1186,6 +1186,95 @@
    "tls_question_open": null
   }
  },
+ "c_local_array": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *c)\n{\n\tconst uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768, SSL_GROUP_X25519 };\n\tSSL_CTX_set1_group_ids(c, groups, 2);\n}\n"
+  },
+  "path": "a.c",
+  "line": 4,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_global_set_in_one_function": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\nstatic const char *groups;\n\nvoid init(void)\n{\n\tgroups = \"X25519MLKEM768:X25519:P-256\";\n}\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, groups);\n}\n"
+  },
+  "path": "a.c",
+  "line": 6,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial",
+     "fallback_beside_hybrid": {
+      "ECDH": [
+       "a.c:6"
+      ],
+      "X25519": [
+       "a.c:6"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
  "java_named_groups": {
   "files": {
    "A.java": "import javax.net.ssl.SSLParameters;\nclass A {\n  static final String[] GROUPS = {\"X25519MLKEM768\", \"x25519\"};\n  void f(SSLParameters p) {\n    p.setNamedGroups(GROUPS);\n  }\n}\n"
@@ -2005,6 +2094,171 @@
       "X25519"
      ],
      "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_local_of_another_function": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\nvoid g(void)\n{\n\tconst uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n\tshow(groups);\n}\n\nvoid f(SSL_CTX *c, uint16_t *groups)\n{\n\tSSL_CTX_set1_group_ids(c, groups, 2);\n}\n"
+  },
+  "path": "a.c",
+  "line": 4,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at a.c:4, and no row settles that it is used",
+     "X25519 is named at a.c:4, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:4, and no row settles that it is used",
+      "X25519 is named at a.c:4, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "py_local_of_another_function": {
+  "files": {
+   "a.py": "import ssl\n\n\ndef g():\n    groups = \"X25519MLKEM768:X25519:P-256\"\n    show(groups)\n\n\ndef f(ctx, groups):\n    ctx.set_groups(groups)\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "field"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at a.py:5, and no row settles that it is used"
+    ]
+   },
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "fallback_beside_hybrid": {
+      "ECDH": [
+       "a.py:5"
+      ],
+      "X25519": [
+       "a.py:5"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_array_of_records": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\nstatic const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\n\nvoid f(SSL_CTX *c)\n{\n\tSSL_CTX_set1_group_ids(c, rows, 2);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used",
+     "X25519 is named at a.c:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used",
+      "X25519 is named at a.c:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],

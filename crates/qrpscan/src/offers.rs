@@ -205,11 +205,13 @@ struct At {
     at: usize,
     keys: Vec<String>,
     names: Vec<String>,
+    /// The function the last name is local to.
+    within: Option<(usize, usize)>,
 }
 
 impl At {
     fn named(&self, at: usize, keys: &[String], name: &str) -> At {
-        At { path: self.path.clone(), at, keys: keys.to_vec(), names: self.names.iter().cloned().chain([name.to_string()]).collect() }
+        At { path: self.path.clone(), at, keys: keys.to_vec(), names: self.names.iter().cloned().chain([name.to_string()]).collect(), within: None }
     }
 }
 
@@ -378,27 +380,83 @@ fn function(f: &File, at: usize) -> Option<(String, Vec<String>)> {
     }
     let mut opener = f.opener(at);
     while let Some(o) = opener {
-        if f.bare.as_bytes()[o] == b'{' && !literal(f, o) {
-            let head = f.bare[..o].rfind([';', '}', '{']).map_or(0, |i| i + 1);
-            let text = &f.bare[head..o];
-            if text.contains("=>") {
-                let (name, given) = text.split_once('=').unwrap();
-                return Some((last_word(name).unwrap_or("").to_string(), owned(words(given))));
-            }
-            let first = fields(text.split('(').next().unwrap());
-            if let (Some(given), Some(last)) = (text.rfind(')'), first.last())
-                && !control(last)
-                && !control(first[0])
-                && !last.ends_with('}')
-            {
-                let open_at = f.opener(head + given)?;
-                let name = callee(f, open_at).0.replace("::", ".");
-                return Some((name.rsplit('.').next().unwrap().to_string(), owned(words(&f.bare[open_at..head + given]))));
-            }
+        if let Some(said) = heads(f, o) {
+            return Some(said);
         }
         opener = f.opener(o);
     }
     None
+}
+
+/// `heads`: the name and the parameters of the function whose body this bracket opens.
+fn heads(f: &File, o: usize) -> Option<(String, Vec<String>)> {
+    if f.bare.as_bytes()[o] != b'{' || literal(f, o) {
+        return None;
+    }
+    let head = f.bare[..o].rfind([';', '}', '{']).map_or(0, |i| i + 1);
+    let text = &f.bare[head..o];
+    if text.contains("=>") {
+        let (name, given) = text.split_once('=').unwrap();
+        return Some((last_word(name).unwrap_or("").to_string(), owned(words(given))));
+    }
+    let first = fields(text.split('(').next().unwrap());
+    let (given, last) = (text.rfind(')')?, first.last()?);
+    if control(last) || control(first[0]) || last.ends_with('}') {
+        return None;
+    }
+    let open_at = f.opener(head + given)?;
+    let name = callee(f, open_at).0.replace("::", ".");
+    Some((name.rsplit('.').next().unwrap().to_string(), owned(words(&f.bare[open_at..head + given]))))
+}
+
+/// `scope`: from where to where the outermost function around this place goes.
+fn scope(f: &File, at: usize) -> Option<(usize, usize)> {
+    if !matches!(f.suffix, ".py" | ".rb" | ".rake") {
+        let (mut out, mut opener) = (None, f.opener(at));
+        while let Some(o) = opener {
+            if heads(f, o).is_some() {
+                out = Some((o, f.closer(o)));
+            }
+            opener = f.opener(o);
+        }
+        return out;
+    }
+    // A line's indent and its code.
+    let read = |line: usize| {
+        let (start, end) = f.span(line);
+        let body = f.bare[start..end].trim_start_matches(TABS);
+        (end - start - body.len(), body)
+    };
+    let empty = |body: &str| body.trim_matches([' ', '\t', '\r']).is_empty();
+    let (mut line, mut at_def) = (f.line_of(at), None);
+    let mut indent = read(line).0;
+    while line > 0 && indent > 0 {
+        line -= 1;
+        let (deep, body) = read(line);
+        if empty(body) || deep >= indent {
+            continue;
+        }
+        indent = deep;
+        let all = fields(body);
+        if matches!(all[0], "class" | "module") {
+            break;
+        }
+        if all[0] == "def" || all.starts_with(&["async", "def"]) {
+            at_def = Some((line, indent));
+        }
+    }
+    let (first, indent) = at_def?;
+    let stop = (first + 1..f.starts.len()).find(|l| {
+        let (deep, body) = read(*l);
+        !empty(body) && deep <= indent && !body.starts_with(')')
+    });
+    Some((f.starts[first], f.span(stop.unwrap_or(f.starts.len()) - 1).1))
+}
+
+/// `local`: the function a name given here is known in, or None where the file knows it outside any function.
+fn local(f: &File, at: usize, name: &str) -> Option<(usize, usize)> {
+    let outside = |p: &usize| f.opener(*p).is_none_or(|o| f.bare.as_bytes()[o] != b'(') && scope(f, *p).is_none();
+    if f.places(name).iter().any(outside) { None } else { scope(f, at) }
 }
 
 /// `defined`: whether a name there is one that is being defined.
@@ -548,7 +606,8 @@ impl<'a> Flow<'a> {
                 }
                 return Climbed::Given(function(f, at).filter(|a| !a.0.is_empty()).map(|(name, _)| Given { to: v.named(at, &keys, &name), name, function: true, abroad: true }));
             }
-            if !key.is_empty() {
+            let key_empty = key.is_empty();
+            if !key_empty {
                 let s = sign.unwrap();
                 if refuses(&key) {
                     return NOTHING;
@@ -561,8 +620,13 @@ impl<'a> Flow<'a> {
                     if around.as_ref().is_some_and(|(name, given)| calls(kind, name).is_some_and(<[_]>::is_empty) && given.contains(&key)) {
                         return Climbed::Taken; // the setter itself gives its default
                     }
-                    let member = head[..s].trim_end_matches(SPACE).ends_with(']') || [".", "->"].iter().any(|mark| head.contains(&format!("{mark}{key}")));
-                    return Climbed::Given(Some(Given { to: v.named(start, &keys, &key), name: key, function: gives_back, abroad: around.is_none() || member }));
+                    let entry = head[..s].trim_end_matches(SPACE).rsplit_once('[').is_some_and(|(owner, inside)| inside.ends_with(']') && last_word(owner) != Some(key.as_str()));
+                    let member = entry || [".", "->"].iter().any(|mark| head.contains(&format!("{mark}{key}")));
+                    let mut to = v.named(start, &keys, &key);
+                    if around.is_some() && !member && !head.contains(&format!("@{key}")) {
+                        to.within = local(f, start, &key);
+                    }
+                    return Climbed::Given(Some(Given { to, name: key, function: gives_back, abroad: around.is_none() || member }));
                 }
                 keys.push(key);
             } else if block {
@@ -599,7 +663,12 @@ impl<'a> Flow<'a> {
                     }
                     at = o;
                 }
-                _ => at = o,
+                _ => {
+                    if key_empty && (C.contains(&f.suffix) || f.suffix == ".go") && f.bare[..o].trim_end_matches(SPACE).ends_with(['{', ',']) {
+                        return NOTHING; // { { GROUP, 1 } }: a record, not a list
+                    }
+                    at = o;
+                }
             }
             if at == 0 {
                 return NOTHING;
@@ -675,8 +744,8 @@ impl<'a> Flow<'a> {
         if around.is_some_and(|s| f.next_char(s.1) == Some(b':')) && opener.is_some_and(|o| b[o] == b'{') {
             return false; // { 'curve25519-sha256': Curve }
         }
-        let mut waits = vec![At { path: path.to_string(), at: begins, keys: vec![], names: vec![] }];
-        let mut seen: HashSet<(String, String, bool)> = HashSet::new();
+        let mut waits = vec![At { path: path.to_string(), at: begins, keys: vec![], names: vec![], within: None }];
+        let mut seen: HashSet<(String, String, bool, Option<(usize, usize)>)> = HashSet::new();
         let mut found = false;
         'hops: for _ in 0..HOPS {
             let mut nexts: Vec<At> = vec![];
@@ -689,7 +758,7 @@ impl<'a> Flow<'a> {
                     Climbed::Given(None) => continue,
                     Climbed::Given(Some(given)) => given,
                 };
-                if name.is_empty() || refuses(&name) || !seen.insert((to.path.clone(), name.clone(), function)) {
+                if name.is_empty() || refuses(&name) || !seen.insert((to.path.clone(), name.clone(), function, to.within)) {
                     continue;
                 }
                 let mut asked = vec![to.path.clone()];
@@ -698,7 +767,7 @@ impl<'a> Flow<'a> {
                     asked.extend(self.with_word(&name, language(&ext)).iter().filter(|p| **p != to.path).cloned());
                 }
                 for p in asked {
-                    nexts.extend(self.reads(&p, &name, function, &to.keys).into_iter().map(|at| At { path: p.clone(), at, keys: to.keys.clone(), names: to.names.clone() }));
+                    nexts.extend(self.reads(&p, &name, function, &to.keys).into_iter().filter(|a| to.within.is_none_or(|w| w.0 <= *a && *a < w.1)).map(|at| At { path: p.clone(), at, keys: to.keys.clone(), names: to.names.clone(), within: None }));
                 }
                 if kind == Kind::Ssh && !nexts.is_empty() && self.own_default(&to, &nexts) {
                     found = true;

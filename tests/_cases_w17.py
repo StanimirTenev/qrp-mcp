@@ -51,6 +51,8 @@ OFFERS: dict[str, Case] = {
     "py_const": ({"a.py": f"import ssl\n\nGROUPS = \"{GROUPS}\"\n\nctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\nctx.set_groups(GROUPS)\n"}, "a.py", "GROUPS =", "ML-KEM"),
     "rb_const": ({"a.rb": f"require 'openssl'\nGROUPS = '{GROUPS}'\nctx = OpenSSL::SSL::SSLContext.new\nctx.ecdh_curves = GROUPS\n"}, "a.rb", "GROUPS =", "ML-KEM"),
     "rs_const": ({"a.rs": f'use openssl::ssl::{{SslAcceptor, SslMethod}};\n\nconst GROUPS: &str = "{GROUPS}";\n\nfn f() {{\n    let mut b = SslAcceptor::mozilla_modern(SslMethod::tls()).unwrap();\n    b.set_groups_list(GROUPS).unwrap();\n}}\n'}, "a.rs", "GROUPS:", "ML-KEM"),
+    "c_local_array": ({"a.c": SET1 + "void f(SSL_CTX *c)\n{\n\tconst uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768, SSL_GROUP_X25519 };\n\tSSL_CTX_set1_group_ids(c, groups, 2);\n}\n"}, "a.c", "groups[] =", "ML-KEM"),
+    "c_global_set_in_one_function": ({"a.c": SET1 + f'static const char *groups;\n\nvoid init(void)\n{{\n\tgroups = "{GROUPS}";\n}}\n\nint f(SSL_CTX *c)\n{{\n\treturn SSL_CTX_set1_groups_list(c, groups);\n}}\n'}, "a.c", "groups = ", "ML-KEM"),
     "java_named_groups": ({"A.java": 'import javax.net.ssl.SSLParameters;\nclass A {\n  static final String[] GROUPS = {"X25519MLKEM768", "x25519"};\n  void f(SSLParameters p) {\n    p.setNamedGroups(GROUPS);\n  }\n}\n'}, "A.java", "GROUPS =", "ML-KEM"),
 }
 
@@ -70,6 +72,9 @@ TWINS: dict[str, Case] = {
     "tls_go_table": ({"a.go": 'package a\n\nimport "crypto/tls"\n\nvar names = map[tls.CurveID]string{\n\ttls.X25519MLKEM768: "X25519MLKEM768",\n\ttls.X25519: "X25519",\n}\n\nfunc Name(c tls.CurveID) string { return names[c] }\n'}, "a.go", "tls.X25519MLKEM768:", "ML-KEM"),
     "tls_test_expects": ({"tests/test_groups.py": f"import ssl\n\nEXPECTED = \"{GROUPS}\"\n\n\ndef test_groups():\n    assert server.groups == EXPECTED\n"}, "tests/test_groups.py", "EXPECTED =", "ML-KEM"),
     "tls_switched_off": ({"a.c": SET1 + f'#if 0\n#define TLS_GROUPS "{GROUPS}"\n#endif\n\nint f(SSL_CTX *c)\n{{\n\treturn SSL_CTX_set1_groups_list(c, TLS_GROUPS);\n}}\n'}, "a.c", "#define TLS_GROUPS", "ML-KEM"),
+    "tls_local_of_another_function": ({"a.c": SET1 + "void g(void)\n{\n\tconst uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n\tshow(groups);\n}\n\nvoid f(SSL_CTX *c, uint16_t *groups)\n{\n\tSSL_CTX_set1_group_ids(c, groups, 2);\n}\n"}, "a.c", "const uint16_t", "ML-KEM"),
+    "py_local_of_another_function": ({"a.py": f"import ssl\n\n\ndef g():\n    groups = \"{GROUPS}\"\n    show(groups)\n\n\ndef f(ctx, groups):\n    ctx.set_groups(groups)\n"}, "a.py", "groups = ", "ML-KEM"),
+    "tls_array_of_records": ({"a.c": SET1 + "static const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\n\nvoid f(SSL_CTX *c)\n{\n\tSSL_CTX_set1_group_ids(c, rows, 2);\n}\n"}, "a.c", "rows[] =", "ML-KEM"),
     "tls_macro_nobody_reads": ({"a.h": f'#define TLS_GROUPS "{GROUPS}"\n'}, "a.h", "#define TLS_GROUPS", "ML-KEM"),
 }
 
