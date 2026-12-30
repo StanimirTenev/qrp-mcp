@@ -1,0 +1,109 @@
+# Operation `apiname`, ecosystem Perl (0.63.0, finding S4): public-key algorithms named by a class of
+# CryptX, from the modules' own pages on metacpan.org, read 29.12.2026.
+
+operation = "apiname"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Perl"
+scope = "CryptX Crypt::PK::Ed25519, Ed448, X25519, X448: the constructor and the methods on what it returns. RSA, DSA, DH and ECC are in keysize/Perl. Not covered: Crypt::OpenSSL::EC, ECDSA and Bignum, Crypt::Ed25519, Crypt::Curve25519."
+
+[[ecosystems.spellings]]
+id = "cryptx-ed25519-generate-key"
+spelling = "Crypt::PK::Ed25519->new->generate_key"
+source = "https://metacpan.org/pod/Crypt::PK::Ed25519"
+quote = "Crypt::PK::Ed25519->new->generate_key;"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::Ed25519;
+my $pk = Crypt::PK::Ed25519->new->generate_key;
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-ed25519-sign-message"
+spelling = "$pk->sign_message($message)"
+source = "https://metacpan.org/pod/Crypt::PK::Ed25519"
+quote = "my $signature = $signer->sign_message($message);"
+file = "use.pl"
+snippet = '''
+use Crypt::PK::Ed25519;
+my $pk = Crypt::PK::Ed25519->new('key.der');
+my $out = $pk->sign_message($message);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "use.pl", line = 3, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-ed448-generate-key"
+spelling = "Crypt::PK::Ed448->new->generate_key"
+source = "https://metacpan.org/pod/Crypt::PK::Ed448"
+quote = "Crypt::PK::Ed448->new->generate_key;"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::Ed448;
+my $pk = Crypt::PK::Ed448->new->generate_key;
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "Ed448", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-ed448-sign-message"
+spelling = "$pk->sign_message($message)"
+source = "https://metacpan.org/pod/Crypt::PK::Ed448"
+quote = "my $signature = $signer->sign_message($message);"
+file = "use.pl"
+snippet = '''
+use Crypt::PK::Ed448;
+my $pk = Crypt::PK::Ed448->new('key.der');
+my $out = $pk->sign_message($message);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "use.pl", line = 3, algorithm = "Ed448", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-x25519-generate-key"
+spelling = "Crypt::PK::X25519->new->generate_key"
+source = "https://metacpan.org/pod/Crypt::PK::X25519"
+quote = "Crypt::PK::X25519->new->generate_key;"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::X25519;
+my $pk = Crypt::PK::X25519->new->generate_key;
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "X25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-x25519-shared-secret"
+spelling = "$pk->shared_secret($bob)"
+source = "https://metacpan.org/pod/Crypt::PK::X25519"
+quote = "my $alice_secret = $alice->shared_secret($bob);"
+file = "use.pl"
+snippet = '''
+use Crypt::PK::X25519;
+my $pk = Crypt::PK::X25519->new('key.der');
+my $out = $pk->shared_secret($bob);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "use.pl", line = 3, algorithm = "X25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-x448-generate-key"
+spelling = "Crypt::PK::X448->new->generate_key"
+source = "https://metacpan.org/pod/Crypt::PK::X448"
+quote = "Crypt::PK::X448->new->generate_key;"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::X448;
+my $pk = Crypt::PK::X448->new->generate_key;
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "X448", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-x448-shared-secret"
+spelling = "$pk->shared_secret($bob)"
+source = "https://metacpan.org/pod/Crypt::PK::X448"
+quote = "my $alice_secret = $alice->shared_secret($bob);"
+file = "use.pl"
+snippet = '''
+use Crypt::PK::X448;
+my $pk = Crypt::PK::X448->new('key.der');
+my $out = $pk->shared_secret($bob);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "use.pl", line = 3, algorithm = "X448", use = "use"}}]}

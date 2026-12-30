@@ -9,7 +9,7 @@ catalogue_version = "1"
 
 [[ecosystems]]
 ecosystem = "NET"
-scope = "MD5/SHA1 Create, HashData(Async), the CryptoServiceProvider/Managed classes, HMACMD5/HMACSHA1, IncrementalHash.CreateHash/CreateHMAC with HashAlgorithmName.MD5/SHA1; DES/TripleDES/RC2 Create; AES in ECB mode by CipherMode.ECB or EncryptEcb/DecryptEcb on any receiver (row 381); Rfc2898DeriveBytes without a hash (SHA-1, row 380) and with SHA1, Pbkdf2; PasswordDeriveBytes; HKDF with SHA1/MD5; New-SelfSignedCertificate -HashAlgorithm on one line, with backtick continuation and splatted, certreq .inf HashAlgorithm (row 379). Not covered: RSAEncryptionPadding.OaepSHA1 (SHA-1 in OAEP is not a weakness of the hash), System.Random (rng_source), SHA-2/SHA-3 (no finding), ProtectedData."
+scope = "MD5/SHA1 Create (in PowerShell too, `[Type]::Create()`), HashData(Async), the CryptoServiceProvider/Managed classes, HMACMD5/HMACSHA1, IncrementalHash.CreateHash/CreateHMAC with HashAlgorithmName.MD5/SHA1; DES/TripleDES/RC2 Create; AES in ECB mode by CipherMode.ECB or EncryptEcb/DecryptEcb on any receiver (row 381); Rfc2898DeriveBytes without a hash (SHA-1, row 380) and with SHA1, Pbkdf2; PasswordDeriveBytes; HKDF with SHA1/MD5; New-SelfSignedCertificate -HashAlgorithm on one line, with backtick continuation and splatted, certreq .inf HashAlgorithm (row 379). Not covered: RSAEncryptionPadding.OaepSHA1 (SHA-1 in OAEP is not a weakness of the hash), System.Random (rng_source), SHA-2/SHA-3 (no finding), ProtectedData."
 
 [[ecosystems.spellings]]
 id = "md5-create-computehash"
@@ -1474,3 +1474,35 @@ snippet = '''
   Exportable = TRUE
 '''
 expect = {rows = [{at = "evidence.source_code", match = {path = "cert.inf", line = 2, algorithm = "SHA1"}}]}
+
+[[ecosystems.spellings]]
+id = "powershell-md5-create"
+spelling = "[System.Security.Cryptography.MD5]::Create()"
+source = "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.md5.create"
+quote = "Create() Creates an instance of the default implementation of the MD5 hash algorithm."
+file = "hash.ps1"
+snippet = '''
+$md5 = [System.Security.Cryptography.MD5]::Create()
+$h = $md5.ComputeHash($bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "hash.ps1", line = 1, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Hash.psm1"
+snippet = '''
+$h = [Security.Cryptography.SHA1]::Create().ComputeHash($bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.psm1", line = 1, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+$h = [System.Security.Cryptography.SHA1]::HashData($bytes)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "hash.ps1", line = 1, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "crypt.ps1"
+snippet = '''
+$c = [System.Security.Cryptography.TripleDES]::Create()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "crypt.ps1", line = 1, algorithm = "3DES", use = "use"}}]}

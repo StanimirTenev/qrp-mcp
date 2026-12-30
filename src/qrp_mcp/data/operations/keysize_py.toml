@@ -11,7 +11,7 @@ catalogue_version = "1"
 
 [[ecosystems]]
 ecosystem = "Py"
-scope = "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params. The size as a literal, a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
+scope = "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params; python-rsa newkeys. The size as a literal (`1024`, `1 << 10`, `0x400`, `2 * 512`), a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
 
 [[ecosystems.spellings]]
 id = "pyca-rsa-generate-keyword"
@@ -518,3 +518,30 @@ from M2Crypto import DH
 params = DH.gen_params(512, 2)
 '''
 expect = {rows = [{at = "evidence.source_code", match = {path = "keys.py", line = 2, algorithm = "DH", key_size = 512}}]}
+
+[[ecosystems.spellings]]
+id = "python-rsa-newkeys"
+spelling = "rsa.newkeys(nbits)"
+source = "https://stuvel.eu/python-rsa-doc/usage.html"
+quote = "rsa . newkeys ( 512 )"
+file = "keys.py"
+snippet = '''
+import rsa
+(pubkey, privkey) = rsa.newkeys(512)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.py", line = 2, algorithm = "RSA", key_size = 512, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import rsa
+pub, priv = rsa.newkeys(nbits=1 << 10, poolsize=8)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.py", line = 2, algorithm = "RSA", key_size = 1024, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys
+BITS = 0x800
+pub, priv = newkeys(BITS)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.py", line = 3, algorithm = "RSA", key_size = 2048, use = "use"}}]}

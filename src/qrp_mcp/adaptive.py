@@ -39,7 +39,8 @@ from . import pathname
 KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     "C": ("apiname", "ciphers", "external", "keyfile", "keysize", "pqc", "protover", "sign",
           "tlsgroups", "usectx"),
-    "CI": ("encrypt", "external", "keysize", "sign", "usectx"),
+    # Finding S4 (0.63.0): `openssl enc`, Perl and CryptoKit, weak uses that passed unseen.
+    "CI": ("encrypt", "external", "keysize", "sign", "symhash", "usectx"),
     "DNSSEC": ("apiname", "keyfile"),
     "Go": ("apiname", "external", "pqc", "sign", "vrf"),
     "IPsec": ("ike", "keysize", "symhash"),
@@ -69,7 +70,8 @@ KNOWN_OPERATIONS: dict[str, tuple[str, ...]] = {
     "Solidity": ("pqc", "sign"),
     "Vyper": ("apiname", "sign"),
     "circom": ("sign",),
-    "Swift": ("external", "keysize"),
+    "Swift": ("external", "keysize", "symhash"),
+    "Perl": ("apiname", "keysize", "symhash"),
     # Row 680 (0.56.0): OpenVPN by its directives in a .conf (an .ovpn is read only for its PEM
     # blocks, so it is not put here: its directives are not read). tlsgroups:
     # `tls-groups`/`ecdh-curve` (row 680); ciphers: `tls-cipher` (row 676), not catalogued.
@@ -94,6 +96,7 @@ _CODE_SUFFIXES = {
     "Vyper": (".vy",),
     "circom": (".circom",),
     "Swift": (".swift",),
+    "Perl": (".pl", ".pm"),
 }
 _SUFFIX_TO_CODE = {s: eco for eco, suffixes in _CODE_SUFFIXES.items() for s in suffixes}
 # An operation most trees never perform counts toward an ecosystem's status -- known, closed or
