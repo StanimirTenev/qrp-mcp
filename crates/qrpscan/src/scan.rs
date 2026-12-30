@@ -938,11 +938,13 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         let mut found = detect::scan_source_file(&ctx, false);
         crate::srcpasses::kms_key_location(&lines, &mut found);
         crate::srcpasses::key_attributes(&lines, &mut found);
-        let through = crate::indirection::resolve(&f.abs, &ctx, &mut found, root);
+        let mut through = crate::indirection::resolve(&f.abs, &ctx, &mut found, root);
         let choices = crate::jcachoice::calls(&found, &through, &ctx, &sfx); // row 1025
+        let with_a_key = crate::keyuse::calls(&mut found.iter_mut().chain(through.iter_mut()).collect::<Vec<_>>(), &ctx, &sfx); // W18
         r.source_findings.extend(found);
         r.source_findings.extend(through);
         r.source_findings.extend(choices);
+        r.source_findings.extend(with_a_key);
         let mut source_keys = certificates::scan_embedded_keys(&rel_path, &lines);
         embedded_pem_keys(r, &rel_path, &raw, in_test, &mut source_keys);
         r.embedded_keys.extend(source_keys);
@@ -1055,6 +1057,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
             item.insert("in_test_code".into(), Value::Bool(in_test));
             src.push(finding(item, in_test));
         }
+        src.extend(crate::keyuse::settings(&src, &ctx)); // W18
         for (n, setting) in &settings.unread {
             if !src.iter().any(|f| f.line == *n) {
                 r.material_problems.push(json!({"path": rel_path, "line": n, "label": setting, "reason": "setting_not_decoded"}));

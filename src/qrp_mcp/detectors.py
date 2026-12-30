@@ -23,7 +23,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, libcalls,
+from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, keyuse, libcalls,
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
@@ -10389,6 +10389,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         # Row 1025: a JCA call whose algorithm the file does not settle.
         source_findings.extend(jcachoice.calls(found + through, lines, rel_path,
                                                pathname.suffix(path).lower(), in_test_code))
+        source_findings.extend(keyuse.calls(found + through, lines, rel_path, pathname.suffix(path).lower(), in_test_code))  # W18
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)
@@ -10477,6 +10478,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         for item in ike_rows:
             item.update(path=rel_path, in_test_code=in_test_code(rel_path))
             src.append(item)
+        src.extend(keyuse.settings(src, lines, rel_path, in_test_code))  # W18
         said = {f["line"] for f in src}
         material_problems.extend({"path": rel_path, "line": n, "label": setting, "reason": secsettings.REASON}
                                  for n, setting in not_decoded if n not in said)

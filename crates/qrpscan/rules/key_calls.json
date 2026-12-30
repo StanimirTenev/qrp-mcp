@@ -1,0 +1,1336 @@
+{
+ "about": "Calls of documented libraries that work with a public or private key, where the key and not the call decides the algorithm, or where the call itself means one family (keyuse.py and keyuse.rs read this one table). call = the call as it stands in code; from + names = functions of an imported module, by their plain names (space = the member they hang on); made / typed + methods = calls on what a call returned or on a name of a type. args / not_args = what must or must not stand in the brackets, needs / unless = in the file. family = what the documentation says of the call; beside = a constant in the brackets that settles it; fewer = the family of the documented default where so many arguments are not given; file = the one type the file names. takes = rows of these families on the call are this call's; with_args = the rows of the algorithms named in the brackets are. Documentation: php.net/openssl, docs.openssl.org man3, man.openbsd.org, micro-ecc uECC.h, gnutls.org, Mbed TLS pk.h, pkg.go.dev, nodejs.org/api/crypto.html, the READMEs of ssh2, node-forge and jose, docs.python.org/3/library/ssl.html, cryptography.io, pyopenssl.org, learn.microsoft.com, bc-csharp, docs.ruby-lang.org OpenSSL, developer.apple.com/documentation/security and /cryptokit, docs.rs of rcgen, frost, openssl and rustls-pki-types, nginx.org, httpd.apache.org, postfix.org.",
+ "languages": [
+  {
+   "name": "PHP's openssl",
+   "suffixes": [
+    ".php"
+   ],
+   "comment": "#/",
+   "hints": [
+    "openssl_"
+   ],
+   "calls": [
+    {
+     "call": "(?<![\\w$>:])openssl_sign\\s*\\(",
+     "does": "signs with a private key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_verify\\s*\\(",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_public_encrypt\\s*\\(",
+     "does": "encrypts with a public key",
+     "beside": [
+      [
+       "\\bOPENSSL_(?:PKCS1|PKCS1_OAEP|SSLV23)_PADDING\\b",
+       "RSA"
+      ]
+     ],
+     "fewer": [
+      4,
+      "RSA"
+     ]
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_private_decrypt\\s*\\(",
+     "does": "decrypts with a private key",
+     "beside": [
+      [
+       "\\bOPENSSL_(?:PKCS1|PKCS1_OAEP|SSLV23)_PADDING\\b",
+       "RSA"
+      ]
+     ],
+     "fewer": [
+      4,
+      "RSA"
+     ]
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_private_encrypt\\s*\\(",
+     "does": "encrypts with a private key",
+     "beside": [
+      [
+       "\\bOPENSSL_(?:PKCS1|PKCS1_OAEP|SSLV23)_PADDING\\b",
+       "RSA"
+      ]
+     ],
+     "fewer": [
+      4,
+      "RSA"
+     ]
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_public_decrypt\\s*\\(",
+     "does": "decrypts with a public key",
+     "beside": [
+      [
+       "\\bOPENSSL_(?:PKCS1|PKCS1_OAEP|SSLV23)_PADDING\\b",
+       "RSA"
+      ]
+     ],
+     "fewer": [
+      4,
+      "RSA"
+     ]
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkey_derive|dh_compute_key)\\s*\\(",
+     "does": "agrees on a key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_seal\\s*\\(",
+     "does": "encrypts with a public key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_open\\s*\\(",
+     "does": "decrypts with a private key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkcs7|cms)_sign\\s*\\(",
+     "does": "signs with a private key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkcs7|cms)_encrypt\\s*\\(",
+     "does": "encrypts with a public key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkcs7|cms)_decrypt\\s*\\(",
+     "does": "decrypts with a private key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_csr_sign\\s*\\(",
+     "does": "signs a certificate or a request for one"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_x509_verify\\s*\\(",
+     "does": "checks a certificate's signature with a public key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkey_get_private|get_privatekey)\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_(?:pkey_get_public|get_publickey)\\s*\\(",
+     "does": "loads a public key"
+    },
+    {
+     "call": "(?<![\\w$>:])openssl_pkcs12_read\\s*\\(",
+     "does": "loads a certificate and its private key"
+    }
+   ]
+  },
+  {
+   "name": "C",
+   "suffixes": [
+    ".c",
+    ".h",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".hpp",
+    ".hh",
+    ".inc"
+   ],
+   "comment": "/",
+   "hints": [
+    "EVP_",
+    "PEM_read",
+    "d2i_",
+    "SSL_",
+    "uECC_",
+    "gnutls_",
+    "mbedtls_",
+    "X509_"
+   ],
+   "calls": [
+    {
+     "call": "(?<![\\w.$>:])EVP_DigestSignInit(?:_ex)?\\s*\\(",
+     "does": "signs with a private key",
+     "unless": "\\bEVP_PKEY_(?:HMAC|CMAC|POLY1305|SIPHASH)\\b|\\bEVP_PKEY_new_(?:mac_key|CMAC_key)\\b|\\\"(?:HMAC|CMAC|POLY1305|SIPHASH)\\\""
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_DigestSign(?:Final)?\\s*\\(",
+     "does": "signs with a private key",
+     "unless": "\\bEVP_PKEY_(?:HMAC|CMAC|POLY1305|SIPHASH)\\b|\\bEVP_PKEY_new_(?:mac_key|CMAC_key)\\b|\\\"(?:HMAC|CMAC|POLY1305|SIPHASH)\\\"",
+     "not_args": "^[^,]*,\\s*NULL\\s*,"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_DigestVerify(?:Init(?:_ex)?|Final)?\\s*\\(",
+     "does": "checks a signature with a public key",
+     "unless": "\\bEVP_PKEY_(?:HMAC|CMAC|POLY1305|SIPHASH)\\b|\\bEVP_PKEY_new_(?:mac_key|CMAC_key)\\b|\\\"(?:HMAC|CMAC|POLY1305|SIPHASH)\\\""
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_SignFinal(?:_ex)?\\s*\\(",
+     "does": "signs with a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_VerifyFinal(?:_ex)?\\s*\\(",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_sign(?:_message_final)?\\s*\\(",
+     "does": "signs with a private key",
+     "not_args": "^[^,]*,\\s*NULL\\s*,"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_verify(?:_recover|_message_final)?\\s*\\(",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_encrypt\\s*\\(",
+     "does": "encrypts with a public key",
+     "not_args": "^[^,]*,\\s*NULL\\s*,"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_decrypt\\s*\\(",
+     "does": "decrypts with a private key",
+     "not_args": "^[^,]*,\\s*NULL\\s*,"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_derive\\s*\\(",
+     "does": "agrees on a key",
+     "not_args": "^[^,]*,\\s*NULL\\s*,",
+     "unless": "\\bEVP_PKEY_(?:HKDF|TLS1_PRF|SCRYPT)\\b|\\bEVP_PKEY_CTX_(?:set1?|add1)_(?:hkdf|tls1_prf|scrypt)_\\w+|\\\"(?:HKDF|TLS1-PRF|SCRYPT)\\\""
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_(?:encapsulate|decapsulate)\\s*\\(",
+     "does": "agrees on a key"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_PKEY_(?:keygen|generate)\\s*\\(",
+     "does": "generates a key pair",
+     "unless": "\\bEVP_PKEY_(?:HMAC|CMAC|POLY1305|SIPHASH)\\b|\\bEVP_PKEY_new_(?:mac_key|CMAC_key)\\b|\\\"(?:HMAC|CMAC|POLY1305|SIPHASH)\\\""
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_SealInit\\s*\\(",
+     "does": "encrypts with a public key",
+     "family": "RSA"
+    },
+    {
+     "call": "(?<![\\w.$>:])EVP_OpenInit\\s*\\(",
+     "does": "decrypts with a private key",
+     "family": "RSA"
+    },
+    {
+     "call": "(?<![\\w.$>:])X509_(?:REQ_|CRL_)?sign(?:_ctx)?\\s*\\(",
+     "does": "signs a certificate or a request for one"
+    },
+    {
+     "call": "(?<![\\w.$>:])X509_(?:REQ_|CRL_)?verify\\s*\\(",
+     "does": "checks a certificate's signature with a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])PEM_read(?:_bio)?_PrivateKey(?:_ex)?\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])PEM_read(?:_bio)?_PUBKEY(?:_ex)?\\s*\\(",
+     "does": "loads a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])d2i_(?:Auto)?PrivateKey(?:_ex)?(?:_bio|_fp)?\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])d2i_PUBKEY(?:_ex)?(?:_bio|_fp)?\\s*\\(",
+     "does": "loads a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?use_PrivateKey(?:_file|_ASN1)?\\s*\\(",
+     "does": "gives TLS a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?use_RSAPrivateKey(?:_file|_ASN1)?\\s*\\(",
+     "does": "gives TLS a private key",
+     "family": "RSA"
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?set1_(?:groups|curves)(?:_list)?\\s*\\(",
+     "does": "sets the groups TLS agrees on a key with",
+     "with_args": true,
+     "not_args": "\\\"|\\bNULL\\b"
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?set_dh_auto\\s*\\(",
+     "does": "lets TLS choose Diffie-Hellman parameters",
+     "family": "DH",
+     "args": ",\\s*[12]\\s*$",
+     "takes": [
+      "DH"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?set_ecdh_auto\\s*\\(",
+     "does": "lets TLS choose a curve for the key agreement",
+     "family": "ECDH",
+     "args": ",\\s*1\\s*$",
+     "takes": [
+      "ECDH"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?set_tmp_dh(?:_callback)?\\s*\\(",
+     "does": "gives TLS Diffie-Hellman parameters",
+     "family": "DH",
+     "takes": [
+      "DH"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])SSL_(?:CTX_)?set_tmp_ecdh(?:_callback)?\\s*\\(",
+     "does": "gives TLS a curve for the key agreement",
+     "family": "ECDH",
+     "takes": [
+      "ECDH"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])uECC_(?:make_key|compute_public_key)\\s*\\(",
+     "does": "generates a key pair",
+     "family": "EC",
+     "takes": [
+      "EC"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])uECC_shared_secret\\s*\\(",
+     "does": "agrees on a key",
+     "family": "ECDH",
+     "takes": [
+      "ECDH",
+      "EC"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])uECC_sign(?:_deterministic)?\\s*\\(",
+     "does": "signs with a private key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])uECC_verify\\s*\\(",
+     "does": "checks a signature with a public key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ]
+    },
+    {
+     "call": "(?<![\\w.$>:])gnutls_privkey_sign_(?:data|hash)2?\\s*\\(",
+     "does": "signs with a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])gnutls_pubkey_verify_(?:data|hash)2\\s*\\(",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])gnutls_(?:x509_)?privkey_generate2?\\s*\\(",
+     "does": "generates a key pair",
+     "with_args": true
+    },
+    {
+     "call": "(?<![\\w.$>:])gnutls_x509_privkey_import(?:2|_pkcs8)?\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])gnutls_certificate_set_x509_key_(?:file|mem)2?\\s*\\(",
+     "does": "loads a certificate and its private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])mbedtls_pk_parse_(?:key|keyfile)\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])mbedtls_pk_parse_public_key(?:file)?\\s*\\(",
+     "does": "loads a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])mbedtls_pk_encrypt\\s*\\(",
+     "does": "encrypts with a public key"
+    },
+    {
+     "call": "(?<![\\w.$>:])mbedtls_pk_decrypt\\s*\\(",
+     "does": "decrypts with a private key"
+    },
+    {
+     "call": "(?<![\\w.$>:])mbedtls_ssl_conf_own_cert\\s*\\(",
+     "does": "gives TLS a certificate and its private key"
+    }
+   ]
+  },
+  {
+   "name": "Go",
+   "suffixes": [
+    ".go"
+   ],
+   "comment": "/",
+   "hints": [
+    "crypto",
+    "jwt",
+    "jwk",
+    "jwx"
+   ],
+   "calls": [
+    {
+     "from": "crypto/tls",
+     "names": "LoadX509KeyPair|X509KeyPair",
+     "does": "loads a certificate and its private key"
+    },
+    {
+     "from": "crypto/x509",
+     "names": "ParsePKCS8PrivateKey",
+     "does": "loads a private key"
+    },
+    {
+     "from": "crypto/x509",
+     "names": "ParsePKIXPublicKey",
+     "does": "loads a public key"
+    },
+    {
+     "from": "crypto/x509",
+     "names": "CreateCertificate|CreateCertificateRequest|CreateRevocationList",
+     "does": "signs a certificate or a request for one"
+    },
+    {
+     "from": "golang\\.org/x/crypto/ssh",
+     "names": "ParsePrivateKey|ParsePrivateKeyWithPassphrase|ParseRawPrivateKey|ParseRawPrivateKeyWithPassphrase",
+     "does": "loads a private key"
+    },
+    {
+     "from": "golang\\.org/x/crypto/ssh",
+     "names": "ParsePublicKey|ParseAuthorizedKey",
+     "does": "loads a public key"
+    },
+    {
+     "methods": "Sign",
+     "does": "signs with a private key",
+     "typed": "\\b(\\w+)\\s+crypto\\.Signer\\b",
+     "assigned": "\\.\\(crypto\\.Signer\\)",
+     "needs": "\"crypto\""
+    },
+    {
+     "methods": "Decrypt",
+     "does": "decrypts with a private key",
+     "typed": "\\b(\\w+)\\s+crypto\\.Decrypter\\b",
+     "assigned": "\\.\\(crypto\\.Decrypter\\)",
+     "needs": "\"crypto\""
+    },
+    {
+     "methods": "CheckSignature|CheckSignatureFrom",
+     "does": "checks a certificate's signature with a public key",
+     "typed": "\\b(\\w+)\\s+\\*x509\\.Certificate\\b",
+     "assigned": "\\bx509\\.ParseCertificate\\s*\\("
+    },
+    {
+     "from": "github\\.com/(?:golang-jwt|dgrijalva)/jwt(?:/v\\d+)?",
+     "names": "Parse|ParseWithClaims",
+     "does": "reads a token and checks its signature with the key its key function returns",
+     "args": "^[^,]*,",
+     "unless": "SigningMethodHMAC|SigningMethodHS|\\bHS(?:256|384|512)\\b|\\[\\]byte\\(|(?i:secret)",
+     "with_args": true
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jwt",
+     "names": "Parse|ParseString|ParseReader|ParseRequest|ParseForm|ParseHeader",
+     "does": "reads a token and checks its signature with the key it is given",
+     "not_args": "WithVerify\\(\\s*false|jwa\\.HS\\d",
+     "unless": "\\bjwa\\.HS\\d",
+     "with_args": true
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jwt",
+     "names": "WithKeySet|WithKeyProvider",
+     "does": "gives the keys a token's signature is checked with"
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jwt",
+     "names": "Sign",
+     "does": "signs a token",
+     "not_args": "jwa\\.HS\\d",
+     "unless": "\\bjwa\\.HS\\d",
+     "with_args": true
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jws",
+     "names": "Sign",
+     "does": "signs with a private key",
+     "not_args": "jwa\\.HS\\d",
+     "unless": "\\bjwa\\.HS\\d",
+     "with_args": true
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jws",
+     "names": "Verify",
+     "does": "checks a signature with a public key",
+     "not_args": "jwa\\.HS\\d",
+     "unless": "\\bjwa\\.HS\\d",
+     "with_args": true
+    },
+    {
+     "from": "github\\.com/lestrrat-go/jwx(?:/v\\d+)?/jwk",
+     "names": "Parse|ParseString|ParseReader|ParseKey|ReadFile|Fetch",
+     "does": "reads JSON Web Keys",
+     "unless": "\\bjwa\\.HS\\d"
+    }
+   ]
+  },
+  {
+   "name": "JavaScript",
+   "suffixes": [
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".mts",
+    ".cts",
+    ".jsx",
+    ".tsx"
+   ],
+   "comment": "/",
+   "hints": [
+    "crypto",
+    "ssh2",
+    "forge",
+    "jose",
+    "jwks"
+   ],
+   "calls": [
+    {
+     "from": "(?:node:)?crypto",
+     "names": "sign",
+     "does": "signs with a private key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "verify",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "createSign",
+     "does": "signs with a private key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "createVerify",
+     "does": "checks a signature with a public key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "createPrivateKey",
+     "does": "loads a private key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "createPublicKey",
+     "does": "loads a public key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "diffieHellman",
+     "does": "agrees on a key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "encapsulate|decapsulate",
+     "does": "agrees on a key"
+    },
+    {
+     "from": "(?:node:)?crypto",
+     "names": "generateKeyPair|generateKeyPairSync",
+     "does": "generates a key pair"
+    },
+    {
+     "from": "(?:@[\\w.-]+/)?ssh2",
+     "names": "generateKeyPair|generateKeyPairSync",
+     "does": "generates a key pair",
+     "space": "utils",
+     "with_args": true
+    },
+    {
+     "from": "(?:@[\\w.-]+/)?ssh2",
+     "names": "parseKey",
+     "does": "loads a key",
+     "space": "utils"
+    },
+    {
+     "methods": "sign",
+     "does": "signs with a private key",
+     "assigned": "\\bparseKey\\s*\\(",
+     "needs": "(?:'|\\\")(?:@[\\w.-]+/)?ssh2(?:'|\\\")"
+    },
+    {
+     "methods": "verify",
+     "does": "checks a signature with a public key",
+     "assigned": "\\bparseKey\\s*\\(",
+     "needs": "(?:'|\\\")(?:@[\\w.-]+/)?ssh2(?:'|\\\")"
+    },
+    {
+     "methods": "sign",
+     "does": "signs a certificate or a request for one",
+     "assigned": "\\bcreate(?:Certificate|CertificationRequest)\\s*\\(",
+     "needs": "(?:'|\\\")node-forge(?:'|\\\")",
+     "file": [
+      [
+       "\\brsa\\s*\\.\\s*(?:generateKeyPair|createKeyPairGenerationState)\\b",
+       "RSA"
+      ]
+     ]
+    },
+    {
+     "from": "jose",
+     "names": "createRemoteJWKSet|createLocalJWKSet",
+     "does": "reads JSON Web Keys"
+    },
+    {
+     "from": "jwks-rsa",
+     "names": "|JwksClient",
+     "does": "reads JSON Web Keys"
+    }
+   ]
+  },
+  {
+   "name": "Python",
+   "suffixes": [
+    ".py"
+   ],
+   "comment": "#",
+   "hints": [
+    "load_",
+    "SigningKey",
+    "VerifyingKey",
+    "signing_key",
+    "privatekey",
+    "private_key",
+    "ngu",
+    "jwt",
+    "x509"
+   ],
+   "calls": [
+    {
+     "call": "\\.\\s*load_cert_chain\\s*\\(",
+     "does": "loads a certificate and its private key",
+     "needs": "\\bssl\\b"
+    },
+    {
+     "call": "(?<![\\w$])load_(?:pem|der|ssh)_private_key\\s*\\(",
+     "does": "loads a private key",
+     "needs": "\\bcryptography\\b"
+    },
+    {
+     "call": "(?<![\\w$])load_(?:pem|der|ssh)_public_key\\s*\\(",
+     "does": "loads a public key",
+     "needs": "\\bcryptography\\b"
+    },
+    {
+     "call": "(?<![\\w$])load_(?:key_and_certificates|pkcs12)\\s*\\(",
+     "does": "loads a certificate and its private key",
+     "needs": "\\bcryptography\\b"
+    },
+    {
+     "methods": "sign",
+     "does": "signs with a private key",
+     "assigned": "\\bload_(?:pem|der|ssh)_private_key\\s*\\(",
+     "needs": "\\bcryptography\\b"
+    },
+    {
+     "methods": "verify",
+     "does": "checks a signature with a public key",
+     "assigned": "\\bload_(?:pem|der|ssh)_public_key\\s*\\(",
+     "needs": "\\bcryptography\\b"
+    },
+    {
+     "call": "\\bcrypto\\s*\\.\\s*load_privatekey\\s*\\(",
+     "does": "loads a private key",
+     "needs": "\\bOpenSSL\\b"
+    },
+    {
+     "call": "\\bcrypto\\s*\\.\\s*load_publickey\\s*\\(",
+     "does": "loads a public key",
+     "needs": "\\bOpenSSL\\b"
+    },
+    {
+     "call": "\\.\\s*use_privatekey(?:_file)?\\s*\\(",
+     "does": "gives TLS a private key",
+     "needs": "\\bOpenSSL\\b"
+    },
+    {
+     "call": "\\.\\s*get_signing_keys?(?:_from_jwt)?\\s*\\(",
+     "does": "reads JSON Web Keys",
+     "needs": "\\bPyJWKClient\\b"
+    },
+    {
+     "call": "\\bngu\\s*\\.\\s*secp256k1\\s*\\.\\s*keypair\\s*\\(",
+     "does": "generates a key pair",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA"
+     ],
+     "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
+    },
+    {
+     "call": "\\bngu\\s*\\.\\s*secp256k1\\s*\\.\\s*sign\\s*\\(",
+     "does": "signs with a private key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA"
+     ],
+     "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
+    },
+    {
+     "call": "\\bngu\\s*\\.\\s*secp256k1\\s*\\.\\s*sign_schnorr\\s*\\(",
+     "does": "signs with a private key",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ],
+     "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
+    },
+    {
+     "call": "\\bngu\\s*\\.\\s*secp256k1\\s*\\.\\s*verify_schnorr\\s*\\(",
+     "does": "checks a signature with a public key",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ],
+     "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
+    },
+    {
+     "call": "\\.\\s*ecdh_multiply\\s*\\(",
+     "does": "agrees on a key",
+     "family": "ECDH",
+     "takes": [
+      "ECDH"
+     ],
+     "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
+    },
+    {
+     "call": "\\bSigningKey\\s*\\.\\s*from_(?:secret_exponent|string|pem|der)\\s*\\(",
+     "does": "loads a private key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ],
+     "needs": "(?m)^[ \\t]*(?:from[ \\t]+ecdsa(?:\\.\\w+)?[ \\t]+import\\b|import[ \\t]+ecdsa\\b)",
+     "unless": "\\bEd(?:25519|448)\\b"
+    },
+    {
+     "call": "\\bVerifyingKey\\s*\\.\\s*from_(?:public_point|string|pem|der|public_key_recovery(?:_with_digest)?)\\s*\\(",
+     "does": "loads a public key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ],
+     "needs": "(?m)^[ \\t]*(?:from[ \\t]+ecdsa(?:\\.\\w+)?[ \\t]+import\\b|import[ \\t]+ecdsa\\b)",
+     "unless": "\\bEd(?:25519|448)\\b"
+    }
+   ]
+  },
+  {
+   "name": "C#",
+   "suffixes": [
+    ".cs"
+   ],
+   "comment": "/",
+   "hints": [
+    "PrivateKey",
+    "PublicKey",
+    "Utilities",
+    "Asn1SignatureFactory",
+    "CreateFrom",
+    "X509Certificate"
+   ],
+   "calls": [
+    {
+     "call": "\\.\\s*GetRSAPrivateKey\\s*\\(",
+     "does": "takes a certificate's private key",
+     "family": "RSA",
+     "takes": [
+      "RSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetRSAPublicKey\\s*\\(",
+     "does": "takes a certificate's public key",
+     "family": "RSA",
+     "takes": [
+      "RSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetECDsaPrivateKey\\s*\\(",
+     "does": "takes a certificate's private key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetECDsaPublicKey\\s*\\(",
+     "does": "takes a certificate's public key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetECDiffieHellmanPrivateKey\\s*\\(",
+     "does": "takes a certificate's private key",
+     "family": "ECDH",
+     "takes": [
+      "ECDH"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetECDiffieHellmanPublicKey\\s*\\(",
+     "does": "takes a certificate's public key",
+     "family": "ECDH",
+     "takes": [
+      "ECDH"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetDSAPrivateKey\\s*\\(",
+     "does": "takes a certificate's private key",
+     "family": "DSA",
+     "takes": [
+      "DSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\.\\s*GetDSAPublicKey\\s*\\(",
+     "does": "takes a certificate's public key",
+     "family": "DSA",
+     "takes": [
+      "DSA"
+     ],
+     "args": "^\\s*$",
+     "needs": "\\bX509Certificates\\b|\\bX509Certificate2\\b|\\bcert\\w*\\b|\\bCert\\w*\\b"
+    },
+    {
+     "call": "\\bCipherUtilities\\s*\\.\\s*GetCipher\\s*\\(",
+     "does": "makes a cipher that encrypts or decrypts with a key",
+     "family": "RSA",
+     "args": "^\\s*\\\"RSA(?:/[^\\\"]*)?\\\"",
+     "takes": [
+      "RSA"
+     ]
+    },
+    {
+     "call": "\\bSignerUtilities\\s*\\.\\s*GetSigner\\s*\\(",
+     "does": "makes a signer",
+     "with_args": true
+    },
+    {
+     "call": "\\bnew\\s+Asn1SignatureFactory\\s*\\(",
+     "does": "signs a certificate or a request for one",
+     "with_args": true
+    },
+    {
+     "call": "\\bPrivateKeyFactory\\s*\\.\\s*(?:CreateKey|DecryptKey)\\s*\\(",
+     "does": "loads a private key",
+     "needs": "\\bBouncyCastle\\b"
+    },
+    {
+     "call": "\\bPublicKeyFactory\\s*\\.\\s*CreateKey\\s*\\(",
+     "does": "loads a public key",
+     "needs": "\\bBouncyCastle\\b"
+    },
+    {
+     "call": "\\bX509Certificate2\\s*\\.\\s*CreateFrom(?:Encrypted)?Pem(?:File)?\\s*\\(",
+     "does": "loads a certificate and its private key",
+     "args": "^[^,]+,"
+    },
+    {
+     "call": "\\bX509CertificateLoader\\s*\\.\\s*LoadPkcs12(?:Collection)?(?:FromFile)?\\s*\\(",
+     "does": "loads a certificate and its private key"
+    }
+   ]
+  },
+  {
+   "name": "Ruby's openssl",
+   "suffixes": [
+    ".rb",
+    ".rake"
+   ],
+   "comment": "#",
+   "hints": [
+    "OpenSSL"
+   ],
+   "calls": [
+    {
+     "call": "\\bOpenSSL::PKey\\s*\\.\\s*read\\b\\s*\\(?",
+     "does": "loads a key"
+    },
+    {
+     "call": "\\bOpenSSL::PKey\\s*\\.\\s*generate_key\\s*\\(",
+     "does": "generates a key pair",
+     "args": "^\\s*@?[a-z]\\w*\\s*$",
+     "beside_others": true
+    },
+    {
+     "methods": "sign|sign_raw",
+     "does": "signs with a private key",
+     "assigned": "\\bOpenSSL::PKey\\s*\\.\\s*(?:read|generate_key)\\b"
+    },
+    {
+     "methods": "verify|verify_raw",
+     "does": "checks a signature with a public key",
+     "assigned": "\\bOpenSSL::PKey\\s*\\.\\s*(?:read|generate_key)\\b"
+    },
+    {
+     "methods": "derive",
+     "does": "agrees on a key",
+     "assigned": "\\bOpenSSL::PKey\\s*\\.\\s*(?:read|generate_key)\\b"
+    },
+    {
+     "methods": "encrypt",
+     "does": "encrypts with a public key",
+     "assigned": "\\bOpenSSL::PKey\\s*\\.\\s*(?:read|generate_key)\\b"
+    },
+    {
+     "methods": "decrypt",
+     "does": "decrypts with a private key",
+     "assigned": "\\bOpenSSL::PKey\\s*\\.\\s*(?:read|generate_key)\\b"
+    },
+    {
+     "methods": "sign",
+     "does": "signs a certificate or a request for one",
+     "assigned": "\\bOpenSSL::X509::(?:Certificate|Request|CRL)\\s*\\.\\s*new\\b"
+    },
+    {
+     "methods": "verify",
+     "does": "checks a certificate's signature with a public key",
+     "assigned": "\\bOpenSSL::X509::(?:Certificate|Request|CRL)\\s*\\.\\s*new\\b"
+    }
+   ]
+  },
+  {
+   "name": "Swift",
+   "suffixes": [
+    ".swift"
+   ],
+   "comment": "/",
+   "hints": [
+    "SecKey",
+    "CryptoKit",
+    "import Crypto"
+   ],
+   "calls": [
+    {
+     "call": "(?<![\\w.$])SecKeyCreateSignature\\s*\\(",
+     "does": "signs with a private key",
+     "with_args": true,
+     "beside": [
+      [
+       "\\.\\s*rsa(?:Signature|Encryption)|kSecKeyAlgorithmRSA",
+       "RSA"
+      ],
+      [
+       "\\.\\s*ecdsaSignature|kSecKeyAlgorithmECDSA",
+       "ECDSA"
+      ],
+      [
+       "\\.\\s*ecdhKeyExchange|kSecKeyAlgorithmECDH",
+       "ECDH"
+      ]
+     ]
+    },
+    {
+     "call": "(?<![\\w.$])SecKeyVerifySignature\\s*\\(",
+     "does": "checks a signature with a public key",
+     "with_args": true,
+     "beside": [
+      [
+       "\\.\\s*rsa(?:Signature|Encryption)|kSecKeyAlgorithmRSA",
+       "RSA"
+      ],
+      [
+       "\\.\\s*ecdsaSignature|kSecKeyAlgorithmECDSA",
+       "ECDSA"
+      ],
+      [
+       "\\.\\s*ecdhKeyExchange|kSecKeyAlgorithmECDH",
+       "ECDH"
+      ]
+     ]
+    },
+    {
+     "call": "(?<![\\w.$])SecKeyCopyKeyExchangeResult\\s*\\(",
+     "does": "agrees on a key",
+     "with_args": true,
+     "beside": [
+      [
+       "\\.\\s*rsa(?:Signature|Encryption)|kSecKeyAlgorithmRSA",
+       "RSA"
+      ],
+      [
+       "\\.\\s*ecdsaSignature|kSecKeyAlgorithmECDSA",
+       "ECDSA"
+      ],
+      [
+       "\\.\\s*ecdhKeyExchange|kSecKeyAlgorithmECDH",
+       "ECDH"
+      ]
+     ]
+    },
+    {
+     "call": "(?<![\\w.$])SecKeyCreateEncryptedData\\s*\\(",
+     "does": "encrypts with a public key",
+     "with_args": true,
+     "beside": [
+      [
+       "\\.\\s*rsa(?:Signature|Encryption)|kSecKeyAlgorithmRSA",
+       "RSA"
+      ],
+      [
+       "\\.\\s*ecdsaSignature|kSecKeyAlgorithmECDSA",
+       "ECDSA"
+      ],
+      [
+       "\\.\\s*ecdhKeyExchange|kSecKeyAlgorithmECDH",
+       "ECDH"
+      ]
+     ]
+    },
+    {
+     "call": "(?<![\\w.$])SecKeyCreateDecryptedData\\s*\\(",
+     "does": "decrypts with a private key",
+     "with_args": true,
+     "beside": [
+      [
+       "\\.\\s*rsa(?:Signature|Encryption)|kSecKeyAlgorithmRSA",
+       "RSA"
+      ],
+      [
+       "\\.\\s*ecdsaSignature|kSecKeyAlgorithmECDSA",
+       "ECDSA"
+      ],
+      [
+       "\\.\\s*ecdhKeyExchange|kSecKeyAlgorithmECDH",
+       "ECDH"
+      ]
+     ]
+    },
+    {
+     "call": "\\.\\s*signature\\s*\\(",
+     "does": "signs with a private key",
+     "args": "^\\s*for\\s*:",
+     "needs": "(?m)^[ \\t]*(?:@\\w+[ \\t]+)?import[ \\t]+(?:CryptoKit|Crypto)\\b",
+     "file": [
+      [
+       "\\bCurve25519\\s*\\.\\s*Signing\\b",
+       "Ed25519"
+      ],
+      [
+       "\\bP(?:256|384|521)\\s*\\.\\s*Signing\\b",
+       "ECDSA"
+      ],
+      [
+       "\\bMLDSA(?:65|87)\\b",
+       "ML-DSA"
+      ]
+     ]
+    },
+    {
+     "call": "\\.\\s*isValidSignature\\s*\\(",
+     "does": "checks a signature with a public key",
+     "args": "",
+     "needs": "(?m)^[ \\t]*(?:@\\w+[ \\t]+)?import[ \\t]+(?:CryptoKit|Crypto)\\b",
+     "file": [
+      [
+       "\\bCurve25519\\s*\\.\\s*Signing\\b",
+       "Ed25519"
+      ],
+      [
+       "\\bP(?:256|384|521)\\s*\\.\\s*Signing\\b",
+       "ECDSA"
+      ],
+      [
+       "\\bMLDSA(?:65|87)\\b",
+       "ML-DSA"
+      ]
+     ]
+    },
+    {
+     "call": "\\.\\s*sharedSecretFromKeyAgreement\\s*\\(",
+     "does": "agrees on a key",
+     "args": "^\\s*with\\s*:",
+     "needs": "(?m)^[ \\t]*(?:@\\w+[ \\t]+)?import[ \\t]+(?:CryptoKit|Crypto)\\b",
+     "file": [
+      [
+       "\\bCurve25519\\s*\\.\\s*KeyAgreement\\b",
+       "X25519"
+      ],
+      [
+       "\\bP(?:256|384|521)\\s*\\.\\s*KeyAgreement\\b",
+       "ECDH"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rust",
+   "suffixes": [
+    ".rs"
+   ],
+   "comment": "/",
+   "hints": [
+    "rcgen",
+    "frost",
+    "openssl",
+    "from_pem"
+   ],
+   "calls": [
+    {
+     "from": "rcgen",
+     "names": "generate_simple_self_signed",
+     "does": "generates a key pair and signs a certificate with it"
+    },
+    {
+     "from": "rcgen",
+     "names": "KeyPair::generate",
+     "does": "generates a key pair",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA"
+     ]
+    },
+    {
+     "from": "rcgen",
+     "names": "KeyPair::generate_for",
+     "does": "generates a key pair",
+     "with_args": true
+    },
+    {
+     "from": "rcgen",
+     "names": "KeyPair::from_pem|KeyPair::from_der|KeyPair::from_pkcs8_pem_and_sign_algo|KeyPair::from_pem_and_sign_algo",
+     "does": "loads a private key"
+    },
+    {
+     "from": "frost_ed25519",
+     "names": "keys::generate_with_dealer|keys::split|keys::dkg::part1|keys::dkg::part2|keys::dkg::part3",
+     "does": "generates a key pair in shares",
+     "family": "Ed25519",
+     "takes": [
+      "Ed25519"
+     ]
+    },
+    {
+     "from": "frost_ed448",
+     "names": "keys::generate_with_dealer|keys::split|keys::dkg::part1|keys::dkg::part2|keys::dkg::part3",
+     "does": "generates a key pair in shares",
+     "family": "Ed448",
+     "takes": [
+      "Ed448"
+     ]
+    },
+    {
+     "from": "frost_secp256k1(?:_tr)?",
+     "names": "keys::generate_with_dealer|keys::split|keys::dkg::part1|keys::dkg::part2|keys::dkg::part3",
+     "does": "generates a key pair in shares",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "from": "frost_p256",
+     "names": "keys::generate_with_dealer|keys::split|keys::dkg::part1|keys::dkg::part2|keys::dkg::part3",
+     "does": "generates a key pair in shares",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "from": "frost_ristretto255",
+     "names": "keys::generate_with_dealer|keys::split|keys::dkg::part1|keys::dkg::part2|keys::dkg::part3",
+     "does": "generates a key pair in shares",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "from": "frost_ed25519",
+     "names": "round1::commit|round2::sign|aggregate",
+     "does": "signs with a share of a private key",
+     "family": "Ed25519",
+     "takes": [
+      "Ed25519"
+     ]
+    },
+    {
+     "from": "frost_ed448",
+     "names": "round1::commit|round2::sign|aggregate",
+     "does": "signs with a share of a private key",
+     "family": "Ed448",
+     "takes": [
+      "Ed448"
+     ]
+    },
+    {
+     "from": "frost_secp256k1(?:_tr)?",
+     "names": "round1::commit|round2::sign|aggregate",
+     "does": "signs with a share of a private key",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "from": "frost_p256",
+     "names": "round1::commit|round2::sign|aggregate",
+     "does": "signs with a share of a private key",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "from": "frost_ristretto255",
+     "names": "round1::commit|round2::sign|aggregate",
+     "does": "signs with a share of a private key",
+     "family": "Schnorr",
+     "takes": [
+      "Schnorr"
+     ]
+    },
+    {
+     "call": "\\bPKey::private_key_from_(?:pem|der|pkcs8)(?:_passphrase|_callback)?\\s*\\(",
+     "does": "loads a private key",
+     "needs": "\\bopenssl\\b"
+    },
+    {
+     "call": "\\bPKey::public_key_from_(?:pem|der)\\s*\\(",
+     "does": "loads a public key",
+     "needs": "\\bopenssl\\b"
+    },
+    {
+     "call": "\\bSigner::new\\s*\\(\\s*(?=MessageDigest\\b)",
+     "does": "signs with a private key",
+     "needs": "\\bopenssl\\b",
+     "unless": "\\bPKey::hmac\\b"
+    },
+    {
+     "call": "\\bVerifier::new\\s*\\(\\s*(?=MessageDigest\\b)",
+     "does": "checks a signature with a public key",
+     "needs": "\\bopenssl\\b"
+    },
+    {
+     "call": "\\bDeriver::new\\s*\\(",
+     "does": "agrees on a key",
+     "needs": "\\bopenssl\\b"
+    },
+    {
+     "call": "\\bPrivateKeyDer::from_pem_(?:file|slice)\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "\\brustls_pemfile::(?:private_key|pkcs8_private_keys)\\s*\\(",
+     "does": "loads a private key"
+    }
+   ]
+  },
+  {
+   "name": "Java",
+   "suffixes": [
+    ".java",
+    ".kt",
+    ".kts"
+   ],
+   "comment": "/",
+   "hints": [
+    "loadPrivateKey",
+    "NimbusJwtDecoder",
+    "JWKSet",
+    "SslContextBuilder"
+   ],
+   "calls": [
+    {
+     "call": "(?<![\\w$])loadPrivateKey(?:FromPath|FromString)?\\s*\\(",
+     "does": "loads a private key"
+    },
+    {
+     "call": "\\bSslContextBuilder\\s*\\.\\s*forServer\\s*\\(",
+     "does": "loads a certificate and its private key"
+    },
+    {
+     "call": "\\bNimbusJwtDecoder\\s*\\.\\s*with(?:JwkSetUri|IssuerLocation)\\s*\\(",
+     "does": "reads JSON Web Keys and checks tokens with them"
+    },
+    {
+     "call": "\\bJWKSet\\s*\\.\\s*(?:load|parse)\\s*\\(",
+     "does": "reads JSON Web Keys"
+    }
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "key": "(?:(?:proxy|grpc|uwsgi)_)?ssl_certificate_key",
+   "what": "nginx's"
+  },
+  {
+   "key": "SSLCertificateKeyFile|SSLProxyMachineCertificateFile",
+   "what": "Apache's"
+  },
+  {
+   "key": "smtpd?_tls_key_file",
+   "what": "Postfix's"
+  }
+ ],
+ "public_key": [
+  "RSA",
+  "DSA",
+  "EC",
+  "ECDSA",
+  "ECDH",
+  "DH",
+  "EdDSA",
+  "Ed25519",
+  "Ed448",
+  "X25519",
+  "X448",
+  "Schnorr",
+  "ECIES",
+  "ElGamal",
+  "SM2",
+  "GOST",
+  "ML-KEM",
+  "Kyber",
+  "ML-DSA",
+  "Dilithium",
+  "SLH-DSA",
+  "SPHINCS+",
+  "Falcon",
+  "FN-DSA",
+  "BLS",
+  "MQV",
+  "ECMQV"
+ ]
+}

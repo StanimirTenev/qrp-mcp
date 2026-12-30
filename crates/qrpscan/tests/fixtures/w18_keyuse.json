@@ -1,0 +1,838 @@
+{
+ "files": {
+  "twins/c_definition/a.c": "int\nEVP_PKEY_derive(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *n)\n{\n  return 0;\n}\n",
+  "twins/c_dh_auto_off/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_set_dh_auto(ctx, 0);\n  return 1;\n}\n",
+  "twins/c_hkdf/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\nvoid g(void) { x = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, NULL); }\nint f(void) {\n  EVP_PKEY_derive(x, o, &n);\n  return 1;\n}\n",
+  "twins/c_hmac/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\nEVP_PKEY *g(void) { return EVP_PKEY_new_mac_key(EVP_PKEY_HMAC, NULL, b, n); }\nint f(void) {\n  EVP_DigestSignInit(m, NULL, EVP_sha256(), NULL, k);\n  return 1;\n}\n",
+  "twins/c_length/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  EVP_DigestSign(m, NULL, &n, d, l);\n  return 1;\n}\n",
+  "twins/c_prototype/a.h": "int EVP_DigestSign(EVP_MD_CTX *ctx, unsigned char *sig, size_t *len,\n                   const unsigned char *tbs, size_t n);\n",
+  "twins/c_write/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  PEM_write_bio_PrivateKey(b, k, NULL, NULL, 0, NULL, NULL);\n  return 1;\n}\n",
+  "twins/cs_aes/A.cs": "using Org.BouncyCastle.Security;\nclass A {\n  void F() {\n    var x = CipherUtilities.GetCipher(\"AES/CBC/PKCS7Padding\");\n  }\n}\n",
+  "twins/go_big/a.go": "package a\n\nimport (\n\t\"math/big\"\n)\n\nfunc f(k *Key) int {\n\treturn k.D.Sign()\n}\n",
+  "twins/go_jwt_hmac/a.go": "package a\n\nimport (\n\t\"github.com/golang-jwt/jwt/v5\"\n)\n\nfunc f(b []byte) {\n\tt, err := jwt.Parse(raw, func(t *jwt.Token) (any, error) {\n\t\tif _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {\n\t\t\treturn nil, errAlg\n\t\t}\n\t\treturn key, nil\n\t})\n}\n",
+  "twins/go_jwt_secret/a.go": "package a\n\nimport (\n\t\"github.com/golang-jwt/jwt/v5\"\n)\n\nfunc f(b []byte) {\n\tt, err := jwt.Parse(raw, func(t *jwt.Token) (any, error) { return []byte(conf.Key), nil })\n}\n",
+  "twins/go_jwx_unverified/a.go": "package a\n\nimport (\n\t\"github.com/lestrrat-go/jwx/v3/jwt\"\n)\n\nfunc f(b []byte) {\n\tt, err := jwt.Parse(b, jwt.WithVerify(false))\n}\n",
+  "twins/go_other_tls/a.go": "package a\n\nimport (\n\t\"example.com/shop/tls\"\n)\n\nfunc f(b []byte) {\n\tc, err := tls.LoadX509KeyPair(cert, key)\n}\n",
+  "twins/go_own_jwk/a.go": "package a\n\nimport (\n\t\"example.com/shop/jwk\"\n)\n\nfunc f(b []byte) {\n\ts, err := jwk.Parse(b)\n}\n",
+  "twins/go_request_signer/a.go": "package a\n\nimport (\n\tv4 \"github.com/aws/aws-sdk-go/aws/signer/v4\"\n)\n\nfunc f(b []byte) {\n\ts := v4.NewSigner(creds)\n\ts.Sign(req, body, name, region, now)\n}\n",
+  "twins/js_document/a.js": "const { utils } = require('ssh2');\nconst key = form.parse(data);\nkey.sign(blob);\n",
+  "twins/js_key_name/a.js": "import { parseKey } from './keyboard';\nconst key = parseKey(e);\n",
+  "twins/nginx_certificate/site.conf": "server {\n  listen 443 ssl;\n  ssl_certificate /etc/a.crt;\n}\n",
+  "twins/nginx_comment/site.conf": "server {\n  listen 80;\n  # ssl_certificate_key /etc/a.key;\n}\n",
+  "twins/node_hash/a.js": "const crypto = require('crypto');\nconst s = crypto.createHash('sha256').update(d).digest();\n",
+  "twins/node_own/a.js": "const crypto = require('./crypto');\nconst s = crypto.sign(data, key);\n",
+  "twins/php_comment/a.php": "<?php\nfunction f($d, $k) {\n    // openssl_sign($d, $s, $k);\n}\n",
+  "twins/php_exists/a.php": "<?php\nfunction f($d, $k) {\n    if (!function_exists('openssl_sign')) { return; }\n}\n",
+  "twins/php_free/a.php": "<?php\nfunction f($d, $k) {\n    openssl_pkey_free($k);\n}\n",
+  "twins/php_method/a.php": "<?php\nfunction f($d, $k) {\n    $this->openssl_sign($d);\n}\n",
+  "twins/php_own/a.php": "<?php\nnamespace A;\nfunction openssl_sign($d, $s) {\n    return 1;\n}\n",
+  "twins/php_string/a.php": "<?php\nfunction f($d, $k) {\n    log('openssl_sign($d) failed');\n}\n",
+  "twins/php_symmetric/a.php": "<?php\nfunction f($d, $k) {\n    openssl_encrypt($d, 'aes-256-gcm', $k);\n}\n",
+  "twins/py_def/a.py": "import ssl\n\nclass A:\n    def load_cert_chain(self, a):\n        pass\n",
+  "twins/py_other/a.py": "def f(petition, name):\n    return petition.sign(name)\n",
+  "twins/rb_other/a.rb": "require 'openssl'\ndoc = Document.read(path)\ndoc.sign(user)\n",
+  "twins/rs_own/a.rs": "use crate::keys::KeyPair;\nfn f() {\n    let k = KeyPair::generate()?;\n}\n",
+  "twins/swift_own/a.swift": "import Foundation\nfunc f() {\n  let s = page.signature(for: user)\n}\n",
+  "uses/c_derive/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  EVP_PKEY_derive(x, o, &n);\n  return 1;\n}\n",
+  "uses/c_dh_auto/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_set_dh_auto(ctx, 1);\n  return 1;\n}\n",
+  "uses/c_digest_init/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  EVP_DigestSignInit(m, NULL, EVP_sha256(), NULL, k);\n  return 1;\n}\n",
+  "uses/c_digest_sign/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  if (EVP_DigestSign(m, s, &n, d, l) != 1) return 0;\n  return 1;\n}\n",
+  "uses/c_digest_verify/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  return EVP_DigestVerifyFinal(m, s, n);\n  return 1;\n}\n",
+  "uses/c_ecdh_auto/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_set_ecdh_auto(ctx, 1);\n  return 1;\n}\n",
+  "uses/c_groups/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_set1_groups(ctx, groups, n);\n  return 1;\n}\n",
+  "uses/c_keygen/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  EVP_PKEY_keygen(x, &k);\n  return 1;\n}\n",
+  "uses/c_pem/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  k = PEM_read_PrivateKey(fp, NULL, NULL, NULL);\n  return 1;\n}\n",
+  "uses/c_tls_file/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_use_PrivateKey_file(ctx, path, SSL_FILETYPE_PEM);\n  return 1;\n}\n",
+  "uses/c_uecc/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  int ok = uECC_make_key(pub, priv, uECC_secp256r1());\n  return 1;\n}\n",
+  "uses/cs_cert_key/A.cs": "using System.Security.Cryptography.X509Certificates;\nclass A {\n  void F(X509Certificate2 cert) {\n    var k = cert.GetRSAPrivateKey();\n  }\n}\n",
+  "uses/cs_cipher/A.cs": "using Org.BouncyCastle.Security;\nclass A {\n  void F() {\n    var x = CipherUtilities.GetCipher(\"RSA/None/PKCS1Padding\");\n  }\n}\n",
+  "uses/cs_factory/A.cs": "using Org.BouncyCastle.Crypto.Operators;\nclass A {\n  object F(string alg) {\n    return new Asn1SignatureFactory(alg, key);\n  }\n}\n",
+  "uses/cs_signer/A.cs": "using Org.BouncyCastle.Security;\nclass A {\n  object F(string alg) {\n    return SignerUtilities.GetSigner(alg);\n  }\n}\n",
+  "uses/forge_cert/a.js": "const forge = require('node-forge');\nconst cert = forge.pki.createCertificate();\ncert.sign(keys.privateKey, md);\n",
+  "uses/forge_cert_rsa/a.js": "const forge = require('node-forge');\nconst keys = forge.pki.rsa.generateKeyPair(2048);\nconst cert = forge.pki.createCertificate();\ncert.sign(keys.privateKey, md);\n",
+  "uses/go_jwa/a.go": "package a\n\nimport (\n\t\"github.com/lestrrat-go/jwx/v3/jwt\"\n\t\"github.com/lestrrat-go/jwx/v3/jwa\"\n)\n\nfunc f(b []byte) {\n\tb, err := jwt.Sign(t, jwt.WithKey(jwa.ES384(), key))\n}\n",
+  "uses/go_jwk/a.go": "package a\n\nimport (\n\t\"github.com/lestrrat-go/jwx/v3/jwk\"\n)\n\nfunc f(b []byte) {\n\ts, err := jwk.Parse(b)\n}\n",
+  "uses/go_jwt/a.go": "package a\n\nimport (\n\t\"github.com/golang-jwt/jwt/v5\"\n)\n\nfunc f(b []byte) {\n\tt, err := jwt.Parse(raw, keys.Find)\n}\n",
+  "uses/go_jwx/a.go": "package a\n\nimport (\n\t\"github.com/lestrrat-go/jwx/v3/jwt\"\n)\n\nfunc f(b []byte) {\n\tt, err := jwt.ParseString(raw, opts...)\n}\n",
+  "uses/go_jwx_set/a.go": "package a\n\nimport (\n\t\"github.com/lestrrat-go/jwx/v3/jwt\"\n)\n\nfunc f(b []byte) {\n\to := jwt.WithKeySet(set)\n}\n",
+  "uses/go_pair/a.go": "package a\n\nimport (\n\t\"crypto/tls\"\n)\n\nfunc f(b []byte) {\n\tc, err := tls.LoadX509KeyPair(cert, key)\n}\n",
+  "uses/go_pair_alias/a.go": "package a\n\nimport (\n\tstls \"crypto/tls\"\n)\n\nfunc f(b []byte) {\n\tc, err := stls.LoadX509KeyPair(cert, key)\n}\n",
+  "uses/go_pkcs8/a.go": "package a\n\nimport (\n\t\"crypto/x509\"\n)\n\nfunc f(b []byte) {\n\tk, err := x509.ParsePKCS8PrivateKey(b)\n}\n",
+  "uses/go_signer/a.go": "package a\n\nimport (\n\t\"crypto\"\n\t\"crypto/rand\"\n)\n\nfunc f(s crypto.Signer, b []byte) ([]byte, error) {\n\treturn s.Sign(rand.Reader, b, crypto.SHA256)\n}\n",
+  "uses/go_signer_asserted/a.go": "package a\n\nimport (\n\t\"crypto\"\n)\n\nfunc f(k any, b []byte) {\n\ts, ok := k.(crypto.Signer)\n\tsig, err := s.Sign(r, b, crypto.SHA256)\n}\n",
+  "uses/go_signer_field/a.go": "package a\n\nimport (\n\t\"crypto\"\n\t\"crypto/rand\"\n)\n\ntype T struct {\n\tkey crypto.Signer\n}\n\nfunc (t *T) f(b []byte) ([]byte, error) {\n\treturn t.key.Sign(rand.Reader, b, crypto.SHA256)\n}\n",
+  "uses/java_load/A.java": "class A {\n  Object f(String p) {\n    return PemUtil.loadPrivateKey(p);\n  }\n}\n",
+  "uses/nginx/site.conf": "server {\n  listen 443 ssl;\n  ssl_certificate /etc/a.crt;\n  ssl_certificate_key /etc/a.key;\n}\n",
+  "uses/node_create/a.js": "import crypto from 'crypto';\nconst s = crypto.createSign('SHA256').update(d).sign(key);\n",
+  "uses/node_generate/a.js": "const { generateKeyPairSync } = require('crypto');\nexport const f = (kind) => generateKeyPairSync(kind);\n",
+  "uses/node_load/a.js": "const { createPrivateKey } = require('crypto');\nconst k = createPrivateKey(fs.readFileSync(path));\n",
+  "uses/node_named/a.ts": "import { verify as check, createHash } from 'node:crypto';\nexport const ok = check('sha256', data, key, sig);\n",
+  "uses/node_sign/a.js": "const crypto = require('crypto');\nconst s = crypto.sign(null, data, key);\n",
+  "uses/php_decrypt/a.php": "<?php\nfunction f($d, $k) {\n    openssl_private_decrypt($d, $o, $k, OPENSSL_PKCS1_PADDING);\n}\n",
+  "uses/php_derive/a.php": "<?php\nfunction f($d, $k) {\n    $z = openssl_pkey_derive($d, $k, 32);\n}\n",
+  "uses/php_encrypt_default/a.php": "<?php\nfunction f($d, $k) {\n    openssl_public_encrypt(pack($d, 1), $e, $k);\n}\n",
+  "uses/php_encrypt_oaep/a.php": "<?php\nfunction f($d, $k) {\n    openssl_public_encrypt($d, $e, $k, OPENSSL_PKCS1_OAEP_PADDING);\n}\n",
+  "uses/php_encrypt_variable/a.php": "<?php\nfunction f($d, $k) {\n    openssl_public_encrypt($d, $e, $k, $padding);\n}\n",
+  "uses/php_lines/a.php": "<?php\nfunction f($d, $k) {\n    $ok = openssl_sign(\n        $d,\n        $s,\n        $k,\n        OPENSSL_ALGO_SHA256\n    );\n}\n",
+  "uses/php_load/a.php": "<?php\nfunction f($d, $k) {\n    $k = openssl_pkey_get_private(file_get_contents($d));\n}\n",
+  "uses/php_seal/a.php": "<?php\nfunction f($d, $k) {\n    openssl_seal($d, $o, $keys, [$k], 'aes-256-cbc', $iv);\n}\n",
+  "uses/php_sign/a.php": "<?php\nfunction f($d, $k) {\n    openssl_sign($d, $s, $k, OPENSSL_ALGO_SHA256);\n}\n",
+  "uses/php_sign_root/a.php": "<?php\nfunction f($d, $k) {\n    return \\openssl_sign($d, $s, $k);\n}\n",
+  "uses/php_sign_sha1/a.php": "<?php\nfunction f($d, $k) {\n    openssl_sign($d, $s, load($k), OPENSSL_ALGO_SHA1);\n}\n",
+  "uses/php_verify/a.php": "<?php\nfunction f($d, $k) {\n    if (1 !== openssl_verify($d, base64_decode($s), $k, OPENSSL_ALGO_SHA256)) { return; }\n}\n",
+  "uses/py_chain/a.py": "import ssl\n\nctx = ssl.create_default_context()\nctx.load_cert_chain(cert, key)\n",
+  "uses/py_ecdsa/a.py": "from ecdsa import SigningKey, NIST256p\n\nkey = SigningKey.from_secret_exponent(n, NIST256p)\n",
+  "uses/py_ngu/a.py": "import ngu\n\ndef f(k, d):\n    return ngu.secp256k1.sign(k, d, 0)\n",
+  "uses/py_sign/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_private_key\n\nkey = load_pem_private_key(data, None)\nsig = key.sign(data)\n",
+  "uses/rb_generate/a.rb": "require 'openssl'\nk = OpenSSL::PKey.generate_key(params)\n",
+  "uses/rb_sign/a.rb": "require 'openssl'\nkey = OpenSSL::PKey.read(File.read(path))\nsig = key.sign(digest, data)\n",
+  "uses/rs_frost/a.rs": "use frost_ed25519 as frost;\nfn f() {\n    let (a, b) = frost::keys::dkg::part1(id, 3, 2, rng)?;\n}\n",
+  "uses/rs_rcgen/a.rs": "fn f() {\n    let c = rcgen::generate_simple_self_signed(names)?;\n}\n",
+  "uses/rs_rcgen_pair/a.rs": "use rcgen::{CertificateParams, KeyPair};\nfn f() {\n    let k = KeyPair::generate()?;\n}\n",
+  "uses/ssh2_fork/a.js": "const { utils } = require('@shop/ssh2');\nconst k = utils.generateKeyPairSync('ed25519');\n",
+  "uses/ssh2_key/a.js": "const { utils } = require('ssh2');\nconst key = utils.parseKey(data);\nconst s = key.sign(blob);\n",
+  "uses/ssh2_nested/a.js": "const { Client, utils: { parseKey } } = require('ssh2');\nconst key = parseKey(data);\n",
+  "uses/ssh2_type/a.js": "const { utils } = require('ssh2');\nutils.generateKeyPair(type, opts, done);\n",
+  "uses/swift_agree/a.swift": "import Security\nfunc f(k: SecKey) {\n  let s = SecKeyCopyKeyExchangeResult(k, algorithm, p, q, &error)\n}\n",
+  "uses/swift_kit/a.swift": "import CryptoKit\nfunc f(s: Data, m: Data) throws -> Data {\n  let key = try Curve25519.Signing.PrivateKey(rawRepresentation: s)\n  return try key.signature(for: m)\n}\n",
+  "uses/swift_sign/a.swift": "import Security\nfunc f(k: SecKey, d: CFData) {\n  let s = SecKeyCreateSignature(k, algorithm, d, &error)\n}\n"
+ },
+ "rows": {
+  "twins/c_definition/a.c": [],
+  "twins/c_dh_auto_off/a.c": [
+   [
+    5,
+    "DH",
+    "DH named as a component of SSL_CTX_set_dh_auto",
+    "call",
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/c_hkdf/a.c": [],
+  "twins/c_hmac/a.c": [],
+  "twins/c_length/a.c": [],
+  "twins/c_prototype/a.h": [],
+  "twins/c_write/a.c": [],
+  "twins/cs_aes/A.cs": [],
+  "twins/go_big/a.go": [],
+  "twins/go_jwt_hmac/a.go": [],
+  "twins/go_jwt_secret/a.go": [],
+  "twins/go_jwx_unverified/a.go": [],
+  "twins/go_other_tls/a.go": [],
+  "twins/go_own_jwk/a.go": [],
+  "twins/go_request_signer/a.go": [],
+  "twins/js_document/a.js": [],
+  "twins/js_key_name/a.js": [],
+  "twins/nginx_certificate/site.conf": [],
+  "twins/nginx_comment/site.conf": [],
+  "twins/node_hash/a.js": [],
+  "twins/node_own/a.js": [],
+  "twins/php_comment/a.php": [],
+  "twins/php_exists/a.php": [],
+  "twins/php_free/a.php": [],
+  "twins/php_method/a.php": [],
+  "twins/php_own/a.php": [],
+  "twins/php_string/a.php": [],
+  "twins/php_symmetric/a.php": [],
+  "twins/py_def/a.py": [],
+  "twins/py_other/a.py": [],
+  "twins/rb_other/a.rb": [],
+  "twins/rs_own/a.rs": [],
+  "twins/swift_own/a.swift": [],
+  "uses/c_derive/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "EVP_PKEY_derive agrees on a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_dh_auto/a.c": [
+   [
+    5,
+    "DH",
+    "DH named as a component of SSL_CTX_set_dh_auto (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_digest_init/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "EVP_DigestSignInit signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_digest_sign/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "EVP_DigestSign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_digest_verify/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "EVP_DigestVerifyFinal checks a signature with a public key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_ecdh_auto/a.c": [
+   [
+    5,
+    "ECDH",
+    "ECDH key agreement usage (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_groups/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "SSL_CTX_set1_groups sets the groups TLS agrees on a key with; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_keygen/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "EVP_PKEY_keygen generates a key pair; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_pem/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "PEM_read_PrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_tls_file/a.c": [
+   [
+    5,
+    "public-key algorithm not settled by the file",
+    "SSL_CTX_use_PrivateKey_file gives TLS a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/c_uecc/a.c": [
+   [
+    5,
+    "EC",
+    "Elliptic curve usage (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/cs_cert_key/A.cs": [
+   [
+    4,
+    "RSA",
+    "RSA usage (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/cs_cipher/A.cs": [
+   [
+    4,
+    "RSA",
+    "RSA: Bouncy Castle GetCipher (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/cs_factory/A.cs": [
+   [
+    4,
+    "public-key algorithm not settled by the file",
+    "new Asn1SignatureFactory signs a certificate or a request for one; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/cs_signer/A.cs": [
+   [
+    4,
+    "public-key algorithm not settled by the file",
+    "SignerUtilities.GetSigner makes a signer; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/forge_cert/a.js": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "cert.sign signs a certificate or a request for one; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/forge_cert_rsa/a.js": [
+   [
+    2,
+    "RSA",
+    "RSA usage",
+    "call",
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "RSA",
+    "cert.sign signs a certificate or a request for one (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_jwa/a.go": [
+   [
+    9,
+    "ECDSA",
+    "ECDSA named as a JOSE/JWT algorithm (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_jwk/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "jwk.Parse reads JSON Web Keys; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_jwt/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "jwt.Parse reads a token and checks its signature with the key its key function returns; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_jwx/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "jwt.ParseString reads a token and checks its signature with the key it is given; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_jwx_set/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "jwt.WithKeySet gives the keys a token's signature is checked with; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_pair/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "tls.LoadX509KeyPair loads a certificate and its private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_pair_alias/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "stls.LoadX509KeyPair loads a certificate and its private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_pkcs8/a.go": [
+   [
+    8,
+    "public-key algorithm not settled by the file",
+    "x509.ParsePKCS8PrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_signer/a.go": [
+   [
+    9,
+    "public-key algorithm not settled by the file",
+    "s.Sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_signer_asserted/a.go": [
+   [
+    9,
+    "public-key algorithm not settled by the file",
+    "s.Sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/go_signer_field/a.go": [
+   [
+    13,
+    "public-key algorithm not settled by the file",
+    "key.Sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/java_load/A.java": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "loadPrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/nginx/site.conf": [
+   [
+    4,
+    "public-key algorithm not settled by the file",
+    "ssl_certificate_key names the private key of a TLS server or client; the algorithm is the key's, not established (a documented setting for a private key)",
+    "declaration",
+    "use",
+    "setting"
+   ]
+  ],
+  "uses/node_create/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "crypto.createSign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/node_generate/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "generateKeyPairSync generates a key pair; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/node_load/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "createPrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/node_named/a.ts": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "check checks a signature with a public key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/node_sign/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "crypto.sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_decrypt/a.php": [
+   [
+    3,
+    "RSA",
+    "openssl_private_decrypt decrypts with a private key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_derive/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_pkey_derive agrees on a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_encrypt_default/a.php": [
+   [
+    3,
+    "RSA",
+    "openssl_public_encrypt encrypts with a public key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_encrypt_oaep/a.php": [
+   [
+    3,
+    "RSA",
+    "openssl_public_encrypt encrypts with a public key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_encrypt_variable/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_public_encrypt encrypts with a public key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_lines/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_load/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_pkey_get_private loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_seal/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_seal encrypts with a public key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_sign/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_sign_root/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_sign_sha1/a.php": [
+   [
+    3,
+    "SHA1",
+    "SHA-1 named in a compound name",
+    "call",
+    "use",
+    "argument_of_an_operation"
+   ],
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/php_verify/a.php": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "openssl_verify checks a signature with a public key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/py_chain/a.py": [
+   [
+    4,
+    "public-key algorithm not settled by the file",
+    "load_cert_chain loads a certificate and its private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/py_ecdsa/a.py": [
+   [
+    1,
+    "ECDSA",
+    "ECDSA usage",
+    "import",
+    "mention",
+    "declaration"
+   ],
+   [
+    3,
+    "ECDSA",
+    "SigningKey.from_secret_exponent loads a private key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/py_ngu/a.py": [
+   [
+    4,
+    "ECDSA",
+    "secp256k1 (ECDSA) usage (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/py_sign/a.py": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "load_pem_private_key loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "public-key algorithm not settled by the file",
+    "key.sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/rb_generate/a.rb": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "OpenSSL::PKey.generate_key generates a key pair; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/rb_sign/a.rb": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "OpenSSL::PKey.read loads a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "key.sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/rs_frost/a.rs": [
+   [
+    1,
+    "Ed25519",
+    "Ed25519 usage",
+    "reference",
+    "mention",
+    "declaration"
+   ],
+   [
+    3,
+    "Ed25519",
+    "Ed25519 usage (a call into FROST, which this file imports) (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/rs_rcgen/a.rs": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "rcgen::generate_simple_self_signed generates a key pair and signs a certificate with it; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/rs_rcgen_pair/a.rs": [
+   [
+    3,
+    "ECDSA",
+    "KeyPair::generate generates a key pair (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/ssh2_fork/a.js": [
+   [
+    2,
+    "Ed25519",
+    "Ed25519 usage (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/ssh2_key/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "utils.parseKey loads a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "key.sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/ssh2_nested/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "parseKey loads a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/ssh2_type/a.js": [
+   [
+    2,
+    "public-key algorithm not settled by the file",
+    "utils.generateKeyPair generates a key pair; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/swift_agree/a.swift": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "SecKeyCopyKeyExchangeResult agrees on a key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/swift_kit/a.swift": [
+   [
+    3,
+    "Ed25519",
+    "Ed25519 named by Apple CryptoKit",
+    "call",
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "Ed25519",
+    "signature signs with a private key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/swift_sign/a.swift": [
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    "SecKeyCreateSignature signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ]
+ }
+}

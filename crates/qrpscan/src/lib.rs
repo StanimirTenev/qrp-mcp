@@ -130,6 +130,7 @@ pub mod protover;
 mod tests063k;
 pub mod nesting;
 pub mod keycalls;
+pub mod keyuse;
 pub mod keygen;
 pub mod filecalls;
 pub mod k8ssecret;
@@ -170,6 +171,8 @@ mod tests063r3;
 mod tests063w;
 mod tests_w9;
 mod tests_w14;
+#[cfg(test)]
+mod tests_w18;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]
