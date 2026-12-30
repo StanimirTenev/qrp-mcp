@@ -7,6 +7,7 @@
   "twins/1/jose_type/a.ts": "import type { JWTHeaderParameters } from 'jose';\nexport type H = { alg: 'RS256' };\n",
   "twins/1/js_decode/a.js": "const jwt = require('jsonwebtoken');\nconst h = jwt.decode(token, { complete: true });\nif (h.header.alg !== 'RS256') throw new Error('x');\n",
   "twins/1/js_own/a.js": "import { sign } from './paint';\nexport const t = sign({ sub: 1 }, key, { shape: 'RS384' });\n",
+  "twins/1/js_own_name/a.js": "const crypto = require('crypto');\nconst rsaLabel = 'session';\nconst s = crypto.createSign(rsaLabel);\n",
   "twins/1/js_payload/a.js": "const jwt = require('jsonwebtoken');\nconst t = jwt.sign({ note: 'RS256' }, secret, { algorithm: 'HS256' });\n",
   "twins/1/net_compare/A.cs": "using Microsoft.IdentityModel.Tokens;\nclass A {\n  bool F(string a) {\n    return a == SecurityAlgorithms.RsaSha256;\n  }\n}\n",
   "twins/1/net_list/A.cs": "using Microsoft.IdentityModel.Tokens;\nclass A {\n  static readonly string[] Known = { SecurityAlgorithms.RsaSha256 };\n}\n",
@@ -18,6 +19,7 @@
   "twins/1/rb_compare/a.rb": "require 'jwt'\nraise 'no' if alg == 'RS256'\n",
   "twins/1/rb_other/a.rb": "require 'jwt'\nTokens.describe(payload, key, 'RS256')\n",
   "twins/1/rb_own/a.rb": "module JWTish\n  def self.encode(a, b, c); end\nend\nJWTish.encode(payload, key, 'RS256')\n",
+  "twins/1/rb_own_name/a.rb": "require 'jwt'\nJWT.encode(payload, key, rsa_alg)\n",
   "twins/1/rb_text/a.rb": "require 'jwt'\nJWT.decode(token, key, true, { algorithm: 'HS256', sub: 'RSA user' })\n",
   "twins/2/go_assigned/a.go": "package a\n\nimport \"encoding/pem\"\n\nfunc f(pub string) {\n\tpem.Decode([]byte(pub))\n\tpub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n}\n",
   "twins/2/go_compared/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst pub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n\nfunc f(s string) bool {\n\treturn s == pub\n}\n",
@@ -55,6 +57,7 @@
   "twins/6/go_template/a.go": "package a\n\nimport \"github.com/tink-crypto/tink-go/v2/signature\"\n\nfunc f() string {\n\treturn signature.ECDSAP256KeyTemplate().TypeUrl\n}\n",
   "twins/6/java_get/A.java": "import com.google.crypto.tink.KeyTemplates;\nclass A {\n  static final String NAME = \"ECDSA_P256\";\n}\n",
   "twins/6/java_own/A.java": "class A {\n  void f() {\n    KeysetHandle h = KeysetHandle.generateNew(MyTemplates.ECDSA_P256);\n  }\n}\n",
+  "twins/6/java_own_name/A.java": "import com.google.crypto.tink.KeysetHandle;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(rsaParams);\n  }\n}\n",
   "twins/6/py_name/a.py": "from tink import signature\n\nprint(signature.signature_key_templates.ECDSA_P256)\n",
   "twins/7/method/a.js": "import { createSign as sign } from 'crypto';\nexport const f = (doc) => doc.sign('RSA-SHA256');\n",
   "twins/7/own_module/a.js": "import { generateKeyPairSync as gen } from './people';\nconst a = gen('rsa');\n",
@@ -287,6 +290,24 @@
     "not_settled"
    ]
   ],
+  "twins/1/js_own_name/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "operation_beside_the_name"
+   ]
+  ],
   "twins/1/js_payload/a.js": [
    [
     2,
@@ -397,6 +418,7 @@
     "argument"
    ]
   ],
+  "twins/1/rb_own_name/a.rb": [],
   "twins/1/rb_text/a.rb": [],
   "twins/2/go_assigned/a.go": [
    [
@@ -795,6 +817,7 @@
     "argument"
    ]
   ],
+  "twins/6/java_own_name/A.java": [],
   "twins/6/py_name/a.py": [
    [
     3,

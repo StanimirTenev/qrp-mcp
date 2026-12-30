@@ -463,6 +463,12 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
     to.out
 }
 
+/// Whether only a name of the code's own says the family: `createSign(rsaLabel)`. The libraries write their
+/// types and constants with a capital.
+fn own_name(said: &str) -> bool {
+    said.split_once(" carried by the identifier ").is_some_and(|(_, name)| !name.starts_with(|c: char| c.is_ascii_uppercase()))
+}
+
 /// Set `use` on the rows `rows` made, and on those that name the algorithm in a documented operation's
 /// own brackets.
 pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
@@ -488,7 +494,7 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         if crate::libcalls::reads_exact(&suffix_lower(&path)) && of(row, "build_state") != "off" {
             asked.entry(path.clone()).or_default().push((i, Asked::Operation));
         }
-        if crate::plain::reads(&suffix_lower(&path)) && of(row, "build_state") != "off" && reason != "wrong_family" {
+        if crate::plain::reads(&suffix_lower(&path)) && of(row, "build_state") != "off" && reason != "wrong_family" && !own_name(&said) {
             asked.entry(path.clone()).or_default().push((i, Asked::Documented));
         }
         let library = matches!(reason.as_str(), "not_settled" | "constant") && said.contains(" (a call into ");

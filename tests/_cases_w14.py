@@ -186,6 +186,8 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "js_own": ("a.js", "import { sign } from './paint';\nexport const t = sign({ sub: 1 }, key, { shape: 'RS384' });\n", "RS384", "RSA"),
     "js_decode": ("a.js", "const jwt = require('jsonwebtoken');\nconst h = jwt.decode(token, { complete: true });\nif (h.header.alg !== 'RS256') throw new Error('x');\n", "RS256", "RSA"),
     "jose_type": ("a.ts", "import type { JWTHeaderParameters } from 'jose';\nexport type H = { alg: 'RS256' };\n", "RS256", "RSA"),
+    "js_own_name": ("a.js", "const crypto = require('crypto');\nconst rsaLabel = 'session';\nconst s = crypto.createSign(rsaLabel);\n", "createSign", "RSA"),
+    "rb_own_name": ("a.rb", "require 'jwt'\nJWT.encode(payload, key, rsa_alg)\n", "JWT.encode", "RSA"),
     "py_payload": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode({'wants': 'RS256'}, key, algorithm='HS256')\n", "RS256", "RSA"),
     "py_header": ("a.py", "import jwt\n\ndef f(t):\n    return jwt.get_unverified_header(t)['alg'] == 'RS256'\n", "RS256", "RSA"),
     "go_type": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f(t *jwt.Token) bool {\n\t_, ok := t.Method.(*jwt.SigningMethodRSA)\n\treturn ok\n}\n', "SigningMethodRSA", "RSA"),
@@ -235,6 +237,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "hpke_id": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n', "hpke.MLKEM", "ML-KEM"),
 }, 6: {
     "java_get": ("A.java", 'import com.google.crypto.tink.KeyTemplates;\nclass A {\n  static final String NAME = "ECDSA_P256";\n}\n', "NAME", "ECDSA"),
+    "java_own_name": ("A.java", 'import com.google.crypto.tink.KeysetHandle;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(rsaParams);\n  }\n}\n', "generateNew", "RSA"),
     "java_own": ("A.java", 'class A {\n  void f() {\n    KeysetHandle h = KeysetHandle.generateNew(MyTemplates.ECDSA_P256);\n  }\n}\n', "generateNew", "ECDSA"),
     "go_own": ("a.go", 'package a\n\nimport "example.com/shop/keyset"\n\nfunc f() {\n\tkeyset.NewHandle(ECDSAP256KeyTemplate())\n}\n', "NewHandle", "ECDSA"),
     "go_template": ("a.go", 'package a\n\nimport "github.com/tink-crypto/tink-go/v2/signature"\n\nfunc f() string {\n\treturn signature.ECDSAP256KeyTemplate().TypeUrl\n}\n', "TypeUrl", "ECDSA"),
