@@ -35,12 +35,17 @@ LOWERED: dict[str, dict[str, Case]] = {
         "rs_ssh": ("b.rs", f'fn f() {{\n    let plain = "{_SSH}";\n    assert!(plain.len() > 3);\n}}\n', "let plain", "Ed25519"),
         "rb_text": ("a.rb", "CHAIN = <<~EOF\n  " + _PEM.replace("\n", "\n  ") + "\nEOF\n", "-----BEGIN", "RSA"),
         "py_file": ("e.py", f'ROOT = """{_PEM}"""\n\n\ndef test_it(folder):\n    path = make_cert_file(ROOT, folder)\n    assert path\n', "ROOT =", "RSA"),
+        "json_vector": ("testdata/answers.json", '{\n  "answers": [\n    {\n      "certificate": "' + _ONE + '"\n    }\n  ]\n}\n', "certificate", "RSA"),
+        "js_other_member": ("h.js", "const forge = require('node-forge');\nconst data = {\n  root: '" + _ONE + "',\n  key: read('a.key')\n};\nexports.key = () => forge.pki.privateKeyFromPem(data.key);\n", "root:", "RSA"),
         "js": ("a.js", f"const cert = `{_PEM}`;\nmodule.exports = {{ cert }};\n", "const cert", "RSA"),
     },
     # A key described as a JWK (RFC 7517) or in a record of the program's own: nothing is done with it here.
     "field": {
         "cs_jwk": ("A.cs", 'class A\n{\n    object Get(P p)\n    {\n        return new Jwk\n        {\n            KeyType = "EC",\n            X = Encode(p.X)\n        };\n    }\n}\n', "KeyType", "EC"),
         "cs_jwk_alg": ("C.cs", 'class A\n{\n    string Get(P p)\n    {\n        var k = new JsonWebKey\n        {\n            Kty = p.Kty,\n            Alg = "RS256"\n        };\n        return Write(k);\n    }\n}\n', "Alg =", "RSA"),
+        "json_alg": ("testdata/answers.json", '{\n  "answers": [\n    {\n      "alg": "ES256",\n      "token": "eyJhbGciOiJFUzI1NiJ9.e30.AAAA"\n    }\n  ]\n}\n', "alg", "ECDSA"),
+        "php_header": ("a.php", "<?php\nclass A {\n  function f($url) {\n    return [\n      'alg' => 'RS256',\n      'kid' => $this->id,\n      'url' => $url\n    ];\n  }\n}\n", "'alg'", "RSA"),
+        "php_jwk": ("b.php", "<?php\nfunction f($more) {\n  return array_merge([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ], $more);\n}\n", "'alg'", "RSA"),
         "cs_policy": ("D.cs", 'class A\n{\n    Item Get()\n    {\n        return new PolicyItem\n        {\n            KeyType = "RSA",\n            Size = 2048\n        };\n    }\n}\n', "KeyType", "RSA"),
         "cs_new_jwk": ("E.cs", "class A\n{\n    object Get(P p)\n    {\n        return new RsaJsonWebKey\n        {\n            Exponent = Encode(p.E)\n        };\n    }\n}\n", "new RsaJsonWebKey", "RSA"),
         "cs_point": ("F.cs", "class A\n{\n    void Get(P p)\n    {\n        var q = new ECPoint\n        {\n            X = p.X\n        };\n    }\n}\n", "new ECPoint", "EC"),
@@ -100,11 +105,13 @@ LOWERED: dict[str, dict[str, Case]] = {
 }
 # What the file leaves open is `not_established`; what does nothing with the algorithm is a `mention`.
 OPEN = {"key_material", "table", "test_document"}
-OPEN_NAMES = {("field", "cs_policy"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
+OPEN_NAMES = {("field", "cs_policy"), ("field", "json_alg"), ("field", "php_header"), ("field", "php_jwk"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
 REASON = {"test_document": "key_material"}
 
 MOVED: dict[str, tuple[str, str, str, str, str]] = {
     "go_key": ("b.go", f"package a\n\nconst root = `{_PEM}`\n\nfunc f() {{\n\tpool.AppendCertsFromPEM([]byte(root))\n}}\n", "const root", "AppendCerts", "RSA"),
+    "js_from_pem": ("a.js", "const forge = require('node-forge');\n\nfunction f(data) {\n  var text =\n    '" + _PEM.replace("\n", "\\r\\n' +\n    '") + "';\n  var cert = forge.pki.certificateFromPem(text);\n  return cert;\n}\n", "-----BEGIN", "certificateFromPem", "RSA"),
+    "js_member": ("b.js", "const forge = require('node-forge');\nconst data = {\n  root: '" + _ONE + "',\n  key: read('a.key')\n};\nexports.root = () => forge.pki.certificateFromPem(data.root);\n", "root:", "certificateFromPem", "RSA"),
     "rb_key": ("a.rb", f"require 'openssl'\n\nTEXT = <<~KEY\n{_PEM}\nKEY\nCERT = OpenSSL::X509::Certificate.new(TEXT)\n", "-----BEGIN", "Certificate.new", "RSA"),
     "java": ("A.java", 'class A {\n  private static final String SIGNATURE_ALG = "SHA256withRSA";\n\n  byte[] f(PrivateKey key) throws Exception {\n    Signature s = Signature.getInstance(SIGNATURE_ALG);\n    s.initSign(key);\n    return s.sign();\n  }\n}\n', "SIGNATURE_ALG =", "getInstance", "RSA"),
     "py": ("a.py", 'import jwt\n\nALGORITHM = "RS256"\n\n\ndef token(key):\n    return jwt.encode({}, key, algorithm=ALGORITHM)\n', "ALGORITHM =", "jwt.encode", "RSA"),
@@ -132,12 +139,16 @@ TWINS: dict[str, dict[str, Case]] = {
     "key_material": {
         "use/go_parse": ("a.go", f"package a\n\nfunc f() {{\n\tpool.AppendCertsFromPEM([]byte(`{_PEM}`))\n}}\n", "pool.", "RSA"),
         "use/py_load": ("a.py", f'from cryptography import x509\n\ncert = x509.load_pem_x509_certificate(b"""{_PEM}""")\n', "load_pem", "RSA"),
+        "use/json": ("config/tls.json", '{\n  "tls": {\n    "certificate": "' + _ONE + '"\n  }\n}\n', "certificate", "RSA"),
         "use/file": ("site.crt", _PEM + "\n", "BEGIN", "RSA"),
         "use/yaml": ("deploy.yml", "tls:\n  certificate: |\n    " + _PEM.replace("\n", "\n    ") + "\n", "-----BEGIN", "RSA"),
         "use/authorized": ("authorized_keys", _SSH + "\n", "ssh-ed", "Ed25519"),
     },
     "field": {
         "use/js_generate": ("a.js", "const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: 'rJ7D', e: 'AQAB' }, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt']);\n", "kty", "RSA"),
+        "use/json_config": ("config/token.json", '{\n  "token": {\n    "alg": "ES256"\n  }\n}\n', "alg", "ECDSA"),
+        "use/php_jwk": ("d.php", "<?php\nfunction f() {\n  return JWK::parseKey([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ]);\n}\n", "'alg'", "RSA"),
+        "use/php_given": ("c.php", "<?php\nfunction f($jws, $key, $p) {\n  return $jws->sign($p, $key, ['alg' => 'RS256', 'kid' => '1']);\n}\n", "'alg'", "RSA"),
         "use/js_header": ("b.js", "const { SignJWT } = require('jose');\nmodule.exports = (key) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(key);\n", "alg:", "ECDSA"),
         "use/go_signing_key": ("a.go", 'package a\n\nimport "github.com/go-jose/go-jose/v4"\n\nfunc f(key any) (jose.Signer, error) {\n\treturn jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: key}, nil)\n}\n', "NewSigner", "ECDSA"),
         "use/py_generate": ("a.py", "from jwcrypto import jwk\n\nkey = jwk.JWK.generate(kty='EC', crv='P-256')\n", "generate", "EC"),

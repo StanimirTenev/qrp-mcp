@@ -78,10 +78,38 @@ fn held_text(p: &Places, start: usize, end: usize) -> Option<Said> {
     (!p.f.text[start..end].contains("PUBLIC KEY-----") && p.goes(a, b, None, 0).0 != "use").then_some(("not_established", "key_material"))
 }
 
+/// `return ['alg' => 'RS256', 'kid' => $id];`, `merge(['kty' => 'RSA', 'alg' => 'RS256', ...])`: a header or a public JWK whose reader is elsewhere.
+fn php_array(p: &Places, opener: i64, key: &str) -> Option<Said> {
+    if key != "alg" || p.ext() != ".php" || php_holds(p, opener, "d") {
+        return None;
+    }
+    let open = Some(("not_established", "field"));
+    if p.word_before(opener) == "return" {
+        return open;
+    }
+    let around = p.opener(opener);
+    if around < 0 || p.char(around) != b'(' {
+        return None;
+    }
+    let called = p.callee(around)?;
+    let words = words_of(p.last(called));
+    if !php_holds(p, opener, "kty") || words.iter().any(|w| LOADS.contains(&w.as_str()) || matches!(w.as_str(), "jwk" | "key" | "create")) { None } else { open }
+}
+
+fn php_holds(p: &Places, opener: i64, key: &str) -> bool {
+    let close = p.close(opener);
+    p.f.strings.iter().map(|s| (s.0 as i64, s.1 as i64)).any(|(a, b)| {
+        opener < a && a < close && b - a >= 2 && p.opener(a) == opener && p.f.text[a as usize + 1..b as usize - 1] == *key && p.char(p.after(b)) == b'=' && p.char(p.after(b) + 1) == b'>'
+    })
+}
+
 /// The word at `at` is the value of a member that describes a key.
 fn described(p: &Places, at: i64) -> Option<Said> {
     let a = string_at(p, at).map_or_else(|| p.chain(at).0, |s| s.0);
     let opener = p.opener(a);
+    if opener >= 0 && p.char(opener) == b'[' {
+        return php_array(p, opener, &flat(&p.key(opener, a)));
+    }
     if opener < 0 || p.char(opener) != b'{' || p.block(opener) != "literal" {
         return None;
     }
@@ -291,7 +319,9 @@ pub(crate) fn moved(p: &Places, row: &Value, line: usize) -> Option<(usize, Stri
     if text_of(row, "use_reason") == "key_material" {
         let (a, b) = key_text(p, start, end)?;
         let mut given = vec![];
-        return if p.goes(a, b, Some(&mut given), 0).0 == "use" { None } else { taken(p, given, p.scope(a), line, loads) };
+        let opener = p.opener(a);
+        let member = if opener >= 0 && p.char(opener) == b'{' { flat(&p.key(opener, a)) } else { String::new() };
+        return if p.goes(a, b, Some(&mut given), 0).0 == "use" { None } else { taken(p, given, p.scope(a), line, |p, x| loads(p, x) && same_member(p, x, &member)) };
     }
     if text_of(row, "use_reason") != "constant_of_an_operation" {
         return None;
@@ -321,13 +351,20 @@ pub(crate) fn moved(p: &Places, row: &Value, line: usize) -> Option<(usize, Stri
     None
 }
 
+/// `certificateFromPem(data.root)` loads what stands under `root` of `data`, not under another key.
+fn same_member(p: &Places, at: i64, member: &str) -> bool {
+    let name = p.chain(at);
+    let names = p.segments(name.0, name.1);
+    member.is_empty() || names.len() < 2 || names.into_iter().any(|n| flat(n) == member)
+}
+
 /// Whether a call around says that it loads a key: `pem.Decode([]byte(root))`, `Certificate.new(TEXT)`; not `write_file(root)`.
 fn loads(p: &Places, at: i64) -> bool {
     let mut opener = p.opener(at);
     while opener >= 0 && p.char(opener) == b'(' {
         let words: Vec<Vec<String>> = p.callee(opener).map(|c| p.segments(c.0, c.1).into_iter().map(words_of).collect()).unwrap_or_default();
         if let Some((last, owner)) = words.split_last()
-            && (last.iter().any(|w| LOADS.contains(&w.as_str())) || ["create", "key"].iter().all(|w| last.iter().any(|x| x == w)) || *last == ["new"] && owner.iter().flatten().any(|w| matches!(w.as_str(), "certificate" | "rsa" | "ec" | "key")))
+            && (last.iter().any(|w| LOADS.contains(&w.as_str())) || ["create", "key"].iter().all(|w| last.iter().any(|x| x == w)) || last.ends_with(&["from".into(), "pem".into()]) || last.ends_with(&["from".into(), "der".into()]) || *last == ["new"] && owner.iter().flatten().any(|w| matches!(w.as_str(), "certificate" | "rsa" | "ec" | "key")))
         {
             return true;
         }
@@ -337,7 +374,7 @@ fn loads(p: &Places, at: i64) -> bool {
 }
 
 /// The first other line where an operation takes one of the names.
-fn taken(p: &Places, names: Vec<(String, bool)>, scope: Scope, line: usize, wanted: fn(&Places, i64) -> bool) -> Option<(usize, String)> {
+fn taken(p: &Places, names: Vec<(String, bool)>, scope: Scope, line: usize, wanted: impl Fn(&Places, i64) -> bool) -> Option<(usize, String)> {
     names.into_iter().filter(|n| !n.1).find_map(|(name, _)| match read_at(p, &name, Some(scope)) {
         ("use" | "option", Some(at)) => Some((p.f.line_of(at as usize), name)).filter(|x| x.0 != line && wanted(p, at)),
         _ => None,
@@ -396,6 +433,9 @@ pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row:
     if test && path.to_lowercase().split('/').any(|part| split(&part.replace(['_', '-'], " ")).iter().any(|w| EXPECTED.contains(w))) {
         return Some(("mention", "expected_output"));
     }
+    if test && ext == ".json" && reason == "key_material" && low.contains("-----begin ") {
+        return Some(("not_established", "key_material")); // a list of signed messages with the certificate of each
+    }
     if reason != "setting" {
         return None;
     }
@@ -409,6 +449,9 @@ pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row:
         }
         if matches!(key.as_str(), "kty" | "crv" | "alg") && in_a_jwk(lines, line) {
             return Some(("not_established", "key_material"));
+        }
+        if key == "alg" {
+            return Some(("not_established", "field")); // RFC 7515, section 4.1.1: the header of a message the test reads
         }
     }
     None

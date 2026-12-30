@@ -2,9 +2,10 @@
 public-key family that still say `use`; it only lowers. A row stays a use where its own line hands the algorithm to an operation.
 
 * `key_material` (open): a certificate, a PGP block or an SSH public key written into the source under a name, in a record or
-  handed to something that is not known to load it; a JWK (RFC 7517) in a document of a test. Who loads it is a row of its own.
+  handed to something that is not known to load it; a JWK (RFC 7517) or a certificate in a JSON document of a test. Who loads it is a row of its own.
 * `field`: the members of a JWK, a point or a key type written into an object that no operation takes; a field of a TLS message
-  read (`x = message.ecdh_Yc`) or filled (`serverKeyExchange.createECDH(...)`). Open where the object may be a setting.
+  read (`x = message.ecdh_Yc`) or filled (`serverKeyExchange.createECDH(...)`). Open where the object may be a setting,
+  and for the `alg` (RFC 7515) of a JSON document of a test or of an array that PHP returns.
 * `stored`: `save_x25519_secret(handle, key)`; `table`: `{'rsa': paramiko.RSAKey}`, `suites.update(dheDsaSuites)`.
 * `text`: a sentence in a file of messages, a line of a log.
 * `recorded_message`, `expected_output`, `message_document`: a cassette of VCR, a folder of expected results or snapshots, the
@@ -88,11 +89,31 @@ def _held_text(p: _Places, start: int, end: int) -> _Said | None:
     return ("not_established", "key_material") if at and "PUBLIC KEY-----" not in p.f.text[start:end] and p.goes(*at, None)[0] != "use" else None
 
 
+def _php_array(p: _Places, opener: int, key: str) -> _Said | None:
+    """`return ['alg' => 'RS256', 'kid' => $id];`, `merge(['kty' => 'RSA', 'alg' => 'RS256', ...])`: a header or a public JWK whose reader is elsewhere."""
+    if key != "alg" or p.ext != ".php" or _php_holds(p, opener, "d"):
+        return None
+    if p.word_before(opener) == "return":
+        return "not_established", "field"
+    around = p.f.opener(opener)
+    called = p.callee(around) if around >= 0 and p.bare[around] == "(" else None
+    if called is None or not _php_holds(p, opener, "kty"):
+        return None
+    words = _words_of(p.segments(*called)[-1])
+    return None if set(words) & (_LOADS | {"jwk", "key", "create"}) else ("not_established", "field")
+
+
+def _php_holds(p: _Places, opener: int, key: str) -> bool:
+    return any(p.f.text[a + 1:b - 1] == key and p.bare[p.after(b):p.after(b) + 2] == "=>" for a, b in _strings(p, opener))
+
+
 def _described(p: _Places, at: int) -> _Said | None:
     """The word at `at` is the value of a member that describes a key."""
     string = p.f.string_at(at)
     a = string[0] if string else p.chain(at)[0]
     opener = p.f.opener(a)
+    if opener >= 0 and p.bare[opener] == "[":
+        return _php_array(p, opener, _flat(p.key(opener, a)))
     if opener < 0 or p.bare[opener] != "{" or p.block(opener) != "literal":
         return None
     key = _flat(p.key(opener, a))
@@ -267,7 +288,9 @@ def moved(p: _Places, row: dict[str, Any], line: int) -> tuple[int, str] | None:
     if row.get("use_reason") == "key_material":
         at = _key_text(p, start, end)
         given: list[tuple[str, int]] = []
-        return _taken(p, given, p.scope(at[0]), line, _loads) if at and p.goes(*at, given)[0] != "use" else None
+        opener = p.f.opener(at[0]) if at else -1
+        member = _flat(p.key(opener, at[0])) if at and opener >= 0 and p.bare[opener] == "{" else ""
+        return _taken(p, given, p.scope(at[0]), line, lambda p, x: _loads(p, x) and _same_member(p, x, member)) if at and p.goes(*at, given)[0] != "use" else None
     if row.get("use_reason") != "constant_of_an_operation":
         return None
     scope = p.scope(end - 1)
@@ -289,12 +312,18 @@ def moved(p: _Places, row: dict[str, Any], line: int) -> tuple[int, str] | None:
     return None
 
 
+def _same_member(p: _Places, at: int, member: str) -> bool:
+    """`certificateFromPem(data.root)` loads what stands under `root` of `data`, not under another key."""
+    names = p.segments(*p.chain(at))
+    return not member or len(names) < 2 or member in [_flat(n) for n in names]
+
+
 def _loads(p: _Places, at: int) -> bool:
     """Whether a call around says that it loads a key: `pem.Decode([]byte(root))`, `Certificate.new(TEXT)`; not `write_file(root)`."""
     opener = p.f.opener(at)
     while opener >= 0 and p.bare[opener] == "(":
         words = [_words_of(s) for s in p.segments(*called)] if (called := p.callee(opener)) else [[]]
-        if set(words[-1]) & _LOADS or {"create", "key"} <= set(words[-1]) or words[-1] == ["new"] and any(w in ("certificate", "rsa", "ec", "key") for s in words[:-1] for w in s):
+        if set(words[-1]) & _LOADS or {"create", "key"} <= set(words[-1]) or words[-1][-2:] in (["from", "pem"], ["from", "der"]) or words[-1] == ["new"] and any(w in ("certificate", "rsa", "ec", "key") for s in words[:-1] for w in s):
             return True
         opener = p.f.opener(opener)
     return False
@@ -359,6 +388,8 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
     test = bool(row.get("in_test_code"))
     if test and set(w for part in path.lower().split("/") for w in _split(part.replace("_", " ").replace("-", " "))) & _EXPECTED:
         return "mention", "expected_output"
+    if test and ext == ".json" and reason == "key_material" and "-----begin " in low:
+        return "not_established", "key_material"                        # a list of signed messages with the certificate of each
     if reason != "setting":
         return None
     key, value = _value(low)
@@ -369,6 +400,8 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
             return "mention", "message_document"
         if key in ("kty", "crv", "alg") and _in_a_jwk(lines, line):
             return "not_established", "key_material"
+        if key == "alg":
+            return "not_established", "field"                           # RFC 7515, section 4.1.1: the header of a message the test reads
     return None
 
 

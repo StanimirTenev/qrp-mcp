@@ -404,6 +404,48 @@
    ],
    "text": "const { sign } = require('crypto');\nfunction f(data, key, id) {\n  const signature = sign('sha256', data, key).toString('base64');\n  return JSON.stringify({ algorithm: 'ecdsa-p256-sha256', key: id, signature });\n}\n"
   },
+  "lowered/field/json_alg/testdata/answers.json": {
+   "file": "testdata/answers.json",
+   "rows": [
+    [
+     "testdata/answers.json",
+     4,
+     "ECDSA",
+     "not_established",
+     "field",
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "{\n  \"answers\": [\n    {\n      \"alg\": \"ES256\",\n      \"token\": \"eyJhbGciOiJFUzI1NiJ9.e30.AAAA\"\n    }\n  ]\n}\n"
+  },
+  "lowered/field/php_header/a.php": {
+   "file": "a.php",
+   "rows": [
+    [
+     "a.php",
+     5,
+     "RSA",
+     "not_established",
+     "field",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "<?php\nclass A {\n  function f($url) {\n    return [\n      'alg' => 'RS256',\n      'kid' => $this->id,\n      'url' => $url\n    ];\n  }\n}\n"
+  },
+  "lowered/field/php_jwk/b.php": {
+   "file": "b.php",
+   "rows": [
+    [
+     "b.php",
+     5,
+     "RSA",
+     "not_established",
+     "field",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "<?php\nfunction f($more) {\n  return array_merge([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ], $more);\n}\n"
+  },
   "lowered/field/rs_jwk/a.rs": {
    "file": "a.rs",
    "rows": [
@@ -473,6 +515,34 @@
     ]
    ],
    "text": "const cert = `-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----`;\nmodule.exports = { cert };\n"
+  },
+  "lowered/key_material/js_other_member/h.js": {
+   "file": "h.js",
+   "rows": [
+    [
+     "h.js",
+     3,
+     "RSA",
+     "not_established",
+     "key_material",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ],
+   "text": "const forge = require('node-forge');\nconst data = {\n  root: '-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----',\n  key: read('a.key')\n};\nexports.key = () => forge.pki.privateKeyFromPem(data.key);\n"
+  },
+  "lowered/key_material/json_vector/testdata/answers.json": {
+   "file": "testdata/answers.json",
+   "rows": [
+    [
+     "testdata/answers.json",
+     4,
+     "RSA",
+     "not_established",
+     "key_material",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ],
+   "text": "{\n  \"answers\": [\n    {\n      \"certificate\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"\n    }\n  ]\n}\n"
   },
   "lowered/key_material/py_file/e.py": {
    "file": "e.py",
@@ -952,6 +1022,50 @@
    ],
    "text": "class A {\n  private static final String SIGNATURE_ALG = \"SHA256withRSA\";\n\n  byte[] f(PrivateKey key) throws Exception {\n    Signature s = Signature.getInstance(SIGNATURE_ALG);\n    s.initSign(key);\n    return s.sign();\n  }\n}\n"
   },
+  "moved/constant/js_from_pem/a.js": {
+   "file": "a.js",
+   "rows": [
+    [
+     "a.js",
+     5,
+     "RSA",
+     "mention",
+     "constant",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ],
+    [
+     "a.js",
+     24,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z; read through the constant text"
+    ]
+   ],
+   "text": "const forge = require('node-forge');\n\nfunction f(data) {\n  var text =\n    '-----BEGIN CERTIFICATE-----\\r\\n' +\n    'MIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\r\\n' +\n    'BQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\r\\n' +\n    'MTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\r\\n' +\n    '9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\r\\n' +\n    'ijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\r\\n' +\n    '76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\r\\n' +\n    'BfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\r\\n' +\n    'hoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\r\\n' +\n    'u5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\r\\n' +\n    'BgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\r\\n' +\n    's0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\r\\n' +\n    'AQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\r\\n' +\n    'BBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\r\\n' +\n    'tmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\r\\n' +\n    'KZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\r\\n' +\n    'psfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\r\\n' +\n    'm2uEd8OlTAHlN2tbnzsx/SLi+A==\\r\\n' +\n    '-----END CERTIFICATE-----';\n  var cert = forge.pki.certificateFromPem(text);\n  return cert;\n}\n"
+  },
+  "moved/constant/js_member/b.js": {
+   "file": "b.js",
+   "rows": [
+    [
+     "b.js",
+     3,
+     "RSA",
+     "mention",
+     "constant",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ],
+    [
+     "b.js",
+     6,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z; read through the constant data"
+    ]
+   ],
+   "text": "const forge = require('node-forge');\nconst data = {\n  root: '-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----',\n  key: read('a.key')\n};\nexports.root = () => forge.pki.certificateFromPem(data.root);\n"
+  },
   "moved/constant/py/a.py": {
    "file": "a.py",
    "rows": [
@@ -1140,6 +1254,48 @@
    ],
    "text": "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'RSA', n: 'rJ7D', e: 'AQAB', d: 'c2Vj', alg: 'RSA-OAEP' },\n    ],\n  },\n};\n"
   },
+  "twins/field/use/json_config/config/token.json": {
+   "file": "config/token.json",
+   "rows": [
+    [
+     "config/token.json",
+     3,
+     "ECDSA",
+     "use",
+     "setting",
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "{\n  \"token\": {\n    \"alg\": \"ES256\"\n  }\n}\n"
+  },
+  "twins/field/use/php_given/c.php": {
+   "file": "c.php",
+   "rows": [
+    [
+     "c.php",
+     3,
+     "RSA",
+     "use",
+     "option",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "<?php\nfunction f($jws, $key, $p) {\n  return $jws->sign($p, $key, ['alg' => 'RS256', 'kid' => '1']);\n}\n"
+  },
+  "twins/field/use/php_jwk/d.php": {
+   "file": "d.php",
+   "rows": [
+    [
+     "d.php",
+     5,
+     "RSA",
+     "use",
+     "option",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "<?php\nfunction f() {\n  return JWK::parseKey([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ]);\n}\n"
+  },
   "twins/field/use/py_generate/a.py": {
    "file": "a.py",
    "rows": [
@@ -1195,6 +1351,20 @@
     ]
    ],
    "text": "package a\n\nfunc f() {\n\tpool.AppendCertsFromPEM([]byte(`-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----`))\n}\n"
+  },
+  "twins/key_material/use/json/config/tls.json": {
+   "file": "config/tls.json",
+   "rows": [
+    [
+     "config/tls.json",
+     3,
+     "RSA",
+     "use",
+     "key_material",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ],
+   "text": "{\n  \"tls\": {\n    \"certificate\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"\n  }\n}\n"
   },
   "twins/key_material/use/py_load/a.py": {
    "file": "a.py",
