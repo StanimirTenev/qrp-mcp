@@ -34,6 +34,9 @@ _MESSAGES = ("serverkeyexchange", "clientkeyexchange", "serverhello", "clienthel
 _FILLS = frozenset("create set write read parse process".split())
 _JSON = frozenset("stringify dumps json_encode writevalueasstring tojson to_json encodetostring marshal".split())
 _LOADS = frozenset("load loads parse decode read import append verify check".split())
+_ELEMENTS = frozenset("encryptionmethod signingmethod signaturemethod digestmethod".split())
+_SAYS = frozenset("die fail error warn skip abort".split())
+_MODIFIERS = frozenset("public private internal package open fileprivate convenience required override".split())
 _REFUSED = ("wanterr", "expectederr", "expecterr", "shouldfail", "shoulderr")
 _WANTED = frozenset("want wanted expect expected".split())
 _TAP = ("like(", "unlike(", "is(", "isnt(", "ok(", "is_deeply(", "cmp_ok(")
@@ -65,14 +68,14 @@ def _strings(p: _Places, opener: int) -> list[tuple[int, int]]:
 def _key_text(p: _Places, start: int, end: int) -> tuple[int, int] | None:
     """The text that holds a certificate, a PGP block or an SSH key."""
     text = p.f.text
-    at = text.find("-----BEGIN ", start, end)
-    if at < 0:
-        at = text.find(" AAAA", start, end)
+    at = next((i for i in (text.find(w, start, end) for w in ("-----BEGIN ", " AAAA", "LS0tLS1CRUdJTi")) if i >= 0), -1)      # the last: in base64
     if at < 0:
         return None
     string = p.f.string_at(at)
     if string:
         return string
+    if at > start and text[at - 1] == '"' and text[at] == "-" and (close := text.find('"', at)) > 0:       # @"-----BEGIN over several lines (C#)
+        return at - 1 - (text[at - 2:at - 1] == "@"), close + 1
     # A text that begins with `<<~EOF` further up (Ruby, PHP), which the reader of strings does not know.
     n = p.f.line_of(at)
     for k in range(n - 1, max(-1, n - 500), -1):
@@ -86,6 +89,8 @@ def _key_text(p: _Places, start: int, end: int) -> tuple[int, int] | None:
 def _held_text(p: _Places, start: int, end: int) -> _Said | None:
     """A use where the text itself is given to an operation. A bare public key says `use` only where the file loads it (W14)."""
     at = _key_text(p, start, end)
+    if at is None and p.bare[start:end].rstrip(_SPACE).endswith("{") and p.char(p.before(start + p.bare[start:end].rindex("{"))) == "=":
+        return "not_established", "key_material"                        # unsigned char CERT[] = {
     return ("not_established", "key_material") if at and "PUBLIC KEY-----" not in p.f.text[start:end] and p.goes(*at, None)[0] != "use" else None
 
 
@@ -112,6 +117,8 @@ def _described(p: _Places, at: int) -> _Said | None:
     string = p.f.string_at(at)
     a = string[0] if string else p.chain(at)[0]
     opener = p.f.opener(a)
+    if opener >= 0 and _flat(p.key(opener, a)) == "sigalg" and any(_flat(p.f.text[x + 1:y - 1]) == "signature" for x, y in _strings(p, opener)):
+        return "not_established", "field"                               # a signed message of SAML (Bindings, 3.4.4.1), who checks it is elsewhere
     if opener >= 0 and p.bare[opener] == "[":
         return _php_array(p, opener, _flat(p.key(opener, a)))
     if opener < 0 or p.bare[opener] != "{" or p.block(opener) != "literal":
@@ -122,13 +129,43 @@ def _described(p: _Places, at: int) -> _Said | None:
     made = _made(p, opener)
     name = _flat(p.segments(*p.chain(made))[-1]) if made < opener else ""
     jwk = name.endswith(("jwk", "jsonwebkey"))
-    if key in ("alg", "algorithm") and not jwk or _holds(p, opener, "d"):
+    if key in ("alg", "algorithm") and not jwk and not (key == "alg" and _holds(p, opener, "kty")) or _holds(p, opener, "d") or _holds(p, opener, "priv"):      # the private part: RFC 7518, and of the type AKP
         return None
     first = p.before(made)
     start = made if p.word_before(made) != "new" else p.chain(first)[0]
     if p.goes(start, p.close(opener) + 1, None)[0] == "use":
         return None
     return ("mention" if jwk or key in ("kty", "crv") else "not_established"), "field"
+
+
+def _of_a_document(p: _Places, at: int, test: bool) -> _Said | None:
+    """`new EncryptionMethod(Uri::fromString(...))`: an element of XML Encryption, XML Signature or the metadata of SAML. In a test of
+    Go, `&acmpca.DescribeCertificateAuthorityOutput{...}`: what an operation of the AWS SDK answers."""
+    opener = p.f.opener(at)
+    for _ in range(2):
+        called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+        if called is None:
+            break
+        if _flat(p.segments(*called)[-1]) in _ELEMENTS and p.word_before(called[0]) == "new":
+            return "not_established", "field"
+        opener = p.f.opener(opener)
+    while test and p.ext == ".go" and opener >= 0 and p.bare[opener] == "{" and p.block(opener) == "literal":
+        made = _made(p, opener)
+        if made < opener and p.segments(*p.chain(made))[-1].endswith("Output"):
+            return "not_established", "field"
+        opener = p.f.opener(opener)
+    return None
+
+
+def _declares(p: _Places, start: int, end: int, hits: list[int]) -> bool:
+    """`use a::b::{` of Rust, which goes on below, and `public init(key: P256.Signing.PrivateKey) {` of Swift."""
+    line = p.bare[start:end].strip(_SPACE)
+    if p.ext == ".rs":
+        return line.removeprefix("pub ").startswith("use ") and line.endswith("{")
+    if p.ext != ".swift" or not line.endswith("{") or "=" in line:
+        return False
+    at = p.bare.find("init(", start, end)
+    return at >= 0 and set(_split(p.bare[start:at])) <= _MODIFIERS and all(h > at for h in hits)
 
 
 def _made_empty(p: _Places, at: int) -> bool:
@@ -226,6 +263,8 @@ def of_code(p: _Places, row: dict[str, Any], line: int) -> _Said | None:
     hits = _where(p, start, end, family)
     if _wrong(p, hits, family):
         return "mention", "wrong_family"
+    if _declares(p, start, end, hits):
+        return "mention", "declaration"
     if not hits:
         return None
     # Each word of the line must say so: what stands beside it may be the use.
@@ -241,6 +280,8 @@ def of_code(p: _Places, row: dict[str, Any], line: int) -> _Said | None:
             now = "mention", "comparison"
         elif reason in ("option", "creates"):
             now = _described(p, h) or (("mention", "field") if not string and _made_empty(p, h) else None)
+        if now is None and reason in ("option", "creates", "argument_of_an_operation"):
+            now = _of_a_document(p, a, test)
         if now is None and string is None:
             if p.char(p.after(b)) == "(":
                 now = _of_call(p, a, b, family) if _alone(p, start, end, a) else None
@@ -254,6 +295,8 @@ def of_code(p: _Places, row: dict[str, Any], line: int) -> _Said | None:
                 if eq and len(parts) > 1 and parts[0][:1].islower() and parts[-1][:1].islower() and p.char(p.after(b)) in (";", "") or eq and len(
                         parts) > 1 and p.ext == ".py" and p.f.line_of(p.after(b)) != line and parts[0][:1].islower() and parts[-1][:1].islower():
                     now = "mention", "field"
+                elif eq and p.first_word(p.f.starts[line]) == "case" and p.char(n := p.after(b)) == ";" and p.bare[p.after(n + 1):].startswith("break"):
+                    now = "not_established", "table"                    # case 0x0401: algorithm = SIGN_RSA_SHA256; break;
                 elif p.char(p.after(b)) == "=":
                     continue                                            # ecdhYc = message.ecdh_Yc: the name it is given to
         if now is None and reason == "argument_of_an_operation":
@@ -360,6 +403,12 @@ def _sentence(value: str) -> bool:
     return sum(1 for w in words if len(w) > 1 and w.isascii() and w.isalpha() and w == w.lower()) >= 5
 
 
+def _message(line: str, family: str) -> bool:
+    """Whether a shell script names the family only in the message of `die`, `fail`, `skip`."""
+    hits = [h for h in _hits(line, line.lower(), 0, len(line), family) if h >= 0]
+    return bool(hits) and all(line.count('"', 0, h) % 2 and (line[:line.rfind('"', 0, h)].split() or [""])[-1] in _SAYS for h in hits)
+
+
 def _in_a_jwk(lines: list[str], line: int) -> bool:
     """Whether the object around the line has the member `kty` (RFC 7517, section 4.1)."""
     for step in (-1, 1):
@@ -381,6 +430,8 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
     low = text.lower().strip(" \t\r\n")
     if ext == ".t" and reason == "setting" and low.startswith(_TAP):
         return "mention", "comparison"                                  # Test::More
+    if ext in (".sh", ".bash", ".ksh", ".zsh") and reason == "command" and _message(text, row["algorithm"]):
+        return "mention", "text"                                        # || die "the list (ML-DSA) failed"
     if ext not in _DATA or reason not in ("setting", "key_material"):
         return None
     if ext in (".yml", ".yaml") and any(x.startswith("http_interactions:") for x in lines[:5]):
@@ -400,7 +451,7 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
             return "mention", "message_document"
         if key in ("kty", "crv", "alg") and _in_a_jwk(lines, line):
             return "not_established", "key_material"
-        if key == "alg":
+        if key in ("alg", "sigalg"):
             return "not_established", "field"                           # RFC 7515, section 4.1.1: the header of a message the test reads
     return None
 

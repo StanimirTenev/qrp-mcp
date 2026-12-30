@@ -21,6 +21,10 @@ _ONE = _PEM.replace("\n", "\\n")
 _SSH = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILNwZPJqdxsO6ahniFpVqNbT9ACXHSDpF5XLkrRU9dUV"
 _JWK = '"n": "rJ7D6q", "e": "AQAB"'
 
+_DER = ", ".join(f"0x{b:02x}" for b in __import__("base64").b64decode("".join(_PEM.split("\n")[1:-1])))
+_URI = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+_OAEP = "http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p"
+
 LOWERED: dict[str, dict[str, Case]] = {
     # A certificate or a public key written into the source under a name: who loads it stands at another line.
     "key_material": {
@@ -35,6 +39,10 @@ LOWERED: dict[str, dict[str, Case]] = {
         "rs_ssh": ("b.rs", f'fn f() {{\n    let plain = "{_SSH}";\n    assert!(plain.len() > 3);\n}}\n', "let plain", "Ed25519"),
         "rb_text": ("a.rb", "CHAIN = <<~EOF\n  " + _PEM.replace("\n", "\n  ") + "\nEOF\n", "-----BEGIN", "RSA"),
         "py_file": ("e.py", f'ROOT = """{_PEM}"""\n\n\ndef test_it(folder):\n    path = make_cert_file(ROOT, folder)\n    assert path\n', "ROOT =", "RSA"),
+        "cs_verbatim": ("H.cs", 'class A\n{\n    void F()\n    {\n        var cert = @"' + _PEM + '";\n        var r = new Answer(cert, "x");\n        Check(r);\n    }\n}\n', "var cert", "RSA"),
+        "cs_returned": ("I.cs", 'class A\n{\n    static string Text()\n    {\n        return @"' + _PEM + '";\n    }\n}\n', "return @", "RSA"),
+        "h_bytes": ("certs.h", "unsigned char CERT_0[] = {\n  " + _DER + "\n};\n", "CERT_0", "RSA"),
+        "java_base64": ("J.java", 'class A {\n    static final String CERT = "' + __import__("base64").b64encode((_PEM + "\n").encode()).decode() + '";\n}\n', "CERT", "RSA"),
         "json_vector": ("testdata/answers.json", '{\n  "answers": [\n    {\n      "certificate": "' + _ONE + '"\n    }\n  ]\n}\n', "certificate", "RSA"),
         "js_other_member": ("h.js", "const forge = require('node-forge');\nconst data = {\n  root: '" + _ONE + "',\n  key: read('a.key')\n};\nexports.key = () => forge.pki.privateKeyFromPem(data.key);\n", "root:", "RSA"),
         "js": ("a.js", f"const cert = `{_PEM}`;\nmodule.exports = {{ cert }};\n", "const cert", "RSA"),
@@ -43,6 +51,12 @@ LOWERED: dict[str, dict[str, Case]] = {
     "field": {
         "cs_jwk": ("A.cs", 'class A\n{\n    object Get(P p)\n    {\n        return new Jwk\n        {\n            KeyType = "EC",\n            X = Encode(p.X)\n        };\n    }\n}\n', "KeyType", "EC"),
         "cs_jwk_alg": ("C.cs", 'class A\n{\n    string Get(P p)\n    {\n        var k = new JsonWebKey\n        {\n            Kty = p.Kty,\n            Alg = "RS256"\n        };\n        return Write(k);\n    }\n}\n', "Alg =", "RSA"),
+        "py_jwks": ("a.py", "def test_it(answer):\n    answer.return_value = {\n        'keys': [\n            {\n                'alg': 'RS256',\n                'e': 'AQAB',\n                'kid': 'one',\n                'kty': 'RSA',\n            }\n        ]\n    }\n", "'alg'", "RSA"),
+        "rs_public": ("b.rs", "impl Jwk {\n    fn new(x: String, y: String) -> Self {\n        Self {\n            alg: \"ES256\",\n            crv: \"P-256\",\n            kty: \"EC\",\n            x,\n            y,\n        }\n    }\n}\n", "alg:", "ECDSA"),
+        "php_message": ("e.php", "<?php\n$_GET = array(\n    'SAMLRequest' => 'fZJNa',\n    'SigAlg' => '" + _URI + "',\n    'Signature' => 'L2Yr'\n);\n", "'SigAlg'", "RSA"),
+        "json_message": ("testdata/message.json", '{\n  "SAMLRequest": "fZJNa",\n  "SigAlg": "' + _URI + '",\n  "Signature": "L2Yr"\n}\n', "SigAlg", "RSA"),
+        "php_element": ("f.php", "<?php\nfunction f() {\n    return new EncryptedKey(\n        method: new EncryptionMethod(\n            Uri::fromString('" + _OAEP + "'),\n        ),\n    );\n}\n", "Uri::", "RSA"),
+        "go_answer": ("a_test.go", "package a\n\nfunc (m *mock) DescribeCertificateAuthority() (*acmpca.DescribeCertificateAuthorityOutput, error) {\n\treturn &acmpca.DescribeCertificateAuthorityOutput{\n\t\tCertificateAuthority: &types.CertificateAuthority{\n\t\t\tConfiguration: &types.Configuration{\n\t\t\t\tSigningAlgorithm: types.SigningAlgorithmSha256withecdsa,\n\t\t\t},\n\t\t},\n\t}, nil\n}\n", "SigningAlgorithm:", "ECDSA"),
         "json_alg": ("testdata/answers.json", '{\n  "answers": [\n    {\n      "alg": "ES256",\n      "token": "eyJhbGciOiJFUzI1NiJ9.e30.AAAA"\n    }\n  ]\n}\n', "alg", "ECDSA"),
         "php_header": ("a.php", "<?php\nclass A {\n  function f($url) {\n    return [\n      'alg' => 'RS256',\n      'kid' => $this->id,\n      'url' => $url\n    ];\n  }\n}\n", "'alg'", "RSA"),
         "php_jwk": ("b.php", "<?php\nfunction f($more) {\n  return array_merge([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ], $more);\n}\n", "'alg'", "RSA"),
@@ -89,12 +103,22 @@ LOWERED: dict[str, dict[str, Case]] = {
         "kt_header": ("A.kt", "package a\n\nclass ECDH private constructor(val curve: EllipticCurve) : KeyType {\n    override val name = \"x\"\n}\n", "class ECDH", "EC"),
         "kt_data": ("C.kt", "package a\n\ndata class Request(val curve: EllipticCurve, val size: Int)\n", "data class", "EC"),
     },
+    "names": {
+        "c_case": ("a.c", "int f(int code, key_t key)\n{\n    int algorithm;\n    switch (code) {\n    case 0x0401: algorithm = GNUTLS_SIGN_RSA_SHA256; break;\n    default: return -1;\n    }\n    return gnutls_privkey_sign_data2(key, algorithm, 0, 0, 0);\n}\n", "case 0x", "RSA"),
+    },
+    "declared": {
+        "rs_use": ("c.rs", "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n", "use pqcrypto", "ML-DSA"),
+    },
+    "message": {
+        "sh_die": ("test/a.sh", "#!/bin/sh\nout=$(\"$TOOL\" list 2>/dev/null) || die \"tool (ML-DSA) failed\"\n", "out=", "ML-DSA"),
+    },
     "comparison": {
         "go_refused": ("a_test.go", "package a\n\nvar _ = Describe(\"server\", func() {\n\trun(\"unknown suite\", &input{\n\t\topts: Opts{\n\t\t\tTLS: &options.TLS{\n\t\t\t\tCipherSuites: []string{\n\t\t\t\t\t\"TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\texpectedErr: errors.New(\"unknown suite\"),\n\t})\n})\n", "TLS_ECDHE", "RSA"),
         "go_want": ("b_test.go", "package a\n\nfunc TestA(t *testing.T) {\n\twant := Options{\n\t\tCipherSuites: []string{\n\t\t\t\"TLS_RSA_WITH_AES_128_GCM_SHA256\",\n\t\t},\n\t}\n\tequal(t, want, read())\n}\n", "TLS_RSA", "RSA"),
         "perl_like": ("ssl.t", "like(http_get('/curve', SSL => 1), qr/^prime256v1 /m, 'ssl curve');\n", "like(", "EC"),
     },
     "declaration": {
+        "swift_init": ("a.swift", "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    public init(backing: Curve25519.Signing.PrivateKey) {\n        self.backing = backing\n    }\n}\n", "init(", "Ed25519"),
         "cs_nullable": ("A.cs", "using System.Security.Cryptography;\npublic class A\n{\n    public static string? ReadDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n", "string? Read", "DSA"),
     },
     # The bytes of a signature read into its two numbers.
@@ -104,14 +128,15 @@ LOWERED: dict[str, dict[str, Case]] = {
     },
 }
 # What the file leaves open is `not_established`; what does nothing with the algorithm is a `mention`.
-OPEN = {"key_material", "table", "test_document"}
-OPEN_NAMES = {("field", "cs_policy"), ("field", "json_alg"), ("field", "php_header"), ("field", "php_jwk"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
-REASON = {"test_document": "key_material"}
+OPEN = {"key_material", "table", "names", "test_document"}
+OPEN_NAMES = {("field", "cs_policy"), ("field", "py_jwks"), ("field", "rs_public"), ("field", "php_message"), ("field", "json_message"), ("field", "php_element"), ("field", "go_answer"), ("field", "json_alg"), ("field", "php_header"), ("field", "php_jwk"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
+REASON = {"declared": "declaration", "names": "table", "message": "text", "test_document": "key_material"}
 
 MOVED: dict[str, tuple[str, str, str, str, str]] = {
     "go_key": ("b.go", f"package a\n\nconst root = `{_PEM}`\n\nfunc f() {{\n\tpool.AppendCertsFromPEM([]byte(root))\n}}\n", "const root", "AppendCerts", "RSA"),
     "js_from_pem": ("a.js", "const forge = require('node-forge');\n\nfunction f(data) {\n  var text =\n    '" + _PEM.replace("\n", "\\r\\n' +\n    '") + "';\n  var cert = forge.pki.certificateFromPem(text);\n  return cert;\n}\n", "-----BEGIN", "certificateFromPem", "RSA"),
     "js_member": ("b.js", "const forge = require('node-forge');\nconst data = {\n  root: '" + _ONE + "',\n  key: read('a.key')\n};\nexports.root = () => forge.pki.certificateFromPem(data.root);\n", "root:", "certificateFromPem", "RSA"),
+    "cs_verbatim": ("A.cs", 'using System.Security.Cryptography.X509Certificates;\nclass A\n{\n    X509Certificate2 F()\n    {\n        var text = @"' + _PEM + '";\n        return X509Certificate2.CreateFromPem(text);\n    }\n}\n', "var text", "CreateFromPem", "RSA"),
     "rb_key": ("a.rb", f"require 'openssl'\n\nTEXT = <<~KEY\n{_PEM}\nKEY\nCERT = OpenSSL::X509::Certificate.new(TEXT)\n", "-----BEGIN", "Certificate.new", "RSA"),
     "java": ("A.java", 'class A {\n  private static final String SIGNATURE_ALG = "SHA256withRSA";\n\n  byte[] f(PrivateKey key) throws Exception {\n    Signature s = Signature.getInstance(SIGNATURE_ALG);\n    s.initSign(key);\n    return s.sign();\n  }\n}\n', "SIGNATURE_ALG =", "getInstance", "RSA"),
     "py": ("a.py", 'import jwt\n\nALGORITHM = "RS256"\n\n\ndef token(key):\n    return jwt.encode({}, key, algorithm=ALGORITHM)\n', "ALGORITHM =", "jwt.encode", "RSA"),
@@ -149,9 +174,13 @@ TWINS: dict[str, dict[str, Case]] = {
         "use/json_config": ("config/token.json", '{\n  "token": {\n    "alg": "ES256"\n  }\n}\n', "alg", "ECDSA"),
         "use/php_jwk": ("d.php", "<?php\nfunction f() {\n  return JWK::parseKey([\n    'kty' => 'RSA',\n    'alg' => 'RS256',\n    'e' => 'AQAB',\n    'n' => 'rJ7D6q'\n  ]);\n}\n", "'alg'", "RSA"),
         "use/php_given": ("c.php", "<?php\nfunction f($jws, $key, $p) {\n  return $jws->sign($p, $key, ['alg' => 'RS256', 'kid' => '1']);\n}\n", "'alg'", "RSA"),
+        "use/py_key_given": ("b.py", "import jwt\n\n\ndef f(t):\n    return jwt.decode(t, jwt.PyJWK({'kty': 'RSA', 'alg': 'RS256', 'n': 'rJ7D6q', 'e': 'AQAB'}).key, algorithms=['RS256'])\n", "jwt.decode", "RSA"),
+        "use/swift_made": ("a.swift", "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    init(raw: Data) throws {\n        self.backing = try Curve25519.Signing.PrivateKey(rawRepresentation: raw)\n    }\n}\n", "self.backing", "Ed25519"),
+        "use/sh_command": ("a.sh", "#!/bin/sh\nopenssl genrsa -out ca.key 2048 || die \"rsa key failed\"\n", "genrsa", "RSA"),
         "use/js_header": ("b.js", "const { SignJWT } = require('jose');\nmodule.exports = (key) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(key);\n", "alg:", "ECDSA"),
         "use/go_signing_key": ("a.go", 'package a\n\nimport "github.com/go-jose/go-jose/v4"\n\nfunc f(key any) (jose.Signer, error) {\n\treturn jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: key}, nil)\n}\n', "NewSigner", "ECDSA"),
         "use/py_generate": ("a.py", "from jwcrypto import jwk\n\nkey = jwk.JWK.generate(kty='EC', crv='P-256')\n", "generate", "EC"),
+        "use/js_private_akp": ("e.js", "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'AKP', pub: 'rJ7D', priv: 'c2Vj', alg: 'ML-DSA-65' },\n    ],\n  },\n};\n", "kty", "ML-DSA"),
         "use/js_private": ("c.js", "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'RSA', n: 'rJ7D', e: 'AQAB', d: 'c2Vj', alg: 'RSA-OAEP' },\n    ],\n  },\n};\n", "kty", "RSA"),
         "use/cs_key": ("A.cs", "using System.Security.Cryptography;\nclass A\n{\n    void F()\n    {\n        var rsa = RSA.Create(2048);\n        var key = new RsaSecurityKey(rsa) { KeyId = \"1\" };\n    }\n}\n", "new RsaSecurityKey", "RSA"),
     },
@@ -174,6 +203,7 @@ TWINS: dict[str, dict[str, Case]] = {
         "use/product_jwk": ("config/keys.json", '{\n  "kty": "RSA",\n  ' + _JWK + "\n}\n", "kty", "RSA"),
     },
     "wrong_family": {
+        "use/js_sign": ("b.js", "const crypto = require('crypto');\nexports.f = (m, k) => crypto.createSign('RSA-SHA1').update(m).sign(k);\n", "createSign", "RSA"),
         "use/x25519": ("a.rs", "use x25519_dalek::{EphemeralSecret, PublicKey};\n\nfn f(peer: &PublicKey) {\n    let s = EphemeralSecret::random();\n    let shared = s.diffie_hellman(peer);\n}\n", "diffie_hellman", "X25519"),
         "use/dh": ("a.c", "#include <openssl/dh.h>\n\nint f(DH *dh)\n{\n    return DH_generate_key(dh);\n}\n", "DH_generate", "DH"),
     },

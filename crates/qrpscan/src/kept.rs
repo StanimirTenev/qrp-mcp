@@ -15,6 +15,9 @@ const MESSAGES: [&str; 4] = ["serverkeyexchange", "clientkeyexchange", "serverhe
 const FILLS: [&str; 6] = ["create", "set", "write", "read", "parse", "process"];
 const JSON: [&str; 8] = ["stringify", "dumps", "json_encode", "writevalueasstring", "tojson", "to_json", "encodetostring", "marshal"];
 const LOADS: [&str; 9] = ["load", "loads", "parse", "decode", "read", "import", "append", "verify", "check"];
+const ELEMENTS: [&str; 4] = ["encryptionmethod", "signingmethod", "signaturemethod", "digestmethod"];
+const SAYS: [&str; 6] = ["die", "fail", "error", "warn", "skip", "abort"];
+const MODIFIERS: [&str; 9] = ["public", "private", "internal", "package", "open", "fileprivate", "convenience", "required", "override"];
 const REFUSED: [&str; 5] = ["wanterr", "expectederr", "expecterr", "shouldfail", "shoulderr"];
 const WANTED: [&str; 4] = ["want", "wanted", "expect", "expected"];
 const TAP: [&str; 7] = ["like(", "unlike(", "is(", "isnt(", "ok(", "is_deeply(", "cmp_ok("];
@@ -55,9 +58,17 @@ fn holds(p: &Places, opener: i64, key: &str) -> bool {
 /// The text that holds a certificate, a PGP block or an SSH key.
 fn key_text(p: &Places, start: usize, end: usize) -> Option<(i64, i64)> {
     let text = &p.f.text;
-    let at = text[start..end].find("-----BEGIN ").or_else(|| text[start..end].find(" AAAA"))? + start;
+    let at = ["-----BEGIN ", " AAAA", "LS0tLS1CRUdJTi"].iter().find_map(|w| text[start..end].find(w))? + start; // the last: in base64
     if let Some(string) = string_at(p, at as i64) {
         return Some(string);
+    }
+    let bytes = text.as_bytes();
+    if at > start
+        && bytes[at - 1] == b'"'
+        && bytes[at] == b'-'
+        && let Some(close) = text[at..].find('"')
+    {
+        return Some(((at - 1 - (at >= 2 && bytes[at - 2] == b'@') as usize) as i64, (at + close + 1) as i64)); // @"-----BEGIN over several lines (C#)
     }
     // A text that begins with `<<~EOF` further up (Ruby, PHP), which the reader of strings does not know.
     let n = p.f.line_of(at);
@@ -74,7 +85,10 @@ fn key_text(p: &Places, start: usize, end: usize) -> Option<(i64, i64)> {
 
 /// A use where the text itself is given to an operation. A bare public key says `use` only where the file loads it (W14).
 fn held_text(p: &Places, start: usize, end: usize) -> Option<Said> {
-    let (a, b) = key_text(p, start, end)?;
+    let Some((a, b)) = key_text(p, start, end) else {
+        let line = p.f.bare[start..end].trim_end_matches(SPACES);
+        return (line.ends_with('{') && p.char(p.before((start + line.len() - 1) as i64)) == b'=').then_some(("not_established", "key_material")); // unsigned char CERT[] = {
+    };
     (!p.f.text[start..end].contains("PUBLIC KEY-----") && p.goes(a, b, None, 0).0 != "use").then_some(("not_established", "key_material"))
 }
 
@@ -96,17 +110,22 @@ fn php_array(p: &Places, opener: i64, key: &str) -> Option<Said> {
     if !php_holds(p, opener, "kty") || words.iter().any(|w| LOADS.contains(&w.as_str()) || matches!(w.as_str(), "jwk" | "key" | "create")) { None } else { open }
 }
 
-fn php_holds(p: &Places, opener: i64, key: &str) -> bool {
+fn strings(p: &Places, opener: i64) -> Vec<(i64, i64)> {
     let close = p.close(opener);
-    p.f.strings.iter().map(|s| (s.0 as i64, s.1 as i64)).any(|(a, b)| {
-        opener < a && a < close && b - a >= 2 && p.opener(a) == opener && p.f.text[a as usize + 1..b as usize - 1] == *key && p.char(p.after(b)) == b'=' && p.char(p.after(b) + 1) == b'>'
-    })
+    p.f.strings.iter().map(|s| (s.0 as i64, s.1 as i64)).filter(|(a, b)| opener < *a && *a < close && b - a >= 2 && p.opener(*a) == opener).collect()
+}
+
+fn php_holds(p: &Places, opener: i64, key: &str) -> bool {
+    strings(p, opener).into_iter().any(|(a, b)| p.f.text[a as usize + 1..b as usize - 1] == *key && p.char(p.after(b)) == b'=' && p.char(p.after(b) + 1) == b'>')
 }
 
 /// The word at `at` is the value of a member that describes a key.
 fn described(p: &Places, at: i64) -> Option<Said> {
     let a = string_at(p, at).map_or_else(|| p.chain(at).0, |s| s.0);
     let opener = p.opener(a);
+    if opener >= 0 && flat(&p.key(opener, a)) == "sigalg" && strings(p, opener).into_iter().any(|(x, y)| flat(&p.f.text[x as usize + 1..y as usize - 1]) == "signature") {
+        return Some(("not_established", "field")); // a signed message of SAML (Bindings, 3.4.4.1), who checks it is elsewhere
+    }
     if opener >= 0 && p.char(opener) == b'[' {
         return php_array(p, opener, &flat(&p.key(opener, a)));
     }
@@ -120,7 +139,7 @@ fn described(p: &Places, at: i64) -> Option<Said> {
     let made = made_at(p, opener);
     let name = if made < opener { flat(p.last(p.chain(made))) } else { String::new() };
     let jwk = name.ends_with("jwk") || name.ends_with("jsonwebkey");
-    if matches!(key.as_str(), "alg" | "algorithm") && !jwk || holds(p, opener, "d") {
+    if matches!(key.as_str(), "alg" | "algorithm") && !jwk && !(key == "alg" && holds(p, opener, "kty")) || holds(p, opener, "d") || holds(p, opener, "priv") {
         return None;
     }
     let start = if p.word_before(made) == "new" { p.chain(p.before(made)).0 } else { made };
@@ -128,6 +147,43 @@ fn described(p: &Places, at: i64) -> Option<Said> {
         return None;
     }
     Some((if jwk || matches!(key.as_str(), "kty" | "crv") { "mention" } else { "not_established" }, "field"))
+}
+
+/// `new EncryptionMethod(Uri::fromString(...))`: an element of XML Encryption, XML Signature or the metadata of SAML. In a test of
+/// Go, `&acmpca.DescribeCertificateAuthorityOutput{...}`: what an operation of the AWS SDK answers.
+fn of_a_document(p: &Places, at: i64, test: bool) -> Option<Said> {
+    let said = Some(("not_established", "field"));
+    let mut opener = p.opener(at);
+    for _ in 0..2 {
+        if opener < 0 || p.char(opener) != b'(' {
+            break;
+        }
+        let Some(called) = p.callee(opener) else { break };
+        if ELEMENTS.contains(&flat(p.last(called)).as_str()) && p.word_before(called.0) == "new" {
+            return said;
+        }
+        opener = p.opener(opener);
+    }
+    while test && p.ext() == ".go" && opener >= 0 && p.char(opener) == b'{' && p.block(opener) == "literal" {
+        let made = made_at(p, opener);
+        if made < opener && p.last(p.chain(made)).ends_with("Output") {
+            return said;
+        }
+        opener = p.opener(opener);
+    }
+    None
+}
+
+/// `use a::b::{` of Rust, which goes on below, and `public init(key: P256.Signing.PrivateKey) {` of Swift.
+fn declares(p: &Places, start: usize, end: usize, found: &[i64]) -> bool {
+    let line = p.f.bare[start..end].trim_matches(SPACES);
+    if p.ext() == ".rs" {
+        return line.strip_prefix("pub ").unwrap_or(line).starts_with("use ") && line.ends_with('{');
+    }
+    p.ext() == ".swift"
+        && line.ends_with('{')
+        && !line.contains('=')
+        && p.f.bare[start..end].find("init(").is_some_and(|at| split(&p.f.bare[start..start + at]).iter().all(|w| MODIFIERS.contains(w)) && found.iter().all(|h| *h > (start + at) as i64))
 }
 
 /// `new RsaJsonWebKey()`, `new ECPoint { ... }`: numbers of a key put in an object.
@@ -244,6 +300,9 @@ pub(crate) fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
     if wrong(p, &found, family) {
         return Some(("mention", "wrong_family"));
     }
+    if declares(p, start, end, &found) {
+        return Some(("mention", "declaration"));
+    }
     // Each word of the line must say so: what stands beside it may be the use.
     let mut said: Option<Said> = None;
     let mut filled = -1;
@@ -259,6 +318,9 @@ pub(crate) fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
             now = Some(("mention", "comparison"));
         } else if matches!(reason, "option" | "creates") {
             now = described(p, h).or_else(|| (string.is_none() && made_empty(p, h)).then_some(("mention", "field")));
+        }
+        if now.is_none() && matches!(reason, "option" | "creates" | "argument_of_an_operation") {
+            now = of_a_document(p, a, test);
         }
         if now.is_none() && string.is_none() {
             let next = p.after(b);
@@ -278,6 +340,8 @@ pub(crate) fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
                 let read = p.char(p.before(a)) == b'=' && n > 1 && lower(parts[0]) && lower(last);
                 if read && (matches!(p.char(next), b';' | 0) || p.ext() == ".py" && p.f.line_of(next as usize) != line) {
                     now = Some(("mention", "field"));
+                } else if p.char(p.before(a)) == b'=' && p.char(next) == b';' && p.first_word(start as i64) == "case" && p.f.bare.get(p.after(next + 1) as usize..).is_some_and(|rest| rest.starts_with("break")) {
+                    now = Some(("not_established", "table")); // case 0x0401: algorithm = SIGN_RSA_SHA256; break;
                 } else if p.char(next) == b'=' {
                     continue; // ecdhYc = message.ecdh_Yc: the name it is given to
                 }
@@ -395,6 +459,16 @@ fn sentence(value: &str) -> bool {
     value.split([' ', '\t']).map(|w| w.trim_matches(['.', ',', ':', ';', '\'', '"', '(', ')', '!', '?'])).filter(|w| w.len() > 1 && w.bytes().all(|c| c.is_ascii_lowercase())).count() >= 5
 }
 
+/// Whether a shell script names the family only in the message of `die`, `fail`, `skip`.
+fn message(line: &str, family: &str) -> bool {
+    let found: Vec<usize> = hits(line, &line.to_ascii_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).map(|h| h as usize).collect();
+    !found.is_empty()
+        && found.iter().all(|h| {
+            let said = &line[..*h];
+            said.matches('"').count() % 2 == 1 && said.rfind('"').and_then(|q| line[..q].split_whitespace().last()).is_some_and(|w| SAYS.contains(&w))
+        })
+}
+
 /// Whether the object around the line has the member `kty` (RFC 7517, section 4.1).
 fn in_a_jwk(lines: &[String], line: usize) -> bool {
     for step in [-1i64, 1] {
@@ -418,6 +492,9 @@ fn in_a_jwk(lines: &[String], line: usize) -> bool {
 
 pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row: &Value) -> Option<Said> {
     let (reason, text) = (text_of(row, "use_reason"), &lines[line]);
+    if matches!(ext, ".sh" | ".bash" | ".ksh" | ".zsh") && reason == "command" && message(text, text_of(row, "algorithm")) {
+        return Some(("mention", "text")); // || die "the list (ML-DSA) failed"
+    }
     let low = text.to_lowercase();
     let low = low.trim_matches(SPACES);
     if ext == ".t" && reason == "setting" && TAP.iter().any(|t| low.starts_with(t)) {
@@ -450,7 +527,7 @@ pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row:
         if matches!(key.as_str(), "kty" | "crv" | "alg") && in_a_jwk(lines, line) {
             return Some(("not_established", "key_material"));
         }
-        if key == "alg" {
+        if matches!(key.as_str(), "alg" | "sigalg") {
             return Some(("not_established", "field")); // RFC 7515, section 4.1.1: the header of a message the test reads
         }
     }

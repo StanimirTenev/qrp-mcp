@@ -1112,7 +1112,7 @@ impl<'a> Places<'a> {
     }
 
     /// The first word of a statement after its modifiers: `pub(crate) enum` -> enum.
-    fn first_word(&self, at: i64) -> &str {
+    pub(crate) fn first_word(&self, at: i64) -> &str {
         let mut at = at;
         for _ in 0..12 {
             at = self.after(at);
