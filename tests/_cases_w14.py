@@ -139,6 +139,17 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "py_sign": ("a.py", "import tink\nfrom tink import signature\n\nsignature.register()\nh = tink.new_keyset_handle(signature.signature_key_templates.ECDSA_P256)\n", "new_keyset_handle", "ECDSA"),
     "py_ed": ("a.py", "import tink\nfrom tink import signature\n\ndef f():\n    return tink.new_keyset_handle(signature.signature_key_templates.ED25519)\n", "new_keyset_handle", "Ed25519"),
     "py_rsa": ("a.py", "import tink\nfrom tink.signature import signature_key_templates as t\n\nh = tink.new_keyset_handle(t.RSA_SSA_PSS_3072_SHA256_SHA256_32_F4)\n", "new_keyset_handle", "RSA"),
+}, 7: {
+    "req_sign": ("a.js", "const { createSign: sign } = require('crypto');\nconst s = sign('RSA-SHA256').update(m).sign(key);\n", "= sign(", "RSA"),
+    "imp_pair": ("a.js", "import { generateKeyPairSync as gen } from 'node:crypto';\nconst { privateKey } = gen('rsa', { modulusLength: 2048 });\n", "= gen(", "RSA"),
+    "imp_pair_ec": ("a.ts", "import { generateKeyPairSync as gen } from 'crypto';\nexport const pair = gen('ec', { namedCurve: 'P-256' });\n", "= gen(", "EC"),
+    "imp_pair_ed": ("a.ts", "import { generateKeyPairSync as gen, randomBytes } from 'crypto';\nexport const pair = gen('ed25519');\n", "= gen(", "Ed25519"),
+    "req_hash": ("a.js", "const { createHash: h } = require('node:crypto');\nmodule.exports = (m) => h('md5').update(m).digest('hex');\n", "=> h(", "MD5"),
+    "imp_ecdh": ("a.js", "import { createECDH as agree } from 'crypto';\nconst a = agree('secp256k1');\n", "= agree(", "ECDH"),
+    "imp_dh": ("a.js", "import { createDiffieHellman as mk } from 'crypto';\nconst a = mk(2048);\n", "= mk(", "DH"),
+    "imp_verify": ("a.js", "import { createVerify as check } from 'crypto';\nexport function f(m, s, k) {\n  return check('RSA-SHA1').update(m).verify(k, s);\n}\n", "return check(", "RSA"),
+    "imp_enc": ("a.js", "import { publicEncrypt as wrap } from 'crypto';\nexport const f = (k, m) => wrap(k, m);\n", "=> wrap(", "RSA"),
+    "ns_other": ("a.js", "import * as nc from 'node:crypto';\nconst { privateKey } = nc.generateKeyPairSync('rsa', { modulusLength: 2048 });\n", "nc.gen", "RSA"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -200,6 +211,11 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "go_own": ("a.go", 'package a\n\nimport "example.com/shop/keyset"\n\nfunc f() {\n\tkeyset.NewHandle(ECDSAP256KeyTemplate())\n}\n', "NewHandle", "ECDSA"),
     "go_template": ("a.go", 'package a\n\nimport "github.com/tink-crypto/tink-go/v2/signature"\n\nfunc f() string {\n\treturn signature.ECDSAP256KeyTemplate().TypeUrl\n}\n', "TypeUrl", "ECDSA"),
     "py_name": ("a.py", "from tink import signature\n\nprint(signature.signature_key_templates.ECDSA_P256)\n", "print", "ECDSA"),
+}, 7: {
+    "own_module": ("a.js", "import { generateKeyPairSync as gen } from './people';\nconst a = gen('rsa');\n", "gen('", "RSA"),
+    "shadow_verify": ("a.js", "import { createVerify as check } from 'crypto';\nexport function f(check) {\n  return check('RSA-SHA1');\n}\n", "return check", "RSA"),
+    "method": ("a.js", "import { createSign as sign } from 'crypto';\nexport const f = (doc) => doc.sign('RSA-SHA256');\n", "doc.sign", "RSA"),
+    "random": ("a.js", "import { randomBytes as gen } from 'crypto';\nexport const f = () => gen('rsa');\n", "gen('", "RSA"),
 }}
 
 

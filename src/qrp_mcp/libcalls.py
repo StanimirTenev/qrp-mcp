@@ -973,6 +973,9 @@ register(
     _exact_lib("js", ("eccrypto",), "ECDSA", _K1, "eccrypto", functions=("sign", "verify", "generatePrivate", "getPublic")),
     _exact_lib("js", ("eccrypto",), "ECDH", _K1, "eccrypto", functions=("derive",)),
     _exact_lib("js", ("eccrypto",), "ECIES", _K1, "eccrypto", functions=("encrypt", "decrypt")),
+    # Node's own crypto (nodejs.org/api/crypto.html, "crypto.publicEncrypt"): RSA is the only key these take.
+    _exact_lib("js", ("crypto", "node:crypto"), "RSA", None, "Node's crypto",
+               functions=("publicEncrypt", "publicDecrypt", "privateEncrypt", "privateDecrypt")),
     # keypair (README).
     _exact_lib("js", ("keypair",), "RSA", None, "keypair", functions=("",), sized=True),
 )

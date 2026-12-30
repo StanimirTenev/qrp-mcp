@@ -10,7 +10,12 @@
     "generateKeyPair": [0, [], -1], "importPKCS8": [1, [], -1], "importSPKI": [1, [], -1], "importX509": [1, [], -1], "importJWK": [1, [], -1],
     "jwtVerify": [-1, ["algorithms"], 2], "compactVerify": [-1, ["algorithms"], 2], "flattenedVerify": [-1, ["algorithms"], 2],
     "generalVerify": [-1, ["algorithms"], 2], "jwtDecrypt": [-1, ["keyManagementAlgorithms"], 2],
-    "compactDecrypt": [-1, ["keyManagementAlgorithms"], 2]}]
+    "compactDecrypt": [-1, ["keyManagementAlgorithms"], 2]}],
+   [["crypto", "node:crypto"], {
+    "createSign": [0, [], -1], "createVerify": [0, [], -1], "createHash": [0, [], -1], "createHmac": [0, [], -1], "createECDH": [0, [], -1],
+    "getDiffieHellman": [0, [], -1], "createDiffieHellmanGroup": [0, [], -1], "generateKeyPair": [0, [], -1], "generateKeyPairSync": [0, [], -1],
+    "sign": [0, [], -1], "verify": [0, [], -1], "createCipheriv": [0, [], -1], "createDecipheriv": [0, [], -1], "hash": [0, [], -1],
+    "pbkdf2": [4, [], -1], "pbkdf2Sync": [4, [], -1], "hkdf": [0, [], -1], "hkdfSync": [0, [], -1]}]
   ],
   "py": [
    [["jwt"], {"encode": [2, ["algorithm"], -1], "decode": [2, ["algorithms"], -1]}],

@@ -53,6 +53,10 @@
   "twins/6/java_get/A.java": "import com.google.crypto.tink.KeyTemplates;\nclass A {\n  static final String NAME = \"ECDSA_P256\";\n}\n",
   "twins/6/java_own/A.java": "class A {\n  void f() {\n    KeysetHandle h = KeysetHandle.generateNew(MyTemplates.ECDSA_P256);\n  }\n}\n",
   "twins/6/py_name/a.py": "from tink import signature\n\nprint(signature.signature_key_templates.ECDSA_P256)\n",
+  "twins/7/method/a.js": "import { createSign as sign } from 'crypto';\nexport const f = (doc) => doc.sign('RSA-SHA256');\n",
+  "twins/7/own_module/a.js": "import { generateKeyPairSync as gen } from './people';\nconst a = gen('rsa');\n",
+  "twins/7/random/a.js": "import { randomBytes as gen } from 'crypto';\nexport const f = () => gen('rsa');\n",
+  "twins/7/shadow_verify/a.js": "import { createVerify as check } from 'crypto';\nexport function f(check) {\n  return check('RSA-SHA1');\n}\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -162,7 +166,17 @@
   "uses/6/kt_template/A.kt": "import com.google.crypto.tink.KeyTemplates\nimport com.google.crypto.tink.KeysetHandle\nval h = KeysetHandle.generateNew(KeyTemplates.get(\"RSA_SSA_PSS_3072_SHA256_F4\"))\n",
   "uses/6/py_ed/a.py": "import tink\nfrom tink import signature\n\ndef f():\n    return tink.new_keyset_handle(signature.signature_key_templates.ED25519)\n",
   "uses/6/py_rsa/a.py": "import tink\nfrom tink.signature import signature_key_templates as t\n\nh = tink.new_keyset_handle(t.RSA_SSA_PSS_3072_SHA256_SHA256_32_F4)\n",
-  "uses/6/py_sign/a.py": "import tink\nfrom tink import signature\n\nsignature.register()\nh = tink.new_keyset_handle(signature.signature_key_templates.ECDSA_P256)\n"
+  "uses/6/py_sign/a.py": "import tink\nfrom tink import signature\n\nsignature.register()\nh = tink.new_keyset_handle(signature.signature_key_templates.ECDSA_P256)\n",
+  "uses/7/imp_dh/a.js": "import { createDiffieHellman as mk } from 'crypto';\nconst a = mk(2048);\n",
+  "uses/7/imp_ecdh/a.js": "import { createECDH as agree } from 'crypto';\nconst a = agree('secp256k1');\n",
+  "uses/7/imp_enc/a.js": "import { publicEncrypt as wrap } from 'crypto';\nexport const f = (k, m) => wrap(k, m);\n",
+  "uses/7/imp_pair/a.js": "import { generateKeyPairSync as gen } from 'node:crypto';\nconst { privateKey } = gen('rsa', { modulusLength: 2048 });\n",
+  "uses/7/imp_pair_ec/a.ts": "import { generateKeyPairSync as gen } from 'crypto';\nexport const pair = gen('ec', { namedCurve: 'P-256' });\n",
+  "uses/7/imp_pair_ed/a.ts": "import { generateKeyPairSync as gen, randomBytes } from 'crypto';\nexport const pair = gen('ed25519');\n",
+  "uses/7/imp_verify/a.js": "import { createVerify as check } from 'crypto';\nexport function f(m, s, k) {\n  return check('RSA-SHA1').update(m).verify(k, s);\n}\n",
+  "uses/7/ns_other/a.js": "import * as nc from 'node:crypto';\nconst { privateKey } = nc.generateKeyPairSync('rsa', { modulusLength: 2048 });\n",
+  "uses/7/req_hash/a.js": "const { createHash: h } = require('node:crypto');\nmodule.exports = (m) => h('md5').update(m).digest('hex');\n",
+  "uses/7/req_sign/a.js": "const { createSign: sign } = require('crypto');\nconst s = sign('RSA-SHA256').update(m).sign(key);\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -712,6 +726,27 @@
     256,
     "mention",
     "text"
+   ]
+  ],
+  "twins/7/method/a.js": [],
+  "twins/7/own_module/a.js": [],
+  "twins/7/random/a.js": [],
+  "twins/7/shadow_verify/a.js": [
+   [
+    3,
+    "SHA1",
+    null,
+    null,
+    "not_established",
+    "argument"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "argument"
    ]
   ],
   "uses/1/authlib/a.py": [
@@ -1988,6 +2023,138 @@
     256,
     "use",
     "argument_of_an_operation"
+   ]
+  ],
+  "uses/7/imp_dh/a.js": [
+   [
+    1,
+    "DH",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "DH",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/7/imp_ecdh/a.js": [
+   [
+    1,
+    "ECDH",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "ECDSA",
+    "secp256k1",
+    256,
+    "use",
+    "argument_of_an_operation"
+   ],
+   [
+    2,
+    "ECDH",
+    "secp256k1",
+    256,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/7/imp_enc/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/7/imp_pair/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/7/imp_pair_ec/a.ts": [
+   [
+    2,
+    "EC",
+    "P-256",
+    256,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/7/imp_pair_ed/a.ts": [
+   [
+    2,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/7/imp_verify/a.js": [
+   [
+    3,
+    "SHA1",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/7/ns_other/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/7/req_hash/a.js": [
+   [
+    2,
+    "MD5",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/7/req_sign/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
    ]
   ]
  }

@@ -7756,6 +7756,34 @@
   {
    "lang": "js",
    "modules": [
+    "crypto",
+    "node:crypto"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "Node's crypto",
+   "classes": [],
+   "functions": [
+    "publicEncrypt",
+    "publicDecrypt",
+    "privateEncrypt",
+    "privateDecrypt"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
     "keypair"
    ],
    "family": "RSA",
