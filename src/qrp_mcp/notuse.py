@@ -2715,6 +2715,7 @@ def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
 _READ_BY_THE_RULE = (
     ("AWS ELB TLS policy ", "setting"),
     ("OPC UA SecurityPolicy ", "setting"),
+    ("Hyperledger Fabric BCCSP ", "setting"),
     ("FortiOS additional key exchange id", "setting"),
     ("named by an age recipient", "key_material"),
     (" strong-name ", "key_material"),
@@ -2736,7 +2737,8 @@ def _by_its_rule(said: _Said, row: dict[str, Any], lines: list[str], ext: str) -
     if not isinstance(at, int) or not 0 < at <= len(lines):
         return said
     # { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
-    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1]:
+    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1] \
+            and not any(w in lines[at - 1] for w in ("assert", "expect")):
         return "use", "option"
     if ext in (".yaml", ".yml") and lines[at - 1].lstrip(" \t").startswith("- ") and _chosen_in_a_list(lines, at - 1):
         return "use", "setting"

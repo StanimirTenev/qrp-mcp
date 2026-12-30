@@ -3601,9 +3601,10 @@ pub fn settle_by_symmetric(doc: &mut Value) {
 }
 
 /// `_READ_BY_THE_RULE`: what the rule that made a row has read already, by a piece of its description.
-const READ_BY_THE_RULE: [(&str, &str); 10] = [
+const READ_BY_THE_RULE: [(&str, &str); 11] = [
     ("AWS ELB TLS policy ", "setting"),
     ("OPC UA SecurityPolicy ", "setting"),
+    ("Hyperledger Fabric BCCSP ", "setting"),
     ("FortiOS additional key exchange id", "setting"),
     ("named by an age recipient", "key_material"),
     (" strong-name ", "key_material"),
@@ -3625,7 +3626,9 @@ fn by_its_rule(said: Said, row: &Map<String, Value>, lines: &[String], ext: &str
     }
     let Some(at) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else { return said };
     // { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
-    if description.contains(" named by the COSE algorithm identifier ") && lines[at - 1].contains("public-key") {
+    if description.contains(" named by the COSE algorithm identifier ") && lines[at - 1].contains("public-key")
+        && !["assert", "expect"].iter().any(|w| lines[at - 1].contains(w))
+    {
         return ("use", "option");
     }
     if matches!(ext, ".yaml" | ".yml") && lines[at - 1].trim_start_matches([' ', '\t']).starts_with("- ") && chosen_in_a_list(lines, at - 1) {
