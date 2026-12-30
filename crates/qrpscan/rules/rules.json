@@ -5279,6 +5279,30 @@
    "skip_sub": []
   },
   {
+   "lang": "js",
+   "modules": [
+    "@stellar/stellar-sdk",
+    "@stellar/stellar-base",
+    "stellar-sdk",
+    "stellar-base"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "the Stellar SDK",
+   "classes": [
+    "Keypair"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
    "lang": "rs",
    "modules": [
     "solana_sdk",

@@ -92,6 +92,6 @@ def test_the_rust_twin_has_the_same_expressions():
     rust = (cases.FIXTURE.parents[2] / "src/declared.rs").read_text(encoding="utf-8")
     ours = [p for v in vars(declared).values()
             for p in (v.values() if isinstance(v, dict) else [v]) if isinstance(p, re.Pattern)]
-    assert len(ours) == 47
+    assert len(ours) == 48
     for p in ours:
         assert p.pattern.replace(r"\Z", r"\z") in rust, p.pattern

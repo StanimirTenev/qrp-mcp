@@ -214,6 +214,8 @@ places and the replacement text the JSON findings carry (`findings[].replacement
 - *Certificates* are the rows read from a certificate; the other groups follow the role the scan
   gave the line, and *not established* holds the lines whose role it could not say, after the scan's own
   statements of what it could not settle (a TLS library's default group, a certificate outside the files read).
+- In each group the places that are used come first; those the file does not settle stand apart below them, under
+  "Named, and no file settles that it is used".
 - *Not read* lists the files by reason, ten of each, with the count of the rest.
 - Test code and suppressed rows are counted and not listed.
 

@@ -74,6 +74,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -134,6 +135,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -194,6 +196,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -254,6 +257,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -314,6 +318,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -374,6 +379,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -434,6 +440,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -494,6 +501,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -554,6 +562,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -669,6 +678,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -746,6 +756,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -841,6 +852,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -901,6 +913,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -978,6 +991,7 @@
      "operation"
     ]
    ],
+   "cut": [],
    "random": []
   }
  },
@@ -1038,6 +1052,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1193,6 +1208,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1273,6 +1289,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1465,6 +1482,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1538,6 +1556,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1607,6 +1626,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1686,6 +1706,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1781,6 +1802,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1870,6 +1892,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -1939,6 +1962,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2092,6 +2116,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2266,6 +2291,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2305,6 +2331,7 @@
    "findings": [],
    "rows": {},
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2368,6 +2395,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2428,6 +2456,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2490,6 +2519,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2552,6 +2582,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2625,6 +2656,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2698,6 +2730,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2786,6 +2819,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2848,6 +2882,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -2921,6 +2956,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3089,6 +3125,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3158,6 +3195,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3220,6 +3258,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3282,6 +3321,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3342,6 +3382,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3404,6 +3445,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3477,6 +3519,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3546,6 +3589,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3626,6 +3670,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3695,6 +3740,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3773,6 +3819,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3862,6 +3909,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3924,6 +3972,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -3986,6 +4035,979 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/php_const.php": {
+  "files": {
+   "php_const.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  const ALG = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, self::ALG);\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "php_const.php",
+      4,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "constant_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/php_prop.php": {
+  "files": {
+   "php_prop.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  private $alg = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, $this->alg);\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "php_prop.php",
+      4,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "constant_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/php_openssl.php": {
+  "files": {
+   "php_openssl.php": "<?php\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "php_openssl.php",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/java_const.java": {
+  "files": {
+   "java_const.java": "import io.jsonwebtoken.*;\nclass A {\n  private static final SignatureAlgorithm ALG = SignatureAlgorithm.RS256;\n  String f() {\n    return Jwts.builder().signWith(key, ALG).compact();\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "java_const.java",
+      3,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "constant_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/cs_const.cs": {
+  "files": {
+   "cs_const.cs": "class A {\n  private const string Alg = SecurityAlgorithms.RsaSha256;\n  void F() {\n    var c = new SigningCredentials(key, Alg);\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "cs_const.cs",
+      2,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "constant_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/ts_opts.ts": {
+  "files": {
+   "ts_opts.ts": "import * as jwt from 'jsonwebtoken';\nconst options: jwt.SignOptions = { algorithm: 'RS256', expiresIn: '1h' };\nexport const s = (p, k) => jwt.sign(p, k, options);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "ts_opts.ts",
+      2,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "constant_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/rs_jwt.rs": {
+  "files": {
+   "rs_jwt.rs": "use jsonwebtoken::{encode, Header, Algorithm, EncodingKey};\nfn f() { let t = encode(&Header::new(Algorithm::RS256), &c, &EncodingKey::from_rsa_pem(k)?); }\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "rs_jwt.rs",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/py_settings.py": {
+  "files": {
+   "py_settings.py": "SIMPLE_JWT = {\n    'ALGORITHM': 'RS256',\n    'SIGNING_KEY': key,\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "py_settings.py",
+      2,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "setting"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/rs_ssh.rs": {
+  "files": {
+   "rs_ssh.rs": "use russh::keys::ssh_key::Algorithm;\nfn f() {\n    let k = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "Ed25519"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Ed25519",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "rs_ssh.rs",
+      3,
+      "Ed25519",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/stellar.ts": {
+  "files": {
+   "stellar.ts": "import { Keypair } from '@stellar/stellar-sdk';\nconst k = Keypair.fromSecret(s);\nk.sign(d);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "Ed25519"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Ed25519",
+     {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "stellar.ts",
+      2,
+      "Ed25519",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "stellar.ts",
+      3,
+      "Ed25519",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/php_const_shown.php": {
+  "files": {
+   "php_const_shown.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  const ALG = 'RS256';\n  function f() {\n    return show(self::ALG);\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "RSA is named at php_const_shown.php:4, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "RSA"
+      ],
+      "because": [
+       "RSA is named at php_const_shown.php:4, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "php_const_shown.php",
+      4,
+      "RSA",
+      "declaration",
+      null,
+      "not_established",
+      "field"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/cs_const_compared.cs": {
+  "files": {
+   "cs_const_compared.cs": "class A {\n  private const string Alg = SecurityAlgorithms.RsaSha256;\n  bool F(string a, SigningCredentials c) {\n    return a == Alg;\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "RSA"
+      ],
+      "because": [
+       "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "cs_const_compared.cs",
+      2,
+      "RSA",
+      "declaration",
+      null,
+      "not_established",
+      "consumer_not_seen"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/py_other_dictionary.py": {
+  "files": {
+   "py_other_dictionary.py": "CHOICES = {\n    'ALGORITHM': 'RS256',\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "RSA is named at py_other_dictionary.py:2, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "RSA"
+      ],
+      "because": [
+       "RSA is named at py_other_dictionary.py:2, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "py_other_dictionary.py",
+      2,
+      "RSA",
+      "declaration",
+      null,
+      "not_established",
+      "table"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/the_order_of_a_handshake.rs": {
+  "files": {
+   "a.rs": "fn f() -> Preferred {\n    Preferred {\n        kex: Cow::Borrowed(&[\n            kex::MLKEM768X25519_SHA256,\n            kex::CURVE25519,\n        ]),\n        ..Default::default()\n    }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "hybrid_partial",
+    "readiness_by_role": {
+     "key_establishment": "hybrid_partial",
+     "signature": "none_found",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ML-KEM",
+       "X25519"
+      ],
+      "pqc_readiness": "hybrid_partial"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ML-KEM",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "X25519",
+     {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.rs",
+      4,
+      "X25519",
+      "declaration",
+      null,
+      "use",
+      "option"
+     ],
+     [
+      "a.rs",
+      4,
+      "ML-KEM",
+      "declaration",
+      null,
+      "use",
+      "option"
+     ],
+     [
+      "a.rs",
+      5,
+      "X25519",
+      "declaration",
+      null,
+      "use",
+      "option"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -4048,6 +5070,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -4121,6 +5144,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -4227,6 +5251,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -4278,6 +5303,7 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
    "random": []
   }
  },
@@ -4360,6 +5386,1281 @@
     ]
    },
    "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/docstring.py": {
+  "files": {
+   "test_models.py": "import secrets\n\n\ndef test_generate():\n    \"\"\"\n    Token.generate() must use secrets.choice (CSPRNG), not random.choice\n    (Mersenne Twister).\n    \"\"\"\n    assert generate()\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/docstring_twin.py": {
+  "files": {
+   "test_models.py": "import secrets\n\n\ndef test_generate():\n    \"\"\"\n    Token.generate() must use secrets.choice (CSPRNG), not random.choice\n    (Mersenne Twister).\n    \"\"\"\n    return secrets.choice('ab')\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [
+    [
+     "test_models.py",
+     9,
+     "CSPRNG",
+     "use",
+     "operation"
+    ]
+   ],
+   "cut": [],
+   "random": [
+    [
+     "test_models.py",
+     9
+    ]
+   ]
+  }
+ },
+ "judges/long_text_on_one_line.py": {
+  "files": {
+   "a.py": "import secrets\nA = \"\"\"secrets.choice(x)\"\"\"\nB = '\"\"\"'\nC = secrets.choice(B)  # \"\"\"\nD = secrets.token_hex(8)\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [
+    [
+     "a.py",
+     4,
+     "CSPRNG",
+     "use",
+     "operation"
+    ],
+    [
+     "a.py",
+     5,
+     "CSPRNG",
+     "use",
+     "operation"
+    ]
+   ],
+   "cut": [],
+   "random": [
+    [
+     "a.py",
+     4
+    ],
+    [
+     "a.py",
+     5
+    ]
+   ]
+  }
+ },
+ "judges/files_by_their_ending.ps1": {
+  "files": {
+   "publish.ps1": "foreach ($sha in Get-ChildItem $Dir -Recurse -Filter *.sha1) {\n  Get-Content $sha\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "SHA1",
+     {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "publish.ps1",
+      1,
+      "SHA1",
+      "call",
+      null,
+      "mention",
+      "file_name"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/files_by_their_ending.sh": {
+  "files": {
+   "check.sh": "for f in *.sha1; do cat $f; done\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "SHA1",
+     {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "check.sh",
+      1,
+      "SHA1",
+      "reference",
+      null,
+      "mention",
+      "file_name"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/files_and_a_hash.ps1": {
+  "files": {
+   "publish.ps1": "Get-FileHash -Algorithm SHA1 a.zip > a.zip.sha1\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "SHA1",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "publish.ps1",
+      1,
+      "SHA1",
+      "reference",
+      null,
+      "use",
+      "command"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/a_template_in_a_template.mjs": {
+  "files": {
+   "offer.mjs": "import { createHash } from 'node:crypto';\nexport const readme = (links) => `The source of ${links ? `\nQt's address` : `the archive`} is\n`;\nexport async function sum(url) {\n  const r = await fetch(url);\n  if (!r.ok) throw new Error(`HTTP ${r.status}`);\n  const hash = createHash('sha256');\n  return hash.digest('hex');\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [
+    [
+     "offer.mjs",
+     8,
+     "SHA-256",
+     "use",
+     "operation"
+    ]
+   ],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/a_template_twin.mjs": {
+  "files": {
+   "offer.mjs": "export const t = (x) => `a ${x ? `createHash('sha256')` : ''} b`;\nimport { createHash } from 'node:crypto';\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/a_call_in_a_template_in_a_template.mjs": {
+  "files": {
+   "offer.mjs": "import { createHash } from 'node:crypto';\nexport const t = (x) => `a ${x.map((y) => `- ${createHash('sha256').update(y).digest('hex')}\n`)} b`;\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [
+    [
+     "offer.mjs",
+     2,
+     "SHA-256",
+     "use",
+     "operation"
+    ]
+   ],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/to_the_class_above.java": {
+  "files": {
+   "a/Base.java": "package a;\nimport javax.crypto.SecretKeyFactory;\npublic class Base {\n  private final String mAlgorithm;\n  public Base(final StringBuilder pass, final String algorithm) {\n    mAlgorithm = algorithm;\n  }\n  void init() throws Exception {\n    SecretKeyFactory.getInstance(mAlgorithm).generateSecret(spec);\n  }\n}\n",
+   "a/Single.java": "package a;\npublic class Single extends Base {\n  public Single(final StringBuilder pass) {\n    super(pass, \"PBEWithMD5AndDES\");\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 2,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "DES",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "MD5",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a/Single.java",
+      4,
+      "MD5",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ],
+     [
+      "a/Single.java",
+      4,
+      "DES",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/to_a_class_above_that_shows_it.java": {
+  "files": {
+   "a/Base.java": "package a;\nimport javax.crypto.SecretKeyFactory;\npublic class Base {\n  private final String mAlgorithm;\n  public Base(final StringBuilder pass, final String algorithm) {\n    log(algorithm);\n  }\n  void init() throws Exception {\n    SecretKeyFactory.getInstance(mAlgorithm).generateSecret(spec);\n  }\n}\n",
+   "a/Single.java": "package a;\npublic class Single extends Base {\n  public Single(final StringBuilder pass) {\n    super(pass, \"PBEWithMD5AndDES\");\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 2,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "DES",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "MD5",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a/Single.java",
+      4,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "a/Single.java",
+      4,
+      "DES",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/to_a_class_that_is_not_here.java": {
+  "files": {
+   "a/Single.java": "package a;\npublic class Single extends Base {\n  public Single(final StringBuilder pass) {\n    super(pass, \"PBEWithMD5AndDES\");\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 2,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "DES",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "MD5",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a/Single.java",
+      4,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "a/Single.java",
+      4,
+      "DES",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "judges/a_long_list.py": {
+  "files": {
+   "names.py": "register('md5', 0)\nregister('md5', 1)\nregister('md5', 2)\nregister('md5', 3)\nregister('md5', 4)\nregister('md5', 5)\nregister('md5', 6)\nregister('md5', 7)\nregister('md5', 8)\nregister('md5', 9)\nregister('md5', 10)\nregister('md5', 11)\nregister('md5', 12)\nregister('md5', 13)\nregister('md5', 14)\nregister('md5', 15)\nregister('md5', 16)\nregister('md5', 17)\nregister('md5', 18)\nregister('md5', 19)\nregister('md5', 20)\nregister('md5', 21)\nregister('md5', 22)\nregister('md5', 23)\nregister('md5', 24)\nregister('md5', 25)\nregister('md5', 26)\nregister('md5', 27)\nregister('md5', 28)\nregister('md5', 29)\nregister('md5', 30)\nregister('md5', 31)\nregister('md5', 32)\nregister('md5', 33)\nregister('md5', 34)\nregister('md5', 35)\nregister('md5', 36)\nregister('md5', 37)\nregister('md5', 38)\nregister('md5', 39)\nregister('md5', 40)\nregister('md5', 41)\nregister('md5', 42)\nregister('md5', 43)\nregister('md5', 44)\nregister('md5', 45)\nregister('md5', 46)\nregister('md5', 47)\nregister('md5', 48)\nregister('md5', 49)\nregister('md5', 50)\nregister('md5', 51)\nregister('md5', 52)\nregister('md5', 53)\nregister('md5', 54)\nregister('md5', 55)\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "MD5",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 56
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "names.py",
+      1,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      2,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      3,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      4,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      5,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      6,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      7,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      8,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      9,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      10,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      11,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      12,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      13,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      14,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      15,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      16,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      17,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      18,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      19,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      20,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      21,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      22,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      23,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      24,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      25,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      26,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      27,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      28,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      29,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      30,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      31,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      32,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      33,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      34,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      35,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      36,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      37,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      38,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      39,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      40,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      41,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      42,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      43,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      44,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      45,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      46,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      47,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      48,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      49,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      50,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      51,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      52,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      53,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      54,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      55,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ],
+     [
+      "names.py",
+      56,
+      "MD5",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [
+    [
+     "MD5",
+     "qrp:not_established:not_listed",
+     "6 of 56 places are not in qrp:not_established; the scan's JSON has every one"
+    ]
+   ],
    "random": []
   }
  }

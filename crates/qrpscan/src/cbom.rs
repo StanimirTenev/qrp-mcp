@@ -464,6 +464,7 @@ fn set_apart(components: &mut [Value]) {
         } else {
             c["evidence"]["occurrences"] = json!(settled);
         }
+        more.extend(cut("not_established", doubt.len()));
         more.extend([prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", doubt.len().to_string())]);
         c["_apart"] = json!(doubt); // `reached_properties` reads them too
         c.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap().extend(more);
@@ -555,6 +556,13 @@ fn evidence(component: &mut Value, group: &[&Value], text: impl Fn(&Value) -> Op
     component["_named"] = group.iter().filter(|i| why_named(i).is_some()).map(|i| named(i, text(i).as_deref(), None)).collect();
 }
 
+/// `_cut`: said before a list that is cut, by the list's own name.
+fn cut(name: &str, count: usize) -> Option<Value> {
+    (count > NAMED_LISTED).then(|| {
+        prop(&format!("{name}:not_listed"), format!("{} of {count} places are not in qrp:{name}; the scan's JSON has every one", count - NAMED_LISTED))
+    })
+}
+
 /// `_NAMED_LISTED`: how many entries the property spells out; `qrp:named_not_used:count` has the whole number.
 const NAMED_LISTED: usize = 50;
 
@@ -597,6 +605,7 @@ fn named_properties(components: &mut [Value]) {
         let named = c.as_object_mut().unwrap().remove("_named").and_then(|n| n.as_array().cloned()).unwrap_or_default();
         if !named.is_empty() {
             let list = dumps(&json!(named[..named.len().min(NAMED_LISTED)]), false, false);
+            c["properties"].as_array_mut().unwrap().extend(cut("named_not_used", named.len()));
             c["properties"].as_array_mut().unwrap().extend([prop("named_not_used", list), prop("named_not_used:count", named.len().to_string())]);
         }
     }

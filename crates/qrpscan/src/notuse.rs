@@ -518,7 +518,7 @@ const ACCESSES: &[&str] = &["bits", "bytes", "clone", "comment", "copy", "count"
 const COMPARE_CALLS: &[&str] = &["arrayequal", "assert", "asserteq", "assertequal", "assertequals", "assertfalse", "assertin", "assertisinstance", "assertne", "assertsame", "assertthat", "asserttrue", "compare", "compareto", "contains", "containskey", "containsstring", "deepequal", "deepstrictequal", "endswith", "eq", "equal", "equalfold", "equals", "equalsignorecase", "expect", "expected", "has", "hasattr", "haskey", "hasprefix", "hassuffix", "inarray", "includes", "indexof", "isinstance", "ismember", "issubclass", "match", "matches", "member", "memcmp", "notequal", "qcompare", "qverify", "require", "should", "startswith", "strcasecmp", "strcmp", "streq", "stricmp", "strictequal", "strncasecmp", "strncmp", "strstr", "tobe", "tocontain", "toequal", "toequals", "tomatch", "tostrictequal"];
 const LOGS: &[&str] = &["abort", "anyhow", "bail", "console", "critical", "debug", "debugf", "describe", "die", "echo", "ensure", "eprint", "eprintln", "err", "error", "errorf", "errornew", "exception", "fatal", "fatalf", "format", "fprintf", "fprintln", "help", "info", "infof", "log", "logger", "message", "msg", "notice", "nslog", "panic", "perror", "print", "printf", "println", "puts", "raise", "snprintf", "sprint", "sprintf", "strerror", "syslog", "throw", "todo", "trace", "unimplemented", "unreachable", "usage", "warn", "warnf", "warning", "write", "write_line", "writeline", "writeln"];
 const TESTS: &[&str] = &["context", "describe", "displayname", "feature", "fit", "it", "run", "scenario", "specify", "subtest", "suite", "test", "xit"];
-const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "box", "buildlist", "byte", "bytes", "dict", "entry", "forwardastuple", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "makepair", "maketuple", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
+const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "borrowed", "box", "buildlist", "byte", "bytes", "dict", "entry", "forwardastuple", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "makepair", "maketuple", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "owned", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
 const CONTAINS: &[&str] = &["add", "addall", "append", "concat", "emplace", "emplaceback", "extend", "insert", "join", "push", "pushback", "put", "unshift"];
 const MAKES_ONE: &[&str] = &["allocate_shared", "emplace", "make_optional", "make_shared", "make_unique", "new", "shared_ptr", "unique_ptr"];
 const CHOOSES: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algos", "algs", "cipher", "ciphers", "ciphersuite", "ciphersuites", "crv", "curve", "curves", "digest", "digestmod", "group", "groups", "hash", "hmac", "hostkeyalgorithms", "kdf", "kem", "kems", "kex", "keytype", "kty", "mac", "macs", "mechanism", "method", "padding", "prf", "scheme", "schemes", "serverhostkey", "sigalg", "sigalgs", "signature", "signingmethod", "suites", "type"];
@@ -550,7 +550,9 @@ fn documented(ext: &str) -> &'static [&'static str] {
             ".keyagreementalgorithm(keyagreementalgorithmspec."],
         ".cs" => &["keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
             "keyagreementalgorithm = keyagreementalgorithmspec."],
-        ".rs" => &[".best_supported_rsa_hash()"],
+        // jsonwebtoken's Header::new and Validation::new; ssh-key's PrivateKey::random.
+        ".rs" => &[".best_supported_rsa_hash()", "header::new(algorithm::", "validation::new(algorithm::", "privatekey::random("],
+        ".php" => &["private_key_type' => openssl_keytype_", "private_key_type\" => openssl_keytype_"], // openssl_pkey_new
         ".sol" => &["ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"],
         ".vy" => &["ecrecover("],
         _ => &[],
@@ -2913,6 +2915,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     {
         return ("use", "command");
     }
+    if only_file_names(low, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+        return ("mention", "file_name");
+    }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {
         return ("use", "key_material");
     }
@@ -3010,6 +3015,24 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
         }
     }
     ("not_established", "not_settled")
+}
+
+/// `_only_file_names`: a hash named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`.
+fn only_file_names(low: &str, family: &str) -> bool {
+    if !["MD5", "SHA1", "MD4", "MD2"].contains(&family) {
+        return false;
+    }
+    let (b, mut found) = (low.as_bytes(), false);
+    for word in SPELLED.iter().filter(|(f, _)| *f == family).flat_map(|(_, words)| words.iter()) {
+        for (at, _) in low.match_indices(word) {
+            let after = b.get(at + word.len());
+            if at < 2 || b[at - 1] != b'.' || !(wordy(b[at - 2]) || b"*})]?".contains(&b[at - 2])) || after.is_some_and(|c| wordy(*c) || *c == b'.') {
+                return false;
+            }
+            found = true;
+        }
+    }
+    found
 }
 
 fn category(name: &str) -> Option<Said> {

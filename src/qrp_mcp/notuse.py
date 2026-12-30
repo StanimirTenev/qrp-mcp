@@ -423,7 +423,7 @@ format puts echo panic bail throw raise exception write_line writeline logger co
 errornew strerror perror syslog nslog critical notice die abort usage help message msg describe todo unimplemented unreachable
 anyhow ensure write writeln""".split())
 _TESTS = frozenset("it describe test context specify run subtest displayname suite scenario xit fit feature".split())
-_HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box rc arc map dict
+_HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box borrowed owned rc arc map dict
 tuple frozenset sorted hashset hashmap hashtable ordereddict slice text sizeof offsetof literal entry pair toarray into
 newhashset immutablelist immutableset buildlist maketuple makepair forwardastuple""".split())
 _CONTAINS = frozenset("push append add insert extend put concat join unshift addall emplace pushback emplaceback".split())
@@ -464,7 +464,9 @@ _DOCUMENTED = {
               ".keyagreementalgorithm(keyagreementalgorithmspec."),
     ".cs": ("keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
             "keyagreementalgorithm = keyagreementalgorithmspec."),
-    ".rs": (".best_supported_rsa_hash()",),
+    # jsonwebtoken's Header::new and Validation::new; ssh-key's PrivateKey::random.
+    ".rs": (".best_supported_rsa_hash()", "header::new(algorithm::", "validation::new(algorithm::", "privatekey::random("),
+    ".php": ("private_key_type' => openssl_keytype_", 'private_key_type" => openssl_keytype_'),        # openssl_pkey_new
     ".sol": ("ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"),
     ".vy": ("ecrecover(",)}
 _DOCUMENTED[".kt"] = _DOCUMENTED[".java"]
@@ -2291,6 +2293,20 @@ def _runs_a_hash(low: str, name: str, tools: tuple[str, ...], script: bool) -> b
     return False
 
 
+def _only_file_names(low: str, family: str) -> bool:
+    """Whether a hash is named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`."""
+    found = False
+    for word in _SPELLED.get(family, ()) if family in _HASH_TOOLS else ():
+        at = low.find(word)
+        while at >= 0:
+            end = at + len(word)
+            if at < 2 or low[at - 1] != "." or low[at - 2] not in _WORD | {"*", "}", ")", "]", "?"} or low[end:end + 1] in _WORD or low[end:end + 1] == ".":
+                return False
+            found = True
+            at = low.find(word, end)
+    return found
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
@@ -2301,6 +2317,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             or name.startswith(("makefile", "gnumakefile", "configure", "dockerfile", "containerfile"))) \
             and _hashes_here(low, str(row.get("algorithm") or ""), ext in _SCRIPT):
         return "use", "command"
+    if _only_file_names(low, str(row.get("algorithm") or "")):
+        return "mention", "file_name"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"
     if ext == ".zone" and any(w in ("RRSIG", "DNSKEY", "CDNSKEY") for w in line.split()[:6]):

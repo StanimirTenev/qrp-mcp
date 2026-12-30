@@ -176,6 +176,20 @@ def uses() -> dict:
         "twins/own_text.cs": ({"Api.cs": own % 'return text.Replace("+", "-");'}, "RSA", "other"),
         "uses/wireguard.conf": ({"wg0.conf": "[Interface]\nAddress = 10.0.0.1/24\nListenPort = 51820\n\n[Peer]\nPublicKey = CGgIv+Ava2kpGUsLfu1UEbP7mMQSCYL5ByPvBWfAPws=\nAllowedIPs = 10.0.0.2/32\n"}, "X25519", "use"),
         "uses/a_key_block_in_a_text.py": ({"t.py": "KEY = '''" + _ARMOR + "'''\n"}, "Ed25519", "use"),
+        "uses/php_const.php": ({"php_const.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  const ALG = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, self::ALG);\n  }\n}\n"}, "RSA", "use"),
+        "uses/php_prop.php": ({"php_prop.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  private $alg = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, $this->alg);\n  }\n}\n"}, "RSA", "use"),
+        "uses/php_openssl.php": ({"php_openssl.php": "<?php\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n"}, "RSA", "use"),
+        "uses/java_const.java": ({"java_const.java": 'import io.jsonwebtoken.*;\nclass A {\n  private static final SignatureAlgorithm ALG = SignatureAlgorithm.RS256;\n  String f() {\n    return Jwts.builder().signWith(key, ALG).compact();\n  }\n}\n'}, "RSA", "use"),
+        "uses/cs_const.cs": ({"cs_const.cs": 'class A {\n  private const string Alg = SecurityAlgorithms.RsaSha256;\n  void F() {\n    var c = new SigningCredentials(key, Alg);\n  }\n}\n'}, "RSA", "use"),
+        "uses/ts_opts.ts": ({"ts_opts.ts": "import * as jwt from 'jsonwebtoken';\nconst options: jwt.SignOptions = { algorithm: 'RS256', expiresIn: '1h' };\nexport const s = (p, k) => jwt.sign(p, k, options);\n"}, "RSA", "use"),
+        "uses/rs_jwt.rs": ({"rs_jwt.rs": 'use jsonwebtoken::{encode, Header, Algorithm, EncodingKey};\nfn f() { let t = encode(&Header::new(Algorithm::RS256), &c, &EncodingKey::from_rsa_pem(k)?); }\n'}, "RSA", "use"),
+        "uses/py_settings.py": ({"py_settings.py": "SIMPLE_JWT = {\n    'ALGORITHM': 'RS256',\n    'SIGNING_KEY': key,\n}\n"}, "RSA", "use"),
+        "uses/rs_ssh.rs": ({"rs_ssh.rs": 'use russh::keys::ssh_key::Algorithm;\nfn f() {\n    let k = PrivateKey::random(&mut OsRng, Algorithm::Ed25519).unwrap();\n}\n'}, "Ed25519", "use"),
+        "uses/stellar.ts": ({"stellar.ts": "import { Keypair } from '@stellar/stellar-sdk';\nconst k = Keypair.fromSecret(s);\nk.sign(d);\n"}, "Ed25519", "use"),
+        "twins/php_const_shown.php": ({"php_const_shown.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  const ALG = 'RS256';\n  function f() {\n    return show(self::ALG);\n  }\n}\n"}, "RSA", "other"),
+        "twins/cs_const_compared.cs": ({"cs_const_compared.cs": 'class A {\n  private const string Alg = SecurityAlgorithms.RsaSha256;\n  bool F(string a, SigningCredentials c) {\n    return a == Alg;\n  }\n}\n'}, "RSA", "other"),
+        "twins/py_other_dictionary.py": ({"py_other_dictionary.py": "CHOICES = {\n    'ALGORITHM': 'RS256',\n}\n"}, "RSA", "other"),
+        "uses/the_order_of_a_handshake.rs": ({"a.rs": "fn f() -> Preferred {\n    Preferred {\n        kex: Cow::Borrowed(&[\n            kex::MLKEM768X25519_SHA256,\n            kex::CURVE25519,\n        ]),\n        ..Default::default()\n    }\n}\n"}, "ML-KEM", "use"),
         "uses/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"}, "ML-KEM", "use"),
         "twins/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\n"}, "ML-KEM", "other"),
         "twins/built_in.cfg": ({"u-boot.cfg": "CONFIG_ECDSA=y\nCONFIG_RSA=y\n"}, "RSA", "not_established"),
@@ -184,11 +198,40 @@ def uses() -> dict:
     }
 
 
+def judges() -> dict:
+    """Point 4: what the two judges found. Files, then by family what must be said of it: `use`, `other` or `none`."""
+    docstring = ('import secrets\n\n\ndef test_generate():\n    """\n    Token.generate() must use secrets.choice (CSPRNG), not random.choice\n'
+                 "    (Mersenne Twister).\n    \"\"\"\n    %s\n")
+    offer = ("import { createHash } from 'node:crypto';\nexport const readme = (links) => `The %s of ${links ? `\nQt's address` : `the archive`} is\n`;\n"
+             "export async function sum(url) {\n  const r = await fetch(url);\n  if (!r.ok) throw new Error(`HTTP ${r.status}`);\n"
+             "  const hash = createHash('sha256');\n  return hash.digest('hex');\n}\n")
+    parent = ("package a;\nimport javax.crypto.SecretKeyFactory;\npublic class Base {\n  private final String mAlgorithm;\n"
+              "  public Base(final StringBuilder pass, final String algorithm) {\n    %s\n  }\n"
+              "  void init() throws Exception {\n    SecretKeyFactory.getInstance(mAlgorithm).generateSecret(spec);\n  }\n}\n")
+    child = 'package a;\npublic class Single extends Base {\n  public Single(final StringBuilder pass) {\n    super(pass, "PBEWithMD5AndDES");\n  }\n}\n'
+    return {
+        "judges/docstring.py": ({"test_models.py": docstring % "assert generate()"}, {"CSPRNG": "none"}),
+        "judges/docstring_twin.py": ({"test_models.py": docstring % "return secrets.choice('ab')"}, {"CSPRNG": "use"}),
+        "judges/long_text_on_one_line.py": ({"a.py": 'import secrets\nA = """secrets.choice(x)"""\nB = \'"""\'\nC = secrets.choice(B)  # """\nD = secrets.token_hex(8)\n'}, {"CSPRNG": "use"}),
+        "judges/files_by_their_ending.ps1": ({"publish.ps1": "foreach ($sha in Get-ChildItem $Dir -Recurse -Filter *.sha1) {\n  Get-Content $sha\n}\n"}, {"SHA1": "other"}),
+        "judges/files_by_their_ending.sh": ({"check.sh": "for f in *.sha1; do cat $f; done\n"}, {"SHA1": "other"}),
+        "judges/files_and_a_hash.ps1": ({"publish.ps1": "Get-FileHash -Algorithm SHA1 a.zip > a.zip.sha1\n"}, {"SHA1": "use"}),
+        "judges/a_template_in_a_template.mjs": ({"offer.mjs": offer % "source"}, {"SHA-256": "use"}),
+        "judges/a_template_twin.mjs": ({"offer.mjs": "export const t = (x) => `a ${x ? `createHash('sha256')` : ''} b`;\nimport { createHash } from 'node:crypto';\n"}, {"SHA-256": "none"}),
+        "judges/a_call_in_a_template_in_a_template.mjs": ({"offer.mjs": "import { createHash } from 'node:crypto';\nexport const t = (x) => `a ${x.map((y) => `- ${createHash('sha256').update(y).digest('hex')}\n`)} b`;\n"}, {"SHA-256": "use"}),
+        "judges/to_the_class_above.java": ({"a/Base.java": parent % "mAlgorithm = algorithm;", "a/Single.java": child}, {"DES": "use", "MD5": "use"}),
+        "judges/to_a_class_above_that_shows_it.java": ({"a/Base.java": parent % "log(algorithm);", "a/Single.java": child}, {"DES": "not_established", "MD5": "not_established"}),
+        "judges/to_a_class_that_is_not_here.java": ({"a/Single.java": child}, {"DES": "not_established", "MD5": "not_established"}),
+        "judges/a_long_list.py": ({"names.py": "".join(f"register('md5', {n})\n" for n in range(56))}, {"MD5": "not_established"}),
+    }
+
+
 def trees() -> dict:
-    return {**codes(), **headlines(), **uses()}
+    return {**codes(), **headlines(), **uses(), **judges()}
 
 
 def answer(root: Path) -> dict:
+    from qrp_mcp import cyclonedx
     from qrp_mcp.scan import scan_directory
     r = scan_directory(root, symmetric=True)
     line = ("path", "line", "algorithm", "evidence_kind", "not_a_use_rule", "use", "use_reason")
@@ -196,6 +239,8 @@ def answer(root: Path) -> dict:
             "findings": [[f["algorithm_family"], f.get("use_counts")] for f in r["findings"]],
             "rows": {c: [[x.get(k) for k in line] for x in rows if "path" in x] for c, rows in r["evidence"].items() if rows},
             "symmetric": [[x.get(k) for k in ("path", "line", "algorithm", "use", "use_reason")] for x in r["symmetric"]["places"]],
+            "cut": [[c["name"], p["name"], p["value"]] for c in cyclonedx.build(r)["components"] for p in c.get("properties") or []
+                    if p["name"].endswith(":not_listed")],
             "random": [[x.get("path"), x.get("line")] for x in (r["randomness"] or {}).get("calls") or []]}
 
 

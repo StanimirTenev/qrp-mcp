@@ -259,10 +259,11 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   where there is one. `rule` is `mention`; `build_off` for a line the build leaves out (`#if 0`);
   `unused_constant`; `ban` for a line that takes the algorithm out (`#undef LIBSSH2_ED25519`, `!SSLv3`, so
   also for a protocol that is forbidden); or the rule that closed a comment. The list has the first 50
-  places, `qrp:named_not_used:count` the number of all of them.
+  places, `qrp:named_not_used:count` the number of all of them; where that is more, `qrp:named_not_used:not_listed`
+  stands before the list and says how many are missing from it.
 - **A place whose use is not established** (a table, a default, an argument passed on: the file does not
   settle it) is in `qrp:not_established` of its component: `location`, `line`, `context`, `use_reason`, and `operation` or `build_gate` where there is one, the first 50, with the
-  whole number in `qrp:not_established:count`. It is not said to be unused. Where every place of the
+  whole number in `qrp:not_established:count` and, where the list is cut, `qrp:not_established:not_listed` before it. It is not said to be unused. Where every place of the
   component is in doubt, it has no `evidence.occurrences`, and `qrp:use: not_established` says so. The row
   alone decides, not what another file holds. `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`. The scan result
   keeps all rows with their label; `--fail-on`, the Markdown page, SARIF and the baseline count

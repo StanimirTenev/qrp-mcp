@@ -25,6 +25,12 @@ together.
   component without any other place has `qrp:use: not_established`.
   *To do:* if you count occurrences, expect fewer; to count what is in use, count the components that have
   `evidence.occurrences`, and read `qrp:not_established` as the list to look at by hand.
+- **The headline rests on what is used.** `pqc_readiness` and `readiness_by_role` read `classical_only` for a network
+  inventory because of an airport's code, and for an Android application because a workflow names `~/.ssh/id_rsa`. A
+  family that is only mentioned decides nothing now; one whose use no row settles makes the readiness
+  `not_established`, and `readiness_not_established.because` names it with a place. `findings` and the counts stay, and
+  each finding says in `use_counts` how many of its rows are a use, a mention and not established.
+  *To do:* if you act on `classical_only`, treat `not_established` as open: look at the places it names.
 - **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
   pin TLS 1.3, one of them sets `X25519MLKEM768`: 0.62.0 read `hybrid_partial`, 0.63.0 reads
   `not_established` and names the other server.
@@ -136,6 +142,14 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 - **SARIF: only a use is a `warning`.** A mention and a row whose use is not established are `note`.
 - **A code of a place is not an algorithm**: `KZG` is the airport of Kitzingen and `FR-RC4` a town, in a table of such
   codes. netbox had the assets `Pairing` and `RC4` from them.
+- **A sentence in a Python docstring is no random generator, and `-Filter *.sha1` computes no hash.**
+- **A template inside a template in JavaScript** (`` `${links ? `...` : ''}` ``) turned all code after it into text:
+  `createHash('sha256')` further on was missed.
+- **An algorithm handed to the class above is a use** where that class gives it to the JCA: `super(pass,
+  "PBEWithMD5AndDES")`. So is one kept in a constant and handed to a JWT library by its name in PHP, Java, C# and
+  TypeScript, one in a Django settings dictionary (`SIMPLE_JWT`), and a key of the Stellar SDK.
+- **A list of the CBOM that is cut at 50 says so** in a property before it, `qrp:not_established:not_listed` or
+  `qrp:named_not_used:not_listed`; only the count told.
 
 ### Still open
 Each was run on this version.

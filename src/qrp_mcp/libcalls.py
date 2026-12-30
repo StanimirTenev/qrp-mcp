@@ -705,6 +705,9 @@ register(
                    "signBytes", "verifySignature")),
     Lib("js", ("@solana/web3.js",), "Ed25519", None, "@solana/web3.js",
         classes=("Keypair",), methods=("sign", "partialSign")),
+    # Stellar: Keypair "represents public (and secret) keys of the account" and "only supports ed25519" (js-stellar-base).
+    Lib("js", ("@stellar/stellar-sdk", "@stellar/stellar-base", "stellar-sdk", "stellar-base"), "Ed25519", None, "the Stellar SDK",
+        classes=("Keypair",), methods=("sign", "verify")),
     Lib("rs", ("solana_sdk", "solana_keypair", "solana_signer", "solana_signature"), "Ed25519",
         None, "the Solana SDK", classes=("Keypair",), functions=("read_keypair_file",),
         methods=("sign_message", "try_sign_message")),

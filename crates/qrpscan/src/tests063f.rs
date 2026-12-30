@@ -26,8 +26,10 @@ mod tests {
             let list = |v: &Value, keys: &[&str]| v.as_array().into_iter().flatten().map(|r| of(r, keys)).collect::<Vec<_>>();
             let got = json!({"summary": doc["summary"], "findings": list(&doc["findings"], &["algorithm_family", "use_counts"]), "rows": rows,
                 "symmetric": list(&doc["symmetric"]["places"], &["path", "line", "algorithm", "use", "use_reason"]),
+                "cut": crate::cbom::build(&doc)["components"].as_array().into_iter().flatten().flat_map(|c| c["properties"].as_array().into_iter().flatten()
+                    .filter(|p| p["name"].as_str().is_some_and(|n| n.ends_with(":not_listed"))).map(|p| json!([c["name"], p["name"], p["value"]])).collect::<Vec<_>>()).collect::<Vec<_>>(),
                 "random": list(&doc["randomness"]["calls"], &["path", "line"])});
-            for key in ["summary", "findings", "rows", "symmetric", "random"] {
+            for key in ["summary", "findings", "rows", "symmetric", "cut", "random"] {
                 if got[key] != tree["want"][key] {
                     wrong.push(format!("{name} {key}\n  rust   {}\n  python {}", got[key], tree["want"][key]));
                 }

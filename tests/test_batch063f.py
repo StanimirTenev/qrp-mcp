@@ -48,6 +48,23 @@ def test_what_the_headline_rests_on_is_read_as_a_use(got, name):
         assert "use" not in said and (wanted == "other" or wanted in said), got[name]["rows"]
 
 
+@pytest.mark.parametrize("name", cases.judges())
+def test_what_the_judges_found(got, name):
+    said: dict[str, set[str]] = {}
+    for row in [r[2:3] + r[5:6] for group in got[name]["rows"].values() for r in group] + [r[2:4] for r in got[name]["symmetric"]]:
+        said.setdefault(row[0], set()).add(row[1])
+    for family, wanted in cases.judges()[name][1].items():
+        here = said.get(family, set())
+        assert (wanted in here if wanted in ("use", "not_established") else not here if wanted == "none" else here and "use" not in here), said
+
+
+def test_a_list_that_is_cut_says_so(got):
+    cut = [(name, prop) for name, prop, _ in got["judges/a_long_list.py"]["cut"]]
+    assert ("MD5", "qrp:not_established:not_listed") in cut
+    assert got["judges/a_long_list.py"]["cut"][0][2].startswith("6 of 56 places are not in qrp:not_established")
+    assert not any(said["cut"] for name, said in got.items() if name != "judges/a_long_list.py")
+
+
 def test_each_finding_says_how_many_of_its_rows_are_a_use(got):
     for name, said in got.items():
         rows = [r for group in said["rows"].values() for r in group]

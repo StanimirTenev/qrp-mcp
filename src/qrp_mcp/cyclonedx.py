@@ -556,6 +556,13 @@ def _named(item: dict[str, Any], **more: str) -> dict[str, Any]:
 _NAMED_LISTED = 50
 
 
+def _cut(name: str, count: int) -> list[dict[str, str]]:
+    """Said before a list that is cut, by the list's own name: its count alone has to be compared to be noticed."""
+    left = count - _NAMED_LISTED
+    return [] if left <= 0 else [{"name": f"{NS}{name}:not_listed",
+                                  "value": f"{left} of {count} places are not in {NS}{name}; the scan's JSON has every one"}]
+
+
 def _evidence(component: dict[str, Any], group: list[dict[str, Any]],
               texts: list[str] | None = None) -> None:
     """The places of one asset: the rows that use it are its occurrences, the others are named."""
@@ -573,6 +580,7 @@ def _named_properties(components: list[dict[str, Any]]) -> None:
         named = component.pop("_named", None)
         if named:
             component["properties"] += [
+                *_cut("named_not_used", len(named)),
                 {"name": f"{NS}named_not_used",
                  "value": json.dumps(named[:_NAMED_LISTED], ensure_ascii=False)},
                 {"name": f"{NS}named_not_used:count", "value": str(len(named))}]
@@ -808,6 +816,7 @@ def _set_apart(components: list[dict[str, Any]]) -> None:
                    **{k: o["_row"][k] for k in ("operation", "use_reason", "build_gate")
                       if o["_row"].get(k)}} for o in doubt[:_NAMED_LISTED]]
         properties += [
+            *_cut("not_established", len(doubt)),
             {"name": f"{NS}not_established", "value": json.dumps(listed, ensure_ascii=False)},
             {"name": f"{NS}not_established:count", "value": str(len(doubt))}]
 

@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import handed, notuse, pathname, rust_tests, tlsservers, unseen
+from . import handed, inherited, notuse, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -504,6 +504,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # A name handed to a documented operation, then the net: a family only imported, defined or passed on
     # in a file, its consumer not seen.
     handed.label(result["evidence"], lines_of)
+    inherited.label(result["evidence"], result.get("files_read") or [], lines_of)
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
     # Before the suppression, so the inventory is the code as it is: a suppressed RSA is still RSA in
     # the code.

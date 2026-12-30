@@ -79,6 +79,7 @@ pub mod preproc;
 pub mod bodies;
 pub mod notuse;
 pub mod handed;
+pub mod inherited;
 mod plain;
 pub mod unseen;
 pub mod post;

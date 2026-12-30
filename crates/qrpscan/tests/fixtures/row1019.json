@@ -5718,18 +5718,13 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "not_established",
+   "pqc_readiness": "classical_only",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "not_established",
+    "signature": "classical_only",
     "roles_differ": true
    },
-   "readiness_not_established": {
-    "would_read": "classical_only",
-    "because": [
-     "ECDSA is named at a.rs:1, and no row settles that it is used"
-    ]
-   },
+   "readiness_not_established": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5740,13 +5735,7 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "not_established",
-     "use_not_established": [
-      "ECDSA"
-     ],
-     "because": [
-      "ECDSA is named at a.rs:1, and no row settles that it is used"
-     ]
+     "pqc_readiness": "classical_only"
     },
     "role_not_determined": []
    }
@@ -5808,9 +5797,9 @@
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
     },
     "use_counts": {
-     "use": 0,
+     "use": 1,
      "mention": 0,
-     "not_established": 1
+     "not_established": 0
     }
    }
   ],
@@ -5824,8 +5813,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "not_established",
-    "use_reason": "argument",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "high",
     "confidence_basis": "call"
    }

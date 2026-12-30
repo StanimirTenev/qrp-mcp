@@ -88,6 +88,8 @@
   {"name": "dilithium_py", "why": "ML_DSA_65.keygen, sign, verify", "source": "https://pypi.org/project/dilithium-py/"}
  ],
  "js": [
+  {"name": "@stellar/stellar-sdk", "why": "Keypair.fromSecret, sign, verify", "source": "https://stellar.github.io/js-stellar-sdk/Keypair.html"},
+  {"name": "stellar-sdk", "why": "the same under its name before 2024", "source": "https://github.com/stellar/js-stellar-sdk"},
   {"name": "node-forge", "why": "pki.rsa.generateKeyPair, md, cipher", "source": "https://github.com/digitalbazaar/forge"},
   {"name": "elliptic", "why": "ec.genKeyPair, sign, verify", "source": "https://github.com/indutny/elliptic"},
   {"name": "node-rsa", "why": "generateKeyPair, encrypt, sign", "source": "https://github.com/rzcoder/node-rsa"},

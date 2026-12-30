@@ -185,14 +185,63 @@ fn without_block_comments(code: &str) -> (String, bool) {
     (pieces, false)
 }
 
+/// `_without_long_texts`: a line of Python with its docstrings and long texts blanked, and the quotes still open after
+/// it. None where the line is all text.
+fn without_long_texts(line: &str, open: Option<char>) -> (Option<String>, Option<char>) {
+    let mut c: Vec<char> = line.chars().collect();
+    let find = |c: &[char], q: char, from: usize| (from..c.len().saturating_sub(2)).find(|i| c[*i] == q && c[*i + 1] == q && c[*i + 2] == q);
+    let mut at = 0;
+    if let Some(q) = open {
+        let Some(end) = find(&c, q, 0) else { return (None, open) };
+        at = end + 3;
+        c[..at].fill(' ');
+    }
+    loop {
+        let Some(start) = [find(&c, '"', at), find(&c, '\'', at)].into_iter().flatten().min() else { return (Some(c.into_iter().collect()), None) };
+        let (mut quote, mut i) = (None, at);
+        while i < start {
+            match (c[i], quote) {
+                ('\\', _) => i += 1,
+                (x, Some(q)) => {
+                    if x == q {
+                        quote = None;
+                    }
+                }
+                (x @ ('"' | '\''), None) => quote = Some(x),
+                ('#', None) => return (Some(c.into_iter().collect()), None),
+                _ => {}
+            }
+            i += 1;
+        }
+        if quote.is_some() {
+            return (Some(c.into_iter().collect()), None);
+        }
+        let q = c[start];
+        let Some(end) = find(&c, q, start + 3) else { return (Some(c[..start].iter().collect()), Some(q)) };
+        c[start..end + 3].fill(' ');
+        c[start] = '"';
+        c[end + 2] = '"';
+        at = end + 3;
+    }
+}
+
 /// `_code_lines`: (line number, line, code) for every line that may hold a call.
 fn code_lines(text: &str, eco: &str) -> Vec<(usize, String, String)> {
     let hash_comment = eco == "Py" || eco == "PHP";
     let slash_comment = eco != "Py";
     let mut in_block = false;
+    let mut open_text = None;
     let mut out = vec![];
     for (i, line) in crate::text::splitlines(text).into_iter().enumerate() {
-        let mut code = if line.contains('\\') { blank_by_hand(&line) } else { blank_strings(&line) };
+        let mut held = None;
+        if eco == "Py" && (open_text.is_some() || line.contains("\"\"\"") || line.contains("'''")) {
+            (held, open_text) = without_long_texts(&line, open_text);
+            if held.is_none() {
+                continue;
+            }
+        }
+        let held = held.as_deref().unwrap_or(&line);
+        let mut code = if held.contains('\\') { blank_by_hand(held) } else { blank_strings(held) };
         if slash_comment {
             if in_block {
                 let Some(end) = code.find("*/") else { continue };
