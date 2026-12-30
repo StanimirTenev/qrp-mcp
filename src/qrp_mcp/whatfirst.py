@@ -167,7 +167,7 @@ def build(result: dict[str, Any]) -> str:
     lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) |", ""]
     # The scan's own verdict: a post-quantum name that is only declared or listed is set aside there.
     said = result["summary"].get("readiness_by_role") or {}
-    lines += ["Post-quantum readiness, as the scan reads it: " + ", ".join(
+    lines += [f"Post-quantum readiness, as the scan reads it: {_code(result['summary']['pqc_readiness'])}; " + ", ".join(
         f"{role.replace('_', ' ')} {_code(said[role])}"
         for role in ("key_establishment", "signature") if said.get(role)) + ".", ""]
     aside = [f"{test} row(s) in test code"] if test else []
@@ -187,13 +187,18 @@ def build(result: dict[str, Any]) -> str:
             lines += ["Said by the scan:", "", *unsettled, ""]
         if not held:
             continue
-        for where in sorted(held)[:SHOWN]:
-            path, line, name = where
-            why = failon.why_weak(*held[where], families) if key == "weak" else None
-            lines.append(f"- {_code(f'{path}:{line}')} {name}" + (f": {why}" if why else "")
-                         + (" (use not established)" if where in doubt else ""))
-        if len(held) > SHOWN:
-            lines.append(f"- and {len(held) - SHOWN} more; `--format json` lists every place")
+        # The places that are used first; the ones no file settles stand apart below them.
+        for apart in (False, True):
+            places = sorted(where for where in held if (where in doubt) == apart)
+            if apart and places:
+                lines += [*([""] if len(places) < len(held) else []), "Named, and no file settles that it is used:", ""]
+            for where in places[:SHOWN]:
+                path, line, name = where
+                why = failon.why_weak(*held[where], families) if key == "weak" else None
+                lines.append(f"- {_code(f'{path}:{line}')} {name}" + (f": {why}" if why else "")
+                             + (" (use not established)" if apart else ""))
+            if len(places) > SHOWN:
+                lines.append(f"- and {len(places) - SHOWN} more; `--format json` lists every place")
         text = _replacements(key, [held[w] for w in sorted(held)], families)
         if text:
             lines += ["", "What the scan suggests:", "", *text]

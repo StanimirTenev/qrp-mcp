@@ -14,6 +14,10 @@ post-quantum name never adds readiness. One move goes the other way: a tree whos
 hash or cipher named by an identifier read `unknown` and now reads `no_quantum_vulnerable_detected`
 (tests/test_batch059_k1_p3.py). A post-quantum family named only
 by identifiers is still not counted (row 463).
+
+Task F (0.63.0): a name is no use. The counts stay as K26a made them; the headline no longer reads
+`classical_only` or `hybrid_partial` for a family only such rows name, and never reads ready beside it:
+it is `not_established` and names the family.
 """
 
 import json
@@ -47,8 +51,8 @@ def _headline(result):
     return summary["pqc_readiness"], json.dumps(summary["by_role"], sort_keys=True)
 
 
-# Without the identifiers -> with them (K26a: the classical RSA they name is counted as vulnerable).
-_MOVES_TO = {"unknown": "classical_only", "pqc_ready": "hybrid_partial", "hybrid_partial": "hybrid_partial",
+# Without the identifiers -> with them (the RSA they name is no use that was seen).
+_MOVES_TO = {"unknown": "not_established", "pqc_ready": "not_established", "hybrid_partial": "hybrid_partial",
              "classical_only": "classical_only"}
 
 
@@ -74,8 +78,10 @@ def test_identifier_rows_stay_visible_at_low_confidence(tmp_path):
     # The family is still a finding, and says why the summary does not count it.
     rsa = next(f for f in result["findings"] if f["algorithm_family"] == "RSA")
     assert rsa["identifier_only"] is True
-    # K26a: the RSA finding is counted, so ML-KEM beside it is hybrid, not ready.
-    assert result["summary"]["pqc_readiness"] == "hybrid_partial"
+    # The RSA finding is counted, so ML-KEM beside it is not ready; whether it is hybrid no row settles.
+    assert result["summary"]["quantum_vulnerable_count"] == 1
+    assert result["summary"]["pqc_readiness"] == "not_established"
+    assert result["summary"]["readiness_not_established"]["would_read"] == "hybrid_partial"
 
 
 def test_a_family_with_a_real_use_is_counted_and_its_identifiers_set_no_role(tmp_path):

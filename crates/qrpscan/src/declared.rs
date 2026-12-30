@@ -167,9 +167,88 @@ pub(crate) struct File<'a> {
     ends: OnceCell<Vec<usize>>,
 }
 
+const DEEPEST: usize = 8;
+
+/// `whole_templates`: JavaScript with the backticks of a template inside a template blanked, so the outer one is a
+/// single string. With `code` the words of the inner ones are blanked too, and what they interpolate stays. ASCII.
+pub(crate) fn whole_templates(text: String, code: bool) -> String {
+    static NESTED: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    if !NESTED.get_or_init(|| Regex::new(r"\$\{[^`}]*`").unwrap()).is_match(&text) {
+        return text;
+    }
+    let (mut inner, mut at) = (vec![], 0);
+    while let Some(m) = rx().tokens_js.find_at(&text, at) {
+        at = m.end();
+        if m.as_str().starts_with('`') && m.as_str().contains("${") {
+            let mut found = vec![];
+            let Some(end) = template(text.as_bytes(), m.start(), &mut found, 0, code) else { break };
+            inner.extend(found);
+            at = end;
+        }
+    }
+    let mut out = text.into_bytes();
+    for i in inner {
+        if out[i] != b'\n' {
+            out[i] = b' ';
+        }
+    }
+    String::from_utf8(out).unwrap()
+}
+
+/// `_template`: the end of the template that opens at `at`; in `inner` the backticks of those inside it and, with
+/// `words`, what they hold beside code.
+fn template(b: &[u8], at: usize, inner: &mut Vec<usize>, deep: usize, words: bool) -> Option<usize> {
+    let mut i = at + 1;
+    while i < b.len() {
+        if words && deep > 0 && b[i] != b'`' {
+            inner.extend(i..b.len().min(i + 1 + (b[i] == b'\\' || b[i..].starts_with(b"${")) as usize));
+        }
+        match b[i] {
+            b'\\' => i += 2,
+            b'`' => return Some(i + 1),
+            b'$' if b.get(i + 1) == Some(&b'{') => {
+                i += 2;
+                let mut depth = 0i64;
+                while i < b.len() {
+                    match b[i] {
+                        b'}' if depth == 0 => break,
+                        b'}' => depth -= 1,
+                        b'{' => depth += 1,
+                        c @ (b'"' | b'\'') => {
+                            let mut end = i + 1;
+                            while end < b.len() && b[end] != c && b[end] != b'\n' {
+                                end += if b[end] == b'\\' { 2 } else { 1 };
+                            }
+                            if b.get(end) == Some(&c) {
+                                i = end;
+                            }
+                        }
+                        b'`' => {
+                            let end = if deep < DEEPEST { template(b, i, inner, deep + 1, words)? } else { return None };
+                            inner.extend([i, end - 1]);
+                            i = end - 1;
+                        }
+                        _ => {}
+                    }
+                    i += 1;
+                }
+                if words && deep > 0 && i < b.len() {
+                    inner.push(i);
+                }
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    None
+}
+
 impl<'a> File<'a> {
     pub(crate) fn new(text: &str, suffix: &'a str) -> File<'a> {
-        let text: String = text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect();
+        let mut text: String = text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect();
+        if JS.contains(&suffix) {
+            text = whole_templates(text, false);
+        }
         let r = rx();
         let tokens = match suffix {
             ".py" => Some(&r.tokens_py),

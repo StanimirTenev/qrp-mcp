@@ -142,7 +142,9 @@ def test_k1_keeps_kconfig_default_y_as_built(tmp_path):
                              "        bool \"X25519MLKEM768 hybrid group\"\n        default y\n"
                              "        depends on MBEDTLS_USE_BUNDLED_PQC\n    config MBEDTLS_SSL_TLS1_3_SIG_MLDSA65\n"
                              "        bool \"ML-DSA-65 signatures\"\n        default y\nendmenu\n"})
-    assert result["summary"]["readiness_by_role"]["key_establishment"] == "hybrid_partial", result["summary"]
+    # Task F (0.63.0): built in, and nothing here says what calls it: named with its place, no verdict.
+    assert result["summary"]["readiness_by_role"]["key_establishment"] == "not_established", result["summary"]
+    assert result["summary"]["by_role"]["key_establishment"]["use_not_established"] == ["ML-KEM", "X25519"]
     assert result["summary"]["pqc_ready_count"] >= 1
 
 

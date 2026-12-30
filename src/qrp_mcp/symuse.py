@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from . import detectors, pathname, standards
+from .declared import whole_templates
 
 Row = dict[str, Any]
 
@@ -1304,6 +1305,8 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
         if not hinted and not _sql_possible(text) \
                 and not any(named(m[1]) for m in _p("value").finditer(text)):
             return [], constants                     # no word of the table: nothing to read
+        if lang == "JS":
+            text = whole_templates(text, code=True)
         code, said, strings = _lexed(text, spec)
         constants = _constants(code, said, strings)
         rows = _source(lang, pathname.suffix(path).lower(), code, said, constants) \

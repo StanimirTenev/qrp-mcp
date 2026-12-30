@@ -253,7 +253,8 @@ whatever sits beside it), `hybrid_partial`, `hybrid_pre_standard` (classical bes
 schemes none of which is standardised), `mechanism_protected`, `classical_only`,
 `pqc_pre_standard`, `pqc_ready` (every post-quantum scheme found is standardised and nothing
 classical is), `no_quantum_vulnerable_detected`, `not_established` (one of the reassuring values,
-withheld because the scan did not read or determine everything — from 0.34.0) or `unknown`. Until 0.28.0 a file holding only
+withheld because the scan did not read or determine everything — from 0.34.0; from 0.63.0 also a value that rests on a
+family whose use no row settles) or `unknown`. Until 0.28.0 a file holding only
 SIKE read `no_quantum_vulnerable_detected` (raised by Larisa Ghazaryan). `pqc_pre_standard_count`
 and `broken_pqc_count` sit beside `pqc_ready_count`, and `list_algorithms` answers with the same
 classification a scan gives. From 0.35.0 `summary.by_role` gives the same value for key
@@ -279,6 +280,16 @@ key beside a VRF call (`ed25519.PrivateKey` handed to `vrf.Prove`) stays an Ed25
 `signature`: the scan does not follow a key into a call, and a key that also signs through a method
 (`sk.Sign(...)`, which gives no Ed25519 call row) cannot be told from one that does not, so the part
 errs toward counting it rather than reading `pqc_ready` (second re-review of 0.51.0, 19.11).
+
+**The readiness is of what is used** (0.63.0). `use_counts` of each finding says how many of its rows are a use, a
+mention and not established. A family with at least one use decides, as before: a key or a certificate in the tree, a
+TLS group, an SSH or IKE list and a protocol setting are always one. A family that is only mentioned (`if alg ==
+"RSA"`) decides nothing and is in no part of `by_role`. A family whose use no row settles does not make the tree
+`classical_only` or `hybrid_partial`: beside something in use it adds nothing, and alone, or beside a reassuring
+value, the readiness is `not_established`, `would_read` says what it would make of the tree, `because` names the family
+with one place, and the part of `by_role` lists it under `use_not_established`. A hash or a cipher in doubt is no doubt
+here, because the question is of public-key and post-quantum algorithms. The counts (`quantum_vulnerable_count` and the
+others) stay counts of the listed `findings`, and the gates count as before ([the gate](gate-and-suppression.md)).
 
 **Which module implements it, where the file says.** Validation belongs to a module, not to an
 algorithm, and `@noble/post-quantum` and Go's `crypto/mlkem` used to give identical findings
@@ -1206,6 +1217,11 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   a display key in code, JSON, YAML or TOML) or `name_of_a_text` (`rsaToken = "user-session"`, a
   PEM marker only compared, `fn helper(rsa_config: &str)` that only prints or hashes it). What
   else the line says, or a call that reads the word back, keeps the row.
+- **A code of a place** (0.63.0): `place_code` is a quoted code of two or three letters, alone or after a country's
+  (`('KZG', 'KZG (Kitzingen)')`, `"FR-RC4"`), in a table with at least twenty others of the same length in the same
+  place, no more than a fifth of them a word of cryptography. The table decides, not the file's name.
+  `ciphers = ["RC4", "DES"]`, a long list of algorithms, `case "RC4":` and `"ECDHE-RSA-RC4-SHA"` stay. Unquoted codes
+  (CSV) and codes joined without a separator (`DEKZG`) are not looked at.
 
 ## Calls over several lines, and keys followed in a file (rows 1016, 1018)
 

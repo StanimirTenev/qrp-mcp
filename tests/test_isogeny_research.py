@@ -54,12 +54,11 @@ RESEARCH = ("isogeny-based", "research", "pqc_pre_standard")
 
 
 @pytest.mark.parametrize("name, text", [
-    ("nike.c", "mike_keypair(pk, sk);\n"),
-    ("CMakeLists.txt", "set(MIKE_PRIME_CHOICE fast)\n"),
-    ("main.rs", "use mike_rs::mike::MIKE_I;\n"),
+    ("nike.py", "from mike.mike import keypair\npk, sk = keypair()\n"),
+    ("main.rs", "use mike_rs::mike::{encapsulate, keypair};\nfn f() { let k = keypair(); }\n"),
     # Row 690: a Python import whose names are never called is not counted towards the
     # headline, so the import is followed by the call it would be made for.
-    ("t.py", "from mike.mike import Mike, PARAMS_I\nMike(PARAMS_I)\n"),
+    ("t.py", "from mike.mike import PARAMS_I, keypair\nkeypair(PARAMS_I)\n"),
 ])
 def test_mike_is_research(tmp_path, name, text):
     for result in _both(tmp_path, {name: text}):
@@ -67,6 +66,17 @@ def test_mike_is_research(tmp_path, name, text):
         assert result["summary"]["pqc_readiness"] == "pqc_pre_standard"
         assert result["summary"]["pqc_ready_count"] == 0
         assert result["summary"]["broken_pqc_count"] == 0
+
+
+@pytest.mark.parametrize("name, text", [
+    ("nike.c", "mike_keypair(pk, sk);\n"),
+    ("CMakeLists.txt", "set(MIKE_PRIME_CHOICE fast)\n"),
+])
+def test_mike_named_and_not_seen_used_decides_nothing(tmp_path, name, text):
+    """Task F (0.63.0): a function nobody resolved, or a build option: found, and no verdict."""
+    for result in _both(tmp_path, {name: text}):
+        assert _families(result) == {"MIKE": RESEARCH}
+        assert result["summary"]["pqc_readiness"] in ("not_established", "unknown")
 
 
 @pytest.mark.parametrize("name, text", [
@@ -107,7 +117,8 @@ def test_the_reason_carries_what_is_known(tmp_path):
 
 def test_sike_stays_broken_beside_csidh(tmp_path):
     result = _tool(scan_repo)(str(_tree(tmp_path, {
-        "a.c": "sikep434_keygen();\ncsidh_private(&priv);\n"})))
+        "a.py": "from pqcrypto.kem.sikep434 import generate_keypair\nk = generate_keypair()\n",
+        "a.c": "csidh_private(&priv);\n"})))
     found = _families(result)
     assert found["SIKE"][1] == "broken"
     assert found["CSIDH/CTIDH"] == RESEARCH

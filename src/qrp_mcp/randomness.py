@@ -117,14 +117,56 @@ def _without_block_comments(code: str) -> tuple[str, bool]:
     return "".join(pieces), False
 
 
+def _without_long_texts(line: str, text: str) -> tuple[str | None, str]:
+    """A line of Python with its docstrings and long texts blanked, and the quotes still open after it (`text` is
+    those open before it): "must use secrets.choice (CSPRNG)" in one is no call. None where the line is all text."""
+    at = 0
+    if text:
+        end = line.find(text)
+        if end < 0:
+            return None, text
+        at = end + 3
+        line = " " * at + line[at:]
+    while True:
+        starts = [i for i in (line.find('"""', at), line.find("'''", at)) if i >= 0]
+        if not starts:
+            return line, ""
+        start, quote, i = min(starts), "", at
+        while i < start:
+            c = line[i]
+            if c == "\\":
+                i += 1
+            elif quote:
+                quote = "" if c == quote else quote
+            elif c in "\"'":
+                quote = c
+            elif c == "#":
+                return line, ""
+            i += 1
+        if quote:
+            return line, ""
+        mark = line[start:start + 3]
+        end = line.find(mark, start + 3)
+        if end < 0:
+            return line[:start], mark
+        line = line[:start] + '"' + " " * (end + 1 - start) + '"' + line[end + 3:]
+        at = end + 3
+
+
 def _code_lines(text: str, eco: str):
     """(line number, original line, the line with string contents blanked and comments removed),
     for every line that may hold a call. Positions in the two lines are the same."""
     hash_comment = eco in ("Py", "PHP")
     slash_comment = eco != "Py"
     in_block = False
+    open_text = ""
     for number, line in enumerate(text.splitlines(), 1):
-        code = _blank_by_hand(line) if "\\" in line else _STRING.sub(_blank, line)
+        held: str | None = line
+        if eco == "Py" and (open_text or '"""' in line or "'''" in line):
+            held, open_text = _without_long_texts(line, open_text)
+            if held is None:
+                continue
+        code = _blank_by_hand(held) if "\\" in held else _STRING.sub(_blank, held)
         if slash_comment:
             if in_block:
                 end = code.find("*/")

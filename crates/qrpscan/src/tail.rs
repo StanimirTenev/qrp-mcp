@@ -433,6 +433,7 @@ fn named_in(rule: &str) -> Option<&'static str> {
         "display_text" => Some("text written for a person"),
         "word_list" => Some("list of words"),
         "name_of_a_text" => Some("name of a text that names no algorithm"),
+        "place_code" => Some("code in a table of short codes that are no algorithm"),
         _ => None,
     }
 }

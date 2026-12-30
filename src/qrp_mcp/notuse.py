@@ -13,7 +13,9 @@ reading of a file (`_File`, the display keys, the lists of words, what reads the
 * `name_of_a_text`: a variable whose value is a plain text that names no algorithm
   (`rsaToken = "user-session"`), one that holds a PEM marker alone and is only compared, and a
   function's text parameter that goes only to a symmetric or a print call
-  (`fn helper(rsa_config: &str)`).
+  (`fn helper(rsa_config: &str)`);
+* `place_code`: a quoted code of two or three letters, also after a country's (`'KZG'`, `"FR-RC4"`), in a
+  table with at least twenty others of the same form that are no word of cryptography.
 
 A row is closed only where the scanner itself no longer gives it once these texts and names are
 blanked: what else the line says keeps it (`help="RSA or EC", default="RSA"`). An allow-list
@@ -53,6 +55,18 @@ _MAY_SHOW = re.compile(r"(?i)label|title|caption|description|tooltip|placeholder
                        r"error_message|comment")
 _MAY_LIST = re.compile(r"""(?i)(?:words?|vocab|vocabulary|labels|titles|captions|descriptions|messages)["']?[ \t]*(?::|=)""")
 _MAY_NAME = re.compile(r"""=[ \t]*&?["'`][^"'`]*["'`][ \t]*;?[ \t\r]*$|\([^()]*\b(?:str|string|String)\b""")
+
+# An airport, a place, a country or a unit by its short code (`('KZG', 'KZG (Kitzingen)')`, `"FR-RC4"`): a text that is
+# only such a code, in a table of them. The table decides, not the word: this many other codes of the same length and
+# place, few of them a word of cryptography.
+_CODE = re.compile(r"""(["'])((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})\1""")
+_CODES_NEAR = 120               # lines looked at on each side
+_CODES_LEAST = 20
+_CODES_LIMIT = 4000             # of one window: a longer one is decided by its first
+_CRYPTO_CODES = frozenset("""3DE AEA AES ARC BLS CBC CCM CFB CHA CMS CRL CSR CTR DER DES DH DHE DSA DSS EAX EC ECB ECC ENC
+ES2 ES3 ES5 GCM GOS HKD HMA HQC HSS IKE JWE JWK JWS JWT KDF KEM KEX KEY KW KZG LMS MAC MD MD2 MD4 MD5 NTR OCB OFB OID OKP PBE PEM PGP
+PKI PRF PS2 PS3 PS5 PSK PSS RC2 RC4 RC5 RC6 RNG RS1 RS2 RS3 RS5 RSA SHA SIG SIV SM2 SM3 SM4 SM9 SRP SSH SSL TLS X25 X44 XOF
+XTS""".split())
 
 # A text that says something to a person or is an identifier of the program's own: no path, no
 # number, no run long enough for a key, a digest or base64.
@@ -98,6 +112,48 @@ class _Texts:
         else:
             for n in lines:
                 self._code(n)
+        if ext not in _HCL:
+            for n in lines:
+                self._place_codes(n)
+
+    def _line_codes(self, n: int) -> list[tuple[int, int, str, tuple[int, str, str, str]]]:
+        """Each text of a line that is only a short code: start, end, its last part, and its form -- length, the
+        separator, what stands before it in its brackets or list, and what follows."""
+        start, end = self.f.span(n)
+        text = self.f.text[start:end]
+        out = []
+        for m in _CODE.finditer(text):
+            code = m.group(2)
+            split = len(code) > 3
+            head = text[:m.start()]
+            lead = head[max(map(head.rfind, ",([{")) + 1:].strip(" \t")
+            if lead and (lead[-1] not in ":=>-" or lead[-2:] == "=="):      # `case "RC4":`, `mode == "RC4"`: a choice
+                continue
+            follows = text[m.end():].lstrip(" \t\r")[:1]
+            out.append((start + m.start(2), start + m.end(2), code[3:] if split else code,
+                        (len(code), code[2] if split else "", lead, "," if follows in ("", ")", "]", "}") else follows)))
+        return out
+
+    def _place_codes(self, n: int) -> None:
+        here = [c for c in self._line_codes(n) if c[2] in _CRYPTO_CODES]
+        if not here:
+            return
+        f = self.f
+        near: list[tuple[int, int, str, tuple[int, str, str, str]]] = []
+        for k in range(max(0, n - _CODES_NEAR), min(len(f.starts), n + _CODES_NEAR + 1)):
+            if f.span(k)[1] - f.span(k)[0] <= _LONGEST_LINE and len(near) < _CODES_LIMIT:
+                near += self._line_codes(k)
+        start, end = f.span(n)
+        for a, b, _, form in here:
+            others = {f.text[x:y] for x, y, _, other in near if other == form}
+            crypto = {w for w in others if w[-3:].lstrip("- ") in _CRYPTO_CODES}
+            if len(others) - len(crypto) < _CODES_LEAST or len(crypto) * 5 > len(others):
+                continue
+            self.spans.append((a, b, "place_code", None, None, True))
+            # The label that begins with the code: `KZG (Kitzingen, Bavaria, DE)`.
+            code = f.text[a:b]
+            for m in re.finditer(r"""(["'])""" + re.escape(code) + r"(?= [^A-Za-z0-9])", f.text[start:end]):
+                self.spans.append((start + m.end() - len(code), start + m.end(), "place_code", None, None, True))
 
     def _terraform(self) -> None:
         f, ends = self.f, -1
@@ -234,7 +290,7 @@ class _Texts:
 def _candidate(ext: str, line: str, lists: bool) -> bool:
     if ext in _HCL:
         return True
-    return bool(lists or (ext not in _C and _MAY_SHOW.search(line)) or (ext not in _DATA and _MAY_NAME.search(line)))
+    return bool(lists or _CODE.search(line) or (ext not in _C and _MAY_SHOW.search(line)) or (ext not in _DATA and _MAY_NAME.search(line)))
 
 
 def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], files_skipped: list[str],
@@ -367,7 +423,7 @@ format puts echo panic bail throw raise exception write_line writeline logger co
 errornew strerror perror syslog nslog critical notice die abort usage help message msg describe todo unimplemented unreachable
 anyhow ensure write writeln""".split())
 _TESTS = frozenset("it describe test context specify run subtest displayname suite scenario xit fit feature".split())
-_HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box rc arc map dict
+_HOLDERS = frozenset("""of aslist list set array vec arrayof listof setof mapof freeze byte bytes str string some ok box borrowed owned rc arc map dict
 tuple frozenset sorted hashset hashmap hashtable ordereddict slice text sizeof offsetof literal entry pair toarray into
 newhashset immutablelist immutableset buildlist maketuple makepair forwardastuple""".split())
 _CONTAINS = frozenset("push append add insert extend put concat join unshift addall emplace pushback emplaceback".split())
@@ -377,7 +433,9 @@ hash digest digestmod kdf prf hmac mac macs padding scheme schemes mechanism gro
 serverhostkey hostkeyalgorithms signingmethod type method""".split())
 _OPTION = frozenset("""alg algs algo algorithm algorithms curve namedcurve cipher ciphers ciphersuites kex kem digestmod padding prf kdf
 crv kty serverhostkey signaturealgorithm signaturealgorithms sigalg sigalgs keyalgorithm hostkeyalgorithms kexalgorithms
-curvepreferences publickeyalgorithm keytype signingmethod signingalgorithm""".split())
+curvepreferences publickeyalgorithm keytype signingmethod signingalgorithm keyspec customermasterkeyspec""".split())
+# The members of a Web Crypto algorithm that no other `{ name: ... }` has (W3C, RsaHashedKeyGenParams, EcKeyGenParams).
+_WEB_CRYPTO = ("namedCurve", "modulusLength", "publicExponent", "hash")
 _SHOWN = frozenset("desc description name title label help message text caption tooltip placeholder comment reason summary note usage".split())
 _TYPE_WORD = frozenset("class struct enum interface trait type typedef record object namespace module mod package impl union protocol extension actor".split())
 _FUNCTION_WORD = frozenset("def fn func fun function sub".split())
@@ -401,8 +459,17 @@ _DOCUMENTED = {
     ".swift": ("signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
                "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(",
                "seckeyverifysignature(", "ksecattrkeytype as string: ksecattrkeytype"),
+    # AWS KMS, the request a key is made, used or agreed with; russh, the hash an RSA key signs the login with (RFC 8332).
+    ".java": (".keyspec(keyspec.", ".signingalgorithm(signingalgorithmspec.", ".encryptionalgorithm(encryptionalgorithmspec.",
+              ".keyagreementalgorithm(keyagreementalgorithmspec."),
+    ".cs": ("keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
+            "keyagreementalgorithm = keyagreementalgorithmspec."),
+    # jsonwebtoken's Header::new and Validation::new; ssh-key's PrivateKey::random.
+    ".rs": (".best_supported_rsa_hash()", "header::new(algorithm::", "validation::new(algorithm::", "privatekey::random("),
+    ".php": ("private_key_type' => openssl_keytype_", 'private_key_type" => openssl_keytype_'),        # openssl_pkey_new
     ".sol": ("ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"),
     ".vy": ("ecrecover(",)}
+_DOCUMENTED[".kt"] = _DOCUMENTED[".java"]
 _STORES = frozenset({".p12", ".pfx", ".jks", ".jceks", ".keystore", ".der", ".crl", ".p7b", ".cer", ".crt"})
 _CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", ".cairo", ".circom"})
 _NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms integrity authentication".split())
@@ -478,6 +545,8 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     if flat.endswith(("getdigestbyname", "getcipherbyname", "getdiffiehellman", "fingerprintlegacymd5")) \
             or last in ("X25519", "X448") and ext in _CPP:          # BoringSSL's X25519(shared, private, peer)
         return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
+    if flat in ("rsaencode", "rsadecode"):
+        return "use"                                                # m^e mod n under another word: its body says it
     if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
         return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
     if last.upper() == last and ext in _CPP and not set(words) & (_OPERATES - {"begin", "start", "open", "setup", "issue", "request", "update",
@@ -1206,6 +1275,9 @@ class _Places:
         if key and _flat(key) in _SHOWN:
             if _flat(key) == "name" and self.goes(opener, self.close(opener) + 1, None, depth + 1)[0] == "use":
                 return "use", "option"                                  # generateKey({ name: "RSA-OAEP" })
+            if _flat(key) == "name" and self.ext in JS_ONLY and self.f.places("subtle") and any(
+                    opener < i < self.close(opener) for w in _WEB_CRYPTO for i in self.f.places(w)):
+                return "use", "option"                                  # { name: "ECDSA", namedCurve: "P-256" }, beside crypto.subtle
             if _flat(key) == "name" and self.ext in JS_ONLY or self.shown_is_read(key, a):
                 return "not_established", "table"
             return "mention", "test_name" if _flat(key) in ("desc", "name", "title", "description") else "text"
@@ -2221,6 +2293,20 @@ def _runs_a_hash(low: str, name: str, tools: tuple[str, ...], script: bool) -> b
     return False
 
 
+def _only_file_names(low: str, family: str) -> bool:
+    """Whether a hash is named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`."""
+    found = False
+    for word in _SPELLED.get(family, ()) if family in _HASH_TOOLS else ():
+        at = low.find(word)
+        while at >= 0:
+            end = at + len(word)
+            if at < 2 or low[at - 1] != "." or low[at - 2] not in _WORD | {"*", "}", ")", "]", "?"} or low[end:end + 1] in _WORD or low[end:end + 1] == ".":
+                return False
+            found = True
+            at = low.find(word, end)
+    return found
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
@@ -2231,6 +2317,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             or name.startswith(("makefile", "gnumakefile", "configure", "dockerfile", "containerfile"))) \
             and _hashes_here(low, str(row.get("algorithm") or ""), ext in _SCRIPT):
         return "use", "command"
+    if ext in _SCRIPT and _only_file_names(low, str(row.get("algorithm") or "")):
+        return "mention", "file_name"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"
     if ext == ".zone" and any(w in ("RRSIG", "DNSKEY", "CDNSKEY") for w in line.split()[:6]):
@@ -2239,6 +2327,12 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         at = low.find(k)
         if at >= 0 and low[at + len(k):at + len(k) + 1] in (" ", "=", ":", "\t", '"') and (at == 0 or low[at - 1] not in _WORD):
             return "use", "setting"
+    if low.startswith("config_") and low[low.find("="):] in ("=y", "=m"):
+        return "not_established", "build"                               # built in: what calls it is not said here
+    if name.startswith(("makefile", "gnumakefile")) or ext == ".mk":
+        head, sign, value = low.partition("=")
+        if sign and value.strip(" \t") and _flat(head.strip(" \t:?+")) in ("scheme", "kem", "alg", "algorithm", "sigalg"):
+            return "not_established", "build"                           # SCHEME = crypto_kem/ml-kem-512/m4fspeed: the scheme that is built
     if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
     if ext in (".ps1", ".psm1") and (called := _calls_dotnet(line, str(row.get("algorithm") or ""))):
@@ -2325,6 +2419,10 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("use", "key_material"), []
     if kind == "import":
         return ("mention", "declaration"), []
+    if str(row.get("excerpt") or "").startswith("OpenPGP ") and " packet, algorithm " in str(row["excerpt"]):
+        return ("use", "key_material"), []                              # a key block, in whatever file it stands
+    if str(row.get("description") or "").startswith("WireGuard ["):
+        return ("use", "setting"), []
     resolved = "how" in row and "symbol" in row                         # a row of the hash and cipher section
     own = resolved and bool(row.get("defined_here"))
     if resolved and not own and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
@@ -2405,6 +2503,9 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         below = _value_below(p, start, end, family, said[best][0][0], bool(row.get("in_test_code"))) or _key_to_load(p, start, end, said[best][0])
         if below:
             return below, []
+    if said[best][0] == ("not_established", "returned") and ext == ".go" and "packet.PubKeyAlgo" in f.bare[start:end] \
+            and "packet.Config{" in f.bare and "openpgp.NewEntity(" in f.bare:
+        return ("use", "option"), []                                    # Config.Algorithm: the algorithm of the key NewEntity makes
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
     if said[best][0] == ("mention", "passed_on") and "-----BEGIN " in f.text[start:end] \
@@ -2609,6 +2710,55 @@ def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
     return False
 
 
+# What the rule that made a row has read already, by a piece of its description: a listener's policy, a recipient's key,
+# a call of a contract's library. The place says nothing more, or only a name that nobody resolved.
+_READ_BY_THE_RULE = (
+    ("AWS ELB TLS policy ", "setting"),
+    ("OPC UA SecurityPolicy ", "setting"),
+    ("Hyperledger Fabric BCCSP ", "setting"),
+    ("FortiOS additional key exchange id", "setting"),
+    ("named by an age recipient", "key_material"),
+    (" strong-name ", "key_material"),
+    ("the P256VERIFY precompile", "operation"),
+    ("(OpenZeppelin's ", "operation"),
+    ("(Vyper's ", "operation"),
+    ("(circomlib's ", "operation"),
+    ("(a call into the VRF library ", "operation"),
+)
+
+
+def _by_its_rule(said: _Said, row: dict[str, Any], lines: list[str], ext: str) -> _Said:
+    if said[0] != "not_established" or said[1] not in ("not_settled", "argument", "unknown_function"):
+        return said
+    description, at = str(row.get("description") or ""), row.get("line")
+    for piece, reason in _READ_BY_THE_RULE:
+        if piece in description:
+            return "use", reason
+    if not isinstance(at, int) or not 0 < at <= len(lines):
+        return said
+    # { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
+    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1] \
+            and not any(w in lines[at - 1] for w in ("assert", "expect")):
+        return "use", "option"
+    if ext in (".yaml", ".yml") and lines[at - 1].lstrip(" \t").startswith("- ") and _chosen_in_a_list(lines, at - 1):
+        return "use", "setting"
+    return said
+
+
+def _chosen_in_a_list(lines: list[str], at: int) -> bool:
+    """Whether the list this YAML item stands in is the value of a key that chooses: `cipher_suites:`, `ecdh_curves:`."""
+    indent = len(lines[at]) - len(lines[at].lstrip(" \t"))
+    for i in range(at - 1, max(-1, at - 200), -1):
+        line = lines[i].strip(" \t\r\n")
+        here = len(lines[i]) - len(lines[i].lstrip(" \t"))
+        if not line or line.startswith("#") or line.startswith("- ") and here == indent or here > indent:
+            continue
+        key = line.removeprefix("- ").strip("\"' ").lower()
+        return key.endswith(":") and any(w in _OPTION or w in ("curves", "groups", "suites", "sigalgs", "macs") for w in
+                                         _split(key.replace("_", " ").replace("-", " ")))
+    return False
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
           lines_of: Callable[[str], list[str] | None], tree: Tree | None = None) -> dict[str, Any]:
     """Set `use` and `use_reason` on every located row, and give the counts. `tree` is `functions_of` the same files,
@@ -2635,6 +2785,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
                                ("mention", "text") if row.get("evidence_kind") == "comment" else _CATEGORY[category]), []
             else:
                 said, names = _decide(p, path, lines or [], row)
+                said = _by_its_rule(said, row, lines or [], ext)
             row["use"], row["use_reason"] = said
             if names:
                 waits.append((row, path, names))
@@ -2690,6 +2841,10 @@ def settle_by_symmetric(result: dict[str, Any]) -> None:
         counts["occurrences"]["not_established"] -= 1
         counts["occurrences"]["use"] += 1
         row["use"], row["use_reason"] = "use", reason
+        for f in result["findings"]:
+            if row["algorithm"] in (f["raw_value"], f["algorithm_family"]):
+                f["use_counts"]["not_established"] -= 1
+                f["use_counts"]["use"] += 1
 
 
 USE_MEANING = ("use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a "

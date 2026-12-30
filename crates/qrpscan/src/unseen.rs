@@ -16,6 +16,10 @@ const COVERED_BY: [(&str, [&str; 2]); 2] = [("EC", ["ECDSA", "ECDH"]), ("EdDSA",
 /// A line whose row says this was read to its end: what stands there is no operation.
 const SEEN: [&str; 8] = ["comparison", "text", "ban", "build", "free", "accessor", "test_name", "file_name"];
 const IMPORTS: [&str; 8] = ["import", "from", "use", "using", "require", "require_once", "include", "require_relative"];
+/// The operations of a module that is one algorithm, as its import gives them (`flat`).
+const CALLED: [&str; 17] = ["keypair", "keygen", "newkeys", "generatekeypair", "generatekeys", "generatekey", "generateprivatekey", "sign", "signdetached",
+    "verify", "verifydetached", "encapsulate", "decapsulate", "encaps", "decaps", "encrypt", "decrypt"];
+const AS_WRITTEN: [&str; 10] = ["generate_keypair", "keypair", "encapsulate", "decapsulate", "encaps", "decaps", "sign", "verify", "encrypt", "decrypt"];
 const OPEN: [&str; 5] = ["declaration", "constant", "type", "table", "passed_on"];
 
 pub(crate) fn code(ext: &str) -> bool {
@@ -270,8 +274,8 @@ fn given(f: &File, line: usize, ext: &str, family: &str, reason: &str) -> Option
         return Some((Some([w.to_string(), name].into_iter().filter(|n| !n.is_empty()).collect()), true));
     }
     match reason {
-        "constant" if material(f, line) => Some((None, false)),
-        "constant" => f.declares(line).and_then(|g| one(g.0)),
+        "constant" | "type" if material(f, line) => Some((None, false)),
+        "constant" | "type" => f.declares(line).and_then(|g| one(g.0)),
         "table" => match f.declares(line).map(|g| g.0.to_string()).or_else(|| table(f, first)) {
             Some(name) => one(&name),
             None => Some((None, false)),
@@ -292,6 +296,25 @@ fn text_of<'a>(row: &'a Value, key: &str) -> &'a str {
     row.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
+/// `_calls_what_it_imports`
+fn calls_what_it_imports(f: &File, line: i64, ext: &str, family: &str) -> bool {
+    if line < 0 || line as usize >= f.starts.len() || f.span(line as usize).1 - f.span(line as usize).0 > LONGEST_LINE {
+        return false;
+    }
+    let Some(said) = statement(f, line as usize, ext) else { return false };
+    let b = f.bare.as_bytes();
+    let mut names = bound(f, line as usize, ext, said, family);
+    if names.is_none() && ext == ".py" && f.bare[said.0..said.1].contains("import *") {
+        names = Some(AS_WRITTEN.iter().map(|n| n.to_string()).collect());
+    }
+    names.unwrap_or_default().iter().filter(|n| CALLED.contains(&flat(n).as_str())).any(|name| {
+        f.places(name).iter().any(|&i| {
+            b.get(i + name.len()) == Some(&b'(') && !(said.0..said.1).contains(&i) && !(i > 0 && matches!(b[i - 1], b'.' | b':'))
+                && !["def ", "fn ", "func ", "function "].iter().any(|w| b[i.saturating_sub(9)..i].ends_with(w.as_bytes()))
+        })
+    })
+}
+
 /// Take back the mentions whose consumer nobody saw, and count `use_counts` again.
 pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read: &[String], root: &Path) {
     let mut groups: BTreeMap<String, BTreeMap<String, Vec<Row>>> = BTreeMap::new();
@@ -308,15 +331,27 @@ pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read:
     let read = |path: &str| std::fs::read(root.join(path)).ok().map(|raw| crate::text::splitlines(&crate::text::decode_text(&raw)).join("\n"));
     let paths: Vec<String> = groups.keys().cloned().collect();
     // By file: the rows that change, and those that wait for the other files.
-    let answers: Vec<(Vec<Row>, Vec<Wait>)> = crate::text::par_map(&paths, |path| {
+    let answers: Vec<(Vec<Row>, Vec<Wait>, Vec<Row>)> = crate::text::par_map(&paths, |path| {
         let (ext, families) = (suffix_lower(path), &groups[path]);
-        let (mut now, mut waits, mut file) = (vec![], vec![], None);
+        let (mut now, mut waits, mut uses, mut file) = (vec![], vec![], vec![], None);
         for (family, rows) in families {
+            let shut = |r: &Value| matches!(text_of(r, "evidence_kind"), "comment" | "ban");
+            let given_by: Vec<&Row> = rows
+                .iter()
+                .filter(|r| {
+                    let r = at(r);
+                    matches!(text_of(r, "use_reason"), "declaration" | "defines_an_operation") && !crate::post::truthy(r.get("banned")) && !shut(r) && text_of(r, "build_state") != "off"
+                })
+                .collect();
+            if !given_by.is_empty() && !rows.iter().any(|r| text_of(at(r), "use") == "use")
+                && let Some(f) = file.get_or_insert_with(|| read(path).map(|t| File::new(&t, &ext))).as_ref()
+            {
+                uses.extend(given_by.into_iter().filter(|r| calls_what_it_imports(f, at(r)["line"].as_i64().unwrap() - 1, &ext, family)).cloned());
+            }
             let near = COVERED_BY.iter().filter(|(k, _)| k == family).flat_map(|(_, by)| by.iter()).filter_map(|k| families.get(*k)).flatten();
             if rows.iter().chain(near).any(|r| text_of(at(r), "use") != "mention") {
                 continue;
             }
-            let shut = |r: &Value| matches!(text_of(r, "evidence_kind"), "comment" | "ban");
             let open: Vec<&Row> = rows
                 .iter()
                 .filter(|r| {
@@ -368,23 +403,29 @@ pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read:
                 }
             }
         }
-        (now, waits)
+        (now, waits, uses)
     });
-    let (mut changed, mut waits) = (vec![], vec![]);
-    for (now, wait) in answers {
+    let (mut changed, mut waits, mut uses) = (vec![], vec![], vec![]);
+    for (now, wait, used) in answers {
         changed.extend(now);
+        uses.extend(used);
         waits.extend(wait);
     }
     if !waits.is_empty() {
         changed.extend(abroad(&waits, files_read, &read));
     }
-    if changed.is_empty() {
+    if changed.is_empty() && uses.is_empty() {
         return;
     }
     for (cat, i) in &changed {
         let row = evidence[cat][*i].as_object_mut().unwrap();
         row.insert("use".into(), json!("not_established"));
         row.insert("use_reason".into(), json!(REASON));
+    }
+    for (cat, i) in &uses {
+        let row = evidence[cat][*i].as_object_mut().unwrap();
+        row.insert("use".into(), json!("use"));
+        row.insert("use_reason".into(), json!("operation"));
     }
     count(evidence, counts);
 }

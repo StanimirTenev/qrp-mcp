@@ -15,7 +15,7 @@ import pytest
 import _cases_1017 as cases
 from qrp_mcp.scan import scan_directory
 
-RSA = "key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+RSA = "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
 
 
 @pytest.fixture(autouse=True)
@@ -66,10 +66,13 @@ def test_a_label_beside_an_rsa_key_leaves_it_classical(tmp_path):
     assert "pqc_ready" not in json.dumps(summary["by_role"])
 
 
-def test_a_classical_name_only_declared_stays_as_cautious_as_before(tmp_path):
+def test_a_classical_name_only_declared_is_listed_and_decides_nothing(tmp_path):
     result = _scan(tmp_path, {"a.py": 'display_label = "RSA-2048"\n'})
     assert not any(e.get("offered") for e in result["evidence"]["source_code"])
-    assert result["summary"]["pqc_readiness"] == "classical_only"
+    # Task F (0.63.0): a text nobody reads is a mention, and the headline is of what is used.
+    assert [f["algorithm_family"] for f in result["findings"]] == ["RSA"]
+    assert result["summary"]["quantum_vulnerable_count"] == 1
+    assert result["summary"]["pqc_readiness"] == "unknown"
 
 
 def test_the_shapes_are_documented():
@@ -89,6 +92,6 @@ def test_the_rust_twin_has_the_same_expressions():
     rust = (cases.FIXTURE.parents[2] / "src/declared.rs").read_text(encoding="utf-8")
     ours = [p for v in vars(declared).values()
             for p in (v.values() if isinstance(v, dict) else [v]) if isinstance(p, re.Pattern)]
-    assert len(ours) == 47
+    assert len(ours) == 48
     for p in ours:
         assert p.pattern.replace(r"\Z", r"\z") in rust, p.pattern

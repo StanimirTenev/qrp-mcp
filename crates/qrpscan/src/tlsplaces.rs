@@ -147,7 +147,10 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
         }
     }
     let summary = &mut doc["summary"];
-    let families = truthy(summary["by_role"]["key_establishment"].get("families"));
+    // A family only named (`use_not_established`) answers for no server.
+    let count = |k: &str| summary["by_role"]["key_establishment"][k].as_array().map_or(0, Vec::len);
+    let doubted = count("use_not_established") > 0;
+    let families = count("families") > count("use_not_established");
     let reads_ready = summary["by_role"]["key_establishment"]["pqc_readiness"].as_str().is_some_and(|r| r == "hybrid_partial" || REASSURING.contains(&r));
     // A group of another server, or a post-quantum family found elsewhere in the tree, does not answer
     // for a server that sets none.
@@ -162,7 +165,7 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
         vec!["TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)".to_string()]
     };
     if beside {
-        summary["by_role"]["key_establishment"]["because"] = json!(because);
+        because_too(&mut summary["by_role"]["key_establishment"], doubted, &because);
     }
     if !families || reads_ready {
         summary["by_role"]["key_establishment"]["pqc_readiness"] = json!("not_established");
@@ -173,6 +176,13 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
         summary["pqc_readiness"] = json!("not_established");
     }
     not_established(summary, &because);
+}
+
+/// A part's reasons: after the ones it has, where a family of it is in doubt.
+fn because_too(part: &mut Value, doubted: bool, because: &[String]) {
+    let mut all = part.get("because").filter(|_| doubted).and_then(Value::as_array).cloned().unwrap_or_default();
+    all.extend(because.iter().map(|b| json!(b)));
+    part["because"] = json!(all);
 }
 
 /// `_authentication_not_read`
@@ -215,9 +225,10 @@ pub fn authentication_not_read(doc: &mut Value, root: &Path) {
         "count": places.len(), "places": places});
     let summary = &mut doc["summary"];
     let part = summary["by_role"]["signature"]["pqc_readiness"].as_str().unwrap_or("").to_string();
-    if part == "none_found" || REASSURING.contains(&part.as_str()) {
+    let doubted = part == "not_established" && truthy(summary["by_role"]["signature"].get("use_not_established"));
+    if doubted || part == "none_found" || REASSURING.contains(&part.as_str()) {
         summary["by_role"]["signature"]["pqc_readiness"] = json!("not_established");
-        summary["by_role"]["signature"]["because"] = json!(because);
+        because_too(&mut summary["by_role"]["signature"], doubted, &because);
         not_established(summary, &because);
     }
 }

@@ -20,6 +20,12 @@ const HCL: [&str; 3] = [".tf", ".tfvars", ".hcl"];
 /// No key of a C literal has a value: `display_value` answers none there.
 const C: [&str; 8] = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 const DATA: [&str; 3] = [".yaml", ".yml", ".toml"];
+/// A table of short codes (`place_code`): the lines looked at on each side, the other codes it takes, the codes of one
+/// window, and the words of cryptography that are no such code.
+const CODES_NEAR: usize = 120;
+const CODES_LEAST: usize = 20;
+const CODES_LIMIT: usize = 4000;
+const CRYPTO_CODES: &[&str] = &["3DE", "AEA", "AES", "ARC", "BLS", "CBC", "CCM", "CFB", "CHA", "CMS", "CRL", "CSR", "CTR", "DER", "DES", "DH", "DHE", "DSA", "DSS", "EAX", "EC", "ECB", "ECC", "ENC", "ES2", "ES3", "ES5", "GCM", "GOS", "HKD", "HMA", "HQC", "HSS", "IKE", "JWE", "JWK", "JWS", "JWT", "KDF", "KEM", "KEX", "KEY", "KW", "KZG", "LMS", "MAC", "MD", "MD2", "MD4", "MD5", "NTR", "OCB", "OFB", "OID", "OKP", "PBE", "PEM", "PGP", "PKI", "PRF", "PS2", "PS3", "PS5", "PSK", "PSS", "RC2", "RC4", "RC5", "RC6", "RNG", "RS1", "RS2", "RS3", "RS5", "RSA", "SHA", "SIG", "SIV", "SM2", "SM3", "SM4", "SM9", "SRP", "SSH", "SSL", "TLS", "X25", "X44", "XOF", "XTS"];
 
 struct Re {
     hcl_text: Regex,
@@ -42,6 +48,7 @@ struct Re {
     equals_after: Regex,
     equals_before: Regex,
     module_line: Regex,
+    code: Regex,
     rs: Regex,
     go: Regex,
     py: Regex,
@@ -74,6 +81,7 @@ fn re() -> &'static Re {
             equals_after: f(r#"[ \t]*[!=]==?"#),
             equals_before: f(r#"[!=]==?[ \t]*\z"#),
             module_line: f(r#"[ \t]*(?:export[ \t]*\{|import\b|module\.exports)"#),
+            code: f(r#""((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})"|'((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})'"#),
             rs: f(r#"(?:^|[(,])[ \t]*(?:mut[ \t]+)?([a-z_][a-z0-9_]*)[ \t]*:[ \t]*(?:&(?:'[a-z_]+[ \t]+)?str|&?String)[ \t]*"#),
             go: f(r#"(?:^|[(,])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]+string[ \t]*"#),
             py: f(r#"(?:^|[(,])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ \t]*str[ \t]*"#),
@@ -81,6 +89,10 @@ fn re() -> &'static Re {
         }
     })
 }
+
+/// A text that is only a short code: where, its last part, and its form -- length, the separator, what stands before it
+/// in its brackets or list, and what follows.
+type Code = (usize, usize, String, (usize, char, String, char));
 
 /// A span to blank: the rule, the name or key that must not be read back, whether it may close a
 /// post-quantum row.
@@ -110,6 +122,7 @@ impl<'a> Texts<'a> {
         } else {
             for n in lines {
                 if DATA.contains(&ext) { t.data(n) } else { t.code(n) }
+                t.place_codes(n);
             }
         }
         t
@@ -117,6 +130,61 @@ impl<'a> Texts<'a> {
 
     fn push(&mut self, a: usize, b: usize, rule: &'static str, name: Option<(String, Kind)>, key: Option<String>, pqc: bool) {
         self.spans.push(Span { at: (a, b), rule, name, key, pqc });
+    }
+
+    fn line_codes(&self, n: usize) -> Vec<Code> {
+        let (start, end) = self.f.span(n);
+        let text = &self.f.text[start..end];
+        let mut out = vec![];
+        for m in re().code.captures_iter(text) {
+            let (whole, code) = (m.get(0).unwrap(), m.get(1).or(m.get(2)).unwrap());
+            let split = code.len() > 3;
+            let head = &text[..whole.start()];
+            let lead = head[head.rfind([',', '(', '[', '{']).map_or(0, |i| i + 1)..].trim_matches([' ', '\t']);
+            if !lead.is_empty() && (!lead.ends_with([':', '=', '>', '-']) || lead.ends_with("==")) {
+                continue; // `case "RC4":`, `mode == "RC4"`: a choice
+            }
+            let follows = text[whole.end()..].trim_start_matches([' ', '\t', '\r']).chars().next();
+            let follows = follows.filter(|c| ![')', ']', '}'].contains(c)).unwrap_or(',');
+            let sep = if split { code.as_str().as_bytes()[2] as char } else { '\0' };
+            out.push((start + code.start(), start + code.end(), code.as_str()[if split { 3 } else { 0 }..].to_string(), (code.len(), sep, lead.to_string(), follows)));
+        }
+        out
+    }
+
+    /// `_place_codes`: the row's code in a table with at least twenty others that are no word of cryptography.
+    fn place_codes(&mut self, n: usize) {
+        let here: Vec<Code> = self.line_codes(n).into_iter().filter(|c| CRYPTO_CODES.contains(&c.2.as_str())).collect();
+        if here.is_empty() {
+            return;
+        }
+        let mut near: Vec<Code> = vec![];
+        for k in n.saturating_sub(CODES_NEAR)..self.f.starts.len().min(n + CODES_NEAR + 1) {
+            if self.f.span(k).1 - self.f.span(k).0 <= LONGEST_LINE && near.len() < CODES_LIMIT {
+                near.extend(self.line_codes(k));
+            }
+        }
+        let (start, end) = self.f.span(n);
+        let mut found = vec![];
+        for (a, b, _, form) in &here {
+            let others: BTreeSet<&str> = near.iter().filter(|c| c.3 == *form).map(|c| &self.f.text[c.0..c.1]).collect();
+            let crypto = others.iter().filter(|w| CRYPTO_CODES.contains(&w[w.len().saturating_sub(3)..].trim_start_matches(['-', ' ']))).count();
+            if others.len() - crypto < CODES_LEAST || crypto * 5 > others.len() {
+                continue;
+            }
+            found.push((*a, *b));
+            // The label that begins with the code: `KZG (Kitzingen, Bavaria, DE)`.
+            let (code, line) = (&self.f.text[*a..*b], &self.f.text[start..end]);
+            for (i, _) in line.match_indices(code) {
+                let rest = &line[i + code.len()..];
+                if line[..i].ends_with(['"', '\'']) && rest.starts_with(' ') && rest[1..].chars().next().is_some_and(|c| !c.is_ascii_alphanumeric()) {
+                    found.push((start + i, start + i + code.len()));
+                }
+            }
+        }
+        for (a, b) in found {
+            self.push(a, b, "place_code", None, None, true);
+        }
     }
 
     fn terraform(&mut self) {
@@ -333,7 +401,7 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
         let lines = crate::text::splitlines(&crate::text::decode_text(&raw));
         let lists = lines.iter().any(|l| r.may_list.is_match(l));
         let items = &by_file[path];
-        let candidate = |line: &str| HCL.contains(&ext) || lists || !C.contains(&ext) && r.may_show.is_match(line) || !DATA.contains(&ext) && r.may_name.is_match(line);
+        let candidate = |line: &str| HCL.contains(&ext) || lists || r.code.is_match(line) || !C.contains(&ext) && r.may_show.is_match(line) || !DATA.contains(&ext) && r.may_name.is_match(line);
         if !items.iter().any(|i| rows[*i].line.checked_sub(1).and_then(|n| lines.get(n)).is_some_and(|l| candidate(l))) {
             return None;
         }
@@ -450,11 +518,13 @@ const ACCESSES: &[&str] = &["bits", "bytes", "clone", "comment", "copy", "count"
 const COMPARE_CALLS: &[&str] = &["arrayequal", "assert", "asserteq", "assertequal", "assertequals", "assertfalse", "assertin", "assertisinstance", "assertne", "assertsame", "assertthat", "asserttrue", "compare", "compareto", "contains", "containskey", "containsstring", "deepequal", "deepstrictequal", "endswith", "eq", "equal", "equalfold", "equals", "equalsignorecase", "expect", "expected", "has", "hasattr", "haskey", "hasprefix", "hassuffix", "inarray", "includes", "indexof", "isinstance", "ismember", "issubclass", "match", "matches", "member", "memcmp", "notequal", "qcompare", "qverify", "require", "should", "startswith", "strcasecmp", "strcmp", "streq", "stricmp", "strictequal", "strncasecmp", "strncmp", "strstr", "tobe", "tocontain", "toequal", "toequals", "tomatch", "tostrictequal"];
 const LOGS: &[&str] = &["abort", "anyhow", "bail", "console", "critical", "debug", "debugf", "describe", "die", "echo", "ensure", "eprint", "eprintln", "err", "error", "errorf", "errornew", "exception", "fatal", "fatalf", "format", "fprintf", "fprintln", "help", "info", "infof", "log", "logger", "message", "msg", "notice", "nslog", "panic", "perror", "print", "printf", "println", "puts", "raise", "snprintf", "sprint", "sprintf", "strerror", "syslog", "throw", "todo", "trace", "unimplemented", "unreachable", "usage", "warn", "warnf", "warning", "write", "write_line", "writeline", "writeln"];
 const TESTS: &[&str] = &["context", "describe", "displayname", "feature", "fit", "it", "run", "scenario", "specify", "subtest", "suite", "test", "xit"];
-const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "box", "buildlist", "byte", "bytes", "dict", "entry", "forwardastuple", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "makepair", "maketuple", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
+const HOLDERS: &[&str] = &["arc", "array", "arrayof", "aslist", "borrowed", "box", "buildlist", "byte", "bytes", "dict", "entry", "forwardastuple", "freeze", "frozenset", "hashmap", "hashset", "hashtable", "immutablelist", "immutableset", "into", "list", "listof", "literal", "makepair", "maketuple", "map", "mapof", "newhashset", "of", "offsetof", "ok", "ordereddict", "owned", "pair", "rc", "set", "setof", "sizeof", "slice", "some", "sorted", "str", "string", "text", "toarray", "tuple", "vec"];
 const CONTAINS: &[&str] = &["add", "addall", "append", "concat", "emplace", "emplaceback", "extend", "insert", "join", "push", "pushback", "put", "unshift"];
 const MAKES_ONE: &[&str] = &["allocate_shared", "emplace", "make_optional", "make_shared", "make_unique", "new", "shared_ptr", "unique_ptr"];
 const CHOOSES: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algos", "algs", "cipher", "ciphers", "ciphersuite", "ciphersuites", "crv", "curve", "curves", "digest", "digestmod", "group", "groups", "hash", "hmac", "hostkeyalgorithms", "kdf", "kem", "kems", "kex", "keytype", "kty", "mac", "macs", "mechanism", "method", "padding", "prf", "scheme", "schemes", "serverhostkey", "sigalg", "sigalgs", "signature", "signingmethod", "suites", "type"];
-const OPTION: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algs", "cipher", "ciphers", "ciphersuites", "crv", "curve", "curvepreferences", "digestmod", "hostkeyalgorithms", "kdf", "kem", "kex", "kexalgorithms", "keyalgorithm", "keytype", "kty", "namedcurve", "padding", "prf", "publickeyalgorithm", "serverhostkey", "sigalg", "sigalgs", "signaturealgorithm", "signaturealgorithms", "signingalgorithm", "signingmethod"];
+const OPTION: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algs", "cipher", "ciphers", "ciphersuites", "crv", "curve", "curvepreferences", "customermasterkeyspec", "digestmod", "hostkeyalgorithms", "kdf", "kem", "kex", "kexalgorithms", "keyalgorithm", "keyspec", "keytype", "kty", "namedcurve", "padding", "prf", "publickeyalgorithm", "serverhostkey", "sigalg", "sigalgs", "signaturealgorithm", "signaturealgorithms", "signingalgorithm", "signingmethod"];
+/// The members of a Web Crypto algorithm that no other `{ name: ... }` has (W3C, RsaHashedKeyGenParams, EcKeyGenParams).
+const WEB_CRYPTO: [&str; 4] = ["namedCurve", "modulusLength", "publicExponent", "hash"];
 const SHOWN: &[&str] = &["caption", "comment", "desc", "description", "help", "label", "message", "name", "note", "placeholder", "reason", "summary", "text", "title", "tooltip", "usage"];
 const TYPE_WORD: &[&str] = &["actor", "class", "enum", "extension", "impl", "interface", "mod", "module", "namespace", "object", "package", "protocol", "record", "struct", "trait", "type", "typedef", "union"];
 const FUNCTION_WORD: &[&str] = &["def", "fn", "fun", "func", "function", "sub"];
@@ -475,6 +545,14 @@ fn documented(ext: &str) -> &'static [&'static str] {
         ".swift" => &["signing.privatekey(", "signing.publickey(", "keyagreement.privatekey(", "keyagreement.publickey(", ".signature(for:",
             "isvalidsignature(", "sharedsecretfromkeyagreement(", "seckeycreaterandomkey(", "seckeycreatesignature(", "seckeyverifysignature(",
             "ksecattrkeytype as string: ksecattrkeytype"],
+        // AWS KMS, the request a key is made, used or agreed with; russh, the hash an RSA key signs the login with (RFC 8332).
+        ".java" | ".kt" => &[".keyspec(keyspec.", ".signingalgorithm(signingalgorithmspec.", ".encryptionalgorithm(encryptionalgorithmspec.",
+            ".keyagreementalgorithm(keyagreementalgorithmspec."],
+        ".cs" => &["keyspec = keyspec.", "signingalgorithm = signingalgorithmspec.", "encryptionalgorithm = encryptionalgorithmspec.",
+            "keyagreementalgorithm = keyagreementalgorithmspec."],
+        // jsonwebtoken's Header::new and Validation::new; ssh-key's PrivateKey::random.
+        ".rs" => &[".best_supported_rsa_hash()", "header::new(algorithm::", "validation::new(algorithm::", "privatekey::random("],
+        ".php" => &["private_key_type' => openssl_keytype_", "private_key_type\" => openssl_keytype_"], // openssl_pkey_new
         ".sol" => &["ecrecover(", "ecdsa.recover(", "ecdsa.tryrecover(", "p256.verify"],
         ".vy" => &["ecrecover("],
         _ => &[],
@@ -646,6 +724,9 @@ fn verb(segments: &[&str], ext: &str) -> &'static str {
         || matches!(last, "X25519" | "X448") && cpp(ext)
     {
         return "use"; // EVP_get_digestbyname("sha1"): the hash an operation is given
+    }
+    if matches!(fl, "rsaencode" | "rsadecode") {
+        return "use"; // m^e mod n under another word: its body says it
     }
     if first == "log" && words.len() > 1 && !matches!(words[1].as_str(), "in" | "on") {
         return "log"; // log_build_warn_hmac(log, WINPR_MD_MD5)
@@ -1677,6 +1758,11 @@ impl<'a> Places<'a> {
         if is_in(SHOWN, &key) {
             if key == "name" && self.goes(opener, self.close(opener) + 1, None, depth + 1).0 == "use" {
                 return ("use", "option"); // generateKey({ name: "RSA-OAEP" })
+            }
+            if key == "name" && self.js() && !self.f.places("subtle").is_empty()
+                && WEB_CRYPTO.iter().any(|w| self.f.places(w).iter().any(|i| opener < *i as i64 && (*i as i64) < self.close(opener)))
+            {
+                return ("use", "option"); // { name: "ECDSA", namedCurve: "P-256" }, beside crypto.subtle
             }
             if key == "name" && self.js() || self.shown_is_read(&self.key(opener, a), a) {
                 return ("not_established", "table");
@@ -2829,6 +2915,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     {
         return ("use", "command");
     }
+    if is_in(SCRIPT, ext) && only_file_names(low, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+        return ("mention", "file_name");
+    }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {
         return ("use", "key_material");
     }
@@ -2841,6 +2930,17 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
             if b.get(at + k.len()).is_some_and(|c| b" =:\t\"".contains(c)) && (at == 0 || !wordy(b[at - 1])) {
                 return ("use", "setting");
             }
+        }
+    }
+    if low.starts_with("config_") && low.find('=').is_some_and(|at| matches!(&low[at..], "=y" | "=m")) {
+        return ("not_established", "build"); // built in: what calls it is not said here
+    }
+    if ["makefile", "gnumakefile"].iter().any(|s| name.starts_with(s)) || ext == ".mk" {
+        if let Some((head, value)) = low.split_once('=')
+            && !value.trim_matches([' ', '\t']).is_empty()
+            && matches!(flat(head.trim_matches([' ', '\t', ':', '?', '+'])).as_str(), "scheme" | "kem" | "alg" | "algorithm" | "sigalg")
+        {
+            return ("not_established", "build"); // SCHEME = crypto_kem/ml-kem-512/m4fspeed: the scheme that is built
         }
     }
     if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
@@ -2915,6 +3015,24 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
         }
     }
     ("not_established", "not_settled")
+}
+
+/// `_only_file_names`: a hash named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`.
+fn only_file_names(low: &str, family: &str) -> bool {
+    if !["MD5", "SHA1", "MD4", "MD2"].contains(&family) {
+        return false;
+    }
+    let (b, mut found) = (low.as_bytes(), false);
+    for word in SPELLED.iter().filter(|(f, _)| *f == family).flat_map(|(_, words)| words.iter()) {
+        for (at, _) in low.match_indices(word) {
+            let after = b.get(at + word.len());
+            if at < 2 || b[at - 1] != b'.' || !(wordy(b[at - 2]) || b"*})]?".contains(&b[at - 2])) || after.is_some_and(|c| wordy(*c) || *c == b'.') {
+                return false;
+            }
+            found = true;
+        }
+    }
+    found
 }
 
 fn category(name: &str) -> Option<Said> {
@@ -3050,6 +3168,13 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if kind == Some("import") {
         return plain(("mention", "declaration"));
     }
+    let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("");
+    if text("excerpt").starts_with("OpenPGP ") && text("excerpt").contains(" packet, algorithm ") {
+        return plain(("use", "key_material")); // a key block, in whatever file it stands
+    }
+    if text("description").starts_with("WireGuard [") {
+        return plain(("use", "setting"));
+    }
     // A row of the hash and cipher section.
     let how = row.get("how").and_then(Value::as_str).filter(|_| row.contains_key("symbol"));
     let own = how.is_some() && crate::post::truthy(row.get("defined_here"));
@@ -3144,6 +3269,11 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         if let Some(said) = value_below(p, from, to, family, best.0, in_test).or_else(|| key_to_load(p, from, to, best)) {
             return plain(said);
         }
+    }
+    if best == ("not_established", "returned") && ext == ".go" && p.f.bare[start..end].contains("packet.PubKeyAlgo")
+        && p.f.bare.contains("packet.Config{") && p.f.bare.contains("openpgp.NewEntity(")
+    {
+        return plain(("use", "option")); // Config.Algorithm: the algorithm of the key NewEntity makes
     }
     if best.0 != "mention" {
         return plain(best);
@@ -3434,12 +3564,21 @@ pub fn settle_by_symmetric(doc: &mut Value) {
         }
     }
     let mut settled: Vec<String> = vec![];
+    let mut names: Vec<Value> = vec![];
     for row in doc["evidence"]["source_code"].as_array_mut().into_iter().flatten().filter(|r| r["use"] == "not_established") {
         let key = (row["path"].as_str().unwrap_or("").to_string(), row["line"].as_i64().unwrap_or(0), row["algorithm"].as_str().unwrap_or("").to_string());
         if let Some(reason) = computed.get(&key) {
             settled.push(row["use_reason"].as_str().unwrap_or("").to_string());
             row["use"] = "use".into();
             row["use_reason"] = reason.clone();
+            names.push(row["algorithm"].clone());
+        }
+    }
+    for name in names {
+        for f in doc["findings"].as_array_mut().into_iter().flatten().filter(|f| f["raw_value"] == name || f["algorithm_family"] == name) {
+            for (k, by) in [("not_established", -1), ("use", 1)] {
+                f["use_counts"][k] = (f["use_counts"][k].as_i64().unwrap() + by).into();
+            }
         }
     }
     let counts = &mut doc["use_counts"];
@@ -3459,6 +3598,58 @@ pub fn settle_by_symmetric(doc: &mut Value) {
             counts["occurrences"][k] = (counts["occurrences"][k].as_i64().unwrap() + by).into();
         }
     }
+}
+
+/// `_READ_BY_THE_RULE`: what the rule that made a row has read already, by a piece of its description.
+const READ_BY_THE_RULE: [(&str, &str); 11] = [
+    ("AWS ELB TLS policy ", "setting"),
+    ("OPC UA SecurityPolicy ", "setting"),
+    ("Hyperledger Fabric BCCSP ", "setting"),
+    ("FortiOS additional key exchange id", "setting"),
+    ("named by an age recipient", "key_material"),
+    (" strong-name ", "key_material"),
+    ("the P256VERIFY precompile", "operation"),
+    ("(OpenZeppelin's ", "operation"),
+    ("(Vyper's ", "operation"),
+    ("(circomlib's ", "operation"),
+    ("(a call into the VRF library ", "operation"),
+];
+
+/// `_by_its_rule`
+fn by_its_rule(said: Said, row: &Map<String, Value>, lines: &[String], ext: &str) -> Said {
+    if said.0 != "not_established" || !matches!(said.1, "not_settled" | "argument" | "unknown_function") {
+        return said;
+    }
+    let description = row.get("description").and_then(Value::as_str).unwrap_or("");
+    if let Some((_, reason)) = READ_BY_THE_RULE.iter().find(|(piece, _)| description.contains(piece)) {
+        return ("use", reason);
+    }
+    let Some(at) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else { return said };
+    // { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
+    if description.contains(" named by the COSE algorithm identifier ") && lines[at - 1].contains("public-key")
+        && !["assert", "expect"].iter().any(|w| lines[at - 1].contains(w))
+    {
+        return ("use", "option");
+    }
+    if matches!(ext, ".yaml" | ".yml") && lines[at - 1].trim_start_matches([' ', '\t']).starts_with("- ") && chosen_in_a_list(lines, at - 1) {
+        return ("use", "setting");
+    }
+    said
+}
+
+/// `_chosen_in_a_list`: whether the list this YAML item stands in is the value of a key that chooses: `cipher_suites:`.
+fn chosen_in_a_list(lines: &[String], at: usize) -> bool {
+    let of = |l: &str| l.len() - l.trim_start_matches([' ', '\t']).len();
+    let indent = of(&lines[at]);
+    for i in ((at + 1).saturating_sub(200)..at).rev() {
+        let (line, here) = (lines[i].trim_matches([' ', '\t', '\r', '\n']), of(&lines[i]));
+        if line.is_empty() || line.starts_with('#') || line.starts_with("- ") && here == indent || here > indent {
+            continue;
+        }
+        let key = line.strip_prefix("- ").unwrap_or(line).trim_matches(['"', '\'', ' ']).to_lowercase();
+        return key.ends_with(':') && split(&key.replace(['_', '-'], " ")).iter().any(|w| is_in(OPTION, w) || matches!(*w, "curves" | "groups" | "suites" | "sigalgs" | "macs"));
+    }
+    false
 }
 
 /// Set `use` and `use_reason` on every located row, and give the counts.
@@ -3496,7 +3687,10 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
                 Some(_) if crate::post::truthy(row.get("banned")) || kind == Some("ban") => (("mention", "ban"), vec![]),
                 Some(_) if kind == Some("comment") => (("mention", "text"), vec![]),
                 Some(said) => (said, vec![]),
-                None => decide(p.as_ref(), path, &ext, lines.as_deref().unwrap_or(&[]), row),
+                None => {
+                    let (said, names) = decide(p.as_ref(), path, &ext, lines.as_deref().unwrap_or(&[]), row);
+                    (by_its_rule(said, row, lines.as_deref().unwrap_or(&[]), &ext), names)
+                }
             };
             let reads = match (&p, row.get("line").and_then(Value::as_u64)) {
                 (Some(p), Some(line)) if !names.is_empty() => read_here(p, line as usize, &names, &mut known),

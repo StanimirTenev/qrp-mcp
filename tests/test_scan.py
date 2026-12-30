@@ -17,7 +17,7 @@ def _write(root: Path, rel: str, content: str) -> None:
 
 
 def test_scan_directory_classifies_what_it_detects(tmp_path: Path) -> None:
-    _write(tmp_path, "app/crypto.py", "from Crypto.PublicKey import RSA\nimport hashlib\nhashlib.md5(b'x')\n")
+    _write(tmp_path, "app/crypto.py", "from Crypto.PublicKey import RSA\nimport hashlib\nhashlib.md5(b'x')\nRSA.generate(2048)\n")
     _write(tmp_path, ".github/workflows/release.yml", "jobs:\n  sign:\n    run: cosign sign $IMAGE\n")
 
     result = scan_directory(tmp_path)

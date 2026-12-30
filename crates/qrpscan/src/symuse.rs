@@ -1909,7 +1909,8 @@ fn file(path: &str, lang: &'static str, raw: &str) -> (Vec<Row>, BTreeMap<String
         if !hinted && !sql_possible(&text) && !p("value").all(&text).iter().any(|m| named(g(&text, m, 1)).is_some()) {
             return (vec![], given); // no word of the table: nothing to read
         }
-        let (code, s, strings) = lexed(&text, spec);
+        let whole = if lang == "JS" { crate::declared::whole_templates(text.clone(), true) } else { text.clone() };
+        let (code, s, strings) = lexed(&whole, spec);
         given = constants(&code, &s, &strings);
         rows = if hinted { source(spec, &suffix(path), &code, &s, &given) } else { vec![] };
         rows.extend(sql(&s, Some(&strings)));

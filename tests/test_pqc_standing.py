@@ -63,9 +63,9 @@ def _families(result: dict) -> dict[str, tuple]:
 # Row 11: a broken post-quantum scheme never yields a reassuring summary
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("text", [
-    "k = sikep434_keygen()\n",
+    "from pqcrypto.kem.sikep434 import generate_keypair\nk = generate_keypair()\n",
     # Withdrawn, the same branch: HAWK must not read as nothing found either.
-    "sig = hawk_512_sign(sk, msg)\n",
+    "from pqcrypto.sign.hawk_512 import sign\nsig = sign(sk, msg)\n",
 ])
 def test_broken_pqc_alone_is_named_in_the_summary(tmp_path, text):
     for result in _both(tmp_path, {"a.py": text}):
@@ -74,11 +74,11 @@ def test_broken_pqc_alone_is_named_in_the_summary(tmp_path, text):
 
 
 @pytest.mark.parametrize("extra", [
-    "pk = mlkem768_keygen()\n",          # beside a standard: not "pqc_ready"
-    "from Crypto.PublicKey import RSA\n",  # beside a classical one: still named
+    "from pqcrypto.kem.ml_kem_768 import decapsulate\nss = decapsulate(ct, sk)\n",  # beside a standard: not "pqc_ready"
+    "from Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n",  # beside a classical one: still named
 ])
 def test_broken_pqc_is_not_hidden_by_what_sits_beside_it(tmp_path, extra):
-    result = _tool(scan_repo)(str(_tree(tmp_path, {"a.py": "k = sikep434_keygen()\n" + extra})))
+    result = _tool(scan_repo)(str(_tree(tmp_path, {"a.py": "from pqcrypto.kem.sikep434 import generate_keypair\nk = generate_keypair()\n" + extra})))
     assert result["summary"]["pqc_readiness"] == "broken_pqc_present"
 
 
@@ -99,7 +99,7 @@ def test_list_algorithms_does_not_call_sike_ready():
 # Row 9: chosen is not published
 # ---------------------------------------------------------------------------
 def test_hqc_is_pre_standard_not_ready(tmp_path):
-    for result in _both(tmp_path, {"a.py": "kp = hqc_128_keypair()\n"}):
+    for result in _both(tmp_path, {"a.py": "from pqcrypto.kem.hqc_128 import encapsulate\nkp = encapsulate(pk)\n"}):
         assert _families(result)["HQC"] == ("selected", "pqc_pre_standard")
         assert result["summary"]["pqc_readiness"] == "pqc_pre_standard"
         assert result["summary"]["pqc_ready_count"] == 0
@@ -115,13 +115,13 @@ def test_a_candidate_is_pre_standard_too(tmp_path):
 
 def test_pre_standard_beside_classical_is_not_hybrid_partial(tmp_path):
     result = _tool(scan_repo)(str(_tree(tmp_path, {
-        "a.py": "kp = hqc_128_keypair()\nfrom Crypto.PublicKey import RSA\n"})))
+        "a.py": "from pqcrypto.kem.hqc_128 import encapsulate\nkp = encapsulate(pk)\nfrom Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n"})))
     assert result["summary"]["pqc_readiness"] == "hybrid_pre_standard"
 
 
 def test_pqc_ready_only_when_every_scheme_is_standardised(tmp_path):
     result = _tool(scan_repo)(str(_tree(tmp_path, {
-        "a.py": "pk = mlkem768_keygen()\nkp = hqc_128_keypair()\n"})))
+        "a.py": "from pqcrypto.kem.ml_kem_768 import decapsulate\nss = decapsulate(ct, sk)\nfrom pqcrypto.kem.hqc_128 import encapsulate\nkp = encapsulate(pk)\n"})))
     assert result["summary"]["pqc_readiness"] == "pqc_pre_standard"
     assert result["summary"]["pqc_ready_count"] == 1
 

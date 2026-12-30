@@ -79,6 +79,7 @@ pub mod preproc;
 pub mod bodies;
 pub mod notuse;
 pub mod handed;
+pub mod inherited;
 mod plain;
 pub mod unseen;
 pub mod post;
@@ -169,6 +170,8 @@ mod tests063r3;
 mod tests063w;
 mod tests_w9;
 mod tests_w14;
+#[cfg(test)]
+mod tests063f;
 #[cfg(test)]
 mod tests1024;
 #[cfg(test)]

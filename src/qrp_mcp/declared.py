@@ -163,6 +163,77 @@ _LONGEST_LINE = 20_000      # a longer line (minified code) is not read: what it
 _NO_WORD = {c: " " for c in range(128) if not (chr(c).isalnum() or chr(c) in "_$")}
 
 
+_NESTED = re.compile(r"\$\{[^`}]*`")
+_DEEPEST = 8
+
+
+def whole_templates(text: str, code: bool = False) -> str:
+    """JavaScript with the backticks of a template inside a template (`${links ? `, or ...` : ''}`) blanked, so the
+    outer one is a single string: read as the end of it, they turned every string and all code after them round.
+    The same text where nothing is nested, and from a template that does not close on. With `code`, for a reader that
+    takes what the outer one interpolates as code, the words of the inner ones are blanked too, and what they
+    interpolate stays."""
+    if not _NESTED.search(text):
+        return text
+    inner: list[int] = []
+    at = 0
+    while m := _TOKENS["js"].search(text, at):
+        at = m.end()
+        if text[m.start()] == "`" and "${" in m.group(0):
+            found: list[int] = []
+            end = _template(text, m.start(), found, 0, code)
+            if end < 0:
+                break
+            inner += found
+            at = end
+    if not inner:
+        return text
+    out = list(text)
+    for i in inner:
+        out[i] = "\n" if out[i] == "\n" else " "
+    return "".join(out)
+
+
+def _template(text: str, at: int, inner: list[int], deep: int, words: bool) -> int:
+    """The end of the template that opens at `at`, or -1; in `inner` the backticks of those inside it and, with `words`,
+    what they hold beside code."""
+    i = at + 1
+    while i < len(text):
+        c = text[i]
+        if words and deep and c != "`":
+            inner += range(i, min(len(text), i + 1 + (c == "\\" or text[i:i + 2] == "${")))
+        if c == "\\":
+            i += 2
+        elif c == "`":
+            return i + 1
+        elif c == "$" and text[i + 1:i + 2] == "{":
+            i, depth = i + 2, 0
+            while i < len(text):
+                c = text[i]
+                if c == "}" and not depth:
+                    break
+                depth += (c == "{") - (c == "}")
+                if c in "\"'":
+                    end = i + 1
+                    while end < len(text) and text[end] not in (c, "\n"):
+                        end += 2 if text[end] == "\\" else 1
+                    if text[end:end + 1] == c:
+                        i = end
+                elif c == "`":
+                    end = _template(text, i, inner, deep + 1, words) if deep < _DEEPEST else -1
+                    if end < 0:
+                        return -1
+                    inner += [i, end - 1]
+                    i = end - 1
+                i += 1
+            if words and deep and i < len(text):
+                inner.append(i)
+            i += 1
+        else:
+            i += 1
+    return -1
+
+
 class _File:
     """A file folded to ASCII, with its strings and comments, its brackets and its lines."""
 
@@ -171,6 +242,8 @@ class _File:
         self.text = text if text.isascii() else re.sub(r"[^\x00-\x7f]", "_", text)
         kind = _TOKENS_OF.get(suffix) or ("c" if suffix in _C_LIKE else None)
         self.kind = kind
+        if kind == "js":
+            self.text = whole_templates(self.text)
         self.strings: list[tuple[int, int]] = []    # with their quotes
         code, bare, at = [], [], 0                  # comments blanked; strings blanked too
         for m in _TOKENS[kind].finditer(self.text) if kind else ():
