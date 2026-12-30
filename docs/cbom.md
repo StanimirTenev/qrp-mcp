@@ -269,6 +269,9 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   family. `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`. The scan result
   keeps all rows with their label; `--fail-on`, the Markdown page, SARIF and the baseline count
   them as before and say the undecided ones apart.
+- The reason `consumer_not_seen` is for a family that a file only imports, defines or passes on: something
+  reads that name, and the scan did not see what it does with it. A name nothing in the files read refers to
+  stays in `qrp:named_not_used`.
 - A component whose places are all named and not used stays, with its classification and without
   `evidence`. To count what is in use, count the components with `evidence.occurrences` and without
   `qrp:use`.

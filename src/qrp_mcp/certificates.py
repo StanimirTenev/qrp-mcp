@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 from .oids import COMPOSITE_ML_DSA
 from . import blocks, derread, keydetails, pathname
+from .unseen import _CODE
 
 # The extensions the material is kept under. .key and .pub are included because a
 # deployment writes them far more often than it writes .pem.
@@ -1044,6 +1045,21 @@ def _der_key_info(der: bytes, public: bool) -> dict[str, Any]:
     return _key_info(key)
 
 
+def _identified(body: str) -> dict[str, Any]:
+    """The algorithm of a SubjectPublicKeyInfo that does not load whole, by its AlgorithmIdentifier (RFC 5280
+    4.1.2.7), which stands before the key: a key shortened for an example still says what it is."""
+    from .classifier import _find_oid_family  # local: avoids an import cycle
+    try:
+        der = base64.b64decode(body[:min(len(body), 64) // 4 * 4], validate=True)
+    except Exception:  # noqa: BLE001 -- not base64: nothing is said
+        return {}
+    outer = _der_header(der, 0, 0x30)
+    alg = _der_header(der, outer[1], 0x30) if outer else None
+    oid = _der_element(der, alg[1], 0x06) if alg else None
+    entry = _find_oid_family(_decode_oid(der[oid[0]:oid[1]])) if oid else None
+    return {"key_algorithm": entry[1]} if entry else {}
+
+
 def _load_public_key(pem: bytes) -> dict[str, Any]:
     from cryptography.hazmat.primitives import serialization
     if pem.startswith(b"-----BEGIN PUBLIC KEY-----"):
@@ -1216,6 +1232,9 @@ def _bare_body(body: str) -> str:
     return re.sub(r"[\"']\s*\+?\s*[\"']|\\[nr]|\s", "", body)
 
 
+PUBLIC_KEY_IN_CODE = " public key in a PEM block of the code"
+
+
 def embedded_material(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]],
                                                           dict[int, dict[str, Any]],
                                                           list[dict[str, Any]]]:
@@ -1227,6 +1246,15 @@ def embedded_material(rel_path: str, raw: bytes) -> tuple[list[dict[str, Any]],
     rows: list[dict[str, Any]] = []
     for line_no, excerpt, cert, families in material["certificates"]:
         rows.extend(_certificate_rows(rel_path, line_no, excerpt, cert, families))
+    if pathname.suffix(rel_path).lower() in _CODE:
+        # A public key a program carries in a string: read as in a file of its own.
+        for line_no, fields in sorted({**material["named_keys"], **material["public_keys"]}.items()):
+            if "key_algorithm" not in fields:
+                continue
+            rows.append({"path": rel_path, "line": line_no, "algorithm": fields["key_algorithm"],
+                         "description": f"{fields['key_algorithm']}{PUBLIC_KEY_IN_CODE}",
+                         "excerpt": "-----BEGIN PUBLIC KEY-----", "evidence_kind": "reference",
+                         **{k: fields[k] for k in ("key_size", "curve", "parameter_set") if k in fields}})
     return rows, material["keys"], list(material["problems"])
 
 
@@ -1239,6 +1267,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
     certs: list[tuple[int, str, dict[str, Any], list[str]]] = []
     keys: dict[int, dict[str, Any]] = {}
     public_keys: dict[int, dict[str, Any]] = {}
+    named_keys: dict[int, dict[str, Any]] = {}
     problems: list[dict[str, Any]] = []
     parsed_blocks: set[int] = set()
     pkcs12_key: dict[str, Any] = {}
@@ -1292,6 +1321,8 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                 f"-----END {label}-----\n".encode())
             if "key_algorithm" in fields:
                 public_keys[line] = fields
+            elif label == "PUBLIC KEY":
+                named_keys[line] = _identified(_bare_body(match.group(2)))
         elif _PRIVATE_KEY_LABEL.search(label):
             keys[line] = _load_private_key(match.group(0).encode())
             if keys[line].get("key_unread") == "body_not_a_key":
@@ -1388,7 +1419,7 @@ def _material(rel_path: str, raw: bytes) -> dict[str, Any]:
                             pkcs12_key = _key_fields(_key_info(bundle.key))
                 elif suffix in _CERTIFICATE_SUFFIXES and not _other_x509(raw):
                     problem(1, "DER", "not_parsed_as_certificate")
-    return {"certificates": certs, "keys": keys, "public_keys": public_keys,
+    return {"certificates": certs, "keys": keys, "public_keys": public_keys, "named_keys": named_keys,
             "problems": problems, "parsed_blocks": parsed_blocks, "pkcs12_key": pkcs12_key}
 
 
@@ -1405,7 +1436,7 @@ def _material_once(rel_path: str, raw: bytes) -> dict[str, Any]:
     try:
         result = _material(rel_path, raw)
     except Exception:  # noqa: BLE001 -- never raises
-        result = {"certificates": [], "keys": {}, "public_keys": {}, "problems": [],
+        result = {"certificates": [], "keys": {}, "public_keys": {}, "named_keys": {}, "problems": [],
                   "parsed_blocks": set(), "pkcs12_key": {}}
     _LAST_MATERIAL[:] = [rel_path, raw, result]
     return result

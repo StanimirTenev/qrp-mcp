@@ -1126,6 +1126,22 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
 - **OpenPGP armor** is read by its first line in `.key`, `.pub` and `.pem` files, and inside code,
   JSON and YAML. A `.txt` file or one without an extension is still not opened for it.
 
+## A name handed to an operation, and keys inside strings (0.63.0)
+
+- **A name with one value, handed to the operation that takes it**: `#define DIGEST EVP_sha1()` and
+  `EVP_Digest(m, n, out, &len, DIGEST, NULL)`. The second line gets its own row, and its description says where
+  the value came from: `read through the macro DIGEST (line 5)`, or `(algs.h:5)` for another file, read only
+  where the tree gives the name one value. Read for macros, constants, variables of the same block, function
+  pointers, a field of one C struct, and an entry of a Java enum that reaches `getInstance`; only into
+  operations each library documents (OpenSSL, liboqs, Mbed TLS, wolfSSL, the JCA, PyJWT, ruby-jwt,
+  jsonwebtoken, golang-jwt, hashlib, `node:crypto`). Not read: an entry picked out of a table by an index, and
+  a name handed on through a function of the tree's own (`EVP_Digest(.., pick(DIGEST), ..)`).
+- **Objects made from an imported type**: RustCrypto (`ed25519-dalek`, `p224` to `p521` and `k256`,
+  `x25519-dalek`, `x448`, `rsa`), PyNaCl with aliases, Go's `nacl/box` and `nacl/sign`, dcrec's `secp256k1`, and
+  the standard library's packages under a dot import (`. "crypto/md5"`).
+- **A public key in a string of the code** (a PEM block, whole or shortened): a row with the family and, where
+  the key is whole, its size or curve. Who checks with the key is not on that line: `consumer_not_seen`.
+
 ## Whole operations closed in 0.62.0 (row 1015)
 
 Ruby has an ecosystem of its own (it was counted under PHP). The catalogue holds six more pairs; what

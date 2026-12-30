@@ -616,12 +616,12 @@
   "line": 2,
   "rows": [
    [
-    "mention",
-    "constant"
+    "not_established",
+    "consumer_not_seen"
    ]
   ],
   "text": "class A {\n  static final String ALGONAME = \"SHA256withRSA\";\n  void f() { System.out.println(ALGONAME); }\n}\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "const_js": {
   "family": "ML-KEM",
@@ -655,12 +655,12 @@
   "line": 4,
   "rows": [
    [
-    "mention",
-    "constant"
+    "not_established",
+    "consumer_not_seen"
    ]
   ],
   "text": "import hashlib\nDIGEST = \"sha1\"\nh = hashlib.new(DIGEST)\nX = \"ssh-rsa\"\ndef f(t):\n    return t == X\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "const_rs": {
   "family": "RSA",
@@ -681,12 +681,12 @@
   "line": 3,
   "rows": [
    [
-    "mention",
-    "constant"
+    "not_established",
+    "consumer_not_seen"
    ]
   ],
   "text": "package a\n\nconst pqLabel = \"example.org/mlkem768x25519\"\n\nfunc f() { hkdf.New(sha256.New, k, s, []byte(pqLabel)) }\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "conversion_go": {
   "family": "RSA",

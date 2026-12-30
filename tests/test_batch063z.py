@@ -131,12 +131,13 @@ def test_a_line_switched_off_and_an_unused_constant_are_named(tmp_path):
     assert _places(off["crypto:rsa-2048"]) == {"a.c:6"}                 # the control
     constants = _by_ref(_document(tmp_path, "constants"))
     assert _named(constants["crypto:eddsa"]) == [("pkcs11.h", 1, "unused_constant", "not_settled")]
-    # Given to an operation, whether it is a use is not established: an occurrence that says so.
-    [place] = constants["crypto:rsa"]["evidence"]["occurrences"]
-    assert (place["location"], place["line"]) == ("a.c", 3)
-    assert place["additionalContext"].startswith("[use: not_established] ")
-    [said] = json.loads(_props(constants["crypto:rsa"])["occurrence_evidence"])
-    assert (said["use"], said["use_reason"]) == ("not_established", "table")
+    # Given to an operation, whether it is a use is not established: an occurrence that says so. The constant
+    # itself is read in a.c, so it is no longer named as unused.
+    places = constants["crypto:rsa"]["evidence"]["occurrences"]
+    assert [(p["location"], p["line"]) for p in places] == [("a.c", 3), ("pkcs11.h", 2)]
+    assert all("[use: not_established] " in p["additionalContext"] for p in places)
+    said = json.loads(_props(constants["crypto:rsa"])["occurrence_evidence"])
+    assert [(s["use"], s["use_reason"]) for s in said] == [("not_established", "table"), ("not_established", "consumer_not_seen")]
 
 
 def test_a_forbidden_version_is_named_and_an_enabled_one_is_an_occurrence(tmp_path):

@@ -5835,6 +5835,777 @@
      "ECDSA"
     ]
    ]
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ed25519_dalek"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ed25519-dalek",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey",
+    "Keypair",
+    "SecretKey",
+    "PublicKey",
+    "ExpandedSecretKey"
+   ],
+   "functions": [
+    "verify_batch"
+   ],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_prehashed",
+    "verify",
+    "verify_strict",
+    "verify_prehashed",
+    "verify_prehashed_strict"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p224::ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "P-224",
+   "what": "RustCrypto's p224",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_with_rng",
+    "sign_prehash",
+    "sign_prehash_with_rng",
+    "sign_prehash_recoverable",
+    "sign_recoverable",
+    "sign_digest",
+    "verify",
+    "verify_prehash",
+    "verify_digest"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p256::ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "P-256",
+   "what": "RustCrypto's p256",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_with_rng",
+    "sign_prehash",
+    "sign_prehash_with_rng",
+    "sign_prehash_recoverable",
+    "sign_recoverable",
+    "sign_digest",
+    "verify",
+    "verify_prehash",
+    "verify_digest"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p384::ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "P-384",
+   "what": "RustCrypto's p384",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_with_rng",
+    "sign_prehash",
+    "sign_prehash_with_rng",
+    "sign_prehash_recoverable",
+    "sign_recoverable",
+    "sign_digest",
+    "verify",
+    "verify_prehash",
+    "verify_digest"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p521::ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "P-521",
+   "what": "RustCrypto's p521",
+   "classes": [
+    "SigningKey",
+    "VerifyingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_with_rng",
+    "sign_prehash",
+    "sign_prehash_with_rng",
+    "sign_prehash_recoverable",
+    "sign_recoverable",
+    "sign_digest",
+    "verify",
+    "verify_prehash",
+    "verify_digest"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p224::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-224",
+   "what": "RustCrypto's p224",
+   "classes": [
+    "EphemeralSecret"
+   ],
+   "functions": [
+    "diffie_hellman"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p256::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-256",
+   "what": "RustCrypto's p256",
+   "classes": [
+    "EphemeralSecret"
+   ],
+   "functions": [
+    "diffie_hellman"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p384::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-384",
+   "what": "RustCrypto's p384",
+   "classes": [
+    "EphemeralSecret"
+   ],
+   "functions": [
+    "diffie_hellman"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "p521::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-521",
+   "what": "RustCrypto's p521",
+   "classes": [
+    "EphemeralSecret"
+   ],
+   "functions": [
+    "diffie_hellman"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "k256::ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "RustCrypto's k256",
+   "classes": [
+    "EphemeralSecret"
+   ],
+   "functions": [
+    "diffie_hellman"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "x25519_dalek"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "x25519-dalek",
+   "classes": [
+    "EphemeralSecret",
+    "ReusableSecret",
+    "StaticSecret",
+    "PublicKey"
+   ],
+   "functions": [
+    "x25519"
+   ],
+   "methods": [
+    "diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "x448"
+   ],
+   "family": "X448",
+   "curve": null,
+   "what": "the x448 crate",
+   "classes": [
+    "Secret",
+    "PublicKey"
+   ],
+   "functions": [
+    "x448"
+   ],
+   "methods": [
+    "as_diffie_hellman",
+    "to_diffie_hellman"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "rsa::pkcs1v15",
+    "rsa::pss",
+    "rsa::oaep"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "RustCrypto's rsa",
+   "classes": [
+    "SigningKey",
+    "BlindedSigningKey",
+    "VerifyingKey",
+    "EncryptingKey",
+    "DecryptingKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_with_rng",
+    "try_sign_with_rng",
+    "verify",
+    "encrypt_with_rng",
+    "decrypt",
+    "decrypt_with_rng"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "nacl.signing"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "PyNaCl",
+   "classes": [
+    "SigningKey",
+    "VerifyKey"
+   ],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "nacl.public"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "PyNaCl",
+   "classes": [
+    "PrivateKey",
+    "Box",
+    "SealedBox"
+   ],
+   "functions": [],
+   "methods": [
+    "encrypt",
+    "decrypt",
+    "shared_key"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "golang.org/x/crypto/nacl/box"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "Go's nacl/box",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "Seal",
+    "Open",
+    "Precompute",
+    "SealAnonymous",
+    "OpenAnonymous"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "golang.org/x/crypto/nacl/sign"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "Go's nacl/sign",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "Sign",
+    "Open"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/decred/dcrd/dcrec/secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v2",
+    "github.com/decred/dcrd/dcrec/secp256k1/v3",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "dcrec's secp256k1",
+   "classes": [],
+   "functions": [
+    "GeneratePrivateKey",
+    "GeneratePrivateKeyFromRand",
+    "PrivKeyFromBytes",
+    "ParsePubKey",
+    "NewPrivateKey",
+    "NewPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {
+    "github.com/decred/dcrd/dcrec/secp256k1/v2": "secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v3": "secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4": "secp256k1"
+   },
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/decred/dcrd/dcrec/secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v2",
+    "github.com/decred/dcrd/dcrec/secp256k1/v3",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "dcrec's secp256k1",
+   "classes": [],
+   "functions": [
+    "GenerateSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {
+    "github.com/decred/dcrd/dcrec/secp256k1/v2": "secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v3": "secp256k1",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4": "secp256k1"
+   },
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/decred/dcrd/dcrec/secp256k1/v3/ecdsa",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "dcrec's ecdsa",
+   "classes": [],
+   "functions": [
+    "Sign",
+    "SignCompact",
+    "RecoverCompact",
+    "ParseDERSignature",
+    "NewSignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/decred/dcrd/dcrec/secp256k1/v3/schnorr",
+    "github.com/decred/dcrd/dcrec/secp256k1/v4/schnorr"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "dcrec's schnorr",
+   "classes": [],
+   "functions": [
+    "Sign",
+    "ParseSignature",
+    "NewSignature"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/md5"
+   ],
+   "family": "MD5",
+   "curve": null,
+   "what": "Go's crypto/md5",
+   "classes": [],
+   "functions": [
+    "New",
+    "Sum"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/sha1"
+   ],
+   "family": "SHA1",
+   "curve": null,
+   "what": "Go's crypto/sha1",
+   "classes": [],
+   "functions": [
+    "New",
+    "Sum"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/rc4"
+   ],
+   "family": "RC4",
+   "curve": null,
+   "what": "Go's crypto/rc4",
+   "classes": [],
+   "functions": [
+    "NewCipher"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/des"
+   ],
+   "family": "DES",
+   "curve": null,
+   "what": "Go's crypto/des",
+   "classes": [],
+   "functions": [
+    "NewCipher"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/des"
+   ],
+   "family": "3DES",
+   "curve": null,
+   "what": "Go's crypto/des",
+   "classes": [],
+   "functions": [
+    "NewTripleDESCipher"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "Go's crypto/rsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "GenerateMultiPrimeKey",
+    "SignPKCS1v15",
+    "SignPSS",
+    "VerifyPKCS1v15",
+    "VerifyPSS",
+    "EncryptOAEP",
+    "DecryptOAEP",
+    "EncryptPKCS1v15",
+    "DecryptPKCS1v15",
+    "DecryptPKCS1v15SessionKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "Go's crypto/ecdsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "Sign",
+    "SignASN1",
+    "Verify",
+    "VerifyASN1"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "Go's crypto/ed25519",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "NewKeyFromSeed",
+    "Sign",
+    "Verify",
+    "VerifyWithOptions"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [
+    "X25519"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "ECDH",
+   "curve": null,
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [
+    "P256",
+    "P384",
+    "P521"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/dsa"
+   ],
+   "family": "DSA",
+   "curve": null,
+   "what": "Go's crypto/dsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "GenerateParameters",
+    "Sign",
+    "Verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "dot_only": true
   }
  ],
  "secsettings": {

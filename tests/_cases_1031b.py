@@ -93,7 +93,7 @@ CASES = {
     "import_go_twin": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, ecdsa.Hash(h)) }\n\nvar k, _ = ecdsa.GenerateKey(c, r)\n', 7, "ECDSA", U),
     "turbofish_rs_unreadable": ("a.rs", "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n", 2, "Pairing", N),
     "turbofish_rs_twin": ("a.rs", "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n", 1, "Pairing", M),
-    "carried_c": ("a.c", _c("loc = crypto->curve25519_pubkey;"), 2, "X25519", M),
+    "carried_c": ("a.c", _c("loc = crypto->curve25519_pubkey;"), 2, "X25519", N),
     "carried_c_twin": ("a.c", _c("rc = crypto_scalarmult_curve25519(q, n, crypto->curve25519_pubkey);"), 2, "X25519", U),
     "ruby_no_brackets": ("a.rb", "def f(b)\n  d = OpenSSL::Digest::SHA1.new\nend\n", 2, "SHA1", U),
     "digest_by_name_c": ("a.c", _c('EVP_DigestInit(ctx, EVP_get_digestbyname("sha1"));'), 2, "SHA1", U),

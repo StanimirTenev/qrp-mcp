@@ -704,11 +704,11 @@
        "value": "[\"a.go:3\"]"
       },
       {
-       "name": "qrp:named_not_used",
-       "value": "[{\"location\": \"b.py\", \"line\": 1, \"rule\": \"mention\", \"context\": \"from pqcrypto.kem.ml_kem_768 import generate_keypair\", \"use_reason\": \"declaration\"}]"
+       "name": "qrp:not_established",
+       "value": "[{\"location\": \"b.py\", \"line\": 1, \"context\": \"[use: not_established] from pqcrypto.kem.ml_kem_768 import generate_keypair\", \"use_reason\": \"consumer_not_seen\"}]"
       },
       {
-       "name": "qrp:named_not_used:count",
+       "name": "qrp:not_established:count",
        "value": "1"
       },
       {
@@ -760,6 +760,27 @@
       {
        "name": "qrp:sha256_crlf_as_lf",
        "value": "be849c628d9e9eeeb87e651ed7c53de163fb992be87c1d266e91fb5652e7fe28"
+      }
+     ]
+    },
+    {
+     "type": "file",
+     "bom-ref": "file:b.py",
+     "name": "b.py",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
+      }
+     ],
+     "properties": [
+      {
+       "name": "qrp:basis",
+       "value": "evidence_file"
+      },
+      {
+       "name": "qrp:sha256_crlf_as_lf",
+       "value": "36bcef27854b931e6823b55335f524334ebbb4b0cfd780e08daa31d95f133ea1"
       }
      ]
     }

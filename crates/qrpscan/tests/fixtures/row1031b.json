@@ -31,12 +31,12 @@
   "line": 2,
   "rows": [
    [
-    "mention",
-    "passed_on"
+    "not_established",
+    "consumer_not_seen"
    ]
   ],
   "text": "int f(void *a, void *b) {\n    loc = crypto->curve25519_pubkey;\n    return 0;\n}\nvoid g(void) {\n    RSA_generate_key_ex(r, 2048, e, 0);\n    EVP_DigestInit_ex(c, EVP_md5(), 0);\n}\n",
-  "use": "mention"
+  "use": "not_established"
  },
  "carried_c_twin": {
   "family": "X25519",

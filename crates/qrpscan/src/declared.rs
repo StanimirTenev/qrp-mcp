@@ -162,6 +162,9 @@ pub(crate) struct File<'a> {
     pub(crate) starts: Vec<usize>,
     moves_output: bool,
     brackets: OnceCell<(Vec<usize>, Vec<Option<usize>>)>,
+    closers: OnceCell<HashMap<usize, usize>>,
+    words: OnceCell<HashMap<String, Vec<usize>>>,
+    ends: OnceCell<Vec<usize>>,
 }
 
 impl<'a> File<'a> {
@@ -201,7 +204,7 @@ impl<'a> File<'a> {
         bare.push_str(&text[at..]);
         let starts = std::iter::once(0).chain(text.bytes().enumerate().filter(|(_, b)| *b == b'\n').map(|(i, _)| i + 1)).collect();
         let moves_output = r.redirects.is_match(&code);
-        File { suffix, text, strings, code, bare, starts, moves_output, brackets: OnceCell::new() }
+        File { suffix, text, strings, code, bare, starts, moves_output, brackets: OnceCell::new(), closers: OnceCell::new(), words: OnceCell::new(), ends: OnceCell::new() }
     }
 
     pub(crate) fn line_of(&self, position: usize) -> usize {
@@ -237,11 +240,70 @@ impl<'a> File<'a> {
     }
 
     /// The position of the bracket that closes this one, or the end of the file.
-    fn closer(&self, opener: usize) -> usize {
+    pub(crate) fn closer(&self, opener: usize) -> usize {
         let (places, tops) = self.brackets();
+        let closers = self.closers.get_or_init(|| {
+            let (mut out, mut stack) = (HashMap::new(), vec![]);
+            for p in places {
+                if matches!(self.byte(*p), b'(' | b'[' | b'{') {
+                    stack.push(*p);
+                } else if let Some(o) = stack.pop() {
+                    out.insert(o, *p);
+                }
+            }
+            out.extend(stack.into_iter().map(|o| (o, self.bare.len())));
+            out
+        });
+        if let Some(at) = closers.get(&opener) {
+            return *at;
+        }
         let i = places.partition_point(|p| *p < opener);
         let around = if i == 0 { None } else { tops[i - 1] };
         (i + 1..places.len()).find(|j| tops[*j] == around).map_or(self.bare.len(), |j| places[j])
+    }
+
+    /// The positions where the code holds this word as one of its own. The file is read once for all its
+    /// words: a pass that asks for the name on each of 20,000 lines stays linear.
+    pub(crate) fn places(&self, word: &str) -> &[usize] {
+        let all = self.words.get_or_init(|| {
+            let mut out: HashMap<String, Vec<usize>> = HashMap::new();
+            for (w, at, _) in crate::unseen::words(&self.bare) {
+                match out.get_mut(w) {
+                    Some(v) => v.push(at),
+                    None => {
+                        out.insert(w.to_string(), vec![at]);
+                    }
+                }
+            }
+            out
+        });
+        all.get(word).map_or(&[], |v| v)
+    }
+
+    /// The string literals that begin between these two positions.
+    pub(crate) fn strings_from(&self, start: usize, end: usize) -> &[(usize, usize)] {
+        let (a, b) = (self.strings.partition_point(|s| s.0 < start), self.strings.partition_point(|s| s.0 < end));
+        &self.strings[a..b.max(a)]
+    }
+
+    /// The first line after this one (which has code) that stands further left, or the number of lines.
+    pub(crate) fn dedent(&self, line: usize) -> usize {
+        self.ends.get_or_init(|| {
+            let (mut out, mut open) = (vec![self.starts.len(); self.starts.len()], vec![]);
+            for n in 0..self.starts.len() {
+                let (a, b) = self.span(n);
+                let text = &self.bare[a..b];
+                let indent = text.len() - text.trim_start_matches([' ', '\t']).len();
+                if text.trim_matches([' ', '\t', '\r', '\n']).is_empty() {
+                    continue;
+                }
+                while let Some((m, _)) = open.pop_if(|(_, i): &mut (usize, usize)| *i > indent) {
+                    out[m] = n;
+                }
+                open.push((n, indent));
+            }
+            out
+        })[line]
     }
 
     /// The string literal this position is in.
