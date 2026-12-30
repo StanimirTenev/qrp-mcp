@@ -4831,14 +4831,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
     "signature": "none_found",
-    "undetermined": "classical_only",
+    "undetermined": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "RSA is named at a.js:3, and no row settles that it is used"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4853,7 +4858,13 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "RSA"
+     ],
+     "because": [
+      "RSA is named at a.js:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": [
      "RSA"
@@ -4934,9 +4945,9 @@
     },
     "identifier_only": true,
     "use_counts": {
-     "use": 1,
+     "use": 0,
      "mention": 1,
-     "not_established": 0
+     "not_established": 1
     }
    }
   ],
