@@ -4805,9 +4805,9 @@
      "note": "During the transition a hybrid (classical + post-quantum) is accommodated; NIST treats it as temporary, leading to post-quantum only (NIST IR 8547 Sec. 3.2)."
     },
     "use_counts": {
-     "use": 1,
+     "use": 2,
      "mention": 0,
-     "not_established": 1
+     "not_established": 0
     }
    }
   ],
@@ -4821,8 +4821,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
-    "use": "not_established",
-    "use_reason": "argument",
+    "use": "use",
+    "use_reason": "offered",
     "confidence": "high",
     "confidence_basis": "call"
    },

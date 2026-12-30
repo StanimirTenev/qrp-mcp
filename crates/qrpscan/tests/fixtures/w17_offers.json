@@ -1,0 +1,3256 @@
+{
+ "js_ssh2_inline": {
+  "files": {
+   "a.js": "const { Client } = require('ssh2');\nconst c = new Client();\nc.connect({ host, algorithms: { kex: ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'] } });\n"
+  },
+  "path": "a.js",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_ssh2_lines": {
+  "files": {
+   "a.js": "const { Client } = require('ssh2');\nconst c = new Client();\nc.connect({\n  host,\n  algorithms: {\n    kex: [\n      'mlkem768x25519-sha256',\n      'curve25519-sha256'\n    ]\n  }\n});\n"
+  },
+  "path": "a.js",
+  "line": 7,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_ssh2_const": {
+  "files": {
+   "a.js": "const { Client } = require('ssh2');\nconst KEX = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'];\nconst c = new Client();\nc.connect({ host, algorithms: { kex: KEX } });\n"
+  },
+  "path": "a.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_ssh2_other_file": {
+  "files": {
+   "kex.js": "exports.preferredKex = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'];\n",
+   "a.js": "const { Client } = require('ssh2');\nconst { preferredKex } = require('./kex');\nnew Client().connect({ host, algorithms: { kex: preferredKex } });\n"
+  },
+  "path": "kex.js",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_ssh2_through_a_filter": {
+  "files": {
+   "a.js": "const { SUPPORTED_KEX } = require('ssh2/lib/protocol/constants');\nconst onlyKnown = (l, a) => l.filter(x => a.includes(x));\nconst sshDefaults = () => ({\n  kex: onlyKnown([\n    'mlkem768x25519-sha256',\n    'curve25519-sha256'\n  ], SUPPORTED_KEX),\n  compress: ['none']\n});\nmodule.exports = { sshDefaults };\n",
+   "choose.js": "const { sshDefaults } = require('./a');\nexports.hostAlgorithms = (host) => {\n  const algorithms = sshDefaults();\n  if (host.kex) algorithms.kex = host.kex;\n  return algorithms;\n};\n",
+   "open.js": "const { Client } = require('ssh2');\nconst { hostAlgorithms } = require('./choose');\nexports.open = host => new Client().connect({ host: host.name, algorithms: hostAlgorithms(host) });\n"
+  },
+  "path": "a.js",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_ssh2_sntrup": {
+  "files": {
+   "a.ts": "import { Client } from 'ssh2';\nconst c = new Client();\nc.connect({ host, algorithms: { kex: ['sntrup761x25519-sha512@openssh.com', 'curve25519-sha256'] } });\n"
+  },
+  "path": "a.ts",
+  "line": 3,
+  "family": "NTRU",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_pre_standard",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_pre_standard",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "NTRU",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_pre_standard"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "go_ssh_var": {
+  "files": {
+   "a.go": "package a\n\nimport \"golang.org/x/crypto/ssh\"\n\nvar defaultKex = []string{\"mlkem768x25519-sha256\", \"curve25519-sha256\", \"ecdh-sha2-nistp256\"}\n\nfunc f() *ssh.ClientConfig {\n\treturn &ssh.ClientConfig{Config: ssh.Config{KeyExchanges: defaultKex}}\n}\n"
+  },
+  "path": "a.go",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "go_ssh_inline": {
+  "files": {
+   "a.go": "package a\n\nimport \"golang.org/x/crypto/ssh\"\n\nfunc f(c *ssh.ServerConfig) {\n\tc.KeyExchanges = []string{\"mlkem768x25519-sha256\", \"curve25519-sha256\", \"ecdh-sha2-nistp256\"}\n}\n"
+  },
+  "path": "a.go",
+  "line": 6,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "py_paramiko": {
+  "files": {
+   "a.py": "import paramiko\n\n\nclass T(paramiko.Transport):\n    _preferred_kex = ('mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256')\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "py_asyncssh": {
+  "files": {
+   "a.py": "import asyncssh\n\nDEFAULT_KEX = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256']\n\n\nasync def f(host):\n    return await asyncssh.connect(host, kex_algs=DEFAULT_KEX)\n"
+  },
+  "path": "a.py",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "rb_net_ssh": {
+  "files": {
+   "a.rb": "require 'net/ssh'\n\nKEX = %w[mlkem768x25519-sha256 curve25519-sha256].freeze\n\nNet::SSH.start(host, user, kex: KEX) { |s| s.exec!('ls') }\n"
+  },
+  "path": "a.rb",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_libssh": {
+  "files": {
+   "a.c": "#include <libssh/libssh.h>\n#define DEFAULT_KEX \"mlkem768x25519-sha256,curve25519-sha256\"\n\nint f(ssh_session s)\n{\n\treturn ssh_options_set(s, SSH_OPTIONS_KEY_EXCHANGE, DEFAULT_KEX);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "php_phpseclib": {
+  "files": {
+   "a.php": "<?php\nuse phpseclib3\\Net\\SSH2;\n$ssh = new SSH2($host);\n$ssh->setPreferredAlgorithms(['kex' => ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256']]);\n"
+  },
+  "path": "a.php",
+  "line": 4,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "java_jsch": {
+  "files": {
+   "A.java": "import com.jcraft.jsch.JSch;\nclass A {\n  static final String KEX = \"mlkem768x25519-sha256,curve25519-sha256\";\n  void f() {\n    JSch.setConfig(\"kex\", KEX);\n  }\n}\n"
+  },
+  "path": "A.java",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "own_defaults": {
+  "files": {
+   "lib/alg.rb": "module T\n  DEFAULT_ALGORITHMS = {\n    kex: %w[mlkem768x25519-sha256 curve25519-sha256],\n    host_key: %w[ssh-ed25519 rsa-sha2-512]\n  }.freeze\nend\n",
+   "lib/session.rb": "require 'socket'\nmodule T\n  class Session\n    def initialize(host)\n      @socket = TCPSocket.new(host, 22)\n      @socket.write(%(SSH-2.0-T_1.0))\n      @kex = DEFAULT_ALGORITHMS[:kex]\n    end\n  end\nend\n"
+  },
+  "path": "lib/alg.rb",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "RSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "Ed25519",
+      "RSA"
+     ],
+     "because": [
+      "Ed25519 is named at lib/alg.rb:4, and no row settles that it is used",
+      "RSA is named at lib/alg.rb:4, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_macro": {
+  "files": {
+   "a.h": "#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n",
+   "a.c": "#include <openssl/ssl.h>\n#include \"a.h\"\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, TLS_GROUPS);\n}\n"
+  },
+  "path": "a.h",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_static": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\nstatic const char *groups = \"X25519MLKEM768:X25519:P-256\";\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, groups);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_libtls_commas": {
+  "files": {
+   "a.c": "#include <tls.h>\n#define CURVES \"X25519MLKEM768,P-384,X25519,P-256\"\n\nint f(struct tls_config *c)\n{\n\treturn tls_config_set_ecdhecurves(c, CURVES);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_the_setter_itself": {
+  "files": {
+   "i.h": "#define CURVES_DEFAULT \"X25519MLKEM768,P-384,X25519,P-256\"\n",
+   "c.c": "#include \"i.h\"\n#include <string.h>\n\nint\ntls_config_set_ecdhecurves(struct tls_config *config, const char *curves)\n{\n\tif (curves == NULL || strcasecmp(curves, \"default\") == 0)\n\t\tcurves = CURVES_DEFAULT;\n\treturn parse(config, curves);\n}\n"
+  },
+  "path": "i.h",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_one_variable_between": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#define GROUPS_DEFAULT \"X25519MLKEM768:X25519:P-256\"\n\nint f(SSL_CTX *c, const char *want)\n{\n\tconst char *g = want;\n\tif (g == NULL)\n\t\tg = GROUPS_DEFAULT;\n\treturn SSL_CTX_set1_groups_list(c, g);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "c_curl": {
+  "files": {
+   "a.c": "#include <curl/curl.h>\n#define EC \"X25519MLKEM768:X25519:P-256\"\n\nvoid f(CURL *h)\n{\n\tcurl_easy_setopt(h, CURLOPT_SSL_EC_CURVES, EC);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "go_var": {
+  "files": {
+   "a.go": "package a\n\nimport \"crypto/tls\"\n\nvar prefs = []tls.CurveID{tls.X25519MLKEM768, tls.X25519}\n\nfunc f() *tls.Config {\n\treturn &tls.Config{CurvePreferences: prefs}\n}\n"
+  },
+  "path": "a.go",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "go_other_file": {
+  "files": {
+   "p/groups.go": "package p\n\nimport \"crypto/tls\"\n\nvar DefaultCurvePreferences = []tls.CurveID{\n\ttls.X25519MLKEM768,\n\ttls.X25519,\n}\n",
+   "p/s.go": "package p\n\nimport \"crypto/tls\"\n\nfunc f() *tls.Config {\n\treturn &tls.Config{CurvePreferences: DefaultCurvePreferences}\n}\n"
+  },
+  "path": "p/groups.go",
+  "line": 6,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_const": {
+  "files": {
+   "a.js": "const https = require('https');\nconst CURVES = 'X25519MLKEM768:X25519:P-256';\nhttps.createServer({ key, cert, ecdhCurve: CURVES }, app).listen(443);\n"
+  },
+  "path": "a.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at a.js:3, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ECDH"
+    ]
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "js_joined": {
+  "files": {
+   "a.js": "const tls = require('tls');\nconst GROUPS = ['X25519MLKEM768', 'X25519'];\ntls.DEFAULT_ECDH_CURVE = GROUPS.join(':');\n"
+  },
+  "path": "a.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "py_const": {
+  "files": {
+   "a.py": "import ssl\n\nGROUPS = \"X25519MLKEM768:X25519:P-256\"\n\nctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\nctx.set_groups(GROUPS)\n"
+  },
+  "path": "a.py",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial",
+     "fallback_beside_hybrid": {
+      "ECDH": [
+       "a.py:3"
+      ],
+      "X25519": [
+       "a.py:3"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "rb_const": {
+  "files": {
+   "a.rb": "require 'openssl'\nGROUPS = 'X25519MLKEM768:X25519:P-256'\nctx = OpenSSL::SSL::SSLContext.new\nctx.ecdh_curves = GROUPS\n"
+  },
+  "path": "a.rb",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial",
+     "fallback_beside_hybrid": {
+      "ECDH": [
+       "a.rb:2"
+      ],
+      "X25519": [
+       "a.rb:2"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "rs_const": {
+  "files": {
+   "a.rs": "use openssl::ssl::{SslAcceptor, SslMethod};\n\nconst GROUPS: &str = \"X25519MLKEM768:X25519:P-256\";\n\nfn f() {\n    let mut b = SslAcceptor::mozilla_modern(SslMethod::tls()).unwrap();\n    b.set_groups_list(GROUPS).unwrap();\n}\n"
+  },
+  "path": "a.rs",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "java_named_groups": {
+  "files": {
+   "A.java": "import javax.net.ssl.SSLParameters;\nclass A {\n  static final String[] GROUPS = {\"X25519MLKEM768\", \"x25519\"};\n  void f(SSLParameters p) {\n    p.setNamedGroups(GROUPS);\n  }\n}\n"
+  },
+  "path": "A.java",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "names_for_a_parser": {
+  "files": {
+   "a.js": "const KEX_NAMES = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'];\nexports.isKex = s => KEX_NAMES.includes(s);\n"
+  },
+  "path": "a.js",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "EC is named at a.js:1, and no row settles that it is used",
+     "ECDH is named at a.js:1, and no row settles that it is used",
+     "ML-KEM is named at a.js:1, and no row settles that it is used",
+     "X25519 is named at a.js:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "EC is named at a.js:1, and no row settles that it is used",
+      "ECDH is named at a.js:1, and no row settles that it is used",
+      "ML-KEM is named at a.js:1, and no row settles that it is used",
+      "X25519 is named at a.js:1, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "names_for_a_parser_beside_ssh2": {
+  "files": {
+   "a.js": "const { Client } = require('ssh2');\nconst KEX_NAMES = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'];\nexports.isKex = s => KEX_NAMES.includes(s);\nexports.connect = o => new Client().connect(o);\n"
+  },
+  "path": "a.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "EC is named at a.js:2, and no row settles that it is used",
+     "ECDH is named at a.js:2, and no row settles that it is used",
+     "ML-KEM is named at a.js:2, and no row settles that it is used",
+     "X25519 is named at a.js:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "EC is named at a.js:2, and no row settles that it is used",
+      "ECDH is named at a.js:2, and no row settles that it is used",
+      "ML-KEM is named at a.js:2, and no row settles that it is used",
+      "X25519 is named at a.js:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "refused": {
+  "files": {
+   "a.py": "import paramiko\n\nREFUSED = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256']\n\nc = paramiko.SSHClient()\nc.connect(host, disabled_algorithms={'kex': REFUSED})\n"
+  },
+  "path": "a.py",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "refused_inline": {
+  "files": {
+   "a.py": "import paramiko\n\nc = paramiko.SSHClient()\nc.connect(host, disabled_algorithms={'kex': ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256']})\n"
+  },
+  "path": "a.py",
+  "line": 4,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "ban"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "removed_js": {
+  "files": {
+   "a.js": "const { Client } = require('ssh2');\nnew Client().connect({ host, algorithms: { kex: { remove: ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'] } } });\n"
+  },
+  "path": "a.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "EC is named at a.js:2, and no row settles that it is used",
+     "ECDH is named at a.js:2, and no row settles that it is used",
+     "ML-KEM is named at a.js:2, and no row settles that it is used",
+     "X25519 is named at a.js:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "EC is named at a.js:2, and no row settles that it is used",
+      "ECDH is named at a.js:2, and no row settles that it is used",
+      "ML-KEM is named at a.js:2, and no row settles that it is used",
+      "X25519 is named at a.js:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "expected_by_a_test": {
+  "files": {
+   "test/kex.test.js": "const { Client } = require('ssh2');\nconst expected = ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'];\nassert.deepEqual(defaults().kex, expected);\n"
+  },
+  "path": "test/kex.test.js",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "table"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "EC is named at test/kex.test.js:2, and no row settles that it is used",
+     "ECDH is named at test/kex.test.js:2, and no row settles that it is used",
+     "ML-KEM is named at test/kex.test.js:2, and no row settles that it is used",
+     "X25519 is named at test/kex.test.js:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "EC is named at test/kex.test.js:2, and no row settles that it is used",
+      "ECDH is named at test/kex.test.js:2, and no row settles that it is used",
+      "ML-KEM is named at test/kex.test.js:2, and no row settles that it is used",
+      "X25519 is named at test/kex.test.js:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "policy_of_a_scanner": {
+  "files": {
+   "policy.py": "BUILTIN_POLICIES = {\n    'Hardened': {'version': 1,\n                 'kex': ['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'],\n                 'server_policy': True}}\nBANNER = 'SSH-2.0-Check_1.0'\n\n\ndef check(found, name):\n    return found == BUILTIN_POLICIES[name]['kex']\n"
+  },
+  "path": "policy.py",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "EC is named at policy.py:3, and no row settles that it is used",
+     "ECDH is named at policy.py:3, and no row settles that it is used",
+     "ML-KEM is named at policy.py:3, and no row settles that it is used",
+     "X25519 is named at policy.py:3, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "EC is named at policy.py:3, and no row settles that it is used",
+      "ECDH is named at policy.py:3, and no row settles that it is used",
+      "ML-KEM is named at policy.py:3, and no row settles that it is used",
+      "X25519 is named at policy.py:3, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "a_doc_string": {
+  "files": {
+   "a.py": "import asyncssh\n\n\ndef f(host):\n    \"\"\"Connects. kex_algs=['mlkem768x25519-sha256', 'curve25519-sha256', 'ecdh-sha2-nistp256'] is the default.\"\"\"\n    return asyncssh.connect(host)\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "mention",
+    "text"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "own_defaults_nobody_reads": {
+  "files": {
+   "lib/alg.rb": "module T\n  DEFAULT_ALGORITHMS = {\n    kex: %w[mlkem768x25519-sha256 curve25519-sha256]\n  }.freeze\nend\n"
+  },
+  "path": "lib/alg.rb",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "lookup"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at lib/alg.rb:3, and no row settles that it is used",
+     "X25519 is named at lib/alg.rb:3, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at lib/alg.rb:3, and no row settles that it is used",
+      "X25519 is named at lib/alg.rb:3, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_names_for_a_parser": {
+  "files": {
+   "a.c": "#include <string.h>\nstatic const char *names[] = { \"X25519MLKEM768\", \"X25519\" };\n\nint known(const char *s)\n{\n\tfor (int i = 0; i < 2; i++)\n\t\tif (!strcmp(names[i], s))\n\t\t\treturn 1;\n\treturn 0;\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used",
+     "X25519 is named at a.c:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used",
+      "X25519 is named at a.c:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_macro_printed": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n\nvoid usage(void)\n{\n\tprintf(\"groups: %s\\n\", TLS_GROUPS);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used",
+     "X25519 is named at a.c:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used",
+      "X25519 is named at a.c:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_macro_compared": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n\nint f(SSL_CTX *c, const char *s)\n{\n\tif (strcmp(s, TLS_GROUPS) == 0)\n\t\treturn 1;\n\treturn SSL_CTX_set1_groups_list(c, s);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at a.c:2, and no row settles that it is used",
+     "X25519 is named at a.c:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.c:2, and no row settles that it is used",
+      "X25519 is named at a.c:2, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_go_table": {
+  "files": {
+   "a.go": "package a\n\nimport \"crypto/tls\"\n\nvar names = map[tls.CurveID]string{\n\ttls.X25519MLKEM768: \"X25519MLKEM768\",\n\ttls.X25519: \"X25519\",\n}\n\nfunc Name(c tls.CurveID) string { return names[c] }\n"
+  },
+  "path": "a.go",
+  "line": 6,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at a.go:6, and no row settles that it is used",
+     "X25519 is named at a.go:6 and 1 more, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at a.go:6, and no row settles that it is used",
+      "X25519 is named at a.go:6 and 1 more, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_test_expects": {
+  "files": {
+   "tests/test_groups.py": "import ssl\n\nEXPECTED = \"X25519MLKEM768:X25519:P-256\"\n\n\ndef test_groups():\n    assert server.groups == EXPECTED\n"
+  },
+  "path": "tests/test_groups.py",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "not_established",
+    "field"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ML-KEM is named at tests/test_groups.py:3, and no row settles that it is used",
+     "X25519 is named at tests/test_groups.py:3, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "because": [
+      "ML-KEM is named at tests/test_groups.py:3, and no row settles that it is used",
+      "X25519 is named at tests/test_groups.py:3, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_switched_off": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#if 0\n#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n#endif\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, TLS_GROUPS);\n}\n"
+  },
+  "path": "a.c",
+  "line": 3,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "mention",
+    "declaration"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "tls_macro_nobody_reads": {
+  "files": {
+   "a.h": "#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n"
+  },
+  "path": "a.h",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "mention",
+    "constant"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_php_derive": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.php": "<?php\nfunction f($pub, $key) {\n    return openssl_pkey_derive($pub, $key);\n}\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "decided_by_the_key": {
+      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
+      "count": 1,
+      "places": [
+       {
+        "path": "b.php",
+        "line": 3,
+        "call": "openssl_pkey_derive"
+       }
+      ]
+     },
+     "because": [
+      "openssl_pkey_derive at b.php:3 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_php_unwrap": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.php": "<?php\nfunction f($d, $key) {\n    openssl_private_decrypt($d, $out, $key, OPENSSL_PKCS1_OAEP_PADDING);\n    return $out;\n}\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "decided_by_the_key": {
+      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
+      "count": 1,
+      "places": [
+       {
+        "path": "b.php",
+        "line": 3,
+        "call": "openssl_private_decrypt"
+       }
+      ]
+     },
+     "because": [
+      "openssl_private_decrypt at b.php:3 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_c_derive": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.c": "#include <openssl/evp.h>\nint f(EVP_PKEY_CTX *c, unsigned char *s, size_t *n)\n{\n\treturn EVP_PKEY_derive(c, s, n);\n}\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "decided_by_the_key": {
+      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
+      "count": 1,
+      "places": [
+       {
+        "path": "b.c",
+        "line": 4,
+        "call": "EVP_PKEY_derive"
+       }
+      ]
+     },
+     "because": [
+      "EVP_PKEY_derive at b.c:4 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_nothing_else": {
+  "files": {
+   "b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"
+  },
+  "path": "b.php",
+  "line": 2,
+  "family": "ECDH",
+  "rows": [],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "decided_by_the_key": {
+      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
+      "count": 1,
+      "places": [
+       {
+        "path": "b.php",
+        "line": 2,
+        "call": "openssl_pkey_derive"
+       }
+      ]
+     },
+     "because": [
+      "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_ecdh_method": {
+  "files": {
+   "a.py": "import ngu\n\n\ndef f(his):\n    pair = ngu.secp256k1.keypair()\n    return pair.ecdh_multiply(his)\n"
+  },
+  "path": "a.py",
+  "line": 6,
+  "family": "ECDH",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "because": [
+      "ECDSA is named at a.py:5, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "role_ecdh_function": {
+  "files": {
+   "a.c": "#include \"ec.h\"\nvoid f(const uint8_t *pub, const uint8_t *priv, uint8_t *out)\n{\n\tps256_ecdh(pub, priv, out);\n}\n"
+  },
+  "path": "a.c",
+  "line": 4,
+  "family": "ECDH",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_ecdh_asked": {
+  "files": {
+   "a.c": "#include \"ec.h\"\nint f(int suite)\n{\n\treturn suite_is_ecdh(suite);\n}\n"
+  },
+  "path": "a.c",
+  "line": 4,
+  "family": "ECDH",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at a.c:4, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at a.c:4, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_ecdh_bytes": {
+  "files": {
+   "a.go": "package a\n\nimport \"crypto/ecdh\"\n\nfunc f(curve ecdh.Curve, b *big) ([]byte, error) {\n\tbytes, err := bigBytesECDH(curve, b)\n\treturn bytes, err\n}\n"
+  },
+  "path": "a.go",
+  "line": 6,
+  "family": "ECDH",
+  "rows": [
+   [
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at a.go:6, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at a.go:6, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ECDH"
+    ]
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_named_only": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.php": "<?php\n// openssl_pkey_derive($pub, $key) would agree on a key\necho 'openssl_pkey_derive(';\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_own_function": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.php": "<?php\nif (!function_exists('openssl_pkey_derive')) {\n    function openssl_pkey_derive($a, $b) { return false; }\n}\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_only_a_test": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "tests/b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_role_known": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\n\ndef f(k, p):\n    return k.exchange(ec.ECDH(), p)\n",
+   "b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ECDH",
+  "rows": [
+   [
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_tls_in_a_test": {
+  "files": {
+   "sshd_config": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256\n",
+   "test/openssl.cnf": "[ssl_sect]\nsystem_default = s\n[s]\nMinProtocol = TLSv1.2\n"
+  },
+  "path": "sshd_config",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "setting"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial",
+     "fallback_beside_hybrid": {
+      "X25519": [
+       "sshd_config:1"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_tls_beside_ssh": {
+  "files": {
+   "sshd_config": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256\n",
+   "nginx.conf": "server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.3;\n    ssl_certificate a.pem;\n}\n"
+  },
+  "path": "sshd_config",
+  "line": 1,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "setting"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial",
+     "fallback_beside_hybrid": {
+      "X25519": [
+       "sshd_config:1"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "TLS certificate or key named outside the files read: nginx.conf:4 (tls_termination.authentication_not_read)"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": {
+    "because": [
+     "nginx server at nginx.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
+    ]
+   }
+  }
+ },
+ "head_kem_used_by_a_test_named_in_code": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.py": "ALGORITHM = 'ML-KEM-768'\nprint(load(ALGORITHM))\n",
+   "tests/test_k.py": "from cryptography.hazmat.primitives.asymmetric import mlkem\n\n\ndef f():\n    return mlkem.MLKEM768PrivateKey.generate()\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "because": [
+     "ML-KEM is named at b.py:1, and no row settles that it is used"
+    ]
+   },
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "because": [
+      "ML-KEM is named at b.py:1, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": {
+    "would_read": "hybrid_partial",
+    "families": [
+     "ML-KEM"
+    ]
+   },
+   "tls_question_open": null
+  }
+ },
+ "head_kem_only_in_a_test": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "tests/test_k.py": "from cryptography.hazmat.primitives.asymmetric import mlkem\n\n\ndef f():\n    return mlkem.MLKEM768PrivateKey.generate()\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM"
+     ],
+     "pqc_readiness": "not_established",
+     "because": [
+      "only test code uses ML-KEM here: it does not say what the rest of the tree does"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_head_ecdh_named_in_code_used_in_a_test": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "b.py": "ALGORITHM = 'ECDH'\nprint(load(ALGORITHM))\n",
+   "tests/test_k.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\n\ndef f(k, p):\n    return k.exchange(ec.ECDH(), p)\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "classical_only",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_ecdh_only_in_a_test": {
+  "files": {
+   "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
+   "tests/test_k.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\n\ndef f(k, p):\n    return k.exchange(ec.ECDH(), p)\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "classical_only",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_rsa_only_in_a_test": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import mlkem\n\n\ndef f():\n    return mlkem.MLKEM768PrivateKey.generate()\n",
+   "b.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\n\ndef f(k, p):\n    return k.exchange(ec.ECDH(), p)\n",
+   "tests/test_s.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_head_only_tests": {
+  "files": {
+   "tests/test_s.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n"
+  },
+  "path": "tests/test_s.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_head_rsa_in_a_test_and_nothing_else": {
+  "files": {
+   "a.py": "print('hello')\n",
+   "tests/test_s.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n"
+  },
+  "path": "tests/test_s.py",
+  "line": 5,
+  "family": "RSA",
+  "rows": [
+   [
+    "use",
+    "option"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_head_two_servers": {
+  "files": {
+   "a.conf": "server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.3;\n    ssl_certificate a.pem;\n}\n",
+   "b.conf": "server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.3;\n    ssl_ecdh_curve X25519MLKEM768:X25519;\n    ssl_certificate a.pem;\n}\n"
+  },
+  "path": "b.conf",
+  "line": 4,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "setting"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "not_established",
+    "roles_differ": false
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "nginx server at a.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)",
+     "TLS certificate or key named outside the files read: a.conf:4, b.conf:5 (tls_termination.authentication_not_read)"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "fallback_beside_hybrid": {
+      "X25519": [
+       "b.conf:4"
+      ]
+     },
+     "because": [
+      "nginx server at a.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "TLS certificate or key named outside the files read: a.conf:4, b.conf:5 (tls_termination.authentication_not_read)"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_server_beside_code": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, TLS_GROUPS);\n}\n",
+   "nginx.conf": "server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.3;\n    ssl_certificate a.pem;\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "not_established",
+    "roles_differ": false
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "nginx server at nginx.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)",
+     "TLS certificate or key named outside the files read: nginx.conf:4 (tls_termination.authentication_not_read)"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "not_established",
+     "because": [
+      "nginx server at nginx.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "TLS certificate or key named outside the files read: nginx.conf:4 (tls_termination.authentication_not_read)"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "same_head_ssh_named_in_a_comment": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import mlkem\n\n\ndef f():\n    return mlkem.MLKEM768PrivateKey.generate()\n# as mlkem768x25519-sha256 in SSH\n",
+   "b.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\n\ndef f(k, p):\n    return k.exchange(ec.ECDH(), p)\n",
+   "nginx.conf": "server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.3;\n    ssl_certificate a.pem;\n}\n"
+  },
+  "path": "a.py",
+  "line": 5,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "not_established",
+    "roles_differ": false
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "nginx server at nginx.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)",
+     "exchange at b.py:5 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)",
+     "TLS certificate or key named outside the files read: nginx.conf:4 (tls_termination.authentication_not_read)"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH",
+      "ML-KEM"
+     ],
+     "pqc_readiness": "not_established",
+     "because": [
+      "nginx server at nginx.conf:1: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)",
+      "exchange at b.py:5 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+     ],
+     "decided_by_the_key": {
+      "meaning": "calls that agree on a key or unwrap one with a key given to them: that the tree establishes keys is settled by the call, and by which algorithm only by the key, which these lines do not say",
+      "count": 1,
+      "places": [
+       {
+        "path": "b.py",
+        "line": 5,
+        "call": "exchange"
+       }
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "TLS certificate or key named outside the files read: nginx.conf:4 (tls_termination.authentication_not_read)"
+     ]
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": null
+  }
+ },
+ "head_a_file_of_the_program": {
+  "files": {
+   "a.c": "#include <openssl/ssl.h>\n#define TLS_GROUPS \"X25519MLKEM768:X25519:P-256\"\n\nint f(SSL_CTX *c)\n{\n\treturn SSL_CTX_set1_groups_list(c, TLS_GROUPS);\n}\n",
+   "b.c": "#include <openssl/ssl.h>\n\nvoid g(SSL_CTX *c)\n{\n\tSSL_CTX_set_options(c, SSL_OP_NO_TLSv1_1);\n\tSSL_CTX_set_min_proto_version(c, TLS1_2_VERSION);\n}\n"
+  },
+  "path": "a.c",
+  "line": 2,
+  "family": "ML-KEM",
+  "rows": [
+   [
+    "use",
+    "offered"
+   ]
+  ],
+  "summary": {
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "hybrid_partial",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ML-KEM",
+      "X25519"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   },
+   "test_code_set_aside": null,
+   "tls_question_open": {
+    "because": [
+     "TLS settings of this file at b.c:5: TLS is configured and no key exchange is set for it in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
+    ]
+   }
+  }
+ }
+}

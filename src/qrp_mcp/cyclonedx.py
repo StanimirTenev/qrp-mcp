@@ -1395,9 +1395,9 @@ def _summary_properties(summary: dict[str, Any]) -> list[dict[str, str]]:
     if summary.get("readiness_not_established"):
         out.append({"name": f"{NS}summary:readiness_not_established",
                     "value": json.dumps(summary["readiness_not_established"], ensure_ascii=False)})
-    if summary.get("readiness_open"):
-        out.append({"name": f"{NS}summary:readiness_open",
-                    "value": json.dumps(summary["readiness_open"], ensure_ascii=False)})
+    for key in ("readiness_open", "tls_question_open", "test_code_set_aside"):
+        if summary.get(key):
+            out.append({"name": f"{NS}summary:{key}", "value": json.dumps(summary[key], ensure_ascii=False)})
     return out
 
 

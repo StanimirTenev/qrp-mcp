@@ -238,6 +238,11 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
     return any(b["gate"] == "fail" for b in out.values())
 
 
+def counted(count: int, doubt: int) -> str:
+    """The uses first, and beside them the places whose use no file settles."""
+    return f"{count - doubt} place(s) in use" + (f", and {doubt} whose use is not established" if doubt else "")
+
+
 def messages(result: dict[str, Any]) -> list[str]:
     """One line per value that failed: why, and where. What a pass does not cover is notjudged's."""
     lines = []
@@ -247,8 +252,7 @@ def messages(result: dict[str, Any]) -> list[str]:
                              for p in block["places"][:SAID])
             more = block["count"] - SAID
             doubt = block["use_not_established"]
-            lines.append(f"--fail-on {value}: {block['count']} place(s), {block['meaning']}"
-                         + (f" ({doubt} whose use is not established)" if doubt else "") + f": {said}"
+            lines.append(f"--fail-on {value}: {counted(block['count'], doubt)}, {block['meaning']}: {said}"
                          + (f", and {more} more (fail_on.{value})" if more > 0 else ""))
         if block.get("gate_failed_because"):
             lines.append(f"--fail-on {value}: {block['gate_failed_because']}")

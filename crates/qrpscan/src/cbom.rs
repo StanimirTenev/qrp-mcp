@@ -2443,8 +2443,10 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         if truthy(summary.get("readiness_not_established")) {
             sp.push(prop("summary:readiness_not_established", dumps(&summary["readiness_not_established"], false, false)));
         }
-        if truthy(summary.get("readiness_open")) {
-            sp.push(prop("summary:readiness_open", dumps(&summary["readiness_open"], false, false)));
+        for key in ["readiness_open", "tls_question_open", "test_code_set_aside"] {
+            if truthy(summary.get(key)) {
+                sp.push(prop(&format!("summary:{key}"), dumps(&summary[key], false, false)));
+            }
         }
         metadata.insert("properties".into(), json!(sp));
     }

@@ -30,7 +30,7 @@ def test_fail_on_counts_as_before_and_says_the_doubt(tmp_path):
     assert {p["path"]: p.get("use") for p in block["places"]} == {
         "a.py": None, "c.py": "not_established"}
     [said] = failon.messages(result)
-    assert "2 place(s)" in said and "(1 whose use is not established)" in said
+    assert "1 place(s) in use, and 1 whose use is not established" in said
     # Control: with uses only, nothing is said of a doubt.
     sure = scan_directory(_write(tmp_path / "s", {"a.py": WEAK["a.py"]}))
     assert failon.apply(sure, ["weak"]) and sure["fail_on"]["weak"]["use_not_established"] == 0
@@ -42,11 +42,11 @@ def test_the_page_names_the_doubt(tmp_path):
     from qrp_mcp.scan import scan_directory
     page = whatfirst.build(scan_directory(_write(tmp_path / "w", WEAK)))
     weak = page.split("## Weak now")[1].split("\n## ")[0]
-    assert "2 place(s)" in weak and "In 1 of them the file does not settle" in weak
+    assert "| Weak now | 1 | 1 |" in page and "1 place(s) in use, and 1 whose use is not established" in weak
     assert [line.endswith("(use not established)") for line in weak.splitlines()
             if line.startswith("- `")] == [False, True]
     sure = whatfirst.build(scan_directory(_write(tmp_path / "s", {"a.py": WEAK["a.py"]})))
-    assert "use not established" not in sure and "does not settle whether" not in sure
+    assert "use not established" not in sure and "| Weak now | 1 | 0 |" in sure and "whose use is not established" not in sure
 
 
 def test_sarif_and_the_baseline_carry_the_label(tmp_path):
