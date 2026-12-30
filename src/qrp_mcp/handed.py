@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from . import pathname
+from . import libcalls, pathname
 from .declared import _LONGEST_LINE, _File
 from .certificates import PUBLIC_KEY_IN_CODE
 from .unseen import REASON, _material, _C, _CODE, _LANGUAGE, _SPACE, _WORD, _enum, _flat, _table, _words
@@ -356,6 +356,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
     """Set `use` on the rows `rows` made, and on those that name the algorithm in a documented operation's
     own brackets. Whether any changed."""
     files: dict[str, _File | None] = {}
+    operations: dict[str, set[tuple[int, str]]] = {}
     changed = False
     for row in evidence.get("source_code") or ():
         key = row.get("description", "").endswith(PUBLIC_KEY_IN_CODE) or _ssh_key(row)
@@ -366,6 +367,13 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
             changed = True
             continue
         path = row["path"]
+        if not key and path not in operations:
+            text = lines_of(path) if pathname.suffix(path).lower() in libcalls.EXACT_EXT else None
+            operations[path] = {(line, lib.family) for line, lib, *_ in libcalls.operations("\n".join(text), pathname.suffix(path).lower())} if text else set()
+        if not key and (row["line"], row["algorithm"]) in operations[path] and row.get("build_state") != "off":
+            row["use"], row["use_reason"] = "use", "operation"          # a documented operation of an object of the library
+            changed = True
+            continue
         language = _language(pathname.suffix(path).lower())
         library = row.get("use_reason") in ("not_settled", "constant") and " (a call into " in row.get("description", "")
         if not key and (not library and language not in ("c", "java") or row.get("use_reason") not in (

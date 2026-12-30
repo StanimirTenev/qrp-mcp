@@ -32,8 +32,13 @@ pub struct Lib {
     pub namespaces: Vec<String>,
     /// Go: read only where the file imports the package with a dot.
     pub dot_only: bool,
-    /// JS (M13, 0.63.0): exported objects whose methods are the operations (`p256.sign(`).
-    pub objects: Vec<String>,
+    /// Read by libpaths.rs: paths from the module, followed by scope.
+    pub exact: bool,
+    pub curves: HashMap<String, String>,
+    pub sized: bool,
+    pub needs: Vec<String>,
+    pub never: Vec<String>,
+    pub given: Vec<String>,
 }
 
 fn strs(v: &Value) -> Vec<String> {
@@ -73,7 +78,16 @@ fn libraries() -> &'static [Lib] {
                 size_in_file: l.get("size_in_file").and_then(Value::as_str).map(String::from),
                 namespaces: l.get("namespaces").map(strs).unwrap_or_default(),
                 dot_only: l.get("dot_only").and_then(Value::as_bool).unwrap_or(false),
-                objects: l.get("objects").map(strs).unwrap_or_default(),
+                exact: l.get("exact").and_then(Value::as_bool).unwrap_or(false),
+                curves: l
+                    .get("curves")
+                    .and_then(Value::as_object)
+                    .map(|o| o.iter().map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string())).collect())
+                    .unwrap_or_default(),
+                sized: l.get("sized").and_then(Value::as_bool).unwrap_or(false),
+                needs: l.get("needs").map(strs).unwrap_or_default(),
+                never: l.get("never").map(strs).unwrap_or_default(),
+                given: l.get("given").map(strs).unwrap_or_default(),
             })
             .collect()
     })
@@ -428,19 +442,6 @@ fn call_patterns(lib: &Lib, aliases: &BTreeSet<String>, named: &[(String, String
     if !named_functions.is_empty() {
         pats.push(format!(r"(?<![\w.$])(?:{})\s*(?:<[^>()]*>\s*)?\(", alt(&named_functions)));
     }
-    if !lib.objects.is_empty() {
-        let bound: BTreeSet<String> = named.iter().filter(|(_, o)| lib.objects.contains(o)).map(|(b, _)| b.clone()).collect();
-        let mut held = vec![];
-        if !bound.is_empty() {
-            held.push(alt(&bound));
-        }
-        if !aliases.is_empty() {
-            held.push(format!(r"(?:{})\s*\.\s*(?:{})", alt(aliases), alt(&lib.objects)));
-        }
-        if !held.is_empty() {
-            pats.push(format!(r"(?<![\w.$])(?:{})(?:\s*\.\s*utils)?\s*\.\s*(?:{})\s*\(", held.join("|"), alt(&lib.methods)));
-        }
-    }
     let type_news: Vec<String> = named.iter().filter(|(b, _)| b.starts_with("new(")).map(|(b, _)| b.clone()).collect();
     if !type_news.is_empty() && !lib.methods.is_empty() {
         pats.push(format!(r"(?:{})\s*\.\s*(?:{})\s*\(", alt(&type_news), alt(&lib.methods)));
@@ -517,7 +518,7 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
     let comment_start: &[&str] = if lang == "py" { &["#"] } else { &["//", "/*", "*"] };
     let mut added = 0usize;
     for lib in libraries() {
-        if lib.lang != lang || !lib.modules.iter().any(|m| text.contains(m.split("::").next().unwrap())) {
+        if lib.exact || lib.lang != lang || !lib.modules.iter().any(|m| text.contains(m.split("::").next().unwrap())) {
             continue;
         }
         // Rows 641, 636: a C function is one global name, reached through any header: the call
@@ -631,9 +632,6 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
                     held.extra.shift_remove("not_a_use_rule");
                     held.description = description.clone();
                 }
-                if kind == "call" && !lib.objects.is_empty() {
-                    held.description = description.clone(); // the import says what the object is
-                }
                 if kind == "call" && ["import", "identifier", "declaration", "reference"].contains(&held.evidence_kind.as_str()) {
                     held.evidence_kind = "call".into();
                 }
@@ -663,10 +661,80 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
             here.insert(n, findings.len() - 1);
         }
     }
+    added += exact(&mut findings, lines, &text, rel_path, ext, in_test_code);
     if added > 0 {
         findings.sort_by_key(|f| f.line);
     }
     findings
+}
+
+/// `EXACT_EXT`: the files whose `exact` entries are read.
+pub(crate) fn reads_exact(ext: &str) -> bool {
+    ext != ".pyi" && lang_of(ext).is_some_and(|l| l != "c")
+}
+
+/// `operations`: (line, entry, curve, bits) of each call of the text that is a documented operation of an
+/// `exact` entry.
+pub(crate) fn operations(text: &str, ext: &str) -> Vec<(usize, &'static Lib, Option<String>, Option<i64>)> {
+    let Some(lang) = lang_of(ext).filter(|_| reads_exact(ext)) else { return vec![] };
+    let libs: Vec<&'static Lib> = libraries().iter().filter(|l| l.exact && l.lang == lang && l.modules.iter().any(|m| text.contains(m.as_str()))).collect();
+    if libs.is_empty() || !["import", "require", "::"].iter().any(|m| text.contains(m)) || text.split('\n').any(|l| l.chars().count() > crate::declared::LONGEST_LINE) {
+        return vec![];
+    }
+    let reader = crate::libpaths::Reader::new(text, ext, lang, libs.iter().flat_map(|l| l.modules.clone()).collect());
+    let (mut out, mut seen) = (vec![], HashSet::new());
+    for operation in reader.operations() {
+        let line = reader.f.line_of(operation.position as usize) + 1;
+        for (n, lib) in libs.iter().enumerate() {
+            if let Some((curve, bits)) = crate::libpaths::found(lib, &reader, &operation) {
+                if seen.insert((line, n)) {
+                    out.push((line, *lib, curve, bits));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// `_exact`: the rows of the `exact` entries; how many were added.
+fn exact(findings: &mut Vec<Finding>, lines: &[String], text: &str, rel_path: &str, ext: &str, in_test_code: bool) -> usize {
+    let found = operations(text, ext);
+    if found.is_empty() {
+        return 0;
+    }
+    let mut here: HashMap<(usize, String), usize> = HashMap::new();
+    for (i, f) in findings.iter().enumerate() {
+        here.entry((f.line, f.algorithm.clone())).or_insert(i);
+    }
+    let before = findings.len();
+    for (line, lib, curve, bits) in found {
+        let i = *here.entry((line, lib.family.clone())).or_insert_with(|| {
+            findings.push(Finding {
+                path: rel_path.to_string(),
+                line,
+                algorithm: lib.family.clone(),
+                description: format!("{} usage (a call into {}, which this file imports)", lib.family, lib.what),
+                excerpt: take_chars(py_strip(&lines[line - 1]), 200),
+                evidence_kind: "call".into(),
+                in_test_code,
+                extra: Map::new(),
+            });
+            findings.len() - 1
+        });
+        let held = &mut findings[i];
+        if ["import", "identifier", "declaration", "reference", "comment"].contains(&held.evidence_kind.as_str()) {
+            held.extra.shift_remove("not_a_use_rule");
+            held.evidence_kind = "call".into();
+            held.description = format!("{} usage (a call into {}, which this file imports)", lib.family, lib.what); // the import says what the object is
+        }
+        if let Some(curve) = curve {
+            held.extra.entry("curve").or_insert(json!(curve));
+        }
+        if let Some(bits) = bits {
+            held.extra.entry("key_size").or_insert(json!(bits));
+        }
+    }
+    findings.len() - before
 }
 
 /// `_in_file`: the family and key size of a C entry from the rest of its file; the entry's own

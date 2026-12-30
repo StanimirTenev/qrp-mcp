@@ -131,6 +131,7 @@ pub mod keygen;
 pub mod filecalls;
 pub mod k8ssecret;
 pub mod libcalls;
+mod libpaths;
 pub mod libsupport;
 pub mod listeners;
 pub mod names;
@@ -164,6 +165,7 @@ mod tests063r2;
 mod tests063r3;
 #[cfg(test)]
 mod tests063w;
+mod tests_w9;
 #[cfg(test)]
 mod tests1024;
 #[cfg(test)]
