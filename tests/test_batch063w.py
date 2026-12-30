@@ -32,6 +32,18 @@ def test_the_case(tmp_path, step, name):
     assert not used & set(never), rows
 
 
+@pytest.mark.parametrize("name", cases.KEY_LINES)
+def test_the_keys_of_a_kubernetes_secret(tmp_path, name):
+    cases.write(tmp_path, cases.STEPS["m7"][name][0])
+    result = scan_directory(tmp_path)
+    keys = result["evidence"]["embedded_keys"]
+    assert [k["line"] for k in keys] == cases.KEY_LINES[name]
+    assert all(k["type"] == "private key in a Kubernetes Secret" and k["key_algorithm"] == "EC" and k["curve"] == "P-256" for k in keys), keys
+    der, pem = cases._key()
+    written = json.dumps(result)
+    assert not any(value[at:at + 24] in written for value in (der, pem) for at in range(0, len(value) - 24, 24))
+
+
 @pytest.mark.parametrize("step", cases.STEPS)
 def test_the_rust_fixture_holds_todays_answers(step):
     path = cases.FIXTURES / f"row{step}w.json"

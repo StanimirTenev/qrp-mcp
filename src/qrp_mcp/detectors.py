@@ -22,7 +22,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
+from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, libcalls,
                linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
@@ -10647,8 +10647,11 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
             row["in_test_code"] = in_test_code(rel_path)
         source_findings.extend(rows)
         key_findings.extend(keys)
+    in_secrets, unopened = k8ssecret.scan(rel_path, raw)             # M7 (0.63.0)
+    material_problems.extend(unopened)
     if (b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw   # row 467: base64 of a PEM
             and b"0x30" not in raw):                                # row 717: a C byte array
+        key_findings.extend(in_secrets)
         return
     rows, keys, problems = embedded_material(rel_path, raw)
     for row in rows:
@@ -10660,6 +10663,7 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
             item.update(fields)
         if "key_algorithm" not in item and "key_unread" not in item:
             item["key_unread"] = KEY_BLOCK_NOT_WHOLE  # row 885: a body and no block to parse
+    key_findings.extend(in_secrets)
     material_problems.extend(problems)
 
 

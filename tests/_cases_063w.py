@@ -120,6 +120,21 @@ STEPS["s4"] = {
     "swift_own_type": _one("a.swift", "struct SHA256 { static func hash(data: Data) -> Int { 1 } }\nlet c = SHA256.hash(data: d)\n", never=((2, "sym SHA-256"),)),
 }
 
+# ---- M7: the keys in a Kubernetes Secret -----------------------------------------------------------
+# @KEY@ and @PEM@ are filled in when the test runs, so no key is stored: P-256 with the scalar 1,
+# whose public point is the curve's own generator.
+_SECRET = "apiVersion: v1\nkind: Secret\ntype: kubernetes.io/tls\ndata:\n  tls.key: "
+STEPS["m7"] = {
+    "tls_key": ({"a.yaml": _SECRET + "@PEM@\n  password: cGFzc3dvcmQ=\n"}, (), ()),
+    "der_under_any_name": ({"a.yaml": "kind: Secret\ndata:\n  any: \"@KEY@\" # x\n"}, (), ()),
+    "json_list": ({"a.json": '{"kind": "List", "items": [\n {"kind": "Secret", "data": {\n  "k": "@PEM@"}},\n {"kind": "ConfigMap", "data": {"k": "@PEM@"}}]}\n'}, (), ()),
+    "list_item": ({"a.yaml": "kind: List\nitems:\n- data:\n    k: @PEM@\n  kind: Secret\n- kind: ConfigMap\n  data:\n    k: @PEM@\n"}, (), ()),
+    "not_a_secret": ({"a.yaml": "kind: ConfigMap\ndata:\n  k: @PEM@\n---\nkind: SealedSecret\ndata:\n  k: @KEY@\n"}, (), ()),
+    "not_a_key": ({"a.yaml": "kind: Secret\ndata:\n  a: YSBwbGFpbiBsb25nIHZhbHVlIHRoYXQgaXMgbm9ib2R5J3Mga2V5IGF0IGFsbA==\n"}, (), ()),
+}
+# The line of each key that must be there; the rest of the file must give none.
+KEY_LINES = {"tls_key": [5], "der_under_any_name": [3], "json_list": [3], "list_item": [4], "not_a_secret": [], "not_a_key": []}
+
 
 def _key() -> tuple[str, str]:
     """(DER, PEM) of that key, each in base64."""

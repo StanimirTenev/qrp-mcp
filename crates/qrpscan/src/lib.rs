@@ -71,6 +71,7 @@ mod tests063b_1056;
 pub mod keycalls;
 pub mod keygen;
 pub mod filecalls;
+pub mod k8ssecret;
 pub mod libcalls;
 pub mod libsupport;
 pub mod listeners;
