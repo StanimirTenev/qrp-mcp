@@ -7815,6 +7815,11 @@
     "pkcs1.sign",
     "pkcs1.sign_hash",
     "pkcs1.verify",
+    "cli.keygen",
+    "cli.encrypt",
+    "cli.decrypt",
+    "cli.sign",
+    "cli.verify",
     "key.newkeys"
    ],
    "methods": [],

@@ -494,6 +494,10 @@ def operations(text: str, ext: str) -> list[tuple[int, Lib, str | None, int | No
     return out
 
 
+# The sizes of the curves the detectors' own table leaves out.
+_SMALL = {"P-192": 192, "P-224": 224}
+
+
 def _exact(findings: list[dict[str, Any]], added: list[dict[str, Any]], lines: list[str], text: str, rel_path: str,
            ext: str, in_test_code) -> None:
     """The rows of the `exact` entries; a row that stands on the line already takes the curve and the size."""
@@ -516,6 +520,7 @@ def _exact(findings: list[dict[str, Any]], added: list[dict[str, Any]], lines: l
             held["description"] = _said(lib, lib.family, lib.lang, "call")     # the import says what the object is
         if curve and not held.get("curve"):
             held["curve"] = curve
+        bits = bits or _SMALL.get(curve)
         if bits and not held.get("key_size"):
             held["key_size"] = bits
 
@@ -981,7 +986,7 @@ _ECDSA_PY = ("sign", "sign_deterministic", "sign_digest", "sign_digest_determini
 register(
     Lib("py", ("rsa",), "RSA", None, "python-rsa"),         # the import's own row; the calls are the entry below
     _exact_lib("py", ("rsa",), "RSA", None, "python-rsa", sized=True,
-               functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash", *_of(("pkcs1",), ("encrypt", "decrypt", "sign", "sign_hash", "verify")),
+               functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash", *_of(("pkcs1",), ("encrypt", "decrypt", "sign", "sign_hash", "verify")), *_of(("cli",), ("keygen", "encrypt", "decrypt", "sign", "verify")),
                           "key.newkeys")),
     _exact_lib("py", ("ecdsa",), "ECDSA", None, "python-ecdsa", curves=_NIST_WORDS, never=("ed25519", "ed448"),
                functions=_of(("SigningKey", "keys.SigningKey"), ("generate",)), binds=_ECDSA_KEYS, methods=_ECDSA_PY),

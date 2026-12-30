@@ -189,6 +189,7 @@
   "twins/forge_pair/a.js": "const forge = require('node-forge');\nconst pair = forge.pki.rsa.generateKeyPair({ bits: 3072 });\npair.privateKey.sign(md);\n",
   "twins/given_later/a.js": "const EC = require('elliptic').ec;\nlet ec;\nfunction init() {\n  ec = new EC('p384');\n}\nfunction s(m) {\n  return ec.sign(m, k);\n}\n",
   "twins/go_dot/a.go": "package a\n\nimport . \"golang.org/x/crypto/curve25519\"\n\nfunc f() {\n\ts, err := X25519(k, p)\n}\n",
+  "twins/go_number_of_a_key/a.go": "package a\n\nimport \"crypto/ecdsa\"\n\nfunc f(key *ecdsa.PrivateKey) bool {\n\treturn key.D.Sign() <= 0\n}\n",
   "twins/go_other_package/a.go": "package a\n\nimport zz \"example.com/rsa\"\n\nfunc f() {\n\tzz.GenerateKey(r, 2048)\n}\n",
   "twins/go_shadowed/a.go": "package a\n\nimport \"crypto/rsa\"\n\nfunc f(rsa Mine) {\n\trsa.Load(k)\n\tkey := mine()\n\tkey.Sign(r, d, h)\n}\n",
   "twins/go_typed/a.go": "package a\n\nimport \"crypto/ecdsa\"\n\nfunc f(key *ecdsa.PrivateKey) {\n\tkey.Sign(r, d, h)\n}\n",
@@ -8685,6 +8686,24 @@
     null,
     "use",
     "operation"
+   ]
+  ],
+  "twins/go_number_of_a_key/a.go": [
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    5,
+    "ECDSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
    ]
   ],
   "twins/go_other_package/a.go": [],

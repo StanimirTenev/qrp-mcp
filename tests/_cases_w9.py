@@ -200,6 +200,7 @@ def probe(entry: dict, shape: str) -> tuple[str, list[tuple[int, str, str]]]:
 # What is no operation of the library: (file, text, line, family). No row that is a use may stand there.
 TS = "import { p256 } from '@noble/curves/p256';\n"
 TWINS = {
+    "go_number_of_a_key": ("a.go", 'package a\n\nimport "crypto/ecdsa"\n\nfunc f(key *ecdsa.PrivateKey) bool {\n\treturn key.D.Sign() <= 0\n}\n', 6, "ECDSA"),
     "own_object": ("a.ts", "import { p256 } from './curves';\np256.sign(m, k);\n", 2, "ECDSA"),
     "own_const": ("a.ts", "const p256 = make();\np256.sign(m, k);\n", 2, "ECDSA"),
     "own_beside_another_import": ("a.ts", "import { p384 } from '@noble/curves/nist.js';\nconst p256 = make();\np256.sign(m, k);\n", 3, "ECDSA"),

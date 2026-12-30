@@ -1219,6 +1219,10 @@ fn matches(lib: &Lib, value: &Value) -> bool {
     match maker(value) {
         None => lib.functions.contains(&value.path.join(".")),
         Some(m) => {
+            let first = value.path.iter().position(|p| p == CALL).unwrap();
+            if lib.lang == "go" && value.path[first + 1..].windows(2).any(|w| w[0] != CALL && w[1] != CALL) {
+                return false; // a field is something else: `key.D.Sign()` is big.Int's
+            }
             lib.methods.contains(value.path.last().unwrap())
                 && (lib.functions.contains(&m) || lib.binds.iter().any(|b| m == *b || !b.is_empty() && m.strip_prefix(b.as_str()).is_some_and(|r| r.starts_with('.'))))
         }

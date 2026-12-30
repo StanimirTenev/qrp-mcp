@@ -892,6 +892,8 @@ def matches(lib: Any, value: Value) -> bool:
         return ".".join(path) in lib.functions
     first = path.index(CALL)
     maker = ".".join(path[:first])
+    if lib.lang == "go" and any(path[n + 1] != CALL for n in range(first + 1, len(path) - 1) if path[n] != CALL):
+        return False                                # a field is something else: `key.D.Sign()` is big.Int's
     return path[-1] in lib.methods and (maker in lib.functions or any(maker == b or b and maker.startswith(b + ".") for b in lib.binds))
 
 

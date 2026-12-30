@@ -727,6 +727,12 @@ fn exact(findings: &mut Vec<Finding>, lines: &[String], text: &str, rel_path: &s
             held.evidence_kind = "call".into();
             held.description = format!("{} usage (a call into {}, which this file imports)", lib.family, lib.what); // the import says what the object is
         }
+        // The sizes of the curves the detectors' own table leaves out.
+        let bits = bits.or(match curve.as_deref() {
+            Some("P-192") => Some(192),
+            Some("P-224") => Some(224),
+            _ => None,
+        });
         if let Some(curve) = curve {
             held.extra.entry("curve").or_insert(json!(curve));
         }
