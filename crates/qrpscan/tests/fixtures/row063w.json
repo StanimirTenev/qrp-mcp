@@ -767,6 +767,41 @@
    ]
   ]
  },
+ "kotlin_function_below": {
+  "file": "a.kt",
+  "family": "SHA1",
+  "text": "import java.security.MessageDigest\nclass Mac {\n  fun sha1(key: ByteArray) =\n    MessageDigest.getInstance(\"SHA-1\")\n  fun f(key: ByteArray) {\n    val hmacSha1 =\n      MessageDigest.getInstance(\"SHA-1\")\n  }\n}\n",
+  "rows": [
+   [
+    3,
+    "SHA1",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    4,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    7,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
+ },
  "js_value_below": {
   "file": "a.js",
   "family": "RSA",

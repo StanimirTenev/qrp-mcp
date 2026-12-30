@@ -324,6 +324,16 @@ MENTIONS = {
         ("  md5List.add(b, n);", M),
         ("  return 0;", ANY),
         ("}", ANY)], "MD5"),
+    "kotlin_function_below": ("a.kt", [
+        ("import java.security.MessageDigest", ANY),
+        ("class Mac {", ANY),
+        ("  fun sha1(key: ByteArray) =", M),
+        ("    MessageDigest.getInstance(\"SHA-1\")", U),
+        ("  fun f(key: ByteArray) {", ANY),
+        ("    val hmacSha1 =", U),
+        ("      MessageDigest.getInstance(\"SHA-1\")", U),
+        ("  }", ANY),
+        ("}", ANY)], "SHA1"),
     "js_value_below": ("a.js", [
         ("const crypto = require('crypto')", ANY),
         ("const rsaKey =", U),

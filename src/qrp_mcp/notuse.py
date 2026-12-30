@@ -2250,7 +2250,7 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
             at = p.bare.find("(", at + 1, end)
         return ("not_established", "not_settled"), []
     best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on", said[i][0][1] not in ("assigned", "choices")))
-    if said[best][0][0] != "use":
+    if said[best][0][0] != "use" and said[best][0][1] not in ("declaration", "test_name"):     # fun sha1(key: K) = ...: a definition
         below = _value_below(p, start, end, family, said[best][0][0], bool(row.get("in_test_code"))) or _key_to_load(p, start, end, said[best][0])
         if below:
             return below, []

@@ -2937,7 +2937,8 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(if operates { ("use", "operation") } else { ("not_established", "not_settled") });
     }
     let best = said.iter().map(|s| s.0).min_by_key(|s| (rank(*s), !matches!(s.1, "assigned" | "choices"))).unwrap();
-    if best.0 != "use" {
+    if best.0 != "use" && !matches!(best.1, "declaration" | "test_name") {
+        // fun sha1(key: K) = ...: a definition
         if let Some(said) = value_below(p, from, to, family, best.0, in_test).or_else(|| key_to_load(p, from, to, best)) {
             return plain(said);
         }
