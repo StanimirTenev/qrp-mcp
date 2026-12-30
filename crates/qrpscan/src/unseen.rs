@@ -462,7 +462,7 @@ fn abroad(waits: &[Wait], files_read: &[String], read: &(impl Fn(&str) -> Option
         .collect()
 }
 
-fn count(evidence: &Map<String, Value>, counts: &mut Value) {
+pub(crate) fn count(evidence: &Map<String, Value>, counts: &mut Value) {
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     let mut reasons: BTreeMap<&str, BTreeMap<&str, u64>> = BTreeMap::new();
     for row in evidence.values().filter_map(Value::as_array).flatten().filter(|r| r.get("path").is_some()) {

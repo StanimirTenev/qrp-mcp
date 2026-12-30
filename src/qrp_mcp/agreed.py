@@ -39,6 +39,7 @@ CALLS: dict[str, tuple[tuple[str, bool, tuple[str, ...]], ...]] = {
 _FAMILIES = {"ECDH": ("ecdh",), "X25519": ("x25519",), "X448": ("x448",), "DH": ("dh",)}
 _DOES = frozenset({"multiply", "mult", "mul", "derive", "compute", "agree", "agreement", "exchange", "shared", "secret", "calc", "calculate", "raw"})
 _BESIDE = _DOES | {"key", "point", "x", "async", "sync"}
+_CURVE = frozenset({"ec", "ecc", "crypto", "curve", "do"})
 _ASKS = frozenset("""is has have use uses using supports support supported enable enabled disable disabled set get parse to from new init free print test
 check verify validate name dump export import load read write add register select choose no needs want allow allows can""".split())
 
@@ -50,7 +51,8 @@ def _agrees(name: str, family: str) -> bool:
     if at < 0 or name[:1].isupper() and name == name.upper() or set(parts) & _ASKS:
         return False
     after, before = set(parts[at + 1:]), set(parts[:at])
-    return after <= _BESIDE and (bool((after | before) & _DOES) or not after and family == "ECDH")
+    of_a_curve = all(p in _CURVE or any(c.isdigit() for c in p) for p in before)              # `bigBytesECDH` turns a number into bytes
+    return after <= _BESIDE and (bool((after | before) & _DOES) or not after and family == "ECDH" and of_a_curve)
 
 
 def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], list[str] | None]) -> None:

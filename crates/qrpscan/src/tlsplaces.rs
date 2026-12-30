@@ -146,6 +146,7 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
             }
         }
     }
+    let holds_back = crate::headline::holds_back(&open_at, doc, root);
     let summary = &mut doc["summary"];
     // A family only named (`use_not_established`) answers for no server.
     let count = |k: &str| summary["by_role"]["key_establishment"][k].as_array().map_or(0, Vec::len);
@@ -165,6 +166,12 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
         vec!["TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)".to_string()]
     };
     if beside {
+        if !holds_back && summary["by_role"]["key_establishment"]["pqc_readiness"] == "hybrid_partial" && summary["pqc_readiness"] == "hybrid_partial" {
+            if !open_at.iter().all(|x| crate::claim::claim().in_test_code(&x.path)) {
+                summary["tls_question_open"] = json!({"because": because});
+            }
+            return;
+        }
         because_too(&mut summary["by_role"]["key_establishment"], doubted, &because);
     }
     if !families || reads_ready {

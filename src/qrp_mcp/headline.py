@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from . import detectors, pathname
 from .offers import _kind, _tokens
@@ -28,6 +28,11 @@ def rest(evidence: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, 
     return {category: [row for row in items if not (isinstance(row, dict) and is_test(row))] for category, items in evidence.items()}
 
 
+def only_tests(families: Iterable[str]) -> str:
+    """Said of a part of `by_role` that only test code would make better than classical."""
+    return f"only test code uses {', '.join(sorted(set(families)))} here: it does not say what the rest of the tree does"
+
+
 def _hybrid(text: str, kind: str) -> bool:
     return any(_kind(token) == kind and any(p in token.lower().replace("-", "").replace("_", "") for p in _POST_QUANTUM) for token, _ in _tokens(text))
 
@@ -35,20 +40,17 @@ def _hybrid(text: str, kind: str) -> bool:
 def answers(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], list[str] | None]) -> tuple[bool, bool]:
     """(a hybrid of SSH is in use, a hybrid TLS group is in use in the code)"""
     ssh = tls = False
-    asked: set[str] = set()
     for category in ("source_code", "iac"):
         for row in evidence.get(category) or ():
             if row.get("use") != "use" or row.get("algorithm") not in ("ML-KEM", "Kyber", "NTRU") or is_test(row):
                 continue
-            path, lines = str(row["path"]), None
-            line = row.get("line")
-            if not ssh or not tls:
-                lines = lines_of(path)
+            if ssh and tls:
+                return ssh, tls
+            path, line = str(row["path"]), row.get("line")
+            lines = lines_of(path)
             text = lines[line - 1] if lines and isinstance(line, int) and 0 < line <= len(lines) else ""
             tls = tls or pathname.suffix(path).lower() in _CODE and _hybrid(text, "tls")
-            if not ssh and path not in asked:
-                asked.add(path)
-                ssh = any(any(p in low for p in _POST_QUANTUM) and _hybrid(low, "ssh") for low in lines or ())
+            ssh = ssh or _hybrid(text, "ssh")
     return ssh, tls
 
 

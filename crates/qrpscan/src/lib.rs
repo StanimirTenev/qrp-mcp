@@ -80,6 +80,9 @@ pub mod bodies;
 pub mod notuse;
 pub mod handed;
 pub mod inherited;
+mod offers;
+mod agreed;
+mod headline;
 mod plain;
 pub mod unseen;
 pub mod post;
@@ -170,6 +173,7 @@ mod tests063r3;
 mod tests063w;
 mod tests_w9;
 mod tests_w14;
+mod tests_w17;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]

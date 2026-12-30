@@ -1785,19 +1785,23 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
             return True
         return bool((roles_outside.get(detected_by_name.get(f.raw_value, f.algorithm_family)) or {}).get(part))
 
+    the_rest_says = outside is not None and _settled(*outside, set_aside, protected)[0] in headline.SAYS
+
     def told(chosen: list[Any], part: str | None = None) -> dict[str, Any]:
         said, would_read = _settled(chosen, doubt, set_aside, protected, "none_found")
-        open_here = doubt
+        open_here, only_tests = doubt, []
         if outside is not None:
             held = {f.algorithm_family for f in outside[0]}
             first = _settled([f for f in chosen if f.algorithm_family in held and of_the_rest(f, part)], outside[1],
                              set_aside, protected, "none_found")
-            if first[0] in headline.SAYS or first[1]:           # a doubt outside the tests stays one
+            if first[0] in headline.SAYS or first[1] and said != "classical_only":    # a doubt outside the tests stays one
                 said, would_read, open_here = *first, doubt | outside[1]
+            elif the_rest_says and chosen and said not in ("classical_only", "none_found", "unknown"):
+                only_tests = [headline.only_tests(f.algorithm_family for f in chosen)]
         here = {f.algorithm_family for f in chosen}
-        return {"families": sorted(here), "pqc_readiness": "not_established" if would_read else said,
+        return {"families": sorted(here), "pqc_readiness": "not_established" if would_read or only_tests else said,
                 **({"use_not_established": sorted(here & open_here)} if here & open_here else {}),
-                **({"in_doubt": True} if would_read else {})}
+                **({"in_doubt": True} if would_read else {}), **({"because": only_tests} if only_tests else {})}
 
     out: dict[str, Any] = {part: told(chosen, part) for part, chosen in parts.items()}
     if vrf:

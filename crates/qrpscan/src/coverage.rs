@@ -452,12 +452,19 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
     // The value of a constant or a macro in an operation's brackets, and a name standing there itself.
     crate::handed::label(&mut evidence, root);
     crate::inherited::label(&mut evidence, files_read, root);
+    crate::agreed::label(&mut evidence, root);
+    let offered = crate::offers::label(&mut evidence, files_read, root); // W17: a list of defaults
     // A family only imported, defined or passed on in a file: its consumer was not seen.
     crate::unseen::settle(&mut evidence, &mut doc["use_counts"], files_read, root);
+    let mut set_aside = headline.set_aside.clone();
+    if !offered.is_empty() {
+        crate::unseen::count(&evidence, &mut doc["use_counts"]);
+        headline.ready_too(&offered, &mut doc["findings"], &mut set_aside);
+    }
     // The headline is of what is used; before the suppression, so it is of the code as it is.
     let places = crate::post::places_by_use(&evidence, &family_of);
     crate::post::count_uses(&mut doc["findings"], &evidence, &places);
-    doc["summary"] = crate::post::summary(headline, r, &doc["coverage"], &places);
+    doc["summary"] = crate::post::summary(headline, set_aside, r, &doc["coverage"], &places, &crate::post::places_by_use(&crate::headline::rest(&evidence), &family_of));
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);
@@ -509,6 +516,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
         read.retain(|p| !r.samples.iter().any(|s| s["path"] == *p));
     }
     crate::tlsplaces::library_default_key_exchange(doc, root);
+    crate::agreed::say(doc, root);
     crate::tlsplaces::authentication_not_read(doc, root);
     crate::tlsplaces::readiness_by_role(doc);
     doc["tls_listeners"] = crate::tlsplaces::tls_listeners(doc, root);
