@@ -44,7 +44,7 @@ from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_priv
                            looks_like_key_file, scan_certificate_file, small_scalar_keys,
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
-from .declared import _File
+from .declared import JS as _JS, _C_LIKE, _File
 
 SOURCE_EXTENSIONS = {
     ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".sh",
@@ -7619,14 +7619,21 @@ def _wrapped_key(findings: list[dict[str, Any]], lines: list[str]) -> None:
 # the closing of the call -- right under a line that ends in an open parenthesis is read as the
 # two lines joined, and only what the join adds is kept, at the string's line.
 _BARE_NAME_LINE = re.compile(r"""^\s*(["'])[A-Za-z0-9_.-]{2,32}\1\s*(?:,|\)+\s*;?)\s*$""")
+# W14: the same where the line above ends in the function's name and this one opens the bracket. Not in a
+# language that ends the statement at the line's end.
+_BARE_CALL_LINE = re.compile(r"""^\s*\(\s*(["'])[A-Za-z0-9_.-]{2,32}\1\s*[,)]""")
+_NAME_ENDS = re.compile(r"[A-Za-z0-9_]$")
+_CALLS_OVER_LINES = _C_LIKE | _JS | {".php"}
 
 
 def _split_call_names(path: Path, rel_path: str, lines: list[str],
                       findings: list[dict[str, Any]], cipher_exclusions: bool) -> list[dict[str, Any]]:
     added: list[dict[str, Any]] = []
+    over = pathname.suffix(rel_path).lower() in _CALLS_OVER_LINES
     for index in range(1, len(lines)):
         line, above = lines[index], lines[index - 1]
-        if not above.rstrip().endswith("(") or not _BARE_NAME_LINE.match(line):
+        if not (above.rstrip().endswith("(") and _BARE_NAME_LINE.match(line)
+                or over and _BARE_CALL_LINE.match(line) and _NAME_ENDS.search(above.rstrip())):
             continue
         here = {f["algorithm"] for f in findings if f["line"] in (index, index + 1)}
         joined = scan_source_file(path, rel_path, [above.rstrip() + line.strip()],

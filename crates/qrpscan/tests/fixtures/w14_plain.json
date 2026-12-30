@@ -57,6 +57,10 @@
   "twins/7/own_module/a.js": "import { generateKeyPairSync as gen } from './people';\nconst a = gen('rsa');\n",
   "twins/7/random/a.js": "import { randomBytes as gen } from 'crypto';\nexport const f = () => gen('rsa');\n",
   "twins/7/shadow_verify/a.js": "import { createVerify as check } from 'crypto';\nexport function f(check) {\n  return check('RSA-SHA1');\n}\n",
+  "twins/8/c_prototype/a.c": "int RSA_generate_key_ex\n    (RSA *rsa, int bits, BIGNUM *e, BN_GENCB *cb);\n",
+  "twins/8/go_field/a.go": "package a\n\nimport \"example.com/shop/rsa\"\n\nfunc f() {\n\trsa.\n\t\tDescribe(\"RSA\")\n}\n",
+  "twins/8/go_text/a.go": "package a\n\nfunc f(s Shop) {\n\ts.rsa.\n\t\tPrint(\"a\")\n}\n",
+  "twins/8/java_text/A.java": "class A {\n  void f() {\n    label.setText\n        (\"RSA\");\n  }\n}\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -176,7 +180,16 @@
   "uses/7/imp_verify/a.js": "import { createVerify as check } from 'crypto';\nexport function f(m, s, k) {\n  return check('RSA-SHA1').update(m).verify(k, s);\n}\n",
   "uses/7/ns_other/a.js": "import * as nc from 'node:crypto';\nconst { privateKey } = nc.generateKeyPairSync('rsa', { modulusLength: 2048 });\n",
   "uses/7/req_hash/a.js": "const { createHash: h } = require('node:crypto');\nmodule.exports = (m) => h('md5').update(m).digest('hex');\n",
-  "uses/7/req_sign/a.js": "const { createSign: sign } = require('crypto');\nconst s = sign('RSA-SHA256').update(m).sign(key);\n"
+  "uses/7/req_sign/a.js": "const { createSign: sign } = require('crypto');\nconst s = sign('RSA-SHA256').update(m).sign(key);\n",
+  "uses/8/c_two/a.c": "#include <openssl/rsa.h>\nvoid f(void) {\n  RSA_generate_key_ex\n    (rsa, 2048, e, NULL);\n}\n",
+  "uses/8/cs_two/A.cs": "using System.Security.Cryptography;\nclass A {\n  void F() {\n    var r = RSA.Create\n      (2048);\n  }\n}\n",
+  "uses/8/go_ecdsa/a.go": "package a\n\nimport \"crypto/ecdsa\"\n\nfunc f() {\n\tr, s, err := ecdsa.\n\t\tSign(rand.Reader, k, h)\n\t_, _, _ = r, s, err\n}\n",
+  "uses/8/go_ed/a.go": "package a\n\nimport \"crypto/ed25519\"\n\nfunc f() {\n\tp, k, err := ed25519.\n\t\tGenerateKey(nil)\n\t_, _, _ = p, k, err\n}\n",
+  "uses/8/go_gen/a.go": "package a\n\nimport \"crypto/rsa\"\n\nfunc f() {\n\tk, err := rsa.\n\t\tGenerateKey(rand.Reader, 2048)\n\t_, _ = k, err\n}\n",
+  "uses/8/go_md5/a.go": "package a\n\nimport \"crypto/md5\"\n\nfunc f(b []byte) [16]byte {\n\treturn md5.\n\t\tSum(b)\n}\n",
+  "uses/8/java_two/A.java": "class A {\n  void f() throws Exception {\n    KeyPairGenerator g = KeyPairGenerator.getInstance\n        (\"RSA\");\n  }\n}\n",
+  "uses/8/js_two/a.js": "const crypto = require('crypto');\nconst p = crypto\n  .generateKeyPairSync\n  ('rsa', { modulusLength: 2048 });\n",
+  "uses/8/php_two/a.php": "<?php\n$h = hash\n  ('md5', $m);\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -749,6 +762,27 @@
     "argument"
    ]
   ],
+  "twins/8/c_prototype/a.c": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "type"
+   ]
+  ],
+  "twins/8/go_field/a.go": [],
+  "twins/8/go_text/a.go": [],
+  "twins/8/java_text/A.java": [],
   "uses/1/authlib/a.py": [
    [
     4,
@@ -2155,6 +2189,128 @@
     "undetermined",
     "use",
     "operation"
+   ]
+  ],
+  "uses/8/c_two/a.c": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/cs_two/A.cs": [
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/go_ecdsa/a.go": [
+   [
+    6,
+    "ECDSA",
+    null,
+    "undetermined",
+    "not_established",
+    "passed_on"
+   ],
+   [
+    7,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/go_ed/a.go": [
+   [
+    6,
+    "Ed25519",
+    null,
+    null,
+    "not_established",
+    "passed_on"
+   ],
+   [
+    7,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/go_gen/a.go": [
+   [
+    7,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/go_md5/a.go": [
+   [
+    3,
+    "MD5",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    6,
+    "MD5",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/java_two/A.java": [
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/8/js_two/a.js": [
+   [
+    4,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/8/php_two/a.php": [
+   [
+    3,
+    "MD5",
+    null,
+    null,
+    "use",
+    "argument_of_an_operation"
    ]
   ]
  }

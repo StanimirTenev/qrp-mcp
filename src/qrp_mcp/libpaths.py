@@ -696,7 +696,7 @@ class Reader:
                 end = close
                 continue
             if b[i:i + 1] == "(":
-                if self.f.line_of(i) != self.f.line_of(end) and self.lang != "rs":
+                if self.f.line_of(i) != self.f.line_of(end) and self.lang not in ("rs", "js"):   # no `;` is put before a `(`
                     break
                 if calls is not None:
                     calls.append(Operation(last, i, value))

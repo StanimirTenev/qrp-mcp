@@ -150,6 +150,16 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "imp_verify": ("a.js", "import { createVerify as check } from 'crypto';\nexport function f(m, s, k) {\n  return check('RSA-SHA1').update(m).verify(k, s);\n}\n", "return check(", "RSA"),
     "imp_enc": ("a.js", "import { publicEncrypt as wrap } from 'crypto';\nexport const f = (k, m) => wrap(k, m);\n", "=> wrap(", "RSA"),
     "ns_other": ("a.js", "import * as nc from 'node:crypto';\nconst { privateKey } = nc.generateKeyPairSync('rsa', { modulusLength: 2048 });\n", "nc.gen", "RSA"),
+}, 8: {
+    "go_gen": ("a.go", 'package a\n\nimport "crypto/rsa"\n\nfunc f() {\n\tk, err := rsa.\n\t\tGenerateKey(rand.Reader, 2048)\n\t_, _ = k, err\n}\n', "GenerateKey", "RSA"),
+    "go_ecdsa": ("a.go", 'package a\n\nimport "crypto/ecdsa"\n\nfunc f() {\n\tr, s, err := ecdsa.\n\t\tSign(rand.Reader, k, h)\n\t_, _, _ = r, s, err\n}\n', "Sign(", "ECDSA"),
+    "go_md5": ("a.go", 'package a\n\nimport "crypto/md5"\n\nfunc f(b []byte) [16]byte {\n\treturn md5.\n\t\tSum(b)\n}\n', "return md5", "MD5"),
+    "go_ed": ("a.go", 'package a\n\nimport "crypto/ed25519"\n\nfunc f() {\n\tp, k, err := ed25519.\n\t\tGenerateKey(nil)\n\t_, _, _ = p, k, err\n}\n', "GenerateKey", "Ed25519"),
+    "c_two": ("a.c", "#include <openssl/rsa.h>\nvoid f(void) {\n  RSA_generate_key_ex\n    (rsa, 2048, e, NULL);\n}\n", "RSA_generate_key_ex", "RSA"),
+    "java_two": ("A.java", 'class A {\n  void f() throws Exception {\n    KeyPairGenerator g = KeyPairGenerator.getInstance\n        ("RSA");\n  }\n}\n', '("RSA")', "RSA"),
+    "js_two": ("a.js", "const crypto = require('crypto');\nconst p = crypto\n  .generateKeyPairSync\n  ('rsa', { modulusLength: 2048 });\n", "('rsa'", "RSA"),
+    "cs_two": ("A.cs", "using System.Security.Cryptography;\nclass A {\n  void F() {\n    var r = RSA.Create\n      (2048);\n  }\n}\n", "RSA.Create", "RSA"),
+    "php_two": ("a.php", "<?php\n$h = hash\n  ('md5', $m);\n", "('md5'", "MD5"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -216,6 +226,11 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "shadow_verify": ("a.js", "import { createVerify as check } from 'crypto';\nexport function f(check) {\n  return check('RSA-SHA1');\n}\n", "return check", "RSA"),
     "method": ("a.js", "import { createSign as sign } from 'crypto';\nexport const f = (doc) => doc.sign('RSA-SHA256');\n", "doc.sign", "RSA"),
     "random": ("a.js", "import { randomBytes as gen } from 'crypto';\nexport const f = () => gen('rsa');\n", "gen('", "RSA"),
+}, 8: {
+    "go_field": ("a.go", 'package a\n\nimport "example.com/shop/rsa"\n\nfunc f() {\n\trsa.\n\t\tDescribe("RSA")\n}\n', "Describe", "RSA"),
+    "go_text": ("a.go", 'package a\n\nfunc f(s Shop) {\n\ts.rsa.\n\t\tPrint("a")\n}\n', "Print", "RSA"),
+    "java_text": ("A.java", 'class A {\n  void f() {\n    label.setText\n        ("RSA");\n  }\n}\n', '("RSA")', "RSA"),
+    "c_prototype": ("a.c", "int RSA_generate_key_ex\n    (RSA *rsa, int bits, BIGNUM *e, BN_GENCB *cb);\n", "RSA_generate_key_ex", "RSA"),
 }}
 
 
