@@ -702,7 +702,7 @@ source = { directory = "core" }
 
 [[package]]
 name = "qrpscan"
-version = "0.62.0"
+version = "0.63.0"
 source = { directory = "crates/qrpscan-py" }
 
 [[package]]
