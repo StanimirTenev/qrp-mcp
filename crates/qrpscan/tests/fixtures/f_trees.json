@@ -6320,6 +6320,352 @@
    "random": []
   }
  },
+ "twins/an_sdk_error.ts": {
+  "files": {
+   "a.ts": "import { NotFoundError } from '@stellar/stellar-sdk';\nthrow new NotFoundError('x');\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/an_sdk_type.ts": {
+  "files": {
+   "a.ts": "import type { HorizonApi } from '@stellar/stellar-sdk/lib/esm/horizon/horizon_api';\nexport type A = HorizonApi.Root;\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/an_sdk_server.ts": {
+  "files": {
+   "a.ts": "import { Horizon } from '@stellar/stellar-sdk';\nexport const s = new Horizon.Server(url);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {},
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/an_sdk_key_that_signs.ts": {
+  "files": {
+   "a.ts": "import { Keypair } from '@stellar/stellar-sdk';\nexport function f(s, d) {\n  const k = Keypair.fromSecret(s);\n  return k.sign(d);\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "Ed25519"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Ed25519",
+     {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.ts",
+      3,
+      "Ed25519",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "a.ts",
+      4,
+      "Ed25519",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/a_library_of_one_algorithm.ts": {
+  "files": {
+   "a.ts": "import nacl from 'tweetnacl';\nregister(nacl);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "Ed25519 is named at a.ts:1, and no row settles that it is used"
+     ]
+    },
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "Ed25519"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "Ed25519"
+      ],
+      "because": [
+       "Ed25519 is named at a.ts:1, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Ed25519",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.ts",
+      1,
+      "Ed25519",
+      "import",
+      null,
+      "not_established",
+      "consumer_not_seen"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/another_of_one_algorithm.ts": {
+  "files": {
+   "a.ts": "import * as ed from '@noble/ed25519';\nregister(ed);\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "Ed25519 is named at a.ts:1, and no row settles that it is used"
+     ]
+    },
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "Ed25519"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "Ed25519"
+      ],
+      "because": [
+       "Ed25519 is named at a.ts:1, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Ed25519",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.ts",
+      1,
+      "Ed25519",
+      "import",
+      null,
+      "not_established",
+      "consumer_not_seen"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
  "uses/a_listener.tf": {
   "files": {
    "main.tf": "resource \"aws_lb_listener\" \"a\" {\n  port     = 443\n  protocol = \"HTTPS\"\n  certificate_arn = aws_acm_certificate.site.arn\n}\n"
