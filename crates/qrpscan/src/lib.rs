@@ -132,3 +132,5 @@ pub mod walk;
 pub mod versionrole;
 #[cfg(test)]
 mod tests063e_1074;
+#[cfg(test)]
+mod tests063e_long_line;

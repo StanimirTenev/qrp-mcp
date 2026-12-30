@@ -236,11 +236,12 @@ fn first_string(line: &str, code: &str, end: usize) -> Option<String> {
     Some(chars_slice(line, s, e).to_string())
 }
 
-/// One generator call: (line, line text, column in characters, api, class, extra fields).
-type Hit = (usize, String, usize, String, String, Map<String, Value>);
+/// One generator call: (line, its excerpt, column in characters, api, class, extra fields).
+pub(crate) type Hit = (usize, String, usize, String, String, Map<String, Value>);
 
 fn hit(n: usize, line: &str, code: &str, byte: usize, api: &str, cls: &str, extra: Map<String, Value>) -> Hit {
-    (n, line.to_string(), ci(code, byte), api.to_string(), cls.to_string(), extra)
+    // The excerpt, not the line: a copy of the line for each call on it took 3.3 GB for 20,000 calls.
+    (n, crate::text::take_chars(py_strip(line), 200), ci(code, byte), api.to_string(), cls.to_string(), extra)
 }
 
 fn extra(pairs: &[(&str, Value)]) -> Map<String, Value> {
@@ -540,7 +541,7 @@ fn dotnet(text: &str) -> Vec<Hit> {
     out
 }
 
-fn php(text: &str) -> Vec<Hit> {
+pub(crate) fn php(text: &str) -> Vec<Hit> {
     let mut out = vec![];
     for (n, line, code) in code_lines(text, "PHP") {
         for c in rx("_PHP_CALL").captures_iter(code.as_str()).filter_map(Result::ok) {
@@ -648,7 +649,7 @@ fn file_rows(rel: &String, root: &Path) -> FileRows {
             for (k, v) in e {
                 row.insert(k, v);
             }
-            row.insert("excerpt".into(), json!(crate::text::take_chars(py_strip(&line), 200)));
+            row.insert("excerpt".into(), json!(line));
             row.insert("in_test_code".into(), json!(in_test));
             calls.push(Call { row, column, code: code_map.get(&n).map(|s| s.to_string()).unwrap_or_default() });
         }
