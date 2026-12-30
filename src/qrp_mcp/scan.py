@@ -158,7 +158,10 @@ def _kept_lines(repo_path: Path) -> Callable[[str], list[str] | None]:
     def lines_of(rel: str) -> list[str] | None:
         nonlocal size
         if rel not in kept:
-            lines = detectors._read_lines(repo_path / rel)
+            try:
+                lines = detectors._read_lines(repo_path / rel)
+            except Exception:       # a file that could not be decoded: named by the reading, and no reason to stop here
+                lines = None
             size += sum(map(len, lines or ()))
             if size > _KEPT_BYTES:
                 kept.clear()
