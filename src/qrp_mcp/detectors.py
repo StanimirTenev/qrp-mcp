@@ -22,7 +22,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
+from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
                linegate, mqsc, oids, oldtls, openpgp, opcua, plist, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
@@ -1464,6 +1464,16 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"(?<![A-Za-z0-9-])ecc-gost(?:12)?(?![A-Za-z0-9-])", re.IGNORECASE)),
     ("DES", "DES named as an SSH cipher", re.compile(
         r"(?<![A-Za-z0-9])des-cbc(?:@ssh\.com)?(?![A-Za-z0-9-])", re.IGNORECASE)),
+    # S4 (0.63.0): `openssl enc -CIPHER` and `openssl CIPHER`, the names of openssl-enc(1), SUPPORTED
+    # CIPHERS (docs.openssl.org/3.5/man1/openssl-enc), of the families read here; in a shell line or
+    # the list of a program's arguments.
+    *[(family, f"{family} chosen for openssl enc", re.compile(
+        rf"\bopenssl(?:\.exe)?[\"'\s,]+(?:enc[\"'\s,](?:[^\n|;&]*?[\"'\s,])?-)?(?:{names})(?![\w-])"))
+      for family, names in (("DES", "des(?:-(?:cbc|cfb|ofb|ecb))?"),
+                            ("3DES", "des3|des-ede3?(?:-(?:cbc|cfb|ofb))?"),
+                            ("RC2", "rc2(?:-(?:cbc|cfb|ecb|ofb|64-cbc|40-cbc))?"),
+                            ("RC4", "rc4(?:-(?:64|40))?"),
+                            ("AES-ECB", "aes-(?:128|192|256)-ecb"))],
     ("MD5", "MD5 named as an SSH MAC", re.compile(
         r"(?<![A-Za-z0-9-])hmac-md5(?:-96)?(?:-etm@openssh\.com)?(?![A-Za-z0-9-])")),
     # strongSwan proposals (swanctl.conf `proposals`, ipsec.conf `ike`/`esp`/`ah`): the
@@ -2839,7 +2849,14 @@ _KEY_SIZE = re.compile(
     # `new RSACng(3072)`; PowerShell `New-SelfSignedCertificate ... -KeyLength 1024`.
     # And RSAOpenSsl(int), and the (int dwKeySize, CspParameters) overload (learn.microsoft.com,
     # RSAOpenSsl and RSACryptoServiceProvider constructors; closure keysize/NET).
-    r"\bRSA\.Create\(\s*(\d{3,5})\s*\)|\b(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)\(\s*(\d{3,5})\s*[,)]|"
+    # S4 (0.63.0): PowerShell's `[...RSA]::Create(1024)`, `[...RSACng]::new(1024)` and New-Object
+    # with the constructor's argument.
+    r"\bRSA(?:\.|\]::)Create\(\s*(\d{3,5})\s*\)|"
+    r"\b(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)(?:\]::new)?\(\s*(\d{3,5})\s*[,)]|"
+    r"\bNew-Object\s+(?:-TypeName\s+)?[\"']?[\w.]*(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)[\"']?\s+"
+    r"(?:-ArgumentList\s+|-Args\s+)?(?:@?\(\s*)?(\d{3,5})\b|"
+    # S4: python-rsa (stuvel.eu, usage: `rsa.newkeys(512)`; reference: `newkeys(nbits, ...)`).
+    r"(?<![\w.])rsa\.newkeys\(\s*(?:nbits\s*=\s*)?(\d{3,5})\b|"
     r"\bNew-SelfSignedCertificate\b[^\n]*?\s-KeyLength\s+(\d{3,5})\b|"
     # Row 373: CryptGenKey's dwFlags, "the key size ... is set with the upper 16 bits": written
     # as `(1024 << 16) | ...` or by the RSA1024BIT_KEY constant (Learn, CryptGenKey). The hex
@@ -2853,7 +2870,10 @@ _KEY_SIZE_GENERIC = re.compile(
     r"key_size\s*=\s*(\d{3,5})|(?<![A-Za-z])bits\s*=\s*(\d{3,5})|(?:\.|\b)initialize\(\s*(\d{3,5})\b|"
     r"\b(?:DSA|DH)\.(?:new|generate)\(\s*(\d{3,5})\b|\bcreateDiffieHellman\(\s*(\d{3,5})\b|"
     r"set_dsa_paramgen_bits\([^,]*,\s*(\d{3,5})\b|set_dh_paramgen_prime_len\([^,]*,\s*(\d{3,5})\b|"
-    r"\bDSA\.Create\(\s*(\d{3,5})\s*\)|\b(?:DSACryptoServiceProvider|DSACng)\(\s*(\d{3,5})\s*[,)]|"
+    r"\bDSA(?:\.|\]::)Create\(\s*(\d{3,5})\s*\)|"
+    r"\b(?:DSACryptoServiceProvider|DSACng)(?:\]::new)?\(\s*(\d{3,5})\s*[,)]|"
+    r"\bNew-Object\s+(?:-TypeName\s+)?[\"']?[\w.]*(?:DSACryptoServiceProvider|DSACng)[\"']?\s+"
+    r"(?:-ArgumentList\s+|-Args\s+)?(?:@?\(\s*)?(\d{3,5})\b|"
     # CryptGenKey's upper 16 bits for a Diffie-Hellman ALG_ID, as for RSA above (stage 3b).
     r"\bCryptGenKey\s*\([^,]*,\s*CALG_DH_(?:EPHEM|SF)\s*,\s*\(?\s*(\d{3,5})\s*<<\s*16\b|"
     # keysize/C, keysize/Java closure (zatv-a; row 400): OpenSSL DSA/DH_generate_parameters_ex
@@ -2892,6 +2912,38 @@ def _spki_rsa_bits(body: str) -> int | None:
     return key.key_size if isinstance(key, rsa.RSAPublicKey) else None
 
 
+# S4 (0.63.0): a size written `1 << 10`, `0x400` or `2 * 1024`. One operator, whole numbers, nothing
+# more of the sum beside it; read as its value only where a key can have it.
+_WRITTEN_NUMBER = re.compile(r"(0[xX][0-9A-Fa-f]{1,4}|[0-9]{1,5})(?:([ \t]*<<[ \t]*[0-9]{1,2})(?![0-9])|((?:[ \t]*\*[ \t]*[0-9]{1,5})+))?")
+
+
+def fold_sizes(line: str, every: bool = False) -> str:
+    """The line with each such number as its decimal value; `every`: whatever the value is."""
+    if "<<" not in line and "*" not in line and "0x" not in line and "0X" not in line:
+        return line
+    out, last = [], 0
+    for m in _WRITTEN_NUMBER.finditer(line):
+        first, shifted, times = m.groups()
+        hexadecimal = first[:2] in ("0x", "0X")
+        if not (hexadecimal or shifted or times):
+            continue
+        value = int(first, 16) if hexadecimal else int(first)
+        if shifted:
+            value <<= int(shifted.strip(" \t<"))
+        for factor in times.split("*")[1:] if times else ():
+            value *= int(factor)
+        before, after = line[:m.start()].rstrip(" \t"), line[m.end():].lstrip(" \t")
+        if (not every and value not in registry._SIZES or value > 1 << 40
+                or m.start() and (line[m.start() - 1].isalnum() or line[m.start() - 1] in "_.$")
+                or line[m.end():m.end() + 1].isalnum() or line[m.end():m.end() + 1] in ("_", ".")
+                or before.endswith(("*", "/", "%", "+", "-", "<<", ">>", "&", "|", "^", "**"))
+                or after.startswith(("*", "/", "%", "+", "-", "<<", ">>")) and not after.startswith(("//", "/*"))):
+            continue
+        out += [line[last:m.start()], str(value)]
+        last = m.end()
+    return "".join(out) + line[last:]
+
+
 def key_size_on_line(line: str, family: str = "RSA") -> int | None:
     """The key size named on this line, if any: RSA (where a size below the minimum is itself
     the finding), DSA and DH. Only a modulus size a key can have (registry._SIZES):
@@ -2922,6 +2974,7 @@ def key_size_on_line(line: str, family: str = "RSA") -> int | None:
     # S2 (0.63.0): two calls on one line are as weak as the smaller key; the first one named
     # must not hide the other.
     sizes = []
+    line = fold_sizes(line)
     for m in (_KEY_SIZE if family == "RSA" else _KEY_SIZE_GENERIC).finditer(line):
         if family == "RSA" and _digest_in_a_name(m, line):
             continue
@@ -5470,6 +5523,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = filecalls.calls(findings, lines, rel_path, ext, in_test_code)  # S4 (0.63.0)
     findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.digests(findings, lines, rel_path, ext, in_test_code)  # row 1056
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
@@ -6446,7 +6500,7 @@ _KEY_SIZE_PROPERTY = re.compile(r"\b([A-Za-z_]\w*)\.KeySize\s*=\s*(\d{3,5})\s*;"
 
 def _dotnet_key_size_property(findings: list[dict[str, Any]], lines: list[str]) -> None:
     for index, line in enumerate(lines):
-        m = _KEY_SIZE_PROPERTY.search(line) if "KeySize" in line else None
+        m = _KEY_SIZE_PROPERTY.search(fold_sizes(line)) if "KeySize" in line else None
         if not m or int(m.group(2)) not in registry._SIZES:
             continue
         assigned = re.compile(rf"\b{re.escape(m.group(1))}\s*=(?!=)")
@@ -6477,7 +6531,7 @@ def size_constants(lines: list[str]) -> dict[str, int]:
     (a method's `int bits` parameter)."""
     found: dict[str, list[int]] = {}
     for line in lines:
-        m = _SIZE_CONSTANT.search(line) if ("=" in line or "define" in line) else None
+        m = _SIZE_CONSTANT.search(fold_sizes(line)) if ("=" in line or "define" in line) else None
         if m:
             name, value = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
             found.setdefault(name, []).append(int(value))
@@ -6564,7 +6618,7 @@ def _jca_initialised_later(findings: list[dict[str, Any]], lines: list[str]) -> 
             text = lines[i][m.end():] if i == start else lines[i]
             if i > start and again.search(text):
                 break
-            calls += [c.group(1) for c in call.finditer(text)]
+            calls += [c.group(1) for c in call.finditer(fold_sizes(text))]
         if len(calls) != 1:
             continue
         if constants is None:
@@ -6900,6 +6954,8 @@ _PY_KEYGEN_CALLS = (
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
     (r"\.generate_key(?=\s*\((?:[^)]*?)\bTYPE_DSA\b)", "DSA", "bits", 1, None, None,
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
+    (r"(?<![\w.])(?:rsa\.)?newkeys", "RSA", "nbits", 0, None, None, "python-rsa rsa.newkeys",
+     r"(?m)^[ \t]*(?:import[ \t]+rsa\b|from[ \t]+rsa[ \t]+import\b)"),
     (r"\bRSA\.gen_key", "RSA", "bits", 0, None, None, "M2Crypto RSA.gen_key", r"\bM2Crypto\b"),
     (r"\bDSA\.gen_params", "DSA", "bits", 0, None, None, "M2Crypto DSA.gen_params", r"\bM2Crypto\b"),
     (r"\bDH\.gen_params", "DH", "plen", 0, None, None, "M2Crypto DH.gen_params", r"\bM2Crypto\b"),
@@ -7387,7 +7443,7 @@ def _python_key_generation(findings: list[dict[str, Any]], lines: list[str],
     if not rel_path.endswith(".py"):
         return findings
     text = "\n".join(lines)
-    if not re.search(r"generate|gen_key|gen_params|derive_private_key", text):
+    if not re.search(r"generate|gen_key|gen_params|derive_private_key|newkeys", text):
         return findings
     # Names the file assigns, each with the one value every assignment gives it.
     assigned: dict[str, str | None] = {}
@@ -7442,7 +7498,7 @@ def _python_key_generation(findings: list[dict[str, Any]], lines: list[str],
                 continue
             size = curve = None
             if size_kw:
-                value = resolve(_py_argument(args, size_kw, size_pos))
+                value = fold_sizes(resolve(_py_argument(args, size_kw, size_pos)) or "")
                 if value and value.isdecimal() and len(value) < 10 and (int(value) in registry._SIZES
                                                   or family in ("EC", "ECDSA")):
                     size = int(value)

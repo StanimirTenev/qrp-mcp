@@ -429,7 +429,7 @@ const CHOSEN_BY: &[&str] = &["attribute", "attributes", "curve", "curves", "sche
 const LOOKUPS: &[&str] = &["by", "create", "find", "for", "from", "get", "lookup", "new", "of", "parse", "try", "value"];
 const NUMBERED: &[&str] = &["message", "msg", "packet"];
 const CHECKS: &[&str] = &["check", "ensure", "valid", "validate"];
-const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "prove", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
+const OPERATES: &[&str] = &["newkeys", "accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "prove", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
 const BEGINS: &[&str] = &["create", "decode", "decrypt", "derive", "encrypt", "from", "gen", "generate", "import", "keygen", "load", "make", "new", "parse", "read", "sign", "unmarshal", "verify"];
 const TEXT_TYPES: &[&str] = &["array", "bigint", "buffer", "bytes", "encoding", "integer", "list", "path", "set", "string", "stringbuilder", "uint8array", "utf8", "vec"];
 const TEXT_NAME: &[&str] = &["banner", "context", "desc", "description", "domain", "header", "help", "info", "label", "magic", "message", "msg", "name", "prefix", "suffix", "title", "usage"];
@@ -2271,6 +2271,34 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
     ("not_established", "unknown_function")
 }
 
+/// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
+fn calls_dotnet(line: &str, family: &str) -> bool {
+    let (low, b) = (line.to_lowercase(), line.as_bytes());
+    if let Some(made) = low.find("new-object ").filter(|_| !family.is_empty()) {
+        let start = low.trim_start_matches([' ', '\t']);
+        if !start.starts_with("write-") && !start.starts_with("echo ") && hits(line, &low, made, line.len(), family).iter().any(|h| *h >= 0) {
+            return true; // New-Object Namespace.Type 1024
+        }
+    }
+    let mut from = 0;
+    while let Some(at) = line.get(from..).and_then(|t| t.find("]::")).map(|i| i + from) {
+        let mut end = at + 3;
+        while end < b.len() && wordy(b[end]) {
+            end += 1;
+        }
+        if end > at + 3 && b.get(end) == Some(&b'(') && !family.is_empty() {
+            if let Some(start) = line[..at].rfind('[') {
+                let close = line[end..].find(')').map_or(line.len(), |i| i + end);
+                if hits(line, &low, start, close, family).iter().any(|h| *h >= 0) {
+                    return true;
+                }
+            }
+        }
+        from = end;
+    }
+    false
+}
+
 /// A row of a file that is no source code: a setting, a command, a list of files.
 fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Said {
     let low = line.to_lowercase();
@@ -2297,6 +2325,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     }
     if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
         return ("mention", "build");
+    }
+    if matches!(ext, ".ps1" | ".psm1") && calls_dotnet(line, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+        return ("use", "command");
     }
     if is_in(SCRIPT, ext) {
         if line.contains(" == ") || line.contains(" = ") && line.contains('[') || low.starts_with("case ") || (low.ends_with(')') || low.ends_with(";;")) && !low.contains('(') || low.contains("-eq ") {
@@ -2375,6 +2406,10 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
     let Some(line) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else {
         return plain(("not_established", "not_settled"));
     };
+    // S4 (0.63.0): proven by its import.
+    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED)) {
+        return plain(("use", "operation"));
+    }
     let Some(p) = p else { return plain(of_setting(path, ext, &lines[line - 1], row)) };
     let (start, end) = p.f.span(line - 1);
     let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");

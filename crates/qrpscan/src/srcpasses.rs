@@ -630,7 +630,8 @@ pub fn dotnet_key_size_property(findings: &mut [Finding], lines: &[String]) {
         if !line.contains("KeySize") {
             continue;
         }
-        let Some(m) = caps(prop, line) else { continue };
+        let line = crate::sizes::fold_sizes(line, false);
+        let Some(m) = caps(prop, &line) else { continue };
         let size: i64 = m[2].parse().unwrap();
         if !crate::sizes::is_size(size) {
             continue;

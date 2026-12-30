@@ -64,6 +64,63 @@ STEPS["s2"] = {
 }
 
 
+# ---- S4: operations of the languages the pattern table did not know, and sizes written as a sum ----
+_SHA1, _MD5 = "sym SHA1", "sym MD5"
+STEPS["s4"] = {
+    "perl_digest": _one("a.pl", "use Digest::SHA qw(sha1_hex sha256_hex);\nuse Digest::SHA1;\nuse Digest::MD5;\nuse Digest;\nmy $a = sha1_hex($x);\n"
+                        "my $c = Digest::SHA1->new;\nmy $d = Digest::MD5->new;\nmy $e = Digest::MD5::md5_hex($x);\nmy $f = Digest::SHA->new(1);\n"
+                        'my $g = Digest->new("MD5");\nmy $h = Digest::SHA->new("sha256");\n',
+                        (5, "SHA1", USE), (6, "SHA1", USE), (7, "MD5", USE), (8, "MD5", USE), (9, "SHA1", USE), (10, "MD5", USE),
+                        (5, _SHA1, {}), (6, _SHA1, {}), (7, _MD5, {}), (8, _MD5, {}), (9, _SHA1, {}), (10, _MD5, {}), (11, "sym SHA-256", {}),
+                        never=((1, "SHA1"), (2, "SHA1"), (3, "MD5"), (11, "SHA1"))),
+    "perl_import_over_lines": _one("a.pm", "use Digest::MD5 qw(\n    md5\n    md5_hex\n);\nsub sum { return md5_hex shift }\n", never=((2, "MD5"), (3, "MD5"))),
+    "perl_openssl_rsa": _one("a.pl", "use Crypt::OpenSSL::RSA;\nmy $rsa = Crypt::OpenSSL::RSA->generate_key(1024);\n"
+                             "my $pub = Crypt::OpenSSL::RSA->new_public_key($s);\nmy $t = $rsa->sign($m);\n$rsa->use_sha1_hash();\n$rsa->use_md5_hash();\n",
+                             (2, "RSA", _size(1024)), (3, "RSA", USE), (4, "RSA", USE), (5, "SHA1", USE), (6, "MD5", USE)),
+    "perl_cryptx": _one("a.pl", "use Crypt::PK::RSA;\nuse Crypt::PK::DSA;\nuse Crypt::PK::DH;\nuse Crypt::PK::ECC;\nmy $pk = Crypt::PK::RSA->new();\n"
+                        "$pk->generate_key(128, 65537);\nmy $d = Crypt::PK::DSA->new();\n$d->generate_key(20, 128);\nmy $h = Crypt::PK::DH->new();\n"
+                        "$h->generate_key(128);\nmy $e = Crypt::PK::ECC->new();\n$e->generate_key('secp256r1');\n",
+                        (6, "RSA", _size(1024)), (8, "DSA", _size(1024)), (10, "DH", _size(1024)), (12, "EC", USE)),
+    "swift_cryptokit": _one("a.swift", "import CryptoKit\nlet a = Insecure.MD5.hash(data: d)\nlet b = Insecure.SHA1.hash(data: d)\nvar h = Insecure.MD5()\n"
+                            "let c = SHA256.hash(data: d)\nlet m = HMAC<Insecure.SHA1>.authenticationCode(for: d, using: k)\nlet e = SHA512()\n",
+                            (2, "MD5", USE), (3, "SHA1", USE), (4, "MD5", USE), (6, "SHA1", USE), (2, _MD5, {}), (3, _SHA1, {}), (5, "sym SHA-256", {}),
+                            (6, "sym HMAC", {}), (7, "sym SHA-512", {})),
+    "powershell_create": _one("a.ps1", "$r = [System.Security.Cryptography.RSA]::Create(1024)\n$m = [System.Security.Cryptography.MD5]::Create()\n"
+                              "$c = New-Object System.Security.Cryptography.RSACryptoServiceProvider(1024)\n$d = [Security.Cryptography.RSA]::Create(2048)\n"
+                              "$h = [System.Security.Cryptography.SHA1]::HashData($b)\n$t = [System.Security.Cryptography.TripleDES]::Create()\n"
+                              "$g = [System.Security.Cryptography.DSA]::Create(1024)\n"
+                              "$n = New-Object -TypeName System.Security.Cryptography.RSACryptoServiceProvider -ArgumentList 1024\n"
+                              "Write-Host 'New-Object RSA'\n",
+                              (8, "RSA", _size(1024)), (1, "RSA", _size(1024)), (2, "MD5", USE), (3, "RSA", _size(1024)), (4, "RSA", _size(2048)), (5, "SHA1", USE), (6, "3DES", USE),
+                              (7, "DSA", _size(1024))),
+    "openssl_enc": _one("a.sh", "openssl enc -des3 -in a -out b\nopenssl enc -des-ede3-cbc -in a -out b\nopenssl enc -des-cbc -in a -out b\n"
+                        "openssl enc -d -des -in a -out b\nopenssl des3 -in a -out b\nopenssl enc -rc2-cbc -in a\nopenssl enc -aes-256-cbc -in a\n"
+                        "openssl enc -aes-128-ecb -in a\nopenssl enc -rc4 -in a\nopenssl enc -e -salt -desx3 -in a\n",
+                        (1, "3DES", USE), (2, "3DES", USE), (3, "DES", USE), (4, "DES", USE), (5, "3DES", USE), (6, "RC2", USE), (8, "AES-ECB", USE), (9, "RC4", USE),
+                        never=((7, "AES-ECB"), (7, "DES"), (10, "3DES"), (10, "DES"))),
+    "python_rsa": _one("a.py", "import rsa\n(pub, priv) = rsa.newkeys(512)\n(pub, priv) = rsa.newkeys(nbits=1024)\nrsa.sign(m, priv, 'SHA-1')\nrsa.encrypt(m, pub)\n",
+                       (2, "RSA", _size(512)), (3, "RSA", _size(1024)), (4, "RSA", USE), (5, "RSA", USE)),
+    "sizes_python": _one("a.py", "from Crypto.PublicKey import RSA\na = RSA.generate(1 << 10)\nb = RSA.generate(0x400)\nB = 2 * 1024\nc = RSA.generate(B)\n",
+                         (2, "RSA", _size(1024)), (3, "RSA", _size(1024)), (5, "RSA", _size(2048))),
+    "sizes_go": _one("a.go", 'package a\nimport "crypto/rsa"\nconst bits = 1 << 10\nfunc f() {\n\tk, _ := rsa.GenerateKey(rand.Reader, 1<<10)\n'
+                     "\tj, _ := rsa.GenerateKey(rand.Reader, bits)\n\tl, _ := rsa.GenerateKey(rand.Reader, 0x400)\n}\n",
+                     (5, "RSA", _size(1024)), (6, "RSA", _size(1024)), (7, "RSA", _size(1024))),
+    "sizes_java": _one("A.java", 'import java.security.*;\nclass A { void f() {\n  KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");\n'
+                       "  g.initialize(2 * 512);\n}}\n", (3, "RSA", _size(1024))),
+    "sizes_c": _one("a.c", "#define BITS (1 << 10)\nvoid f() {\n  RSA_generate_key_ex(r, 0x400, e, 0);\n  RSA_generate_key_ex(r, BITS, e, 0);\n"
+                    "  RSA_generate_key_ex(r, 2 * 512, e, 0);\n}\n", (3, "RSA", _size(1024)), (4, "RSA", _size(1024)), (5, "RSA", _size(1024))),
+    "sizes_js": _one("a.js", "const { generateKeyPairSync } = require('crypto');\nconst k = generateKeyPairSync('rsa', { modulusLength: 1 << 10 });\n"
+                     "const j = generateKeyPairSync('rsa', { modulusLength: 0x400 });\n", (2, "RSA", _size(1024)), (3, "RSA", _size(1024))),
+    # Twins.
+    "sizes_plain": _one("a.py", "from Crypto.PublicKey import RSA\na = RSA.generate(2048)\nb = RSA.generate(n << 10)\n",
+                        (2, "RSA", _size(2048)), (3, "RSA", _size("undetermined"))),
+    "perl_not_called": _one("a.pl", "use Digest::SHA;\n# Digest::SHA->new(1)\nmy $s = \"Digest::SHA->new(1)\";\nmy %h = (md5_hex => 1);\n"
+                            "\n=pod\n\nDigest::MD5->new\n\n=cut\n\nmy $z = Digest::SHA->new(256);\n__END__\nDigest::MD5->new\n",
+                            (12, "sym SHA-256", {}), never=((2, "SHA1"), (4, "MD5"), (8, "MD5"), (12, "SHA1"), (14, "MD5"), (2, _SHA1), (3, _SHA1), (14, _MD5))),
+    "swift_own_type": _one("a.swift", "struct SHA256 { static func hash(data: Data) -> Int { 1 } }\nlet c = SHA256.hash(data: d)\n", never=((2, "sym SHA-256"),)),
+}
+
+
 def _key() -> tuple[str, str]:
     """(DER, PEM) of that key, each in base64."""
     import base64

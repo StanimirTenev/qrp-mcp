@@ -451,6 +451,9 @@ register(
                    "ValidateSignatureValues", "VerifySignature")),
     # ethers v6 (docs.ethers.org/v6/api/wallet, /crypto) and v5 (/v5/api/signer, utils/signing-key).
     # Row 598: importing ethers is no signature (providers, contracts, unit helpers); its calls are.
+    # S4 (0.63.0): python-rsa (stuvel.eu/python-rsa-doc, reference: functions).
+    Lib("py", ("rsa",), "RSA", None, "python-rsa",
+        functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash")),
     Lib("js", ("ethers",), "ECDSA", _K1, "ethers", import_row=False,
         classes=_ETHERS_SIGNERS,
         functions=("verifyMessage", "verifyTypedData", "recoverAddress", "computeAddress",

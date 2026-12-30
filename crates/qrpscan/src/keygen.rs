@@ -33,6 +33,7 @@ const CALLS: &[Call] = &[
     Call { call: r"\bECDSAKey\.generate", family: "ECDSA", size_kw: Some("bits"), size_pos: None, curve_kw: Some("curve"), curve_pos: None, what: "paramiko ECDSAKey.generate", needs: Some(r"\bparamiko\b") },
     Call { call: r"\.generate_key(?=\s*\((?:[^)]*?)\bTYPE_RSA\b)", family: "RSA", size_kw: Some("bits"), size_pos: Some(1), curve_kw: None, curve_pos: None, what: "pyOpenSSL PKey.generate_key", needs: Some(r"\bOpenSSL\b") },
     Call { call: r"\.generate_key(?=\s*\((?:[^)]*?)\bTYPE_DSA\b)", family: "DSA", size_kw: Some("bits"), size_pos: Some(1), curve_kw: None, curve_pos: None, what: "pyOpenSSL PKey.generate_key", needs: Some(r"\bOpenSSL\b") },
+    Call { call: r"(?<![\w.])(?:rsa\.)?newkeys", family: "RSA", size_kw: Some("nbits"), size_pos: Some(0), curve_kw: None, curve_pos: None, what: "python-rsa rsa.newkeys", needs: Some(r"(?m)^[ \t]*(?:import[ \t]+rsa\b|from[ \t]+rsa[ \t]+import\b)") },
     Call { call: r"\bRSA\.gen_key", family: "RSA", size_kw: Some("bits"), size_pos: Some(0), curve_kw: None, curve_pos: None, what: "M2Crypto RSA.gen_key", needs: Some(r"\bM2Crypto\b") },
     Call { call: r"\bDSA\.gen_params", family: "DSA", size_kw: Some("bits"), size_pos: Some(0), curve_kw: None, curve_pos: None, what: "M2Crypto DSA.gen_params", needs: Some(r"\bM2Crypto\b") },
     Call { call: r"\bDH\.gen_params", family: "DH", size_kw: Some("plen"), size_pos: Some(0), curve_kw: None, curve_pos: None, what: "M2Crypto DH.gen_params", needs: Some(r"\bM2Crypto\b") },
@@ -96,7 +97,7 @@ fn p() -> &'static P {
         def_params: re(r"^\s*(?:async\s+)?def\s+\w+\s*\(([^)]*)"),
         pyca_bare: re(r"^\s*from\s+cryptography\.hazmat\.primitives\.asymmetric\.(rsa|dsa|dh|ec)\s+import\s+([^#\n]+)"),
         named_curve: re(r"\b(SECP\d+[RK]1|BrainpoolP\d+R1|NID_\w+)\b"),
-        gate: re(r"generate|gen_key|gen_params|derive_private_key"),
+        gate: re(r"generate|gen_key|gen_params|derive_private_key|newkeys"),
     })
 }
 
@@ -232,6 +233,7 @@ pub fn python_key_generation(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<F
             let mut curve: Option<(&str, i64)> = None;
             if c.size_kw.is_some() {
                 if let Some(v) = resolve(argument(&args, c.size_kw, c.size_pos)) {
+                    let v = crate::sizes::fold_sizes(&v, false);
                     if !v.is_empty() && v.chars().all(|ch| ch.is_ascii_digit()) {
                         let n: i64 = v.parse().unwrap_or(0);
                         if SIZES.contains(&n) || c.family == "EC" || c.family == "ECDSA" {

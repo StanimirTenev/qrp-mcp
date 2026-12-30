@@ -45,6 +45,51 @@ fn allowed(n: i64) -> bool {
     t()["sizes"].as_array().unwrap().iter().any(|v| v.as_i64() == Some(n))
 }
 
+/// `fold_sizes` (S4, 0.63.0): the line with a size written `1 << 10`, `0x400` or `2 * 1024` as its
+/// decimal value, where a key can have it; `every`: whatever the value is.
+pub fn fold_sizes(line: &str, every: bool) -> std::borrow::Cow<'_, str> {
+    if !line.contains("<<") && !line.contains('*') && !line.contains("0x") && !line.contains("0X") {
+        return line.into();
+    }
+    static W: OnceLock<Regex> = OnceLock::new();
+    let written = W.get_or_init(|| {
+        crate::pyre::compile(r"(0[xX][0-9A-Fa-f]{1,4}|[0-9]{1,5})(?:([ \t]*<<[ \t]*[0-9]{1,2})(?![0-9])|((?:[ \t]*\*[ \t]*[0-9]{1,5})+))?", "").unwrap()
+    });
+    const BLANK: [char; 2] = [' ', '\t'];
+    let (mut out, mut last) = (String::new(), 0);
+    for m in written.captures_iter(line).filter_map(Result::ok) {
+        let whole = m.get(0).unwrap();
+        let (first, shifted, times) = (&m[1], m.get(2), m.get(3));
+        let hexadecimal = first.starts_with("0x") || first.starts_with("0X");
+        if !(hexadecimal || shifted.is_some() || times.is_some()) {
+            continue;
+        }
+        let mut value = if hexadecimal { u128::from_str_radix(&first[2..], 16).ok() } else { first.parse::<u128>().ok() };
+        if let Some(s) = shifted {
+            let by: u32 = s.as_str().trim_matches([' ', '\t', '<']).parse().unwrap_or(0);
+            value = value.map(|v| v << by); // at most 17 bits by 99
+        }
+        for factor in times.map_or("", |t| t.as_str()).split('*').skip(1) {
+            value = value.and_then(|v| v.checked_mul(factor.trim_matches(BLANK).parse().ok()?));
+        }
+        let Some(value) = value.filter(|v| *v <= 1 << 40) else { continue };
+        let (before, after) = (line[..whole.start()].trim_end_matches(BLANK), line[whole.end()..].trim_start_matches(BLANK));
+        let (previous, next) = (line[..whole.start()].chars().next_back(), line[whole.end()..].chars().next());
+        if !every && !allowed(value as i64)
+            || previous.is_some_and(|c| c.is_alphanumeric() || "_.$".contains(c))
+            || next.is_some_and(|c| c.is_alphanumeric() || "_.".contains(c))
+            || ["*", "/", "%", "+", "-", "<<", ">>", "&", "|", "^"].iter().any(|s| before.ends_with(s))
+            || ["*", "/", "%", "+", "-", "<<", ">>"].iter().any(|s| after.starts_with(s)) && !after.starts_with("//") && !after.starts_with("/*")
+        {
+            continue;
+        }
+        out.push_str(&line[last..whole.start()]);
+        out.push_str(&value.to_string());
+        last = whole.end();
+    }
+    if last == 0 { line.into() } else { (out + &line[last..]).into() }
+}
+
 /// `key_size_on_line`
 pub fn key_size_on_line(line: &str, family: &str) -> Option<i64> {
     let p = p();
@@ -98,6 +143,7 @@ pub fn key_size_on_line(line: &str, family: &str) -> Option<i64> {
     }
     // Every alternative of both patterns ends in a `\d{3,5}` group: a line without three
     // digits in a row (char::is_numeric holds every Unicode decimal digit) matches neither.
+    let line = &*fold_sizes(line, false);
     if !three_digits(line) {
         return None;
     }

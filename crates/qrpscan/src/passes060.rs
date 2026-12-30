@@ -214,7 +214,8 @@ pub fn size_constants(lines: &[String]) -> Vec<(String, i64)> {
         if !(line.contains('=') || line.contains("define")) {
             continue;
         }
-        let Ok(Some(m)) = re.captures(line.as_str()) else { continue };
+        let line = crate::sizes::fold_sizes(line, false);
+        let Ok(Some(m)) = re.captures(&line) else { continue };
         let (name, value) = match m.get(1) {
             Some(g) => (g.as_str().to_string(), m[2].to_string()),
             None => (m[3].to_string(), m[4].to_string()),
@@ -302,6 +303,7 @@ pub fn jca_initialised_later(findings: &mut [Finding], lines: &[String]) {
             if i > start && hit(&again, text) {
                 break;
             }
+            let text = &*crate::sizes::fold_sizes(text, false);
             calls.extend(call.captures_iter(text).filter_map(Result::ok).map(|c| c[1].to_string()));
         }
         if calls.len() != 1 {

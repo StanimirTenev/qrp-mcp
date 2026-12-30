@@ -2752,6 +2752,56 @@
    ]
   },
   {
+   "algorithm": "DES",
+   "description": "DES chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:des(?:-(?:cbc|cfb|ofb|ecb))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:des3|des-ede3?(?:-(?:cbc|cfb|ofb))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:rc2(?:-(?:cbc|cfb|ecb|ofb|64-cbc|40-cbc))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:rc4(?:-(?:64|40))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "AES-ECB",
+   "description": "AES-ECB chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:aes-(?:128|192|256)-ecb)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
    "algorithm": "MD5",
    "description": "MD5 named as an SSH MAC",
    "pattern": "(?<![A-Za-z0-9-])hmac-md5(?:-96)?(?:-etm@openssh\\.com)?(?![A-Za-z0-9-])",
@@ -4288,6 +4338,30 @@
    "methods": [],
    "binds": [],
    "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "python-rsa",
+   "classes": [],
+   "functions": [
+    "newkeys",
+    "encrypt",
+    "decrypt",
+    "sign",
+    "sign_hash",
+    "verify",
+    "find_signature_hash"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
    "go_names": {},
    "skip_sub": []
   },

@@ -112,7 +112,7 @@ def tree(tmp_path_factory):
         "m = hmac.new(k, b'', 'sha256')\nr = os.urandom(8)\n")
     (d / "b.js").write_text("const c = require('crypto');\nc.createCipheriv('aes-256-gcm', k, i);\n"
                             "c.createHash('sha1');\nc.createCipheriv('des-ede3-cbc', k, i);\n")
-    (d / "c.swift").write_text("let x = 1\n")
+    (d / "c.vb").write_text("Dim x = 1\n")
     return d
 
 
@@ -123,7 +123,7 @@ def _json(doc) -> str:
 def test_the_module_takes_nothing_from_the_core_and_changes_nothing(tree):
     off, on = scan_directory(tree), scan_directory(tree, symmetric=True)
     assert "symmetric" not in off and on["symmetric"]["count"] == 7
-    assert on["symmetric"]["not_read"]["languages_without_a_table"] == {"Swift": 1}
+    assert on["symmetric"]["not_read"]["languages_without_a_table"] == {"Visual Basic": 1}
     skip = ("symmetric", "coverage")
     assert _json({k: v for k, v in off.items() if k not in skip}) \
         == _json({k: v for k, v in on.items() if k not in skip})

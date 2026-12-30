@@ -609,6 +609,24 @@ fn imports(style: &str, code: &str, said: &str) -> (HashMap<String, String>, Str
                 out.insert(if local.is_empty() { last_part(&path, '.') } else { local }.to_string(), path.clone());
             }
         }
+        "perl" => {
+            for m in re!(r"(?m)^[ \t]*use[ \t]+([A-Z]\w*(?:::\w+)*)\b([^;]*);").all(said) {
+                spans.push(m[0].unwrap());
+                let names = g(said, &m, 2);
+                for w in re!(r"[A-Za-z_]\w*").all(names) {
+                    let w = g(names, &w, 0);
+                    if w != "qw" {
+                        out.insert(w.to_string(), format!("{}.{w}", g(said, &m, 1).replace("::", ".")));
+                    }
+                }
+            }
+        }
+        "swift" => {
+            for m in re!(r"(?m)^[ \t]*(?:@\w+[ \t]+)*(?:\w+[ \t]+)?import[ \t]+(?:struct[ \t]+|enum[ \t]+)?(CryptoKit|Crypto)\b[^\n;]*").all(&code) {
+                spans.push(m[0].unwrap());
+                out.insert(g(&code, &m, 1).to_string(), "CryptoKit".into()); // swift-crypto's `Crypto` is the same API
+            }
+        }
         _ => {}
     }
     for (a, b) in spans {
@@ -676,6 +694,8 @@ fn resolved(spec: &Spec, name: &str, imports: &HashMap<String, String>) -> Vec<S
         return vec![q];
     }
     match spec.imports {
+        "perl" => if dot.is_empty() { vec![] } else { vec![name.to_string()] },
+        "swift" => if imports.is_empty() { vec![] } else { vec![format!("CryptoKit.{name}")] },
         "js" if matches!(head, "window" | "globalThis" | "self" | "global") => vec![rest.to_string()],
         "js" => vec![],
         "php" => vec![if dot.is_empty() { name.to_lowercase() } else { name.to_string() }],
@@ -753,7 +773,7 @@ fn from_arguments(raw: &str, spec: &Spec, constants: &BTreeMap<String, String>, 
     }
     if let Some(r) = spec.rx("arg") {
         for m in r.all(raw) {
-            if let Some(f) = named(g(raw, &m, 1)) {
+            if let Some(f) = named(&format!("{}{}", spec.t.get("arg_prefix").map_or("", st), g(raw, &m, 1))) {
                 said.push((m[0].unwrap().0, f));
             }
         }
@@ -893,6 +913,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
     }
     let code = code.as_str();
     let (rust, ruby, php) = (spec.lang == "Rust", spec.lang == "Ruby", spec.lang == "PHP");
+    let (perl, swift) = (spec.lang == "Perl", spec.lang == "Swift");
     let mut alias: HashMap<&str, &str> = HashMap::new();
     if rust {
         for m in re!(r"\btype\s+(\w+)(?:<[^=]*>)?\s*=\s*([^;]+);").all(code) {
@@ -930,6 +951,18 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
                 generic = g(&all, &x, 1).to_string();
             }
             re!(r"\s").strip(&re!(r"(?:::\s*)?<.*?>+").strip(&whole, ""), "").replace("::", ".")
+        } else if swift {
+            if let Some(x) = re!(r"<\s*(?:\w+\s*\.\s*)*(\w+)\s*>").search(written) {
+                generic = g(written, &x, 1).to_string();
+            }
+            re!(r"\s|<[^<>]*>").strip(written, "")
+        } else if perl {
+            if re!(r"\s*=>").begins(&code[end..]).is_some() || re!(r"\bsub\s+\Z").has(before(code, start, 20))
+                || before(code, start, 1) == "{" && code[end..].starts_with('}')
+            {
+                continue; // a key of a hash, or a definition
+            }
+            re!(r"\s").strip(written, "").replace("::", ".").replace("->", ".")
         } else if php {
             written.strip_prefix('\\').unwrap_or(written).replace("::", ".").replace('\\', ".")
         } else if ruby {
@@ -951,7 +984,11 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
             }
         }
         if spec.is("line_args") {
-            if !name.contains('.') {
+            if !name.contains('.') && !perl {
+                continue;
+            }
+            // Perl: `Digest::SHA` alone is a package's name; a call has brackets, an arrow or `new`.
+            if perl && written.contains("::") && !written.contains("->") && call.is_none() && !p("new").has(before(code, start, 80)) {
                 continue;
             }
             called = true;
@@ -973,7 +1010,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         if has("new") && !(called && (new || st(spec.t.get("bare_new").unwrap_or(&Value::Null)).split_ascii_whitespace().any(|s| s == suffix))) {
             continue;
         }
-        if called && !new && !ruby && p("declared").search(same_line).is_some_and(|d| !words.contains(g(same_line, &d, 1))) {
+        if called && !new && !ruby && !perl && !swift && p("declared").search(same_line).is_some_and(|d| !words.contains(g(same_line, &d, 1))) {
             continue;
         }
         if !called {
@@ -996,6 +1033,8 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
                 Some(f) => row.take(f),
                 None => row.f.algorithm = "block cipher".into(),
             }
+        } else if has("empty") && (call.is_none() || flat.trim_matches(['(', ')', ' ', '\t', '\n']).is_empty()) {
+            row.f.algorithm = flags["empty"].clone(); // what the library takes where nothing is said
         } else if !by_argument.is_empty() {
             let wanted = &by_argument[1..];
             match from_arguments(&flat, spec, constants, wanted) {

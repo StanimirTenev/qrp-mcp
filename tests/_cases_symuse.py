@@ -15,7 +15,7 @@ SAMPLES = ["SHA256", "sha256", "Sha256", "SHA3_256", "AES", "aes", "aes_256_gcm"
 WANTED = {"@hash": "sha512", "@cipher": "aes-128-cbc", "@mac": "HMAC", "@kdf": "HKDF", "@password": "bcrypt",
           "@": "AES", "@generic": ""}
 FILE = {"Python": "a.py", "Go": "a.go", "Java": "A.java", "JS": "a.js", "C#": "A.cs", "Rust": "a.rs", "C": "a.c",
-        "Ruby": "a.rb", "PHP": "a.php"}
+        "Ruby": "a.rb", "PHP": "a.php", "Perl": "a.pl", "Swift": "a.swift"}
 
 
 def spellings(key: str) -> list[str]:
@@ -99,6 +99,13 @@ def programs(lang: str) -> tuple[str, dict[int, list[str]], list[str]]:
                 other = f'x = o->{name}("{arg}");'
             elif lang == "Ruby":
                 use, other = f"x = {name}('{arg}')", f"x = Own::{name}('{arg}')"
+            elif lang == "Perl":
+                called = path.replace(".", "::") + ("->" if last == "new" or path == "Digest" else "::") + last
+                use, other = f"$x = {called}('{arg}');", f"$x = Own::{called}('{arg}');"
+            elif lang == "Swift":
+                head += ["import CryptoKit"] if not head else []
+                own = name.removeprefix("CryptoKit.")
+                use, other = f'x = {own}("{arg}")', f'x = Own.{own}("{arg}")'
             elif path:
                 head += [f"use {name.replace('.', chr(92))} as {m};", f"use Own{chr(92)}{name.replace('.', chr(92))} as o{n};"]
                 use, other = f"$x = new {m}('{arg}');", f"$x = new o{n}('{arg}');"
@@ -106,7 +113,7 @@ def programs(lang: str) -> tuple[str, dict[int, list[str]], list[str]]:
                 use, other = f"$x = {name}('{arg}');", f"$x = $o->{name}('{arg}');"
             body.append((use, algorithm))
             quoted = use.strip().replace('"', "").replace("'", "")
-            off += [("# " if lang in ("Python", "Ruby") else "// ") + use,
+            off += [("# " if lang in ("Python", "Ruby", "Perl") else "// ") + use,
                     f'y = "{quoted}"' + ("" if lang in ("Python", "Ruby", "Go") else ";"), other]
         if not done:
             missing.append(key)

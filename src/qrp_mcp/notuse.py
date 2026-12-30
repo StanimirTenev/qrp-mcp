@@ -27,7 +27,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from . import pathname
+from . import filecalls, pathname
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
                        _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
 
@@ -318,7 +318,7 @@ _LABEL_CODE = frozenset(_TOKENS_OF) - {".json"} | _C_LIKE
 _CPP = _C | {".cxx"}
 
 # Words of a name (`_words_of`). What a function does is read from the words of its last segment.
-_OPERATES = frozenset("""generate gen keygen genkey keypair create make new build init setup begin start prepare load read parse
+_OPERATES = frozenset("""generate gen newkeys keygen genkey keypair create make new build init setup begin start prepare load read parse
 import from open decode unmarshal sign signs signer signing signature verify verifies verifier verification check validate encrypt
 encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encapsulation decapsulation encaps decaps derive agree agreement
 exchange compute shared digest hash hmac mac update final finalize hexdigest instance recover
@@ -1716,6 +1716,25 @@ def _header_end(self: _Places, statement: int) -> int:
 _Places.header_end = _header_end        # type: ignore[attr-defined]
 
 
+def _calls_dotnet(line: str, family: str) -> bool:
+    """PowerShell: `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family."""
+    low, at = line.lower(), line.find("]::")
+    made = low.find("new-object ")                                      # New-Object Namespace.Type 1024
+    if made >= 0 and family and not low.lstrip(" \t").startswith(("write-", "echo ")) \
+            and any(h >= 0 for h in _hits(line, low, made, len(line), family)):
+        return True
+    while at >= 0:
+        end = at + 3
+        while end < len(line) and line[end] in _WORD:
+            end += 1
+        start, close = line.rfind("[", 0, at), line.find(")", end)
+        if end > at + 3 and line[end:end + 1] == "(" and start >= 0 and family \
+                and any(h >= 0 for h in _hits(line, low, start, len(line) if close < 0 else close, family)):
+            return True
+        at = line.find("]::", end)
+    return False
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
@@ -1732,6 +1751,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             return "use", "setting"
     if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
+    if ext in (".ps1", ".psm1") and _calls_dotnet(line, str(row.get("algorithm") or "")):
+        return "use", "command"
     if ext in _SCRIPT:
         if " == " in line or " = " in line and "[" in line or low.startswith("case ") or low.endswith((")", ";;")) and "(" not in low or "-eq " in low:
             return "mention", "comparison"
@@ -1785,6 +1806,8 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
         return ("mention", "declaration"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
+    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED,)):              # S4 (0.63.0): proven by its import
+        return ("use", "operation"), []
     ext = pathname.suffix(path).lower()
     if p is None:
         return _of_setting(path, ext, lines[line - 1], row), []
