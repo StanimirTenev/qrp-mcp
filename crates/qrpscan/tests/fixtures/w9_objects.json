@@ -237,6 +237,7 @@
   "twins/forge_pair/a.js": "const forge = require('node-forge');\nconst pair = forge.pki.rsa.generateKeyPair({ bits: 3072 });\npair.privateKey.sign(md);\n",
   "twins/given_later/a.js": "const EC = require('elliptic').ec;\nlet ec;\nfunction init() {\n  ec = new EC('p384');\n}\nfunction s(m) {\n  return ec.sign(m, k);\n}\n",
   "twins/go_dot/a.go": "package a\n\nimport . \"golang.org/x/crypto/curve25519\"\n\nfunc f() {\n\ts, err := X25519(k, p)\n}\n",
+  "twins/go_number_named_first/a.go": "package k\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc Make() {\n\tif k, err := ecdsa.GenerateKey(elliptic.P256(), cr.Reader); err == nil {\n\t\t_ = k\n\t}\n}\n",
   "twins/go_number_of_a_key/a.go": "package a\n\nimport \"crypto/ecdsa\"\n\nfunc f(key *ecdsa.PrivateKey) bool {\n\treturn key.D.Sign() <= 0\n}\n",
   "twins/go_other_package/a.go": "package a\n\nimport zz \"example.com/rsa\"\n\nfunc f() {\n\tzz.GenerateKey(r, 2048)\n}\n",
   "twins/go_shadowed/a.go": "package a\n\nimport \"crypto/rsa\"\n\nfunc f(rsa Mine) {\n\trsa.Load(k)\n\tkey := mine()\n\tkey.Sign(r, d, h)\n}\n",
@@ -10302,6 +10303,24 @@
     "X25519",
     null,
     null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/go_number_named_first/a.go": [
+   [
+    8,
+    "ECDSA",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ],
+   [
+    8,
+    "EC",
+    "P-256",
+    256,
     "use",
     "operation"
    ]

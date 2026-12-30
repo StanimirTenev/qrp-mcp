@@ -819,7 +819,7 @@ class Reader:
             start = min(start, self.f.opener(close))
         elif opener >= start:
             start = opener + 1
-        out, k = [], start
+        out, k = [], max(start, 0)
         while k < p:
             if b[k] in _WORD:
                 word = self.word(k)
@@ -837,7 +837,7 @@ class Reader:
         """A parameter, a variable or a field whose type is written here: `k: &SigningKey`, `k *rsa.PrivateKey`."""
         if self.lang == "js":
             return
-        b, i = self.b, at
+        b, i, p = self.b, at, -1
         while i > 0:
             p = self.before(i)
             if p < 0:
@@ -850,6 +850,8 @@ class Reader:
                 i = start - (word != "mut")
                 continue
             break
+        if p < 0:
+            return
         if b[p] == ":" and self.lang != "go":
             word, start = self.word_before(p)
         elif self.lang == "go" and b[p] in _WORD:

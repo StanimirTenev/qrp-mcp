@@ -5,6 +5,8 @@ and Python's answers from crates/qrpscan/tests/fixtures/w9_objects.json."""
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -49,3 +51,14 @@ def test_no_call_has_two_uses_of_one_family(got):
 
 def test_the_rust_fixture_holds_todays_answers(got):
     assert json.loads(cases.FIXTURE.read_text(encoding="utf-8"))["rows"] == json.loads(json.dumps(got["rows"]))
+
+
+@pytest.mark.parametrize("text, ext", [
+    ("p384: zz } = require('@noble/curves/nist.js');\nzz.sign(m, k)", ".ts"),
+    ("ed448: } } = require('@noble/curves/ed448.js');\nzz.sign(m, k);\nzz", ".ts"),
+    ("k\n\nimport \"crypto/ecdsa\"\n\nfunc f() { k, err := ecdsa.GenerateKey(c, r) }", ".go"),
+])
+def test_a_broken_file_ends(text, ext):
+    """A bracket with no opener, and a name with nothing before it: no error, and no loop without an end."""
+    code = f"from qrp_mcp import libcalls; libcalls.operations({text!r}, {ext!r})"
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=60)

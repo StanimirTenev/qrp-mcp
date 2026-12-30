@@ -281,6 +281,8 @@ TWINS = {
 # More shapes of an object: (file, text, line, family, curve). A use stands there.
 EC_TS = "import { ec as EC } from 'elliptic';\n"
 SHAPES = {
+    # A name at the start of the file has nothing before it, and a closed bracket may have no opener.
+    "go_number_named_first": ("a.go", 'package k\n\nimport (\n\t"crypto/ecdsa"\n)\n\nfunc Make() {\n\tif k, err := ecdsa.GenerateKey(elliptic.P256(), cr.Reader); err == nil {\n\t\t_ = k\n\t}\n}\n', 8, "ECDSA", "P-256"),
     "after_a_loop": ("a.ts", TS + "for (const p256 of all) {\n  use(p256);\n}\np256.sign(m, k);\n", 5, "ECDSA", "P-256"),
     "field_of_a_class": ("a.ts", EC_TS + "class W {\n  private ec: EC;\n  constructor() {\n    this.ec = new EC('p256');\n  }\n  s(m) {\n    return this.ec.sign(m, k);\n  }\n}\n", 8, "ECDSA", "P-256"),
     "field_with_a_value": ("a.ts", EC_TS + "class W {\n  s(m) {\n    const key = this.ec.keyFromPrivate(k);\n    return key.sign(m);\n  }\n  init() {\n    this.ec = new EC('secp256k1');\n  }\n}\n", 5, "ECDSA", "secp256k1"),
