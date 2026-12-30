@@ -30,8 +30,12 @@
   ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []]
  ],
  "bouncy_castle": [],
- "dotnet": [],
- "dotnet_makes": [],
+ "dotnet": ["RSA", "RSACng", "RSACryptoServiceProvider", "RSAOpenSsl", "DSA", "DSACng", "DSACryptoServiceProvider", "DSAOpenSsl",
+            "ECDsa", "ECDsaCng", "ECDsaOpenSsl", "ECDiffieHellman", "ECDiffieHellmanCng", "ECDiffieHellmanOpenSsl",
+            "MD5", "MD5CryptoServiceProvider", "MD5Cng", "SHA1", "SHA1Managed", "SHA1CryptoServiceProvider", "SHA1Cng",
+            "DES", "DESCryptoServiceProvider", "TripleDES", "TripleDESCryptoServiceProvider", "TripleDESCng", "RC2", "RC2CryptoServiceProvider",
+            "MLKem", "MLKemCng", "MLDsa", "MLDsaCng", "SlhDsa"],
+ "dotnet_makes": ["Create", "GenerateKey", "HashData", "ImportFromPem", "ImportSubjectPublicKeyInfo", "ImportPkcs8PrivateKey"],
  "loaders": {
   ".py": [["", "load_pem_public_key"], ["", "load_pem_parameters"], ["", "load_pem_private_key"], ["", "load_ssh_public_key"],
           ["RSA", "import_key"], ["RSA", "importKey"], ["ECC", "import_key"], ["DSA", "import_key"], ["PublicKey", "load_pkcs1_openssl_pem"],

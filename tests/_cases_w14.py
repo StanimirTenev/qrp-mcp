@@ -85,6 +85,13 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "rb_new": ("a.rb", f"require 'openssl'\nPEM = <<~KEY\n{RSA_PEM}\nKEY\nK = OpenSSL::PKey::RSA.new(PEM)\n", "-----BEGIN", "RSA"),
     "php_get": ("a.php", f"<?php\n$pem = '{RSA_PEM}';\n$k = openssl_pkey_get_public($pem);\n", "-----BEGIN", "RSA"),
     "rs_from": ("a.rs", f'use rsa::{{RsaPublicKey, pkcs8::DecodePublicKey}};\n\nconst PEM: &str = "{RSA_PEM}";\n\nfn f() -> RsaPublicKey {{\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}}\n', "-----BEGIN", "RSA"),
+}, 3: {
+    "size": ("A.cs", "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n    var r = new R(1024);\n    r.ExportParameters(false);\n  }\n}\n", "new R", "RSA"),
+    "create": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    using var r = R.Create();\n  }\n}\n", "R.Create", "RSA"),
+    "create_size": ("A.cs", "using Alg = System.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    var r = Alg.Create(2048);\n  }\n}\n", "Alg.Create", "RSA"),
+    "ecdsa": ("A.cs", "using Signer = System.Security.Cryptography.ECDsa;\nclass A {\n  object F() => Signer.Create();\n}\n", "Signer.Create", "ECDSA"),
+    "ecdh": ("A.cs", "global using Agree = System.Security.Cryptography.ECDiffieHellmanCng;\nclass A {\n  object F() => new Agree();\n}\n", "new Agree", "ECDH"),
+    "dsa": ("A.cs", "using D = global::System.Security.Cryptography.DSACryptoServiceProvider;\nclass A {\n  object F() {\n    return new D(1024);\n  }\n}\n", "new D", "DSA"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -114,6 +121,13 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "go_compared": ("a.go", f'package a\n\nimport "encoding/pem"\n\nconst pub = `{RSA_PEM}`\n\nfunc f(s string) bool {{\n\treturn s == pub\n}}\n', "-----BEGIN", "RSA"),
     "js_shadow": ("a.js", f"import {{ createPublicKey }} from 'node:crypto';\nconst PEM = `{RSA_PEM}`;\nexport function f(PEM) {{\n  return createPublicKey(PEM);\n}}\n", "-----BEGIN", "RSA"),
     "js_own_loader": ("a.js", f"const PEM = `{RSA_PEM}`;\nshow(PEM);\n", "-----BEGIN", "RSA"),
+}, 3: {
+    "alias_line": ("A.cs", "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n  }\n}\n", "using R", "RSA"),
+    "own_class": ("A.cs", "using R = My.Project.RSACounter;\nclass A {\n  void F() {\n    var r = new R(1024);\n  }\n}\n", "new R", "RSA"),
+    "own_namespace": ("A.cs", "using R = My.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    var r = R.Create();\n  }\n}\n", "R.Create", "RSA"),
+    "parameters": ("A.cs", "using P = System.Security.Cryptography.RSAParameters;\nclass A {\n  void F() {\n    var r = new P();\n  }\n}\n", "new P", "RSA"),
+    "type_only": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(R r) {\n    var s = r.ToString();\n  }\n}\n", "void F", "RSA"),
+    "member": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(Shop s) {\n    s.R.Create();\n  }\n}\n", "s.R.Create", "RSA"),
 }}
 
 

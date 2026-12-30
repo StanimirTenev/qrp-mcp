@@ -25,6 +25,12 @@
   "twins/2/js_shadow/a.js": "import { createPublicKey } from 'node:crypto';\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nexport function f(PEM) {\n  return createPublicKey(PEM);\n}\n",
   "twins/2/py_no_loader/a.py": "PEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n",
   "twins/2/py_other_loaded/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\ndef f(data):\n    print(PEM)\n    return load_pem_public_key(data)\n",
+  "twins/3/alias_line/A.cs": "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n  }\n}\n",
+  "twins/3/member/A.cs": "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(Shop s) {\n    s.R.Create();\n  }\n}\n",
+  "twins/3/own_class/A.cs": "using R = My.Project.RSACounter;\nclass A {\n  void F() {\n    var r = new R(1024);\n  }\n}\n",
+  "twins/3/own_namespace/A.cs": "using R = My.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    var r = R.Create();\n  }\n}\n",
+  "twins/3/parameters/A.cs": "using P = System.Security.Cryptography.RSAParameters;\nclass A {\n  void F() {\n    var r = new P();\n  }\n}\n",
+  "twins/3/type_only/A.cs": "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(R r) {\n    var s = r.ToString();\n  }\n}\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -84,7 +90,13 @@
   "uses/2/py_load/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\nkey = load_pem_public_key(PEM)\n",
   "uses/2/py_load_encode/a.py": "from cryptography.hazmat.primitives import serialization\n\nPEM = \"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\ndef f():\n    return serialization.load_pem_public_key(PEM.encode())\n",
   "uses/2/rb_new/a.rb": "require 'openssl'\nPEM = <<~KEY\n-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\nKEY\nK = OpenSSL::PKey::RSA.new(PEM)\n",
-  "uses/2/rs_from/a.rs": "use rsa::{RsaPublicKey, pkcs8::DecodePublicKey};\n\nconst PEM: &str = \"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\";\n\nfn f() -> RsaPublicKey {\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}\n"
+  "uses/2/rs_from/a.rs": "use rsa::{RsaPublicKey, pkcs8::DecodePublicKey};\n\nconst PEM: &str = \"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\";\n\nfn f() -> RsaPublicKey {\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}\n",
+  "uses/3/create/A.cs": "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    using var r = R.Create();\n  }\n}\n",
+  "uses/3/create_size/A.cs": "using Alg = System.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    var r = Alg.Create(2048);\n  }\n}\n",
+  "uses/3/dsa/A.cs": "using D = global::System.Security.Cryptography.DSACryptoServiceProvider;\nclass A {\n  object F() {\n    return new D(1024);\n  }\n}\n",
+  "uses/3/ecdh/A.cs": "global using Agree = System.Security.Cryptography.ECDiffieHellmanCng;\nclass A {\n  object F() => new Agree();\n}\n",
+  "uses/3/ecdsa/A.cs": "using Signer = System.Security.Cryptography.ECDsa;\nclass A {\n  object F() => Signer.Create();\n}\n",
+  "uses/3/size/A.cs": "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n    var r = new R(1024);\n    r.ExportParameters(false);\n  }\n}\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -327,6 +339,39 @@
     "consumer_not_seen"
    ]
   ],
+  "twins/3/alias_line/A.cs": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/3/member/A.cs": [],
+  "twins/3/own_class/A.cs": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/3/own_namespace/A.cs": [],
+  "twins/3/parameters/A.cs": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ]
+  ],
+  "twins/3/type_only/A.cs": [],
   "uses/1/authlib/a.py": [
    [
     4,
@@ -989,6 +1034,98 @@
     2048,
     "use",
     "key_material"
+   ]
+  ],
+  "uses/3/create/A.cs": [
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/3/create_size/A.cs": [
+   [
+    4,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/3/dsa/A.cs": [
+   [
+    1,
+    "DSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    4,
+    "DSA",
+    null,
+    1024,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/3/ecdh/A.cs": [
+   [
+    1,
+    "ECDH",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/3/ecdsa/A.cs": [
+   [
+    1,
+    "ECDSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/3/size/A.cs": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "constant"
+   ],
+   [
+    4,
+    "RSA",
+    null,
+    1024,
+    "use",
+    "operation"
    ]
   ]
  }
