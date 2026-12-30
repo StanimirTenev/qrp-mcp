@@ -1302,6 +1302,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     let findings = crate::filecalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // S4 (0.63.0)
+    let findings = crate::plain::templates(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // W14
     tick(4, t0);
     let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
     let findings = crate::rubypkey::digests(findings, ctx); // row 1056

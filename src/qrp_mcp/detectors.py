@@ -27,7 +27,7 @@ from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, i
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
-from . import grammar, handed, nesting, notuse, rust_tests
+from . import grammar, handed, nesting, notuse, plain, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -5549,6 +5549,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
     findings = filecalls.calls(findings, lines, rel_path, ext, in_test_code)  # S4 (0.63.0)
+    findings = plain.templates(findings, lines, rel_path, ext, in_test_code)  # W14
     findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.digests(findings, lines, rel_path, ext, in_test_code)  # row 1056
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018

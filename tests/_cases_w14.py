@@ -126,6 +126,19 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "circl_schemes": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() {\n\ts := schemes.ByName("X25519MLKEM768")\n\tpk, sk, err := s.GenerateKeyPair()\n\t_, _, _ = pk, sk, err\n}\n', "ByName", "ML-KEM"),
     "circl_schemes_one": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() {\n\tpk, _, _ := schemes.ByName("ML-KEM-768").GenerateKeyPair()\n\t_ = pk\n}\n', "ByName", "ML-KEM"),
     "circl_sign": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/sign/schemes"\n\nfunc f() {\n\ts := schemes.ByName("ML-DSA-65")\n\tpk, _, _ := s.GenerateKey()\n\t_ = pk\n}\n', "ByName", "ML-DSA"),
+}, 6: {
+    "java_template": ("A.java", 'import com.google.crypto.tink.KeyTemplates;\nimport com.google.crypto.tink.KeysetHandle;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(KeyTemplates.get("ECDSA_P256"));\n  }\n}\n', "generateNew", "ECDSA"),
+    "java_ed": ("A.java", 'import com.google.crypto.tink.*;\nclass A {\n  KeysetHandle f() throws Exception {\n    return KeysetHandle.generateNew(KeyTemplates.get("ED25519"));\n  }\n}\n', "generateNew", "Ed25519"),
+    "java_params": ("A.java", 'import com.google.crypto.tink.KeysetHandle;\nimport com.google.crypto.tink.signature.PredefinedSignatureParameters;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(PredefinedSignatureParameters.ECDSA_P256);\n  }\n}\n', "generateNew", "ECDSA"),
+    "java_rsa": ("A.java", 'import com.google.crypto.tink.KeysetHandle;\nimport com.google.crypto.tink.signature.PredefinedSignatureParameters;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(\n        PredefinedSignatureParameters.RSA_SSA_PKCS1_3072_SHA256_F4);\n  }\n}\n', "RSA_SSA_PKCS1", "RSA"),
+    "java_old": ("A.java", 'import com.google.crypto.tink.KeysetHandle;\nimport com.google.crypto.tink.signature.SignatureKeyTemplates;\nclass A {\n  void f() throws Exception {\n    KeysetHandle h = KeysetHandle.generateNew(SignatureKeyTemplates.ECDSA_P384);\n  }\n}\n', "generateNew", "ECDSA"),
+    "kt_template": ("A.kt", 'import com.google.crypto.tink.KeyTemplates\nimport com.google.crypto.tink.KeysetHandle\nval h = KeysetHandle.generateNew(KeyTemplates.get("RSA_SSA_PSS_3072_SHA256_F4"))\n', "generateNew", "RSA"),
+    "go_sign": ("a.go", 'package a\n\nimport (\n\t"github.com/tink-crypto/tink-go/v2/keyset"\n\t"github.com/tink-crypto/tink-go/v2/signature"\n)\n\nfunc f() (*keyset.Handle, error) {\n\treturn keyset.NewHandle(signature.ECDSAP256KeyTemplate())\n}\n', "NewHandle", "ECDSA"),
+    "go_ed": ("a.go", 'package a\n\nimport (\n\t"github.com/google/tink/go/keyset"\n\t"github.com/google/tink/go/signature"\n)\n\nfunc f() {\n\tkh, err := keyset.NewHandle(signature.ED25519KeyTemplate())\n\t_, _ = kh, err\n}\n', "NewHandle", "Ed25519"),
+    "go_rsa": ("a.go", 'package a\n\nimport (\n\t"github.com/tink-crypto/tink-go/v2/keyset"\n\t"github.com/tink-crypto/tink-go/v2/signature"\n)\n\nfunc f() {\n\tkh, err := keyset.NewHandle(signature.RSA_SSA_PKCS1_3072_SHA256_F4_Key_Template())\n\t_, _ = kh, err\n}\n', "NewHandle", "RSA"),
+    "py_sign": ("a.py", "import tink\nfrom tink import signature\n\nsignature.register()\nh = tink.new_keyset_handle(signature.signature_key_templates.ECDSA_P256)\n", "new_keyset_handle", "ECDSA"),
+    "py_ed": ("a.py", "import tink\nfrom tink import signature\n\ndef f():\n    return tink.new_keyset_handle(signature.signature_key_templates.ED25519)\n", "new_keyset_handle", "Ed25519"),
+    "py_rsa": ("a.py", "import tink\nfrom tink.signature import signature_key_templates as t\n\nh = tink.new_keyset_handle(t.RSA_SSA_PSS_3072_SHA256_SHA256_32_F4)\n", "new_keyset_handle", "RSA"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -181,6 +194,12 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "circl_names": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() string {\n\treturn schemes.ByName("X25519MLKEM768").Name()\n}\n', "ByName", "ML-KEM"),
     "circl_sizes": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/hybrid"\n\nfunc f() int {\n\treturn hybrid.X25519MLKEM768().PublicKeySize()\n}\n', "hybrid.X25519", "ML-KEM"),
     "hpke_id": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n', "hpke.MLKEM", "ML-KEM"),
+}, 6: {
+    "java_get": ("A.java", 'import com.google.crypto.tink.KeyTemplates;\nclass A {\n  static final String NAME = "ECDSA_P256";\n}\n', "NAME", "ECDSA"),
+    "java_own": ("A.java", 'class A {\n  void f() {\n    KeysetHandle h = KeysetHandle.generateNew(MyTemplates.ECDSA_P256);\n  }\n}\n', "generateNew", "ECDSA"),
+    "go_own": ("a.go", 'package a\n\nimport "example.com/shop/keyset"\n\nfunc f() {\n\tkeyset.NewHandle(ECDSAP256KeyTemplate())\n}\n', "NewHandle", "ECDSA"),
+    "go_template": ("a.go", 'package a\n\nimport "github.com/tink-crypto/tink-go/v2/signature"\n\nfunc f() string {\n\treturn signature.ECDSAP256KeyTemplate().TypeUrl\n}\n', "TypeUrl", "ECDSA"),
+    "py_name": ("a.py", "from tink import signature\n\nprint(signature.signature_key_templates.ECDSA_P256)\n", "print", "ECDSA"),
 }}
 
 
