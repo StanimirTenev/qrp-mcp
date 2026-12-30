@@ -12,7 +12,7 @@ use std::path::Path;
 pub const REASON: &str = "consumer_not_seen";
 pub(crate) const C: [&str; 8] = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 /// The general name of a key, and the names its operations are read under.
-const COVERED_BY: [(&str, [&str; 2]); 2] = [("EC", ["ECDSA", "ECDH"]), ("EdDSA", ["Ed25519", "Ed448"])];
+pub(crate) const COVERED_BY: [(&str, [&str; 2]); 2] = [("EC", ["ECDSA", "ECDH"]), ("EdDSA", ["Ed25519", "Ed448"])];
 /// A line whose row says this was read to its end: what stands there is no operation.
 const SEEN: [&str; 8] = ["comparison", "text", "ban", "build", "free", "accessor", "test_name", "file_name"];
 const IMPORTS: [&str; 8] = ["import", "from", "use", "using", "require", "require_once", "include", "require_relative"];
@@ -462,7 +462,7 @@ fn abroad(waits: &[Wait], files_read: &[String], read: &(impl Fn(&str) -> Option
         .collect()
 }
 
-fn count(evidence: &Map<String, Value>, counts: &mut Value) {
+pub(crate) fn count(evidence: &Map<String, Value>, counts: &mut Value) {
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     let mut reasons: BTreeMap<&str, BTreeMap<&str, u64>> = BTreeMap::new();
     for row in evidence.values().filter_map(Value::as_array).flatten().filter(|r| r.get("path").is_some()) {

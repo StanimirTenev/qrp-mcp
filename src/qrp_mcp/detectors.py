@@ -27,7 +27,7 @@ from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, i
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
-from . import grammar, handed, nesting, notuse, plain, rust_tests
+from . import grammar, handed, narrowed, nesting, notuse, plain, rust_tests
 from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
@@ -11144,6 +11144,7 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
         + ike_proposal_findings + weak_key_findings + cipher_suite_findings + oids_not_known)
     # Row 1019: a word in a list, a description or a name is not a use.
     _mark_not_a_use(repo_path, source_findings + iac_findings, files_read, skipped_files, undecoded)
+    narrowed.numbers(source_findings + iac_findings, lambda rel: _read_lines(repo_path / rel))
     _join_pins(source_findings + iac_findings, pins)
     _split_named_values(source_findings)  # row 794
     _split_named_values(iac_findings)

@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import handed, inherited, notuse, pathname, rust_tests, tlsservers, unseen
+from . import handed, inherited, narrowed, notuse, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -506,6 +506,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     handed.label(result["evidence"], lines_of)
     inherited.label(result["evidence"], result.get("files_read") or [], lines_of)
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
+    narrowed.label(result["evidence"], result["use_counts"], lines_of)      # a helper, a table, a stored name: no use
     # Before the suppression, so the inventory is the code as it is: a suppressed RSA is still RSA in
     # the code.
     family_of = {detected_by_name[f.raw_value]: f.algorithm_family for f in response.findings
@@ -608,6 +609,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                                              (result["randomness"] or {}).get("calls") or [])
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
         notuse.label_symmetric(result["symmetric"], labelled, lines_of, functions)
+        narrowed.declarations(result["symmetric"], lines_of)
         notuse.settle_by_symmetric(result)
         coverage_block["claims"]["out_of_scope_by_design"] = {
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [

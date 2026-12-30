@@ -2910,7 +2910,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
             if not read.get(n) and _qualified(p, n):
                 read[n] = "not_established"                             # for w in a.words: a short name, written with its module's
         for n in wanted:
-            if read.get(n) != "option" and n in p.bare:
+            if read.get(n) != "option" and n in p.bare and not _gives(p, n):
                 said = _read_as(p, n)
                 if said and said != "compared" and len(n) < 8:
                     said = "not_established"                            # a short name may be another's
@@ -2924,6 +2924,20 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
 
 
 _READ = ("", "compared", "not_established", "use", "option")
+
+
+def _gives(p: _Places, name: str) -> bool:
+    """Whether the file gives this name a value of its own, `ALGORITHM = "ED25519"`: what it reads is that one, not the
+    constant of another file. Not `f(ALGORITHM=x)` and not a member of something, `a.ALGORITHM = x`."""
+    i = p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if p.char(i - 1) not in _WORD | {"."} and p.char(j) not in _WORD | {""}:
+            n = p.after(j)
+            if p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~") and (p.f.opener(i) < 0 or p.bare[p.f.opener(i)] != "("):
+                return True
+        i = p.bare.find(name, j)
+    return False
 
 
 def _qualified(p: _Places, name: str) -> bool:

@@ -616,11 +616,11 @@ fn space(c: u8) -> bool {
 
 const SPACES: [char; 4] = [' ', '\t', '\r', '\n'];
 
-fn label_code(ext: &str) -> bool {
+pub(crate) fn label_code(ext: &str) -> bool {
     JS.contains(&ext) || C_LIKE.contains(&ext) || [".py", ".rb", ".rake", ".php", ".go"].contains(&ext)
 }
 
-fn cpp(ext: &str) -> bool {
+pub(crate) fn cpp(ext: &str) -> bool {
     C.contains(&ext)
 }
 
@@ -629,7 +629,7 @@ fn ruby(ext: &str) -> bool {
 }
 
 /// `getInstance` -> get, instance; `EVP_PKEY_get1_RSA` -> evp, pkey, get1, get, rsa.
-fn words_of(name: &str) -> Vec<String> {
+pub(crate) fn words_of(name: &str) -> Vec<String> {
     let b = name.as_bytes();
     let (mut out, mut at) = (vec![], 0);
     for i in 1..=b.len() {
@@ -709,7 +709,7 @@ fn colon(head: &str) -> bool {
 }
 
 /// `use`, `free`, `accessor`, `cast`, `compare`, `log`, `test`, `holder`, `contain` or nothing: what the words of a function's name say of it.
-fn verb(segments: &[&str], ext: &str) -> &'static str {
+pub(crate) fn verb(segments: &[&str], ext: &str) -> &'static str {
     let last = segments[segments.len() - 1];
     let (flat_last, words) = (flat(last), words_of(last));
     let fl = flat_last.as_str();
@@ -931,9 +931,9 @@ fn turns(segments: &[&str], words: &[String], ext: &str) -> Option<&'static str>
 }
 
 /// One source file, read for the place each word stands in. Positions are signed: -1 is none.
-struct Places<'a> {
-    f: File<'a>,
-    low: String,
+pub(crate) struct Places<'a> {
+    pub(crate) f: File<'a>,
+    pub(crate) low: String,
     pair: HashMap<usize, usize>,
     path: &'a str,
     tree: &'a Tree,
@@ -946,7 +946,7 @@ struct Places<'a> {
 }
 
 impl<'a> Places<'a> {
-    fn new(text: &str, ext: &'a str, path: &'a str, tree: &'a Tree) -> Places<'a> {
+    pub(crate) fn new(text: &str, ext: &'a str, path: &'a str, tree: &'a Tree) -> Places<'a> {
         let f = File::new(text, ext);
         let low = f.text.to_ascii_lowercase();
         let (mut pair, mut stack) = (HashMap::new(), vec![]);
@@ -964,7 +964,7 @@ impl<'a> Places<'a> {
         Places { f, low, pair, path, tree, by_name: Cell::new(false), doubted: Cell::new(false), ends: RefCell::default() }
     }
 
-    fn ext(&self) -> &str {
+    pub(crate) fn ext(&self) -> &str {
         self.f.suffix
     }
 
@@ -977,7 +977,7 @@ impl<'a> Places<'a> {
     }
 
     /// A slice of the code as Python cuts it.
-    fn cut(&self, a: i64, b: i64) -> &str {
+    pub(crate) fn cut(&self, a: i64, b: i64) -> &str {
         let (a, b) = (a.clamp(0, self.len()) as usize, b.clamp(0, self.len()) as usize);
         if a < b { &self.f.bare[a..b] } else { "" }
     }
@@ -986,11 +986,11 @@ impl<'a> Places<'a> {
         self.pair.get(&(opener as usize)).map_or(self.len(), |p| *p as i64)
     }
 
-    fn opener(&self, at: i64) -> i64 {
+    pub(crate) fn opener(&self, at: i64) -> i64 {
         self.f.opener(at.max(0) as usize).map_or(-1, |p| p as i64)
     }
 
-    fn char(&self, at: i64) -> u8 {
+    pub(crate) fn char(&self, at: i64) -> u8 {
         if at >= 0 && at < self.len() { self.f.bare.as_bytes()[at as usize] } else { 0 }
     }
 
@@ -998,7 +998,7 @@ impl<'a> Places<'a> {
         wordy(self.char(at))
     }
 
-    fn before(&self, at: i64) -> i64 {
+    pub(crate) fn before(&self, at: i64) -> i64 {
         let mut at = at - 1;
         while at >= 0 && space(self.char(at)) {
             at -= 1;
@@ -1014,7 +1014,7 @@ impl<'a> Places<'a> {
         at
     }
 
-    fn word_before(&self, at: i64) -> &str {
+    pub(crate) fn word_before(&self, at: i64) -> &str {
         let end = self.before(at) + 1;
         let mut start = end;
         while start > 0 && self.word(start - 1) {
@@ -1024,7 +1024,7 @@ impl<'a> Places<'a> {
     }
 
     /// The qualified name this position is in: `Botan::RSA_PrivateKey`, `rsa.GenerateKey`.
-    fn chain(&self, at: i64) -> (i64, i64) {
+    pub(crate) fn chain(&self, at: i64) -> (i64, i64) {
         let (mut start, mut end) = (at, at);
         while start > 0 {
             let c = self.char(start - 1);
@@ -1057,17 +1057,17 @@ impl<'a> Places<'a> {
         (start, end)
     }
 
-    fn segments(&self, start: i64, end: i64) -> Vec<&str> {
+    pub(crate) fn segments(&self, start: i64, end: i64) -> Vec<&str> {
         let out = split(self.cut(start, end));
         if out.is_empty() { vec![""] } else { out }
     }
 
-    fn last(&self, name: (i64, i64)) -> &str {
+    pub(crate) fn last(&self, name: (i64, i64)) -> &str {
         self.segments(name.0, name.1).last().copied().unwrap_or("")
     }
 
     /// The name called by this `(`, over a macro's `!` and type arguments.
-    fn callee(&self, opener: i64) -> Option<(i64, i64)> {
+    pub(crate) fn callee(&self, opener: i64) -> Option<(i64, i64)> {
         let mut at = self.before(opener);
         if self.char(at) == b'!' {
             at -= 1;
@@ -1146,7 +1146,7 @@ impl<'a> Places<'a> {
     }
 
     /// What a `{` opens: `enum`, `type`, `function`, `control`, `scope` or `literal`.
-    fn block(&self, opener: i64) -> &'static str {
+    pub(crate) fn block(&self, opener: i64) -> &'static str {
         let at = self.before(opener);
         let c = self.char(at);
         // switch (type) {: from its start, not from inside its brackets
@@ -1809,7 +1809,7 @@ impl<'a> Places<'a> {
     }
 
     /// Whether `name(` is a function's own definition or prototype, not a call.
-    fn defines(&self, start: i64, end: i64, opener: i64) -> bool {
+    pub(crate) fn defines(&self, start: i64, end: i64, opener: i64) -> bool {
         let header = self.statement(start);
         let before = self.word_before(start);
         if is_in(FUNCTION_WORD, before) {
@@ -1961,7 +1961,7 @@ impl<'a> Places<'a> {
         })
     }
 
-    fn calls(&self, start: i64, end: i64) -> Vec<((i64, i64), i64)> {
+    pub(crate) fn calls(&self, start: i64, end: i64) -> Vec<((i64, i64), i64)> {
         (start..end).filter(|i| self.char(*i) == b'(').filter_map(|i| self.callee(i).map(|c| (c, i))).collect()
     }
 
@@ -3512,6 +3512,17 @@ fn read_here(p: &Places, line: usize, names: &Names, known: &mut HashMap<(String
     (said, held || scope.0 == "type" && names.iter().any(|n| n.0 != n.0.to_uppercase()), !within)
 }
 
+/// Whether the file gives this name a value of its own, `ALGORITHM = "ED25519"`: what it reads is that one, not the
+/// constant of another file. Not `f(ALGORITHM=x)` and not a member of something, `a.ALGORITHM = x`.
+fn gives(p: &Places, name: &str) -> bool {
+    p.f.bare.match_indices(name).any(|(i, _)| {
+        let (i, j) = (i as i64, (i + name.len()) as i64);
+        let n = p.after(j);
+        !p.word(i - 1) && p.char(i - 1) != b'.' && !p.word(j) && p.char(n) == b'=' && !matches!(p.char(n + 1), b'=' | b'>' | b'~')
+            && (p.opener(i) < 0 || p.char(p.opener(i)) != b'(')
+    })
+}
+
 /// Whether the file reads this name of another module: `a.words`, where `a` begins with a small letter.
 fn qualified(p: &Places, name: &str) -> bool {
     p.f.bare.match_indices(&format!(".{name}")).any(|(i, dotted)| {
@@ -3734,7 +3745,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
             let p = Places::new(&text, &ext, path, &tree);
             // for w in a.words: a short name, written with its module's
             let mut out: Vec<(&str, &'static str)> = dotted.into_iter().filter(|n| qualified(&p, n)).map(|n| (n, "not_established")).collect();
-            out.extend(here.into_iter().map(|n| (n, read_as(&p, n, None))).map(|(n, s)| (n, if !matches!(s, "" | "compared") && n.chars().count() < 8 { "not_established" } else { s })).filter(|(_, s)| !s.is_empty()));
+            out.extend(here.into_iter().filter(|n| !gives(&p, n)).map(|n| (n, read_as(&p, n, None))).map(|(n, s)| (n, if !matches!(s, "" | "compared") && n.chars().count() < 8 { "not_established" } else { s })).filter(|(_, s)| !s.is_empty()));
             out
         });
         let mut known: HashMap<&str, &'static str> = HashMap::new();
