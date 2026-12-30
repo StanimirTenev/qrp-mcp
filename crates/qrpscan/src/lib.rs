@@ -170,6 +170,8 @@ mod tests063w;
 mod tests_w9;
 mod tests_w14;
 #[cfg(test)]
+mod tests063f;
+#[cfg(test)]
 mod tests1024;
 #[cfg(test)]
 mod tests_speed;

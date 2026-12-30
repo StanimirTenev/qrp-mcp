@@ -61,7 +61,8 @@ _SETTINGS = {"tls_groups", "ssh_kex", "static_rsa_kex", "ike_proposals"}
 _NAMED_IN = {"template": "template of a file that is not known to run as written",
              "display_text": "text written for a person",
              "word_list": "list of words",
-             "name_of_a_text": "name of a text that names no algorithm"}
+             "name_of_a_text": "name of a text that names no algorithm",
+             "place_code": "code in a table of short codes that are no algorithm"}
 
 
 def _down(level: str) -> str:

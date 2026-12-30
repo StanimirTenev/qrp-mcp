@@ -13,7 +13,9 @@ reading of a file (`_File`, the display keys, the lists of words, what reads the
 * `name_of_a_text`: a variable whose value is a plain text that names no algorithm
   (`rsaToken = "user-session"`), one that holds a PEM marker alone and is only compared, and a
   function's text parameter that goes only to a symmetric or a print call
-  (`fn helper(rsa_config: &str)`).
+  (`fn helper(rsa_config: &str)`);
+* `place_code`: a quoted code of two or three letters, also after a country's (`'KZG'`, `"FR-RC4"`), in a
+  table with at least twenty others of the same form that are no word of cryptography.
 
 A row is closed only where the scanner itself no longer gives it once these texts and names are
 blanked: what else the line says keeps it (`help="RSA or EC", default="RSA"`). An allow-list
@@ -53,6 +55,18 @@ _MAY_SHOW = re.compile(r"(?i)label|title|caption|description|tooltip|placeholder
                        r"error_message|comment")
 _MAY_LIST = re.compile(r"""(?i)(?:words?|vocab|vocabulary|labels|titles|captions|descriptions|messages)["']?[ \t]*(?::|=)""")
 _MAY_NAME = re.compile(r"""=[ \t]*&?["'`][^"'`]*["'`][ \t]*;?[ \t\r]*$|\([^()]*\b(?:str|string|String)\b""")
+
+# An airport, a place, a country or a unit by its short code (`('KZG', 'KZG (Kitzingen)')`, `"FR-RC4"`): a text that is
+# only such a code, in a table of them. The table decides, not the word: this many other codes of the same length and
+# place, few of them a word of cryptography.
+_CODE = re.compile(r"""(["'])((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})\1""")
+_CODES_NEAR = 120               # lines looked at on each side
+_CODES_LEAST = 20
+_CODES_LIMIT = 4000             # of one window: a longer one is decided by its first
+_CRYPTO_CODES = frozenset("""3DE AEA AES ARC BLS CBC CCM CFB CHA CMS CRL CSR CTR DER DES DH DHE DSA DSS EAX EC ECB ECC ENC
+ES2 ES3 ES5 GCM GOS HKD HMA HQC HSS IKE JWE JWK JWS JWT KDF KEM KEX KEY KW KZG LMS MAC MD MD2 MD4 MD5 NTR OCB OFB OID OKP PBE PEM PGP
+PKI PRF PS2 PS3 PS5 PSK PSS RC2 RC4 RC5 RC6 RNG RS1 RS2 RS3 RS5 RSA SHA SIG SIV SM2 SM3 SM4 SM9 SRP SSH SSL TLS X25 X44 XOF
+XTS""".split())
 
 # A text that says something to a person or is an identifier of the program's own: no path, no
 # number, no run long enough for a key, a digest or base64.
@@ -98,6 +112,48 @@ class _Texts:
         else:
             for n in lines:
                 self._code(n)
+        if ext not in _HCL:
+            for n in lines:
+                self._place_codes(n)
+
+    def _line_codes(self, n: int) -> list[tuple[int, int, str, tuple[int, str, str, str]]]:
+        """Each text of a line that is only a short code: start, end, its last part, and its form -- length, the
+        separator, what stands before it in its brackets or list, and what follows."""
+        start, end = self.f.span(n)
+        text = self.f.text[start:end]
+        out = []
+        for m in _CODE.finditer(text):
+            code = m.group(2)
+            split = len(code) > 3
+            head = text[:m.start()]
+            lead = head[max(map(head.rfind, ",([{")) + 1:].strip(" \t")
+            if lead and (lead[-1] not in ":=>-" or lead[-2:] == "=="):      # `case "RC4":`, `mode == "RC4"`: a choice
+                continue
+            follows = text[m.end():].lstrip(" \t\r")[:1]
+            out.append((start + m.start(2), start + m.end(2), code[3:] if split else code,
+                        (len(code), code[2] if split else "", lead, "," if follows in ("", ")", "]", "}") else follows)))
+        return out
+
+    def _place_codes(self, n: int) -> None:
+        here = [c for c in self._line_codes(n) if c[2] in _CRYPTO_CODES]
+        if not here:
+            return
+        f = self.f
+        near: list[tuple[int, int, str, tuple[int, str, str, str]]] = []
+        for k in range(max(0, n - _CODES_NEAR), min(len(f.starts), n + _CODES_NEAR + 1)):
+            if f.span(k)[1] - f.span(k)[0] <= _LONGEST_LINE and len(near) < _CODES_LIMIT:
+                near += self._line_codes(k)
+        start, end = f.span(n)
+        for a, b, _, form in here:
+            others = {f.text[x:y] for x, y, _, other in near if other == form}
+            crypto = {w for w in others if w[-3:].lstrip("- ") in _CRYPTO_CODES}
+            if len(others) - len(crypto) < _CODES_LEAST or len(crypto) * 5 > len(others):
+                continue
+            self.spans.append((a, b, "place_code", None, None, True))
+            # The label that begins with the code: `KZG (Kitzingen, Bavaria, DE)`.
+            code = f.text[a:b]
+            for m in re.finditer(r"""(["'])""" + re.escape(code) + r"(?= [^A-Za-z0-9])", f.text[start:end]):
+                self.spans.append((start + m.end() - len(code), start + m.end(), "place_code", None, None, True))
 
     def _terraform(self) -> None:
         f, ends = self.f, -1
@@ -234,7 +290,7 @@ class _Texts:
 def _candidate(ext: str, line: str, lists: bool) -> bool:
     if ext in _HCL:
         return True
-    return bool(lists or (ext not in _C and _MAY_SHOW.search(line)) or (ext not in _DATA and _MAY_NAME.search(line)))
+    return bool(lists or _CODE.search(line) or (ext not in _C and _MAY_SHOW.search(line)) or (ext not in _DATA and _MAY_NAME.search(line)))
 
 
 def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], files_skipped: list[str],

@@ -1,0 +1,985 @@
+{
+ "codes/airports.py": {
+  "files": {
+   "iata.py": "IATA = [\n    ('AAA', 'AAA (Town, DE)'),\n    ('AAB', 'AAB (Town, DE)'),\n    ('AAC', 'AAC (Town, DE)'),\n    ('AAE', 'AAE (Town, DE)'),\n    ('AAF', 'AAF (Town, DE)'),\n    ('BGO', 'BGO (Town, DE)'),\n    ('BGR', 'BGR (Town, DE)'),\n    ('BGS', 'BGS (Town, DE)'),\n    ('BGT', 'BGT (Town, DE)'),\n    ('CDG', 'CDG (Town, DE)'),\n    ('CIA', 'CIA (Town, DE)'),\n    ('DEN', 'DEN (Town, DE)'),\n    ('DES', 'DES (Town, DE)'),\n    ('DSA', 'DSA (Town, DE)'),\n    ('DTW', 'DTW (Town, DE)'),\n    ('EWR', 'EWR (Town, DE)'),\n    ('FCO', 'FCO (Town, DE)'),\n    ('GVA', 'GVA (Town, DE)'),\n    ('HAM', 'HAM (Town, DE)'),\n    ('IST', 'IST (Town, DE)'),\n    ('JFK', 'JFK (Town, DE)'),\n    ('KZB', 'KZB (Town, DE)'),\n    ('KZC', 'KZC (Town, DE)'),\n    ('KZD', 'KZD (Town, DE)'),\n    ('KZF', 'KZF (Town, DE)'),\n    ('KZG', 'KZG (Town, DE)'),\n    ('KZH', 'KZH (Town, DE)'),\n    ('KZI', 'KZI (Town, DE)'),\n    ('KZN', 'KZN (Town, DE)'),\n    ('LAX', 'LAX (Town, DE)'),\n    ('MD5', 'MD5 (Town, DE)'),\n    ('MUC', 'MUC (Town, DE)'),\n    ('NRT', 'NRT (Town, DE)'),\n    ('ORD', 'ORD (Town, DE)'),\n    ('PRG', 'PRG (Town, DE)'),\n    ('RC4', 'RC4 (Town, DE)'),\n    ('RS1', 'RS1 (Town, DE)'),\n    ('SOF', 'SOF (Town, DE)'),\n    ('VAR', 'VAR (Town, DE)'),\n    ('VIE', 'VIE (Town, DE)'),\n    ('WAW', 'WAW (Town, DE)'),\n    ('ZRH', 'ZRH (Town, DE)'),\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "iata.py",
+      27,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "iata.py",
+      32,
+      "MD5",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "iata.py",
+      37,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "iata.py",
+      38,
+      "RSA",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/after_a_country.py": {
+  "files": {
+   "un.py": "PLACES = [\n    ('FR-AAA', 'FR-AAA (Ville, France)'),\n    ('FR-AAB', 'FR-AAB (Ville, France)'),\n    ('FR-AAC', 'FR-AAC (Ville, France)'),\n    ('FR-AAE', 'FR-AAE (Ville, France)'),\n    ('FR-AAF', 'FR-AAF (Ville, France)'),\n    ('FR-BGO', 'FR-BGO (Ville, France)'),\n    ('FR-BGR', 'FR-BGR (Ville, France)'),\n    ('FR-BGS', 'FR-BGS (Ville, France)'),\n    ('FR-BGT', 'FR-BGT (Ville, France)'),\n    ('FR-CDG', 'FR-CDG (Ville, France)'),\n    ('FR-CIA', 'FR-CIA (Ville, France)'),\n    ('FR-DEN', 'FR-DEN (Ville, France)'),\n    ('FR-DH', 'FR-DH (Ville, France)'),\n    ('FR-DTW', 'FR-DTW (Ville, France)'),\n    ('FR-EWR', 'FR-EWR (Ville, France)'),\n    ('FR-FCO', 'FR-FCO (Ville, France)'),\n    ('FR-GVA', 'FR-GVA (Ville, France)'),\n    ('FR-HAM', 'FR-HAM (Ville, France)'),\n    ('FR-IST', 'FR-IST (Ville, France)'),\n    ('FR-JFK', 'FR-JFK (Ville, France)'),\n    ('FR-KZB', 'FR-KZB (Ville, France)'),\n    ('FR-KZC', 'FR-KZC (Ville, France)'),\n    ('FR-KZD', 'FR-KZD (Ville, France)'),\n    ('FR-KZF', 'FR-KZF (Ville, France)'),\n    ('FR-KZG', 'FR-KZG (Ville, France)'),\n    ('FR-KZH', 'FR-KZH (Ville, France)'),\n    ('FR-KZI', 'FR-KZI (Ville, France)'),\n    ('FR-KZN', 'FR-KZN (Ville, France)'),\n    ('FR-LAX', 'FR-LAX (Ville, France)'),\n    ('FR-MUC', 'FR-MUC (Ville, France)'),\n    ('FR-NRT', 'FR-NRT (Ville, France)'),\n    ('FR-ORD', 'FR-ORD (Ville, France)'),\n    ('FR-PRG', 'FR-PRG (Ville, France)'),\n    ('FR-RC4', 'FR-RC4 (Ville, France)'),\n    ('FR-SOF', 'FR-SOF (Ville, France)'),\n    ('FR-VAR', 'FR-VAR (Ville, France)'),\n    ('FR-VIE', 'FR-VIE (Ville, France)'),\n    ('FR-WAW', 'FR-WAW (Ville, France)'),\n    ('FR-ZRH', 'FR-ZRH (Ville, France)'),\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "un.py",
+      26,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "un.py",
+      35,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/with_a_space.py": {
+  "files": {
+   "un.py": "PLACES = [\n    ('FR AAA', 'FR AAA (Ville, France)'),\n    ('FR AAB', 'FR AAB (Ville, France)'),\n    ('FR AAC', 'FR AAC (Ville, France)'),\n    ('FR AAE', 'FR AAE (Ville, France)'),\n    ('FR AAF', 'FR AAF (Ville, France)'),\n    ('FR BGO', 'FR BGO (Ville, France)'),\n    ('FR BGR', 'FR BGR (Ville, France)'),\n    ('FR BGS', 'FR BGS (Ville, France)'),\n    ('FR BGT', 'FR BGT (Ville, France)'),\n    ('FR CDG', 'FR CDG (Ville, France)'),\n    ('FR CIA', 'FR CIA (Ville, France)'),\n    ('FR DEN', 'FR DEN (Ville, France)'),\n    ('FR DTW', 'FR DTW (Ville, France)'),\n    ('FR EWR', 'FR EWR (Ville, France)'),\n    ('FR FCO', 'FR FCO (Ville, France)'),\n    ('FR GVA', 'FR GVA (Ville, France)'),\n    ('FR HAM', 'FR HAM (Ville, France)'),\n    ('FR IST', 'FR IST (Ville, France)'),\n    ('FR JFK', 'FR JFK (Ville, France)'),\n    ('FR KZB', 'FR KZB (Ville, France)'),\n    ('FR KZC', 'FR KZC (Ville, France)'),\n    ('FR KZD', 'FR KZD (Ville, France)'),\n    ('FR KZF', 'FR KZF (Ville, France)'),\n    ('FR KZG', 'FR KZG (Ville, France)'),\n    ('FR KZH', 'FR KZH (Ville, France)'),\n    ('FR KZI', 'FR KZI (Ville, France)'),\n    ('FR KZN', 'FR KZN (Ville, France)'),\n    ('FR LAX', 'FR LAX (Ville, France)'),\n    ('FR MUC', 'FR MUC (Ville, France)'),\n    ('FR NRT', 'FR NRT (Ville, France)'),\n    ('FR ORD', 'FR ORD (Ville, France)'),\n    ('FR PRG', 'FR PRG (Ville, France)'),\n    ('FR RC4', 'FR RC4 (Ville, France)'),\n    ('FR SOF', 'FR SOF (Ville, France)'),\n    ('FR VAR', 'FR VAR (Ville, France)'),\n    ('FR VIE', 'FR VIE (Ville, France)'),\n    ('FR WAW', 'FR WAW (Ville, France)'),\n    ('FR ZRH', 'FR ZRH (Ville, France)'),\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "un.py",
+      25,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "un.py",
+      34,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/map.json": {
+  "files": {
+   "towns.json": "{\n  \"AAA\": \"Town\",\n  \"AAB\": \"Town\",\n  \"AAC\": \"Town\",\n  \"AAE\": \"Town\",\n  \"AAF\": \"Town\",\n  \"BGO\": \"Town\",\n  \"BGR\": \"Town\",\n  \"BGS\": \"Town\",\n  \"BGT\": \"Town\",\n  \"CDG\": \"Town\",\n  \"CIA\": \"Town\",\n  \"DEN\": \"Town\",\n  \"DTW\": \"Town\",\n  \"EWR\": \"Town\",\n  \"FCO\": \"Town\",\n  \"GVA\": \"Town\",\n  \"HAM\": \"Town\",\n  \"IST\": \"Town\",\n  \"JFK\": \"Town\",\n  \"KZB\": \"Town\",\n  \"KZC\": \"Town\",\n  \"KZD\": \"Town\",\n  \"KZF\": \"Town\",\n  \"KZG\": \"Town\",\n  \"KZH\": \"Town\",\n  \"KZI\": \"Town\",\n  \"KZN\": \"Town\",\n  \"LAX\": \"Town\",\n  \"MUC\": \"Town\",\n  \"NRT\": \"Town\",\n  \"ORD\": \"Town\",\n  \"PRG\": \"Town\",\n  \"RC4\": \"Town\",\n  \"SOF\": \"Town\",\n  \"VAR\": \"Town\",\n  \"VIE\": \"Town\",\n  \"WAW\": \"Town\",\n  \"ZRH\": \"Town\",\n  \"ZZZ\": \"Town\"\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "towns.json",
+      25,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "towns.json",
+      34,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/objects.ts": {
+  "files": {
+   "towns.ts": "export const TOWNS = [\n  { code: \"AAA\", name: \"Town\" },\n  { code: \"AAB\", name: \"Town\" },\n  { code: \"AAC\", name: \"Town\" },\n  { code: \"AAE\", name: \"Town\" },\n  { code: \"AAF\", name: \"Town\" },\n  { code: \"BGO\", name: \"Town\" },\n  { code: \"BGR\", name: \"Town\" },\n  { code: \"BGS\", name: \"Town\" },\n  { code: \"BGT\", name: \"Town\" },\n  { code: \"CDG\", name: \"Town\" },\n  { code: \"CIA\", name: \"Town\" },\n  { code: \"DEN\", name: \"Town\" },\n  { code: \"DTW\", name: \"Town\" },\n  { code: \"EWR\", name: \"Town\" },\n  { code: \"FCO\", name: \"Town\" },\n  { code: \"GVA\", name: \"Town\" },\n  { code: \"HAM\", name: \"Town\" },\n  { code: \"IST\", name: \"Town\" },\n  { code: \"JFK\", name: \"Town\" },\n  { code: \"KZB\", name: \"Town\" },\n  { code: \"KZC\", name: \"Town\" },\n  { code: \"KZD\", name: \"Town\" },\n  { code: \"KZF\", name: \"Town\" },\n  { code: \"KZG\", name: \"Town\" },\n  { code: \"KZH\", name: \"Town\" },\n  { code: \"KZI\", name: \"Town\" },\n  { code: \"KZN\", name: \"Town\" },\n  { code: \"LAX\", name: \"Town\" },\n  { code: \"MUC\", name: \"Town\" },\n  { code: \"NRT\", name: \"Town\" },\n  { code: \"ORD\", name: \"Town\" },\n  { code: \"PRG\", name: \"Town\" },\n  { code: \"RC4\", name: \"Town\" },\n  { code: \"SOF\", name: \"Town\" },\n  { code: \"VAR\", name: \"Town\" },\n  { code: \"VIE\", name: \"Town\" },\n  { code: \"WAW\", name: \"Town\" },\n  { code: \"ZRH\", name: \"Town\" },\n];\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "towns.ts",
+      25,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "towns.ts",
+      34,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/objects_over_lines.json": {
+  "files": {
+   "towns.json": "[\n  {\n    \"iata\": \"AAA\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"AAB\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"AAC\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"AAE\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"AAF\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"BGO\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"BGR\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"BGS\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"BGT\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"CDG\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"CIA\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"DEN\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"DTW\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"EWR\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"FCO\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"GVA\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"HAM\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"IST\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"JFK\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZB\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZC\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZD\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZF\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZG\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZH\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZI\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"KZN\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"LAX\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"MUC\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"NRT\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"ORD\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"PRG\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"RC4\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"SOF\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"VAR\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"VIE\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"WAW\",\n    \"name\": \"Town\"\n  },\n  {\n    \"iata\": \"ZRH\",\n    \"name\": \"Town\"\n  },\n  {}\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "towns.json",
+      95,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "towns.json",
+      131,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/one_line.js": {
+  "files": {
+   "towns.js": "const TOWNS = [\"AAA\", \"AAB\", \"AAC\", \"AAE\", \"AAF\", \"BGO\", \"BGR\", \"BGS\", \"BGT\", \"CDG\", \"CIA\", \"DEN\", \"DTW\", \"EWR\", \"FCO\", \"GVA\", \"HAM\", \"IST\", \"JFK\", \"KZB\", \"KZC\", \"KZD\", \"KZF\", \"KZG\", \"KZH\", \"KZI\", \"KZN\", \"LAX\", \"MUC\", \"NRT\", \"ORD\", \"PRG\", \"RC4\", \"SOF\", \"VAR\", \"VIE\", \"WAW\", \"ZRH\"];\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "towns.js",
+      1,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "towns.js",
+      1,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "codes/items.yaml": {
+  "files": {
+   "towns.yaml": "towns:\n  - \"AAA\"\n  - \"AAB\"\n  - \"AAC\"\n  - \"AAE\"\n  - \"AAF\"\n  - \"BGO\"\n  - \"BGR\"\n  - \"BGS\"\n  - \"BGT\"\n  - \"CDG\"\n  - \"CIA\"\n  - \"DEN\"\n  - \"DTW\"\n  - \"EWR\"\n  - \"FCO\"\n  - \"GVA\"\n  - \"HAM\"\n  - \"IST\"\n  - \"JFK\"\n  - \"KZB\"\n  - \"KZC\"\n  - \"KZD\"\n  - \"KZF\"\n  - \"KZG\"\n  - \"KZH\"\n  - \"KZI\"\n  - \"KZN\"\n  - \"LAX\"\n  - \"MUC\"\n  - \"NRT\"\n  - \"ORD\"\n  - \"PRG\"\n  - \"RC4\"\n  - \"SOF\"\n  - \"VAR\"\n  - \"VIE\"\n  - \"WAW\"\n  - \"ZRH\"\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 0,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "unknown",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [],
+   "rows": {
+    "source_code": [
+     [
+      "towns.yaml",
+      25,
+      "Pairing",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "towns.yaml",
+      34,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/a_list.py": {
+  "files": {
+   "tls.py": "ciphers = [\"RC4\", \"DES\"]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "tls.py",
+      1,
+      "RC4",
+      "declaration",
+      null,
+      "not_established",
+      "table"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/a_suite.py": {
+  "files": {
+   "tls.py": "ctx.set_ciphers(\"ECDHE-RSA-RC4-SHA\")\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 4,
+    "quantum_vulnerable_count": 2,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 2,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "classical_only",
+     "signature": "classical_only",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ECDH"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ECDH",
+     null
+    ],
+    [
+     "RC4",
+     null
+    ],
+    [
+     "RSA",
+     null
+    ],
+    [
+     "SHA1",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "tls.py",
+      1,
+      "RC4",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ],
+     [
+      "tls.py",
+      1,
+      "ECDH",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ],
+     [
+      "tls.py",
+      1,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ],
+     [
+      "tls.py",
+      1,
+      "SHA1",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/a_long_list.py": {
+  "files": {
+   "tls.py": "ALGORITHMS = [\n    'AES',\n    'CBC',\n    'CCM',\n    'CFB',\n    'CTR',\n    'DES',\n    'DSA',\n    'DSS',\n    'ECC',\n    'GCM',\n    'KDF',\n    'KEM',\n    'MAC',\n    'MD5',\n    'OFB',\n    'PRF',\n    'PSK',\n    'RC2',\n    'RC4',\n    'RC5',\n    'RC6',\n    'RSA',\n    'SHA',\n    'SRP',\n    'XTS',\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 2,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "MD5",
+     null
+    ],
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "tls.py",
+      15,
+      "MD5",
+      "reference",
+      null,
+      "not_established",
+      "table"
+     ],
+     [
+      "tls.py",
+      20,
+      "RC4",
+      "reference",
+      null,
+      "not_established",
+      "table"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/few_neighbours.py": {
+  "files": {
+   "t.py": "X = [\n    ('AAA', 'AAA (Town, DE)'),\n    ('AAB', 'AAB (Town, DE)'),\n    ('KZG', 'KZG (Town, DE)'),\n    ('RC4', 'RC4 (Town, DE)'),\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "proof": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "proof": {
+      "families": [
+       "Pairing"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "Pairing",
+     null
+    ],
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "t.py",
+      4,
+      "Pairing",
+      "call",
+      null,
+      "not_established",
+      "not_settled"
+     ],
+     [
+      "t.py",
+      5,
+      "RC4",
+      "call",
+      null,
+      "mention",
+      "table"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/a_choice_among_commands.go": {
+  "files": {
+   "c.go": "package c\n\nfunc f(s string) {\n\tswitch s {\n\tcase \"AAA\":\n\t\tg()\n\tcase \"AAB\":\n\t\tg()\n\tcase \"AAC\":\n\t\tg()\n\tcase \"AAE\":\n\t\tg()\n\tcase \"AAF\":\n\t\tg()\n\tcase \"BGO\":\n\t\tg()\n\tcase \"BGR\":\n\t\tg()\n\tcase \"BGS\":\n\t\tg()\n\tcase \"BGT\":\n\t\tg()\n\tcase \"CDG\":\n\t\tg()\n\tcase \"CIA\":\n\t\tg()\n\tcase \"DEN\":\n\t\tg()\n\tcase \"DTW\":\n\t\tg()\n\tcase \"EWR\":\n\t\tg()\n\tcase \"FCO\":\n\t\tg()\n\tcase \"GVA\":\n\t\tg()\n\tcase \"HAM\":\n\t\tg()\n\tcase \"IST\":\n\t\tg()\n\tcase \"JFK\":\n\t\tg()\n\tcase \"KZB\":\n\t\tg()\n\tcase \"KZC\":\n\t\tg()\n\tcase \"KZD\":\n\t\tg()\n\tcase \"KZF\":\n\t\tg()\n\tcase \"KZH\":\n\t\tg()\n\tcase \"KZI\":\n\t\tg()\n\tcase \"KZN\":\n\t\tg()\n\tcase \"LAX\":\n\t\tg()\n\tcase \"MUC\":\n\t\tg()\n\tcase \"NRT\":\n\t\tg()\n\tcase \"ORD\":\n\t\tg()\n\tcase \"PRG\":\n\t\tg()\n\tcase \"RC4\":\n\t\tg()\n\tcase \"SOF\":\n\t\tg()\n\tcase \"VAR\":\n\t\tg()\n\tcase \"VIE\":\n\t\tg()\n\tcase \"WAW\":\n\t\tg()\n\tcase \"ZRH\":\n\t\tg()\n\t}\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "c.go",
+      67,
+      "RC4",
+      "declaration",
+      null,
+      "mention",
+      "comparison"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ },
+ "words/beside_the_table.py": {
+  "files": {
+   "iata.py": "from Crypto.Cipher import ARC4\nIATA = [\n    ('AAA', 'AAA (Town, DE)'),\n    ('AAB', 'AAB (Town, DE)'),\n    ('AAC', 'AAC (Town, DE)'),\n    ('AAE', 'AAE (Town, DE)'),\n    ('AAF', 'AAF (Town, DE)'),\n    ('BGO', 'BGO (Town, DE)'),\n    ('BGR', 'BGR (Town, DE)'),\n    ('BGS', 'BGS (Town, DE)'),\n    ('BGT', 'BGT (Town, DE)'),\n    ('CDG', 'CDG (Town, DE)'),\n    ('CIA', 'CIA (Town, DE)'),\n    ('DEN', 'DEN (Town, DE)'),\n    ('DTW', 'DTW (Town, DE)'),\n    ('EWR', 'EWR (Town, DE)'),\n    ('FCO', 'FCO (Town, DE)'),\n    ('GVA', 'GVA (Town, DE)'),\n    ('HAM', 'HAM (Town, DE)'),\n    ('IST', 'IST (Town, DE)'),\n    ('JFK', 'JFK (Town, DE)'),\n    ('KZB', 'KZB (Town, DE)'),\n    ('KZC', 'KZC (Town, DE)'),\n    ('KZD', 'KZD (Town, DE)'),\n    ('KZF', 'KZF (Town, DE)'),\n    ('KZH', 'KZH (Town, DE)'),\n    ('KZI', 'KZI (Town, DE)'),\n    ('KZN', 'KZN (Town, DE)'),\n    ('LAX', 'LAX (Town, DE)'),\n    ('MUC', 'MUC (Town, DE)'),\n    ('NRT', 'NRT (Town, DE)'),\n    ('ORD', 'ORD (Town, DE)'),\n    ('PRG', 'PRG (Town, DE)'),\n    ('RC4', 'RC4 (Town, DE)'),\n    ('SOF', 'SOF (Town, DE)'),\n    ('VAR', 'VAR (Town, DE)'),\n    ('VIE', 'VIE (Town, DE)'),\n    ('WAW', 'WAW (Town, DE)'),\n    ('ZRH', 'ZRH (Town, DE)'),\n]\nc = ARC4.new(key)\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "iata.py",
+      34,
+      "RC4",
+      "comment",
+      "place_code",
+      "mention",
+      "text"
+     ],
+     [
+      "iata.py",
+      41,
+      "RC4",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [
+    [
+     "iata.py",
+     41,
+     "RC4",
+     "use",
+     "operation"
+    ]
+   ],
+   "random": []
+  }
+ },
+ "words/on_the_line_too.py": {
+  "files": {
+   "iata.py": "IATA = [\n    ('AAA', 'Town'),\n    ('AAB', 'Town'),\n    ('AAC', 'Town'),\n    ('AAE', 'Town'),\n    ('AAF', 'Town'),\n    ('BGO', 'Town'),\n    ('BGR', 'Town'),\n    ('BGS', 'Town'),\n    ('BGT', 'Town'),\n    ('CDG', 'Town'),\n    ('CIA', 'Town'),\n    ('DEN', 'Town'),\n    ('DTW', 'Town'),\n    ('EWR', 'Town'),\n    ('FCO', 'Town'),\n    ('GVA', 'Town'),\n    ('HAM', 'Town'),\n    ('IST', 'Town'),\n    ('JFK', 'Town'),\n    ('KZB', 'Town'),\n    ('KZC', 'Town'),\n    ('KZD', 'Town'),\n    ('KZF', 'Town'),\n    ('KZH', 'Town'),\n    ('KZI', 'Town'),\n    ('KZN', 'Town'),\n    ('LAX', 'Town'),\n    ('MUC', 'Town'),\n    ('NRT', 'Town'),\n    ('ORD', 'Town'),\n    ('PRG', 'Town'),\n    ('SOF', 'Town'),\n    ('VAR', 'Town'),\n    ('VIE', 'Town'),\n    ('WAW', 'Town'),\n    ('ZRH', 'Town'),\n    ('RC4', ARC4.new(key)),\n]\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RC4",
+     null
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "iata.py",
+      38,
+      "RC4",
+      "call",
+      null,
+      "not_established",
+      "unknown_function"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "random": []
+  }
+ }
+}

@@ -1206,6 +1206,11 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   a display key in code, JSON, YAML or TOML) or `name_of_a_text` (`rsaToken = "user-session"`, a
   PEM marker only compared, `fn helper(rsa_config: &str)` that only prints or hashes it). What
   else the line says, or a call that reads the word back, keeps the row.
+- **A code of a place** (0.63.0): `place_code` is a quoted code of two or three letters, alone or after a country's
+  (`('KZG', 'KZG (Kitzingen)')`, `"FR-RC4"`), in a table with at least twenty others of the same length in the same
+  place, no more than a fifth of them a word of cryptography. The table decides, not the file's name.
+  `ciphers = ["RC4", "DES"]`, a long list of algorithms, `case "RC4":` and `"ECDHE-RSA-RC4-SHA"` stay. Unquoted codes
+  (CSV) and codes joined without a separator (`DEKZG`) are not looked at.
 
 ## Calls over several lines, and keys followed in a file (rows 1016, 1018)
 

@@ -134,6 +134,8 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   random number calls no longer takes gigabytes in the Rust core.
 - **A `qrpscan` of another version is named on stderr** when it is not used; it was skipped in silence.
 - **SARIF: only a use is a `warning`.** A mention and a row whose use is not established are `note`.
+- **A code of a place is not an algorithm**: `KZG` is the airport of Kitzingen and `FR-RC4` a town, in a table of such
+  codes. netbox had the assets `Pairing` and `RC4` from them.
 
 ### Still open
 Each was run on this version.

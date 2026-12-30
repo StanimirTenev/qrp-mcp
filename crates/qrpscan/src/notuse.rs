@@ -20,6 +20,12 @@ const HCL: [&str; 3] = [".tf", ".tfvars", ".hcl"];
 /// No key of a C literal has a value: `display_value` answers none there.
 const C: [&str; 8] = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 const DATA: [&str; 3] = [".yaml", ".yml", ".toml"];
+/// A table of short codes (`place_code`): the lines looked at on each side, the other codes it takes, the codes of one
+/// window, and the words of cryptography that are no such code.
+const CODES_NEAR: usize = 120;
+const CODES_LEAST: usize = 20;
+const CODES_LIMIT: usize = 4000;
+const CRYPTO_CODES: &[&str] = &["3DE", "AEA", "AES", "ARC", "BLS", "CBC", "CCM", "CFB", "CHA", "CMS", "CRL", "CSR", "CTR", "DER", "DES", "DH", "DHE", "DSA", "DSS", "EAX", "EC", "ECB", "ECC", "ENC", "ES2", "ES3", "ES5", "GCM", "GOS", "HKD", "HMA", "HQC", "HSS", "IKE", "JWE", "JWK", "JWS", "JWT", "KDF", "KEM", "KEX", "KEY", "KW", "KZG", "LMS", "MAC", "MD", "MD2", "MD4", "MD5", "NTR", "OCB", "OFB", "OID", "OKP", "PBE", "PEM", "PGP", "PKI", "PRF", "PS2", "PS3", "PS5", "PSK", "PSS", "RC2", "RC4", "RC5", "RC6", "RNG", "RS1", "RS2", "RS3", "RS5", "RSA", "SHA", "SIG", "SIV", "SM2", "SM3", "SM4", "SM9", "SRP", "SSH", "SSL", "TLS", "X25", "X44", "XOF", "XTS"];
 
 struct Re {
     hcl_text: Regex,
@@ -42,6 +48,7 @@ struct Re {
     equals_after: Regex,
     equals_before: Regex,
     module_line: Regex,
+    code: Regex,
     rs: Regex,
     go: Regex,
     py: Regex,
@@ -74,6 +81,7 @@ fn re() -> &'static Re {
             equals_after: f(r#"[ \t]*[!=]==?"#),
             equals_before: f(r#"[!=]==?[ \t]*\z"#),
             module_line: f(r#"[ \t]*(?:export[ \t]*\{|import\b|module\.exports)"#),
+            code: f(r#""((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})"|'((?:[A-Z]{2}[- ])?[A-Z0-9]{2,3})'"#),
             rs: f(r#"(?:^|[(,])[ \t]*(?:mut[ \t]+)?([a-z_][a-z0-9_]*)[ \t]*:[ \t]*(?:&(?:'[a-z_]+[ \t]+)?str|&?String)[ \t]*"#),
             go: f(r#"(?:^|[(,])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]+string[ \t]*"#),
             py: f(r#"(?:^|[(,])[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ \t]*str[ \t]*"#),
@@ -81,6 +89,10 @@ fn re() -> &'static Re {
         }
     })
 }
+
+/// A text that is only a short code: where, its last part, and its form -- length, the separator, what stands before it
+/// in its brackets or list, and what follows.
+type Code = (usize, usize, String, (usize, char, String, char));
 
 /// A span to blank: the rule, the name or key that must not be read back, whether it may close a
 /// post-quantum row.
@@ -110,6 +122,7 @@ impl<'a> Texts<'a> {
         } else {
             for n in lines {
                 if DATA.contains(&ext) { t.data(n) } else { t.code(n) }
+                t.place_codes(n);
             }
         }
         t
@@ -117,6 +130,61 @@ impl<'a> Texts<'a> {
 
     fn push(&mut self, a: usize, b: usize, rule: &'static str, name: Option<(String, Kind)>, key: Option<String>, pqc: bool) {
         self.spans.push(Span { at: (a, b), rule, name, key, pqc });
+    }
+
+    fn line_codes(&self, n: usize) -> Vec<Code> {
+        let (start, end) = self.f.span(n);
+        let text = &self.f.text[start..end];
+        let mut out = vec![];
+        for m in re().code.captures_iter(text) {
+            let (whole, code) = (m.get(0).unwrap(), m.get(1).or(m.get(2)).unwrap());
+            let split = code.len() > 3;
+            let head = &text[..whole.start()];
+            let lead = head[head.rfind([',', '(', '[', '{']).map_or(0, |i| i + 1)..].trim_matches([' ', '\t']);
+            if !lead.is_empty() && (!lead.ends_with([':', '=', '>', '-']) || lead.ends_with("==")) {
+                continue; // `case "RC4":`, `mode == "RC4"`: a choice
+            }
+            let follows = text[whole.end()..].trim_start_matches([' ', '\t', '\r']).chars().next();
+            let follows = follows.filter(|c| ![')', ']', '}'].contains(c)).unwrap_or(',');
+            let sep = if split { code.as_str().as_bytes()[2] as char } else { '\0' };
+            out.push((start + code.start(), start + code.end(), code.as_str()[if split { 3 } else { 0 }..].to_string(), (code.len(), sep, lead.to_string(), follows)));
+        }
+        out
+    }
+
+    /// `_place_codes`: the row's code in a table with at least twenty others that are no word of cryptography.
+    fn place_codes(&mut self, n: usize) {
+        let here: Vec<Code> = self.line_codes(n).into_iter().filter(|c| CRYPTO_CODES.contains(&c.2.as_str())).collect();
+        if here.is_empty() {
+            return;
+        }
+        let mut near: Vec<Code> = vec![];
+        for k in n.saturating_sub(CODES_NEAR)..self.f.starts.len().min(n + CODES_NEAR + 1) {
+            if self.f.span(k).1 - self.f.span(k).0 <= LONGEST_LINE && near.len() < CODES_LIMIT {
+                near.extend(self.line_codes(k));
+            }
+        }
+        let (start, end) = self.f.span(n);
+        let mut found = vec![];
+        for (a, b, _, form) in &here {
+            let others: BTreeSet<&str> = near.iter().filter(|c| c.3 == *form).map(|c| &self.f.text[c.0..c.1]).collect();
+            let crypto = others.iter().filter(|w| CRYPTO_CODES.contains(&w[w.len().saturating_sub(3)..].trim_start_matches(['-', ' ']))).count();
+            if others.len() - crypto < CODES_LEAST || crypto * 5 > others.len() {
+                continue;
+            }
+            found.push((*a, *b));
+            // The label that begins with the code: `KZG (Kitzingen, Bavaria, DE)`.
+            let (code, line) = (&self.f.text[*a..*b], &self.f.text[start..end]);
+            for (i, _) in line.match_indices(code) {
+                let rest = &line[i + code.len()..];
+                if line[..i].ends_with(['"', '\'']) && rest.starts_with(' ') && rest[1..].chars().next().is_some_and(|c| !c.is_ascii_alphanumeric()) {
+                    found.push((start + i, start + i + code.len()));
+                }
+            }
+        }
+        for (a, b) in found {
+            self.push(a, b, "place_code", None, None, true);
+        }
     }
 
     fn terraform(&mut self) {
@@ -333,7 +401,7 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
         let lines = crate::text::splitlines(&crate::text::decode_text(&raw));
         let lists = lines.iter().any(|l| r.may_list.is_match(l));
         let items = &by_file[path];
-        let candidate = |line: &str| HCL.contains(&ext) || lists || !C.contains(&ext) && r.may_show.is_match(line) || !DATA.contains(&ext) && r.may_name.is_match(line);
+        let candidate = |line: &str| HCL.contains(&ext) || lists || r.code.is_match(line) || !C.contains(&ext) && r.may_show.is_match(line) || !DATA.contains(&ext) && r.may_name.is_match(line);
         if !items.iter().any(|i| rows[*i].line.checked_sub(1).and_then(|n| lines.get(n)).is_some_and(|l| candidate(l))) {
             return None;
         }
