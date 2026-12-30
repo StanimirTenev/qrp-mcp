@@ -2737,8 +2737,8 @@ def _by_its_rule(said: _Said, row: dict[str, Any], lines: list[str], ext: str) -
     if not isinstance(at, int) or not 0 < at <= len(lines):
         return said
     # { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
-    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1] \
-            and not any(w in lines[at - 1] for w in ("assert", "expect")):
+    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1] + str(row.get("excerpt")) \
+            and not any(w in lines[at - 1] or w in str(row.get("excerpt")) for w in ("assert", "expect")):      # a call over lines
         return "use", "option"
     if ext in (".yaml", ".yml") and lines[at - 1].lstrip(" \t").startswith("- ") and _chosen_in_a_list(lines, at - 1):
         return "use", "setting"

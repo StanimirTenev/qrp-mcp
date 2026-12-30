@@ -210,6 +210,7 @@ def uses() -> dict:
         "uses/a_list_of_envoy.yaml": ({"envoy.yaml": "tls_params:\n  cipher_suites:\n    - ECDHE-RSA-AES128-GCM-SHA256\n  ecdh_curves:\n    # the hybrid first\n    - X25519MLKEM768\n    - X25519\n"}, "ML-KEM", "use"),
         "twins/a_list_of_words.yaml": ({"a.yaml": "seen:\n  - X25519MLKEM768\n  - X25519\n"}, "ML-KEM", "not_established"),
         "uses/asked_of_an_authenticator.ts": ({"r.ts": "export const options = {\n  pubKeyCredParams: [\n    { type: 'public-key', alg: -257 },\n  ],\n};\n"}, "RSA", "use"),
+        "twins/asserted_over_lines.ts": ({"r.test.ts": "Deno.test('a', () => {\n  assertEquals(\n    options.pubKeyCredParams,\n    [\n      { alg: -48, type: 'public-key' },\n      { alg: -257, type: 'public-key' },\n    ],\n  );\n});\n"}, "RSA", "other"),
         "uses/a_listener.tf": ({"main.tf": 'resource "aws_lb_listener" "a" {\n  port     = 443\n  protocol = "HTTPS"\n  certificate_arn = aws_acm_certificate.site.arn\n}\n'}, "ECDH", "use"),
         "uses/a_contract.sol": ({"C.sol": 'pragma solidity ^0.8.24;\nimport {RSA} from "@openzeppelin/contracts/utils/cryptography/RSA.sol";\ncontract C {\n    function f() external view {\n        bool ok = RSA.pkcs1Sha256(message, signature, exponent, modulus);\n    }\n}\n'}, "RSA", "use"),
         "uses/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"}, "ML-KEM", "use"),

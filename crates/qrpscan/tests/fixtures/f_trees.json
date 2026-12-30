@@ -6224,6 +6224,102 @@
    "random": []
   }
  },
+ "twins/asserted_over_lines.ts": {
+  "files": {
+   "r.test.ts": "Deno.test('a', () => {\n  assertEquals(\n    options.pubKeyCredParams,\n    [\n      { alg: -48, type: 'public-key' },\n      { alg: -257, type: 'public-key' },\n    ],\n  );\n});\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "ML-DSA is named at r.test.ts:5, and no row settles that it is used",
+      "RSA is named at r.test.ts:6, and no row settles that it is used"
+     ]
+    },
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "ML-DSA",
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-DSA",
+       "RSA"
+      ],
+      "because": [
+       "ML-DSA is named at r.test.ts:5, and no row settles that it is used",
+       "RSA is named at r.test.ts:6, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "r.test.ts",
+      5,
+      "ML-DSA",
+      "call",
+      null,
+      "not_established",
+      "not_settled"
+     ],
+     [
+      "r.test.ts",
+      6,
+      "RSA",
+      "call",
+      null,
+      "not_established",
+      "not_settled"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
  "uses/a_listener.tf": {
   "files": {
    "main.tf": "resource \"aws_lb_listener\" \"a\" {\n  port     = 443\n  protocol = \"HTTPS\"\n  certificate_arn = aws_acm_certificate.site.arn\n}\n"
