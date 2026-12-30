@@ -4133,7 +4133,7 @@
    "type_not_claimed": "the tool does not claim this file type; a declared boundary, not a failure",
    "unreadable": "opened and could not be read; attempted and failed",
    "symlink_not_followed": "a symbolic link, not followed: its target is chosen by the scanned tree rather than by the caller",
-   "report_document": "a report about cryptography -- a CycloneDX document, a SARIF log, a qrp-mcp result or baseline -- recognised by its content and not matched: what a tool wrote about some code is not that code (ZA-OPRAVYANE row 144)",
+   "report_document": "a report about cryptography -- a CycloneDX or SPDX document, a SARIF log, a qrp-mcp result or baseline -- recognised by its content and not matched: what a tool wrote about some code is not that code (ZA-OPRAVYANE row 144)",
    "claimed_but_not_decoded": "a claimed file type that was read and gave up no algorithm: encrypted content, or a structure this tool does not parse",
    "material_not_parsed": "read, and a certificate, key or bundle in it did not parse; each such block is named with its line and reason, and what the rest of the file gave is reported",
    "excluded_by_config": "excluded by the owner's configuration file; present and not read"

@@ -41,7 +41,7 @@ CASES = {
     "deep": ({"d.json": "[" * 300 + "]" * 300}, "1 file(s) not decoded (d.json)", "files_not_decoded", ["d.json"]),
     "tests": ({"tests/test_a.py": MD5}, "1 row(s) of test code that would have failed",
               "test_code_that_would_have_failed", 1),
-    "size": ({"k.py": RSA.format("1 << 10")}, "1 key size(s) not determined (k.py:2)",
+    "size": ({"k.py": RSA.format("int(BITS)")}, "1 key size(s) not determined (k.py:2)",
              "key_sizes_not_determined", {"count": 1, "places": [{"path": "k.py", "line": 2}]}),
 }
 

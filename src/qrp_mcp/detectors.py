@@ -9783,6 +9783,11 @@ CONFIG_FILENAME = ".qrp.toml"
 SUPPLIER_DOCUMENT = "CycloneDX document"
 
 
+# At the start of a line, unindented: a YAML document's own fields, not a value in some other one.
+_SPDX_YAML_VERSION = re.compile(rb"^spdxVersion:[ \t]*[\"']?SPDX-2", re.MULTILINE)
+_SPDX_YAML_ID = re.compile(rb"^SPDXID:[ \t]*[\"']?SPDXRef-DOCUMENT", re.MULTILINE)
+
+
 def report_document(raw: bytes) -> str | None:
     """What kind of report this file is, or None when it is not one.
 
@@ -9797,10 +9802,16 @@ def report_document(raw: bytes) -> str | None:
     The same for the files release A writes: a SARIF 2.1.0 log, ours or any scanner's (a
     `runs` list beside a SARIF `$schema` or `version: 2.1.0`; a `runs` list alone is not
     one), and our baseline (its `format`), whose entries name a family each.
+
+    Row 1076: an SPDX document, whose every package has `"algorithm": "SHA256"` for its checksum:
+    2.x in JSON and YAML by the two fields each must have, 3.0 in JSON by its `@context`.
     """
     body = raw.lstrip(b"\xef\xbb\xbf \t\r\n")
+    if _SPDX_YAML_VERSION.search(body) and _SPDX_YAML_ID.search(body):
+        return "SPDX document"
     if not body.startswith(b"{") or (b'"bomFormat"' not in body and b'"qrp-mcp"' not in body
-                                     and b'"runs"' not in body):
+                                     and b'"runs"' not in body and b'"spdxVersion"' not in body
+                                     and b"spdx.org/rdf/3" not in body):
         return None
     try:
         document = nesting.loads(body.decode("utf-8"))
@@ -9819,6 +9830,9 @@ def report_document(raw: bytes) -> str | None:
                 isinstance(t, dict) and t.get("name") == "qrp-mcp" for t in tools):
             return "qrp-mcp CBOM"
         return SUPPLIER_DOCUMENT
+    if str(document.get("spdxVersion") or "").startswith("SPDX-") and document.get("SPDXID") \
+            or "spdx.org/rdf/3" in str(document.get("@context") or "") and "@graph" in document:
+        return "SPDX document"
     if isinstance(document.get("runs"), list) and (
             "sarif" in str(document.get("$schema") or "").lower()
             or document.get("version") == "2.1.0"):

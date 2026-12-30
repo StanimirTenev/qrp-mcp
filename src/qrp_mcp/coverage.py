@@ -39,7 +39,7 @@ REASONS = {
     "unreadable": "opened and could not be read; attempted and failed",
     "symlink_not_followed": ("a symbolic link, not followed: its target is chosen by "
                              "the scanned tree rather than by the caller"),
-    "report_document": ("a report about cryptography -- a CycloneDX document, a SARIF log, "
+    "report_document": ("a report about cryptography -- a CycloneDX or SPDX document, a SARIF log, "
                         "a qrp-mcp result or baseline -- recognised by its content and not matched: what a tool "
                         "wrote about some code is not that code (ZA-OPRAVYANE row 144)"),
     "claimed_but_not_decoded": ("a claimed file type that was read and gave up no "

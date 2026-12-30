@@ -118,7 +118,16 @@ fn bump(v: &mut Vec<(String, usize)>, key: &str) {
 const SUPPLIER_DOCUMENT: &str = "CycloneDX document";
 const BASELINE_FORMAT: &str = "qrp-mcp baseline 1";
 
-/// `report_document`: a CycloneDX document, SARIF log, qrp-mcp result or baseline.
+/// Whether a line begins with this field and a value that starts so, quoted or not.
+fn yaml_field(body: &[u8], key: &[u8], value: &[u8]) -> bool {
+    memchr::memmem::find_iter(body, key).any(|at| {
+        let rest = &body[at + key.len()..];
+        let rest = &rest[rest.iter().take_while(|b| matches!(b, b' ' | b'\t')).count()..];
+        (at == 0 || body[at - 1] == b'\n') && rest.strip_prefix(b"\"").or(rest.strip_prefix(b"'")).unwrap_or(rest).starts_with(value)
+    })
+}
+
+/// `report_document`: a CycloneDX or SPDX document, SARIF log, qrp-mcp result or baseline.
 pub fn report_document(raw: &[u8]) -> Option<&'static str> {
     let start = raw
         .iter()
@@ -126,7 +135,10 @@ pub fn report_document(raw: &[u8]) -> Option<&'static str> {
         .unwrap_or(raw.len());
     let body = &raw[start..];
     let has = |needle: &[u8]| memchr::memmem::find(body, needle).is_some();
-    if !body.starts_with(b"{") || !(has(b"\"bomFormat\"") || has(b"\"qrp-mcp\"") || has(b"\"runs\"")) {
+    if yaml_field(body, b"spdxVersion:", b"SPDX-2") && yaml_field(body, b"SPDXID:", b"SPDXRef-DOCUMENT") {
+        return Some("SPDX document");
+    }
+    if !body.starts_with(b"{") || !(has(b"\"bomFormat\"") || has(b"\"qrp-mcp\"") || has(b"\"runs\"") || has(b"\"spdxVersion\"") || has(b"spdx.org/rdf/3")) {
         return None;
     }
     let text = std::str::from_utf8(body).ok()?;
@@ -144,6 +156,10 @@ pub fn report_document(raw: &[u8]) -> Option<&'static str> {
             }
         }
         return Some(SUPPLIER_DOCUMENT);
+    }
+    let spdx2 = doc.get("spdxVersion").and_then(Value::as_str).is_some_and(|v| v.starts_with("SPDX-")) && doc.get("SPDXID").and_then(Value::as_str).is_some_and(|v| !v.is_empty());
+    if spdx2 || doc.contains_key("@graph") && doc.get("@context").is_some_and(|v| v.to_string().contains("spdx.org/rdf/3")) {
+        return Some("SPDX document");
     }
     if doc.get("runs").map(Value::is_array).unwrap_or(false) {
         let schema = match doc.get("$schema") {

@@ -134,7 +134,7 @@ qrp-mcp: passed, not judged: 12 file(s) were not read; 1 file(s) not decoded (k.
 - Folders left out by name (`vendor/`, `build/`, `node_modules/`, ...; `.git` is not the tree), files
   not read, and files read and not decoded: a broken `k.pem`, a JSON nested too deep.
 - Rows of test code that `--fail-on` would have failed on in product code.
-- RSA, DSA, DH and EC uses in product code whose line gave no key size (`key_size=1 << 10`, a size
+- RSA, DSA, DH and EC uses in product code whose line gave no key size (`key_size=int(BITS)`, a size
   from the environment). A line that only signs or verifies gets its key from another and is not
   counted.
 - `--strict` makes any of these exit 1. Text for people (`.md`, `.rst`, `LICENSE`), pictures, fonts and

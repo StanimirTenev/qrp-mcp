@@ -146,3 +146,35 @@ def test_the_cbom_and_sarif_carry_the_declaration_hint(tmp_path):
     notes = [n for n in log["runs"][0]["invocations"][0]["toolExecutionNotifications"]
              if n["descriptor"]["id"] == "report_document"]
     assert len(notes) == 1 and "--ingest" in notes[0]["message"]["text"]
+
+
+# Row 1076: 47,842 rows out of two package lists of one public project.
+_SUM = '"checksums": [{"algorithm": "SHA256", "checksumValue": "00"}, {"algorithm": "MD5", "checksumValue": "00"}]'
+SPDX = {
+    "a.spdx.json": '{"spdxVersion": "SPDX-2.3", "SPDXID": "SPDXRef-DOCUMENT", "packages": [{"name": "x",\n%s}]}\n' % _SUM,
+    "b.json": '{"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld", "@graph": [{"type": "Hash",\n"algorithm": "sha256"}]}\n',
+    "c.yaml": "SPDXID: \"SPDXRef-DOCUMENT\"\nspdxVersion: SPDX-2.2\npackages:\n- checksums:\n  - algorithm: MD5\n    checksumValue: 00\n",
+}
+NOT_SPDX = {
+    "a.json": '{"about": "how to fill spdxVersion and \\"spdxVersion\\"",\n"algorithm": "MD5"}\n',
+    "b.yaml": "text: |\n  spdxVersion: SPDX-2.2\n  SPDXID: SPDXRef-DOCUMENT\nalgorithm: MD5\n",
+}
+
+
+def _rows(result):
+    return [r for rows in result["evidence"].values() for r in rows] + result["symmetric"]["places"]
+
+
+def test_an_spdx_document_is_a_report(tmp_path):
+    for name, text in SPDX.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    result = scan_directory(tmp_path, symmetric=True)
+    assert _rows(result) == []
+    named = next(r for r in result["coverage"]["not_examined"] if r["reason"] == "report_document")
+    assert named["count"] == 3 and len(named["paths"]) == 3
+
+
+def test_a_file_that_talks_of_spdx_is_read(tmp_path):
+    for name, text in NOT_SPDX.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    assert {r["path"] for r in _rows(scan_directory(tmp_path, symmetric=True))} == set(NOT_SPDX)
