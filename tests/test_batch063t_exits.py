@@ -62,4 +62,4 @@ def test_sarif_and_the_baseline_carry_the_label(tmp_path):
              r["locations"][0]["physicalLocation"]["region"]["startLine"]):
             (r["level"], r["properties"]["use"]) for r in run["results"]}
     assert said[("a.py", 2)] == ("warning", "use")
-    assert said[("c.py", 2)] == ("warning", "not_established")
+    assert said[("c.py", 2)] == ("note", "not_established")

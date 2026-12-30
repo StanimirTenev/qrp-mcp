@@ -866,7 +866,7 @@ fn computed(h: &Row) -> bool {
     h.how == "call" && computes(&h.symbol)
 }
 
-pub fn computes(symbol: &str) -> bool {
+fn computes(symbol: &str) -> bool {
     rx(st(&table()["computes"])).is_whole(symbol)
 }
 

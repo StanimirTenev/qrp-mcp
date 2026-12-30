@@ -261,12 +261,10 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   also for a protocol that is forbidden); or the rule that closed a comment. The list has the first 50
   places, `qrp:named_not_used:count` the number of all of them.
 - **A place whose use is not established** (a table, a default, an argument passed on: the file does not
-  settle it) is in `qrp:not_established` of its component where the component also has an established
-  place: `location`, `line`, `context`, `use_reason`, and `operation` or `build_gate` where there is one, the first 50, with the
+  settle it) is in `qrp:not_established` of its component: `location`, `line`, `context`, `use_reason`, and `operation` or `build_gate` where there is one, the first 50, with the
   whole number in `qrp:not_established:count`. It is not said to be unused. Where every place of the
-  component is in doubt, they stay its occurrences, each with the tag `[use: not_established]`, and the
-  component has `qrp:use: not_established`. The component of one variant decides for itself, not the
-  family. `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`. The scan result
+  component is in doubt, it has no `evidence.occurrences`, and `qrp:use: not_established` says so. The row
+  alone decides, not what another file holds. `use` and `use_reason` of every occurrence are in `qrp:occurrence_evidence`. The scan result
   keeps all rows with their label; `--fail-on`, the Markdown page, SARIF and the baseline count
   them as before and say the undecided ones apart.
 - The reason `consumer_not_seen` is for a family that a file only imports, defines or passes on: something

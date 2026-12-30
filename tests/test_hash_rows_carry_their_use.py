@@ -35,9 +35,9 @@ def test_a_name_alone_stays_as_it_was(tmp_path):
     assert "use" not in _core(_scan(tmp_path, NAME))
 
 
-def test_a_method_that_is_handed_on_is_not_settled(tmp_path):
+def test_a_method_that_is_handed_on_is_a_choice(tmp_path):
     (tmp_path / "b.c").write_text("const EVP_MD *pick(void) { return EVP_md5(); }\n", encoding="utf-8")
-    assert _core(scan_directory(tmp_path, symmetric=True)) == {"not_established"}
+    assert _core(scan_directory(tmp_path, symmetric=True)) == {"use"}
 
 
 @pytest.mark.parametrize("line", [

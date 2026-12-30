@@ -321,7 +321,7 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
     let mut sources: HashMap<&str, Option<Source>> = HashMap::new();
     let reads = |r: &&Finding| {
         let ext = suffix_lower(&r.path);
-        code(&ext) && !closed(r) && !crate::post::truthy(r.extra.get("banned")) && r.extra.get("build_state").and_then(Value::as_str) != Some("off")
+        code(&ext) && !closed(r) && r.evidence_kind != "identifier" && !crate::post::truthy(r.extra.get("banned")) && r.extra.get("build_state").and_then(Value::as_str) != Some("off")
             && OPERATIONS.iter().any(|o| o.0 == language(&ext))
     };
     for r in findings.iter().filter(reads) {

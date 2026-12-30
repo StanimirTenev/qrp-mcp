@@ -46,10 +46,11 @@ def test_the_counts_are_of_the_rows(tmp_path):
     assert counts["reasons"]["not_established"][cases.R] == 1
 
 
-def test_the_cbom_keeps_the_place_as_an_occurrence(tmp_path):
+def test_the_cbom_keeps_the_place_among_the_doubts(tmp_path):
     from qrp_mcp.cyclonedx import build
     from qrp_mcp.scan import scan_directory
     (tmp_path / "a.c").write_text(MACRO, encoding="utf-8")
     bom = build(scan_directory(tmp_path))
-    places = [o for c in bom["components"] for o in (c.get("evidence") or {}).get("occurrences", ())]
-    assert [(o["location"], o["line"]) for o in places if "MY_DIGEST" in o["additionalContext"]] == [("a.c", 1)]
+    places = [o for c in bom["components"] for p in c.get("properties", ()) if p["name"] == "qrp:not_established"
+              for o in json.loads(p["value"])]
+    assert [(o["location"], o["line"]) for o in places if "MY_DIGEST" in o["context"]] == [("a.c", 1)]

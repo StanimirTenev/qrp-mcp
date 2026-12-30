@@ -466,7 +466,12 @@ const SCRIPT: &[&str] = &[".bash", ".bat", ".cmd", ".fish", ".ksh", ".ps1", ".ps
 const ALGORITHM_CALLS: &[&str] = &["aes", "arc4", "arcfour", "des", "des3", "dh", "dhkem", "dsa", "ecdh", "ecdsa", "ed25519", "ed448", "hkdf", "md2", "md4", "md5", "mldsa", "mlkem", "oaep", "p256", "p384", "p521", "pairing", "pbkdf2", "pss", "rc2", "rc4", "rsa", "rsapss", "scalarmult", "scrypt", "secp256k1", "secp256r1", "sha1", "sha1sum", "sha256", "sha384", "sha512", "tripledes", "x25519", "x448"];
 const ELSEWHERE: &[&str] = &["accessor", "cast", "comparison", "constant", "passed_on", "text", "type"];
 const COMMANDS: &[&str] = &["openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign ", "cfssl", "certbot", "-newkey", "genrsa", "ssh-keyscan", "dnssec-keygen", "New-SelfSignedCertificate", "minisign", "easyrsa", "step ca", "step certificate"];
-const LOADS_FILE: &[&str] = &["hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
+/// The names under which a configuration file chooses, beside OPTION: openssl.cnf's req section, ipsec.conf, the KMS of a
+/// cloud provider, and the operations themselves (`"signing": "ECDSA-P256"`).
+const SETTING: &[&str] = &["ah", "customermasterkeyspec", "defaultbits", "defaultmd", "encrypt", "encryption", "esp", "ike", "keyagreement", "keyexchange", "keyspec", "phase2alg", "policy", "securitypolicy", "sign", "signature", "signing", "tokensignature"];
+/// The words that lists stand under in files of directives (nginx, Apache, HAProxy, OpenVPN, sshd).
+const NAMED_LISTS: &[&str] = &["ciphers", "curves", "groups", "kexalgorithms", "macs", "sigalgs"];
+const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
     ("DSA", &["dsa", "dss"]),
@@ -625,7 +630,9 @@ fn verb(segments: &[&str], ext: &str) -> &'static str {
     let has = |w: &str| words.iter().any(|x| x == w);
     let (first, end) = (words[0].as_str(), words[words.len() - 1].as_str());
     let keyed = any_in(&words, KEYED);
-    if fl.ends_with("getdigestbyname") || fl.ends_with("getcipherbyname") {
+    if ["getdigestbyname", "getcipherbyname", "getdiffiehellman", "fingerprintlegacymd5"].iter().any(|n| fl.ends_with(n))
+        || matches!(last, "X25519" | "X448") && cpp(ext)
+    {
         return "use"; // EVP_get_digestbyname("sha1"): the hash an operation is given
     }
     if first == "log" && words.len() > 1 && !matches!(words[1].as_str(), "in" | "on") {
@@ -2841,23 +2848,46 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     if low.contains("\"enum\"") || low.starts_with("enum:") {
         return ("mention", "table");
     }
-    for sep in [':', '='] {
-        if let Some(at) = low.find(sep).filter(|at| *at > 0) {
-            let key = flat(low[..at].trim_matches([' ', '\t', '"', '\'', '-']).rsplit('.').next().unwrap_or(""));
-            if key == "name" && low.contains("alias/") {
-                return ("not_established", "not_settled"); // the alias of a key that is held
-            }
-            if is_in(SHOWN, &key) {
-                return ("mention", "text");
-            }
-            if key.ends_with("proposals") {
-                return ("use", "setting"); // esp_proposals = aes128-sha256-modp3072
-            }
-            let value = low[at + 1..].trim_matches([' ', '\t', '"', '\'', ',', '[', '{']);
-            if !value.is_empty() && (is_in(OPTION, &key) || is_in(CHOOSES, &key) || split(&low[..at].replace(['_', '-'], " ")).iter().any(|w| is_in(OPTION, w))) {
-                return ("use", "setting");
-            }
-            break;
+    if matches!(ext, ".p12" | ".pfx" | ".jks" | ".jceks" | ".keystore" | ".der" | ".crl" | ".p7b" | ".cer" | ".crt") {
+        return ("use", "key_material"); // what the store or the certificate itself is locked or signed with
+    }
+    if low.starts_with("-----begin ") || low.contains("opcfoundation.org/ua/securitypolicy#") {
+        return ("use", if low.starts_with('-') { "key_material" } else { "setting" }); // OPC 10000-7: the URI names the policy that is offered
+    }
+    if matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") || !name.contains('.') {
+        // `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
+        let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
+        let hit = hits(line, &line.to_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).min().unwrap_or(0) as usize;
+        let before = line.get(..hit).unwrap_or("").to_lowercase();
+        let said: Vec<&str> = before.split_whitespace().collect();
+        if said.first().is_some_and(|w| !w.starts_with(['#', ';', '/', '!']))
+            && said.iter().any(|t| t.split(['_', '-']).any(|w| is_in(OPTION, w) || is_in(NAMED_LISTS, w)))
+        {
+            return ("use", "setting");
+        }
+    }
+    // The first of them: Groups = X25519MLKEM768:X25519.
+    let first = [':', '='].iter().filter_map(|sep| low.find(*sep).filter(|at| *at > 0)).min();
+    if let Some(at) = first {
+        let key = flat(low[..at].trim_matches([' ', '\t', '"', '\'', '-']).rsplit('.').next().unwrap_or(""));
+        if key == "name" && low.contains("alias/") {
+            return ("not_established", "not_settled"); // the alias of a key that is held
+        }
+        if is_in(SHOWN, &key) {
+            return ("mention", "text");
+        }
+        if !low[at + 1..].trim_matches([' ', '\t', '"', '\'', ',', '[', '{']).is_empty()
+            && !matches!(ext, ".groovy" | ".gradle" | ".sol" | ".vy" | ".move" | ".cairo" | ".circom")
+            && (is_in(SETTING, &key) || split(&low[..at].replace(['_', '-'], " ")).iter().any(|w| is_in(SETTING, w)))
+        {
+            return ("use", "setting");
+        }
+        if key.ends_with("proposals") {
+            return ("use", "setting"); // esp_proposals = aes128-sha256-modp3072
+        }
+        let value = low[at + 1..].trim_matches([' ', '\t', '"', '\'', ',', '[', '{']);
+        if !value.is_empty() && (is_in(OPTION, &key) || is_in(CHOOSES, &key) || split(&low[..at].replace(['_', '-'], " ")).iter().any(|w| is_in(OPTION, w))) {
+            return ("use", "setting");
         }
     }
     ("not_established", "not_settled")
@@ -3365,11 +3395,11 @@ pub fn label_symmetric(section: &mut Value, files_read: &[String], files_skipped
     section["places"] = rows["symmetric"].take();
 }
 
-/// `settle_by_symmetric`: the hash section has resolved the call to its library, so a call that computes decides for the
-/// core's row of the same line and algorithm that is not settled.
+/// `settle_by_symmetric`: the hash section has resolved the call to its library, so what it calls a use decides for
+/// the core's row of the same line and algorithm that is not settled.
 pub fn settle_by_symmetric(doc: &mut Value) {
     let mut computed: HashMap<(String, i64, String), Value> = HashMap::new();
-    for r in doc["symmetric"]["places"].as_array().into_iter().flatten().filter(|r| r["use"] == "use" && r["how"] == "call" && crate::symuse::computes(r["symbol"].as_str().unwrap_or(""))) {
+    for r in doc["symmetric"]["places"].as_array().into_iter().flatten().filter(|r| r["use"] == "use") {
         let key = |name: &str| (r["path"].as_str().unwrap_or("").to_string(), r["line"].as_i64().unwrap_or(0), name.to_string());
         computed.insert(key(r["algorithm"].as_str().unwrap_or("")), r["use_reason"].clone());
         if r["mode"] == "ecb" {

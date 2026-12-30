@@ -21,8 +21,10 @@ together.
   occurrence in the CBOM. `if (alg === 'RSA-OAEP')` was one; it is now in `qrp:named_not_used` of its
   component, as are a line left out of the build and a forbidden version (`-SSLv3`). The component stays,
   without `evidence`.
+  A row that is `not_established` is no occurrence either: it stands in `qrp:not_established` of its component, and a
+  component without any other place has `qrp:use: not_established`.
   *To do:* if you count occurrences, expect fewer; to count what is in use, count the components that have
-  `evidence.occurrences`.
+  `evidence.occurrences`, and read `qrp:not_established` as the list to look at by hand.
 - **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
   pin TLS 1.3, one of them sets `X25519MLKEM768`: 0.62.0 read `hybrid_partial`, 0.63.0 reads
   `not_established` and names the other server.
@@ -44,8 +46,9 @@ together.
   `pkic:profile:keyExchangeSupported`, by its IANA name.
   *To do:* read the entry of `cipherSuites` under the version's name.
 
-New rows and new names move the findings fingerprint and the baselines. Compare against a baseline made with
-0.63.0.
+New rows and new names move the findings fingerprint, the baselines and the SARIF fingerprints: some keys and
+dependencies that did not change read as new, and a code scanning service may close their alerts and open them again.
+Compare against a baseline made with 0.63.0. A file in which nothing is used has no `file:` component any more.
 
 - **A gate that passes says what it did not judge**, on one line of stderr and in `not_judged`: files not read,
   folders left out by name, test code that would have failed, key sizes not determined. The exit code stays 0.
@@ -126,7 +129,7 @@ New rows and new names move the findings fingerprint and the baselines. Compare 
 - **A long cipher list, or thousands of hash calls in one file, no longer slows the scan**, and a very long line with
   random number calls no longer takes gigabytes in the Rust core.
 - **A `qrpscan` of another version is named on stderr** when it is not used; it was skipped in silence.
-- **SARIF: a row that is a mention is a `note`.**
+- **SARIF: only a use is a `warning`.** A mention and a row whose use is not established are `note`.
 
 ### Still open
 Each was run on this version.

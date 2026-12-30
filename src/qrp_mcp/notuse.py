@@ -390,7 +390,16 @@ auto partial""".split())
 _ERRORS = frozenset("error exception err errors exceptions failure".split())
 _COMMANDS = ("openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign ", "cfssl", "certbot", "-newkey", "genrsa",
              "ssh-keyscan", "dnssec-keygen", "New-SelfSignedCertificate", "minisign", "easyrsa", "step ca", "step certificate")
-_LOADS_FILE = ("hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile",
+# The names under which a configuration file chooses, beside _OPTION: openssl.cnf's req section, ipsec.conf, the KMS
+# of a cloud provider, and the operations themselves (`"signing": "ECDSA-P256"`).
+_SETTING = frozenset("""defaultmd defaultbits ike esp ah phase2alg customermasterkeyspec keyspec signing sign signature tokensignature
+encryption encrypt keyexchange keyagreement policy securitypolicy""".split())
+# Files of directives, one on a line, and the words their lists stand under (nginx, Apache, HAProxy, OpenVPN, sshd).
+_DIRECTIVES = frozenset({".conf", ".cfg", ".cnf", ".ovpn", ".ini", ".vhost"})
+_STORES = frozenset({".p12", ".pfx", ".jks", ".jceks", ".keystore", ".der", ".crl", ".p7b", ".cer", ".crt"})
+_CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", ".cairo", ".circom"})
+_NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms".split())
+_LOADS_FILE = ("tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile",
                "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers",
                "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command")
 _SCRIPT = frozenset({".sh", ".bash", ".zsh", ".ps1", ".psm1", ".bat", ".cmd", ".ksh", ".fish"})
@@ -459,7 +468,8 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     flat, words = _flat(last), _words_of(last)
     if not words:
         return ""
-    if flat.endswith(("getdigestbyname", "getcipherbyname")):
+    if flat.endswith(("getdigestbyname", "getcipherbyname", "getdiffiehellman", "fingerprintlegacymd5")) \
+            or last in ("X25519", "X448") and ext in _CPP:          # BoringSSL's X25519(shared, private, peer)
         return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
     if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
         return "log"                                                # log_build_warn_hmac(log, WINPR_MD_MD5)
@@ -2238,14 +2248,26 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         return "not_established", "not_settled"
     if '"enum"' in low or low.startswith("enum:"):
         return "mention", "table"
-    for sep in (":", "="):
-        at = low.find(sep)
+    if ext in _STORES:
+        return "use", "key_material"                                    # what the store or the certificate itself is locked or signed with
+    if low.startswith("-----begin ") or "opcfoundation.org/ua/securitypolicy#" in low:
+        return "use", "key_material" if low[0] == "-" else "setting"    # OPC 10000-7: the URI names the policy that is offered
+    if ext in _DIRECTIVES or "." not in name:
+        # `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
+        hit = min((h for h in _hits(line, line.lower(), 0, len(line), str(row.get("algorithm") or "")) if h >= 0), default=0)
+        said = line[:hit].lower().split()
+        if said and said[0][:1] not in ("#", ";", "/", "!") and any(
+                w in _OPTION or w in _NAMED_LISTS for token in said for w in token.replace("_", " ").replace("-", " ").split()):
+            return "use", "setting"
+    for at in sorted(low.find(sep) for sep in (":", "=")):          # the first of them: Groups = X25519MLKEM768:X25519
         if at > 0:
             key = _flat(low[:at].strip(" \t\"'-").rsplit(".", 1)[-1])
             if key == "name" and "alias/" in low:                       # the alias of a key that is held
                 return "not_established", "not_settled"
             if key in _SHOWN:
                 return "mention", "text"
+            if low[at + 1:].strip(" \t\"',[{") and ext not in _CODE_WITHOUT_LEXER and (key in _SETTING or any(w in _SETTING for w in _split(low[:at].replace("_", " ").replace("-", " ")))):
+                return "use", "setting"
             if key.endswith("proposals"):                               # esp_proposals = aes128-sha256-modp3072
                 return "use", "setting"
             if low[at + 1:].strip(" \t\"',[{") and (key in _OPTION or key in _CHOOSES or any(w in _OPTION for w in _split(low[:at].replace("_", " ").replace("-", " ")))):
@@ -2638,11 +2660,10 @@ def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Ca
 
 def settle_by_symmetric(result: dict[str, Any]) -> None:
     """`hasher = hashlib.md5()`: the core reads a name given to a variable and does not settle it; the hash section has
-    resolved the call to its library. A call that computes decides, for the row of the same line and algorithm;
-    `return EVP_md5()` hands on a method and stays as it was."""
-    computes = re.compile(symuse.table()["computes"])
+    resolved the call to its library. What the section calls a use decides, for the row of the same line and
+    algorithm: also `show("legacy", EVP_md5(), data)`, a method chosen here and run by what it is handed to."""
     computed = {(r["path"], r["line"], name): r["use_reason"] for r in result["symmetric"]["places"]
-                if r["use"] == "use" and r["how"] == "call" and computes.fullmatch(r["symbol"])
+                if r["use"] == "use"
                 for name in (r["algorithm"], *(("AES-ECB",) if r.get("mode") == "ecb" else ()))}
     counts = result["use_counts"]
     for row in result["evidence"].get("source_code") or ():

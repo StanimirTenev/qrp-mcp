@@ -786,10 +786,10 @@ def _in_doubt(occurrence: dict[str, Any]) -> bool:
 
 
 def _set_apart(components: list[dict[str, Any]]) -> None:
-    """An occurrence is a place where the algorithm is used. Where a component has such a place, the
-    ones whose use is not established stand beside it, in `qrp:not_established`; where it has none,
-    they stay its occurrences and `qrp:use` says that all are in doubt. By component, so by
-    variant, and never as unused. A library, whose occurrence is its manifest line, is left alone."""
+    """An occurrence is a place where the algorithm is used. A place whose use is not established
+    stands in `qrp:not_established`, and where the component has no other, `qrp:use` says so too: the
+    row alone decides, not what another file holds. By component, so by variant, and never as unused.
+    A library, whose occurrence is its manifest line, is left alone."""
     for component in components:
         places = (component.get("evidence") or {}).get("occurrences") or []
         doubt = [o for o in places if _in_doubt(o)]
@@ -798,8 +798,11 @@ def _set_apart(components: list[dict[str, Any]]) -> None:
         properties = component.setdefault("properties", [])
         if len(doubt) == len(places):
             properties.append({"name": f"{NS}use", "value": "not_established"})
-            continue
-        component["evidence"]["occurrences"] = [o for o in places if not _in_doubt(o)]
+            del component["evidence"]["occurrences"]
+            if not component["evidence"]:
+                del component["evidence"]
+        else:
+            component["evidence"]["occurrences"] = [o for o in places if not _in_doubt(o)]
         component["_apart"] = doubt                         # `_reached_properties` reads them too
         listed = [{"location": o["location"], "line": o["line"], "context": o["additionalContext"],
                    **{k: o["_row"][k] for k in ("operation", "use_reason", "build_gate")

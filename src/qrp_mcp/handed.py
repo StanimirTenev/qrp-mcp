@@ -281,7 +281,8 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
     defined: dict[tuple[str, str], list[tuple[dict[str, Any], str]]] = {}
     for row in findings:
         ext = pathname.suffix(row["path"]).lower()
-        if ext not in _CODE or row.get("evidence_kind") in ("comment", "ban") or row.get("banned") or row.get("build_state") == "off" \
+        # `chachaKey = decode(rsaPlain)`: a name that holds the word defines no algorithm to hand on.
+        if ext not in _CODE or row.get("evidence_kind") in ("comment", "ban", "identifier") or row.get("banned") or row.get("build_state") == "off" \
                 or not OPERATIONS.get(_language(ext)):
             continue
         f = read(row["path"])

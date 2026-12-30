@@ -49,10 +49,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -62,7 +58,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -78,7 +74,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -132,10 +128,6 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -145,7 +137,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -153,7 +145,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -203,10 +195,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -216,7 +204,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -228,7 +216,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -271,10 +259,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -284,7 +268,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -296,7 +280,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -342,10 +326,6 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -355,7 +335,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -371,7 +351,7 @@
        {
         "location": "server.json5",
         "line": 2,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
        }
       ]
      }
@@ -413,10 +393,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -426,7 +402,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -434,7 +410,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -1808,10 +1784,6 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -1821,7 +1793,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -1829,7 +1801,7 @@
        {
         "location": "lb.tf",
         "line": 3,
-        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-2016-08\""
+        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-2016-08\""
        }
       ]
      }
@@ -1875,10 +1847,6 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -1888,7 +1856,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -1904,7 +1872,7 @@
        {
         "location": "lb.tf",
         "line": 3,
-        "additionalContext": "[use: not_established] ssl_policy = \"ELBSecurityPolicy-2016-08\""
+        "additionalContext": "ssl_policy = \"ELBSecurityPolicy-2016-08\""
        }
       ]
      }
@@ -2681,10 +2649,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2694,7 +2658,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -2710,7 +2674,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -2764,10 +2728,6 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2777,7 +2737,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -2785,7 +2745,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -2835,10 +2795,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2848,7 +2804,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -2860,7 +2816,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -2903,10 +2859,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2916,7 +2868,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -2928,7 +2880,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -2974,10 +2926,6 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2987,7 +2935,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -3003,7 +2951,7 @@
        {
         "location": "server.json5",
         "line": 2,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
        }
       ]
      }
@@ -3045,10 +2993,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -3058,7 +3002,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -3066,7 +3010,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -4007,10 +3951,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4020,7 +3960,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -4036,7 +3976,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -4090,10 +4030,6 @@
        "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4103,7 +4039,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4111,7 +4047,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -4161,10 +4097,6 @@
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4174,7 +4106,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -4186,7 +4118,7 @@
        {
         "location": "server.json5",
         "line": 3,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_nistP384\" },"
        }
       ]
      }
@@ -4229,10 +4161,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4242,7 +4170,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:operation",
@@ -4254,7 +4182,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }
@@ -4300,10 +4228,6 @@
        "value": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4313,7 +4237,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       },
       {
        "name": "qrp:role",
@@ -4329,7 +4253,7 @@
        {
         "location": "server.json5",
         "line": 2,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256\" },"
        }
       ]
      }
@@ -4371,10 +4295,6 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
-       "name": "qrp:use",
-       "value": "not_established"
-      },
-      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4384,7 +4304,7 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"not_established\", \"use_reason\": \"not_settled\"}]"
+       "value": "[{\"evidence_kind\": \"declaration\", \"use\": \"use\", \"use_reason\": \"setting\"}]"
       }
      ],
      "evidence": {
@@ -4392,7 +4312,7 @@
        {
         "location": "server.json5",
         "line": 4,
-        "additionalContext": "[use: not_established] { policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
+        "additionalContext": "{ policy: \"http://opcfoundation.org/UA/SecurityPolicy#ECC_curve25519_ChaChaPoly\" },"
        }
       ]
      }

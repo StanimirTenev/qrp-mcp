@@ -440,25 +440,32 @@ fn set_apart(components: &mut [Value]) {
         if doubt.is_empty() {
             continue;
         }
-        let mut more = vec![prop("use", "not_established")];
-        if !settled.is_empty() {
-            let listed: Vec<Value> = doubt
-                .iter()
-                .take(NAMED_LISTED)
-                .map(|o| {
-                    let mut m = json!({"location": o["location"], "line": o["line"], "context": o["additionalContext"]});
-                    for k in ["operation", "use_reason", "build_gate"] {
-                        if truthy(o["_row"].get(k)) {
-                            m[k] = o["_row"][k].clone();
-                        }
+        let listed: Vec<Value> = doubt
+            .iter()
+            .take(NAMED_LISTED)
+            .map(|o| {
+                let mut m = json!({"location": o["location"], "line": o["line"], "context": o["additionalContext"]});
+                for k in ["operation", "use_reason", "build_gate"] {
+                    if truthy(o["_row"].get(k)) {
+                        m[k] = o["_row"][k].clone();
                     }
-                    m
-                })
-                .collect();
-            more = vec![prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", doubt.len().to_string())];
+                }
+                m
+            })
+            .collect();
+        let mut more = vec![];
+        if settled.is_empty() {
+            more.push(prop("use", "not_established"));
+            let evidence = c["evidence"].as_object_mut().unwrap();
+            evidence.shift_remove("occurrences");
+            if evidence.is_empty() {
+                c.as_object_mut().unwrap().shift_remove("evidence");
+            }
+        } else {
             c["evidence"]["occurrences"] = json!(settled);
-            c["_apart"] = json!(doubt); // `reached_properties` reads them too
         }
+        more.extend([prop("not_established", dumps(&json!(listed), false, false)), prop("not_established:count", doubt.len().to_string())]);
+        c["_apart"] = json!(doubt); // `reached_properties` reads them too
         c.as_object_mut().unwrap().entry("properties").or_insert_with(|| json!([])).as_array_mut().unwrap().extend(more);
     }
 }

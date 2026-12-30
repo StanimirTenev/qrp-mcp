@@ -40,7 +40,9 @@
   {"name": "org.bitcoinj.crypto", "why": "ECKey.random, sign, verify", "source": "https://bitcoinj.org/javadoc/0.16.2/org/bitcoinj/core/ECKey.html"},
   {"name": "org.signal.libsignal.protocol", "why": "ECKeyPair.generate, KEMKeyPair.generate", "source": "https://github.com/signalapp/libsignal"},
   {"name": "org.bouncycastle.operator", "why": "JcaContentSignerBuilder.build gives the signer", "source": "https://downloads.bouncycastle.org/java/docs/bcpkix-jdk18on-javadoc/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder.html"},
-  {"name": "org.bouncycastle.openssl", "why": "reads and writes keys in PEM", "source": "https://downloads.bouncycastle.org/java/docs/bcpkix-jdk18on-javadoc/org/bouncycastle/openssl/package-summary.html"}
+  {"name": "org.bouncycastle.openssl", "why": "reads and writes keys in PEM", "source": "https://downloads.bouncycastle.org/java/docs/bcpkix-jdk18on-javadoc/org/bouncycastle/openssl/package-summary.html"},
+  {"name": "org.bouncycastle.jce", "why": "ECNamedCurveTable, the provider", "source": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/"},
+  {"name": "com.google.crypto.tink", "why": "KeysetHandle, PublicKeySign, Aead", "source": "https://developers.google.com/tink"}
  ],
  "cs_classes": [
   {"name": "SigningCredentials", "why": "the key and the algorithm a token is signed with", "source": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.identitymodel.tokens.signingcredentials"},
@@ -59,7 +61,16 @@
  ],
  "c_prefixes": [
   {"name": "botan_", "why": "the C interface of Botan: botan_privkey_create, botan_pk_op_sign", "source": "https://botan.randombit.net/handbook/api_ref/ffi.html"},
-  {"name": "rnp_", "why": "rnp_op_generate_execute, rnp_op_sign_execute, rnp_decrypt", "source": "https://github.com/rnpgp/rnp/blob/main/include/rnp/rnp.h"}
+  {"name": "rnp_", "why": "rnp_op_generate_execute, rnp_op_sign_execute, rnp_decrypt", "source": "https://github.com/rnpgp/rnp/blob/main/include/rnp/rnp.h"},
+  {"name": "MLKEM768_", "why": "generate_key, encap, decap", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/mlkem.h.html"},
+  {"name": "MLKEM1024_", "why": "generate_key, encap, decap", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/mlkem.h.html"},
+  {"name": "MLDSA44_", "why": "generate_key, sign, verify", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/mldsa.h.html"},
+  {"name": "MLDSA65_", "why": "generate_key, sign, verify", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/mldsa.h.html"},
+  {"name": "MLDSA87_", "why": "generate_key, sign, verify", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/mldsa.h.html"},
+  {"name": "SLHDSA_", "why": "generate_key, sign, verify", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/slhdsa.h.html"},
+  {"name": "X25519_", "why": "keypair, public_from_private", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/curve25519.h.html"},
+  {"name": "ED25519_", "why": "keypair, sign, verify", "source": "https://commondatastorage.googleapis.com/chromium-boringssl-docs/curve25519.h.html"},
+  {"name": "ECDH_", "why": "compute_key", "source": "https://docs.openssl.org/3.0/man3/EC_KEY_new/"}
  ],
  "python": [
   {"name": "jose", "why": "jwt.encode, jwt.decode", "source": "https://github.com/mpdavis/python-jose"},

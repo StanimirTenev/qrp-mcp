@@ -61,20 +61,18 @@ def test_a_place_in_doubt_stands_beside_a_use(tmp_path):
         assert len(json.loads(_props(rsa)[name])) == 1
 
 
-def test_a_component_all_in_doubt_keeps_its_places_and_says_so(tmp_path):
+def test_a_component_all_in_doubt_lists_its_places_apart_and_says_so(tmp_path):
     rsa = _by_ref(tmp_path, "all_in_doubt")["crypto:rsa"]
-    assert _places(rsa) == ["a.c:2", "a.c:6"]
-    assert _props(rsa)["use"] == "not_established"
-    assert "not_established" not in _props(rsa)
-    assert all(o["additionalContext"].startswith("[use: not_established] ")
-               for o in rsa["evidence"]["occurrences"])
+    assert "evidence" not in rsa and _props(rsa)["use"] == "not_established"
+    assert [(x["location"], x["line"]) for x in _doubt(rsa)] == [("a.c", 2), ("a.c", 6)]
+    assert all(x["context"].startswith("[use: not_established] ") for x in _doubt(rsa))
 
 
 def test_the_variant_decides_and_not_the_family(tmp_path):
     found = _by_ref(tmp_path, "variants")
     used, open_ = found["crypto:ec-p-256"], found["crypto:ec-p-384"]
     assert _places(used) == ["a.py:2"] and [x["line"] for x in _doubt(used)] == [3]
-    assert _places(open_) == ["a.py:5"] and _props(open_)["use"] == "not_established"
+    assert "evidence" not in open_ and [x["line"] for x in _doubt(open_)] == [5] and _props(open_)["use"] == "not_established"
 
 
 def test_the_list_is_bounded_and_its_count_whole(tmp_path):
