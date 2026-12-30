@@ -19,6 +19,12 @@
   "twins/1/rb_other/a.rb": "require 'jwt'\nTokens.describe(payload, key, 'RS256')\n",
   "twins/1/rb_own/a.rb": "module JWTish\n  def self.encode(a, b, c); end\nend\nJWTish.encode(payload, key, 'RS256')\n",
   "twins/1/rb_text/a.rb": "require 'jwt'\nJWT.decode(token, key, true, { algorithm: 'HS256', sub: 'RSA user' })\n",
+  "twins/2/go_compared/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst pub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n\nfunc f(s string) bool {\n\treturn s == pub\n}\n",
+  "twins/2/js_own_loader/a.js": "const PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nshow(PEM);\n",
+  "twins/2/js_printed/a.js": "const crypto = require('crypto');\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconsole.log(PEM);\n",
+  "twins/2/js_shadow/a.js": "import { createPublicKey } from 'node:crypto';\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nexport function f(PEM) {\n  return createPublicKey(PEM);\n}\n",
+  "twins/2/py_no_loader/a.py": "PEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n",
+  "twins/2/py_other_loaded/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\ndef f(data):\n    print(PEM)\n    return load_pem_public_key(data)\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -69,7 +75,16 @@
   "uses/1/rb_decode_list/a.rb": "require 'jwt'\nbody = JWT.decode(token, nil, true, algorithms: ['RS512'], jwks: keys)\n",
   "uses/1/rb_encode/a.rb": "require 'jwt'\n\ndef issue(payload, key)\n  JWT.encode(payload, key, 'RS256')\nend\n",
   "uses/1/rb_encode_bare/a.rb": "require 'jwt'\n\ndef issue(payload, key)\n  JWT.encode payload, key, 'ES256'\nend\n",
-  "uses/1/rb_encode_header/a.rb": "require 'jwt'\ntoken = JWT.encode({ sub: id }, key, 'PS384', { kid: kid })\n"
+  "uses/1/rb_encode_header/a.rb": "require 'jwt'\ntoken = JWT.encode({ sub: id }, key, 'PS384', { kid: kid })\n",
+  "uses/2/cs_multiline/A.cs": "class A {\n  const string Pem = @\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\";\n  void F(RSA r) {\n    r.ImportFromPem(Pem);\n  }\n}\n",
+  "uses/2/go_decode/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst pub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n\nfunc f() *pem.Block {\n\tb, _ := pem.Decode([]byte(pub))\n\treturn b\n}\n",
+  "uses/2/js_create/a.js": "const crypto = require('crypto');\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconst key = crypto.createPublicKey(PEM);\n",
+  "uses/2/js_create_named/a.js": "import { createPublicKey } from 'node:crypto';\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconst key = createPublicKey({ key: PEM, format: 'pem' });\n",
+  "uses/2/php_get/a.php": "<?php\n$pem = '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----';\n$k = openssl_pkey_get_public($pem);\n",
+  "uses/2/py_load/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\nkey = load_pem_public_key(PEM)\n",
+  "uses/2/py_load_encode/a.py": "from cryptography.hazmat.primitives import serialization\n\nPEM = \"\"\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\"\"\"\n\ndef f():\n    return serialization.load_pem_public_key(PEM.encode())\n",
+  "uses/2/rb_new/a.rb": "require 'openssl'\nPEM = <<~KEY\n-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\nKEY\nK = OpenSSL::PKey::RSA.new(PEM)\n",
+  "uses/2/rs_from/a.rs": "use rsa::{RsaPublicKey, pkcs8::DecodePublicKey};\n\nconst PEM: &str = \"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\";\n\nfn f() -> RsaPublicKey {\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -252,6 +267,66 @@
    ]
   ],
   "twins/1/rb_text/a.rb": [],
+  "twins/2/go_compared/a.go": [
+   [
+    5,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/js_own_loader/a.js": [
+   [
+    1,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/js_printed/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/js_shadow/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/py_no_loader/a.py": [
+   [
+    1,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/py_other_loaded/a.py": [
+   [
+    3,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
   "uses/1/authlib/a.py": [
    [
     4,
@@ -792,6 +867,128 @@
     "undetermined",
     "use",
     "operation"
+   ]
+  ],
+  "uses/2/cs_multiline/A.cs": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/go_decode/a.go": [
+   [
+    5,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/js_create/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/js_create_named/a.js": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/php_get/a.php": [
+   [
+    2,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/py_load/a.py": [
+   [
+    3,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/py_load_encode/a.py": [
+   [
+    3,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/rb_new/a.rb": [
+   [
+    13,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/rs_from/a.rs": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    13,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    14,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
    ]
   ]
  }

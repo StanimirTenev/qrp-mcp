@@ -32,6 +32,19 @@
  "bouncy_castle": [],
  "dotnet": [],
  "dotnet_makes": [],
- "loaders": {},
- "wrappers": []
+ "loaders": {
+  ".py": [["", "load_pem_public_key"], ["", "load_pem_parameters"], ["", "load_pem_private_key"], ["", "load_ssh_public_key"],
+          ["RSA", "import_key"], ["RSA", "importKey"], ["ECC", "import_key"], ["DSA", "import_key"], ["PublicKey", "load_pkcs1_openssl_pem"],
+          ["PublicKey", "load_pkcs1"], ["VerifyingKey", "from_pem"]],
+  "js": [["", "createPublicKey"], ["", "createPrivateKey"], ["", "importSPKI"], ["pki", "publicKeyFromPem"]],
+  ".go": [["pem", "Decode"], ["jwt", "ParseRSAPublicKeyFromPEM"], ["jwt", "ParseECPublicKeyFromPEM"], ["jwt", "ParseEdPublicKeyFromPEM"]],
+  ".rb": [["PKey", "read"], ["RSA", "new"], ["EC", "new"], ["DSA", "new"], ["DH", "new"]],
+  ".php": [["", "openssl_pkey_get_public"], ["", "openssl_get_publickey"], ["PublicKeyLoader", "load"], ["PublicKeyLoader", "loadPublicKey"]],
+  ".rs": [["", "from_public_key_pem"], ["", "from_pkcs1_pem"], ["DecodingKey", "from_rsa_pem"], ["DecodingKey", "from_ec_pem"],
+          ["DecodingKey", "from_ed_pem"], ["", "public_key_from_pem"], ["", "public_key_from_pem_pkcs1"], ["Dh", "params_from_pem"], ["pem", "parse"]],
+  "java": [["", "PEMParser"], ["", "PemReader"]],
+  ".cs": [["", "ImportFromPem"]],
+  "c": [["", "mbedtls_pk_parse_public_key"], ["", "mbedtls_dhm_parse_dhm"], ["", "BIO_new_mem_buf"]]
+ },
+ "wrappers": ["byte", "bytes", "from", "StringReader", "InputStreamReader", "ByteArrayInputStream", "str", "String", "strlen"]
 }

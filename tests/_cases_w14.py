@@ -75,6 +75,16 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "php_key": ("a.php", "<?php\nuse Firebase\\JWT\\{JWT, Key};\n$k = new Key($pub, 'RS256');\n$c = JWT::decode($jwt, $k);\n", "new Key", "RSA"),
     "go_alias": ("a.go", 'package a\n\nimport tok "github.com/golang-jwt/jwt/v4"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{"ES256"})\n}\n', "WithValidMethods", "ECDSA"),
     "authlib": ("a.py", "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n", "jwt.encode", "RSA"),
+}, 2: {
+    "cs_multiline": ("A.cs", f'class A {{\n  const string Pem = @"{RSA_PEM}";\n  void F(RSA r) {{\n    r.ImportFromPem(Pem);\n  }}\n}}\n', "-----BEGIN", "RSA"),
+    "py_load": ("a.py", f"from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"{RSA_PEM}\"\"\"\n\nkey = load_pem_public_key(PEM)\n", "-----BEGIN", "RSA"),
+    "py_load_encode": ("a.py", f"from cryptography.hazmat.primitives import serialization\n\nPEM = \"\"\"{RSA_PEM}\"\"\"\n\ndef f():\n    return serialization.load_pem_public_key(PEM.encode())\n", "-----BEGIN", "RSA"),
+    "js_create": ("a.js", f"const crypto = require('crypto');\nconst PEM = `{RSA_PEM}`;\nconst key = crypto.createPublicKey(PEM);\n", "-----BEGIN", "RSA"),
+    "js_create_named": ("a.js", f"import {{ createPublicKey }} from 'node:crypto';\nconst PEM = `{RSA_PEM}`;\nconst key = createPublicKey({{ key: PEM, format: 'pem' }});\n", "-----BEGIN", "RSA"),
+    "go_decode": ("a.go", f'package a\n\nimport "encoding/pem"\n\nconst pub = `{RSA_PEM}`\n\nfunc f() *pem.Block {{\n\tb, _ := pem.Decode([]byte(pub))\n\treturn b\n}}\n', "-----BEGIN", "RSA"),
+    "rb_new": ("a.rb", f"require 'openssl'\nPEM = <<~KEY\n{RSA_PEM}\nKEY\nK = OpenSSL::PKey::RSA.new(PEM)\n", "-----BEGIN", "RSA"),
+    "php_get": ("a.php", f"<?php\n$pem = '{RSA_PEM}';\n$k = openssl_pkey_get_public($pem);\n", "-----BEGIN", "RSA"),
+    "rs_from": ("a.rs", f'use rsa::{{RsaPublicKey, pkcs8::DecodePublicKey}};\n\nconst PEM: &str = "{RSA_PEM}";\n\nfn f() -> RsaPublicKey {{\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}}\n', "-----BEGIN", "RSA"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -97,6 +107,13 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "net_list": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  static readonly string[] Known = { SecurityAlgorithms.RsaSha256 };\n}\n', "RsaSha256", "RSA"),
     "php_own": ("a.php", "<?php\n$k = new Key($room, 'RS256');\n", "RS256", "RSA"),
     "php_compare": ("a.php", "<?php\nuse Firebase\\JWT\\JWT;\nif ($alg === 'RS256') { echo 'a'; }\n", "RS256", "RSA"),
+}, 2: {
+    "py_no_loader": ("a.py", f"PEM = b\"\"\"{RSA_PEM}\"\"\"\n", "-----BEGIN", "RSA"),
+    "py_other_loaded": ("a.py", f"from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"{RSA_PEM}\"\"\"\n\ndef f(data):\n    print(PEM)\n    return load_pem_public_key(data)\n", "-----BEGIN", "RSA"),
+    "js_printed": ("a.js", f"const crypto = require('crypto');\nconst PEM = `{RSA_PEM}`;\nconsole.log(PEM);\n", "-----BEGIN", "RSA"),
+    "go_compared": ("a.go", f'package a\n\nimport "encoding/pem"\n\nconst pub = `{RSA_PEM}`\n\nfunc f(s string) bool {{\n\treturn s == pub\n}}\n', "-----BEGIN", "RSA"),
+    "js_shadow": ("a.js", f"import {{ createPublicKey }} from 'node:crypto';\nconst PEM = `{RSA_PEM}`;\nexport function f(PEM) {{\n  return createPublicKey(PEM);\n}}\n", "-----BEGIN", "RSA"),
+    "js_own_loader": ("a.js", f"const PEM = `{RSA_PEM}`;\nshow(PEM);\n", "-----BEGIN", "RSA"),
 }}
 
 
