@@ -2385,6 +2385,20 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
     if !found.is_empty() && found.iter().all(|h| *h < 0) {
         return plain(("mention", "wrong_family"));
     }
+    // S2 (0.63.0): a call read through an alias is judged by that call, not by a word beside it.
+    let description = row.get("description").and_then(Value::as_str).unwrap_or("");
+    let alias = description.split_once("; read through the alias ").map_or("", |d| d.1).split(' ').next().unwrap_or("");
+    if !alias.is_empty() && row.get("evidence_kind").and_then(Value::as_str) == Some("call") {
+        let mut from = start;
+        while let Some(i) = p.f.bare[from..end].find('(').map(|i| from + i) {
+            if let Some((a, b)) = p.callee(i as i64) {
+                if p.segments(a, b)[0] == alias && !matches!(p.does((a, b)), "accessor" | "free" | "cast" | "compare" | "log") && !p.defines(a, b, i as i64) {
+                    return plain(("use", "operation"));
+                }
+            }
+            from = i + 1;
+        }
+    }
     let in_test = row.get("in_test_code").and_then(Value::as_bool).unwrap_or(false);
     let mut said: Vec<(Said, Names)> = vec![];
     let mut done: BTreeSet<(i64, i64)> = BTreeSet::new();
@@ -2397,6 +2411,9 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
                 said.push((s, names));
             }
         } else if space(p.f.code.as_bytes()[i]) && !space(p.f.text.as_bytes()[i]) {
+            if description.contains("; read through ") {
+                continue; // the row is the call's, not the comment's
+            }
             said.push((("mention", "text"), names));
         } else if done.insert(p.chain(at)) {
             let s = of_name(p, at, family, &mut names, in_test);

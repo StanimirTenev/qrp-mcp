@@ -877,7 +877,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         let mut found = detect::scan_source_file(&ctx, false);
         crate::srcpasses::kms_key_location(&lines, &mut found);
         crate::srcpasses::key_attributes(&lines, &mut found);
-        let through = crate::indirection::resolve(&f.abs, &ctx, &found, root);
+        let through = crate::indirection::resolve(&f.abs, &ctx, &mut found, root);
         let choices = crate::jcachoice::calls(&found, &through, &ctx, &sfx); // row 1025
         r.source_findings.extend(found);
         r.source_findings.extend(through);

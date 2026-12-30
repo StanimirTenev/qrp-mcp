@@ -546,8 +546,21 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
                 }
                 continue;
             }
+            let description = if kind == "import" {
+                format!("{} usage ({}, which this file imports)", family, lib.what)
+            } else if lang == "c" {
+                format!("{} usage (a call into {})", family, lib.what)
+            } else {
+                format!("{} usage (a call into {}, which this file imports)", family, lib.what)
+            };
             if let Some(&i) = here.get(&n) {
                 let held = &mut findings[i];
+                if kind == "call" && held.evidence_kind == "comment" {
+                    // S2 (0.63.0): the comment beside the call says the family; the call uses it.
+                    held.evidence_kind = "call".into();
+                    held.extra.shift_remove("not_a_use_rule");
+                    held.description = description.clone();
+                }
                 if kind == "call" && ["import", "identifier", "declaration", "reference"].contains(&held.evidence_kind.as_str()) {
                     held.evidence_kind = "call".into();
                 }
@@ -556,13 +569,6 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
                 }
                 continue;
             }
-            let description = if kind == "import" {
-                format!("{} usage ({}, which this file imports)", family, lib.what)
-            } else if lang == "c" {
-                format!("{} usage (a call into {})", family, lib.what)
-            } else {
-                format!("{} usage (a call into {}, which this file imports)", family, lib.what)
-            };
             let mut extra = Map::new();
             if let Some(curve) = &lib.curve {
                 extra.insert("curve".into(), json!(curve));

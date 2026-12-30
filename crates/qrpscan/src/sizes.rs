@@ -102,7 +102,9 @@ pub fn key_size_on_line(line: &str, family: &str) -> Option<i64> {
         return None;
     }
     let re = if family == "RSA" { &p.key_size } else { &p.generic };
-    for c in re.captures_iter(line).filter_map(Result::ok) {
+    // S2 (0.63.0): two calls on one line are as weak as the smaller key.
+    let mut sizes = vec![];
+    'matches: for c in re.captures_iter(line).filter_map(Result::ok) {
         if family == "RSA" && digest_in_a_name(&c, line) {
             continue;
         }
@@ -112,14 +114,15 @@ pub fn key_size_on_line(line: &str, family: &str) -> Option<i64> {
                 if !s.is_empty() && s.chars().all(|ch| ch.is_ascii_digit()) {
                     if let Ok(n) = s.parse::<i64>() {
                         if allowed(n) {
-                            return Some(n);
+                            sizes.push(n);
+                            continue 'matches;
                         }
                     }
                 }
             }
         }
     }
-    None
+    sizes.into_iter().min()
 }
 
 fn three_digits(line: &str) -> bool {

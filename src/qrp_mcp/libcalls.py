@@ -301,6 +301,14 @@ def _in_file(lib: Lib, text: str) -> tuple[str, int | None]:
     return family, (int(sizes.pop()) if len(sizes) == 1 else None)
 
 
+def _said(lib: Lib, family: str, lang: str, kind: str) -> str:
+    if kind == "import":
+        return f"{family} usage ({lib.what}, which this file imports)"
+    if lang == "c":
+        return f"{family} usage (a call into {lib.what})"
+    return f"{family} usage (a call into {lib.what}, which this file imports)"
+
+
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
           in_test_code) -> list[dict[str, Any]]:
     lang = _EXT.get(ext)
@@ -378,6 +386,11 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                     held["curve"] = lib.curve
                 continue
             held = here.get(n)
+            if held is not None and kind == "call" and held.get("evidence_kind") == "comment":
+                # S2 (0.63.0): the comment beside the call says the family; the call uses it.
+                held.pop("not_a_use_rule", None)
+                held["evidence_kind"] = "call"
+                held["description"] = _said(lib, family, lang, kind)
             if held is not None:
                 if kind == "call" and held.get("evidence_kind") in ("import", "identifier",
                                                                    "declaration", "reference"):
@@ -386,11 +399,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                     held["curve"] = lib.curve
                 continue
             item = {"path": rel_path, "line": n, "algorithm": family,
-                    "description": (f"{family} usage ({lib.what}, which this file imports)"
-                                    if kind == "import" else
-                                    f"{family} usage (a call into {lib.what})" if lang == "c" else
-                                    f"{family} usage (a call into {lib.what}, which this file "
-                                    f"imports)"),
+                    "description": _said(lib, family, lang, kind),
                     "excerpt": line.strip()[:200], "evidence_kind": kind,
                     "in_test_code": in_test_code(rel_path)}
             if lib.curve:

@@ -8,7 +8,8 @@ only through the import line, not the call: an aliased module (`rsa as keyalg`, 
 
 Each case is resolved lexically, on the line, never by running anything:
 
-  alias       `from ...asymmetric import rsa as keyalg`, Go `asym "crypto/rsa"`: `keyalg.`
+  alias       `from ...asymmetric import rsa as keyalg`, Go `asym "crypto/rsa"`, Rust
+              `use rsa::RsaPrivateKey as Priv;` (`Priv::new(` reads as the path): `keyalg.`
               and `asym.` read as `rsa.`, only where the alias's own line already names a
               family, and a row found that way must be of that family. JS `{ generateKeyPairSync:
               mk } = require('crypto')` (or `import { x as mk } from 'node:crypto'`): `mk(`
@@ -34,8 +35,11 @@ from typing import Any, Callable
 from . import detectors
 from . import pathname
 from . import statements
+from . import symuse
 
 _PY_ALIAS = re.compile(r"^\s*(?:from\s+[\w.]+\s+)?import\s+(.+)$")
+_PY_FROM = re.compile(r"^\s*from\s+([\w.]+)\s+import\b")
+_RUST_USE = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?use\s+")
 _PY_AS = re.compile(r"([\w.]+)\s+as\s+(\w+)")
 _GO_ALIAS = re.compile(r"^\s*(?:import\s+)?(\w+)\s+\"([\w./\-]+)\"")
 _JS_DESTRUCTURE = re.compile(
@@ -51,10 +55,12 @@ _JS_REL_REQUIRE = re.compile(
 _PY_REL_IMPORT = re.compile(r"^\s*from\s+(\.?)(\w+)\s+import\s+([\w\s,]+)$")
 _ASSIGN = r"(?:^|[\s{{,]|\bexports\.|\bconst\s+|\blet\s+|\bvar\s+){name}\s*[:=]\s*([\"'])([^\"'\\]*)\1"
 _LIMIT = 1 << 20
+# One import path of two families: Go's crypto/des and RustCrypto's des hold DES and triple DES.
+_MEMBERS = {"DES": ("DES", "3DES"), "3DES": ("DES", "3DES")}
 _JS_EXT = (".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx")
 # The extensions _aliases and _constants find anything in. A file of any other is passed
 # over without walking its lines: curl's C files spent 2 s there finding nothing (3c).
-_ALIAS_EXT = {".py", ".go", *_JS_EXT}
+_ALIAS_EXT = {".py", ".go", ".rs", *_JS_EXT}
 _CONSTANT_EXT = {".java", ".py", *_JS_EXT}
 
 
@@ -99,14 +105,37 @@ def _assigned_once(lines: list[str], name: str, pattern: str = _ASSIGN) -> str |
     return None
 
 
-def _aliases(lines: list[str], ext: str, named: dict[int, set[str]]
+def _rust_aliases(lines: list[str]) -> list[tuple[str, str]]:
+    """(alias, path) of each `use path::Name as Alias;`, nested braces and several lines included."""
+    out, held = [], ""
+    for text in lines:
+        code = text.split("//", 1)[0].strip()
+        if held or _RUST_USE.match(code):
+            held = f"{held} {code}"
+            if ";" in code or len(held) > 2000:
+                tree = _RUST_USE.sub("", held.strip(), count=1).split(";", 1)[0]
+                if " as " in tree:
+                    out += [(local, path.replace(".", "::")) for local, path in symuse._rust_use(tree, "")
+                            if local not in ("_", path.rsplit(".", 1)[-1])]
+                held = ""
+    return out
+
+
+def _aliases(lines: list[str], ext: str, families_of: Callable[[str], set[str]]
              ) -> list[tuple[re.Pattern[str], str, str, set[str] | None]]:
     """(use pattern, replacement, how, families allowed or None) for each alias in the file."""
     out = []
     if ext not in _ALIAS_EXT:
         return out
+    if ext == ".rs":
+        for alias, path in _rust_aliases(lines) if any(" as " in text for text in lines) else ():
+            families = families_of(f"use {path};")
+            if families:
+                out.append((re.compile(rf"(?<![\w.:]){re.escape(alias)}(?=\s*(?:::|\())"), path,
+                            f"the alias {alias} for {path}", families))
+        return out
     in_import = False
-    for number, text in enumerate(lines, 1):
+    for text in lines:
         if ext == ".go":
             stripped = text.strip()
             if stripped.startswith("import ("):
@@ -118,20 +147,24 @@ def _aliases(lines: list[str], ext: str, named: dict[int, set[str]]
                 continue
         if ext == ".py" and " as " in text:
             match = _PY_ALIAS.match(text)
-            if match and named.get(number):
+            if match:
+                module = _PY_FROM.match(text)
                 for target, alias in _PY_AS.findall(match.group(1)):
                     canonical = target.rsplit(".", 1)[-1]
-                    if alias != canonical:
+                    # The import's line, and the name with its module: `hashlib.md5`.
+                    families = alias != canonical and (families_of(text.strip()) | (
+                        families_of(f"{module.group(1)}.{target}") if module else set()))
+                    if families:
                         out.append((re.compile(rf"(?<![\w.]){re.escape(alias)}(?=\s*[.(])"),
-                                    canonical, f"the alias {alias} for {canonical}",
-                                    named[number]))
+                                    canonical, f"the alias {alias} for {canonical}", families))
         elif ext == ".go" and '"' in text:
             match = _GO_ALIAS.match(text)
-            if match and named.get(number) and match.group(1) not in ("import", "_"):
+            if match and match.group(1) not in ("import", "_"):
                 alias, canonical = match.group(1), match.group(2).rsplit("/", 1)[-1]
-                if alias != canonical:
+                families = alias != canonical and families_of(text.strip())
+                if families:
                     out.append((re.compile(rf"(?<![\w.]){re.escape(alias)}(?=\.)"), canonical,
-                                f"the alias {alias} for {canonical}", named[number]))
+                                f"the alias {alias} for {canonical}", families))
         elif ext in (".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx") and "crypto" in text:
             for match in _JS_DESTRUCTURE.finditer(text):
                 for target, alias in _JS_PAIR.findall(match.group(1) or match.group(2) or ""):
@@ -269,11 +302,18 @@ def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, A
     # Row 1016: a call over several lines is read on its first one (statements.py).
     lines, spans = statements.whole_lines(lines, ext)
     first_of = {n + 1: first + 1 for first, last in spans for n in range(first, last + 1)}
-    named: dict[int, set[str]] = {}
-    for f in found:
-        if f.get("evidence_kind") not in ("comment", "ban"):
-            named.setdefault(f["line"], set()).add(f["algorithm"])
-    aliases = _aliases(lines, ext, named)
+    known: dict[str, set[str]] = {}
+
+    def families_of(text: str) -> set[str]:
+        # S2 (0.63.0): the families the import names, read from the import alone. They were taken from
+        # `found`, where an import row is gone once the family is spelled plainly anywhere in the
+        # file: one `RSA.generate(2048)` hid every `Keys.generate(1024)`.
+        if text not in known:
+            known[text] = {family for f in scan(path, rel_path, [text])
+                           if f.get("evidence_kind") not in ("comment", "ban")
+                           for family in _MEMBERS.get(f["algorithm"], (f["algorithm"],))}
+        return known[text]
+    aliases = _aliases(lines, ext, families_of)
     constants = _constants(path, lines, ext, root)
     changed: dict[int, tuple[str, list[str], set[str] | None]] = {}
     # Without an alias or a constant, only folding can change a line, and it needs a plus
@@ -315,7 +355,15 @@ def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, A
     if not changed:
         return []
     rewritten = [changed[n][0] if n in changed else t for n, t in enumerate(lines, 1)]
-    have = {(first_of.get(f["line"], f["line"]), f["algorithm"]) for f in found}
+    # A row that is only a comment's word or a variable's name does not stand for the call beside it
+    # (`rsa_key = Keys.generate(1024)`, `Keys.generate(1024)  # RSA`): the call takes its place.
+    have, weak = set(), {}
+    for f in found:
+        place = (first_of.get(f["line"], f["line"]), f["algorithm"])
+        if f.get("evidence_kind") in ("comment", "identifier"):
+            weak.setdefault(place, f)
+        else:
+            have.add(place)
     out = []
     for f in scan(path, rel_path, rewritten):
         line = f["line"]
@@ -329,5 +377,10 @@ def resolve(path: Path, rel_path: str, lines: list[str], found: list[dict[str, A
         have.add((line, f["algorithm"]))
         f["excerpt"] = lines[line - 1].strip()[:200]
         f["description"] = f"{f['description']}; read through {', '.join(how)}"
-        out.append(f)
+        held = weak.get((line, f["algorithm"]))
+        if held is None:
+            out.append(f)
+        elif f.get("evidence_kind") != "identifier":
+            held.clear()
+            held.update(f)
     return out

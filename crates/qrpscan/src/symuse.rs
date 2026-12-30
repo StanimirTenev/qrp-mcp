@@ -625,7 +625,7 @@ fn first(key: &'static str) -> Vec<&'static str> {
     }
 }
 
-fn rust_use(tree: &str, prefix: &str, out: &mut Vec<(String, String)>) {
+pub fn rust_use(tree: &str, prefix: &str, out: &mut Vec<(String, String)>) {
     let tree = tree.trim();
     let flat = |s: &str| re!(r"\s").strip(s, "").replace("::", ".");
     if let Some(m) = re!(r"((?:\w+\s*::\s*)*)\{(.*)\}\Z").begins(tree) {

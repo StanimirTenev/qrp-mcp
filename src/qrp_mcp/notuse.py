@@ -1796,6 +1796,17 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
     hits = _hits(f.text, p.low, start, end, family)
     if hits and all(h < 0 for h in hits):
         return ("mention", "wrong_family"), []
+    # S2 (0.63.0): a call read through an alias is judged by that call, not by a word beside it: the
+    # comment or the variable's name of `rsa_key = Keys.generate(1024)  # RSA`.
+    alias = str(row.get("description") or "").partition("; read through the alias ")[2].partition(" ")[0]
+    if alias and kind == "call":
+        at = p.bare.find("(", start, end)
+        while at >= 0:
+            called = p.callee(at)
+            if called and p.segments(*called)[0] == alias and p.does(*called) not in ("accessor", "free", "cast", "compare", "log") \
+                    and not p.defines(called[0], called[1], at):
+                return ("use", "operation"), []
+            at = p.bare.find("(", at + 1, end)
     said: list[tuple[_Said, list[tuple[str, int]]]] = []
     done: set[tuple[int, int]] = set()
     for at in hits:
@@ -1809,6 +1820,8 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
             done.add(string)
             said.append((_of_string(p, *string, names, at), names))
         elif f.code[at] in _SPACE and f.text[at] not in _SPACE:
+            if "; read through " in str(row.get("description") or ""):
+                continue                                                 # the row is the call's, not the comment's
             said.append((("mention", "text"), names))                    # in a comment
         else:
             chain = p.chain(at)

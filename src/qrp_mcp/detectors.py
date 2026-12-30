@@ -2919,13 +2919,17 @@ def key_size_on_line(line: str, family: str = "RSA") -> int | None:
         hexed = _CRYPTGENKEY_HEX.search(line)
         if hexed and int(hexed.group(1), 16) in registry._SIZES:
             return int(hexed.group(1), 16)
+    # S2 (0.63.0): two calls on one line are as weak as the smaller key; the first one named
+    # must not hide the other.
+    sizes = []
     for m in (_KEY_SIZE if family == "RSA" else _KEY_SIZE_GENERIC).finditer(line):
         if family == "RSA" and _digest_in_a_name(m, line):
             continue
         for group in m.groups():
             if group and group.isdecimal() and len(group) < 10 and int(group) in registry._SIZES:
-                return int(group)
-    return None
+                sizes.append(int(group))
+                break
+    return min(sizes, default=None)
 
 
 # Row 434 (Daniel Stokes, paramiko 0e9ccb9): `SIGNED_RSA_512`, the fixture of an
@@ -5000,6 +5004,26 @@ def scan_source_file(path: Path, rel_path: str,
             prose = prose + [yaml_prose[line_no - 1]]
         key_paths = (_key_file_path_spans(code)
                      if ext in SOURCE_EXTENSIONS and ('"' in code or "'" in code) else [])
+        # S2 (0.63.0): the families only a comment, a sentence in a string or a file's name says, with
+        # the place of their row. A word in the code found by a later rule is the line's evidence and
+        # takes the row's place: `SigningKey.generate(curve=SECP256k1)  # ECDSA key` was a comment.
+        only_said: dict[str, int] = {}
+
+        def _taken(family: str, pos: int) -> bool:
+            return family in seen_on_line and not (
+                family in only_said and not _in_spans(pos, spans) and not _in_spans(pos, prose)
+                and not _in_spans(pos, key_paths))
+
+        def _put(item: dict[str, Any]) -> None:
+            family = item["algorithm"]
+            seen_on_line.add(family)
+            if family in only_said:
+                if item["evidence_kind"] in ("comment", "ban", "identifier"):
+                    return
+                by_pattern.pop(family, None)
+                findings[only_said.pop(family)] = item
+            else:
+                findings.append(item)
         # The finding a row 136-143 pattern made, with where it matched (see components below).
         by_pattern: dict[str, tuple[dict[str, Any], list[tuple[int, int]]]] = {}
         experimental: list[tuple[int, int]] = []
@@ -5008,7 +5032,8 @@ def scan_source_file(path: Path, rel_path: str,
         lowered = searched.lower() if searched.isascii() else None
         candidates = _candidate_patterns(lowered, allowed.get(line_no - 1) if allowed else None)
         for algorithm, description, pattern, literals in candidates:
-            if (algorithm in seen_on_line or (description in RUST_ONLY and ext != ".rs")
+            if ((algorithm in seen_on_line and algorithm not in only_said)
+                    or (description in RUST_ONLY and ext != ".rs")
                     or (description in CONFIG_ONLY and not cipher_exclusions)):
                 continue
             # "ML-KEM (Kyber)": the line names the standard and gives its old name.
@@ -5036,10 +5061,11 @@ def scan_source_file(path: Path, rel_path: str,
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
             if matches:
                 matches = [m for m in matches if not _names_an_owner(searched, m.start(), m.end())]
+            if algorithm in only_said:
+                matches = [m for m in matches if not _taken(algorithm, m.start())]
             if not matches:
                 continue
             matched = True
-            seen_on_line.add(algorithm)
             if algorithm in ("ECDSA", "ECDH"):
                 ec_rule_spans.extend((m.start(), m.end()) for m in matches)
             # Per match, not per line: a hardened configuration bans one algorithm
@@ -5100,33 +5126,34 @@ def scan_source_file(path: Path, rel_path: str,
                 item["curve"], item["key_size"] = DNSSEC_CURVES[description]
             if description in PAIRING_CURVES:
                 item["curve"] = PAIRING_CURVES[description]
-            findings.append(item)
-            if pattern in _NAMES_A_PIECE:
+            _put(item)
+            if evidence == "comment" and algorithm not in only_said:
+                only_said[algorithm] = len(findings) - 1
+            if pattern in _NAMES_A_PIECE and (algorithm not in only_said or findings[only_said[algorithm]] is item):
                 by_pattern[algorithm] = (item, [(m.start(), m.end()) for m in matches])
         for family, pos in scan_openssl3_names(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            item = {
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
                 "description": f"{family} named in an OpenSSL 3 fetch or keygen call",
                 "excerpt": line.strip()[:200],
                 "evidence_kind": "ban" if _is_banned_here(line, pos, in_denial) else kind,
-            })
+            }
             # Row 394: `EVP_PKEY_Q_keygen(NULL, NULL, "RSA", (size_t)3072)`.
             size = key_size_on_line(line, family) if family in ("RSA", "DSA", "DH") else None
             if size:
-                findings[-1]["key_size"] = size
+                item["key_size"] = size
+            _put(item)
 
         for family, pos, name in scan_cose_algorithms(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5137,9 +5164,8 @@ def scan_source_file(path: Path, rel_path: str,
             })
         for family, pos, name in scan_jca_names(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs) or _in_spans(pos, spans):
+            if _taken(family, pos) or _in_blob(pos, blobs) or _in_spans(pos, spans):
                 continue
-            seen_on_line.add(family)
             said = (" (XDH, which generates X25519 unless initialised for X448)"
                     if name.upper() == "XDH" else f" ({name})")
             item = {
@@ -5156,7 +5182,7 @@ def scan_source_file(path: Path, rel_path: str,
             size = key_size_on_line(line, family) if family in ("RSA", "DSA", "DH") else None
             if size:
                 item["key_size"] = size
-            findings.append(item)
+            _put(item)
 
         # Names that stand for a configuration of several algorithms: an OPC UA
         # SecurityPolicy and an AWS load-balancer TLS policy. Each policy's families come
@@ -5206,10 +5232,9 @@ def scan_source_file(path: Path, rel_path: str,
             })
         for family, pos in _key_type_values(searched):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5304,14 +5329,14 @@ def scan_source_file(path: Path, rel_path: str,
             # CKM_SHA_1_HMAC_GENERAL -- the finding stays, with this description, which
             # names the identifier and the MAC or KDF use. The rules before row 131 keep
             # theirs (merge of rows 131-143).
-            if family in by_pattern:
+            if family in by_pattern and _taken(family, pos):
                 end = _IDENTIFIER_END.match(searched, pos).end()
                 item, spans_found = by_pattern[family]
                 if all(pos <= a and b <= end for a, b in spans_found):
                     item["description"] = said
                     del by_pattern[family]
                 continue
-            if family in seen_on_line:
+            if _taken(family, pos):
                 # Row 477: `ML_DSA_65 = "2.16.840.1.101.3.4.3.18"` -- the OID names the
                 # algorithm, so the name beside it is not all the line says (row 463's settle).
                 # An OID only: a library identifier is a name as the other is.
@@ -5320,8 +5345,7 @@ def scan_source_file(path: Path, rel_path: str,
                             and not _in_spans(pos, spans)):
                         held["evidence_kind"] = held.pop("_kind_if_used")
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5345,13 +5369,12 @@ def scan_source_file(path: Path, rel_path: str,
                 if "ECDH" in on_line and params and "key_size" not in on_line["ECDH"]:
                     on_line["ECDH"].update(params)
                 continue
-            if family in seen_on_line:
+            if _taken(family, pos):
                 held = on_line.get(family)
                 if (held is not None and params and "key_size" not in held
                         and "curve" not in held):
                     held.update(params)
                 continue
-            seen_on_line.add(family)
             item = {
                 "path": rel_path,
                 "line": line_no,
@@ -5364,7 +5387,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "in_test_code": in_test_code(rel_path),
                 **params,
             }
-            findings.append(item)
+            _put(item)
             on_line[family] = item
         # Identifiers carrying a family (registry.identifiers): code only, strings blanked --
         # Go raw strings too, which span lines (help text, release 3d).
@@ -5564,13 +5587,19 @@ def _pairing_curve_or_signature(findings: list[dict[str, Any]]) -> list[dict[str
 # file that includes sodium.h ("the only header that has to be included", Usage) and names no
 # post-quantum signature, they are libsodium's.
 _SODIUM_HEADER = re.compile(r"^\s*#\s*include\s*[<\"]sodium\.h[>\"]", re.MULTILINE)
+_OTHER_SIGN_API = re.compile(r"\b(?:OQS_|EVP_|MLDSA\d|mldsa_native|wc_)")
 _SODIUM_SIGN_CALL = re.compile(r"(?<![\w.>])crypto_sign(?:_keypair|_open)?\s*\(")
 
 
 def _sodium_signatures(findings: list[dict[str, Any]], lines: list[str],
                        rel_path: str) -> list[dict[str, Any]]:
     text = "\n".join(lines)
-    if not _SODIUM_HEADER.search(text) or any(f["algorithm"] in _SIG_SCHEMES for f in findings):
+    # S2 (0.63.0): a post-quantum name in a comment, or a call of another library, says nothing of
+    # these three; a post-quantum name in the code's own words still leaves them unsettled.
+    if not _SODIUM_HEADER.search(text) or any(
+            f["algorithm"] in _SIG_SCHEMES and f.get("evidence_kind") not in ("comment", "ban")
+            and "crypto_sign" not in f.get("excerpt", "") and not _OTHER_SIGN_API.search(f.get("excerpt", ""))
+            for f in findings):
         return findings
     have = {f["line"] for f in findings if f["algorithm"] == "Ed25519"}
     added = [{"path": rel_path, "line": n, "algorithm": "Ed25519",
@@ -5784,10 +5813,13 @@ def _pyspx_alias(findings: list[dict[str, Any]], lines: list[str]) -> None:
     if not any(f["algorithm"] == "SLH-DSA" for f in findings):
         return
     text = "\n".join(lines)
-    if not _PYSPX_IMPORT.search(text) or _FIPS205_WORD.search(text):
+    if not _PYSPX_IMPORT.search(text):
         return
+    # S2 (0.63.0): asked of the row's own line; a FIPS 205 word elsewhere in the file (a comment) is
+    # not what names this call.
     for f in findings:
-        if f["algorithm"] == "SLH-DSA":
+        if (f["algorithm"] == "SLH-DSA" and 0 < f["line"] <= len(lines)
+                and not _FIPS205_WORD.search(lines[f["line"] - 1])):
             f["algorithm"] = "SPHINCS+ round 3"
             f["description"] = PRE_STANDARD_SPHINCS
 
