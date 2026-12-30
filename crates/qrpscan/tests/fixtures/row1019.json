@@ -4563,7 +4563,7 @@
     },
     "use_counts": {
      "use": 1,
-     "mention": 0,
+     "mention": 1,
      "not_established": 0
     }
    }
@@ -4580,10 +4580,27 @@
     "curve": "P-256",
     "key_size": 256,
     "key_size_status": "meets_minimum_length",
-    "use": "use",
-    "use_reason": "constant_of_an_operation",
+    "use": "mention",
+    "use_reason": "constant",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.ts",
+    "line": 2,
+    "algorithm": "ECDSA",
+    "description": "ECDSA named as a JOSE/JWT algorithm; read through the constant ALGS",
+    "excerpt": "jwt.verify(t, k, { algorithms: ALGS });",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "constant_of_an_operation",
+    "operation": "verify",
+    "confidence": "low",
+    "confidence_basis": "declaration in code; resolved through an indirection"
    }
   ],
   "iac": [],

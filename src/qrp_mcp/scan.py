@@ -231,6 +231,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     seconds, finished_at = time.monotonic() - clock, _now()
     _upstream_verification_across_includes(scan_result, repo_path)
     roles = _read_roles(scan_result)
+    roles_outside = _read_roles(scan_result, tests=False)        # before a label moves a row to another line, as in Rust
     _mark_unread_sizes(scan_result)
     _read_order(scan_result)
     _mark_standalone_pqc(scan_result)
@@ -525,7 +526,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     _count_uses(result, places)
     # W17: what the tree says without its test code, asked first.
     rest = _places_by_use(headline.rest(result["evidence"]), family_of)
-    result["summary"] = _summary(scan_result, response.findings, places, roles, detected_by_name, notes,
+    result["summary"] = _summary(scan_result, response.findings, places, (roles, roles_outside), detected_by_name, notes,
                                  set_aside, protected, by_name_only, verified_later,
                                  coverage_block, rest).model_dump()
     if result["summary"].get("test_code_set_aside") is None:
@@ -1575,11 +1576,12 @@ def _withhold_reassurance(summary: Any, block: dict[str, Any], scan_result: dict
 
 
 def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str, dict[str, list[str]]],
-             roles: dict[str, dict[str, int]], detected_by_name: dict[str, str],
+             both_roles: tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]], detected_by_name: dict[str, str],
              notes: dict[str, dict[str, Any]], set_aside: set[str], protected: set[str],
              by_name_only: set[str], verified_later: set[str],
              coverage_block: dict[str, Any], rest: dict[str, dict[str, list[str]]] | None = None) -> Any:
     """The summary, after every row has its `use`: `places` is `_places_by_use`, `rest` the same without test code."""
+    roles, roles_outside = both_roles                               # of every row, and of those outside test code
     # Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary, by_role and the reason the
     # headline is withheld are counted from the findings the result lists -- the same list as
     # total_findings. A classical family named only by identifiers (row 799: DSA in
@@ -1603,7 +1605,7 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
     summary.by_role = _by_role(counted, doubt, roles, detected_by_name, set_aside, protected,
                                {f.algorithm_family for f in counted
                                 if detected_by_name.get(f.raw_value) in by_name_only},
-                               outside, _read_roles(scan_result, tests=False))
+                               outside, roles_outside)
     summary.pqc_readiness, would_read = _settled(counted, doubt, set_aside, protected)
     said, would = _settled(*outside, set_aside, protected)
     if said in headline.SAYS:                                   # W17: test code decides only where nothing else does

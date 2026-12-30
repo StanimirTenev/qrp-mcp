@@ -101,6 +101,23 @@ fn operation_of(f: &Finding) -> Option<String> {
     (said.len() == 1).then(|| said.into_iter().next().unwrap())
 }
 
+/// The role and the operation the line of a finished row shows, those it shows.
+pub(crate) fn role_and_operation(row: &Value) -> Vec<(String, Value)> {
+    let said = |k: &str| row[k].as_str().unwrap_or("").to_string();
+    let f = Finding {
+        path: said("path"),
+        line: 0,
+        algorithm: said("algorithm"),
+        description: said("description"),
+        excerpt: said("excerpt"),
+        evidence_kind: said("evidence_kind"),
+        in_test_code: false,
+        extra: row.as_object().cloned().unwrap_or_default(),
+    };
+    let role = role_of(&f).map(|r| ("role".to_string(), json!(r)));
+    role.into_iter().chain(operation_of(&f).map(|o| ("operation".to_string(), json!(o)))).collect()
+}
+
 const SIZED: [&str; 6] = ["RSA", "DSA", "DH", "EC", "ECDSA", "ECDH"];
 
 fn used(f: &Finding) -> bool {

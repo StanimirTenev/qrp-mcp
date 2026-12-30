@@ -412,10 +412,12 @@ fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(bool, usize, Mov
                 Some(_) if there.iter().any(|n| rows[*n]["use"] == "use") => continue,
                 Some(first) => &mut rows[*first],
                 None => {
-                    new.as_object_mut().unwrap().retain(|k, _| !k.starts_with("certificate"));
+                    new.as_object_mut().unwrap().retain(|k, _| k != "operation" && !k.starts_with("certificate"));
                     new["line"] = json!(line + 1);
                     new["excerpt"] = json!(text);
+                    let own = crate::post::role_and_operation(&new); // of its own line, not of the constant's
                     new["description"] = json!(format!("{}; read through the constant {name}", text_of(&new, "description")));
+                    new.as_object_mut().unwrap().extend(own);
                     more += 1;
                     rows.insert(i + more, new);
                     others.iter_mut().filter(|o| o.0 == category && o.1 >= i + more).for_each(|o| o.1 += 1);

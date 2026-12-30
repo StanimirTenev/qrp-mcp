@@ -50,7 +50,7 @@ LOWERED: dict[str, dict[str, Case]] = {
     },
     # A key handed to a store is kept, not used.
     "stored": {
-        "rs": ("a.rs", "async fn f(repository: R, secret: S) -> Result<()> {\n    repository\n        .store_x25519_secret(&handle, secret)\n        .await?;\n    Ok(())\n}\n", "store_x25519", "X25519"),
+        "rs": ("a.rs", "async fn f(repository: R, secret: S) -> Result<()> {\n    repository\n        .save_x25519_secret(&handle, secret)\n        .await?;\n    Ok(())\n}\n", "save_x25519", "X25519"),
     },
     # A table that maps names to classes: which one is taken is said elsewhere.
     "table": {
@@ -61,7 +61,7 @@ LOWERED: dict[str, dict[str, Case]] = {
         "json": ("locales/fr.json", '{\n  "plugin.signature.unreadable": "Le fichier de signature est illisible : il contient l\'algorithme \'ecdsa-p256-sha256\' et une empreinte."\n}\n', "ecdsa", "ECDSA"),
         "json_zh": ("locales/zh.json", '{\n  "plugin.signature.unreadable": "签名文件无法读取：算法必须是 ecdsa-p256-sha256。"\n}\n', "ecdsa", "ECDSA"),
         "properties": ("messages.properties", "signature.algorithm.unknown=The file must be signed with ecdsa and its key must be known to the server.\n", "ecdsa", "ECDSA"),
-        "php_log": ("a.php", "<?php\nclass A {\n  function f() {\n    $this->updateLogHistory('NET_MSG_KEXDH_INIT', 'NET_MSG_KEX_ECDH_INIT');\n  }\n}\n", "updateLog", "ECDH"),
+        "php_log": ("a.php", "<?php\nclass A {\n  function f() {\n    $this->updateHistory('NET_MSG_KEXDH_INIT', 'NET_MSG_KEX_ECDH_INIT');\n  }\n}\n", "updateHist", "ECDH"),
     },
     # A message that was recorded, and what a test expects a program to write.
     "recorded_message": {
@@ -77,7 +77,7 @@ LOWERED: dict[str, dict[str, Case]] = {
     },
     # A name of another algorithm of the same curve.
     "wrong_family": {
-        "dh": ("a.cpp", "#include \"ecc.hpp\"\n\nstatic const unsigned char curve25519_base[32] = { 9 };\n\nvoid ecc_calcPubDH(Pair &kp)\n{\n    crypto_scalarmult_curve25519(kp.pub, kp.priv, curve25519_base);\n}\n\nPair make()\n{\n    Pair kp;\n    ecc_calcPubDH(kp);\n    return kp;\n}\n", "    ecc_calcPubDH", "DH"),
+        "dh": ("a.cpp", "#include \"curve.hpp\"\n\nstatic const unsigned char curve25519_base[32] = { 9 };\n\nvoid curve_makePubDH(Pair &kp)\n{\n    crypto_scalarmult_curve25519(kp.pub, kp.priv, curve25519_base);\n}\n\nPair make()\n{\n    Pair kp;\n    curve_makePubDH(kp);\n    return kp;\n}\n", "    curve_makePubDH", "DH"),
     },
     # The header of a class and what a test expects.
     "type": {
@@ -90,7 +90,7 @@ LOWERED: dict[str, dict[str, Case]] = {
         "perl_like": ("ssl.t", "like(http_get('/curve', SSL => 1), qr/^prime256v1 /m, 'ssl curve');\n", "like(", "EC"),
     },
     "declaration": {
-        "cs_nullable": ("A.cs", "using System.Security.Cryptography;\npublic class A\n{\n    public static string? GetDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n", "string? Get", "DSA"),
+        "cs_nullable": ("A.cs", "using System.Security.Cryptography;\npublic class A\n{\n    public static string? ReadDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n", "string? Read", "DSA"),
     },
     # The bytes of a signature read into its two numbers.
     "library_bytes": {
@@ -158,7 +158,7 @@ TWINS: dict[str, dict[str, Case]] = {
         "use/yaml_run": ("ci.yml", "jobs:\n  a:\n    steps:\n      - run: openssl genrsa -out the key of this server and that one 2048\n", "genrsa", "RSA"),
     },
     "recorded_message": {
-        "use/config": ("test/pebble-config.json", '{\n  "pebble": {\n    "keyAlgorithm": "ecdsa"\n  }\n}\n', "keyAlgorithm", "ECDSA"),
+        "use/config": ("test/server-config.json", '{\n  "server": {\n    "keyAlgorithm": "ecdsa"\n  }\n}\n', "keyAlgorithm", "ECDSA"),
         "use/compose": ("tests/compose.yml", "services:\n  a:\n    command: openssl genrsa -out ca.key 4096\n", "genrsa", "RSA"),
         "use/product_jwk": ("config/keys.json", '{\n  "kty": "RSA",\n  ' + _JWK + "\n}\n", "kty", "RSA"),
     },

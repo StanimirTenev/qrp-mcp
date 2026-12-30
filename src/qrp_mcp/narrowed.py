@@ -24,7 +24,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable
 
-from . import kept, pathname
+from . import kept, pathname, remediation
 from .declared import _LONGEST_LINE
 from .notuse import _CPP, _LABEL_CODE, _hits, _Places, _verb, _words_of
 from .unseen import _COVERED_BY, _count
@@ -364,8 +364,10 @@ def _to_its_use(evidence: dict[str, list[dict[str, Any]]], category: str, row: d
     there = [r for r in rows if r.get("path") == row["path"] and r.get("line") == line + 1 and r.get("algorithm") == row["algorithm"]
              and r.get("evidence_kind") not in ("comment", "ban")]
     if not there:
-        rows.insert(next(i for i, r in enumerate(rows) if r is row) + 1, {**{k: v for k, v in row.items() if not k.startswith("certificate")}, "line": line + 1, "excerpt": text, **said,
-                    "description": f"{row.get('description')}; read through the constant {name}"})
+        new = {**{k: v for k, v in row.items() if k != "operation" and not k.startswith("certificate")}, "line": line + 1, "excerpt": text, **said}
+        own = {"role": remediation.role_of(new), "operation": remediation.operation_of(new)}        # of its own line, not of the constant's
+        rows.insert(next(i for i, r in enumerate(rows) if r is row) + 1, {
+            **new, "description": f"{row.get('description')}; read through the constant {name}", **{k: v for k, v in own.items() if v}})
     elif not any(r.get("use") == "use" for r in there):
         there[0].update(said)
 

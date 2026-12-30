@@ -5,12 +5,12 @@ public-key family that still say `use`; it only lowers. A row stays a use where 
   handed to something that is not known to load it; a JWK (RFC 7517) in a document of a test. Who loads it is a row of its own.
 * `field`: the members of a JWK, a point or a key type written into an object that no operation takes; a field of a TLS message
   read (`x = message.ecdh_Yc`) or filled (`serverKeyExchange.createECDH(...)`). Open where the object may be a setting.
-* `stored`: `store_x25519_secret(handle, key)`; `table`: `{'rsa': paramiko.RSAKey}`, `suites.update(dheDsaSuites)`.
+* `stored`: `save_x25519_secret(handle, key)`; `table`: `{'rsa': paramiko.RSAKey}`, `suites.update(dheDsaSuites)`.
 * `text`: a sentence in a file of messages, a line of a log.
 * `recorded_message`, `expected_output`, `message_document`: a cassette of VCR, a folder of expected results or snapshots, the
   metadata of an OAuth client or server (RFC 8414, RFC 7591) in a test.
 * `comparison`: what a test expects or wants refused; `library_bytes`: a signature read from its bytes; `wrong_family`:
-  `EdDSACurve25519` is no X25519, `calcPubDH` in a file of Curve25519 no DH.
+  `EdDSACurve25519` is no X25519, `makePubDH` in a file of Curve25519 no DH.
 * `constant`, and a row more: `ALG = "RS256"` outside a function whose reader in the same file signs with it, a certificate held
   under a name that the same file loads. The line that signs or loads is the use (`moved`), with the same family; the constant
   is a mention.

@@ -277,7 +277,7 @@
      "DSA",
      "mention",
      "declaration",
-     "DSA carried by the identifier GetDSASignature"
+     "DSA carried by the identifier ReadDSASignature"
     ],
     [
      "A.cs",
@@ -296,7 +296,7 @@
      "DSA SignData on the key dsa, of the type written at line 6"
     ]
    ],
-   "text": "using System.Security.Cryptography;\npublic class A\n{\n    public static string? GetDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n"
+   "text": "using System.Security.Cryptography;\npublic class A\n{\n    public static string? ReadDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n"
   },
   "lowered/field/cs_empty_jwk/G.cs": {
    "file": "G.cs",
@@ -704,7 +704,7 @@
      "X25519 key agreement usage"
     ]
    ],
-   "text": "async fn f(repository: R, secret: S) -> Result<()> {\n    repository\n        .store_x25519_secret(&handle, secret)\n        .await?;\n    Ok(())\n}\n"
+   "text": "async fn f(repository: R, secret: S) -> Result<()> {\n    repository\n        .save_x25519_secret(&handle, secret)\n        .await?;\n    Ok(())\n}\n"
   },
   "lowered/table/py/a.py": {
    "file": "a.py",
@@ -796,7 +796,7 @@
      "ECDH key agreement usage"
     ]
    ],
-   "text": "<?php\nclass A {\n  function f() {\n    $this->updateLogHistory('NET_MSG_KEXDH_INIT', 'NET_MSG_KEX_ECDH_INIT');\n  }\n}\n"
+   "text": "<?php\nclass A {\n  function f() {\n    $this->updateHistory('NET_MSG_KEXDH_INIT', 'NET_MSG_KEX_ECDH_INIT');\n  }\n}\n"
   },
   "lowered/text/properties/messages.properties": {
    "file": "messages.properties",
@@ -862,18 +862,10 @@
     [
      "a.cpp",
      5,
-     "EC",
-     "mention",
-     "declaration",
-     "EC carried by the identifier ecc_calcPubDH"
-    ],
-    [
-     "a.cpp",
-     5,
      "DH",
      "mention",
      "declaration",
-     "DH carried by the identifier ecc_calcPubDH"
+     "DH carried by the identifier curve_makePubDH"
     ],
     [
      "a.cpp",
@@ -886,21 +878,13 @@
     [
      "a.cpp",
      13,
-     "EC",
-     "use",
-     "body_operates",
-     "EC carried by the identifier ecc_calcPubDH"
-    ],
-    [
-     "a.cpp",
-     13,
      "DH",
      "mention",
      "wrong_family",
-     "DH carried by the identifier ecc_calcPubDH"
+     "DH carried by the identifier curve_makePubDH"
     ]
    ],
-   "text": "#include \"ecc.hpp\"\n\nstatic const unsigned char curve25519_base[32] = { 9 };\n\nvoid ecc_calcPubDH(Pair &kp)\n{\n    crypto_scalarmult_curve25519(kp.pub, kp.priv, curve25519_base);\n}\n\nPair make()\n{\n    Pair kp;\n    ecc_calcPubDH(kp);\n    return kp;\n}\n"
+   "text": "#include \"curve.hpp\"\n\nstatic const unsigned char curve25519_base[32] = { 9 };\n\nvoid curve_makePubDH(Pair &kp)\n{\n    crypto_scalarmult_curve25519(kp.pub, kp.priv, curve25519_base);\n}\n\nPair make()\n{\n    Pair kp;\n    curve_makePubDH(kp);\n    return kp;\n}\n"
   },
   "moved/constant/go/a.go": {
    "file": "a.go",
@@ -1284,11 +1268,11 @@
    ],
    "text": "services:\n  a:\n    command: openssl genrsa -out ca.key 4096\n"
   },
-  "twins/recorded_message/use/config/test/pebble-config.json": {
-   "file": "test/pebble-config.json",
+  "twins/recorded_message/use/config/test/server-config.json": {
+   "file": "test/server-config.json",
    "rows": [
     [
-     "test/pebble-config.json",
+     "test/server-config.json",
      3,
      "ECDSA",
      "use",
@@ -1296,7 +1280,7 @@
      "ECDSA usage"
     ]
    ],
-   "text": "{\n  \"pebble\": {\n    \"keyAlgorithm\": \"ecdsa\"\n  }\n}\n"
+   "text": "{\n  \"server\": {\n    \"keyAlgorithm\": \"ecdsa\"\n  }\n}\n"
   },
   "twins/recorded_message/use/product_jwk/config/keys.json": {
    "file": "config/keys.json",
