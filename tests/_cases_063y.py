@@ -1,4 +1,4 @@
-"""Inputs of task W8, shared with the Rust twin (crates/qrpscan/tests/fixtures/row063w.json): a definition is not a call, a use is
+"""Inputs of task W8, shared with the Rust twin (crates/qrpscan/tests/fixtures/row063y.json): a definition is not a call, a use is
 not a mention. name -> (file, [(a line of it, what the hash and cipher section says of that line)]): `None` no row, `use`, `mention` or
 `not_established` the label of every row there, `ANY` not looked at. The words stand in the same file as their twins.
 Written from the grammars: C++ [class.mem], [dcl.fct.def]; C 6.9.1; ECMAScript 15.4; TypeScript's method signatures; JLS 6.4.1.
@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "crates/qrpscan/tests/fixtures/row063w.json"
+FIXTURE = ROOT / "crates/qrpscan/tests/fixtures/row063y.json"
 M, U, N, ANY = "mention", "use", "not_established", "any"
 
 DEFINITIONS = {

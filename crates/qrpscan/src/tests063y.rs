@@ -1,4 +1,4 @@
-//! Task W8: the inputs of tests/_cases_063w.py with the Python engine's answers on them (tests/fixtures/row063w.json,
+//! Task W8: the inputs of tests/_cases_063y.py with the Python engine's answers on them (tests/fixtures/row063y.json,
 //! written by that file). A definition is not a call; a use is not a mention.
 
 #[cfg(test)]
@@ -6,8 +6,8 @@ mod tests {
     use serde_json::{Value, json};
 
     #[test]
-    fn r063w_what_each_line_is_is_python_s_answer() {
-        let cases: Value = serde_json::from_str(include_str!("../tests/fixtures/row063w.json")).unwrap();
+    fn r063y_what_each_line_is_is_python_s_answer() {
+        let cases: Value = serde_json::from_str(include_str!("../tests/fixtures/row063y.json")).unwrap();
         let mut wrong = vec![];
         assert!(cases.as_object().unwrap().len() > 20);
         for (name, case) in cases.as_object().unwrap() {
