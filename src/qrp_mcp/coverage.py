@@ -313,7 +313,8 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
     # names an external program, status is not run at all and the flag says it was not
     # checked rather than guessing. A question git could not answer counts as yes.
     runs_programs = _repository_names_programs(repo_path)
-    status = None if runs_programs else _start_git(
+    filtered = not runs_programs and _a_filter_applies(repo_path)
+    status = None if runs_programs or filtered else _start_git(
         repo_path, "status", "--porcelain", "--ignore-submodules=dirty", "--", ".")
 
     def finish() -> dict[str, Any]:
@@ -324,6 +325,8 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
                 "dirty_not_checked": "the repository configures external programs "
                                      "(filters or hooks); status was not run on it",
             }
+        elif filtered:
+            dirty_state = {"dirty": None, "dirty_not_checked": _FILTERED}
         else:
             dirty_state = {"dirty": bool(_finish_git(status))}
 
@@ -351,6 +354,7 @@ def start_git_pin(repo_path: Path) -> Callable[[], dict[str, Any]]:
 # keeps status from running at all.
 _REPO_PROGRAM_KEYS = (r"^(filter\..*\.(clean|smudge|process)|diff\..*\.(textconv|command)"
                       r"|diff\.external|core\.fsmonitor|core\.hookspath)$")
+_FILTER_KEYS = r"^filter\..*\.(clean|process)$"
 # The scopes the scanned repository writes itself (git config --show-scope).
 _REPO_SCOPES = ("local", "worktree")
 
@@ -391,6 +395,25 @@ def _repository_names_programs(where: Path) -> bool:
     if out.returncode != 0:
         return True
     return any(line.split("\t", 1)[0] in _REPO_SCOPES for line in out.stdout.splitlines())
+
+
+_FILTERED = ("tracked files pass through a filter of your git configuration (as Git LFS does); status would run it, "
+             "and it may write into .git, so status was not run")
+
+
+def _a_filter_applies(where: Path) -> bool:
+    """Row 1084: whether a tracked file here passes through a clean filter of any configuration, the user's own
+    included. `git status` runs it on a file whose times changed, and Git LFS then leaves files in .git/lfs: a scan
+    writes nothing. True also when git could not say."""
+    try:
+        named = _run_git(where, "config", "--includes", "--name-only", "--get-regexp", _FILTER_KEYS)
+        if named.returncode == 1 and not named.stdout.strip():
+            return False
+        drivers = sorted({key[len("filter."):].rpartition(".")[0] for key in named.stdout.splitlines()})
+        out = _run_git(where, "ls-files", "--", *(f":(attr:filter={name})" for name in drivers))
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return named.returncode != 0 or out.returncode != 0 or bool(out.stdout.strip())
 
 
 def _run_git(where: Path, *args: str) -> subprocess.CompletedProcess:

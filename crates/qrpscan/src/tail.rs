@@ -888,6 +888,21 @@ pub fn finish_git_pin(root: &std::path::Path) -> Value {
     }
 }
 
+/// `coverage._a_filter_applies` (row 1084): a tracked file passes through a clean filter of any configuration, which
+/// `git status` would run. True where git could not say.
+fn a_filter_applies(root: &std::path::Path) -> bool {
+    let named = match run_git(root, &["config", "--includes", "--name-only", "--get-regexp", r"^filter\..*\.(clean|process)$"]) {
+        Ok((1, out)) if out.trim().is_empty() => return false,
+        Ok((0, out)) => out,
+        _ => return true,
+    };
+    let drivers: std::collections::BTreeSet<&str> = named.lines().filter_map(|k| k.strip_prefix("filter.")?.rsplit_once('.').map(|x| x.0)).collect();
+    let specs: Vec<String> = drivers.iter().map(|name| format!(":(attr:filter={name})")).collect();
+    let mut args = vec!["ls-files", "--"];
+    args.extend(specs.iter().map(String::as_str));
+    !matches!(run_git(root, &args), Ok((0, out)) if out.trim().is_empty())
+}
+
 /// `coverage._git_pin`: the commit under the path, or which absence.
 pub fn git_pin(root: &std::path::Path) -> Value {
     let mut reachable = true;
@@ -925,6 +940,9 @@ pub fn git_pin(root: &std::path::Path) -> Value {
     if runs_programs {
         pin.insert("dirty".into(), Value::Null);
         pin.insert("dirty_not_checked".into(), json!("the repository configures external programs (filters or hooks); status was not run on it"));
+    } else if a_filter_applies(root) {
+        pin.insert("dirty".into(), Value::Null);
+        pin.insert("dirty_not_checked".into(), json!("tracked files pass through a filter of your git configuration (as Git LFS does); status would run it, and it may write into .git, so status was not run"));
     } else {
         let status = git(&["status", "--porcelain", "--ignore-submodules=dirty", "--", "."]);
         pin.insert("dirty".into(), json!(status.is_some_and(|s| !s.is_empty())));

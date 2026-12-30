@@ -169,6 +169,9 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   ECDSA. Creating keys, signing, verifying and key agreement stay uses.
 - **Tables of functions (`RSA_meth_*`), a prototype of `arc4random`, a stored key type and the `alg` of a token nobody
   signs are no uses, and the digits `ed448c02` are not Ed448.**
+- **A scan no longer lets Git LFS write into `.git`** (row 1084). `git status` runs the filters of your own git
+  configuration, and Git LFS leaves temporary files. Where a tracked file passes through such a filter, status is not
+  run: `dirty` is null and `dirty_not_checked` says why.
 - **A line has one answer in the CBOM**: an occurrence is not listed as undecided for the same family.
 - **The Markdown page and the `--fail-on` message count the places in use first**, the unsettled beside them.
 - **A long line with a character outside ASCII is no longer slow.** One accented letter in a minified file had each

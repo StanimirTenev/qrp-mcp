@@ -65,6 +65,29 @@ def test_repository_clean_filter_is_not_executed(tmp_path):
     assert pin["dirty"] is None and pin["dirty_not_checked"]
 
 
+@needs_git
+@posix_only
+@pytest.mark.parametrize("pattern, runs", [("*.py", True), ("*.bin", False)])
+def test_a_filter_of_the_user_is_not_executed(tmp_path, monkeypatch, pattern, runs):
+    """Row 1084: Git LFS is a filter in the user's own configuration. `git status` ran it, and it wrote into .git."""
+    repo = _repo(tmp_path)
+    marker = tmp_path / "RAN"
+    (repo / ".gitattributes").write_text(f"{pattern} filter=big\n")
+    settings = tmp_path / "gitconfig"
+    program = tmp_path / "clean.sh"
+    program.write_text(f"#!/bin/sh\ntouch {marker}\ncat\n")
+    program.chmod(0o755)
+    settings.write_text(f'[filter "big"]\n\tclean = {program}\n\tsmudge = cat\n')
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(settings))
+    (repo / "a.py").write_text("import hashlib\nhashlib.md5(b'y')\n")
+    pin = scan_directory(str(repo))["coverage"]["corpus"]["pinned_at"]
+    assert not marker.exists()
+    if runs:
+        assert pin["dirty"] is None and "filter of your git configuration" in pin["dirty_not_checked"]
+    else:
+        assert pin["dirty"] is True and "dirty_not_checked" not in pin
+
+
 # --- 9. the corpus pin describes the scanned directory, not its repository -----
 
 @needs_git
