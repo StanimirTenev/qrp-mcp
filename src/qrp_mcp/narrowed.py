@@ -202,7 +202,7 @@ def _heredoc(line: str, word: str) -> int:
 
 
 def _returns_settings(p: _Places, start: int, end: int) -> bool:
-    """`IRsaSettings Rsa => new InheritRsaSettings(...)`: the property hands on the settings and does nothing with them."""
+    """`IRsaOptions Rsa => new DefaultRsaOptions(...)`: the property hands on the settings and does nothing with them."""
     found = False
     for a, b, _ in _calls(p, start, end):
         segments = p.segments(a, b)
@@ -296,7 +296,7 @@ def _of_code(p: _Places, row: dict[str, Any], line: int) -> tuple[str, str] | No
 
 
 def _is_file_name(line: str, family: str) -> bool:
-    """Whether the line names the family in the path of a source file alone: `- 'lib/kex/group14_sha1.rb'`."""
+    """Whether the line names the family in the path of a source file alone: `- 'src/hash/sha1_block.rb'`."""
     low = line.lower()
     hits = [h for h in _hits(line, low, 0, len(line), family) if h >= 0]
     for h in hits:

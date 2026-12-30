@@ -277,7 +277,7 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   operations of the library (create a key, sign, verify, agree, recover, encapsulate) stay uses. `another_algorithm` is the
   library's own SHA-256 or HMAC under a prefix that says a curve; `method_table` (`RSA_meth_*`, `EC_KEY_METHOD_*`) and `extra_data`
   (`*_get_ex_new_index`); `declaration` (a prototype, the definition of `arc4random`); `lookup` (the table of curve
-  names is read); `text`; `stored` (a key type compared or kept); `unsigned_token` (`alg` of a token that nothing in the file signs);
+  names is read); `text`; `stored` (a key type compared or kept); `unsigned_token` (`alg` of a token that nothing in the file signs, in a test; elsewhere it is not established);
   `settings_object` (a property that gives back settings); `file_name` (a path in the settings of a linter or a coverage tool). Where a family has no
   other place in the tree, the first five of these reasons are in `qrp:not_established`, so the family is not lost. A certificate that a test
   writes inside a longer text (`test_data`) or in a field of a record (`field`), with no call in the file that takes it, is not established either. A hexadecimal

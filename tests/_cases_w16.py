@@ -75,12 +75,12 @@ LOWERED: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "saved": ("a.ts", "async function f(db: Db) {\n  await db.saveHost({ host: 'a.test', keyType: 'ssh-rsa' });\n}\n", "keyType", "RSA"),
     "compared": ("a.js", "function f(k) {\n  return k.keyType === 'ssh-ed25519';\n}\n", "keyType", "Ed25519"),
     "text_end": ("a.rb", "def params\n  OpenSSL::PKey::DH.new(\n    <<~DH_KEY\n      -----BEGIN DH PARAMETERS-----\n      MEYCQQDkZMgCTieW40x/bmCpf6m1XHERNnyOodot21UsJkCidr+T6aAcy/Oz4mWo\n      -----END DH PARAMETERS-----\n    DH_KEY\n  )\nend\n", "\n    DH_KEY", "DH"),
-    "settings": ("A.cs", "using System.Security.Cryptography;\nnamespace A\n{\n    internal class Csr : ICsr\n    {\n        public IRsaSettings Rsa => new InheritRsaSettings(Chain.Select(c => c?.Rsa));\n    }\n}\n", "new Inherit", "RSA"),
-    "settings_get": ("A.cs", "namespace A\n{\n    internal class Csr\n    {\n        public RsaOptions Rsa { get { return new RsaOptions(Section); } }\n    }\n}\n", "new RsaOptions", "RSA"),
+    "settings": ("A.cs", "using System.Security.Cryptography;\nnamespace A\n{\n    internal class Order : IOrder\n    {\n        public IRsaOptions Rsa => new DefaultRsaOptions(Parents.Select(c => c?.Rsa));\n    }\n}\n", "new Default", "RSA"),
+    "settings_get": ("A.cs", "namespace A\n{\n    internal class Order\n    {\n        public RsaOptions Rsa { get { return new RsaOptions(Section); } }\n    }\n}\n", "new RsaOptions", "RSA"),
     "curve_signed": ("a.rb", "require 'openssl'\n\ndef f(key)\n  curve_name = OpenSSL::PKey::EC::CurveNames[key.group.curve_name]\n  digest.sign(curve_name)\nend\n", "CurveNames", "EC"),
-    "curve_name": ("a.rb", "require 'openssl'\n\ndef f(key)\n  case key.ssh_type\n  when /^ecdsa$/\n    curve_name = OpenSSL::PKey::EC::CurveNames[key.group.curve_name]\n    Net::SSH::Buffer.from(:string, curve_name, :mstring, key.public_key.to_bn.to_s(2)).to_s\n  end\nend\n", "CurveNames", "EC"),
+    "curve_name": ("a.rb", "require 'openssl'\n\ndef f(key)\n  case key.ssh_type\n  when /^ecdsa$/\n    curve_name = OpenSSL::PKey::EC::CurveNames[key.group.curve_name]\n    Wire::Buffer.from(:string, curve_name, :mstring, key.public_key.to_bn.to_s(2)).to_s\n  end\nend\n", "CurveNames", "EC"),
 }, 7: {
-    "todo": (".rubocop_todo.yml", "Metrics/MethodLength:\n  Exclude:\n    - 'lib/kex/diffie_hellman_group14_sha1.rb'\n    - 'lib/kex/ecdh_sha2_nistp256.rb'\n", "group14_sha1", "SHA1"),
+    "todo": (".rubocop_todo.yml", "Metrics/MethodLength:\n  Exclude:\n    - 'lib/hash/block_group14_sha1.rb'\n    - 'lib/hash/block_sha2_small.rb'\n", "group14_sha1", "SHA1"),
     "coverage": ("codecov.yml", "ignore:\n  - \"src/crypto/rsa_sign.go\"\n  - \"src/crypto/ecdsa_keys.go\"\n", "rsa_sign", "RSA"),
     "eslint_json": (".eslintrc.json", "{\n  \"ignorePatterns\": [\n    \"src/ed25519.js\",\n    \"src/rsa.ts\"\n  ]\n}\n", "ed25519.js", "Ed25519"),
     "glob": ("golangci.yml", "issues:\n  exclude-rules:\n    - path: internal/ed25519/.*_test\\.go\n      linters: [gosec]\n", "internal/ed25519", "Ed25519"),
@@ -111,6 +111,7 @@ NUMBERS: dict[str, tuple[str, str, str]] = {
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/k1_tweak": ("a.c", c("ok = secp256k1_xonly_pubkey_tweak_add_check(ctx, out, parity, &key, tweak);", "#include <secp256k1_extrakeys.h>"), "tweak_add_check", "Schnorr"),
+    "use/mono_inverse": ("a.c", c("crypto_x25519_inverse(blind_salt, private_key, curve_point);", '#include "monocypher.h"'), "x25519_inverse", "X25519"),
     "use/mbed_jpake": ("a.c", c("ret = mbedtls_ecjpake_read_round_one(&ctx, buf, len);", '#include "mbedtls/ecjpake.h"'), "read_round_one", "EC"),
     "use/k1_sign": ("a.c", c("secp256k1_ecdsa_sign(ctx, &sig, msg, key, NULL, NULL);", "#include <secp256k1.h>"), "ecdsa_sign(", "ECDSA"),
     "use/k1_verify": ("a.c", c("if (!secp256k1_ecdsa_verify(ctx, &sig, msg, &pub)) return 0;", "#include <secp256k1.h>"), "ecdsa_verify(", "ECDSA"),
@@ -160,7 +161,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/openssl_doc": ("a.rb", "require 'openssl'\n\ndef params\n  OpenSSL::PKey::DH.new(File.read('dh.pem'))\nend\n", "DH.new", "DH"),
     "use/rsa_new": ("A.cs", "using System.Security.Cryptography;\nclass A\n{\n    public RSA Key => new RSACryptoServiceProvider(2048);\n}\n", "new RSACrypto", "RSA"),
     "use/ec_new": ("a.rb", "require 'openssl'\n\ndef f\n  key = OpenSSL::PKey::EC.generate('prime256v1')\n  key\nend\n", "EC.generate", "EC"),
-    "mention/setting_type": ("A.cs", "public class Csr\n{\n    public RsaSettings? Rsa { get; set; }\n}\n", "RsaSettings", "RSA"),
+    "mention/setting_type": ("A.cs", "public class Order\n{\n    public RsaSettings? Rsa { get; set; }\n}\n", "RsaSettings", "RSA"),
 }, 5: {
     "use/word": ("a.c", c("EVP_PKEY *k = EVP_PKEY_Q_keygen(NULL, NULL, \"ED448\");", "#include <openssl/evp.h>"), "Q_keygen", "Ed448"),
     "use/word_py": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ed448\n\nkey = ed448.Ed448PrivateKey.generate()\n", "generate", "Ed448"),

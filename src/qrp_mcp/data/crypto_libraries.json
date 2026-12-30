@@ -55,6 +55,7 @@
     "x25519",
     "x25519_dirty_fast",
     "x25519_dirty_small",
+    "x25519_inverse",
     "x25519_public_key"
    ]
   },

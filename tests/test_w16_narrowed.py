@@ -82,7 +82,7 @@ def test_the_counts_are_those_of_the_rows(tmp_path, monkeypatch):
     ("PQCLEAN_MLDSA44_CLEAN_crypto_sign_signature", "operation"), ("PQCLEAN_MLDSA44_CLEAN_polyveck_reduce", "library_arithmetic"),
     ("EC_KEY_METHOD_get_sign", "method_table"), ("RSA_set_ex_data", "extra_data"), ("RSA_sign", ""), ("EC_POINT_mul", ""), ("load_rsa_key", "")])
 def test_what_the_name_of_a_function_says(name, said):
-    from qrp_mcp import narrowed
+    from qrp_mcp import scan as _first, narrowed  # noqa: F401  (narrowed alone runs into the ring of imports of notuse)
     assert narrowed.of_name(name, ".c") == said
 
 
@@ -99,7 +99,7 @@ def test_both_engines_read_one_table():
 @pytest.mark.parametrize("text, ext", [("secp256k1_fe_mul(", ".c"), ("a(b(c", ".c"), ("x = <<~", ".rb"), ("new RsaOptions(", ".cs"), ("{ alg: 'RS256'", ".js"),
                                        ("'x' => \"-----BEGIN CERTIFICATE-----", ".php"), ("", ".c")])
 def test_a_broken_file_ends(text, ext):
-    from qrp_mcp import narrowed, notuse
+    from qrp_mcp import scan as _first, narrowed, notuse  # noqa: F401
     p = notuse._Places(text, ext)
     for reason in ("option", "creates", "constant_of_an_operation", "operation"):
         for certificate in (None, {"sha256": "x"}):
