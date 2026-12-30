@@ -112,6 +112,17 @@ def _unsettled(result: dict[str, Any]) -> list[str]:
     return [f"- {s}" for s in dict.fromkeys(map(str, said))]
 
 
+def _beside(summary: dict[str, Any]) -> list[str]:
+    """What stands beside the headline and did not decide it (W17)."""
+    lines = []
+    if question := summary.get("tls_question_open"):
+        lines += ["Not settled for TLS: " + " ".join(f"{s}." for s in map(str, question["because"])), ""]
+    if tests := summary.get("test_code_set_aside"):
+        lines += [f"Set aside: with the test code it would read {_code(tests['would_read'])}"
+                  + (f" ({', '.join(tests['families'])})" if tests["families"] else "") + ".", ""]
+    return lines
+
+
 def _not_read(result: dict[str, Any]) -> list[str]:
     cov = result["coverage"]
     scope = cov["scope"]
@@ -162,9 +173,10 @@ def build(result: dict[str, Any]) -> str:
              f"qrp-mcp {result['coverage']['instrument']['version'].split()[0]}, a scan of "
              f"{_code(result['target'])}. Replacements follow the "
              f"{_code(result['replacement_profile'])} profile and are suggestions, not applied.", "",
-             "| Group | Places |", "|---|---|"]
-    lines += [f"| {title} | {len(groups[key])} |" for key, title, _ in GROUPS]
-    lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) |", ""]
+             "| Group | In use | Named, use not settled |", "|---|---|---|"]
+    used = {key: sum((key, place) in settled for place in groups[key]) for key, _, _ in GROUPS}
+    lines += [f"| {title} | {used[key]} | {len(groups[key]) - used[key]} |" for key, title, _ in GROUPS]
+    lines += [f"| Not read | {result['coverage']['scope']['files_not_examined']} file(s) | |", ""]
     # The scan's own verdict: a post-quantum name that is only declared or listed is set aside there.
     said = result["summary"].get("readiness_by_role") or {}
     lines += [f"Post-quantum readiness, as the scan reads it: {_code(result['summary']['pqc_readiness'])}; " + ", ".join(
@@ -173,6 +185,7 @@ def build(result: dict[str, Any]) -> str:
     still = result["summary"].get("readiness_open")
     if still:
         lines += [f"Open: it could read {_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
+    lines += _beside(result["summary"])
     aside = [f"{test} row(s) in test code"] if test else []
     if (result.get("suppressed") or {}).get("count"):
         aside.append(f"{result['suppressed']['count']} suppressed row(s)")
@@ -180,11 +193,14 @@ def build(result: dict[str, Any]) -> str:
         lines += [f"Not listed below: {' and '.join(aside)}.", ""]
     for key, title, meaning in GROUPS:
         held = groups[key]
-        lines += [f"## {title}", "", f"{meaning} {len(held)} place(s).", ""]
         doubt = {place for place in held if (key, place) not in settled}
-        if doubt:
-            lines += [f"In {len(doubt)} of them the file does not settle whether the line uses the "
-                      "algorithm; each says so.", ""]
+        lines += [f"## {title}", "", f"{meaning} {failon.counted(len(held), len(doubt))}."
+                  + (" Where it is not settled, the place says so." if doubt else ""), ""]
+        by_key = result["summary"]["by_role"]["key_establishment"].get("decided_by_the_key") if key == "key_establishment" else None
+        if by_key:
+            lines += [f"{by_key['count']} call(s) agree on a key or unwrap one, and the key says by which algorithm: " + ", ".join(
+                f"{p['call']} at {_code(f'{p['path']}:{p['line']}')}" for p in by_key["places"][:SHOWN])
+                + (f" and {by_key['count'] - SHOWN} more" if by_key["count"] > SHOWN else "") + ".", ""]
         unsettled = _unsettled(result) if key == "not_established" else []
         if unsettled:
             lines += ["Said by the scan:", "", *unsettled, ""]
@@ -209,7 +225,7 @@ def build(result: dict[str, Any]) -> str:
     lines += _not_read(result)
     gates = [f"- {_code('--mandate ' + n)}: {_code(b.get('gate'))}"
              for n, b in (result.get("mandates") or {}).items()]
-    gates += [f"- {_code('--fail-on ' + n)}: {_code(b['gate'])}, {b['count']} place(s)"
+    gates += [f"- {_code('--fail-on ' + n)}: {_code(b['gate'])}, {failon.counted(b['count'], b['use_not_established'])}"
               for n, b in (result.get("fail_on") or {}).items()]
     if gates:
         lines += ["", "## Gates", "", *gates]

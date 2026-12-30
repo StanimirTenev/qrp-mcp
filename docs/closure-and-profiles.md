@@ -205,7 +205,8 @@ not measured on a corpus it had not seen.
 ## What first: `scan --format markdown` (0.63.0)
 
 The finished scan as one Markdown page, grouped by what there is to do: weak now, key
-establishment, certificates, signatures, not established, not read. Each group has its count, ten
+establishment, certificates, signatures, not established, not read. Each group has two counts, the places in
+use and beside them those whose use no file settles, ten
 places and the replacement text the JSON findings carry (`findings[].replacement`), under the
 `--profile` asked for. Nothing is inferred for the page:
 
