@@ -170,6 +170,9 @@ def build(result: dict[str, Any]) -> str:
     lines += [f"Post-quantum readiness, as the scan reads it: {_code(result['summary']['pqc_readiness'])}; " + ", ".join(
         f"{role.replace('_', ' ')} {_code(said[role])}"
         for role in ("key_establishment", "signature") if said.get(role)) + ".", ""]
+    still = result["summary"].get("readiness_open")
+    if still:
+        lines += [f"Open: it could read {_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
     aside = [f"{test} row(s) in test code"] if test else []
     if (result.get("suppressed") or {}).get("count"):
         aside.append(f"{result['suppressed']['count']} suppressed row(s)")

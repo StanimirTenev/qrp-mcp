@@ -2422,6 +2422,9 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         if truthy(summary.get("readiness_not_established")) {
             sp.push(prop("summary:readiness_not_established", dumps(&summary["readiness_not_established"], false, false)));
         }
+        if truthy(summary.get("readiness_open")) {
+            sp.push(prop("summary:readiness_open", dumps(&summary["readiness_open"], false, false)));
+        }
         metadata.insert("properties".into(), json!(sp));
     }
 

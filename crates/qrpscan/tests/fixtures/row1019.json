@@ -19,6 +19,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -267,6 +268,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -522,6 +524,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -606,6 +609,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -732,6 +736,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -770,6 +775,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -831,6 +837,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -892,6 +899,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -953,6 +961,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1014,6 +1023,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1075,6 +1085,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1136,6 +1147,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1197,6 +1209,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1258,6 +1271,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1319,6 +1333,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1380,6 +1395,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1441,6 +1457,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1502,6 +1519,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1563,6 +1581,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1624,6 +1643,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1685,6 +1705,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1746,6 +1767,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1807,6 +1829,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1868,6 +1891,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1929,6 +1953,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2036,6 +2061,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2097,6 +2123,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2158,6 +2185,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2219,6 +2247,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2325,6 +2354,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2363,6 +2393,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2454,6 +2485,7 @@
      "Ed25519 is named at a.ts:1 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2793,6 +2825,7 @@
      "RSA is named at a.py:1 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2964,6 +2997,7 @@
      "ECDSA is named at a.go:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3194,6 +3228,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3318,6 +3353,7 @@
      "ECDSA is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3448,6 +3484,7 @@
      "ECDSA is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3579,6 +3616,7 @@
      "ECDSA is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3712,6 +3750,7 @@
      "ECDSA is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3840,6 +3879,7 @@
      "ECDSA is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3963,6 +4003,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4149,6 +4190,7 @@
      "RSA is named at a.py:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4326,6 +4368,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4446,6 +4489,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4566,6 +4610,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4844,6 +4889,7 @@
      "RSA is named at a.js:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5021,6 +5067,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5216,6 +5263,7 @@
      "ECDSA is named at a.go:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5348,6 +5396,7 @@
      "TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5546,6 +5595,7 @@
      "ECDSA is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5736,6 +5786,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5859,6 +5910,7 @@
      "RSA is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6045,6 +6097,7 @@
      "RSA is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6225,6 +6278,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6362,6 +6416,7 @@
      "ECDSA is named at a.tf:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6580,6 +6635,7 @@
      "ECDSA is named at a.tf:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6703,6 +6759,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6804,6 +6861,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6921,6 +6979,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7099,6 +7158,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7216,6 +7276,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7522,6 +7583,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7642,6 +7704,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7818,6 +7881,7 @@
      "ECDSA is named at a.json:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {

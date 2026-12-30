@@ -980,6 +980,7 @@ def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
         role["pqc_readiness"] = "not_established"
     if beside and summary["pqc_readiness"] == "hybrid_partial":      # as with a pinned image, row 117
         summary["readiness_not_established"] = {"would_read": "hybrid_partial", "because": because}
+        summary["readiness_open"] = None
         summary["pqc_readiness"] = "not_established"
     _not_established(summary, because)
 
@@ -1599,6 +1600,8 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
         for part in ("key_establishment", "signature"):
             if summary.by_role[part]["pqc_readiness"] in _REASSURING:
                 summary.by_role[part]["pqc_readiness"] = "not_established"
+    if summary.pqc_readiness in _DECIDED:
+        summary.readiness_open = _open(counted, doubt, set_aside, protected, places, summary.pqc_readiness)
     if would_read:
         said = (summary.readiness_not_established or {}).get("because") or []
         summary.readiness_not_established = {
@@ -1681,6 +1684,16 @@ def _settled(findings: list[Any], doubt: set[str], set_aside: set[str], protecte
         return said, None
     whole = summarize(findings, set_aside, protected).pqc_readiness
     return said, whole if whole != said else None
+
+
+def _open(findings: list[Any], doubt: set[str], set_aside: set[str], protected: set[str],
+          places: dict[str, dict[str, list[str]]], said: str) -> dict[str, Any] | None:
+    """`classical_only` beside a post-quantum family in doubt: the word "only" is not settled, and this says so."""
+    post_quantum = {f.algorithm_family for f in findings if _post_quantum(f)} & doubt - set_aside
+    could = summarize([f for f in findings if f.algorithm_family not in doubt - post_quantum],
+                      set_aside, protected).pqc_readiness if post_quantum else said
+    return None if could == said else {
+        "could_read": could, "because": [_doubted(family, places) for family in sorted(post_quantum)]}
 
 
 def _doubted(family: str, places: dict[str, dict[str, list[str]]]) -> str:

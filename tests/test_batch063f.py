@@ -65,6 +65,32 @@ def test_a_list_that_is_cut_says_so(got):
     assert not any(said["cut"] for name, said in got.items() if name != "judges/a_long_list.py")
 
 
+@pytest.mark.parametrize("name", cases.opens())
+def test_classical_only_says_which_post_quantum_family_is_open(got, name):
+    _, headline, could, named = cases.opens()[name]
+    summary = got[name]["summary"]
+    assert summary["pqc_readiness"] == headline, got[name]["rows"]
+    still = summary["readiness_open"]
+    assert (still or {}).get("could_read") == could
+    assert {b.split(" ", 1)[0] for b in (still or {}).get("because", [])} == named
+
+
+def test_the_page_and_the_cbom_say_what_is_open(tmp_path):
+    from qrp_mcp import cyclonedx, whatfirst
+    from qrp_mcp.scan import scan_directory
+    for name in ("open/a_returned_name.ts", "open/no_doubt.py"):
+        folder = tmp_path / name.rsplit("/", 1)[1]
+        folder.mkdir()
+        for path, text in cases.opens()[name][0].items():
+            (folder / path).write_text(text, encoding="utf-8")
+        result = scan_directory(folder)
+        said = "ML-DSA is named at m.ts:3, and no row settles that it is used"
+        props = {p["name"]: p["value"] for p in cyclonedx.build(result)["metadata"]["properties"]}
+        page = whatfirst.build(result).split("## ")[0]
+        assert (f"Open: it could read `hybrid_partial`. {said}." in page) == (name != "open/no_doubt.py")
+        assert (said in props.get("qrp:summary:readiness_open", "")) == (name != "open/no_doubt.py")
+
+
 def test_each_finding_says_how_many_of_its_rows_are_a_use(got):
     for name, said in got.items():
         rows = [r for group in said["rows"].values() for r in group]

@@ -30,6 +30,8 @@ together.
   family that is only mentioned decides nothing now; one whose use no row settles makes the readiness
   `not_established`, and `readiness_not_established.because` names it with a place. `findings` and the counts stay, and
   each finding says in `use_counts` how many of its rows are a use, a mention and not established.
+  Where `classical_only` stands beside a post-quantum family whose use is open, `readiness_open` names it and says what
+  the value could read.
   *To do:* if you act on `classical_only`, treat `not_established` as open: look at the places it names.
 - **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
   pin TLS 1.3, one of them sets `X25519MLKEM768`: 0.62.0 read `hybrid_partial`, 0.63.0 reads

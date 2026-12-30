@@ -287,7 +287,11 @@ TLS group, an SSH or IKE list and a protocol setting are always one. A family th
 "RSA"`) decides nothing and is in no part of `by_role`. A family whose use no row settles does not make the tree
 `classical_only` or `hybrid_partial`: beside something in use it adds nothing, and alone, or beside a reassuring
 value, the readiness is `not_established`, `would_read` says what it would make of the tree, `because` names the family
-with one place, and the part of `by_role` lists it under `use_not_established`. A hash or a cipher in doubt is no doubt
+with one place, and the part of `by_role` lists it under `use_not_established`. Where something in use has decided the
+value and a post-quantum family is open beside it, the value stays and `readiness_open` says what it could read and names
+the family with one place (`{"could_read": "hybrid_partial", "because": [...]}`); it is null otherwise. A mention, a
+classical family or a hash in doubt never sets it. The CBOM has it as `qrp:summary:readiness_open`, the Markdown page in
+its first paragraph. A hash or a cipher in doubt is no doubt
 here, because the question is of public-key and post-quantum algorithms. The counts (`quantum_vulnerable_count` and the
 others) stay counts of the listed `findings`, and the gates count as before ([the gate](gate-and-suppression.md)).
 

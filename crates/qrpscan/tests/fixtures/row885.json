@@ -19,6 +19,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -56,6 +57,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -93,6 +95,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -130,6 +133,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -167,6 +171,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -204,6 +209,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -241,6 +247,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -278,6 +285,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -315,6 +323,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -352,6 +361,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -389,6 +399,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -426,6 +437,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -463,6 +475,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -500,6 +513,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -537,6 +551,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -574,6 +589,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -611,6 +627,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -648,6 +665,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -685,6 +703,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -722,6 +741,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -760,6 +780,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -797,6 +818,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -848,6 +870,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -900,6 +923,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -952,6 +976,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1002,6 +1027,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1054,6 +1080,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1105,6 +1132,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1157,6 +1185,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1209,6 +1238,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1259,6 +1289,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1311,6 +1342,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1363,6 +1395,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1415,6 +1448,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1467,6 +1501,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1519,6 +1554,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1571,6 +1607,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1623,6 +1660,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1675,6 +1713,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1726,6 +1765,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1776,6 +1816,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1826,6 +1867,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1876,6 +1918,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1926,6 +1969,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1976,6 +2020,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2026,6 +2071,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2076,6 +2122,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {

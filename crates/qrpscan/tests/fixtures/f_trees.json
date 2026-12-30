@@ -19,6 +19,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -98,6 +99,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -159,6 +161,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -220,6 +223,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -281,6 +285,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -342,6 +347,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -403,6 +409,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -464,6 +471,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -525,6 +533,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -586,6 +595,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -702,6 +712,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -786,6 +797,7 @@
       "Pairing is named at t.py:4, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -876,6 +888,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -937,6 +950,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1015,6 +1029,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1084,6 +1099,7 @@
       "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1238,6 +1254,7 @@
       "RSA is named at .github/workflows/release.yml:6, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1322,6 +1339,7 @@
       "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1511,6 +1529,7 @@
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1581,6 +1600,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1652,6 +1672,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1732,6 +1753,12 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": {
+     "could_read": "hybrid_partial",
+     "because": [
+      "ML-KEM is named at b.py:1, and no row settles that it is used"
+     ]
+    },
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1828,6 +1855,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1917,6 +1945,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -1988,6 +2017,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2149,6 +2179,7 @@
       "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2315,6 +2346,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2356,6 +2388,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2419,6 +2452,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2480,6 +2514,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2543,6 +2578,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2611,6 +2647,7 @@
       "ML-KEM is named at kem.py:1, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2685,6 +2722,7 @@
       "ML-KEM is named at kem.py:1, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2755,6 +2793,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2843,6 +2882,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2906,6 +2946,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -2990,6 +3031,7 @@
       "TLS is configured and no key exchange is set in the files read: the TLS library's default applies and is not resolved (tls_termination.key_exchange)"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3129,6 +3171,833 @@
    "random": []
   }
  },
+ "open/a_returned_name.ts": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "m.ts": "export function nameOf(alg) {\n  if (alg === -48) {\n    return 'ML-DSA-44';\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": {
+     "could_read": "hybrid_partial",
+     "because": [
+      "ML-DSA is named at m.ts:3, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "ML-DSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-DSA"
+      ],
+      "because": [
+       "ML-DSA is named at m.ts:3, and no row settles that it is used"
+      ]
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "m.ts",
+      3,
+      "ML-DSA",
+      "reference",
+      null,
+      "not_established",
+      "returned"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/two_in_doubt.py": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "m.ts": "export function nameOf(alg) {\n  if (alg === -48) {\n    return 'ML-DSA-44';\n  }\n}\n",
+   "b.py": "PREFERRED_KEM = 'ML-KEM-768'\nregister(PREFERRED_KEM, 'the new one')\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 3,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 2,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "not_established",
+     "signature": "not_established",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": {
+     "could_read": "hybrid_partial",
+     "because": [
+      "ML-DSA is named at m.ts:3, and no row settles that it is used",
+      "ML-KEM is named at b.py:1, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ML-KEM"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-KEM"
+      ],
+      "because": [
+       "ML-KEM is named at b.py:1, and no row settles that it is used"
+      ]
+     },
+     "signature": {
+      "families": [
+       "ML-DSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-DSA"
+      ],
+      "because": [
+       "ML-DSA is named at m.ts:3, and no row settles that it is used"
+      ]
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "ML-KEM",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "b.py",
+      1,
+      "ML-KEM",
+      "declaration",
+      null,
+      "not_established",
+      "field"
+     ],
+     [
+      "m.ts",
+      3,
+      "ML-DSA",
+      "reference",
+      null,
+      "not_established",
+      "returned"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/only_a_mention.ts": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "m.ts": "if (alg === 'ML-DSA-44') {\n  skip();\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "m.ts",
+      1,
+      "ML-DSA",
+      "call",
+      null,
+      "mention",
+      "comparison"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/one_is_used.ts": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "m.ts": "export function nameOf(alg) {\n  if (alg === -48) {\n    return 'ML-DSA-44';\n  }\n}\n",
+   "b.py": "import oqs\nkem = oqs.KeyEncapsulation('ML-KEM-768')\npublic = kem.generate_keypair()\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 3,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 2,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "hybrid_partial",
+    "readiness_by_role": {
+     "key_establishment": "pqc_ready",
+     "signature": "not_established",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ML-KEM"
+      ],
+      "pqc_readiness": "pqc_ready"
+     },
+     "signature": {
+      "families": [
+       "ML-DSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-DSA"
+      ],
+      "because": [
+       "ML-DSA is named at m.ts:3, and no row settles that it is used"
+      ]
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "ML-KEM",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "b.py",
+      2,
+      "ML-KEM",
+      "call",
+      null,
+      "use",
+      "argument_of_an_operation"
+     ],
+     [
+      "m.ts",
+      3,
+      "ML-DSA",
+      "reference",
+      null,
+      "not_established",
+      "returned"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/no_doubt.py": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/a_classical_doubt.py": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "vpn/choices.py": "class Method:\n    RSA_SIGNATURES = 'rsa-signatures'\n    DSA_SIGNATURES = 'dsa-signatures'\n    CHOICES = (Choice(RSA_SIGNATURES, 'RSA'), Choice(DSA_SIGNATURES, 'DSA'))\n    X25519_GROUP = 'x25519'\n    G = Choice(X25519_GROUP, 'X')\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 3,
+    "quantum_vulnerable_count": 3,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "not_established",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "X25519"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "X25519"
+      ],
+      "because": [
+       "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+      ]
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "DSA",
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only",
+      "use_not_established": [
+       "DSA"
+      ]
+     },
+     "role_not_determined": [
+      "DSA",
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 2
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 2
+     }
+    ],
+    [
+     "X25519",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 2
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "vpn/choices.py",
+      2,
+      "RSA",
+      "identifier",
+      "identifier",
+      "not_established",
+      "type"
+     ],
+     [
+      "vpn/choices.py",
+      3,
+      "DSA",
+      "identifier",
+      "identifier",
+      "not_established",
+      "constant"
+     ],
+     [
+      "vpn/choices.py",
+      4,
+      "RSA",
+      "identifier",
+      "identifier",
+      "not_established",
+      "argument"
+     ],
+     [
+      "vpn/choices.py",
+      4,
+      "DSA",
+      "identifier",
+      "identifier",
+      "not_established",
+      "argument"
+     ],
+     [
+      "vpn/choices.py",
+      5,
+      "X25519",
+      "declaration",
+      null,
+      "not_established",
+      "field"
+     ],
+     [
+      "vpn/choices.py",
+      6,
+      "X25519",
+      "call",
+      null,
+      "not_established",
+      "argument"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/a_hash_in_doubt.py": {
+  "files": {
+   "a.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n",
+   "b.py": "DIGEST = 'md5'\nregister(DIGEST, 'the old one')\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "undetermined": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "undetermined": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": [
+      "RSA"
+     ]
+    }
+   },
+   "findings": [
+    [
+     "MD5",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.py",
+      2,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ],
+     [
+      "b.py",
+      1,
+      "MD5",
+      "declaration",
+      null,
+      "not_established",
+      "field"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "open/nothing_decided.ts": {
+  "files": {
+   "m.ts": "export function nameOf(alg) {\n  if (alg === -48) {\n    return 'ML-DSA-44';\n  }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "info",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "not_established",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "pqc_ready",
+     "because": [
+      "ML-DSA is named at m.ts:3, and no row settles that it is used"
+     ]
+    },
+    "readiness_open": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "ML-DSA"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-DSA"
+      ],
+      "because": [
+       "ML-DSA is named at m.ts:3, and no row settles that it is used"
+      ]
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ML-DSA",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "m.ts",
+      3,
+      "ML-DSA",
+      "reference",
+      null,
+      "not_established",
+      "returned"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
  "uses/kms.java": {
   "files": {
    "K.java": "import software.amazon.awssdk.services.kms.model.*;\nclass K {\n  void f(KmsClient kms) {\n    kms.createKey(CreateKeyRequest.builder().keySpec(KeySpec.RSA_2048).build());\n  }\n}\n"
@@ -3150,6 +4019,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3219,6 +4089,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3282,6 +4153,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3345,6 +4217,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3406,6 +4279,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3474,6 +4348,7 @@
       "RSA is named at a.js:2, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3544,6 +4419,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3619,6 +4495,7 @@
       "RSA is named at a.go:6, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3695,6 +4572,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3765,6 +4643,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3849,6 +4728,7 @@
       "RSA is named at Api.cs:3, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3933,6 +4813,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -3996,6 +4877,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4059,6 +4941,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4122,6 +5005,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4186,6 +5070,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4255,6 +5140,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4319,6 +5205,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4388,6 +5275,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4451,6 +5339,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4514,6 +5403,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4577,6 +5467,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4640,6 +5531,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4717,6 +5609,7 @@
       "RSA is named at php_const_shown.php:4, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4792,6 +5685,7 @@
       "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4872,6 +5766,7 @@
       "RSA is named at py_other_dictionary.py:2, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -4941,6 +5836,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5031,6 +5927,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5184,6 +6081,7 @@
       "X25519 is named at a.yaml:2 and 1 more, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5282,6 +6180,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5345,6 +6244,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5437,6 +6337,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5500,6 +6401,7 @@
      "roles_differ": true
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5568,6 +6470,7 @@
       "ML-KEM is named at k.py:1, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5644,6 +6547,7 @@
       "RSA is named at u-boot.cfg:2, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5744,6 +6648,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5801,6 +6706,7 @@
       "RSA is named at J.php:3, and no row settles that it is used"
      ]
     },
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5879,6 +6785,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5919,6 +6826,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -5972,6 +6880,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6036,6 +6945,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6097,6 +7007,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6158,6 +7069,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6219,6 +7131,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6280,6 +7193,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6328,6 +7242,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6368,6 +7283,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6417,6 +7333,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6496,6 +7413,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6574,6 +7492,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
@@ -6652,6 +7571,7 @@
      "roles_differ": false
     },
     "readiness_not_established": null,
+    "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
      "key_establishment": {
