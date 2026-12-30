@@ -227,7 +227,7 @@ fn ends_a_text(p: &Places, line: usize, start: usize, end: usize, family: &str) 
     })
 }
 
-/// `IRsaSettings Rsa => new InheritRsaSettings(...)`: the property hands on the settings and does nothing with them.
+/// `IRsaOptions Rsa => new DefaultRsaOptions(...)`: the property hands on the settings and does nothing with them.
 fn returns_settings(p: &Places, start: i64, end: i64) -> bool {
     let mut found = false;
     for ((a, b), _) in p.calls(start, end) {
@@ -342,7 +342,7 @@ fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
     None
 }
 
-/// Whether the line names the family in the path of a source file alone: `- 'lib/kex/group14_sha1.rb'`.
+/// Whether the line names the family in the path of a source file alone: `- 'src/hash/sha1_block.rb'`.
 fn is_file_name(line: &str, family: &str) -> bool {
     let line: String = line.chars().map(|c| if c.is_ascii() { c } else { '\u{1}' }).collect();
     let b = line.as_bytes();
