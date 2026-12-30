@@ -5669,6 +5669,67 @@
    "random": []
   }
  },
+ "judges/a_member_of_a_class.groovy": {
+  "files": {
+   "T.groovy": "def t = service.create(DATA, TSPAlgorithms.SHA1, policy)\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 0,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 1,
+    "highest_severity": "high",
+    "pqc_readiness": "no_quantum_vulnerable_detected",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "none_found",
+     "roles_differ": false
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "SHA1",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "T.groovy",
+      1,
+      "SHA1",
+      "call",
+      null,
+      "not_established",
+      "not_settled"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
  "judges/files_and_a_hash.ps1": {
   "files": {
    "publish.ps1": "Get-FileHash -Algorithm SHA1 a.zip > a.zip.sha1\n"

@@ -215,6 +215,7 @@ def judges() -> dict:
         "judges/long_text_on_one_line.py": ({"a.py": 'import secrets\nA = """secrets.choice(x)"""\nB = \'"""\'\nC = secrets.choice(B)  # """\nD = secrets.token_hex(8)\n'}, {"CSPRNG": "use"}),
         "judges/files_by_their_ending.ps1": ({"publish.ps1": "foreach ($sha in Get-ChildItem $Dir -Recurse -Filter *.sha1) {\n  Get-Content $sha\n}\n"}, {"SHA1": "other"}),
         "judges/files_by_their_ending.sh": ({"check.sh": "for f in *.sha1; do cat $f; done\n"}, {"SHA1": "other"}),
+        "judges/a_member_of_a_class.groovy": ({"T.groovy": "def t = service.create(DATA, TSPAlgorithms.SHA1, policy)\n"}, {"SHA1": "not_established"}),
         "judges/files_and_a_hash.ps1": ({"publish.ps1": "Get-FileHash -Algorithm SHA1 a.zip > a.zip.sha1\n"}, {"SHA1": "use"}),
         "judges/a_template_in_a_template.mjs": ({"offer.mjs": offer % "source"}, {"SHA-256": "use"}),
         "judges/a_template_twin.mjs": ({"offer.mjs": "export const t = (x) => `a ${x ? `createHash('sha256')` : ''} b`;\nimport { createHash } from 'node:crypto';\n"}, {"SHA-256": "none"}),

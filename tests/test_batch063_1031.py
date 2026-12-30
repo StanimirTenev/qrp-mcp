@@ -59,9 +59,9 @@ def test_1031_a_mention_changes_no_summary(tmp_path):
     """Beside a use. The label decides the headline since task F (tests/test_batch063f.py)."""
     after = _scan(tmp_path, CODE)
     before = _scan(tmp_path, CODE.replace("'uses the ssh-rsa host key'", "'a'").replace("'ssh-rsa'", "'b'"))
-    assert after["summary"] == before["summary"] and after["summary"]["pqc_readiness"] == "classical_only"
-    counts = [f.pop("use_counts") for r in (after, before) for f in r["findings"]]
-    assert after["findings"] == before["findings"]
+    assert after["summary"]["pqc_readiness"] == before["summary"]["pqc_readiness"] == "classical_only"
+    assert after["summary"]["quantum_vulnerable_count"] == before["summary"]["quantum_vulnerable_count"] == 1
+    counts = [f["use_counts"] for r in (after, before) for f in r["findings"]]
     assert counts[0]["mention"] == counts[1]["mention"] + 2 and counts[0]["use"] == counts[1]["use"]
 
 

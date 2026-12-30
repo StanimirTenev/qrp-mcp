@@ -2915,7 +2915,7 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     {
         return ("use", "command");
     }
-    if only_file_names(low, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+    if is_in(SCRIPT, ext) && only_file_names(low, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
         return ("mention", "file_name");
     }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {

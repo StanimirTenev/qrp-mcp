@@ -2317,7 +2317,7 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             or name.startswith(("makefile", "gnumakefile", "configure", "dockerfile", "containerfile"))) \
             and _hashes_here(low, str(row.get("algorithm") or ""), ext in _SCRIPT):
         return "use", "command"
-    if _only_file_names(low, str(row.get("algorithm") or "")):
+    if ext in _SCRIPT and _only_file_names(low, str(row.get("algorithm") or "")):
         return "mention", "file_name"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"

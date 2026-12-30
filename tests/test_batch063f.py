@@ -81,3 +81,25 @@ def test_the_rust_fixture_holds_todays_answers(got):
     want = json.loads(cases.FIXTURE.read_text(encoding="utf-8"))
     assert {n: t["files"] for n, t in want.items()} == {n: t[0] for n, t in cases.trees().items()}
     assert {n: t["want"] for n, t in want.items()} == got
+
+
+def test_the_gates_count_as_before_and_the_doubt_is_said(tmp_path):
+    """Point 3. A row whose use is not established is dated and counted as it was; the headline names the same family.
+    A mention is still dated by a mandate and never counted by --fail-on: the one place where a gate can fail beside a
+    headline that says nothing. The label of the row says why."""
+    from datetime import date
+
+    from qrp_mcp import failon, mandates
+    from qrp_mcp.scan import scan_directory
+    for name, text, headline, used in (("doubt", cases._WORKFLOW, "not_established", "not_established"),
+                                       ("mention", cases._COMPARED.replace("RSA", "ssh-rsa"), "unknown", "mention")):
+        folder = tmp_path / name / ".github/workflows"
+        folder.mkdir(parents=True)
+        (folder / ("release.yml" if name == "doubt" else "a.py")).write_text(text, encoding="utf-8")
+        result = scan_directory(tmp_path / name)
+        assert result["summary"]["pqc_readiness"] == headline
+        assert mandates.apply(result, ["nist-ir-8547"], date(2030, 1, 1), 120)
+        assert result["mandates"]["nist-ir-8547"]["in_scope"] == 1
+        [row] = [r for r in result["evidence"]["source_code"] if r.get("mandates")]
+        assert row["use"] == used
+        assert not failon.apply(result, ["weak"])
