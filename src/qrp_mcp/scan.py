@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import handed, inherited, notuse, offers, pathname, rust_tests, tlsservers, unseen
+from . import agreed, handed, inherited, notuse, offers, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -505,6 +505,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # in a file, its consumer not seen.
     handed.label(result["evidence"], lines_of)
     inherited.label(result["evidence"], result.get("files_read") or [], lines_of)
+    agreed.label(result["evidence"], lines_of)
     offered = offers.label(result["evidence"], result.get("files_read") or [], lines_of)      # W17: a list of defaults
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
     if offered:
@@ -588,6 +589,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     if samples:
         result["files_read"] = [p for p in files_read if p not in samples]
     _library_default_key_exchange(result, repo_path)
+    if because := agreed.say(result, result["files_read"], lines_of):
+        _not_established(result["summary"], because)
     _authentication_not_read(result, repo_path)
     result["tls_listeners"] = _tls_listeners(result, repo_path)
     result["tls_client_groups"] = _tls_client_groups(result, repo_path)  # row 530
