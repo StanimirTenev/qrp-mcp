@@ -128,7 +128,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/mbed_key": ("a.c", c("mbedtls_rsa_gen_key(&rsa, rng, state, 2048, 65537);", '#include "mbedtls/rsa.h"'), "gen_key", "RSA"),
     "use/mbed_sign": ("a.c", c("mbedtls_ecdsa_write_signature(&key, md, hash, 32, sig, 80, &len, rng, state);", '#include "mbedtls/ecdsa.h"'), "write_signature", "ECDSA"),
     "use/mbed_verify": ("a.c", c("ret = mbedtls_ecdsa_read_signature(&key, hash, 32, sig, len);", '#include "mbedtls/ecdsa.h"'), "read_signature", "ECDSA"),
-    "not_established/mbed_agree": ("a.c", c("mbedtls_ecdh_calc_secret(&ctx, &len, buf, sizeof(buf), rng, state);", '#include "mbedtls/ecdh.h"'), "calc_secret", "ECDH"),
+    "use/mbed_agree": ("a.c", c("mbedtls_ecdh_calc_secret(&ctx, &len, buf, sizeof(buf), rng, state);", '#include "mbedtls/ecdh.h"'), "calc_secret", "ECDH"),
     "use/wolf_sign": ("a.c", c("ret = wc_ecc_sign_hash(hash, 32, sig, &len, &rng, &key);", '#include <wolfssl/wolfcrypt/ecc.h>'), "sign_hash", "EC"),
     "use/tom_sign": ("a.c", c("err = ecc_sign_hash(hash, 32, sig, &len, prng, idx, &key);", '#include <tomcrypt.h>'), "ecc_sign", "EC"),
     "use/tom_key": ("a.c", c("err = rsa_make_key(prng, idx, 256, 65537, &key);", '#include <tomcrypt.h>'), "rsa_make", "RSA"),

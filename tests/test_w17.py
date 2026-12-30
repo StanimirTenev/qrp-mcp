@@ -48,10 +48,10 @@ def test_the_role_and_the_headline(got, name):
 
 
 def test_the_calls_are_named_and_no_family_is(got):
-    part = got["role_php_unwrap"]["summary"]["by_role"]["key_establishment"]
+    part = got["role_php_derive"]["summary"]["by_role"]["key_establishment"]
     assert part["families"] == [] and part["decided_by_the_key"]["count"] == 1
-    assert part["decided_by_the_key"]["places"] == [{"path": "b.php", "line": 3, "call": "openssl_private_decrypt"}]
-    assert "openssl_private_decrypt at b.php:3" in part["because"][-1]
+    assert part["decided_by_the_key"]["places"] == [{"path": "b.php", "line": 3, "call": "openssl_pkey_derive"}]
+    assert "openssl_pkey_derive at b.php:3" in part["because"][-1]
     assert "decided_by_the_key" not in got["same_role_named_only"]["summary"]["by_role"]["key_establishment"]
 
 

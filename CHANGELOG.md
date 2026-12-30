@@ -109,6 +109,13 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   import of `node:crypto`, a call broken over two lines, a .NET class under an alias, and a PEM key handed to a
   loader of its file. These rows were there, and read `not_established`.
 
+- **A call that works with a key is a use, also where the file does not say which algorithm**: `openssl_sign`,
+  `EVP_PKEY_derive`, `tls.LoadX509KeyPair`, `jwt.Parse` with a key function, `SSL_CTX_use_PrivateKey_file`, nginx's
+  `ssl_certificate_key`. They gave no row. Now they give `public-key algorithm not settled by the file`, and the
+  description says what the call does. Such a row is not weak, and not new against a baseline.
+- **Known calls of more libraries**: micro-ecc, OpenSSL's group and DH settings, frost, rcgen, ssh2 and its forks,
+  node-forge certificates, jwx, .NET certificate keys, Bouncy Castle's factories, python-ecdsa.
+
 ### Fixed
 - **BLS12-381 used as a curve is not a BLS signature** (row 1044): `bls12381.PairingCheck` is `Pairing`; a
   signing call stays `BLS`.
@@ -150,6 +157,9 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 - **An algorithm handed to the class above is a use** where that class gives it to the JCA: `super(pass,
   "PBEWithMD5AndDES")`. So is one kept in a constant and handed to a JWT library by its name in PHP, Java, C# and
   TypeScript, one in a Django settings dictionary (`SIMPLE_JWT`), and a key of the Stellar SDK.
+- **A long line with a character outside ASCII is no longer slow.** One accented letter in a minified file had each
+  rule read the whole line by a slow engine. A repository with such scripts took 354 seconds in the Rust core on our
+  machine, and now takes 22, with the same output.
 - **A list of the CBOM that is cut at 50 says so** in a property before it, `qrp:not_established:not_listed` or
   `qrp:named_not_used:not_listed`; only the count told.
 
