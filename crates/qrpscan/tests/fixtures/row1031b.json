@@ -269,7 +269,7 @@
     "declaration"
    ]
   ],
-  "text": "package a\n\nimport ec \"crypto/ecdsa\"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n",
+  "text": "package a\n\nimport ec \"crypto/ecdsa\"\n\nfunc f() { g(ec.SignASN1) }\n",
   "use": "mention"
  },
  "import_go_twin": {
