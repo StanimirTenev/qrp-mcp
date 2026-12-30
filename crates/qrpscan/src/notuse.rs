@@ -3041,7 +3041,11 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         while let Some(i) = p.f.bare[from..end].find('(').map(|i| from + i) {
             if let Some((a, b)) = p.callee(i as i64) {
                 if p.segments(a, b)[0] == alias && !matches!(p.does((a, b)), "accessor" | "free" | "cast" | "compare" | "log") && !p.defines(a, b, i as i64) {
-                    return plain(("use", "operation"));
+                    return plain(match p.tree.of_own_package(&p.segments(a, b), path, ext) {
+                        "idle" => ("mention", "body_does_not_operate"),
+                        "open" => ("not_established", "unknown_function"),
+                        _ => ("use", "operation"),
+                    });
                 }
             }
             from = i + 1;

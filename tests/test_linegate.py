@@ -264,13 +264,14 @@ def test_the_scan_is_the_same_whichever_gate(core, monkeypatch):
 # the REWRITTEN text: a line that names nothing until it is rewritten is cold in the file
 # and hot after. Passing the file's own `hot` to that second reading would lose exactly
 # those rows; the tree below holds them, and both tests fail if they are lost.
+# Go's `asym.GenerateKey(...)` is read without a rewritten line since 0.63.0 (W9): a type is named instead.
 INDIRECT = {
     "alias.py": ("from cryptography.hazmat.primitives.asymmetric import rsa as keyalg\n"
                  "key = keyalg.generate_private_key(public_exponent=65537, key_size=2048)\n"),
     "consts.py": "from algs import DIGEST\nh = hashlib.new(DIGEST)\n",
     "algs.py": 'DIGEST = "md5"\n',
     "main.go": ('package main\n\nimport (\n\t"crypto/rand"\n\tasym "crypto/rsa"\n)\n\n'
-                "func main() {\n\tk, _ := asym.GenerateKey(rand.Reader, 2048)\n\t_ = k\n}\n"),
+                "func main() {\n\tk := new(asym.PrivateKey)\n\t_ = k\n}\n"),
     "mk.js": ("const { generateKeyPairSync: mk } = require('crypto');\n"
               "const kp = mk('rsa', { modulusLength: 2048 });\n"),
     "req.js": ("const crypto = require('crypto');\nconst { ALG } = require('./algs');\n"

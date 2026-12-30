@@ -66,6 +66,7 @@ const BLANK: [char; 2] = [' ', '\t'];
 
 /// What is asked of a row's line: a key's string, a library's call, a name in an operation's brackets.
 enum Asked {
+    Operation,
     Key,
     Library,
     Name,
@@ -452,6 +453,9 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
             asked.entry(path).or_default().push((i, Asked::Key));
             continue;
         }
+        if crate::libcalls::reads_exact(&suffix_lower(&path)) && of(row, "build_state") != "off" {
+            asked.entry(path.clone()).or_default().push((i, Asked::Operation));
+        }
         let library = matches!(reason.as_str(), "not_settled" | "constant") && said.contains(" (a call into ");
         let ext = suffix_lower(&path);
         if library
@@ -467,9 +471,18 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         let f = File::new(&s.text, &s.ext);
         let java = language(&s.ext) == "java";
         let mut out: Vec<(usize, &str)> = vec![];
+        let mut operations = None;
         for (i, asked) in &asked[path] {
             let (i, library) = (*i, matches!(asked, Asked::Library));
             let line = items[i]["line"].as_i64().unwrap_or(0) - 1;
+            if matches!(asked, Asked::Operation) {
+                // A documented operation of an object of the library.
+                let here = operations.get_or_insert_with(|| crate::libcalls::operations(&s.text, &s.ext));
+                if here.iter().any(|(n, lib, ..)| *n as i64 == line + 1 && lib.family == of(&items[i], "algorithm")) {
+                    out.push((i, "operation"));
+                }
+                continue;
+            }
             if line < 0 || line as usize >= f.starts.len() {
                 continue;
             }

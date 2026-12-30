@@ -89,7 +89,8 @@ CASES = {
     "new_part_java_twin": ("A.java", _java("Object o = new RSAPrivateKeySpec(n, d);"), 3, "RSA", U),
     "new_go": ("a.go", _go("k := new(dsa.PrivateKey)"), 4, "DSA", N),
     "new_go_twin": ("a.go", _go("err := dsa.GenerateKey(k, rand.Reader)"), 4, "DSA", U),
-    "import_go": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, h) }\n', 3, "ECDSA", M),
+    # The import whose call is read has no row of its own (0.63.0, W9): the function is handed on here.
+    "import_go": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { g(ec.SignASN1) }\n', 3, "ECDSA", M),
     "import_go_twin": ("a.go", 'package a\n\nimport ec "crypto/ecdsa"\n\nfunc f() { ec.SignASN1(rand.Reader, k, ecdsa.Hash(h)) }\n\nvar k, _ = ecdsa.GenerateKey(c, r)\n', 7, "ECDSA", U),
     "turbofish_rs_unreadable": ("a.rs", "fn f() {\n    let p = Groth16::<Bls12_381>::prove(&pk, c, rng);\n}\n", 2, "Pairing", N),
     "turbofish_rs_twin": ("a.rs", "fn f(p: Proof<Bls12_381>) -> u8 {\n    0\n}\n", 1, "Pairing", M),

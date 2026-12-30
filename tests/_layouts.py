@@ -261,6 +261,12 @@ KNOWN = {
         "open: a one-line function whose result list and body are both broken over lines is taken for a definition",
     "sign/Solidity/rip7212-p256verify~v1/many_lines":
         "open: the RIP-7212 precompile rule reads `address(0x100)` and `staticcall` on one line of its own",
+    **{f"apiname/Go/w9-go-crypto-ecdh-{name}/import":
+        "open: the pattern for `ecdh.P256()` as an EC key does not read a renamed package; the call keeps its row"
+       for name in ("c-generatekey", "c-generatekey~v1", "key-ecdh", "key-ecdh~v1")},
+    **{f"apiname/JS/w9-mlkem-r-{name}~v1/import":
+        "open: the parameter set is read from the name of the class, which `MlKem768 as Zz` leaves on the import"
+       for name in ("generatekeypair", "encap", "decap")},
 }
 
 

@@ -988,6 +988,20 @@ impl Tree {
         })
     }
 
+    /// Go: what the function does where the import is a folder of this tree that defines it, or the empty string: the
+    /// last part of a path is no proof of a library.
+    pub fn of_own_package(&self, parts: &[&str], path: &str, ext: &str) -> &'static str {
+        if ext != ".go" || parts.len() < 2 {
+            return "";
+        }
+        let imported = self.imported(path, "go");
+        let Some(whole) = imported.of.get(parts[0]) else { return "" };
+        let here = self.defined("go", parts[parts.len() - 1]).iter().any(|d| {
+            self.files[d.0].rsplit_once('/').is_some_and(|(folder, _)| whole.strip_suffix(folder).is_some_and(|before| before.ends_with('/')))
+        });
+        if here { self.body(parts, path, "go", DEEP).0 } else { "" }
+    }
+
     /// The same for a name that the calling file defines: no library is asked.
     pub fn own(&self, parts: &[&str], path: &str, ext: &str) -> &'static str {
         let Some(lang) = lang_of(ext) else { return "open" };

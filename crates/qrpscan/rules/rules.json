@@ -4342,30 +4342,6 @@
    "skip_sub": []
   },
   {
-   "lang": "py",
-   "modules": [
-    "rsa"
-   ],
-   "family": "RSA",
-   "curve": null,
-   "what": "python-rsa",
-   "classes": [],
-   "functions": [
-    "newkeys",
-    "encrypt",
-    "decrypt",
-    "sign",
-    "sign_hash",
-    "verify",
-    "find_signature_hash"
-   ],
-   "methods": [],
-   "binds": [],
-   "import_row": true,
-   "go_names": {},
-   "skip_sub": []
-  },
-  {
    "lang": "js",
    "modules": [
     "ethers"
@@ -5534,508 +5510,6 @@
    "skip_sub": []
   },
   {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "P-256",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p256"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "P-256",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p256"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "P-384",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p384"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "P-384",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p384"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "P-521",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p521"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "P-521",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "p521"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "secp256k1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "secp256k1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "secp256k1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "secp256k1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "brainpoolP256r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP256r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "brainpoolP256r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP256r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "brainpoolP384r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP384r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "brainpoolP384r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP384r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDSA",
-   "curve": "brainpoolP512r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP512r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "ECDH",
-   "curve": "brainpoolP512r1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "getSharedSecret"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "brainpoolP512r1"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "Schnorr",
-   "curve": "secp256k1",
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "schnorr"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "Ed25519",
-   "curve": null,
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "ed25519",
-    "ed25519ctx",
-    "ed25519ph"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "Ed448",
-   "curve": null,
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "sign",
-    "verify",
-    "recoverPublicKey"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "ed448",
-    "ed448ctx",
-    "ed448ph"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "X25519",
-   "curve": null,
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "getSharedSecret",
-    "scalarMult",
-    "scalarMultBase"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "x25519"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/curves"
-   ],
-   "family": "X448",
-   "curve": null,
-   "what": "@noble/curves",
-   "classes": [],
-   "functions": [],
-   "methods": [
-    "keygen",
-    "getPublicKey",
-    "randomPrivateKey",
-    "randomSecretKey",
-    "getSharedSecret",
-    "scalarMult",
-    "scalarMultBase"
-   ],
-   "binds": [],
-   "import_row": false,
-   "go_names": {},
-   "skip_sub": [],
-   "objects": [
-    "x448"
-   ]
-  },
-  {
-   "lang": "js",
-   "modules": [
-    "@noble/ed25519"
-   ],
-   "family": "Ed25519",
-   "curve": null,
-   "what": "@noble/ed25519",
-   "classes": [],
-   "functions": [
-    "keygen",
-    "keygenAsync",
-    "getPublicKey",
-    "getPublicKeyAsync",
-    "sign",
-    "signAsync",
-    "verify",
-    "verifyAsync",
-    "randomPrivateKey",
-    "randomSecretKey"
-   ],
-   "methods": [],
-   "binds": [],
-   "import_row": true,
-   "go_names": {},
-   "skip_sub": []
-  },
-  {
    "lang": "rs",
    "modules": [
     "frost_secp256k1",
@@ -7182,6 +6656,3104 @@
    "go_names": {},
    "skip_sub": [],
    "dot_only": true
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-256",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p256.keygen",
+    "p256.getPublicKey",
+    "p256.sign",
+    "p256.verify",
+    "p256.utils.randomPrivateKey",
+    "p256.utils.randomSecretKey",
+    "p256.recoverPublicKey",
+    "secp256r1.keygen",
+    "secp256r1.getPublicKey",
+    "secp256r1.sign",
+    "secp256r1.verify",
+    "secp256r1.utils.randomPrivateKey",
+    "secp256r1.utils.randomSecretKey",
+    "secp256r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-384",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p384.keygen",
+    "p384.getPublicKey",
+    "p384.sign",
+    "p384.verify",
+    "p384.utils.randomPrivateKey",
+    "p384.utils.randomSecretKey",
+    "p384.recoverPublicKey",
+    "secp384r1.keygen",
+    "secp384r1.getPublicKey",
+    "secp384r1.sign",
+    "secp384r1.verify",
+    "secp384r1.utils.randomPrivateKey",
+    "secp384r1.utils.randomSecretKey",
+    "secp384r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-521",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p521.keygen",
+    "p521.getPublicKey",
+    "p521.sign",
+    "p521.verify",
+    "p521.utils.randomPrivateKey",
+    "p521.utils.randomSecretKey",
+    "p521.recoverPublicKey",
+    "secp521r1.keygen",
+    "secp521r1.getPublicKey",
+    "secp521r1.sign",
+    "secp521r1.verify",
+    "secp521r1.utils.randomPrivateKey",
+    "secp521r1.utils.randomSecretKey",
+    "secp521r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "secp256k1.keygen",
+    "secp256k1.getPublicKey",
+    "secp256k1.sign",
+    "secp256k1.verify",
+    "secp256k1.utils.randomPrivateKey",
+    "secp256k1.utils.randomSecretKey",
+    "secp256k1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP256r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP256r1.keygen",
+    "brainpoolP256r1.getPublicKey",
+    "brainpoolP256r1.sign",
+    "brainpoolP256r1.verify",
+    "brainpoolP256r1.utils.randomPrivateKey",
+    "brainpoolP256r1.utils.randomSecretKey",
+    "brainpoolP256r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP384r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP384r1.keygen",
+    "brainpoolP384r1.getPublicKey",
+    "brainpoolP384r1.sign",
+    "brainpoolP384r1.verify",
+    "brainpoolP384r1.utils.randomPrivateKey",
+    "brainpoolP384r1.utils.randomSecretKey",
+    "brainpoolP384r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP512r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP512r1.keygen",
+    "brainpoolP512r1.getPublicKey",
+    "brainpoolP512r1.sign",
+    "brainpoolP512r1.verify",
+    "brainpoolP512r1.utils.randomPrivateKey",
+    "brainpoolP512r1.utils.randomSecretKey",
+    "brainpoolP512r1.recoverPublicKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-256",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p256.getSharedSecret",
+    "secp256r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-384",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p384.getSharedSecret",
+    "secp384r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-521",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "p521.getSharedSecret",
+    "secp521r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "secp256k1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP256r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP256r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP384r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP384r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP512r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "brainpoolP512r1.getSharedSecret"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "schnorr.keygen",
+    "schnorr.getPublicKey",
+    "schnorr.sign",
+    "schnorr.verify",
+    "schnorr.utils.randomPrivateKey",
+    "schnorr.utils.randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "ed25519.keygen",
+    "ed25519.getPublicKey",
+    "ed25519.sign",
+    "ed25519.verify",
+    "ed25519.utils.randomPrivateKey",
+    "ed25519.utils.randomSecretKey",
+    "ed25519ctx.keygen",
+    "ed25519ctx.getPublicKey",
+    "ed25519ctx.sign",
+    "ed25519ctx.verify",
+    "ed25519ctx.utils.randomPrivateKey",
+    "ed25519ctx.utils.randomSecretKey",
+    "ed25519ph.keygen",
+    "ed25519ph.getPublicKey",
+    "ed25519ph.sign",
+    "ed25519ph.verify",
+    "ed25519ph.utils.randomPrivateKey",
+    "ed25519ph.utils.randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Ed448",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "ed448.keygen",
+    "ed448.getPublicKey",
+    "ed448.sign",
+    "ed448.verify",
+    "ed448.utils.randomPrivateKey",
+    "ed448.utils.randomSecretKey",
+    "ed448ctx.keygen",
+    "ed448ctx.getPublicKey",
+    "ed448ctx.sign",
+    "ed448ctx.verify",
+    "ed448ctx.utils.randomPrivateKey",
+    "ed448ctx.utils.randomSecretKey",
+    "ed448ph.keygen",
+    "ed448ph.getPublicKey",
+    "ed448ph.sign",
+    "ed448ph.verify",
+    "ed448ph.utils.randomPrivateKey",
+    "ed448ph.utils.randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "x25519.keygen",
+    "x25519.getPublicKey",
+    "x25519.getSharedSecret",
+    "x25519.scalarMult",
+    "x25519.scalarMultBase",
+    "x25519.utils.randomPrivateKey",
+    "x25519.utils.randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "X448",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [
+    "x448.keygen",
+    "x448.getPublicKey",
+    "x448.getSharedSecret",
+    "x448.scalarMult",
+    "x448.scalarMultBase",
+    "x448.utils.randomPrivateKey",
+    "x448.utils.randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "@noble/ed25519",
+   "classes": [],
+   "functions": [
+    "keygen",
+    "keygenAsync",
+    "getPublicKey",
+    "getPublicKeyAsync",
+    "sign",
+    "signAsync",
+    "verify",
+    "verifyAsync",
+    "utils.randomSecretKey",
+    "utils.randomPrivateKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "tweetnacl"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "tweetnacl",
+   "classes": [],
+   "functions": [
+    "box",
+    "box.open",
+    "box.before",
+    "box.keyPair",
+    "box.keyPair.fromSecretKey",
+    "scalarMult",
+    "scalarMult.base"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "tweetnacl"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "tweetnacl",
+   "classes": [],
+   "functions": [
+    "sign",
+    "sign.open",
+    "sign.detached",
+    "sign.detached.verify",
+    "sign.keyPair",
+    "sign.keyPair.fromSecretKey",
+    "sign.keyPair.fromSeed"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "node-forge"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "node-forge",
+   "classes": [],
+   "functions": [
+    "pki.rsa.generateKeyPair",
+    "pki.rsa.createKeyPairGenerationState",
+    "rsa.generateKeyPair",
+    "rsa.createKeyPairGenerationState"
+   ],
+   "methods": [
+    "sign",
+    "verify",
+    "encrypt",
+    "decrypt"
+   ],
+   "binds": [
+    "pki.privateKeyFromPem",
+    "pki.publicKeyFromPem",
+    "pki.privateKeyFromAsn1",
+    "pki.publicKeyFromAsn1",
+    "pki.decryptRsaPrivateKey",
+    "pki.setRsaPublicKey",
+    "pki.setRsaPrivateKey",
+    "pki.rsa.setPublicKey",
+    "pki.rsa.setPrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "node-forge"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "node-forge",
+   "classes": [],
+   "functions": [
+    "pki.ed25519.generateKeyPair",
+    "pki.ed25519.sign",
+    "pki.ed25519.verify",
+    "ed25519.generateKeyPair",
+    "ed25519.sign",
+    "ed25519.verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "elliptic"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "elliptic",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "genKeyPair",
+    "sign",
+    "verify",
+    "recoverPubKey"
+   ],
+   "binds": [
+    "ec"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "p192": "P-192",
+    "nist192p": "P-192",
+    "p-192": "P-192",
+    "secp192r1": "P-192",
+    "p224": "P-224",
+    "nist224p": "P-224",
+    "p-224": "P-224",
+    "secp224r1": "P-224",
+    "p256": "P-256",
+    "nist256p": "P-256",
+    "p-256": "P-256",
+    "secp256r1": "P-256",
+    "prime256v1": "P-256",
+    "p384": "P-384",
+    "nist384p": "P-384",
+    "p-384": "P-384",
+    "secp384r1": "P-384",
+    "p521": "P-521",
+    "nist521p": "P-521",
+    "p-521": "P-521",
+    "secp521r1": "P-521",
+    "secp256k1": "secp256k1",
+    "brainpoolp256r1": "brainpoolP256r1",
+    "brainpoolp384r1": "brainpoolP384r1",
+    "brainpoolp512r1": "brainpoolP512r1",
+    "curve25519": "Curve25519"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "elliptic"
+   ],
+   "family": "ECDH",
+   "curve": null,
+   "what": "elliptic",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "derive"
+   ],
+   "binds": [
+    "ec"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "p192": "P-192",
+    "nist192p": "P-192",
+    "p-192": "P-192",
+    "secp192r1": "P-192",
+    "p224": "P-224",
+    "nist224p": "P-224",
+    "p-224": "P-224",
+    "secp224r1": "P-224",
+    "p256": "P-256",
+    "nist256p": "P-256",
+    "p-256": "P-256",
+    "secp256r1": "P-256",
+    "prime256v1": "P-256",
+    "p384": "P-384",
+    "nist384p": "P-384",
+    "p-384": "P-384",
+    "secp384r1": "P-384",
+    "p521": "P-521",
+    "nist521p": "P-521",
+    "p-521": "P-521",
+    "secp521r1": "P-521",
+    "secp256k1": "secp256k1",
+    "brainpoolp256r1": "brainpoolP256r1",
+    "brainpoolp384r1": "brainpoolP384r1",
+    "brainpoolp512r1": "brainpoolP512r1",
+    "curve25519": "Curve25519"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "elliptic"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "elliptic",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "eddsa"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "secp256k1-node",
+   "classes": [],
+   "functions": [
+    "publicKeyCreate",
+    "ecdsaSign",
+    "ecdsaVerify",
+    "ecdsaRecover",
+    "sign",
+    "verify",
+    "recover"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "secp256k1"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "secp256k1-node",
+   "classes": [],
+   "functions": [
+    "ecdh"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "node-rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "node-rsa",
+   "classes": [],
+   "functions": [
+    "",
+    "NodeRSA"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [
+    "b"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "node-rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "node-rsa",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "generateKeyPair",
+    "encrypt",
+    "encryptPrivate",
+    "decrypt",
+    "decryptPublic",
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "",
+    "NodeRSA"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "jsencrypt"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "jsencrypt",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "encrypt",
+    "decrypt",
+    "sign",
+    "signSha256",
+    "verify",
+    "verifySha256",
+    "getKey"
+   ],
+   "binds": [
+    "",
+    "JSEncrypt"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "eccrypto"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "eccrypto",
+   "classes": [],
+   "functions": [
+    "sign",
+    "verify",
+    "generatePrivate",
+    "getPublic"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "eccrypto"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "eccrypto",
+   "classes": [],
+   "functions": [
+    "derive"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "eccrypto"
+   ],
+   "family": "ECIES",
+   "curve": "secp256k1",
+   "what": "eccrypto",
+   "classes": [],
+   "functions": [
+    "encrypt",
+    "decrypt"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "keypair"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "keypair",
+   "classes": [],
+   "functions": [
+    ""
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "python-rsa",
+   "classes": [],
+   "functions": [],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "python-rsa",
+   "classes": [],
+   "functions": [
+    "newkeys",
+    "encrypt",
+    "decrypt",
+    "sign",
+    "sign_hash",
+    "verify",
+    "find_signature_hash",
+    "pkcs1.encrypt",
+    "pkcs1.decrypt",
+    "pkcs1.sign",
+    "pkcs1.sign_hash",
+    "pkcs1.verify",
+    "cli.keygen",
+    "cli.encrypt",
+    "cli.decrypt",
+    "cli.sign",
+    "cli.verify",
+    "key.newkeys"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "python-ecdsa",
+   "classes": [],
+   "functions": [
+    "SigningKey.generate",
+    "keys.SigningKey.generate"
+   ],
+   "methods": [
+    "sign",
+    "sign_deterministic",
+    "sign_digest",
+    "sign_digest_deterministic",
+    "verify",
+    "verify_digest"
+   ],
+   "binds": [
+    "SigningKey",
+    "VerifyingKey",
+    "keys.SigningKey",
+    "keys.VerifyingKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "p192": "P-192",
+    "nist192p": "P-192",
+    "p-192": "P-192",
+    "secp192r1": "P-192",
+    "p224": "P-224",
+    "nist224p": "P-224",
+    "p-224": "P-224",
+    "secp224r1": "P-224",
+    "p256": "P-256",
+    "nist256p": "P-256",
+    "p-256": "P-256",
+    "secp256r1": "P-256",
+    "prime256v1": "P-256",
+    "p384": "P-384",
+    "nist384p": "P-384",
+    "p-384": "P-384",
+    "secp384r1": "P-384",
+    "p521": "P-521",
+    "nist521p": "P-521",
+    "p-521": "P-521",
+    "secp521r1": "P-521",
+    "secp256k1": "secp256k1",
+    "brainpoolp256r1": "brainpoolP256r1",
+    "brainpoolp384r1": "brainpoolP384r1",
+    "brainpoolp512r1": "brainpoolP512r1",
+    "curve25519": "Curve25519"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [
+    "ed25519",
+    "ed448"
+   ],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "ecdsa"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "python-ecdsa",
+   "classes": [],
+   "functions": [
+    "SigningKey.generate",
+    "keys.SigningKey.generate"
+   ],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "SigningKey",
+    "VerifyingKey",
+    "keys.SigningKey",
+    "keys.VerifyingKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [
+    "ed25519"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "ecdsa"
+   ],
+   "family": "ECDH",
+   "curve": null,
+   "what": "python-ecdsa",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "generate_private_key",
+    "generate_sharedsecret",
+    "generate_sharedsecret_bytes"
+   ],
+   "binds": [
+    "ECDH",
+    "ecdh.ECDH"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "p192": "P-192",
+    "nist192p": "P-192",
+    "p-192": "P-192",
+    "secp192r1": "P-192",
+    "p224": "P-224",
+    "nist224p": "P-224",
+    "p-224": "P-224",
+    "secp224r1": "P-224",
+    "p256": "P-256",
+    "nist256p": "P-256",
+    "p-256": "P-256",
+    "secp256r1": "P-256",
+    "prime256v1": "P-256",
+    "p384": "P-384",
+    "nist384p": "P-384",
+    "p-384": "P-384",
+    "secp384r1": "P-384",
+    "p521": "P-521",
+    "nist521p": "P-521",
+    "p-521": "P-521",
+    "secp521r1": "P-521",
+    "secp256k1": "secp256k1",
+    "brainpoolp256r1": "brainpoolP256r1",
+    "brainpoolp384r1": "brainpoolP384r1",
+    "brainpoolp512r1": "brainpoolP512r1",
+    "curve25519": "Curve25519"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [
+    "PublicKey.RSA.generate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify",
+    "encrypt",
+    "decrypt"
+   ],
+   "binds": [
+    "Signature.pkcs1_15.new",
+    "Signature.pss.new",
+    "Signature.PKCS1_v1_5.new",
+    "Signature.PKCS1_PSS.new",
+    "Cipher.PKCS1_OAEP.new",
+    "Cipher.PKCS1_v1_5.new"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "DSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [
+    "PublicKey.DSA.generate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "Signature.DSS.new"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": [
+    "PublicKey.ECC.generate",
+    "PublicKey.ECC.import_key",
+    "PublicKey.ECC.construct"
+   ]
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "DSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "Signature.DSS.new"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": [
+    "PublicKey.DSA.generate",
+    "PublicKey.DSA.import_key",
+    "PublicKey.DSA.importKey",
+    "PublicKey.DSA.construct"
+   ]
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "Crypto",
+    "Cryptodome"
+   ],
+   "family": "EdDSA",
+   "curve": null,
+   "what": "pycryptodome",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "Signature.eddsa.new"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "nacl"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "PyNaCl",
+   "classes": [],
+   "functions": [
+    "signing.SigningKey.generate"
+   ],
+   "methods": [
+    "sign",
+    "verify"
+   ],
+   "binds": [
+    "signing.SigningKey",
+    "signing.VerifyKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "nacl"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "PyNaCl",
+   "classes": [],
+   "functions": [
+    "public.PrivateKey.generate"
+   ],
+   "methods": [
+    "encrypt",
+    "decrypt",
+    "shared_key"
+   ],
+   "binds": [
+    "public.Box",
+    "public.SealedBox"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "paramiko"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "paramiko",
+   "classes": [],
+   "functions": [
+    "RSAKey.generate",
+    "rsakey.RSAKey.generate"
+   ],
+   "methods": [
+    "sign_ssh_data",
+    "verify_ssh_sig"
+   ],
+   "binds": [
+    "RSAKey",
+    "rsakey.RSAKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "paramiko"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "paramiko",
+   "classes": [],
+   "functions": [
+    "ECDSAKey.generate",
+    "ecdsakey.ECDSAKey.generate"
+   ],
+   "methods": [
+    "sign_ssh_data",
+    "verify_ssh_sig"
+   ],
+   "binds": [
+    "ECDSAKey",
+    "ecdsakey.ECDSAKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "paramiko"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "paramiko",
+   "classes": [],
+   "functions": [
+    "Ed25519Key.generate",
+    "ed25519key.Ed25519Key.generate"
+   ],
+   "methods": [
+    "sign_ssh_data",
+    "verify_ssh_sig"
+   ],
+   "binds": [
+    "Ed25519Key",
+    "ed25519key.Ed25519Key"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "RustCrypto's rsa",
+   "classes": [],
+   "functions": [
+    "RsaPrivateKey.new",
+    "RsaPrivateKey.new_with_exp",
+    "PrivateKey.generate",
+    "PrivateKey.try_generate",
+    "PrivateKey.generate_from_rng",
+    "PrivateKey.try_generate_from_rng"
+   ],
+   "methods": [
+    "sign",
+    "sign_with_rng",
+    "verify",
+    "encrypt",
+    "decrypt",
+    "decrypt_blinded",
+    "oaep_encrypt",
+    "oaep_decrypt",
+    "pkcs1v15_sign",
+    "pkcs1v15_verify",
+    "pss_sign",
+    "pss_verify",
+    "pkcs1v15_encrypt",
+    "pkcs1v15_decrypt"
+   ],
+   "binds": [
+    "RsaPrivateKey",
+    "RsaPublicKey",
+    "PrivateKey",
+    "PublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ed25519_dalek"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ed25519-dalek",
+   "classes": [],
+   "functions": [
+    "SigningKey.generate",
+    "Keypair.generate",
+    "SecretKey.generate",
+    "verify_batch"
+   ],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_prehashed",
+    "verify",
+    "verify_strict",
+    "verify_prehashed",
+    "verify_prehashed_strict"
+   ],
+   "binds": [
+    "SigningKey",
+    "VerifyingKey",
+    "Keypair",
+    "PublicKey",
+    "ExpandedSecretKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [
+    "signature.Ed25519KeyPair.generate_pkcs8",
+    "signature.Ed25519KeyPair.generate_pkcs8v1",
+    "signature.Ed25519KeyPair.generate"
+   ],
+   "methods": [
+    "sign",
+    "try_sign"
+   ],
+   "binds": [
+    "signature.Ed25519KeyPair"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [
+    "signature.EcdsaKeyPair.generate_pkcs8",
+    "signature.EcdsaKeyPair.generate"
+   ],
+   "methods": [
+    "sign"
+   ],
+   "binds": [
+    "signature.EcdsaKeyPair"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "ecdsa_p256_sha256_asn1": "P-256",
+    "ecdsa_p256_sha256_asn1_signing": "P-256",
+    "ecdsa_p256_sha256_fixed": "P-256",
+    "ecdsa_p256_sha256_fixed_signing": "P-256",
+    "ecdsa_p256_sha384_asn1": "P-256",
+    "ecdsa_p256_sha384_asn1_signing": "P-256",
+    "ecdsa_p256_sha384_fixed": "P-256",
+    "ecdsa_p256_sha384_fixed_signing": "P-256",
+    "ecdsa_p256_sha512_asn1": "P-256",
+    "ecdsa_p256_sha512_asn1_signing": "P-256",
+    "ecdsa_p256_sha512_fixed": "P-256",
+    "ecdsa_p256_sha512_fixed_signing": "P-256",
+    "ecdsa_p384_sha256_asn1": "P-384",
+    "ecdsa_p384_sha256_asn1_signing": "P-384",
+    "ecdsa_p384_sha256_fixed": "P-384",
+    "ecdsa_p384_sha256_fixed_signing": "P-384",
+    "ecdsa_p384_sha384_asn1": "P-384",
+    "ecdsa_p384_sha384_asn1_signing": "P-384",
+    "ecdsa_p384_sha384_fixed": "P-384",
+    "ecdsa_p384_sha384_fixed_signing": "P-384",
+    "ecdsa_p384_sha512_asn1": "P-384",
+    "ecdsa_p384_sha512_asn1_signing": "P-384",
+    "ecdsa_p384_sha512_fixed": "P-384",
+    "ecdsa_p384_sha512_fixed_signing": "P-384",
+    "ecdsa_p521_sha256_asn1": "P-521",
+    "ecdsa_p521_sha256_asn1_signing": "P-521",
+    "ecdsa_p521_sha256_fixed": "P-521",
+    "ecdsa_p521_sha256_fixed_signing": "P-521",
+    "ecdsa_p521_sha384_asn1": "P-521",
+    "ecdsa_p521_sha384_asn1_signing": "P-521",
+    "ecdsa_p521_sha384_fixed": "P-521",
+    "ecdsa_p521_sha384_fixed_signing": "P-521",
+    "ecdsa_p521_sha512_asn1": "P-521",
+    "ecdsa_p521_sha512_asn1_signing": "P-521",
+    "ecdsa_p521_sha512_fixed": "P-521",
+    "ecdsa_p521_sha512_fixed_signing": "P-521"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [
+    "signature.RsaKeyPair.generate"
+   ],
+   "methods": [
+    "sign"
+   ],
+   "binds": [
+    "signature.RsaKeyPair",
+    "rsa.KeyPair"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "verify"
+   ],
+   "binds": [
+    "signature.UnparsedPublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [
+    "ed25519"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "verify"
+   ],
+   "binds": [
+    "signature.UnparsedPublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "ecdsa_p256_sha256_asn1": "P-256",
+    "ecdsa_p256_sha256_asn1_signing": "P-256",
+    "ecdsa_p256_sha256_fixed": "P-256",
+    "ecdsa_p256_sha256_fixed_signing": "P-256",
+    "ecdsa_p256_sha384_asn1": "P-256",
+    "ecdsa_p256_sha384_asn1_signing": "P-256",
+    "ecdsa_p256_sha384_fixed": "P-256",
+    "ecdsa_p256_sha384_fixed_signing": "P-256",
+    "ecdsa_p256_sha512_asn1": "P-256",
+    "ecdsa_p256_sha512_asn1_signing": "P-256",
+    "ecdsa_p256_sha512_fixed": "P-256",
+    "ecdsa_p256_sha512_fixed_signing": "P-256",
+    "ecdsa_p384_sha256_asn1": "P-384",
+    "ecdsa_p384_sha256_asn1_signing": "P-384",
+    "ecdsa_p384_sha256_fixed": "P-384",
+    "ecdsa_p384_sha256_fixed_signing": "P-384",
+    "ecdsa_p384_sha384_asn1": "P-384",
+    "ecdsa_p384_sha384_asn1_signing": "P-384",
+    "ecdsa_p384_sha384_fixed": "P-384",
+    "ecdsa_p384_sha384_fixed_signing": "P-384",
+    "ecdsa_p384_sha512_asn1": "P-384",
+    "ecdsa_p384_sha512_asn1_signing": "P-384",
+    "ecdsa_p384_sha512_fixed": "P-384",
+    "ecdsa_p384_sha512_fixed_signing": "P-384",
+    "ecdsa_p521_sha256_asn1": "P-521",
+    "ecdsa_p521_sha256_asn1_signing": "P-521",
+    "ecdsa_p521_sha256_fixed": "P-521",
+    "ecdsa_p521_sha256_fixed_signing": "P-521",
+    "ecdsa_p521_sha384_asn1": "P-521",
+    "ecdsa_p521_sha384_asn1_signing": "P-521",
+    "ecdsa_p521_sha384_fixed": "P-521",
+    "ecdsa_p521_sha384_fixed_signing": "P-521",
+    "ecdsa_p521_sha512_asn1": "P-521",
+    "ecdsa_p521_sha512_asn1_signing": "P-521",
+    "ecdsa_p521_sha512_fixed": "P-521",
+    "ecdsa_p521_sha512_fixed_signing": "P-521"
+   },
+   "sized": false,
+   "needs": [
+    "ecdsa_p256_sha256_asn1",
+    "ecdsa_p256_sha256_asn1_signing",
+    "ecdsa_p256_sha256_fixed",
+    "ecdsa_p256_sha256_fixed_signing",
+    "ecdsa_p256_sha384_asn1",
+    "ecdsa_p256_sha384_asn1_signing",
+    "ecdsa_p256_sha384_fixed",
+    "ecdsa_p256_sha384_fixed_signing",
+    "ecdsa_p256_sha512_asn1",
+    "ecdsa_p256_sha512_asn1_signing",
+    "ecdsa_p256_sha512_fixed",
+    "ecdsa_p256_sha512_fixed_signing",
+    "ecdsa_p384_sha256_asn1",
+    "ecdsa_p384_sha256_asn1_signing",
+    "ecdsa_p384_sha256_fixed",
+    "ecdsa_p384_sha256_fixed_signing",
+    "ecdsa_p384_sha384_asn1",
+    "ecdsa_p384_sha384_asn1_signing",
+    "ecdsa_p384_sha384_fixed",
+    "ecdsa_p384_sha384_fixed_signing",
+    "ecdsa_p384_sha512_asn1",
+    "ecdsa_p384_sha512_asn1_signing",
+    "ecdsa_p384_sha512_fixed",
+    "ecdsa_p384_sha512_fixed_signing",
+    "ecdsa_p521_sha256_asn1",
+    "ecdsa_p521_sha256_asn1_signing",
+    "ecdsa_p521_sha256_fixed",
+    "ecdsa_p521_sha256_fixed_signing",
+    "ecdsa_p521_sha384_asn1",
+    "ecdsa_p521_sha384_asn1_signing",
+    "ecdsa_p521_sha384_fixed",
+    "ecdsa_p521_sha384_fixed_signing",
+    "ecdsa_p521_sha512_asn1",
+    "ecdsa_p521_sha512_asn1_signing",
+    "ecdsa_p521_sha512_fixed",
+    "ecdsa_p521_sha512_fixed_signing"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "ring's signature",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "verify"
+   ],
+   "binds": [
+    "signature.UnparsedPublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [
+    "rsa_pkcs1_2048_8192_sha256",
+    "rsa_pkcs1_2048_8192_sha384",
+    "rsa_pkcs1_2048_8192_sha512",
+    "rsa_pkcs1_3072_8192_sha256",
+    "rsa_pkcs1_3072_8192_sha384",
+    "rsa_pkcs1_3072_8192_sha512",
+    "rsa_pkcs1_1024_8192_sha256",
+    "rsa_pkcs1_1024_8192_sha384",
+    "rsa_pkcs1_1024_8192_sha512",
+    "rsa_pss_2048_8192_sha256",
+    "rsa_pss_2048_8192_sha384",
+    "rsa_pss_2048_8192_sha512",
+    "rsa_pss_3072_8192_sha256",
+    "rsa_pss_3072_8192_sha384",
+    "rsa_pss_3072_8192_sha512",
+    "rsa_pss_1024_8192_sha256",
+    "rsa_pss_1024_8192_sha384",
+    "rsa_pss_1024_8192_sha512"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "ring's agreement",
+   "classes": [],
+   "functions": [
+    "agreement.EphemeralPrivateKey.generate",
+    "agreement.PrivateKey.generate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [
+    "x25519"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ring",
+    "aws_lc_rs"
+   ],
+   "family": "ECDH",
+   "curve": null,
+   "what": "ring's agreement",
+   "classes": [],
+   "functions": [
+    "agreement.EphemeralPrivateKey.generate",
+    "agreement.PrivateKey.generate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "ecdh_p256": "P-256",
+    "ecdh_p384": "P-384",
+    "ecdh_p521": "P-521"
+   },
+   "sized": false,
+   "needs": [
+    "ecdh_p256",
+    "ecdh_p384",
+    "ecdh_p521"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ml_kem"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "RustCrypto's ml-kem",
+   "classes": [],
+   "functions": [
+    "MlKem512.generate",
+    "MlKem512.generate_keypair",
+    "MlKem768.generate",
+    "MlKem768.generate_keypair",
+    "MlKem1024.generate",
+    "MlKem1024.generate_keypair"
+   ],
+   "methods": [
+    "encapsulate",
+    "decapsulate"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "Go's crypto/rsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "GenerateMultiPrimeKey",
+    "SignPKCS1v15",
+    "SignPSS",
+    "VerifyPKCS1v15",
+    "VerifyPSS",
+    "EncryptOAEP",
+    "DecryptOAEP",
+    "EncryptPKCS1v15",
+    "DecryptPKCS1v15",
+    "DecryptPKCS1v15SessionKey"
+   ],
+   "methods": [
+    "Sign",
+    "Decrypt"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdsa"
+   ],
+   "family": "ECDSA",
+   "curve": null,
+   "what": "Go's crypto/ecdsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "Sign",
+    "SignASN1",
+    "Verify",
+    "VerifyASN1"
+   ],
+   "methods": [
+    "Sign"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {
+    "p224": "P-224",
+    "p256": "P-256",
+    "p384": "P-384",
+    "p521": "P-521"
+   },
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ed25519",
+    "golang.org/x/crypto/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "Go's crypto/ed25519",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "NewKeyFromSeed",
+    "Sign",
+    "Verify",
+    "VerifyWithOptions"
+   ],
+   "methods": [
+    "Sign"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/dsa"
+   ],
+   "family": "DSA",
+   "curve": null,
+   "what": "Go's crypto/dsa",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "GenerateParameters",
+    "Sign",
+    "Verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "GenerateKey",
+    "ECDH"
+   ],
+   "binds": [
+    "X25519"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-256",
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "GenerateKey",
+    "ECDH"
+   ],
+   "binds": [
+    "P256"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-384",
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "GenerateKey",
+    "ECDH"
+   ],
+   "binds": [
+    "P384"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "ECDH",
+   "curve": "P-521",
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "GenerateKey",
+    "ECDH"
+   ],
+   "binds": [
+    "P521"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/ecdh"
+   ],
+   "family": "ECDH",
+   "curve": null,
+   "what": "Go's crypto/ecdh",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "GenerateKey",
+    "ECDH"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "golang.org/x/crypto/curve25519"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "Go's x/crypto/curve25519",
+   "classes": [],
+   "functions": [
+    "X25519",
+    "ScalarMult",
+    "ScalarBaseMult"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cloudflare/circl/dh/x25519"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "circl's x25519",
+   "classes": [],
+   "functions": [
+    "KeyGen",
+    "Shared"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cloudflare/circl/dh/x448"
+   ],
+   "family": "X448",
+   "curve": null,
+   "what": "circl's x448",
+   "classes": [],
+   "functions": [
+    "KeyGen",
+    "Shared"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cloudflare/circl/sign/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "circl's ed25519",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "NewKeyFromSeed",
+    "Sign",
+    "SignPh",
+    "SignWithCtx",
+    "Verify",
+    "VerifyPh",
+    "VerifyWithCtx",
+    "VerifyAny"
+   ],
+   "methods": [
+    "Sign"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "github.com/cloudflare/circl/sign/ed448"
+   ],
+   "family": "Ed448",
+   "curve": null,
+   "what": "circl's ed448",
+   "classes": [],
+   "functions": [
+    "GenerateKey",
+    "NewKeyFromSeed",
+    "Sign",
+    "SignPh",
+    "SignWithCtx",
+    "Verify",
+    "VerifyPh",
+    "VerifyWithCtx",
+    "VerifyAny"
+   ],
+   "methods": [
+    "Sign"
+   ],
+   "binds": [
+    "PrivateKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "ml_kem512.keygen",
+    "ml_kem512.encapsulate",
+    "ml_kem512.decapsulate",
+    "ml_kem768.keygen",
+    "ml_kem768.encapsulate",
+    "ml_kem768.decapsulate",
+    "ml_kem1024.keygen",
+    "ml_kem1024.encapsulate",
+    "ml_kem1024.decapsulate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "ml_dsa44.keygen",
+    "ml_dsa44.sign",
+    "ml_dsa44.verify",
+    "ml_dsa65.keygen",
+    "ml_dsa65.sign",
+    "ml_dsa65.verify",
+    "ml_dsa87.keygen",
+    "ml_dsa87.sign",
+    "ml_dsa87.verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "SLH-DSA",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "slh_dsa_sha2_128f.keygen",
+    "slh_dsa_sha2_128f.sign",
+    "slh_dsa_sha2_128f.verify",
+    "slh_dsa_sha2_128s.keygen",
+    "slh_dsa_sha2_128s.sign",
+    "slh_dsa_sha2_128s.verify",
+    "slh_dsa_sha2_192f.keygen",
+    "slh_dsa_sha2_192f.sign",
+    "slh_dsa_sha2_192f.verify",
+    "slh_dsa_sha2_192s.keygen",
+    "slh_dsa_sha2_192s.sign",
+    "slh_dsa_sha2_192s.verify",
+    "slh_dsa_sha2_256f.keygen",
+    "slh_dsa_sha2_256f.sign",
+    "slh_dsa_sha2_256f.verify",
+    "slh_dsa_sha2_256s.keygen",
+    "slh_dsa_sha2_256s.sign",
+    "slh_dsa_sha2_256s.verify",
+    "slh_dsa_shake_128f.keygen",
+    "slh_dsa_shake_128f.sign",
+    "slh_dsa_shake_128f.verify",
+    "slh_dsa_shake_128s.keygen",
+    "slh_dsa_shake_128s.sign",
+    "slh_dsa_shake_128s.verify",
+    "slh_dsa_shake_192f.keygen",
+    "slh_dsa_shake_192f.sign",
+    "slh_dsa_shake_192f.verify",
+    "slh_dsa_shake_192s.keygen",
+    "slh_dsa_shake_192s.sign",
+    "slh_dsa_shake_192s.verify",
+    "slh_dsa_shake_256f.keygen",
+    "slh_dsa_shake_256f.sign",
+    "slh_dsa_shake_256f.verify",
+    "slh_dsa_shake_256s.keygen",
+    "slh_dsa_shake_256s.sign",
+    "slh_dsa_shake_256s.verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "mlkem"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "mlkem",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "generateKeyPair",
+    "deriveKeyPair",
+    "encap",
+    "decap"
+   ],
+   "binds": [
+    "MlKem512",
+    "MlKem768",
+    "MlKem1024"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "libsodium-wrappers",
+    "libsodium-wrappers-sumo"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "libsodium.js",
+   "classes": [],
+   "functions": [
+    "crypto_sign",
+    "crypto_sign_keypair",
+    "crypto_sign_seed_keypair",
+    "crypto_sign_detached",
+    "crypto_sign_open",
+    "crypto_sign_verify_detached",
+    "crypto_sign_init",
+    "crypto_sign_update",
+    "crypto_sign_final_create",
+    "crypto_sign_final_verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "libsodium-wrappers",
+    "libsodium-wrappers-sumo"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "libsodium.js",
+   "classes": [],
+   "functions": [
+    "crypto_box_keypair",
+    "crypto_box_seed_keypair",
+    "crypto_box_easy",
+    "crypto_box_open_easy",
+    "crypto_box_detached",
+    "crypto_box_open_detached",
+    "crypto_box_beforenm",
+    "crypto_box_easy_afternm",
+    "crypto_box_open_easy_afternm",
+    "crypto_box_seal",
+    "crypto_box_seal_open",
+    "crypto_scalarmult",
+    "crypto_scalarmult_base",
+    "crypto_kx_keypair",
+    "crypto_kx_seed_keypair",
+    "crypto_kx_client_session_keys",
+    "crypto_kx_server_session_keys"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "openpgp"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "OpenPGP.js",
+   "classes": [],
+   "functions": [
+    "generateKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [
+    "rsa"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ed25519",
+   "classes": [],
+   "functions": [
+    "MakeKeypair",
+    "Sign",
+    "Verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "libnacl"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "libnacl",
+   "classes": [],
+   "functions": [
+    "crypto_sign_keypair",
+    "crypto_sign",
+    "crypto_sign_detached",
+    "crypto_sign_open",
+    "crypto_sign_seed_keypair"
+   ],
+   "methods": [
+    "sign",
+    "signature",
+    "verify"
+   ],
+   "binds": [
+    "sign.Signer",
+    "sign.Verifier"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "libnacl"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "libnacl",
+   "classes": [],
+   "functions": [
+    "crypto_box_keypair",
+    "crypto_box",
+    "crypto_box_open",
+    "crypto_box_seal",
+    "crypto_box_seal_open",
+    "crypto_scalarmult_base"
+   ],
+   "methods": [
+    "encrypt",
+    "decrypt"
+   ],
+   "binds": [
+    "public.Box",
+    "sealed.SealedBox"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ml_dsa"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "RustCrypto's ml-dsa",
+   "classes": [],
+   "functions": [
+    "MlDsa44.key_gen",
+    "MlDsa44.from_seed",
+    "MlDsa65.key_gen",
+    "MlDsa65.from_seed",
+    "MlDsa87.key_gen",
+    "MlDsa87.from_seed",
+    "SigningKey.generate"
+   ],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_deterministic",
+    "sign_randomized",
+    "verify",
+    "verify_with_context"
+   ],
+   "binds": [
+    "SigningKey",
+    "VerifyingKey",
+    "ExpandedSigningKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "fips204"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "fips204",
+   "classes": [],
+   "functions": [
+    "ml_dsa_44.try_keygen",
+    "ml_dsa_44.try_keygen_with_rng",
+    "ml_dsa_65.try_keygen",
+    "ml_dsa_65.try_keygen_with_rng",
+    "ml_dsa_87.try_keygen",
+    "ml_dsa_87.try_keygen_with_rng",
+    "ml_dsa_44.KG.try_keygen",
+    "ml_dsa_44.KG.try_keygen_with_rng",
+    "ml_dsa_44.KG.keygen_from_seed",
+    "ml_dsa_65.KG.try_keygen",
+    "ml_dsa_65.KG.try_keygen_with_rng",
+    "ml_dsa_65.KG.keygen_from_seed",
+    "ml_dsa_87.KG.try_keygen",
+    "ml_dsa_87.KG.try_keygen_with_rng",
+    "ml_dsa_87.KG.keygen_from_seed"
+   ],
+   "methods": [
+    "try_sign",
+    "try_sign_with_rng",
+    "try_hash_sign",
+    "verify",
+    "hash_verify"
+   ],
+   "binds": [
+    "ml_dsa_44.PrivateKey",
+    "ml_dsa_44.PublicKey",
+    "ml_dsa_65.PrivateKey",
+    "ml_dsa_65.PublicKey",
+    "ml_dsa_87.PrivateKey",
+    "ml_dsa_87.PublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "fips203"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "fips203",
+   "classes": [],
+   "functions": [
+    "ml_kem_512.KG.try_keygen",
+    "ml_kem_512.KG.try_keygen_with_rng",
+    "ml_kem_512.KG.keygen_from_seed",
+    "ml_kem_768.KG.try_keygen",
+    "ml_kem_768.KG.try_keygen_with_rng",
+    "ml_kem_768.KG.keygen_from_seed",
+    "ml_kem_1024.KG.try_keygen",
+    "ml_kem_1024.KG.try_keygen_with_rng",
+    "ml_kem_1024.KG.keygen_from_seed"
+   ],
+   "methods": [
+    "try_encaps",
+    "try_encaps_with_rng",
+    "try_decaps"
+   ],
+   "binds": [
+    "ml_kem_512.EncapsKey",
+    "ml_kem_512.DecapsKey",
+    "ml_kem_768.EncapsKey",
+    "ml_kem_768.DecapsKey",
+    "ml_kem_1024.EncapsKey",
+    "ml_kem_1024.DecapsKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/mlkem"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "Go's crypto/mlkem",
+   "classes": [],
+   "functions": [
+    "GenerateKey768",
+    "GenerateKey1024"
+   ],
+   "methods": [
+    "Encapsulate",
+    "Decapsulate"
+   ],
+   "binds": [
+    "NewDecapsulationKey768",
+    "NewDecapsulationKey1024",
+    "NewEncapsulationKey768",
+    "NewEncapsulationKey1024",
+    "DecapsulationKey768",
+    "DecapsulationKey1024",
+    "EncapsulationKey768",
+    "EncapsulationKey1024"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
   }
  ],
  "secsettings": {

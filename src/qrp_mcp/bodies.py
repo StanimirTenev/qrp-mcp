@@ -632,6 +632,14 @@ class Tree:
             return "use"
         return "use" if known and said == "open" else "open" if known and said == "idle" else said or "open"
 
+    def of_own_package(self, parts: list[str], path: str, ext: str) -> str:
+        """Go: what the function does where the import is a folder of this tree that defines it (`ourecdsa` for
+        `example.com/me/jwk/ecdsa`), or the empty string: the last part of a path is no proof of a library."""
+        whole = self._imported(path, "go").get(parts[0]) if ext == ".go" and len(parts) > 1 else None
+        if whole and any("/" in d[0] and whole.endswith("/" + d[0].rsplit("/", 1)[0]) for d in self.defined("go", parts[-1])):
+            return self.body(parts, path, "go", _DEEP)
+        return ""
+
     def own(self, parts: list[str], path: str, ext: str) -> str:
         """The same for a name that the calling file defines: no library is asked."""
         lang = _LANG.get(ext)

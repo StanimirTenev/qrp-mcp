@@ -37,6 +37,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import libpaths
+
 
 @dataclass(frozen=True)
 class Lib:
@@ -71,15 +73,29 @@ class Lib:
     # Go: read only where the file imports the package with a dot. The standard library's packages are
     # read by their own names (`md5.Sum`) elsewhere; `. "crypto/md5"` leaves `Sum(...)` alone.
     dot_only: bool = False
-    # JS (0.63.0, M13): objects the library exports whose `methods` are the operations
-    # (`import { p256 as c } from '@noble/curves/nist.js'`: `c.sign(`, `nist.p256.sign(`).
-    objects: tuple[str, ...] = ()
+    # Read by libpaths.py: `functions` and `binds` are paths from the module ("p256.sign",
+    # "PublicKey.RSA.generate", "" for a module that is itself the function), `binds` make an object that is
+    # no operation itself (its own constructors too: "RsaPrivateKey" is `RsaPrivateKey::from_pkcs8_pem`), and
+    # `methods` are called on what one of the two made. Names are followed by scope, and a call found is a use.
+    exact: bool = False
+    # exact: a word among the arguments of the call, or of the one that made its object -> the curve.
+    curves: dict[str, str] = field(default_factory=dict)
+    # exact: a number there is the key's size in bits.
+    sized: bool = False
+    # exact: one of these words must stand there, none of those may (`EC("ed25519")` is no ECDSA).
+    needs: tuple[str, ...] = ()
+    never: tuple[str, ...] = ()
+    # exact: the first argument of the call that made the object is itself made by one of these (`DSS.new(key)`).
+    given: tuple[str, ...] = ()
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
         ".tsx": "js", ".jsx": "js", ".mts": "js", ".cts": "js", ".go": "go", ".rs": "rs",
         # Rows 641, 636: C and C++.
         ".c": "c", ".h": "c", ".cc": "c", ".cpp": "c", ".cxx": "c", ".hpp": "c", ".hh": "c"}
+
+# The files whose `exact` entries are read.
+EXACT_EXT = frozenset(e for e, lang in _EXT.items() if lang != "c" and e != ".pyi")
 
 LIBRARIES: list[Lib] = []
 
@@ -298,11 +314,6 @@ def _call_patterns(lib: Lib, aliases: set[str], named: dict[str, str],
         pats.append(rf"(?<![\w.$])(?:{_alt(named_classes)})::<[^>]*>::\w+")
     if named_functions:
         pats.append(rf"(?<![\w.$])(?:{_alt(named_functions)})\s*(?:<[^>()]*>\s*)?\(")
-    if lib.objects:
-        held = [_alt({b for b, o in named.items() if o in lib.objects})] if any(o in lib.objects for o in named.values()) else []
-        held += [rf"(?:{_alt(aliases)})\s*\.\s*(?:{_alt(lib.objects)})"] if aliases else []
-        if held:
-            pats.append(rf"(?<![\w.$])(?:{'|'.join(held)})(?:\s*\.\s*utils)?\s*\.\s*(?:{_alt(lib.methods)})\s*\(")
     type_news = [b for b in named if b.startswith("new(")]
     if type_news and lib.methods:
         # Go: `new(Signature).Sign(sk, msg, dst)`
@@ -368,7 +379,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     text = "\n".join(lines)
     added: list[dict[str, Any]] = []
     for lib in LIBRARIES:
-        if lib.lang != lang or not any(m.split("::")[0] in text for m in lib.modules):
+        if lib.exact or lib.lang != lang or not any(m.split("::")[0] in text for m in lib.modules):
             continue
         if lang == "c":
             # Rows 641, 636: a C function is one global name, reached through any header (an
@@ -443,8 +454,6 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                 held["evidence_kind"] = "call"
                 held["description"] = _said(lib, family, lang, kind)
             if held is not None:
-                if kind == "call" and lib.objects:
-                    held["description"] = _said(lib, family, lang, kind)     # the import says what the object is
                 if kind == "call" and held.get("evidence_kind") in ("import", "identifier",
                                                                    "declaration", "reference"):
                     held["evidence_kind"] = "call"
@@ -461,7 +470,59 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                 item["key_size"] = key_size
             added.append(item)
             here[n] = item
+    _exact(findings, added, lines, text, rel_path, ext, in_test_code)
     return sorted(findings + added, key=lambda f: f["line"]) if added else findings
+
+
+def operations(text: str, ext: str) -> list[tuple[int, Lib, str | None, int | None]]:
+    """(line, entry, curve, bits) of each call of the text that is a documented operation of an `exact` entry."""
+    lang = _EXT.get(ext) if ext in EXACT_EXT else None
+    libs = [lib for lib in LIBRARIES if lib.exact and lib.lang == lang and any(m in text for m in lib.modules)]
+    if not libs or not any(m in text for m in ("import", "require", "::")):
+        return []
+    if max(map(len, text.split("\n"))) > libpaths.LONGEST_LINE:        # minified: its names say nothing
+        return []
+    reader = libpaths.Reader(text, ext, lang, [m for lib in libs for m in lib.modules])
+    out, seen = [], set()
+    for operation in reader.operations():
+        line = reader.f.line_of(operation.position) + 1
+        for n, lib in enumerate(libs):
+            said = libpaths.found(lib, reader, operation)
+            if said and (line, n) not in seen:
+                seen.add((line, n))
+                out.append((line, lib, *said))
+    return out
+
+
+# The sizes of the curves the detectors' own table leaves out.
+_SMALL = {"P-192": 192, "P-224": 224}
+
+
+def _exact(findings: list[dict[str, Any]], added: list[dict[str, Any]], lines: list[str], text: str, rel_path: str,
+           ext: str, in_test_code) -> None:
+    """The rows of the `exact` entries; a row that stands on the line already takes the curve and the size."""
+    found = operations(text, ext)
+    if not found:
+        return
+    here: dict[tuple[int, str], dict[str, Any]] = {}
+    for f in findings + added:
+        here.setdefault((f["line"], f["algorithm"]), f)
+    for line, lib, curve, bits in found:
+        held = here.get((line, lib.family))
+        if held is None:
+            held = {"path": rel_path, "line": line, "algorithm": lib.family, "description": _said(lib, lib.family, lib.lang, "call"),
+                    "excerpt": lines[line - 1].strip()[:200], "evidence_kind": "call", "in_test_code": in_test_code(rel_path)}
+            added.append(held)
+            here[(line, lib.family)] = held
+        elif held.get("evidence_kind") in ("import", "identifier", "declaration", "reference", "comment"):
+            held.pop("not_a_use_rule", None)
+            held["evidence_kind"] = "call"
+            held["description"] = _said(lib, lib.family, lib.lang, "call")     # the import says what the object is
+        if curve and not held.get("curve"):
+            held["curve"] = curve
+        bits = bits or _SMALL.get(curve)
+        if bits and not held.get("key_size"):
+            held["key_size"] = bits
 
 
 # ---- the libraries ---------------------------------------------------------------------------
@@ -504,9 +565,6 @@ register(
                    "ValidateSignatureValues", "VerifySignature")),
     # ethers v6 (docs.ethers.org/v6/api/wallet, /crypto) and v5 (/v5/api/signer, utils/signing-key).
     # Row 598: importing ethers is no signature (providers, contracts, unit helpers); its calls are.
-    # S4 (0.63.0): python-rsa (stuvel.eu/python-rsa-doc, reference: functions).
-    Lib("py", ("rsa",), "RSA", None, "python-rsa",
-        functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash")),
     Lib("js", ("ethers",), "ECDSA", _K1, "ethers", import_row=False,
         classes=_ETHERS_SIGNERS,
         functions=("verifyMessage", "verifyTypedData", "recoverAddress", "computeAddress",
@@ -687,36 +745,6 @@ register(
         "BLS12-381", NOBLE_BLS12, import_row=False, classes=("bls12_381",), functions=("pairing",)),
 )
 
-# 0.63.0, M13: @noble/curves (README, 2.x and 1.x: `p256` from nist.js or p256, `ed25519` and
-# `x25519` from ed25519.js, `ed448` and `x448` from ed448.js, the Brainpool curves from misc.js, the
-# same names from webcrypto.js) and @noble/ed25519 (README). Every curve is an object, and its
-# methods are the operations; `utils.randomPrivateKey` is 1.x, `utils.randomSecretKey` 2.x.
-_NOBLE_KEYS = ("keygen", "getPublicKey", "randomPrivateKey", "randomSecretKey")
-_NOBLE_SIGNS = _NOBLE_KEYS + ("sign", "verify", "recoverPublicKey")
-_NOBLE_AGREES = ("getSharedSecret", "scalarMult", "scalarMultBase")
-register(
-    *(lib for name, curve in (("p256", "P-256"), ("p384", "P-384"), ("p521", "P-521"), ("secp256k1", _K1),
-                              ("brainpoolP256r1", "brainpoolP256r1"), ("brainpoolP384r1", "brainpoolP384r1"),
-                              ("brainpoolP512r1", "brainpoolP512r1"))
-      for lib in (Lib("js", ("@noble/curves",), "ECDSA", curve, "@noble/curves", import_row=False,
-                      objects=(name,), methods=_NOBLE_SIGNS),
-                  Lib("js", ("@noble/curves",), "ECDH", curve, "@noble/curves", import_row=False,
-                      objects=(name,), methods=("getSharedSecret",)))),
-    Lib("js", ("@noble/curves",), "Schnorr", _K1, "@noble/curves", import_row=False,
-        objects=("schnorr",), methods=_NOBLE_SIGNS),
-    Lib("js", ("@noble/curves",), "Ed25519", None, "@noble/curves", import_row=False,
-        objects=("ed25519", "ed25519ctx", "ed25519ph"), methods=_NOBLE_SIGNS),
-    Lib("js", ("@noble/curves",), "Ed448", None, "@noble/curves", import_row=False,
-        objects=("ed448", "ed448ctx", "ed448ph"), methods=_NOBLE_SIGNS),
-    Lib("js", ("@noble/curves",), "X25519", None, "@noble/curves", import_row=False,
-        objects=("x25519",), methods=_NOBLE_KEYS + _NOBLE_AGREES),
-    Lib("js", ("@noble/curves",), "X448", None, "@noble/curves", import_row=False,
-        objects=("x448",), methods=_NOBLE_KEYS + _NOBLE_AGREES),
-    Lib("js", ("@noble/ed25519",), "Ed25519", None, "@noble/ed25519",
-        functions=("keygen", "keygenAsync", "getPublicKey", "getPublicKeyAsync", "sign", "signAsync",
-                   "verify", "verifyAsync", "randomPrivateKey", "randomSecretKey")),
-)
-
 # FROST (ZcashFoundation/frost, book/src/tutorial: importing.md, dkg.md, signing.md): threshold
 # Schnorr. Over secp256k1 it is Schnorr, not ECDSA (row 588); over Ed25519 it gives Ed25519 signatures.
 _FROST = ("generate_with_dealer", "split", "part1", "part2", "part3", "commit", "sign", "aggregate")
@@ -866,4 +894,218 @@ register(
           ("crypto/ed25519", "Ed25519", ("GenerateKey", "NewKeyFromSeed", "Sign", "Verify", "VerifyWithOptions")),
           ("crypto/ecdh", "X25519", ("X25519",)), ("crypto/ecdh", "ECDH", ("P256", "P384", "P521")),
           ("crypto/dsa", "DSA", ("GenerateKey", "GenerateParameters", "Sign", "Verify")))),
+)
+
+
+# ---- operations of an object, read by libpaths.py -----------------------------------------------
+# The name of the family stands in the import, or in the object's constructor. The operations are those of
+# each library's own page: create a key, sign, verify, agree, encrypt, decrypt. Loading a key, its text and its
+# bytes are none. A key pair a curve object makes is read as the signature's, as in the entries above.
+_NIST_WORDS = {"p192": "P-192", "nist192p": "P-192", "p-192": "P-192", "secp192r1": "P-192", "p224": "P-224", "nist224p": "P-224",
+               "p-224": "P-224", "secp224r1": "P-224", "p256": "P-256", "nist256p": "P-256", "p-256": "P-256", "secp256r1": "P-256",
+               "prime256v1": "P-256", "p384": "P-384", "nist384p": "P-384", "p-384": "P-384", "secp384r1": "P-384",
+               "p521": "P-521", "nist521p": "P-521", "p-521": "P-521", "secp521r1": "P-521", "secp256k1": _K1,
+               "brainpoolp256r1": "brainpoolP256r1", "brainpoolp384r1": "brainpoolP384r1", "brainpoolp512r1": "brainpoolP512r1",
+               "curve25519": "Curve25519"}
+
+
+def _of(names: tuple[str, ...], members: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(f"{n}.{m}" if n else m for n in names for m in members)
+
+
+def _exact_lib(lang: str, modules: tuple[str, ...], family: str, curve: str | None, what: str, **more: Any) -> Lib:
+    return Lib(lang, modules, family, curve, what, import_row=False, exact=True, **more)
+
+
+# noble-curves (README, "ECDSA, EdDSA, Schnorr signatures", "ECDH"; v1: `utils.randomPrivateKey`,
+# `scalarMult`). webcrypto.js exports objects of the same names and methods.
+_CURVES = ("@noble/curves",)
+_NOBLE_WEIERSTRASS = ((("p256", "secp256r1"), "P-256"), (("p384", "secp384r1"), "P-384"), (("p521", "secp521r1"), "P-521"),
+                      (("secp256k1",), _K1), *(((f"brainpoolP{n}r1",), f"brainpoolP{n}r1") for n in (256, 384, 512)))
+_SIGNER = ("keygen", "getPublicKey", "sign", "verify", "utils.randomPrivateKey", "utils.randomSecretKey")
+register(
+    *(_exact_lib("js", _CURVES, "ECDSA", curve, "@noble/curves", functions=_of(names, (*_SIGNER, "recoverPublicKey")))
+      for names, curve in _NOBLE_WEIERSTRASS),
+    *(_exact_lib("js", _CURVES, "ECDH", curve, "@noble/curves", functions=_of(names, ("getSharedSecret",)))
+      for names, curve in _NOBLE_WEIERSTRASS),
+    _exact_lib("js", _CURVES, "Schnorr", _K1, "@noble/curves", functions=_of(("schnorr",), _SIGNER)),
+    _exact_lib("js", _CURVES, "Ed25519", None, "@noble/curves", functions=_of(("ed25519", "ed25519ctx", "ed25519ph"), _SIGNER)),
+    _exact_lib("js", _CURVES, "Ed448", None, "@noble/curves", functions=_of(("ed448", "ed448ctx", "ed448ph"), _SIGNER)),
+    *(_exact_lib("js", _CURVES, family, None, "@noble/curves",
+                 functions=_of((name,), ("keygen", "getPublicKey", "getSharedSecret", "scalarMult", "scalarMultBase",
+                                         "utils.randomPrivateKey", "utils.randomSecretKey")))
+      for name, family in (("x25519", "X25519"), ("x448", "X448"))),
+    # noble-ed25519 (README, "API").
+    _exact_lib("js", ("@noble/ed25519",), "Ed25519", None, "@noble/ed25519",
+               functions=("keygen", "keygenAsync", "getPublicKey", "getPublicKeyAsync", "sign", "signAsync", "verify", "verifyAsync",
+                          "utils.randomSecretKey", "utils.randomPrivateKey")),
+    # tweetnacl-js (README, "Documentation"): box and scalarMult are x25519, sign is ed25519.
+    _exact_lib("js", ("tweetnacl",), "X25519", None, "tweetnacl",
+               functions=("box", "box.open", "box.before", "box.keyPair", "box.keyPair.fromSecretKey", "scalarMult", "scalarMult.base")),
+    _exact_lib("js", ("tweetnacl",), "Ed25519", None, "tweetnacl",
+               functions=("sign", "sign.open", "sign.detached", "sign.detached.verify", "sign.keyPair", "sign.keyPair.fromSecretKey",
+                          "sign.keyPair.fromSeed")),
+    # node-forge (README, "RSA", "ED25519"): the keys it reads from PEM and ASN.1 are RSA keys.
+    _exact_lib("js", ("node-forge",), "RSA", None, "node-forge", sized=True,
+               functions=_of(("pki.rsa", "rsa"), ("generateKeyPair", "createKeyPairGenerationState")),
+               binds=_of(("pki",), ("privateKeyFromPem", "publicKeyFromPem", "privateKeyFromAsn1", "publicKeyFromAsn1",
+                                    "decryptRsaPrivateKey", "setRsaPublicKey", "setRsaPrivateKey", "rsa.setPublicKey", "rsa.setPrivateKey")),
+               methods=("sign", "verify", "encrypt", "decrypt")),
+    _exact_lib("js", ("node-forge",), "Ed25519", None, "node-forge",
+               functions=_of(("pki.ed25519", "ed25519"), ("generateKeyPair", "sign", "verify"))),
+    # elliptic (README, "ECDSA", "EdDSA", "ECDH").
+    _exact_lib("js", ("elliptic",), "ECDSA", None, "elliptic", binds=("ec",), curves=_NIST_WORDS,
+               methods=("genKeyPair", "sign", "verify", "recoverPubKey")),
+    _exact_lib("js", ("elliptic",), "ECDH", None, "elliptic", binds=("ec",), curves=_NIST_WORDS, methods=("derive",)),
+    _exact_lib("js", ("elliptic",), "Ed25519", None, "elliptic", binds=("eddsa",), methods=("sign", "verify")),
+    # secp256k1-node (API.md, v4 and v3).
+    _exact_lib("js", ("secp256k1",), "ECDSA", _K1, "secp256k1-node",
+               functions=("publicKeyCreate", "ecdsaSign", "ecdsaVerify", "ecdsaRecover", "sign", "verify", "recover")),
+    _exact_lib("js", ("secp256k1",), "ECDH", _K1, "secp256k1-node", functions=("ecdh",)),
+    # node-rsa (README, "Usage"): `new NodeRSA({b: 2048})` makes a key, `new NodeRSA(pem)` reads one.
+    *(_exact_lib("js", ("node-rsa",), "RSA", None, "node-rsa", sized=True, **more) for more in (
+        {"functions": ("", "NodeRSA"), "needs": ("b",)},
+        {"binds": ("", "NodeRSA"), "methods": ("generateKeyPair", "encrypt", "encryptPrivate", "decrypt", "decryptPublic", "sign", "verify")})),
+    # jsencrypt (documentation site and README).
+    _exact_lib("js", ("jsencrypt",), "RSA", None, "jsencrypt", binds=("", "JSEncrypt"),
+               methods=("encrypt", "decrypt", "sign", "signSha256", "verify", "verifySha256", "getKey")),
+    # eccrypto (README, "Usage").
+    _exact_lib("js", ("eccrypto",), "ECDSA", _K1, "eccrypto", functions=("sign", "verify", "generatePrivate", "getPublic")),
+    _exact_lib("js", ("eccrypto",), "ECDH", _K1, "eccrypto", functions=("derive",)),
+    _exact_lib("js", ("eccrypto",), "ECIES", _K1, "eccrypto", functions=("encrypt", "decrypt")),
+    # keypair (README).
+    _exact_lib("js", ("keypair",), "RSA", None, "keypair", functions=("",), sized=True),
+)
+
+# Python. rsa (stuvel.eu/python-rsa-doc: usage, reference); ecdsa (README: keys, ECDH); pycryptodome
+# (Doc/src: public_key, signature, cipher); PyNaCl (signing, public); paramiko (docs.paramiko.org, keys).
+_CRYPTODOME = ("Crypto", "Cryptodome")
+_ECC_KEYS = _of(("PublicKey.ECC",), ("generate", "import_key", "construct"))
+_ECDSA_KEYS = ("SigningKey", "VerifyingKey", "keys.SigningKey", "keys.VerifyingKey")
+_ECDSA_PY = ("sign", "sign_deterministic", "sign_digest", "sign_digest_deterministic", "verify", "verify_digest")
+register(
+    Lib("py", ("rsa",), "RSA", None, "python-rsa"),         # the import's own row; the calls are the entry below
+    _exact_lib("py", ("rsa",), "RSA", None, "python-rsa", sized=True,
+               functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash", *_of(("pkcs1",), ("encrypt", "decrypt", "sign", "sign_hash", "verify")), *_of(("cli",), ("keygen", "encrypt", "decrypt", "sign", "verify")),
+                          "key.newkeys")),
+    _exact_lib("py", ("ecdsa",), "ECDSA", None, "python-ecdsa", curves=_NIST_WORDS, never=("ed25519", "ed448"),
+               functions=_of(("SigningKey", "keys.SigningKey"), ("generate",)), binds=_ECDSA_KEYS, methods=_ECDSA_PY),
+    _exact_lib("py", ("ecdsa",), "Ed25519", None, "python-ecdsa", needs=("ed25519",),
+               functions=_of(("SigningKey", "keys.SigningKey"), ("generate",)), binds=_ECDSA_KEYS, methods=("sign", "verify")),
+    _exact_lib("py", ("ecdsa",), "ECDH", None, "python-ecdsa", curves=_NIST_WORDS, binds=("ECDH", "ecdh.ECDH"),
+               methods=("generate_private_key", "generate_sharedsecret", "generate_sharedsecret_bytes")),
+    _exact_lib("py", _CRYPTODOME, "RSA", None, "pycryptodome", sized=True, functions=("PublicKey.RSA.generate",)),
+    _exact_lib("py", _CRYPTODOME, "RSA", None, "pycryptodome", methods=("sign", "verify", "encrypt", "decrypt"),
+               binds=(*_of(("Signature.pkcs1_15", "Signature.pss", "Signature.PKCS1_v1_5", "Signature.PKCS1_PSS", "Cipher.PKCS1_OAEP",
+                            "Cipher.PKCS1_v1_5"), ("new",)),)),
+    _exact_lib("py", _CRYPTODOME, "DSA", None, "pycryptodome", sized=True, functions=("PublicKey.DSA.generate",)),
+    _exact_lib("py", _CRYPTODOME, "ECDSA", None, "pycryptodome", binds=("Signature.DSS.new",), given=_ECC_KEYS, methods=("sign", "verify")),
+    _exact_lib("py", _CRYPTODOME, "DSA", None, "pycryptodome", binds=("Signature.DSS.new",), methods=("sign", "verify"),
+               given=_of(("PublicKey.DSA",), ("generate", "import_key", "importKey", "construct"))),
+    _exact_lib("py", _CRYPTODOME, "EdDSA", None, "pycryptodome", binds=("Signature.eddsa.new",), methods=("sign", "verify")),
+    _exact_lib("py", ("nacl",), "Ed25519", None, "PyNaCl", functions=("signing.SigningKey.generate",),
+               binds=("signing.SigningKey", "signing.VerifyKey"), methods=("sign", "verify")),
+    _exact_lib("py", ("nacl",), "X25519", None, "PyNaCl", functions=("public.PrivateKey.generate",),
+               binds=("public.Box", "public.SealedBox"), methods=("encrypt", "decrypt", "shared_key")),
+    *(_exact_lib("py", ("paramiko",), family, None, "paramiko", functions=_of((name, f"{module}.{name}"), ("generate",)),
+                 binds=(name, f"{module}.{name}"), methods=("sign_ssh_data", "verify_ssh_sig"), sized=family == "RSA")
+      for name, module, family in (("RSAKey", "rsakey", "RSA"), ("ECDSAKey", "ecdsakey", "ECDSA"), ("Ed25519Key", "ed25519key", "Ed25519"))),
+)
+
+# Rust (docs.rs). rsa 0.9: RsaPrivateKey, RsaPublicKey; 0.10: PrivateKey, PublicKey with `oaep_encrypt`, `pss_sign`.
+# ring 0.17 and aws-lc-rs: signature, agreement. ed25519-dalek 2, ml-kem 0.2.
+_RINGS = ("ring", "aws_lc_rs")
+_RING_CURVES = {f"ecdsa_p{n}_sha{h}_{form}{end}": f"P-{n}" for n in (256, 384, 521) for h in (256, 384, 512) for form in ("asn1", "fixed")
+                for end in ("", "_signing")}
+_RING_RSA = tuple(f"rsa_{pad}_{sizes}_sha{h}" for pad in ("pkcs1", "pss") for sizes in ("2048_8192", "3072_8192", "1024_8192") for h in (256, 384, 512))
+_ML_KEM_TYPES = ("MlKem512", "MlKem768", "MlKem1024")
+register(
+    _exact_lib("rs", ("rsa",), "RSA", None, "RustCrypto's rsa", sized=True,
+               functions=("RsaPrivateKey.new", "RsaPrivateKey.new_with_exp", "PrivateKey.generate", "PrivateKey.try_generate",
+                          "PrivateKey.generate_from_rng", "PrivateKey.try_generate_from_rng"),
+               binds=("RsaPrivateKey", "RsaPublicKey", "PrivateKey", "PublicKey"),
+               methods=("sign", "sign_with_rng", "verify", "encrypt", "decrypt", "decrypt_blinded", "oaep_encrypt", "oaep_decrypt",
+                        "pkcs1v15_sign", "pkcs1v15_verify", "pss_sign", "pss_verify", "pkcs1v15_encrypt", "pkcs1v15_decrypt")),
+    _exact_lib("rs", ("ed25519_dalek",), "Ed25519", None, "ed25519-dalek",
+               functions=("SigningKey.generate", "Keypair.generate", "SecretKey.generate", "verify_batch"),
+               binds=("SigningKey", "VerifyingKey", "Keypair", "PublicKey", "ExpandedSecretKey"),
+               methods=("sign", "try_sign", "sign_prehashed", "verify", "verify_strict", "verify_prehashed", "verify_prehashed_strict")),
+    _exact_lib("rs", _RINGS, "Ed25519", None, "ring's signature", functions=_of(("signature.Ed25519KeyPair",), ("generate_pkcs8", "generate_pkcs8v1", "generate")),
+               binds=("signature.Ed25519KeyPair",), methods=("sign", "try_sign")),
+    _exact_lib("rs", _RINGS, "ECDSA", None, "ring's signature", functions=_of(("signature.EcdsaKeyPair",), ("generate_pkcs8", "generate")),
+               binds=("signature.EcdsaKeyPair",), methods=("sign",), curves=_RING_CURVES),
+    _exact_lib("rs", _RINGS, "RSA", None, "ring's signature", functions=_of(("signature.RsaKeyPair",), ("generate",)),
+               binds=("signature.RsaKeyPair", "rsa.KeyPair"), methods=("sign",)),
+    *(_exact_lib("rs", _RINGS, family, None, "ring's signature", binds=("signature.UnparsedPublicKey",), methods=("verify",), needs=needs, curves=curves)
+      for family, needs, curves in (("Ed25519", ("ed25519",), {}), ("ECDSA", tuple(_RING_CURVES), _RING_CURVES), ("RSA", _RING_RSA, {}))),
+    *(_exact_lib("rs", _RINGS, family, None, "ring's agreement", functions=_of(("agreement.EphemeralPrivateKey", "agreement.PrivateKey"), ("generate",)),
+                 needs=needs, curves=curves)
+      for family, needs, curves in (("X25519", ("x25519",), {}), ("ECDH", ("ecdh_p256", "ecdh_p384", "ecdh_p521"),
+                                                                  {"ecdh_p256": "P-256", "ecdh_p384": "P-384", "ecdh_p521": "P-521"}))),
+    _exact_lib("rs", ("ml_kem",), "ML-KEM", None, "RustCrypto's ml-kem", functions=_of(_ML_KEM_TYPES, ("generate", "generate_keypair")),
+               methods=("encapsulate", "decapsulate")),
+)
+
+# Go (pkg.go.dev). A package under a name of the file's own, and the methods of a key: crypto.Signer's Sign,
+# crypto.Decrypter's Decrypt, ecdh's ECDH.
+_GO_CURVES = {"p224": "P-224", "p256": "P-256", "p384": "P-384", "p521": "P-521"}
+register(
+    _exact_lib("go", ("crypto/rsa",), "RSA", None, "Go's crypto/rsa", sized=True,
+               functions=("GenerateKey", "GenerateMultiPrimeKey", "SignPKCS1v15", "SignPSS", "VerifyPKCS1v15", "VerifyPSS", "EncryptOAEP",
+                          "DecryptOAEP", "EncryptPKCS1v15", "DecryptPKCS1v15", "DecryptPKCS1v15SessionKey"),
+               binds=("PrivateKey",), methods=("Sign", "Decrypt")),
+    _exact_lib("go", ("crypto/ecdsa",), "ECDSA", None, "Go's crypto/ecdsa", curves=_GO_CURVES,
+               functions=("GenerateKey", "Sign", "SignASN1", "Verify", "VerifyASN1"), binds=("PrivateKey",), methods=("Sign",)),
+    _exact_lib("go", ("crypto/ed25519", "golang.org/x/crypto/ed25519"), "Ed25519", None, "Go's crypto/ed25519",
+               functions=("GenerateKey", "NewKeyFromSeed", "Sign", "Verify", "VerifyWithOptions"), binds=("PrivateKey",), methods=("Sign",)),
+    _exact_lib("go", ("crypto/dsa",), "DSA", None, "Go's crypto/dsa", functions=("GenerateKey", "GenerateParameters", "Sign", "Verify")),
+    _exact_lib("go", ("crypto/ecdh",), "X25519", None, "Go's crypto/ecdh", binds=("X25519",), methods=("GenerateKey", "ECDH")),
+    *(_exact_lib("go", ("crypto/ecdh",), "ECDH", curve, "Go's crypto/ecdh", binds=(name,), methods=("GenerateKey", "ECDH"))
+      for name, curve in (("P256", "P-256"), ("P384", "P-384"), ("P521", "P-521"), ("PrivateKey", None))),
+    _exact_lib("go", ("golang.org/x/crypto/curve25519",), "X25519", None, "Go's x/crypto/curve25519",
+               functions=("X25519", "ScalarMult", "ScalarBaseMult")),
+    *(_exact_lib("go", (f"github.com/cloudflare/circl/dh/{name}",), family, None, f"circl's {name}", functions=("KeyGen", "Shared"))
+      for name, family in (("x25519", "X25519"), ("x448", "X448"))),
+    *(_exact_lib("go", (f"github.com/cloudflare/circl/sign/{name}",), family, None, f"circl's {name}",
+                 functions=("GenerateKey", "NewKeyFromSeed", "Sign", "SignPh", "SignWithCtx", "Verify", "VerifyPh", "VerifyWithCtx", "VerifyAny"),
+                 binds=("PrivateKey",), methods=("Sign",)) for name, family in (("ed25519", "Ed25519"), ("ed448", "Ed448"))),
+)
+
+# The second group: post-quantum libraries and the bindings of libsodium (each library's README; docs.rs for ml-dsa,
+# fips203, fips204; pkg.go.dev for crypto/mlkem). Not read: noble's hybrids (`ml_kem768_x25519`), openpgp's default ECC key.
+_KEM, _SIGN = ("keygen", "encapsulate", "decapsulate"), ("keygen", "sign", "verify")
+_SLH = tuple(f"slh_dsa_{h}_{n}{s}" for h in ("sha2", "shake") for n in (128, 192, 256) for s in "fs")
+_SODIUM_SIGN = ("keypair", "seed_keypair", "detached", "open", "verify_detached", "init", "update", "final_create", "final_verify")
+_SODIUM_BOX = ("keypair", "seed_keypair", "easy", "open_easy", "detached", "open_detached", "beforenm", "easy_afternm", "open_easy_afternm",
+               "seal", "seal_open")
+register(
+    _exact_lib("js", ("@noble/post-quantum",), "ML-KEM", None, "@noble/post-quantum", functions=_of(("ml_kem512", "ml_kem768", "ml_kem1024"), _KEM)),
+    _exact_lib("js", ("@noble/post-quantum",), "ML-DSA", None, "@noble/post-quantum", functions=_of(("ml_dsa44", "ml_dsa65", "ml_dsa87"), _SIGN)),
+    _exact_lib("js", ("@noble/post-quantum",), "SLH-DSA", None, "@noble/post-quantum", functions=_of(_SLH, _SIGN)),
+    _exact_lib("js", ("mlkem",), "ML-KEM", None, "mlkem", binds=("MlKem512", "MlKem768", "MlKem1024"),
+               methods=("generateKeyPair", "deriveKeyPair", "encap", "decap")),
+    _exact_lib("js", ("libsodium-wrappers", "libsodium-wrappers-sumo"), "Ed25519", None, "libsodium.js",
+               functions=("crypto_sign", *(f"crypto_sign_{n}" for n in _SODIUM_SIGN))),
+    _exact_lib("js", ("libsodium-wrappers", "libsodium-wrappers-sumo"), "X25519", None, "libsodium.js",
+               functions=(*(f"crypto_box_{n}" for n in _SODIUM_BOX), "crypto_scalarmult", "crypto_scalarmult_base",
+                          *(f"crypto_kx_{n}" for n in ("keypair", "seed_keypair", "client_session_keys", "server_session_keys")))),
+    _exact_lib("js", ("openpgp",), "RSA", None, "OpenPGP.js", functions=("generateKey",), needs=("rsa",), sized=True),
+    _exact_lib("js", ("ed25519",), "Ed25519", None, "ed25519", functions=("MakeKeypair", "Sign", "Verify")),
+    _exact_lib("py", ("libnacl",), "Ed25519", None, "libnacl", binds=("sign.Signer", "sign.Verifier"), methods=("sign", "signature", "verify"),
+               functions=("crypto_sign_keypair", "crypto_sign", "crypto_sign_detached", "crypto_sign_open", "crypto_sign_seed_keypair")),
+    _exact_lib("py", ("libnacl",), "X25519", None, "libnacl", binds=("public.Box", "sealed.SealedBox"), methods=("encrypt", "decrypt"),
+               functions=("crypto_box_keypair", "crypto_box", "crypto_box_open", "crypto_box_seal", "crypto_box_seal_open", "crypto_scalarmult_base")),
+    _exact_lib("rs", ("ml_dsa",), "ML-DSA", None, "RustCrypto's ml-dsa", binds=("SigningKey", "VerifyingKey", "ExpandedSigningKey"),
+               functions=(*_of(("MlDsa44", "MlDsa65", "MlDsa87"), ("key_gen", "from_seed")), "SigningKey.generate"),
+               methods=("sign", "try_sign", "sign_deterministic", "sign_randomized", "verify", "verify_with_context")),
+    _exact_lib("rs", ("fips204",), "ML-DSA", None, "fips204", binds=_of(("ml_dsa_44", "ml_dsa_65", "ml_dsa_87"), ("PrivateKey", "PublicKey")),
+               functions=(*_of(("ml_dsa_44", "ml_dsa_65", "ml_dsa_87"), ("try_keygen", "try_keygen_with_rng")),
+                          *_of(("ml_dsa_44.KG", "ml_dsa_65.KG", "ml_dsa_87.KG"), ("try_keygen", "try_keygen_with_rng", "keygen_from_seed"))),
+               methods=("try_sign", "try_sign_with_rng", "try_hash_sign", "verify", "hash_verify")),
+    _exact_lib("rs", ("fips203",), "ML-KEM", None, "fips203", binds=_of(("ml_kem_512", "ml_kem_768", "ml_kem_1024"), ("EncapsKey", "DecapsKey")),
+               functions=_of(("ml_kem_512.KG", "ml_kem_768.KG", "ml_kem_1024.KG"), ("try_keygen", "try_keygen_with_rng", "keygen_from_seed")),
+               methods=("try_encaps", "try_encaps_with_rng", "try_decaps")),
+    _exact_lib("go", ("crypto/mlkem",), "ML-KEM", None, "Go's crypto/mlkem", functions=("GenerateKey768", "GenerateKey1024"),
+               binds=("NewDecapsulationKey768", "NewDecapsulationKey1024", "NewEncapsulationKey768", "NewEncapsulationKey1024", "DecapsulationKey768",
+                      "DecapsulationKey1024", "EncapsulationKey768", "EncapsulationKey1024"), methods=("Encapsulate", "Decapsulate")),
 )

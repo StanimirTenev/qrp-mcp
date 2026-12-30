@@ -2329,7 +2329,9 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
             called = p.callee(at)
             if called and p.segments(*called)[0] == alias and p.does(*called) not in ("accessor", "free", "cast", "compare", "log") \
                     and not p.defines(called[0], called[1], at):
-                return ("use", "operation"), []
+                own_code = p.tree.of_own_package(p.segments(*called), path, ext) if p.tree is not None else ""
+                return {"idle": ("mention", "body_does_not_operate"),
+                        "open": ("not_established", "unknown_function")}.get(own_code, ("use", "operation")), []
             at = p.bare.find("(", at + 1, end)
     said: list[tuple[_Said, list[tuple[str, int]]]] = []
     done: set[tuple[int, int]] = set()
