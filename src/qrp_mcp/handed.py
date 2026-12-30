@@ -385,6 +385,13 @@ def _ssh_key(row: dict[str, Any]) -> bool:
     return row.get("use_reason") == "text" and " AAAA" in row.get("excerpt", "") and pathname.suffix(row["path"]).lower() in _CODE
 
 
+def _own_name(row: dict[str, Any]) -> bool:
+    """Whether only a name of the code's own says the family: `createSign(rsaLabel)`. The libraries write their
+    types and constants with a capital."""
+    _, carried, name = row.get("description", "").partition(" carried by the identifier ")
+    return bool(carried) and not "A" <= name[:1] <= "Z"
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], list[str] | None]) -> bool:
     """Set `use` on the rows `rows` made, and on those that name the algorithm in a documented operation's
     own brackets. Whether any changed."""
@@ -409,7 +416,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
             changed = True
             continue
         ext = pathname.suffix(path).lower()
-        if not key and ext in plain.EXTENSIONS and row.get("build_state") != "off" and row.get("use_reason") != "wrong_family":
+        if not key and ext in plain.EXTENSIONS and row.get("build_state") != "off" and row.get("use_reason") != "wrong_family" and not _own_name(row):
             if path not in documented:
                 documented[path] = plain.Uses("\n".join(lines_of(path) or []), ext)
             if documented[path].holds(row["line"], row["algorithm"]):
