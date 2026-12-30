@@ -1,0 +1,851 @@
+{
+ "heads": {
+  "all_seen": {
+   "files": {
+    "a.py": "import jwt\n\nt = jwt.encode(claims, key, algorithm='RS256')\n"
+   },
+   "said": [
+    "classical_only",
+    null,
+    {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": [],
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     }
+    }
+   ]
+  },
+  "beside_a_kem": {
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey\nk = MLKEM768PrivateKey.generate()\n",
+    "profile.json": "{\n  \"signing\": \"RS256\"\n}\n"
+   },
+   "said": [
+    "not_established",
+    null,
+    {
+     "key_establishment": {
+      "families": [
+       "ML-KEM"
+      ],
+      "pqc_readiness": "pqc_ready"
+     },
+     "role_not_determined": [],
+     "signature": {
+      "because": [
+       "RSA is named at profile.json:2, and no row settles that it is used"
+      ],
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "readiness_open": {
+       "because": [
+        "RSA is named at profile.json:2, and no row settles that it is used"
+       ],
+       "could_read": "classical_only",
+       "places": 1
+      },
+      "use_not_established": [
+       "RSA"
+      ]
+     }
+    }
+   ]
+  },
+  "beside_a_signature": {
+   "files": {
+    "a.py": "import jwt\n\nt = jwt.encode(claims, key, algorithm='RS256')\n",
+    "profile.json": "{\n  \"signing\": \"RS256\"\n}\n"
+   },
+   "said": [
+    "classical_only",
+    null,
+    {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": [],
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     }
+    }
+   ]
+  },
+  "ml_dsa_without_proof": {
+   "files": {
+    "a.py": "import jwt\n\nt = jwt.encode(claims, key, algorithm='RS256')\n",
+    "profile.json": "{\n  \"signing\": \"ML-DSA-65\"\n}\n"
+   },
+   "said": [
+    "classical_only",
+    {
+     "because": [
+      "ML-DSA is named at profile.json:2, and no row settles that it is used"
+     ],
+     "could_read": "hybrid_partial",
+     "places": 1
+    },
+    {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": [],
+     "signature": {
+      "families": [
+       "ML-DSA",
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only",
+      "readiness_open": {
+       "because": [
+        "ML-DSA is named at profile.json:2, and no row settles that it is used"
+       ],
+       "could_read": "hybrid_partial",
+       "places": 1
+      },
+      "use_not_established": [
+       "ML-DSA"
+      ]
+     }
+    }
+   ]
+  },
+  "only_rsa_without_proof": {
+   "files": {
+    "profile.json": "{\n  \"signing\": \"RS256\"\n}\n"
+   },
+   "said": [
+    "not_established",
+    null,
+    {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": [],
+     "signature": {
+      "because": [
+       "RSA is named at profile.json:2, and no row settles that it is used"
+      ],
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "not_established",
+      "readiness_open": {
+       "because": [
+        "RSA is named at profile.json:2, and no row settles that it is used"
+       ],
+       "could_read": "classical_only",
+       "places": 1
+      },
+      "use_not_established": [
+       "RSA"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "trees": {
+  "lowered/command/a_text_that_is_shown": {
+   "files": {
+    "g.py": "GUIDE = [\n    {\n        'title': 'x',\n        'command': 'ssh-keygen -t ed25519 -f key',\n    },\n]\n"
+   },
+   "rows": [
+    [
+     "g.py",
+     4,
+     "Ed25519",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "Ed25519 usage"
+    ]
+   ]
+  },
+  "lowered/key_material/json_data": {
+   "files": {
+    "a.json": "{\n  \"answers\": {\"x5c\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"}\n}\n"
+   },
+   "rows": [
+    [
+     "a.json",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ]
+  },
+  "lowered/option/cs_policy": {
+   "files": {
+    "A.cs": "class A {\n  void F() {\n    var policy = CreatePolicy(keyType: \"RSA\", keySize: 2048);\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "A.cs",
+     3,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA named as a key-type value"
+    ]
+   ]
+  },
+  "lowered/option/py_not_verified": {
+   "files": {
+    "a.py": "import jwt\n\nclaims = jwt.decode(token, key, algorithms=['RS256'], options={'verify_signature': False})\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     3,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ],
+    [
+     "a.py",
+     3,
+     "JWT-unverified",
+     "use",
+     "operation",
+     null,
+     "A JWT read without verifying its signature, and no verification follows in the same block: what it claims is not authenticated, so anyone can forge it"
+    ]
+   ]
+  },
+  "lowered/option/ts_given_back": {
+   "files": {
+    "f.ts": "function paramsFor(alg: string) {\n  return { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n}\nexport function check() {\n  return render(paramsFor('x'));\n}\nexport const v = (k, s, d) => crypto.subtle.verify('x', k, s, d);\n"
+   },
+   "rows": [
+    [
+     "f.ts",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA named by a library API"
+    ]
+   ]
+  },
+  "lowered/setting/json_alg": {
+   "files": {
+    "plan.json": "{\n  \"alg\": \"PS256\"\n}\n"
+   },
+   "rows": [
+    [
+     "plan.json",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "lowered/setting/json_data": {
+   "files": {
+    "a.json": "{\n  \"signing\": \"ECDSA-P256\"\n}\n"
+   },
+   "rows": [
+    [
+     "a.json",
+     2,
+     "ECDSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "ECDSA usage"
+    ]
+   ]
+  },
+  "moved/abroad/go": {
+   "files": {
+    "p/groups.go": "package p\n\nimport \"crypto/tls\"\n\nvar DefaultGroups = []tls.CurveID{\n\ttls.X25519MLKEM768,\n}\n",
+    "p/server.go": "package p\n\nimport \"crypto/tls\"\n\nfunc f() *tls.Config {\n\treturn &tls.Config{CurvePreferences: DefaultGroups}\n}\n"
+   },
+   "rows": [
+    [
+     "p/groups.go",
+     6,
+     "X25519",
+     "mention",
+     "constant",
+     null,
+     "X25519 key agreement usage"
+    ],
+    [
+     "p/server.go",
+     6,
+     "X25519",
+     "use",
+     "constant_of_an_operation",
+     "offered",
+     "X25519 key agreement usage; read through the constant DefaultGroups"
+    ],
+    [
+     "p/groups.go",
+     6,
+     "ML-KEM",
+     "mention",
+     "constant",
+     null,
+     "ML-KEM usage"
+    ],
+    [
+     "p/server.go",
+     6,
+     "ML-KEM",
+     "use",
+     "constant_of_an_operation",
+     "offered",
+     "ML-KEM usage; read through the constant DefaultGroups"
+    ]
+   ]
+  },
+  "moved/constant/c_macro": {
+   "files": {
+    "a.c": "#include <libssh/libssh.h>\n#define KEX \"mlkem768x25519-sha256,curve25519-sha256\"\n\nint f(ssh_session s)\n{\n\treturn ssh_options_set(s, SSH_OPTIONS_KEY_EXCHANGE, KEX);\n}\n"
+   },
+   "rows": [
+    [
+     "a.c",
+     2,
+     "X25519",
+     "mention",
+     "constant",
+     null,
+     "X25519 key agreement usage"
+    ],
+    [
+     "a.c",
+     6,
+     "X25519",
+     "use",
+     "constant_of_an_operation",
+     "offered",
+     "X25519 key agreement usage; read through the constant KEX"
+    ],
+    [
+     "a.c",
+     2,
+     "ML-KEM",
+     "mention",
+     "constant",
+     null,
+     "ML-KEM usage"
+    ],
+    [
+     "a.c",
+     6,
+     "ML-KEM",
+     "use",
+     "constant_of_an_operation",
+     "offered",
+     "ML-KEM usage; read through the constant KEX"
+    ]
+   ]
+  },
+  "moved/constant/cs_key_loaded": {
+   "files": {
+    "A.cs": "class A {\n  const string Pem = @\"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\";\n  void F(RSA r) {\n    r.ImportFromPem(Pem);\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "A.cs",
+     2,
+     "RSA",
+     "mention",
+     "constant",
+     null,
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ],
+    [
+     "A.cs",
+     22,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "r.ImportFromPem",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z; read through the constant Pem"
+    ]
+   ]
+  },
+  "moved/constant/go_group": {
+   "files": {
+    "a.go": "package a\n\nimport \"encoding/pem\"\n\nvar (\n\tpub string = `-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC7VJTUt9Us8cKjMzEfYyjiWA4R\n4/M2bS1GB4t7NXp98C3SC6dVMvDuictGeurT8jNbvJZHtCSuYEvuNMoSfm76oqFv\nAp8Gy0iz5sxjZmSnXyCdPEovGhLa0VzMaQ8s+CLOyS56YyCFGeJZqgtzJ6GR3eqo\nYSW9b9UMvkBpZODSctWSNGj3P7jRFDO5VoTwCQAWbFnOjDfH5Ulgp2PKSQnSJP3A\n-----END PUBLIC KEY-----`\n)\n\nfunc f() {\n\tblock, _ := pem.Decode([]byte(pub))\n\t_ = block\n}\n"
+   },
+   "rows": [
+    [
+     "a.go",
+     6,
+     "RSA",
+     "mention",
+     "constant",
+     null,
+     "RSA public key in a PEM block of the code"
+    ],
+    [
+     "a.go",
+     15,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "pem.Decode",
+     "RSA public key in a PEM block of the code; read through the constant pub"
+    ]
+   ]
+  },
+  "moved/constant/php_member": {
+   "files": {
+    "a.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  private $alg = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, $this->alg);\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "a.php",
+     4,
+     "RSA",
+     "mention",
+     "constant",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ],
+    [
+     "a.php",
+     6,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "JWT.encode",
+     "RSA named as a JOSE/JWT algorithm; read through the constant $alg"
+    ]
+   ]
+  },
+  "others/any/js_hash": {
+   "files": {
+    "a.js": "const row = { hash: 'md5' };\nshow(row);\n"
+   },
+   "rows": [
+    [
+     "a.js",
+     1,
+     "MD5",
+     "not_established",
+     "table",
+     null,
+     "MD5 named as a quoted string"
+    ]
+   ]
+  },
+  "others/any/json_hash": {
+   "files": {
+    "a.json": "{\n  \"digest\": \"sha1\"\n}\n"
+   },
+   "rows": [
+    [
+     "a.json",
+     2,
+     "SHA1",
+     "use",
+     "setting",
+     null,
+     "SHA-1 named in a compound name"
+    ]
+   ]
+  },
+  "others/any/sh_cipher": {
+   "files": {
+    "a.sh": "openssl enc -des3 -in a -out b\n"
+   },
+   "rows": [
+    [
+     "a.sh",
+     1,
+     "3DES",
+     "use",
+     "command",
+     null,
+     "3DES chosen for openssl enc"
+    ]
+   ]
+  },
+  "shown/argument_of_an_operation/node_sign": {
+   "files": {
+    "g.js": "const crypto = require('crypto');\nconst s = crypto.createSign('RSA-SHA256');\n"
+   },
+   "rows": [
+    [
+     "g.js",
+     2,
+     "RSA",
+     "use",
+     "argument_of_an_operation",
+     "crypto.createSign",
+     "RSA usage"
+    ]
+   ]
+  },
+  "shown/command/openssl": {
+   "files": {
+    "a.sh": "openssl genrsa -out a.key 2048\n"
+   },
+   "rows": [
+    [
+     "a.sh",
+     1,
+     "RSA",
+     "use",
+     "command",
+     "openssl genrsa",
+     "RSA usage"
+    ]
+   ]
+  },
+  "shown/command/openssl_two_lines": {
+   "files": {
+    "b.sh": "openssl req -x509 -nodes \\\n  -newkey rsa:2048 -keyout a.key -out a.crt\n"
+   },
+   "rows": [
+    [
+     "b.sh",
+     2,
+     "RSA",
+     "use",
+     "command",
+     "openssl req",
+     "RSA usage"
+    ]
+   ]
+  },
+  "shown/command/powershell": {
+   "files": {
+    "d.ps1": "$r = [System.Security.Cryptography.RSA]::Create(2048)\n"
+   },
+   "rows": [
+    [
+     "d.ps1",
+     1,
+     "RSA",
+     "use",
+     "command",
+     "a call of .NET",
+     "RSA usage"
+    ]
+   ]
+  },
+  "shown/command/ssh_keygen": {
+   "files": {
+    "c.sh": "ssh-keygen -t ed25519 -N '' -f key\n"
+   },
+   "rows": [
+    [
+     "c.sh",
+     1,
+     "Ed25519",
+     "use",
+     "command",
+     "ssh-keygen -t",
+     "Ed25519 usage"
+    ]
+   ]
+  },
+  "shown/key_material/key_file": {
+   "files": {
+    "site.crt": "-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\n"
+   },
+   "rows": [
+    [
+     "site.crt",
+     1,
+     "RSA",
+     "use",
+     "key_material",
+     "key file",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ]
+  },
+  "shown/option/go_config": {
+   "files": {
+    "a.go": "package a\n\nimport \"crypto/tls\"\n\nfunc f() *tls.Config {\n\treturn &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519}}\n}\n"
+   },
+   "rows": [
+    [
+     "a.go",
+     6,
+     "X25519",
+     "use",
+     "option",
+     "tls.Config",
+     "X25519 key agreement usage"
+    ]
+   ]
+  },
+  "shown/option/go_first_of_two": {
+   "files": {
+    "b.go": "package a\n\nimport \"crypto/tls\"\n\nvar prefs = []tls.CurveID{tls.X25519, tls.CurveP256}\n\nfunc f() *tls.Config {\n\treturn &tls.Config{CurvePreferences: prefs}\n}\n"
+   },
+   "rows": [
+    [
+     "b.go",
+     5,
+     "X25519",
+     "use",
+     "constant_of_an_operation",
+     "tls.Config",
+     "X25519 key agreement usage"
+    ],
+    [
+     "b.go",
+     5,
+     "ECDH",
+     "use",
+     "constant_of_an_operation",
+     "tls.Config",
+     "ECDH key agreement usage"
+    ]
+   ]
+  },
+  "shown/option/js_given_back": {
+   "files": {
+    "f.ts": "function paramsFor(alg: string) {\n  return { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n}\nexport async function check(key, sig, data) {\n  return crypto.subtle.verify(paramsFor('x'), key, sig, data);\n}\n"
+   },
+   "rows": [
+    [
+     "f.ts",
+     2,
+     "RSA",
+     "use",
+     "option",
+     "subtle.verify",
+     "RSA named by a library API"
+    ]
+   ]
+  },
+  "shown/option/js_header": {
+   "files": {
+    "d.js": "import { SignJWT } from 'jose';\nconst t = await new SignJWT(claims).setProtectedHeader({ alg: 'ES256' }).sign(key);\n"
+   },
+   "rows": [
+    [
+     "d.js",
+     2,
+     "ECDSA",
+     "use",
+     "option",
+     "setProtectedHeader",
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/option/js_sign": {
+   "files": {
+    "a.js": "const jwt = require('jsonwebtoken');\nconst t = jwt.sign(claims, key, { algorithm: 'RS256' });\n"
+   },
+   "rows": [
+    [
+     "a.js",
+     2,
+     "RSA",
+     "use",
+     "option",
+     "jwt.sign",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/option/js_variable": {
+   "files": {
+    "b.js": "const jwt = require('jsonwebtoken');\nconst options = { algorithm: 'RS256', expiresIn: '1h' };\nconst t = jwt.sign(claims, key, options);\n"
+   },
+   "rows": [
+    [
+     "b.js",
+     2,
+     "RSA",
+     "use",
+     "constant_of_an_operation",
+     "jwt.sign",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/option/js_webauthn": {
+   "files": {
+    "e.ts": "export const options = {\n  pubKeyCredParams: [\n    { type: 'public-key', alg: -257 },\n  ],\n};\n"
+   },
+   "rows": [
+    [
+     "e.ts",
+     3,
+     "RSA",
+     "use",
+     "option",
+     "pubKeyCredParams",
+     "RSA named by the COSE algorithm identifier RS256 (-257)"
+    ]
+   ]
+  },
+  "shown/option/py_settings_with_key": {
+   "files": {
+    "b.py": "SIMPLE_JWT = {\n    'ALGORITHM': 'RS256',\n    'SIGNING_KEY': key,\n}\n"
+   },
+   "rows": [
+    [
+     "b.py",
+     2,
+     "RSA",
+     "use",
+     "setting",
+     "object with its key",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/option/py_verify": {
+   "files": {
+    "a.py": "import jwt\n\nclaims = jwt.decode(token, key, algorithms=['RS256'])\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     3,
+     "RSA",
+     "use",
+     "option",
+     "jwt.decode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/option/rs_validation": {
+   "files": {
+    "a.rs": "use jsonwebtoken::{decode, Algorithm, Validation};\n\nfn f() {\n    let v = Validation::new(Algorithm::RS256);\n    let t = decode::<Claims>(&token, &key, &v);\n}\n"
+   },
+   "rows": [
+    [
+     "a.rs",
+     4,
+     "RSA",
+     "use",
+     "operation",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "shown/setting/cfssl": {
+   "files": {
+    "csr.json": "{\n  \"CN\": \"a\",\n  \"key\": {\n    \"algo\": \"rsa\",\n    \"size\": 2048\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "csr.json",
+     4,
+     "RSA",
+     "use",
+     "setting",
+     "cfssl request",
+     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)"
+    ]
+   ]
+  },
+  "shown/setting/envoy": {
+   "files": {
+    "envoy.yaml": "tls_params:\n  ecdh_curves:\n    - X25519MLKEM768\n    - X25519\n"
+   },
+   "rows": [
+    [
+     "envoy.yaml",
+     2,
+     "ECDH",
+     "not_established",
+     "not_settled",
+     null,
+     "ECDH key agreement usage"
+    ],
+    [
+     "envoy.yaml",
+     3,
+     "X25519",
+     "use",
+     "setting",
+     "Envoy",
+     "X25519 key agreement usage"
+    ],
+    [
+     "envoy.yaml",
+     3,
+     "ML-KEM",
+     "use",
+     "setting",
+     "Envoy",
+     "ML-KEM usage"
+    ],
+    [
+     "envoy.yaml",
+     4,
+     "X25519",
+     "use",
+     "setting",
+     "Envoy",
+     "X25519 key agreement usage"
+    ]
+   ]
+  },
+  "shown/setting/kubernetes": {
+   "files": {
+    "a.yaml": "apiVersion: cert-manager.io/v1\nkind: Certificate\nspec:\n  privateKey:\n    algorithm: RSA\n    size: 2048\n"
+   },
+   "rows": [
+    [
+     "a.yaml",
+     5,
+     "RSA",
+     "use",
+     "setting",
+     "Kubernetes",
+     "RSA key algorithm declared in IaC"
+    ]
+   ]
+  },
+  "shown/setting/nginx": {
+   "files": {
+    "nginx.conf": "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519;\n}\n"
+   },
+   "rows": [
+    [
+     "nginx.conf",
+     3,
+     "X25519",
+     "use",
+     "setting",
+     "directive",
+     "X25519 key agreement usage"
+    ]
+   ]
+  }
+ }
+}

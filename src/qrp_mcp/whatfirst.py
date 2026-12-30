@@ -201,6 +201,10 @@ def build(result: dict[str, Any]) -> str:
     still = result["summary"].get("readiness_open")
     if still:
         lines += [f"Open: it could read {_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
+    for role in ("key_establishment", "signature"):                     # W22: rows without proof that could change a role's answer
+        if (still := ((result["summary"].get("by_role") or {}).get(role) or {}).get("readiness_open")):
+            lines += [f"Open for {role.replace('_', ' ')}: {still['places']} place(s) show no operation, and with them it could read "
+                      f"{_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
     lines += _beside(result["summary"])
     aside = [f"{test} row(s) in test code"] if test else []
     if (result.get("suppressed") or {}).get("count"):

@@ -106,6 +106,14 @@ fn calls(kind: Kind, name: &str) -> Option<&'static [&'static str]> {
     })
 }
 
+/// A row, (path, line, algorithm) -> what takes its list: the file, the line from 0 and the name it is read through.
+pub type Where = HashMap<(String, usize, String), (String, usize, String)>;
+
+/// Whether an SSH or a TLS library documents this call as taking what is offered.
+pub(crate) fn is_a_setter(name: &str) -> bool {
+    calls(Kind::Ssh, name).is_some() || calls(Kind::Tls, name).is_some()
+}
+
 fn said(list: &'static str, word: &str) -> bool {
     static SETS: OnceLock<HashMap<&'static str, HashSet<&'static str>>> = OnceLock::new();
     SETS.get_or_init(|| [REFUSES, LOOKS, KEEPS].into_iter().map(|l| (l, l.split(' ').collect())).collect())[list].contains(word)
@@ -234,7 +242,7 @@ struct Flow<'a> {
     texts: HashMap<String, Option<Rc<str>>>,
     files: HashMap<String, Option<Known>>,
     paths: Vec<String>,
-    known: HashMap<(String, usize, Kind), bool>,
+    known: HashMap<(String, usize, Kind), Option<(String, usize, String)>>,
     holds: HashMap<(String, String), Rc<Vec<String>>>,
     speaks: Option<bool>,
 }
@@ -730,8 +738,8 @@ impl<'a> Flow<'a> {
     }
 
     /// `arrives`: whether the list this place is in is handed to something that takes it.
-    fn arrives(&mut self, path: &str, at: usize, kind: Kind) -> bool {
-        let Some(f) = self.file(path) else { return false };
+    fn arrives(&mut self, path: &str, at: usize, kind: Kind) -> Option<(String, usize, String)> {
+        let f = self.file(path)?;
         let b = f.bare.as_bytes();
         let around = f.string_at(at);
         let begins = around.map_or(at, |s| s.0);
@@ -739,20 +747,20 @@ impl<'a> Flow<'a> {
         let list = opener.filter(|o| around.is_none() && matches!(b[*o], b'[' | b'(' | b'{') && f.line_of(*o) != 0);
         let key = (path.to_string(), list.unwrap_or(begins), kind);
         if let Some(known) = self.known.get(&key) {
-            return *known;
+            return known.clone();
         }
         if around.is_some_and(|s| f.next_char(s.1) == Some(b':')) && opener.is_some_and(|o| b[o] == b'{') {
-            return false; // { 'curve25519-sha256': Curve }
+            return None; // { 'curve25519-sha256': Curve }
         }
         let mut waits = vec![At { path: path.to_string(), at: begins, keys: vec![], names: vec![], within: None }];
         let mut seen: HashSet<(String, String, bool, Option<(usize, usize)>)> = HashSet::new();
-        let mut found = false;
+        let mut found = None;
         'hops: for _ in 0..HOPS {
             let mut nexts: Vec<At> = vec![];
             for v in &waits {
                 let Given { name, function, abroad, to } = match self.climb(v, kind) {
                     Climbed::Taken => {
-                        found = true;
+                        found = Some((v.path.clone(), v.at, v.names.first().cloned().unwrap_or_default()));
                         break 'hops;
                     }
                     Climbed::Given(None) => continue,
@@ -769,8 +777,10 @@ impl<'a> Flow<'a> {
                 for p in asked {
                     nexts.extend(self.reads(&p, &name, function, &to.keys).into_iter().filter(|a| to.within.is_none_or(|w| w.0 <= *a && *a < w.1)).map(|at| At { path: p.clone(), at, keys: to.keys.clone(), names: to.names.clone(), within: None }));
                 }
-                if kind == Kind::Ssh && !nexts.is_empty() && self.own_default(&to, &nexts) {
-                    found = true;
+                if kind == Kind::Ssh && !nexts.is_empty()
+                    && let Some(i) = self.own_default(&to, &nexts)
+                {
+                    found = Some((nexts[i].path.clone(), nexts[i].at, to.names.first().cloned().unwrap_or_default()));
                     break 'hops;
                 }
             }
@@ -780,12 +790,12 @@ impl<'a> Flow<'a> {
             nexts.truncate(200);
             waits = nexts;
         }
-        self.known.insert(key, found);
+        self.known.insert(key, found.clone());
         found
     }
 
     /// `own_default`: the program's own handshake: the names say that it is a default and what of, and the code reads it.
-    fn own_default(&mut self, to: &At, readers: &[At]) -> bool {
+    fn own_default(&mut self, to: &At, readers: &[At]) -> Option<usize> {
         let names = || to.names.iter().chain(&to.keys);
         let all: Vec<String> = names().flat_map(|n| parts(n)).collect();
         let has = |set: &[&str]| all.iter().any(|w| set.contains(&w.as_str()));
@@ -797,9 +807,10 @@ impl<'a> Flow<'a> {
                     flat.contains("hostkey") || flat.contains("keyexchange")
                 }))
         {
-            return false;
+            return None;
         }
-        readers.iter().any(|r| self.takes_on(r)) && self.speaks_ssh()
+        let reader = readers.iter().position(|r| self.takes_on(r));
+        reader.filter(|_| self.speaks_ssh())
     }
 
     /// `takes_on`: whether the name is read there for its value, and not compared, printed or searched.
@@ -827,10 +838,10 @@ fn s<'r>(row: &'r Value, key: &str) -> &'r str {
 }
 
 /// `label`: make a use of each row that stands in a list handed on as a default; the algorithms it did so for.
-pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Path) -> BTreeSet<String> {
+pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Path) -> (BTreeSet<String>, Where) {
     let in_test = |p: &str| crate::claim::claim().in_test_code(p);
-    let mut out = BTreeSet::new();
-    let Some(rows) = evidence.get_mut("source_code").and_then(Value::as_array_mut) else { return out };
+    let (mut out, mut whose) = (BTreeSet::new(), Where::new());
+    let Some(rows) = evidence.get_mut("source_code").and_then(Value::as_array_mut) else { return (out, whose) };
     let mut paths: Vec<String> = files_read.iter().filter(|p| code(&suffix_lower(p)) && !in_test(p)).cloned().collect();
     paths.sort();
     let mut flow = Flow { root, texts: HashMap::new(), files: HashMap::new(), paths, known: HashMap::new(), holds: HashMap::new(), speaks: None };
@@ -839,7 +850,8 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
     for row in rows {
         let (path, family) = (s(row, "path").to_string(), s(row, "algorithm").to_string());
         let Some(line) = row.get("line").and_then(Value::as_u64).filter(|l| *l > 0) else { continue };
-        if s(row, "use") == "use" || matches!(s(row, "evidence_kind"), "comment" | "ban") || truthy(row, "banned") || s(row, "build_state") == "off"
+        let asked = s(row, "use") != "use"; // a constant of an operation: only what takes it
+        if !asked && s(row, "use_reason") != "constant_of_an_operation" || matches!(s(row, "evidence_kind"), "comment" | "ban") || truthy(row, "banned") || s(row, "build_state") == "off"
             || truthy(row, "in_test_code") || !code(&suffix_lower(&path)) || in_test(&path)
         {
             continue;
@@ -862,14 +874,18 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], root: &Pa
             let low = token.to_lowercase();
             if let Some(k) = kind(token)
                 && spelled(&family).iter().any(|w| low.contains(w))
-                && flow.arrives(&path, start + at, k)
+                && let Some((file, there, name)) = flow.arrives(&path, start + at, k)
             {
-                row["use"] = json!("use");
-                row["use_reason"] = json!(REASON);
-                out.insert(family);
+                if asked {
+                    row["use"] = json!("use");
+                    row["use_reason"] = json!(REASON);
+                    out.insert(family.clone());
+                }
+                let there = flow.file(&file).map_or(0, |f| f.line_of(there));
+                whose.insert((path, line as usize, family), (file, there, name));
                 break;
             }
         }
     }
-    out
+    (out, whose)
 }

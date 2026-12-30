@@ -127,6 +127,10 @@ def _kind(token: str) -> str:
 _HYBRID_KEYS = frozenset(k.replace("-", "").replace("_", "") for k in detectors.HYBRIDS)
 
 
+# A row, (path, line, algorithm) -> what takes its list: the file, the line from 0 and the name it is read through.
+Where = dict[tuple[str, int, str], tuple[str, int, str]]
+
+
 class _Value:
     """Where a value is on its way: its file, its place, the keys it stands under and the names it was given."""
 
@@ -484,8 +488,8 @@ class _Flow:
                 out.append(begins)
         return out
 
-    def arrives(self, path: str, at: int, kind: str) -> bool:
-        """Whether the list this place is in is handed to something that takes it."""
+    def arrives(self, path: str, at: int, kind: str) -> tuple[str, int, str] | None:
+        """What takes the list this place is in, or None: the file, the place there and the last name on the way."""
         f = self.file(path)
         around = f.string_at(at)
         begins = around[0] if around else at
@@ -495,15 +499,16 @@ class _Flow:
             return self.known[key]
         after = f.next_char(around[1] if around else at)
         if around and after == ":" and f.bare[opener:opener + 1] == "{":
-            return False                                                        # { 'curve25519-sha256': Curve }
+            return None                                                         # { 'curve25519-sha256': Curve }
         waits = [_Value(path, begins, (), ())]
         seen: set[tuple] = set()
-        found = False
+        found: tuple[str, int, str] | None = None
         for _ in range(_HOPS):
             nexts: list[_Value] = []
             for v in waits:
-                found, given = self.climb(v, kind)
-                if found:
+                taken, given = self.climb(v, kind)
+                if taken:
+                    found = v.path, v.at, (*v.names, "")[0]
                     break
                 for name, function, abroad, to in given:
                     if not name or set(_parts(name)) & _REFUSES or (to.path, name, function, to.within) in seen:
@@ -514,8 +519,8 @@ class _Flow:
                     for p in (to.path, *others):
                         places = [a for a in self.reads(p, name, function, to.keys) if not to.within or to.within[0] <= a < to.within[1]]
                         nexts += [_Value(p, place, to.keys, to.names) for place in places]
-                    if kind == "ssh" and nexts and self.own_default(to, nexts):
-                        found = True
+                    if kind == "ssh" and nexts and (reader := self.own_default(to, nexts)):
+                        found = reader.path, reader.at, (*to.names, "")[0]
                         break
                 if found:
                     break
@@ -525,13 +530,14 @@ class _Flow:
         self.known[key] = found
         return found
 
-    def own_default(self, to: _Value, readers: list[_Value]) -> bool:
+    def own_default(self, to: _Value, readers: list[_Value]) -> _Value | None:
         """The program's own handshake: the names say that it is a default and what of, and the code reads it."""
         said = {w for name in (*to.names, *to.keys) for w in _parts(name)}
         flat = {_flat(name) for name in (*to.names, *to.keys)}
         if said & _REFUSES or not said & _DEFAULT or not (said & _HANDSHAKE or any("hostkey" in n or "keyexchange" in n for n in flat)):
-            return False
-        return any(self.takes_on(r) for r in readers) and self.speaks_ssh()
+            return None
+        reader = next((r for r in readers if self.takes_on(r)), None)
+        return reader if reader and self.speaks_ssh() else None
 
     def takes_on(self, v: _Value) -> bool:
         """Whether the name is read there for its value, and not compared, printed or searched."""
@@ -548,13 +554,15 @@ class _Flow:
         return True
 
 
-def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> set[str]:
-    """Make a use of each row that stands in a list handed on as a default; the algorithms it did so for."""
+def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> tuple[set[str], Where]:
+    """Make a use of each row that stands in a list handed on as a default; the algorithms it did so for, and what takes each list."""
     flow = _Flow(files_read, lines_of)
     out: set[str] = set()
+    where: Where = {}
     for row in evidence.get("source_code") or ():
         path, line, family = str(row.get("path")), row.get("line"), str(row.get("algorithm") or "")
-        if row.get("use") == "use" or row.get("evidence_kind") in ("comment", "ban") or row.get("banned") or row.get("build_state") == "off" \
+        asked = row.get("use") != "use"                                          # a constant of an operation: only what takes it
+        if not asked and row.get("use_reason") != "constant_of_an_operation" or row.get("evidence_kind") in ("comment", "ban") or row.get("banned") or row.get("build_state") == "off" \
                 or row.get("in_test_code") or detectors.in_test_code(path) or not isinstance(line, int) or pathname.suffix(path).lower() not in _CODE:
             continue
         lines = lines_of(path)
@@ -566,11 +574,14 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str], line
         start, end = f.span(line - 1)
         for token, at in _tokens(f.code[start:end]):
             kind = _kind(token)
-            if kind and any(s in token.lower() for s in _SPELLED.get(family, ("",))) and flow.arrives(path, start + at, kind):
-                row["use"], row["use_reason"] = "use", REASON
-                out.add(family)
+            if kind and any(s in token.lower() for s in _SPELLED.get(family, ("",))) and (taken := flow.arrives(path, start + at, kind)):
+                if asked:
+                    row["use"], row["use_reason"] = "use", REASON
+                    out.add(family)
+                there = flow.file(taken[0])
+                where[path, line, family] = taken[0], there.line_of(taken[1]), taken[2]
                 break
-    return out
+    return out, where
 
 
 def is_ready_too(families: set[str], findings: list[dict[str, Any]], set_aside: set[str]) -> None:

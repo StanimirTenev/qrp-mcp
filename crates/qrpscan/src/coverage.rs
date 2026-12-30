@@ -453,10 +453,14 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
     crate::handed::label(&mut evidence, root);
     crate::inherited::label(&mut evidence, files_read, root);
     crate::agreed::label(&mut evidence, root);
-    let offered = crate::offers::label(&mut evidence, files_read, root); // W17: a list of defaults
+    let (mut offered, whose) = crate::offers::label(&mut evidence, files_read, root); // W17: a list of defaults
     // A family only imported, defined or passed on in a file: its consumer was not seen.
     crate::unseen::settle(&mut evidence, &mut doc["use_counts"], files_read, root);
     crate::narrowed::label(&mut evidence, &mut doc["use_counts"], root); // a helper, a table, a stored name: no use
+    crate::proven::label(&mut evidence, &mut doc["use_counts"], root, &whose); // W22: a public-key use is one whose operation was seen
+    let used: std::collections::BTreeSet<&str> =
+        evidence.get("source_code").and_then(Value::as_array).into_iter().flatten().filter(|r| r["use"] == "use").filter_map(|r| r["algorithm"].as_str()).collect();
+    offered.retain(|name| used.contains(name.as_str()));
     let mut set_aside = headline.set_aside.clone();
     if !offered.is_empty() {
         crate::unseen::count(&evidence, &mut doc["use_counts"]);

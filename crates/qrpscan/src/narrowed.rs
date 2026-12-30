@@ -12,8 +12,8 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 type Said = (&'static str, &'static str);
-/// Behind which row the use of its constant stands: the line, from 0, the constant's name and the line's text.
-type Move = (usize, String, String);
+/// Behind which row the use of its constant stands: the file, the line, from 0, the constant's name and the line's text.
+pub(crate) type Move = (String, usize, String, String);
 type Read<'a> = dyn Fn(&str) -> Option<Vec<String>> + Sync + 'a;
 
 const PUBLIC_KEY: [&str; 16] = ["RSA", "DSA", "ECDSA", "ECDH", "EC", "DH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448", "ML-KEM", "ML-DSA", "SLH-DSA", "Falcon", "FN-DSA"];
@@ -379,7 +379,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
         row["use"] = json!(said.0);
         row["use_reason"] = json!(said.1);
         if let Some(there) = there {
-            moves.push((category != "source_code", i, there));
+            moves.push((if category == "iac" { "iac" } else { "source_code" }, i, there));
         }
         if OF_A_LIBRARY.contains(&said.1) {
             of_library.push((category, i));
@@ -400,19 +400,21 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
 }
 
 /// The line that hands the constant to an operation is the use: its own row, or one more behind the constant's.
-fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(bool, usize, Move)>, others: &mut [(String, usize)]) {
-    for category in ["source_code", "iac"] {
+pub(crate) fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(&str, usize, Move)>, others: &mut [(String, usize)]) {
+    for category in ["source_code", "iac", "ssh_kex", "tls_groups", "embedded_keys"] {
         let Some(rows) = evidence.get_mut(category).and_then(Value::as_array_mut) else { continue };
         let mut more = 0;
-        for (_, i, (line, name, text)) in moves.iter().filter(|m| m.0 == (category == "iac")) {
+        for (_, i, (path, line, name, text)) in moves.iter().filter(|m| m.0 == category) {
             let mut new = rows[i + more].clone();
-            let same = |r: &Value| ["path", "algorithm"].iter().all(|k| r[*k] == new[*k]) && r["line"] == json!(line + 1) && !matches!(text_of(r, "evidence_kind"), "comment" | "ban");
+            let same = |r: &Value| r["path"] == json!(path) && r["algorithm"] == new["algorithm"] && r["line"] == json!(line + 1) && !matches!(text_of(r, "evidence_kind"), "comment" | "ban");
             let there: Vec<usize> = rows.iter().enumerate().filter(|(_, r)| same(r)).map(|(n, _)| n).collect();
             let row = match there.first() {
                 Some(_) if there.iter().any(|n| rows[*n]["use"] == "use") => continue,
                 Some(first) => &mut rows[*first],
                 None => {
-                    new.as_object_mut().unwrap().retain(|k, _| k != "operation" && !k.starts_with("certificate"));
+                    let other = new["path"] != json!(path);
+                    new.as_object_mut().unwrap().retain(|k, _| k != "operation" && !k.starts_with("certificate") && !(other && k.starts_with("owners")));
+                    new["path"] = json!(path);
                     new["line"] = json!(line + 1);
                     new["excerpt"] = json!(text);
                     let own = crate::post::role_and_operation(&new); // of its own line, not of the constant's
@@ -473,7 +475,7 @@ fn lower(evidence: &Map<String, Value>, read: &Read) -> Vec<(String, usize, Said
                 && let Some((there, name)) = kept::moved(p, row, line)
             {
                 let text = lines[there].trim().chars().take(200).collect();
-                out.push((category.clone(), *i, ("mention", "constant"), Some((there, name, text))));
+                out.push((category.clone(), *i, ("mention", "constant"), Some((path.to_string(), there, name, text))));
             } else if let Some(said) = said {
                 out.push((category.clone(), *i, said, None));
             }

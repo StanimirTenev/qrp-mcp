@@ -1091,7 +1091,7 @@ impl<'a> Places<'a> {
     }
 
     /// Where the statement around this position starts.
-    fn statement(&self, at: i64) -> i64 {
+    pub(crate) fn statement(&self, at: i64) -> i64 {
         let floor = self.opener(at) + 1;
         let by_line = matches!(self.ext(), ".py" | ".go" | ".kt" | ".kts" | ".scala" | ".swift") || ruby(self.ext()) || self.js();
         let mut i = at;
@@ -1297,7 +1297,7 @@ impl<'a> Places<'a> {
     }
 
     /// Whether the call only makes an object that holds a name or parameters.
-    fn names_only(&self, name: &str) -> bool {
+    pub(crate) fn names_only(&self, name: &str) -> bool {
         (cpp(self.ext()) || matches!(self.ext(), ".py" | ".cs" | ".kt" | ".kts")) && capital(name) && !upper(name)
             && words_of(name).last().is_some_and(|w| is_in(if cpp(self.ext()) { ONLY_NAMES_CPP } else { ONLY_NAMES }, w))
     }
@@ -2873,7 +2873,7 @@ fn runs_a_hash(low: &str, name: &str, tools: &[&str], script: bool) -> bool {
 }
 
 /// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
-fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
+pub(crate) fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
     // .NET types that only hold a key's numbers: made, but nothing is computed.
     let holds_numbers = |t: &str| t.ends_with("parameters") || t.ends_with("ecpoint");
     let mut holds = false;

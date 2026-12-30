@@ -357,14 +357,15 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any],
         _count(evidence, counts)
 
 
-def _to_its_use(evidence: dict[str, list[dict[str, Any]]], category: str, row: dict[str, Any], line: int, name: str, text: str) -> None:
+def _to_its_use(evidence: dict[str, list[dict[str, Any]]], category: str, row: dict[str, Any], line: int, name: str, text: str, path: str = "") -> None:
     """The line that hands the constant to an operation is the use: its own row, or one more behind the constant's."""
-    rows = evidence[category]
+    rows, path = evidence[category], path or row["path"]
     said = {"use": "use", "use_reason": "constant_of_an_operation"}
-    there = [r for r in rows if r.get("path") == row["path"] and r.get("line") == line + 1 and r.get("algorithm") == row["algorithm"]
+    there = [r for r in rows if r.get("path") == path and r.get("line") == line + 1 and r.get("algorithm") == row["algorithm"]
              and r.get("evidence_kind") not in ("comment", "ban")]
     if not there:
-        new = {**{k: v for k, v in row.items() if k != "operation" and not k.startswith("certificate")}, "line": line + 1, "excerpt": text, **said}
+        new = {**{k: v for k, v in row.items() if k != "operation" and not k.startswith("certificate") and (path == row["path"] or not k.startswith("owners"))},
+               "path": path, "line": line + 1, "excerpt": text, **said}
         own = {"role": remediation.role_of(new), "operation": remediation.operation_of(new)}        # of its own line, not of the constant's
         rows.insert(next(i for i, r in enumerate(rows) if r is row) + 1, {
             **new, "description": f"{row.get('description')}; read through the constant {name}", **{k: v for k, v in own.items() if v}})

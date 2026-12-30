@@ -1280,7 +1280,8 @@ fn open(findings: &[&CFinding], doubt: &BTreeSet<String>, set_aside: &BTreeSet<S
     if could == said {
         return Value::Null;
     }
-    json!({"could_read": could, "because": pq.iter().map(|f| doubted(f, places)).collect::<Vec<_>>()})
+    let count: usize = pq.iter().map(|f| places[*f]["not_established"].len()).sum();
+    json!({"could_read": could, "places": count, "because": pq.iter().map(|f| doubted(f, places)).collect::<Vec<_>>()})
 }
 
 /// `_settled`: the readiness of what is used and, where the families in doubt would change a value that names
@@ -1325,7 +1326,7 @@ pub fn summary(h: &Headline, mut set_aside: BTreeSet<String>, r: &ScanResult, bl
     let (mut counted, mut doubt) = by_use(&counted, everywhere);
     let open_everywhere = doubt.clone();
     let (mut readiness, mut would_read) = settled(&counted, &doubt, &set_aside, protected, "unknown");
-    let mut by_role = by_role(&counted, &doubt, (&h.roles, &h.roles_outside), by_name, &set_aside, protected, &named_only, &outside);
+    let mut by_role = by_role(&counted, &doubt, (&h.roles, &h.roles_outside), by_name, &set_aside, protected, &named_only, &outside, everywhere);
     // W17: test code decides only where nothing else does.
     let (mut places, mut test_code) = (everywhere, None);
     let (said, would) = settled(&outside.0, &outside.1, &set_aside, protected, "unknown");
@@ -1530,6 +1531,7 @@ fn by_role(
     protected: &BTreeSet<String>,
     named_only: &BTreeSet<String>,
     outside: &(Vec<&CFinding>, BTreeSet<String>),
+    places: &PlacesByUse,
 ) -> Value {
     let mut parts: BTreeMap<&str, Vec<&CFinding>> = [("key_establishment", vec![]), ("signature", vec![])].into_iter().collect();
     let mut undetermined = BTreeSet::new();
@@ -1575,6 +1577,27 @@ fn by_role(
         roles_outside.get(by_name.get(&f.raw_value).unwrap_or(&f.algorithm_family)).and_then(|seen| seen.get(part)).is_some_and(|n| *n > 0)
     };
     let the_rest_says = crate::headline::SAYS.contains(&settled(&outside.0, &outside.1, set_aside, protected, "unknown").0.as_str());
+    // `unsettled` (W22): the families of this role that only rows without proof name, and those whose role no row shows: what
+    // the role could read with them, how many places that is and where.
+    let unsettled = |said: &str, chosen: &[&CFinding], role: Option<&str>, open_here: &BTreeSet<String>| -> Option<Value> {
+        let here: BTreeSet<&String> = chosen.iter().map(|f| &f.raw_value).collect();
+        let maybe: Vec<&CFinding> = findings
+            .iter()
+            .copied()
+            .filter(|f| {
+                let family = &f.algorithm_family;
+                open_here.contains(family) && !set_aside.contains(family)
+                    && (here.contains(&f.raw_value) || role.is_some() && undetermined.contains(family) && classifier::kind_of(family).as_deref() == Some("public_key"))
+            })
+            .collect();
+        let sure = chosen.iter().copied().filter(|f| !open_here.contains(&f.algorithm_family));
+        let could = summarize(&sure.chain(maybe.iter().copied()).collect::<Vec<_>>(), set_aside, Some(protected)).pqc_readiness;
+        let named: BTreeSet<&String> = maybe.iter().map(|f| &f.algorithm_family).collect();
+        let count = |family: &str| places.get(family).and_then(|p| p.get("not_established")).map_or(0, |at| at.len());
+        let at: Vec<&String> = named.into_iter().filter(|f| count(f) > 0).collect();
+        (could != said && !at.is_empty())
+            .then(|| json!({"could_read": could, "places": at.iter().map(|f| count(f)).sum::<usize>(), "because": at.iter().map(|f| doubted(f, places)).collect::<Vec<_>>()}))
+    };
     let part = |chosen: &[&CFinding], role: Option<&str>| -> Value {
         let fams: BTreeSet<String> = chosen.iter().map(|f| f.algorithm_family.clone()).collect();
         let (mut said, mut would_read) = settled(chosen, doubt, set_aside, protected, "none_found");
@@ -1597,6 +1620,9 @@ fn by_role(
         }
         if let Some(why) = only_tests {
             out["because"] = json!([why]);
+        }
+        if let Some(still) = unsettled(&said, chosen, role, &open_here) {
+            out["readiness_open"] = still;
         }
         out
     };

@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import (agreed, handed, headline, inherited, narrowed, notuse, offers, pathname, rust_tests,
+from . import (agreed, handed, headline, inherited, narrowed, notuse, offers, pathname, proven, rust_tests,
                tlsservers, unseen)
 
 
@@ -511,9 +511,11 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     handed.label(result["evidence"], lines_of)
     inherited.label(result["evidence"], result.get("files_read") or [], lines_of)
     agreed.label(result["evidence"], lines_of)
-    offered = offers.label(result["evidence"], result.get("files_read") or [], lines_of)      # W17: a list of defaults
+    offered, where = offers.label(result["evidence"], result.get("files_read") or [], lines_of)      # W17: a list of defaults
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
     narrowed.label(result["evidence"], result["use_counts"], lines_of)      # a helper, a table, a stored name: no use
+    proven.label(result["evidence"], result["use_counts"], lines_of, where) # W22: a public-key use is one whose operation was seen
+    offered &= {str(r.get("algorithm")) for r in result["evidence"].get("source_code") or () if r.get("use") == "use"}
     if offered:
         unseen._count(result["evidence"], result["use_counts"])
         offers.is_ready_too({family_of_name for name, family_of_name in (
@@ -1605,7 +1607,7 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
     summary.by_role = _by_role(counted, doubt, roles, detected_by_name, set_aside, protected,
                                {f.algorithm_family for f in counted
                                 if detected_by_name.get(f.raw_value) in by_name_only},
-                               outside, roles_outside)
+                               outside, roles_outside, places)
     summary.pqc_readiness, would_read = _settled(counted, doubt, set_aside, protected)
     said, would = _settled(*outside, set_aside, protected)
     if said in headline.SAYS:                                   # W17: test code decides only where nothing else does
@@ -1739,7 +1741,8 @@ def _open(findings: list[Any], doubt: set[str], set_aside: set[str], protected: 
     could = summarize([f for f in findings if f.algorithm_family not in doubt - post_quantum],
                       set_aside, protected).pqc_readiness if post_quantum else said
     return None if could == said else {
-        "could_read": could, "because": [_doubted(family, places) for family in sorted(post_quantum)]}
+        "could_read": could, "places": sum(len(places[family]["not_established"]) for family in post_quantum),
+        "because": [_doubted(family, places) for family in sorted(post_quantum)]}
 
 
 def _doubted(family: str, places: dict[str, dict[str, list[str]]]) -> str:
@@ -1752,7 +1755,8 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
              detected_by_name: dict[str, str], set_aside: set[str],
              protected: set[str], named_only: set[str] = frozenset(),
              outside: tuple[list[Any], set[str]] | None = None,
-             roles_outside: dict[str, dict[str, int]] | None = None) -> dict[str, Any]:
+             roles_outside: dict[str, dict[str, int]] | None = None,
+             places: dict[str, dict[str, list[str]]] | None = None) -> dict[str, Any]:
     """Readiness for key establishment and for signatures apart (ZA-OPRAVYANE row 100: nginx
     with X25519MLKEM768 and an ECDSA certificate read only `hybrid_partial`, which says
     nothing about which half is post-quantum).
@@ -1794,6 +1798,21 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
             return True
         return bool((roles_outside.get(detected_by_name.get(f.raw_value, f.algorithm_family)) or {}).get(part))
 
+    def unsettled(said: str, chosen: list[Any], part: str | None, open_here: set[str]) -> dict[str, Any] | None:
+        """W22: the families of this role that only rows without proof name, and those whose role no row shows: what the role
+        could read with them, how many places that is and where."""
+        maybe = [f for f in findings if f.algorithm_family in open_here - set_aside and (
+            f in chosen or part is not None and f.algorithm_family in undetermined and kinds.get(f.algorithm_family) == "public_key")]
+        if not maybe or places is None:
+            return None
+        named = {f.algorithm_family for f in maybe}
+        sure = [f for f in chosen if f.algorithm_family not in open_here]
+        could = summarize([*sure, *maybe], set_aside, protected).pqc_readiness
+        at = sorted(family for family in named if (places.get(family) or {}).get("not_established"))
+        return None if could == said or not at else {
+            "could_read": could, "places": sum(len(places[family]["not_established"]) for family in at),
+            "because": [_doubted(family, places) for family in at]}
+
     the_rest_says = outside is not None and _settled(*outside, set_aside, protected)[0] in headline.SAYS
 
     def told(chosen: list[Any], part: str | None = None) -> dict[str, Any]:
@@ -1810,7 +1829,8 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
         here = {f.algorithm_family for f in chosen}
         return {"families": sorted(here), "pqc_readiness": "not_established" if would_read or only_tests else said,
                 **({"use_not_established": sorted(here & open_here)} if here & open_here else {}),
-                **({"in_doubt": True} if would_read else {}), **({"because": only_tests} if only_tests else {})}
+                **({"in_doubt": True} if would_read else {}), **({"because": only_tests} if only_tests else {}),
+                **({"readiness_open": still} if (still := unsettled(said, chosen, part, open_here)) else {})}
 
     out: dict[str, Any] = {part: told(chosen, part) for part, chosen in parts.items()}
     if vrf:
