@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 ROOTS = json.loads((Path(__file__).with_name("data") / "operation_roots.json").read_text(encoding="utf-8"))
 _LANG = {".c": "c", ".h": "c", ".cc": "c", ".cpp": "c", ".cxx": "c", ".hpp": "c", ".hh": "c", ".inc": "c",
@@ -421,6 +421,15 @@ def _writes(code: str) -> bool:
     return "memcpy" in code or "memset" in code or "memmove" in code
 
 
+class _Read(NamedTuple):
+    """What one body says itself: whether it calls an operation of a library, computes on numbers, or leaves something open;
+    and the functions of the tree it calls, which are asked next."""
+    operates: bool
+    own: bool = False
+    unsettled: bool = False
+    asks: list[tuple[list[str], str]] = []
+
+
 class Tree:
     """The functions of the files that were read. `verb` says what a name's words mean (`notuse._verb`)."""
 
@@ -432,6 +441,7 @@ class Tree:
         self.mixed: set[tuple[str, str, str, str, int]] = set()
         self.imports: dict[str, Any] = {}
         self.kept: dict[str, str] = {}
+        self.read: dict[tuple[str, int, str, bool], _Read | None] = {}
         self.python: list[str] | None = None
 
     def text(self, path: str) -> str:
@@ -661,10 +671,9 @@ class Tree:
             return self.said[key]
         said = set()
         for where, at, macro in (here or found)[:_MOST]:
-            code = code_of(self.text(where), at, lang, macro)
-            if code is not None:
-                given = "" if macro else self.text(where)[at:at + 600].split("{")[0]
-                said.add(self._reads(code, where, lang, deep, given))
+            read = self._read(where, at, lang, macro)
+            if read is not None:
+                said.add(self._reads(read, where, lang, deep))
         # One library's build of it operates and another's cannot be followed: no two disagree. One that does nothing does.
         answer = "open" if not said or "idle" in said and len(said) > 1 or len(here or found) > _MOST else \
             next(s for s in ("use", "own", "open", "idle") if s in said)
@@ -680,7 +689,16 @@ class Tree:
         return (verb == "use" or not verb and lang != "c" and _computes_by_name(parts[-1])) and self.known(parts, path, lang) \
             and (lang != "c" or not self.defined(lang, parts[-1]))
 
-    def _reads(self, code: str, path: str, lang: str, deep: int, given: str) -> str:
+    def _read(self, where: str, at: int, lang: str, macro: bool) -> _Read | None:
+        """What one body says itself, before the functions it calls are asked: read once, whatever the depth."""
+        key = where, at, lang, macro
+        if key not in self.read:
+            text = self.text(where)
+            code = code_of(text, at, lang, macro)
+            self.read[key] = None if code is None else self._itself(code, where, lang, "" if macro else text[at:at + 600].split("{")[0])
+        return self.read[key]
+
+    def _itself(self, code: str, path: str, lang: str, given: str) -> _Read:
         made, unsettled = calls(code)
         unsettled |= lang in ("js", "kt", "py") and "$" in code
         if not made:
@@ -690,11 +708,11 @@ class Tree:
         own = computes(code, lang)
         settled = 0
         for parts in made:
-            verb = self.verb(parts, lang)
-            if self._operates(parts, verb, path, lang):
-                return "use"
+            if self._operates(parts, self.verb(parts, lang), path, lang):
+                return _Read(True)
             if any(p in parts[-1].replace("_", "").lower() for p in _POWERS):
                 own = True
+        asks: list[tuple[list[str], str]] = []
         for parts in made:
             verb = self.verb(parts, lang)
             if verb in ("log", "free", "compare") or self.harmless(parts, path, lang):
@@ -704,9 +722,21 @@ class Tree:
                 # ctx->compress(...), gen(...): a pointer, a method of another class, a function that was given
                 unsettled |= verb == "use" or len(parts) > 1 or lang != "c" or parts[0] in _NAMED.findall(given)
                 continue
+            asks.append((parts, verb))
+        if lang in ("js", "py", "kt") and not settled and not _compares(code):
+            unsettled = True                                            # raise NotImplementedError(): others say what it does
+        if lang != "c" and _BUILDS.search(code):
+            unsettled = True                                            # return &rsaKeyGen{bits}: what it makes operates later
+        return _Read(False, own, unsettled or _writes(code) or not made and not _compares(code), asks)
+
+    def _reads(self, read: _Read, path: str, lang: str, deep: int) -> str:
+        if read.operates:
+            return "use"
+        own, unsettled = read.own, read.unsettled
+        for parts, verb in read.asks:
             if not deep:
                 unsettled = True
-                continue
+                break
             said = self.body(parts, path, lang, deep - 1)
             method = len(parts) > 1 and lang != "rs"
             if said == "use" and (verb == "use" or not method):
@@ -715,11 +745,7 @@ class Tree:
                 own = True
             elif said != "idle":
                 unsettled = True
-        if lang in ("js", "py", "kt") and not settled and not _compares(code):
-            unsettled = True                                            # raise NotImplementedError(): others say what it does
-        if lang != "c" and _BUILDS.search(code):
-            unsettled = True                                            # return &rsaKeyGen{bits}: what it makes operates later
-        return "own" if own else "open" if unsettled or _writes(code) or not made and not _compares(code) else "idle"
+        return "own" if own else "open" if unsettled else "idle"
 
 
 def _minified(text: str, at: int) -> bool:

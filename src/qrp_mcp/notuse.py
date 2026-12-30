@@ -2459,15 +2459,16 @@ def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
 
 
 def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
-          lines_of: Callable[[str], list[str] | None]) -> dict[str, Any]:
-    """Set `use` and `use_reason` on every located row, and give the counts."""
+          lines_of: Callable[[str], list[str] | None], tree: Tree | None = None) -> dict[str, Any]:
+    """Set `use` and `use_reason` on every located row, and give the counts. `tree` is `functions_of` the same files,
+    where the caller has more than one section to label."""
     by_file: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for category, items in evidence.items():
         for row in items:
             if isinstance(row, dict) and "path" in row:
                 by_file.setdefault(row["path"], []).append((category, row))
     places: dict[str, _Places | None] = {}
-    tree = Tree(files_read, lambda path: _text(lines_of(path)), _verb)
+    tree = tree or functions_of(files_read, lines_of)
     waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
         lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and (r["how"] != "call" or r.get("defined_here"))
@@ -2506,9 +2507,15 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
             "reasons": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
 
 
-def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> None:
+def functions_of(files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> Tree:
+    """The functions of the tree, whose bodies the labels read."""
+    return Tree(files_read, lambda path: _text(lines_of(path)), _verb)
+
+
+def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Callable[[str], list[str] | None],
+                    tree: Tree | None = None) -> None:
     """The same label on the rows of the hash and cipher section, after they are made; the counts beside them."""
-    section["use_counts"] = label({"symmetric": section["places"]}, files_read, lines_of)
+    section["use_counts"] = label({"symmetric": section["places"]}, files_read, lines_of, tree)
 
 
 def settle_by_symmetric(result: dict[str, Any]) -> None:
