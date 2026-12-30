@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import agreed, handed, inherited, notuse, offers, pathname, rust_tests, tlsservers, unseen
+from . import agreed, handed, headline, inherited, notuse, offers, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -518,9 +518,13 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
                  if f.raw_value in detected_by_name}
     places = _places_by_use(result["evidence"], family_of)
     _count_uses(result, places)
+    # W17: what the tree says without its test code, asked first.
+    rest = _places_by_use(headline.rest(result["evidence"]), family_of)
     result["summary"] = _summary(scan_result, response.findings, places, roles, detected_by_name, notes,
                                  set_aside, protected, by_name_only, verified_later,
-                                 coverage_block).model_dump()
+                                 coverage_block, rest).model_dump()
+    if result["summary"].get("test_code_set_aside") is None:
+        result["summary"].pop("test_code_set_aside", None)
     _profile_parameter_sets(result, profile)
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
@@ -588,7 +592,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     samples = {t["path"] for t in (scan_result.get("templates") or {}).get("files", ())}
     if samples:
         result["files_read"] = [p for p in files_read if p not in samples]
-    _library_default_key_exchange(result, repo_path)
+    _library_default_key_exchange(result, repo_path, lines_of)
     if because := agreed.say(result, result["files_read"], lines_of):
         _not_established(result["summary"], because)
     _authentication_not_read(result, repo_path)
@@ -925,7 +929,8 @@ LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART = (
     "not resolve it. The groups found are those of other servers.")
 
 
-def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
+def _library_default_key_exchange(result: dict[str, Any], root: Path,
+                                  lines_of: Callable[[str], list[str] | None] = lambda rel: None) -> None:
     """Asked of each server (row 1058, tlsservers.py): while one has no group set, the key exchange
     of the tree is not established, and the summary names that server."""
     tls = result.get("tls_termination")
@@ -978,6 +983,11 @@ def _library_default_key_exchange(result: dict[str, Any], root: Path) -> None:
             + (f" and {len(named) - 10} more" if len(named) > 10 else "")
             + ": TLS is configured and no key exchange is set for it in the files read: the TLS "
               "library's default applies and is not resolved (tls_termination.key_exchange)"]
+        if role["pqc_readiness"] == "hybrid_partial" and summary["pqc_readiness"] == "hybrid_partial" \
+                and not headline.holds_back(open_at, result["evidence"], lines_of):
+            if not all(detectors.in_test_code(x["path"]) for x in open_at):
+                summary["tls_question_open"] = {"because": because}
+            return
         role["because"] = [*(role.get("because", []) if doubted else []), *because]
     elif settled:
         return
@@ -1561,8 +1571,8 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
              roles: dict[str, dict[str, int]], detected_by_name: dict[str, str],
              notes: dict[str, dict[str, Any]], set_aside: set[str], protected: set[str],
              by_name_only: set[str], verified_later: set[str],
-             coverage_block: dict[str, Any]) -> Any:
-    """The summary, after every row has its `use`: `places` is `_places_by_use`."""
+             coverage_block: dict[str, Any], rest: dict[str, dict[str, list[str]]] | None = None) -> Any:
+    """The summary, after every row has its `use`: `places` is `_places_by_use`, `rest` the same without test code."""
     # Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary, by_role and the reason the
     # headline is withheld are counted from the findings the result lists -- the same list as
     # total_findings. A classical family named only by identifiers (row 799: DSA in
@@ -1577,13 +1587,25 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
     not_weak = {f.algorithm_family for f in counted
                 if detected_by_name.get(f.raw_value) in verified_later}
     summary = summarize(counted, set_aside, protected, not_weak)
+    everywhere, rest = places, places if rest is None else rest
+    outside = _outside_tests(counted, places, rest)
     # Task F (0.63.0): the counts above are of the findings listed; the readiness is of what is used.
     # A family named only in mentions says nothing of it, one whose use no row settles is a doubt.
     counted, doubt = _by_use(counted, places)
-    summary.pqc_readiness, would_read = _settled(counted, doubt, set_aside, protected)
+    open_everywhere = doubt
     summary.by_role = _by_role(counted, doubt, roles, detected_by_name, set_aside, protected,
                                {f.algorithm_family for f in counted
-                                if detected_by_name.get(f.raw_value) in by_name_only})
+                                if detected_by_name.get(f.raw_value) in by_name_only},
+                               outside, _read_roles(scan_result, tests=False))
+    summary.pqc_readiness, would_read = _settled(counted, doubt, set_aside, protected)
+    said, would = _settled(*outside, set_aside, protected)
+    if said in headline.SAYS:                                   # W17: test code decides only where nothing else does
+        if summary.pqc_readiness != said:
+            summary.test_code_set_aside = {"would_read": summary.pqc_readiness, "families": sorted(
+                {f.algorithm_family for f in counted if f.algorithm_family not in doubt} - {
+                    f.algorithm_family for f in outside[0] if f.algorithm_family not in outside[1]})}
+        summary.pqc_readiness, would_read, places = said, would, rest
+        counted, doubt = outside
     fallbacks = {family: note["fallback_beside_hybrid"] for family, note in sorted(notes.items())
                  if note.get("fallback_beside_hybrid")}
     if fallbacks:
@@ -1619,7 +1641,8 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
     for part in summary.by_role.values():
         if isinstance(part, dict) and part.pop("in_doubt", False):
             part["because"] = [*part.get("because", []),
-                               *(_doubted(family, places) for family in part["use_not_established"])]
+                               *(_doubted(family, everywhere if family in open_everywhere else rest)
+                                 for family in part["use_not_established"])]
     # ZA-OPRAVYANE row 63: evidence.protocols said TLSv1.0 was enabled; the summary did not.
     summary.deprecated_protocols = sorted({
         p["version"] for p in scan_result["protocol_findings"]
@@ -1678,6 +1701,12 @@ def _by_use(findings: list[Any], places: dict[str, dict[str, list[str]]]) -> tup
     return counted, doubt
 
 
+def _outside_tests(findings: list[Any], places: dict[str, dict[str, list[str]]],
+                   rest: dict[str, dict[str, list[str]]]) -> tuple[list[Any], set[str]]:
+    """`_by_use` of the tree without its test code: a family that only test code names is not in it."""
+    return _by_use([f for f in findings if f.algorithm_family in rest or f.algorithm_family not in places], rest)
+
+
 # Values that name something found in use: a doubt beside them takes nothing away.
 _DECIDED = ("classical_only", "hybrid_partial", "hybrid_pre_standard", "broken_pqc_present")
 
@@ -1712,7 +1741,9 @@ def _doubted(family: str, places: dict[str, dict[str, list[str]]]) -> str:
 
 def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, int]],
              detected_by_name: dict[str, str], set_aside: set[str],
-             protected: set[str], named_only: set[str] = frozenset()) -> dict[str, Any]:
+             protected: set[str], named_only: set[str] = frozenset(),
+             outside: tuple[list[Any], set[str]] | None = None,
+             roles_outside: dict[str, dict[str, int]] | None = None) -> dict[str, Any]:
     """Readiness for key establishment and for signatures apart (ZA-OPRAVYANE row 100: nginx
     with X25519MLKEM768 and an ECDSA certificate read only `hybrid_partial`, which says
     nothing about which half is post-quantum).
@@ -1720,8 +1751,8 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
     A family's role is the classifier's own `kind`. RSA and EC have none of their own; they
     go where the lines read for them showed a role (`_read_roles`), to both where both, and
     are named under `role_not_determined` where any line's role could not be read. The
-    readiness of each part is `summarize` over that part's findings only; `none_found` where
-    the part has none. `use_not_established` names its families in `doubt`."""
+    readiness of each part is `summarize` over that part's findings only, those `outside` test code
+    first; `none_found` where the part has none. `use_not_established` names its families in `doubt`."""
     kinds = {a["family"]: a["kind"] for a in known_algorithms()}
     parts: dict[str, list[Any]] = {"key_establishment": [], "signature": []}
     undetermined: set[str] = set()
@@ -1749,14 +1780,26 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
             if seen.get("undetermined") or not (seen.get("key_establishment")
                                                 or seen.get("signature")):
                 undetermined.add(f.algorithm_family)
-    def told(chosen: list[Any]) -> dict[str, Any]:
+    def of_the_rest(f: Any, part: str | None) -> bool:
+        if kinds.get(f.algorithm_family) != "public_key" or part is None or roles_outside is None:
+            return True
+        return bool((roles_outside.get(detected_by_name.get(f.raw_value, f.algorithm_family)) or {}).get(part))
+
+    def told(chosen: list[Any], part: str | None = None) -> dict[str, Any]:
         said, would_read = _settled(chosen, doubt, set_aside, protected, "none_found")
+        open_here = doubt
+        if outside is not None:
+            held = {f.algorithm_family for f in outside[0]}
+            first = _settled([f for f in chosen if f.algorithm_family in held and of_the_rest(f, part)], outside[1],
+                             set_aside, protected, "none_found")
+            if first[0] in headline.SAYS or first[1]:           # a doubt outside the tests stays one
+                said, would_read, open_here = *first, doubt | outside[1]
         here = {f.algorithm_family for f in chosen}
         return {"families": sorted(here), "pqc_readiness": "not_established" if would_read else said,
-                **({"use_not_established": sorted(here & doubt)} if here & doubt else {}),
+                **({"use_not_established": sorted(here & open_here)} if here & open_here else {}),
                 **({"in_doubt": True} if would_read else {})}
 
-    out: dict[str, Any] = {part: told(chosen) for part, chosen in parts.items()}
+    out: dict[str, Any] = {part: told(chosen, part) for part, chosen in parts.items()}
     if vrf:
         out["vrf"] = told(vrf)
     if proof:
@@ -2084,11 +2127,12 @@ def _what_the_evidence_adds(scan_result: dict[str, Any], findings: list[Any],
     return notes, set_aside, protected
 
 
-def _read_roles(scan_result: dict[str, Any]) -> dict[str, dict[str, int]]:
+def _read_roles(scan_result: dict[str, Any], tests: bool = True) -> dict[str, dict[str, int]]:
     """Mark each RSA and EC occurrence with the role its line shows, and count them per
     family. Read here, before any level masks the line, so masking never changes a role.
     Comments carry a role but are not counted: what a comment says is not what the code does.
-    Nor are identifier rows: a name is too weak to set a role (rel3-rules)."""
+    Nor are identifier rows: a name is too weak to set a role (rel3-rules). Without `tests`, the
+    rows outside test code are counted."""
     counts: dict[str, dict[str, int]] = {}
     # Row 692: the classical half of a hybrid named on its own line (strongSwan
     # `ecp521-ke1_mlkem768`, whose row is EC) is read for its role -- key establishment -- but
@@ -2114,7 +2158,7 @@ def _read_roles(scan_result: dict[str, Any]) -> dict[str, dict[str, int]]:
             item["role"] = role
             if item.get("algorithm") in halves.get((item.get("path"), item.get("line")), ()):
                 continue
-            if item.get("evidence_kind") not in ("comment", "identifier"):
+            if item.get("evidence_kind") not in ("comment", "identifier") and (tests or not headline.is_test(item)):
                 fam = counts.setdefault(item["algorithm"], {
                     "signature": 0, "key_establishment": 0, "undetermined": 0})
                 fam[role] += 1

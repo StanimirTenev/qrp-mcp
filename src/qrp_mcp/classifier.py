@@ -723,6 +723,9 @@ class FingerprintSummary(_Model):
     # Beside a value that names something in use: what it could read if the post-quantum families whose use no row
     # settles were used, and their places (task F). None where nothing is open.
     readiness_open: dict[str, Any] | None = None
+    # What the readiness would have read with the test code, and the families only that code uses (W17). Left out of
+    # the result where the two agree.
+    test_code_set_aside: dict[str, Any] | None = None
     # Deprecated protocol versions enabled somewhere in the tree. Not in weak_count, which
     # counts keys and algorithms; until 0.34.0 nothing in the summary carried them.
     deprecated_protocols: list[str] = field(default_factory=list)
