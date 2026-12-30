@@ -98,4 +98,7 @@ def test_the_page_says_what_stands_beside_the_headline(tmp_path):
     page = whatfirst.build(_scan(tmp_path / "b", {
         "a.py": cases.SIGNS, "b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n", "tests/test_k.py": cases.KEM}))
     assert "1 call(s) agree on a key or unwrap one" in page and "openssl_pkey_derive at `b.php:2`" in page
+    assert "with the test code it would read" not in page  # the tests alone change nothing here
+    named = cases.MORE["head_kem_used_by_a_test_named_in_code"][0]
+    page = whatfirst.build(_scan(tmp_path / "c", named))
     assert "with the test code it would read `hybrid_partial` (ML-KEM)" in page

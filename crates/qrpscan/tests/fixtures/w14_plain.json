@@ -954,8 +954,8 @@
     "X25519",
     null,
     null,
-    "not_established",
-    "table"
+    "use",
+    "offered"
    ],
    [
     3,
@@ -2620,16 +2620,16 @@
     "X25519",
     null,
     null,
-    "not_established",
-    "table"
+    "use",
+    "offered"
    ],
    [
     3,
     "ML-KEM",
     null,
     null,
-    "not_established",
-    "table"
+    "use",
+    "offered"
    ],
    [
     4,
@@ -2654,16 +2654,16 @@
     "X25519",
     null,
     null,
-    "not_established",
-    "table"
+    "use",
+    "offered"
    ],
    [
     3,
     "ML-KEM",
     null,
     null,
-    "not_established",
-    "table"
+    "use",
+    "offered"
    ],
    [
     6,
@@ -2776,16 +2776,16 @@
     "X25519",
     null,
     null,
-    "mention",
-    "declaration"
+    "use",
+    "offered"
    ],
    [
     2,
     "ML-KEM",
     null,
     null,
-    "mention",
-    "declaration"
+    "use",
+    "offered"
    ],
    [
     4,

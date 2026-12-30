@@ -1567,7 +1567,7 @@ fn by_role(
         if crate::headline::SAYS.contains(&first.0.as_str()) || first.1.is_some() && said != "classical_only" {
             (said, would_read) = first; // a doubt outside the tests stays one
             open_here.extend(outside.1.iter().cloned());
-        } else if the_rest_says && !chosen.is_empty() && first.0 != said && !matches!(said.as_str(), "classical_only" | "none_found" | "unknown") {
+        } else if the_rest_says && !chosen.is_empty() && first.0 == "none_found" && !matches!(said.as_str(), "classical_only" | "none_found" | "unknown") {
             only_tests = Some(crate::headline::only_tests(chosen.iter().map(|f| &f.algorithm_family)));
         }
         let unsure: Vec<&String> = fams.intersection(&open_here).collect();
