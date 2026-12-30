@@ -1,6 +1,6 @@
 """A call that agrees on a key, or unwraps one, says what a tree does with keys, whatever says which algorithm.
 
-Two readings. `label`: a call whose own name says ECDH, X25519, X448 or DH and that it agrees (`pair.ecdh_multiply(point)`,
+Two readings. `label`: a call whose own name says ECDH, X25519, X448 or DH and that it agrees (`mine.ecdh_agree(point)`,
 `ecdh(secret, public)`, `p256_ecdh(their, mine, out)`) is a use of it, not a function nobody knows. `say`: a call of a
 library's documentation that takes a key and not an algorithm (CALLS) settles the role and not the family. Where the key
 establishment of the tree read `none_found` or `not_established`, the part names those calls in `decided_by_the_key`, and
@@ -45,7 +45,7 @@ check verify validate name dump export import load read write add register selec
 
 
 def _agrees(name: str, family: str) -> bool:
-    """Whether the name of a call says that it agrees on a key: `ecdh`, `ecdh_multiply`, `ps256_ecdh`, `computeECDHSecret`."""
+    """Whether the name of a call says that it agrees on a key: `ecdh`, `ecdh_agree`, `p384_ecdh`, `computeECDHSecret`."""
     parts = [p for p in _parts(name) if p]
     at = next((i for i, p in enumerate(parts) if p in _FAMILIES[family]), -1)
     if at < 0 or name[:1].isupper() and name == name.upper() or set(parts) & _ASKS:
