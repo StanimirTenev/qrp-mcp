@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "qrp-mcp"
 version = "0.62.0"
-description = "Find quantum-vulnerable cryptography (RSA, ECDSA, DH) in code: offline cryptographic inventory, CBOM"
+description = "Open-source CBOM scanner for source code: finds quantum-vulnerable RSA, ECDSA and DH, offline"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"

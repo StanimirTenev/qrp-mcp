@@ -13,6 +13,10 @@ qrpscan scan <tree> [--out FILE]   # the scan result as JSON
 qrpscan cbom <tree> [--out FILE]   # a CycloneDX 1.6 CBOM; --subject-type and --subject-identifier as in qrp-mcp cbom
 ```
 
+`qrpscan.exe` is the same program built for Windows. Both commands also take `--level
+full|masked|trimmed` and `--no-symmetric`. Any other option is an error (exit 2): the gates
+(`--fail-on`, `--mandate`), profiles, baselines, SARIF and `closure` are qrp-mcp's.
+
 As a library: `qrpscan::scan::scan_repo(path)` and `qrpscan::coverage::document(...)`.
 
 ## The rule tables

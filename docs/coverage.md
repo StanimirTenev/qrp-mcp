@@ -91,6 +91,22 @@ files with no extension, .rst and .txt — being 73.09% of them) are listed with
 The published measurement, with the raw artefacts:
 [quantumreadiness.eu/evidence/scan-coverage](https://quantumreadiness.eu/evidence/scan-coverage/)
 
+### A dated example
+
+What it says about [certbot](https://github.com/certbot/certbot) at `56ee049`, trimmed from
+`qrp-mcp scan` (qrp-mcp 0.51.0): what it found, by role, and the files it did not read, with the
+reason.
+
+```json
+"verdict": "This scan read 850 of 1250 files (68.0%); the remaining 400 (3 of 20, by extension — files with no extension, .rst and .txt — being 76.14% of them) are listed with a reason each.",
+"summary": {"pqc_readiness": "hybrid_partial", "by_role": {
+  "key_establishment": {"families": ["DH", "ECDH", "ML-KEM", "X25519", "X448"], "pqc_readiness": "hybrid_partial"},
+  "signature": {"families": ["DSA", "EC", "ECDSA", "Ed25519", "Ed448", "ML-DSA", "RSA"], "pqc_readiness": "hybrid_partial"}}},
+"coverage": {"not_examined": [
+  {"reason": "type_not_claimed", "count": 352, "by_extension": {"(no extension)": 147, ".rst": 97, ".txt": 24, "...": "..."}},
+  {"reason": "symlink_not_followed", "count": 48, "...": "..."}]}
+```
+
 ## Directories excluded before counting, named (from 0.45.0)
 
 `scope.files_excluded_before_counting` counted the files the directory exclusions (`dist`,

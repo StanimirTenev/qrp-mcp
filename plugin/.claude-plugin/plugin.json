@@ -1,6 +1,6 @@
 {
   "name": "qrp",
-  "description": "Offline post-quantum scanner for code: CycloneDX CBOM, RNG calls next to keys, what it did not read",
+  "description": "Open-source CBOM scanner for source code: finds quantum-vulnerable RSA, ECDSA and DH, offline",
   "icon": "./icon.png",
   "version": "0.62.0",
   "author": {

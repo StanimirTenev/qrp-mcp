@@ -411,15 +411,15 @@ DOCUMENT_LIMITS = (
     "blocks scripts can serve an error page, which reads as changed.")
 
 
-# Row 527: four of the documents date symmetric or hash algorithms, which a scan does not read
-# (out of scope by design, row 525), so it cannot count AES or SHA sizes against them. Their words,
+# Row 527: four of the documents date symmetric or hash algorithms, which the gate does
+# not judge (row 525; from 0.63.0 the scan lists them in `symmetric`, not always with a size). Their words,
 # as the copies read for qrp-kachestvo/obhvat-razuznavane/01-grover-simetrichno.md give them
 # (checked again on 17.11.2026 against srokove-v-skenera/raw/src and razuznavane/profili/src).
 # The other documents date public-key cryptography only.
 SYMMETRIC_NOT_READ = (
-    "this document also dates symmetric or hash algorithms (document_says), and the scan does "
-    "not read symmetric ciphers, hashes, MACs or their sizes: whether the code meets those "
-    "clauses is not established, whatever the gate says of the public-key occurrences")
+    "this document also dates symmetric or hash algorithms (document_says), and the gate does "
+    "not judge the ciphers, hashes and MACs the scan lists in `symmetric`: whether the code meets "
+    "those clauses is not established, whatever the gate says of the public-key occurrences")
 SYMMETRIC: dict[str, dict[str, Any]] = {
     "cnsa-2.0": {
         "dates": "AES-128 and AES-192, SHA-256: not compliant now (unchanged from CNSA 1.0)",
