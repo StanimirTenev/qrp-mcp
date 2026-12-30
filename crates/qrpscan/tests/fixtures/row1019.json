@@ -2504,6 +2504,15 @@
       "ECDSA",
       "Ed25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 4,
+      "because": [
+       "EC is named at a.ts:2, and no row settles that it is used",
+       "ECDSA is named at a.ts:2, and no row settles that it is used",
+       "Ed25519 is named at a.ts:1 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.ts:2, and no row settles that it is used",
       "ECDSA is named at a.ts:2, and no row settles that it is used",
@@ -2840,6 +2849,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 2,
+      "because": [
+       "RSA is named at a.py:1 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.py:1 and 1 more, and no row settles that it is used"
      ]
@@ -3014,6 +3030,14 @@
       "EC",
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 2,
+      "because": [
+       "EC is named at a.go:2, and no row settles that it is used",
+       "ECDSA is named at a.go:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.go:2, and no row settles that it is used",
       "ECDSA is named at a.go:2, and no row settles that it is used"
@@ -3321,6 +3345,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "jwt.decode",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -3368,6 +3393,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.py:2, and no row settles that it is used"
      ]
@@ -3499,6 +3531,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.py:2, and no row settles that it is used"
      ]
@@ -3631,6 +3670,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.py:1, and no row settles that it is used"
      ]
@@ -3765,6 +3811,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.py:1, and no row settles that it is used"
      ]
@@ -3894,6 +3947,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.py:1, and no row settles that it is used"
      ]
@@ -4142,6 +4202,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "ctx.set_ciphers",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -4157,6 +4218,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "ctx.set_ciphers",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -4195,11 +4257,25 @@
    "by_role": {
     "key_establishment": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.py:3, and no row settles that it is used"
+      ]
+     }
     },
     "signature": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.py:3, and no row settles that it is used"
+      ]
+     }
     },
     "undetermined": {
      "families": [
@@ -4209,6 +4285,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.py:3, and no row settles that it is used"
      ]
@@ -4462,6 +4545,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "jwt.verify",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -4582,6 +4666,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.ts:2",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -4599,6 +4684,7 @@
     "use": "use",
     "use_reason": "constant_of_an_operation",
     "operation": "verify",
+    "use_shown_by": "jwt.verify",
     "confidence": "low",
     "confidence_basis": "declaration in code; resolved through an indirection"
    }
@@ -4840,6 +4926,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "offered",
+    "use_shown_by": "offered",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -4857,6 +4944,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "tls.createServer",
     "confidence": "high",
     "confidence_basis": "call"
    },
@@ -4873,6 +4961,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "tls.createServer",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -4911,11 +5000,25 @@
    "by_role": {
     "key_establishment": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.js:3, and no row settles that it is used"
+      ]
+     }
     },
     "signature": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.js:3, and no row settles that it is used"
+      ]
+     }
     },
     "undetermined": {
      "families": [
@@ -4925,6 +5028,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.js:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.js:3, and no row settles that it is used"
      ]
@@ -5264,6 +5374,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "tls.Config",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -5280,6 +5391,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "option",
+    "use_shown_by": "tls.Config",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -5327,6 +5439,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.go:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.go:2, and no row settles that it is used"
      ]
@@ -5456,6 +5575,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at A.java:2, and no row settles that it is used"
      ]
@@ -5468,6 +5594,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at A.java:2, and no row settles that it is used"
      ]
@@ -5655,6 +5788,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at A.java:2, and no row settles that it is used"
      ]
@@ -5667,6 +5807,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at A.java:2, and no row settles that it is used"
      ]
@@ -5964,7 +6111,14 @@
    "by_role": {
     "key_establishment": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     }
     },
     "signature": {
      "families": [
@@ -5974,6 +6128,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.rs:2, and no row settles that it is used"
      ]
@@ -5986,6 +6147,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.rs:2, and no row settles that it is used"
      ]
@@ -6151,7 +6319,14 @@
    "by_role": {
     "key_establishment": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     }
     },
     "signature": {
      "families": [
@@ -6161,6 +6336,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.rs:2, and no row settles that it is used"
      ]
@@ -6173,6 +6355,13 @@
      "use_not_established": [
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "RSA is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "RSA is named at a.rs:2, and no row settles that it is used"
      ]
@@ -6418,6 +6607,7 @@
     "key_size": "undetermined",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "how the row was found is not recorded"
    },
@@ -6433,6 +6623,7 @@
     "key_size": 256,
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "high",
     "confidence_basis": "infrastructure setting"
    }
@@ -6482,6 +6673,14 @@
       "EC",
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 2,
+      "because": [
+       "EC is named at a.tf:3, and no row settles that it is used",
+       "ECDSA is named at a.tf:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.tf:3, and no row settles that it is used",
       "ECDSA is named at a.tf:3, and no row settles that it is used"
@@ -6699,6 +6898,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.tf:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.tf:1, and no row settles that it is used"
      ]
@@ -6884,6 +7090,7 @@
     "key_size": "undetermined",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "rule of the product",
     "confidence": "high",
     "confidence_basis": "infrastructure setting"
    }
@@ -6903,13 +7110,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.yaml:3, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -6921,7 +7133,20 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.yaml:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -6983,9 +7208,9 @@
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
     },
     "use_counts": {
-     "use": 1,
+     "use": 0,
      "mention": 0,
-     "not_established": 0
+     "not_established": 1
     }
    }
   ],
@@ -6999,8 +7224,8 @@
     "evidence_kind": "reference",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    }
@@ -7021,13 +7246,19 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
-    "signature": "classical_only",
+    "key_establishment": "not_established",
+    "signature": "not_established",
     "roles_differ": false
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDH is named at a.yaml:3, and no row settles that it is used",
+     "ECDSA is named at a.yaml:3, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7035,13 +7266,39 @@
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at a.yaml:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDH is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.yaml:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.yaml:3, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -7087,9 +7344,9 @@
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
     },
     "use_counts": {
-     "use": 1,
+     "use": 0,
      "mention": 0,
-     "not_established": 0
+     "not_established": 1
     }
    },
    {
@@ -7148,9 +7405,9 @@
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
     },
     "use_counts": {
-     "use": 1,
+     "use": 0,
      "mention": 0,
-     "not_established": 0
+     "not_established": 1
     }
    }
   ],
@@ -7164,8 +7421,8 @@
     "evidence_kind": "reference",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -7178,8 +7435,8 @@
     "evidence_kind": "reference",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    }
@@ -7200,13 +7457,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "high",
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.yaml:2, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7218,7 +7480,20 @@
      "families": [
       "ECDSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.yaml:2, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.yaml:2, and no row settles that it is used"
+     ]
     },
     "role_not_determined": []
    }
@@ -7280,9 +7555,9 @@
      "source": "key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed) not applied"
     },
     "use_counts": {
-     "use": 1,
+     "use": 0,
      "mention": 0,
-     "not_established": 0
+     "not_established": 1
     }
    }
   ],
@@ -7296,8 +7571,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "key_size": "undetermined",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -7555,6 +7830,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -7572,6 +7848,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -7589,6 +7866,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -7605,6 +7883,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    }
@@ -7725,6 +8004,7 @@
     "key_size_status": "meets_minimum_length",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -7904,6 +8184,7 @@
     "key_size": "undetermined",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "crypto.createPrivateKey",
     "confidence": "low",
     "confidence_basis": "identifier carrying the family, in a file with other crypto"
    },
@@ -7977,6 +8258,13 @@
      "use_not_established": [
       "ECDSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.json:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDSA is named at a.json:1, and no row settles that it is used"
      ]

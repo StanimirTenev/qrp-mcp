@@ -184,7 +184,7 @@ def uses() -> dict:
         "uses/kms.cs": ({"K.cs": net % "await kms.EncryptAsync(new EncryptRequest { KeyId = id, EncryptionAlgorithm = EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256 });"}, "RSA", "use"),
         "uses/kms.py": ({"k.py": "import boto3\nkms = boto3.client('kms')\nkms.create_key(KeySpec='RSA_2048', KeyUsage='SIGN_VERIFY')\n"}, "RSA", "use"),
         "twins/kms_compared.cs": ({"K.cs": net % "if (key.KeySpec == KeySpec.RSA_2048) return;"}, "RSA", "other"),
-        "uses/web_crypto.js": ({"a.js": web % "crypto.subtle.generateKey(x, true, ['sign'])"}, "RSA", "use"),
+        "uses/web_crypto.js": ({"a.js": web % "crypto.subtle.generateKey(x, true, ['sign'])"}, "RSA", "not_established"),
         "twins/no_web_crypto.js": ({"a.js": web % "names[x]"}, "RSA", "other"),
         "uses/openpgp_config.go": ({"a.go": go % '\nfunc f() {\n\tcfg := &packet.Config{Algorithm: alg()}\n\topenpgp.NewEntity("a", "", "b", cfg)\n}\n'}, "RSA", "use"),
         "twins/openpgp_name.go": ({"a.go": go % ""}, "RSA", "other"),

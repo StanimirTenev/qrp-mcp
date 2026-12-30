@@ -6248,6 +6248,7 @@
     "parameter_set": "768",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "oqs.KeyEncapsulation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -6304,6 +6305,7 @@
     "parameter_set": "768",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "oqs.KeyEncapsulation",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -6359,6 +6361,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -6427,6 +6430,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:4",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -6495,6 +6499,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -6551,6 +6556,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -6629,6 +6641,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -6685,6 +6698,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at a.py:2 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2 and 1 more, and no row settles that it is used"
      ]
@@ -6766,6 +6786,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at cfg.py:1, and no row settles that it is used"
      ]
@@ -6838,6 +6865,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at cfg.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at cfg.py:1, and no row settles that it is used"
      ]
@@ -6910,6 +6944,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.cs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.cs:2, and no row settles that it is used"
      ]
@@ -6976,6 +7017,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:3, and no row settles that it is used"
      ]
@@ -7042,6 +7090,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:3, and no row settles that it is used"
      ]
@@ -7108,6 +7163,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:4, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:4, and no row settles that it is used"
      ]
@@ -7174,6 +7236,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at A.java:2, and no row settles that it is used"
      ]
@@ -7217,13 +7286,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:2, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7231,7 +7305,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.py:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7250,8 +7337,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "option",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    }
@@ -7295,6 +7382,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -7361,6 +7455,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -7427,6 +7528,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -7493,6 +7601,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -7559,6 +7674,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -7625,6 +7747,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -7668,13 +7797,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.py:1, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7682,7 +7816,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7701,8 +7848,8 @@
     "evidence_kind": "call",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "option",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -7746,6 +7893,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -7789,13 +7943,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.json:1, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7803,7 +7962,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.json:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.json:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7822,8 +7994,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -7844,13 +8016,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.json:3, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -7858,7 +8035,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.json:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.json:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -7877,8 +8067,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -7922,6 +8112,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -7988,6 +8185,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -8054,6 +8258,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -8120,6 +8331,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -8186,6 +8404,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used"
      ]
@@ -8253,6 +8478,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used"
      ]
@@ -8320,6 +8552,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.go:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.go:3, and no row settles that it is used"
      ]
@@ -8386,6 +8625,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at A.java:2, and no row settles that it is used"
      ]
@@ -8452,6 +8698,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at A.java:2, and no row settles that it is used"
      ]
@@ -8518,6 +8771,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.kt:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.kt:2, and no row settles that it is used"
      ]
@@ -8584,6 +8844,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.swift:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.swift:1, and no row settles that it is used"
      ]
@@ -8650,6 +8917,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.cs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.cs:2, and no row settles that it is used"
      ]
@@ -8716,6 +8990,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rs:2, and no row settles that it is used"
      ]
@@ -8782,6 +9063,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rb:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rb:1, and no row settles that it is used"
      ]
@@ -8848,6 +9136,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rb:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rb:1, and no row settles that it is used"
      ]
@@ -8914,6 +9209,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.php:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.php:2, and no row settles that it is used"
      ]
@@ -8980,6 +9282,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.php:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.php:2, and no row settles that it is used"
      ]
@@ -9046,6 +9355,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -9112,6 +9428,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -9178,6 +9501,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -9244,6 +9574,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -9310,6 +9647,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -9376,6 +9720,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -9443,6 +9794,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -9514,6 +9872,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -9580,6 +9945,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -9646,6 +10018,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -9712,6 +10091,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at A.java:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at A.java:2, and no row settles that it is used"
      ]
@@ -9778,6 +10164,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.go:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.go:3, and no row settles that it is used"
      ]
@@ -9844,6 +10237,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.php:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.php:2, and no row settles that it is used"
      ]
@@ -9910,6 +10310,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rb:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rb:1, and no row settles that it is used"
      ]
@@ -9976,6 +10383,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -10042,6 +10456,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -10176,6 +10597,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -10242,6 +10670,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -10309,6 +10744,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.json:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.json:1, and no row settles that it is used"
      ]
@@ -10376,6 +10818,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.ts:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.ts:1, and no row settles that it is used"
      ]
@@ -10442,6 +10891,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.go:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.go:2, and no row settles that it is used"
      ]
@@ -10508,6 +10964,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rs:2, and no row settles that it is used"
      ]
@@ -10574,6 +11037,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.php:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.php:2, and no row settles that it is used"
      ]
@@ -10640,6 +11110,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.php:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.php:2, and no row settles that it is used"
      ]
@@ -10706,6 +11183,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rb:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rb:1, and no row settles that it is used"
      ]
@@ -10772,6 +11256,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.rb:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.rb:1, and no row settles that it is used"
      ]
@@ -10863,6 +11354,7 @@
     "in_test_code": false,
     "use": "use",
     "use_reason": "constant_of_an_operation",
+    "use_shown_by": "KEM.getInstance",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -10906,6 +11398,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.cs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.cs:2, and no row settles that it is used"
      ]
@@ -10972,6 +11471,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.swift:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.swift:1, and no row settles that it is used"
      ]
@@ -11113,6 +11619,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at C.java:2 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at C.java:2 and 1 more, and no row settles that it is used"
      ]
@@ -11193,6 +11706,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at c.ts:1 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at c.ts:1 and 1 more, and no row settles that it is used"
      ]
@@ -11298,6 +11818,7 @@
     "in_test_code": false,
     "use": "use",
     "use_reason": "constant_of_an_operation",
+    "use_shown_by": "KEM.getInstance",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -11342,6 +11863,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at c.cs:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at c.cs:2, and no row settles that it is used"
      ]
@@ -11409,6 +11937,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at c.go:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at c.go:2, and no row settles that it is used"
      ]
@@ -11503,6 +12038,7 @@
     "build_state": "active",
     "use": "use",
     "use_reason": "constant_of_an_operation",
+    "use_shown_by": "EVP_KEM_fetch",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -11559,6 +12095,7 @@
     "build_state": "active",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "m.c:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -11628,6 +12165,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -11696,6 +12234,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -11752,6 +12291,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -11818,6 +12364,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -11884,6 +12437,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:3, and no row settles that it is used"
      ]
@@ -11950,6 +12510,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.tsx:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.tsx:1, and no row settles that it is used"
      ]
@@ -12016,6 +12583,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.cjs:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.cjs:1, and no row settles that it is used"
      ]
@@ -12083,6 +12657,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at c.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at c.js:1, and no row settles that it is used"
      ]
@@ -12150,6 +12731,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at c.ts:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at c.ts:1, and no row settles that it is used"
      ]
@@ -12216,6 +12804,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -12283,6 +12878,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:2, and no row settles that it is used"
      ]
@@ -12349,6 +12951,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -12415,6 +13024,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -12481,6 +13097,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.py:1, and no row settles that it is used"
      ]
@@ -12559,6 +13182,7 @@
     "parameter_set": "768",
     "use": "use",
     "use_reason": "argument_of_an_operation",
+    "use_shown_by": "generateKeyPairSync",
     "confidence": "high",
     "confidence_basis": "call"
    }
@@ -12602,6 +13226,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.js:1, and no row settles that it is used"
      ]
@@ -12741,8 +13372,9 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "65",
-    "use": "use",
-    "use_reason": "constant_of_an_operation",
+    "use": "mention",
+    "use_reason": "constant",
+    "used_at": "A.java:3",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },
@@ -12756,6 +13388,7 @@
     "in_test_code": false,
     "use": "use",
     "use_reason": "operation",
+    "use_shown_by": "KeyPairGenerator.getInstance",
     "confidence": "medium",
     "confidence_basis": "call; resolved through an indirection"
    }
@@ -12812,6 +13445,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -12835,6 +13469,7 @@
     "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    }
@@ -12890,6 +13525,7 @@
     "in_test_code": false,
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    },
@@ -12912,6 +13548,7 @@
     },
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "medium",
     "confidence_basis": "reference in code"
    }
@@ -12932,13 +13569,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.yaml:1, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -12946,7 +13588,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.yaml:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.yaml:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -12965,8 +13620,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -12987,13 +13642,18 @@
    "broken_pqc_count": 0,
    "weak_count": 0,
    "highest_severity": "info",
-   "pqc_readiness": "pqc_ready",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "pqc_ready",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-KEM is named at a.yml:2, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
@@ -13001,7 +13661,20 @@
      "families": [
       "ML-KEM"
      ],
-     "pqc_readiness": "pqc_ready"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-KEM"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at a.yml:2, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-KEM is named at a.yml:2, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -13020,8 +13693,8 @@
     "evidence_kind": "declaration",
     "in_test_code": false,
     "parameter_set": "768",
-    "use": "use",
-    "use_reason": "setting",
+    "use": "not_established",
+    "use_reason": "no_operation_seen",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -13077,6 +13750,7 @@
     "parameter_set": "768",
     "use": "use",
     "use_reason": "setting",
+    "use_shown_by": "directive",
     "confidence": "high",
     "confidence_basis": "configuration value"
    }
@@ -13132,6 +13806,7 @@
     "parameter_set": "768",
     "use": "mention",
     "use_reason": "constant",
+    "used_at": "a.py:4",
     "confidence": "medium",
     "confidence_basis": "declaration in code"
    },

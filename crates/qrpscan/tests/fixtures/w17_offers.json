@@ -465,8 +465,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -547,8 +547,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -619,6 +619,14 @@
       "Ed25519",
       "RSA"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 2,
+      "because": [
+       "Ed25519 is named at lib/alg.rb:4, and no row settles that it is used",
+       "RSA is named at lib/alg.rb:4, and no row settles that it is used"
+      ]
+     },
      "because": [
       "Ed25519 is named at lib/alg.rb:4, and no row settles that it is used",
       "RSA is named at lib/alg.rb:4, and no row settles that it is used"
@@ -640,8 +648,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -680,8 +688,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -720,8 +728,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -761,8 +769,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -801,8 +809,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -841,8 +849,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -922,8 +930,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -996,6 +1004,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at a.js:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at a.js:3, and no row settles that it is used"
      ]
@@ -1057,8 +1072,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -1155,8 +1170,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -1360,6 +1375,16 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 4,
+      "because": [
+       "EC is named at a.js:1, and no row settles that it is used",
+       "ECDH is named at a.js:1, and no row settles that it is used",
+       "ML-KEM is named at a.js:1, and no row settles that it is used",
+       "X25519 is named at a.js:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.js:1, and no row settles that it is used",
       "ECDH is named at a.js:1, and no row settles that it is used",
@@ -1422,6 +1447,16 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 4,
+      "because": [
+       "EC is named at a.js:2, and no row settles that it is used",
+       "ECDH is named at a.js:2, and no row settles that it is used",
+       "ML-KEM is named at a.js:2, and no row settles that it is used",
+       "X25519 is named at a.js:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.js:2, and no row settles that it is used",
       "ECDH is named at a.js:2, and no row settles that it is used",
@@ -1448,18 +1483,26 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "constant_of_an_operation"
+    "not_established",
+    "no_operation_seen"
    ]
   ],
   "summary": {
-   "pqc_readiness": "hybrid_partial",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "hybrid_partial",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "EC is named at a.py:3, and no row settles that it is used",
+     "ECDH is named at a.py:3, and no row settles that it is used",
+     "ML-KEM is named at a.py:3, and no row settles that it is used",
+     "X25519 is named at a.py:3, and no row settles that it is used"
+    ]
+   },
    "readiness_open": null,
    "by_role": {
     "key_establishment": {
@@ -1469,7 +1512,29 @@
       "ML-KEM",
       "X25519"
      ],
-     "pqc_readiness": "hybrid_partial"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "EC",
+      "ECDH",
+      "ML-KEM",
+      "X25519"
+     ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 4,
+      "because": [
+       "EC is named at a.py:3, and no row settles that it is used",
+       "ECDH is named at a.py:3, and no row settles that it is used",
+       "ML-KEM is named at a.py:3, and no row settles that it is used",
+       "X25519 is named at a.py:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "EC is named at a.py:3, and no row settles that it is used",
+      "ECDH is named at a.py:3, and no row settles that it is used",
+      "ML-KEM is named at a.py:3, and no row settles that it is used",
+      "X25519 is named at a.py:3, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -1563,6 +1628,16 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 4,
+      "because": [
+       "EC is named at a.js:2, and no row settles that it is used",
+       "ECDH is named at a.js:2, and no row settles that it is used",
+       "ML-KEM is named at a.js:2, and no row settles that it is used",
+       "X25519 is named at a.js:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at a.js:2, and no row settles that it is used",
       "ECDH is named at a.js:2, and no row settles that it is used",
@@ -1625,6 +1700,15 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 3,
+      "because": [
+       "EC is named at test/kex.test.js:2, and no row settles that it is used",
+       "ECDH is named at test/kex.test.js:2, and no row settles that it is used",
+       "X25519 is named at test/kex.test.js:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at test/kex.test.js:2, and no row settles that it is used",
       "ECDH is named at test/kex.test.js:2, and no row settles that it is used",
@@ -1687,6 +1771,16 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 4,
+      "because": [
+       "EC is named at policy.py:3, and no row settles that it is used",
+       "ECDH is named at policy.py:3, and no row settles that it is used",
+       "ML-KEM is named at policy.py:3, and no row settles that it is used",
+       "X25519 is named at policy.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "EC is named at policy.py:3, and no row settles that it is used",
       "ECDH is named at policy.py:3, and no row settles that it is used",
@@ -1780,6 +1874,14 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at lib/alg.rb:3, and no row settles that it is used",
+       "X25519 is named at lib/alg.rb:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at lib/alg.rb:3, and no row settles that it is used",
       "X25519 is named at lib/alg.rb:3, and no row settles that it is used"
@@ -1834,6 +1936,13 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "X25519 is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used",
       "X25519 is named at a.c:2, and no row settles that it is used"
@@ -1888,6 +1997,13 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "X25519 is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used",
       "X25519 is named at a.c:2, and no row settles that it is used"
@@ -1942,6 +2058,14 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at a.c:2, and no row settles that it is used",
+       "X25519 is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used",
       "X25519 is named at a.c:2, and no row settles that it is used"
@@ -1996,6 +2120,14 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 3,
+      "because": [
+       "ML-KEM is named at a.go:6, and no row settles that it is used",
+       "X25519 is named at a.go:6 and 1 more, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.go:6, and no row settles that it is used",
       "X25519 is named at a.go:6 and 1 more, and no row settles that it is used"
@@ -2050,6 +2182,13 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "X25519 is named at tests/test_groups.py:3, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at tests/test_groups.py:3, and no row settles that it is used",
       "X25519 is named at tests/test_groups.py:3, and no row settles that it is used"
@@ -2144,6 +2283,14 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 2,
+      "because": [
+       "ML-KEM is named at a.c:4, and no row settles that it is used",
+       "X25519 is named at a.c:4, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:4, and no row settles that it is used",
       "X25519 is named at a.c:4, and no row settles that it is used"
@@ -2173,19 +2320,21 @@
    ]
   ],
   "summary": {
-   "pqc_readiness": "classical_only",
+   "pqc_readiness": "not_established",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
+    "key_establishment": "not_established",
     "signature": "none_found",
     "roles_differ": true
    },
-   "readiness_not_established": null,
-   "readiness_open": {
-    "could_read": "hybrid_partial",
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
     "because": [
-     "ML-KEM is named at a.py:5, and no row settles that it is used"
+     "ECDH is named at a.py:5 and 1 more, and no row settles that it is used",
+     "ML-KEM is named at a.py:5, and no row settles that it is used",
+     "X25519 is named at a.py:5 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "by_role": {
     "key_establishment": {
      "families": [
@@ -2193,10 +2342,21 @@
       "ML-KEM",
       "X25519"
      ],
-     "pqc_readiness": "classical_only",
+     "pqc_readiness": "not_established",
      "use_not_established": [
-      "ML-KEM"
+      "ECDH",
+      "ML-KEM",
+      "X25519"
      ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 5,
+      "because": [
+       "ECDH is named at a.py:5 and 1 more, and no row settles that it is used",
+       "ML-KEM is named at a.py:5, and no row settles that it is used",
+       "X25519 is named at a.py:5 and 1 more, and no row settles that it is used"
+      ]
+     },
      "fallback_beside_hybrid": {
       "ECDH": [
        "a.py:5"
@@ -2204,7 +2364,12 @@
       "X25519": [
        "a.py:5"
       ]
-     }
+     },
+     "because": [
+      "ECDH is named at a.py:5 and 1 more, and no row settles that it is used",
+      "ML-KEM is named at a.py:5, and no row settles that it is used",
+      "X25519 is named at a.py:5 and 1 more, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [],
@@ -2255,6 +2420,13 @@
       "ML-KEM",
       "X25519"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "X25519 is named at a.c:2, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used",
       "X25519 is named at a.c:2, and no row settles that it is used"
@@ -2622,6 +2794,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at a.c:4, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at a.c:4, and no row settles that it is used"
      ]
@@ -2681,6 +2860,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at a.go:6, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at a.go:6, and no row settles that it is used"
      ]
@@ -3025,6 +3211,7 @@
    "readiness_not_established": null,
    "readiness_open": {
     "could_read": "hybrid_partial",
+    "places": 1,
     "because": [
      "ML-KEM is named at b.py:1, and no row settles that it is used"
     ]
@@ -3038,6 +3225,13 @@
      "use_not_established": [
       "ML-KEM"
      ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-KEM is named at b.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ML-KEM is named at b.py:1, and no row settles that it is used"
      ]
@@ -3137,6 +3331,13 @@
      "use_not_established": [
       "ECDH"
      ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDH is named at b.py:1, and no row settles that it is used"
+      ]
+     },
      "because": [
       "ECDH is named at b.py:1, and no row settles that it is used"
      ]
@@ -3392,8 +3593,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {
@@ -3512,8 +3713,8 @@
   "family": "ML-KEM",
   "rows": [
    [
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ]
   ],
   "summary": {

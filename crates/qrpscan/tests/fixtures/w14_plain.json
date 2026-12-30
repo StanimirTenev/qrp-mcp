@@ -1626,8 +1626,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    18,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/js_create/a.js": [
@@ -1670,8 +1678,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/php_get/a.php": [
@@ -1688,8 +1704,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/py_load/a.py": [
@@ -1732,8 +1756,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    14,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/rb_new/a.rb": [
@@ -1784,8 +1816,8 @@
     "RSA",
     null,
     2048,
-    "use",
-    "key_material"
+    "mention",
+    "constant"
    ]
   ],
   "uses/3/create/A.cs": [
@@ -2746,8 +2778,8 @@
     "X25519",
     null,
     null,
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ],
    [
     4,
@@ -2816,16 +2848,16 @@
     "X25519",
     null,
     null,
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ],
    [
     2,
     "ML-KEM",
     null,
     null,
-    "use",
-    "offered"
+    "mention",
+    "constant"
    ],
    [
     4,
@@ -2922,11 +2954,19 @@
     "EC",
     "secp256k1",
     256,
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ],
    [
     4,
+    "ECDSA",
+    "secp256k1",
+    256,
+    "mention",
+    "constant"
+   ],
+   [
+    5,
     "ECDSA",
     "secp256k1",
     256,

@@ -1605,6 +1605,7 @@
      "in_test_code": false,
      "use": "use",
      "use_reason": "key_material",
+     "use_shown_by": "key file",
      "confidence": "high",
      "confidence_basis": "key material parsed"
     }

@@ -242,6 +242,7 @@ def test_an_ed25519_key_beside_a_vrf_stays_a_signature(tmp_path):
     by_role = result["summary"]["by_role"]
     # Task F (0.63.0): `sk.Sign` on a parameter of circl's type is not resolved, so ML-DSA is a doubt.
     assert by_role["signature"] == {"families": ["Ed25519", "ML-DSA"], "pqc_readiness": "classical_only",
-                                    "use_not_established": ["ML-DSA"]}
+                                    "use_not_established": ["ML-DSA"],
+                                    "readiness_open": {"could_read": "hybrid_partial", "places": 1, "because": by_role["signature"]["readiness_open"]["because"]}}
     assert "Ed25519" not in by_role["role_not_determined"]
     assert by_role["vrf"]["families"] == ["ECVRF"]

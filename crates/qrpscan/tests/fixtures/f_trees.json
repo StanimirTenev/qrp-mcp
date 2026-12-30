@@ -816,6 +816,13 @@
       "use_not_established": [
        "Pairing"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "Pairing is named at t.py:4, and no row settles that it is used"
+       ]
+      },
       "because": [
        "Pairing is named at t.py:4, and no row settles that it is used"
       ]
@@ -1110,13 +1117,28 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used",
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -1128,6 +1150,14 @@
        "DSA",
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
@@ -1259,11 +1289,25 @@
     "by_role": {
      "key_establishment": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at .github/workflows/release.yml:6, and no row settles that it is used"
+       ]
+      }
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at .github/workflows/release.yml:6, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -1273,6 +1317,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at .github/workflows/release.yml:6, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at .github/workflows/release.yml:6, and no row settles that it is used"
       ]
@@ -1350,13 +1401,28 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used",
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -1368,6 +1434,14 @@
        "DSA",
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
@@ -1540,6 +1614,13 @@
       "use_not_established": [
        "ML-KEM"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-KEM is named at a.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at a.py:1, and no row settles that it is used"
       ]
@@ -1755,6 +1836,7 @@
     "readiness_not_established": null,
     "readiness_open": {
      "could_read": "hybrid_partial",
+     "places": 1,
      "because": [
       "ML-KEM is named at b.py:1, and no row settles that it is used"
      ]
@@ -1769,6 +1851,13 @@
       "use_not_established": [
        "ML-KEM"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-KEM is named at b.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at b.py:1, and no row settles that it is used"
       ]
@@ -2028,6 +2117,13 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
@@ -2191,13 +2287,28 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "hybrid_partial",
+       "places": 4,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used",
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -2209,6 +2320,14 @@
        "DSA",
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
@@ -2733,6 +2852,13 @@
       "use_not_established": [
        "ML-KEM"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-KEM is named at kem.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at kem.py:1, and no row settles that it is used"
       ]
@@ -3042,13 +3168,28 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used",
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -3060,6 +3201,14 @@
        "DSA",
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 4,
+       "because": [
+        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
+        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "DSA is named at vpn/choices.py:3 and 1 more, and no row settles that it is used",
        "RSA is named at vpn/choices.py:2 and 1 more, and no row settles that it is used"
@@ -3195,6 +3344,7 @@
     "readiness_not_established": null,
     "readiness_open": {
      "could_read": "hybrid_partial",
+     "places": 1,
      "because": [
       "ML-DSA is named at m.ts:3, and no row settles that it is used"
      ]
@@ -3213,6 +3363,13 @@
       "use_not_established": [
        "ML-DSA"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-DSA is named at m.ts:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-DSA is named at m.ts:3, and no row settles that it is used"
       ]
@@ -3298,6 +3455,7 @@
     "readiness_not_established": null,
     "readiness_open": {
      "could_read": "hybrid_partial",
+     "places": 2,
      "because": [
       "ML-DSA is named at m.ts:3, and no row settles that it is used",
       "ML-KEM is named at b.py:1, and no row settles that it is used"
@@ -3313,6 +3471,13 @@
       "use_not_established": [
        "ML-KEM"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-KEM is named at b.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at b.py:1, and no row settles that it is used"
       ]
@@ -3325,6 +3490,13 @@
       "use_not_established": [
        "ML-DSA"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-DSA is named at m.ts:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-DSA is named at m.ts:3, and no row settles that it is used"
       ]
@@ -3531,6 +3703,13 @@
       "use_not_established": [
        "ML-DSA"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-DSA is named at m.ts:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-DSA is named at m.ts:3, and no row settles that it is used"
       ]
@@ -3712,6 +3891,13 @@
       "use_not_established": [
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "X25519 is named at vpn/choices.py:5 and 1 more, and no row settles that it is used"
       ]
@@ -3963,6 +4149,13 @@
       "use_not_established": [
        "ML-DSA"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-DSA is named at m.ts:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-DSA is named at m.ts:3, and no row settles that it is used"
       ]
@@ -4272,13 +4465,18 @@
     "broken_pqc_count": 0,
     "weak_count": 0,
     "highest_severity": "high",
-    "pqc_readiness": "classical_only",
+    "pqc_readiness": "not_established",
     "readiness_by_role": {
      "key_establishment": "none_found",
-     "signature": "classical_only",
+     "signature": "not_established",
      "roles_differ": true
     },
-    "readiness_not_established": null,
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "RSA is named at a.js:2, and no row settles that it is used"
+     ]
+    },
     "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
@@ -4290,7 +4488,20 @@
       "families": [
        "RSA"
       ],
-      "pqc_readiness": "classical_only"
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "RSA"
+      ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at a.js:2, and no row settles that it is used"
+       ]
+      },
+      "because": [
+       "RSA is named at a.js:2, and no row settles that it is used"
+      ]
      },
      "role_not_determined": []
     }
@@ -4299,9 +4510,9 @@
     [
      "RSA",
      {
-      "use": 1,
+      "use": 0,
       "mention": 0,
-      "not_established": 0
+      "not_established": 1
      }
     ]
    ],
@@ -4313,8 +4524,8 @@
       "RSA",
       "declaration",
       null,
-      "use",
-      "option"
+      "not_established",
+      "no_operation_seen"
      ]
     ]
    },
@@ -4363,6 +4574,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at a.js:2, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at a.js:2, and no row settles that it is used"
       ]
@@ -4500,11 +4718,25 @@
     "by_role": {
      "key_establishment": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at a.go:6, and no row settles that it is used"
+       ]
+      }
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at a.go:6, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -4514,6 +4746,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at a.go:6, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at a.go:6, and no row settles that it is used"
       ]
@@ -4733,11 +4972,25 @@
     "by_role": {
      "key_establishment": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at Api.cs:3, and no row settles that it is used"
+       ]
+      }
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at Api.cs:3, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -4747,6 +5000,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at Api.cs:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at Api.cs:3, and no row settles that it is used"
       ]
@@ -4897,6 +5157,13 @@
       "use_not_established": [
        "Ed25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "Ed25519 is named at t.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "Ed25519 is named at t.py:1, and no row settles that it is used"
       ]
@@ -4973,7 +5240,7 @@
      "RSA",
      {
       "use": 1,
-      "mention": 0,
+      "mention": 1,
       "not_established": 0
      }
     ]
@@ -4983,6 +5250,15 @@
      [
       "php_const.php",
       4,
+      "RSA",
+      "declaration",
+      null,
+      "mention",
+      "constant"
+     ],
+     [
+      "php_const.php",
+      6,
       "RSA",
       "declaration",
       null,
@@ -5037,7 +5313,7 @@
      "RSA",
      {
       "use": 1,
-      "mention": 0,
+      "mention": 1,
       "not_established": 0
      }
     ]
@@ -5047,6 +5323,15 @@
      [
       "php_prop.php",
       4,
+      "RSA",
+      "declaration",
+      null,
+      "mention",
+      "constant"
+     ],
+     [
+      "php_prop.php",
+      6,
       "RSA",
       "declaration",
       null,
@@ -5172,7 +5457,7 @@
      "RSA",
      {
       "use": 1,
-      "mention": 0,
+      "mention": 1,
       "not_established": 0
      }
     ]
@@ -5182,6 +5467,15 @@
      [
       "java_const.java",
       3,
+      "RSA",
+      "declaration",
+      null,
+      "mention",
+      "constant"
+     ],
+     [
+      "java_const.java",
+      5,
       "RSA",
       "declaration",
       null,
@@ -5243,7 +5537,7 @@
      "RSA",
      {
       "use": 1,
-      "mention": 0,
+      "mention": 1,
       "not_established": 0
      }
     ]
@@ -5253,6 +5547,15 @@
      [
       "cs_const.cs",
       2,
+      "RSA",
+      "declaration",
+      null,
+      "mention",
+      "constant"
+     ],
+     [
+      "cs_const.cs",
+      4,
       "RSA",
       "declaration",
       null,
@@ -5635,6 +5938,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at php_const_shown.php:4, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at php_const_shown.php:4, and no row settles that it is used"
       ]
@@ -5701,11 +6011,25 @@
     "by_role": {
      "key_establishment": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
+       ]
+      }
      },
      "signature": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
+       ]
+      }
      },
      "undetermined": {
       "families": [
@@ -5715,6 +6039,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at cs_const_compared.cs:2, and no row settles that it is used"
       ]
@@ -5792,6 +6123,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at py_other_dictionary.py:2, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at py_other_dictionary.py:2, and no row settles that it is used"
       ]
@@ -6105,6 +6443,14 @@
        "ML-KEM",
        "X25519"
       ],
+      "readiness_open": {
+       "could_read": "hybrid_partial",
+       "places": 3,
+       "because": [
+        "ML-KEM is named at a.yaml:2, and no row settles that it is used",
+        "X25519 is named at a.yaml:2 and 1 more, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at a.yaml:2, and no row settles that it is used",
        "X25519 is named at a.yaml:2 and 1 more, and no row settles that it is used"
@@ -6278,6 +6624,13 @@
        "ML-DSA",
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at r.test.ts:6, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-DSA is named at r.test.ts:5, and no row settles that it is used",
        "RSA is named at r.test.ts:6, and no row settles that it is used"
@@ -6567,6 +6920,13 @@
       "use_not_established": [
        "Ed25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "Ed25519 is named at a.ts:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "Ed25519 is named at a.ts:1, and no row settles that it is used"
       ]
@@ -6642,6 +7002,13 @@
       "use_not_established": [
        "Ed25519"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "Ed25519 is named at a.ts:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "Ed25519 is named at a.ts:1, and no row settles that it is used"
       ]
@@ -6934,6 +7301,13 @@
       "use_not_established": [
        "ML-KEM"
       ],
+      "readiness_open": {
+       "could_read": "pqc_ready",
+       "places": 1,
+       "because": [
+        "ML-KEM is named at k.py:1, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ML-KEM is named at k.py:1, and no row settles that it is used"
       ]
@@ -7005,7 +7379,14 @@
     "by_role": {
      "key_establishment": {
       "families": [],
-      "pqc_readiness": "none_found"
+      "pqc_readiness": "none_found",
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at u-boot.cfg:2, and no row settles that it is used"
+       ]
+      }
      },
      "signature": {
       "families": [
@@ -7015,6 +7396,14 @@
       "use_not_established": [
        "ECDSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 2,
+       "because": [
+        "ECDSA is named at u-boot.cfg:1, and no row settles that it is used",
+        "RSA is named at u-boot.cfg:2, and no row settles that it is used"
+       ]
+      },
       "because": [
        "ECDSA is named at u-boot.cfg:1, and no row settles that it is used"
       ]
@@ -7027,6 +7416,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at u-boot.cfg:2, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at u-boot.cfg:2, and no row settles that it is used"
       ]
@@ -7174,6 +7570,13 @@
       "use_not_established": [
        "RSA"
       ],
+      "readiness_open": {
+       "could_read": "classical_only",
+       "places": 1,
+       "because": [
+        "RSA is named at J.php:3, and no row settles that it is used"
+       ]
+      },
       "because": [
        "RSA is named at J.php:3, and no row settles that it is used"
       ]

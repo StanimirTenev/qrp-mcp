@@ -155,7 +155,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/after_line": ("a.c", c("if (ready)\n        arc4random_buf(key, 32);", "#include <stdlib.h>"), "arc4random", "CSPRNG"),
 }, 4: {
     "use/handed": ("a.rb", "require 'openssl'\n\nclass Curve\n  ALGORITHM = \"X25519\"\n\n  def self.make\n    OpenSSL::PKey.generate_key(ALGORITHM)\n  end\nend\n", "generate_key", "X25519"),
-    "use/signed_js": ("token.js", "const { createSign } = require('crypto');\nfunction token(key) {\n  const head = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');\n  const s = createSign('RSA-SHA256');\n  s.update(head);\n  return head + '.' + s.sign(key, 'base64url');\n}\n", "alg:", "RSA"),
+    "not_established/signed_js": ("token.js", "const { createSign } = require('crypto');\nfunction token(key) {\n  const head = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');\n  const s = createSign('RSA-SHA256');\n  s.update(head);\n  return head + '.' + s.sign(key, 'base64url');\n}\n", "alg:", "RSA"),
     "mention/signed_py": ("token.py", "import base64, json\n\ndef token(key):\n    head = base64.urlsafe_b64encode(json.dumps({'alg': 'RS256', 'typ': 'JWT'}).encode())\n    return head + b'.' + key.sign(head)\n", "'alg'", "RSA"),
     "use/made": ("a.js", "import { generateKeys } from './keys.js';\nconst pair = await generateKeys({ keyType: 'ed25519', bits: 256 });\n", "keyType", "Ed25519"),
     "use/openssl_doc": ("a.rb", "require 'openssl'\n\ndef params\n  OpenSSL::PKey::DH.new(File.read('dh.pem'))\nend\n", "DH.new", "DH"),
@@ -197,10 +197,10 @@ def library() -> str:
 
 TWINS[4].update({
     "not_established/cert_reply": ("ReplyTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\n$http->andReturn(new Response(200, [], $reply));\n', "BEGIN", "RSA"),
-    "use/cert_taken": ("FieldTest.php", _RECORD + "$r = Gateway::receive($input);\n", "BEGIN", "RSA"),
-    "use/cert_checked": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\nGateway::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
+    "not_established/cert_taken": ("FieldTest.php", _RECORD + "$r = Gateway::receive($input);\n", "BEGIN", "RSA"),
+    "use/cert_checked": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\nGateway::verifySign($reply, $sign);\n', "verifySign", "RSA"),
     "use/cert_checked_line": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\nGateway::verifySign($reply, $sign);\n', "verifySign", "RSA"),
-    "use/cert_alone": ("KeyTest.php", '<?php\n$pem = "' + _PEM + '";\n$key = openssl_pkey_get_public($pem);\n', "BEGIN", "RSA"),
+    "use/cert_alone": ("KeyTest.php", '<?php\n$pem = "' + _PEM + '";\n$key = openssl_pkey_get_public($pem);\n', "$key", "RSA"),
     "use/cert_file": ("site.crt", _PEM + "\n", "BEGIN", "RSA"),
 })
 

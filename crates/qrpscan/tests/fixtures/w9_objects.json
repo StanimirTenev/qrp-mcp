@@ -7130,8 +7130,8 @@
     "ECDSA",
     null,
     "undetermined",
-    "use",
-    "option"
+    "not_established",
+    "no_operation_seen"
    ],
    [
     2,

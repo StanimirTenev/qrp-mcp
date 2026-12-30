@@ -120,11 +120,11 @@ MORE_WANT: dict[str, tuple[Case, str, str]] = {
 MORE: dict[str, Case] = {name: case for name, (case, _, _) in MORE_WANT.items()}
 
 
-# What the start commit answered for the twins; the two that read `hybrid_partial` were so before and are reported.
+# What the start commit answered for the twins; `refused` reads as open since W22, and `tls_switched_off` was so before.
 TWINS_WANT: dict[str, list] = {
     "names_for_a_parser": [[["not_established", "consumer_not_seen"]], "not_established", "not_established"],
     "names_for_a_parser_beside_ssh2": [[["not_established", "consumer_not_seen"]], "not_established", "not_established"],
-    "refused": [[["use", "constant_of_an_operation"]], "hybrid_partial", "hybrid_partial"],
+    "refused": [[["not_established", "no_operation_seen"]], "not_established", "not_established"],
     "refused_inline": [[["not_established", "ban"]], "unknown", "none_found"],
     "removed_js": [[["not_established", "option"]], "not_established", "not_established"],
     "expected_by_a_test": [[["not_established", "table"]], "not_established", "not_established"],

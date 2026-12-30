@@ -3527,6 +3527,7 @@
       "key_size": "undetermined",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3909,6 +3910,7 @@
       "key_size_status": "meets_minimum_length",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3923,6 +3925,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3940,6 +3943,7 @@
       "key_size_status": "meets_minimum_length",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -3955,6 +3959,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      },
@@ -3971,6 +3976,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      }
@@ -4033,6 +4039,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      },
@@ -4049,6 +4056,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      }
@@ -4448,6 +4456,7 @@
       "key_size_status": "meets_minimum_length",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4462,6 +4471,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4479,6 +4489,7 @@
       "key_size_status": "meets_minimum_length",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -4494,6 +4505,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      },
@@ -4510,6 +4522,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "medium",
       "confidence_basis": "reference in code"
      }
@@ -4572,6 +4585,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      },
@@ -4588,6 +4602,7 @@
       "tls_termination": "Configured, not negotiated: a terminator outside the files can negotiate otherwise. See tls_termination.statement.",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "value of a setting the scan parsed"
      }
@@ -4850,6 +4865,7 @@
       "key_size": "undetermined",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -5252,6 +5268,7 @@
       "parameter_set": "768",
       "use": "use",
       "use_reason": "argument_of_an_operation",
+      "use_shown_by": "oqs.KeyEncapsulation",
       "confidence": "high",
       "confidence_basis": "call"
      }
@@ -5424,6 +5441,7 @@
       "parameter_set": "768",
       "use": "use",
       "use_reason": "argument_of_an_operation",
+      "use_shown_by": "oqs.KeyEncapsulation",
       "confidence": "high",
       "confidence_basis": "call"
      },
@@ -5967,6 +5985,7 @@
       "key_size": "undetermined",
       "use": "use",
       "use_reason": "setting",
+      "use_shown_by": "directive",
       "confidence": "high",
       "confidence_basis": "configuration value"
      },
@@ -6213,6 +6232,7 @@
       "in_test_code": false,
       "use": "use",
       "use_reason": "key_material",
+      "use_shown_by": "key file",
       "confidence": "high",
       "confidence_basis": "key material parsed"
      }

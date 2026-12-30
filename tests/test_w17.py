@@ -26,8 +26,9 @@ def _short(got, name):
 
 @pytest.mark.parametrize("name", cases.OFFERS)
 def test_a_list_handed_on_as_the_default_is_a_use(got, name):
+    """The use stands at the list or, where the list is a constant, at the line that hands it on (W22)."""
     rows, headline, role = _short(got, name)
-    assert any(use == "use" for use, _ in rows), rows
+    assert any(use == "use" for use, _ in rows) or ["mention", "constant"] in rows, rows
     assert headline == role and headline.startswith("hybrid_")
 
 

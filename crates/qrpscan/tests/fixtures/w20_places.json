@@ -1346,23 +1346,23 @@
    ],
    "text": "require 'openssl'\n\nTEXT = <<~KEY\n-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\nKEY\nCERT = OpenSSL::X509::Certificate.new(TEXT)\n"
   },
-  "twins/comparison/use/go_accepted/a_test.go": {
+  "twins/comparison/not_established/go_accepted/a_test.go": {
    "file": "a_test.go",
    "rows": [
     [
      "a_test.go",
      8,
      "ECDH",
-     "use",
-     "option",
+     "not_established",
+     "no_operation_seen",
      "ECDH key agreement usage (the call is written over several lines)"
     ],
     [
      "a_test.go",
      8,
      "RSA",
-     "use",
-     "option",
+     "not_established",
+     "no_operation_seen",
      "RSA named in a cipher suite (the call is written over several lines)"
     ],
     [
@@ -1411,6 +1411,70 @@
     ]
    ],
    "text": "using System.Security.Cryptography;\npublic class A\n{\n    AsymmetricAlgorithm F(bool dsa)\n    {\n        return dsa ? DSA.Create() : RSA.Create(2048);\n    }\n}\n"
+  },
+  "twins/field/not_established/js_private/c.js": {
+   "file": "c.js",
+   "rows": [
+    [
+     "c.js",
+     4,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     "RSA named by a library API"
+    ]
+   ],
+   "text": "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'RSA', n: 'rJ7D', e: 'AQAB', d: 'c2Vj', alg: 'RSA-OAEP' },\n    ],\n  },\n};\n"
+  },
+  "twins/field/not_established/js_private_akp/e.js": {
+   "file": "e.js",
+   "rows": [
+    [
+     "e.js",
+     4,
+     "ML-DSA",
+     "not_established",
+     "no_operation_seen",
+     "ML-DSA (Dilithium) usage"
+    ]
+   ],
+   "text": "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'AKP', pub: 'rJ7D', priv: 'c2Vj', alg: 'ML-DSA-65' },\n    ],\n  },\n};\n"
+  },
+  "twins/field/not_established/json_config/config/token.json": {
+   "file": "config/token.json",
+   "rows": [
+    [
+     "config/token.json",
+     3,
+     "ECDSA",
+     "not_established",
+     "no_operation_seen",
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ],
+   "text": "{\n  \"token\": {\n    \"alg\": \"ES256\"\n  }\n}\n"
+  },
+  "twins/field/not_established/sh_tool/c.sh": {
+   "file": "c.sh",
+   "rows": [
+    [
+     "c.sh",
+     2,
+     "Ed25519",
+     "not_established",
+     "not_settled",
+     "Ed25519 usage"
+    ],
+    [
+     "c.sh",
+     4,
+     "Ed25519",
+     "not_established",
+     "no_operation_seen",
+     "Ed25519 usage"
+    ]
+   ],
+   "text": "#!/bin/sh\n\"$KEYGEN\" -k ed -q ED25519 -i a \\\n  sign=true >/dev/null 2>&1 \\\n  || die \"keygen (Ed25519) failed\"\n"
   },
   "twins/field/use/cs_key/A.cs": {
    "file": "A.cs",
@@ -1475,48 +1539,6 @@
     ]
    ],
    "text": "const { SignJWT } = require('jose');\nmodule.exports = (key) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(key);\n"
-  },
-  "twins/field/use/js_private/c.js": {
-   "file": "c.js",
-   "rows": [
-    [
-     "c.js",
-     4,
-     "RSA",
-     "use",
-     "option",
-     "RSA named by a library API"
-    ]
-   ],
-   "text": "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'RSA', n: 'rJ7D', e: 'AQAB', d: 'c2Vj', alg: 'RSA-OAEP' },\n    ],\n  },\n};\n"
-  },
-  "twins/field/use/js_private_akp/e.js": {
-   "file": "e.js",
-   "rows": [
-    [
-     "e.js",
-     4,
-     "ML-DSA",
-     "use",
-     "option",
-     "ML-DSA (Dilithium) usage"
-    ]
-   ],
-   "text": "module.exports = {\n  jwks: {\n    keys: [\n      { kty: 'AKP', pub: 'rJ7D', priv: 'c2Vj', alg: 'ML-DSA-65' },\n    ],\n  },\n};\n"
-  },
-  "twins/field/use/json_config/config/token.json": {
-   "file": "config/token.json",
-   "rows": [
-    [
-     "config/token.json",
-     3,
-     "ECDSA",
-     "use",
-     "setting",
-     "ECDSA named as a JOSE/JWT algorithm"
-    ]
-   ],
-   "text": "{\n  \"token\": {\n    \"alg\": \"ES256\"\n  }\n}\n"
   },
   "twins/field/use/php_given/c.php": {
    "file": "c.php",
@@ -1624,28 +1646,6 @@
    ],
    "text": "#!/bin/sh\n\"$OPENSSL\" ecparam -name secp384r1 -genkey -noout -out a.key \\\n  >/dev/null 2>&1 || die \"openssl ecparam (secp384r1) failed\"\n"
   },
-  "twins/field/use/sh_tool/c.sh": {
-   "file": "c.sh",
-   "rows": [
-    [
-     "c.sh",
-     2,
-     "Ed25519",
-     "not_established",
-     "not_settled",
-     "Ed25519 usage"
-    ],
-    [
-     "c.sh",
-     4,
-     "Ed25519",
-     "use",
-     "command",
-     "Ed25519 usage"
-    ]
-   ],
-   "text": "#!/bin/sh\n\"$KEYGEN\" -k ed -q ED25519 -i a \\\n  sign=true >/dev/null 2>&1 \\\n  || die \"keygen (Ed25519) failed\"\n"
-  },
   "twins/field/use/swift_made/a.swift": {
    "file": "a.swift",
    "rows": [
@@ -1667,6 +1667,34 @@
     ]
    ],
    "text": "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    init(raw: Data) throws {\n        self.backing = try Curve25519.Signing.PrivateKey(rawRepresentation: raw)\n    }\n}\n"
+  },
+  "twins/key_material/not_established/json/config/tls.json": {
+   "file": "config/tls.json",
+   "rows": [
+    [
+     "config/tls.json",
+     3,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ],
+   "text": "{\n  \"tls\": {\n    \"certificate\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"\n  }\n}\n"
+  },
+  "twins/key_material/not_established/yaml/deploy.yml": {
+   "file": "deploy.yml",
+   "rows": [
+    [
+     "deploy.yml",
+     3,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ],
+   "text": "tls:\n  certificate: |\n    -----BEGIN CERTIFICATE-----\n    MIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\n    BQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\n    MTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n    9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\n    ijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n    76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\n    BfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\n    hoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\n    u5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\n    BgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\n    s0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\n    AQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\n    BBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\n    tmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\n    KZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\n    psfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\n    m2uEd8OlTAHlN2tbnzsx/SLi+A==\n    -----END CERTIFICATE-----\n"
   },
   "twins/key_material/use/authorized/authorized_keys": {
    "file": "authorized_keys",
@@ -1710,20 +1738,6 @@
    ],
    "text": "package a\n\nfunc f() {\n\tpool.AppendCertsFromPEM([]byte(`-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----`))\n}\n"
   },
-  "twins/key_material/use/json/config/tls.json": {
-   "file": "config/tls.json",
-   "rows": [
-    [
-     "config/tls.json",
-     3,
-     "RSA",
-     "use",
-     "key_material",
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
-    ]
-   ],
-   "text": "{\n  \"tls\": {\n    \"certificate\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"\n  }\n}\n"
-  },
   "twins/key_material/use/py_load/a.py": {
    "file": "a.py",
    "rows": [
@@ -1737,20 +1751,6 @@
     ]
    ],
    "text": "from cryptography import x509\n\ncert = x509.load_pem_x509_certificate(b\"\"\"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\"\"\")\n"
-  },
-  "twins/key_material/use/yaml/deploy.yml": {
-   "file": "deploy.yml",
-   "rows": [
-    [
-     "deploy.yml",
-     3,
-     "RSA",
-     "use",
-     "key_material",
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
-    ]
-   ],
-   "text": "tls:\n  certificate: |\n    -----BEGIN CERTIFICATE-----\n    MIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\n    BQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\n    MTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n    9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\n    ijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n    76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\n    BfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\n    hoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\n    u5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\n    BgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\n    s0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\n    AQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\n    BBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\n    tmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\n    KZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\n    psfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\n    m2uEd8OlTAHlN2tbnzsx/SLi+A==\n    -----END CERTIFICATE-----\n"
   },
   "twins/library_bytes/use/rs_verify/a.rs": {
    "file": "a.rs",
@@ -1782,6 +1782,34 @@
    ],
    "text": "use p256::ecdsa::{Signature, VerifyingKey, signature::Verifier};\n\nfn f(raw: &[u8], key: &[u8], m: &[u8]) -> bool {\n    VerifyingKey::from_sec1_bytes(key).unwrap().verify(m, &Signature::from_der(raw).unwrap()).is_ok()\n}\n"
   },
+  "twins/recorded_message/not_established/config/test/server-config.json": {
+   "file": "test/server-config.json",
+   "rows": [
+    [
+     "test/server-config.json",
+     3,
+     "ECDSA",
+     "not_established",
+     "no_operation_seen",
+     "ECDSA usage"
+    ]
+   ],
+   "text": "{\n  \"server\": {\n    \"keyAlgorithm\": \"ecdsa\"\n  }\n}\n"
+  },
+  "twins/recorded_message/not_established/product_jwk/config/keys.json": {
+   "file": "config/keys.json",
+   "rows": [
+    [
+     "config/keys.json",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     "RSA named by a library API"
+    ]
+   ],
+   "text": "{\n  \"kty\": \"RSA\",\n  \"n\": \"rJ7D6q\", \"e\": \"AQAB\"\n}\n"
+  },
   "twins/recorded_message/use/compose/tests/compose.yml": {
    "file": "tests/compose.yml",
    "rows": [
@@ -1795,34 +1823,6 @@
     ]
    ],
    "text": "services:\n  a:\n    command: openssl genrsa -out ca.key 4096\n"
-  },
-  "twins/recorded_message/use/config/test/server-config.json": {
-   "file": "test/server-config.json",
-   "rows": [
-    [
-     "test/server-config.json",
-     3,
-     "ECDSA",
-     "use",
-     "setting",
-     "ECDSA usage"
-    ]
-   ],
-   "text": "{\n  \"server\": {\n    \"keyAlgorithm\": \"ecdsa\"\n  }\n}\n"
-  },
-  "twins/recorded_message/use/product_jwk/config/keys.json": {
-   "file": "config/keys.json",
-   "rows": [
-    [
-     "config/keys.json",
-     2,
-     "RSA",
-     "use",
-     "setting",
-     "RSA named by a library API"
-    ]
-   ],
-   "text": "{\n  \"kty\": \"RSA\",\n  \"n\": \"rJ7D6q\", \"e\": \"AQAB\"\n}\n"
   },
   "twins/stored/use/generate/a.py": {
    "file": "a.py",
@@ -1866,6 +1866,20 @@
    ],
    "text": "import paramiko\n\ndef f(path):\n    key = paramiko.RSAKey.from_private_key_file(path)\n    return key\n"
   },
+  "twins/text/not_established/json/config/app.json": {
+   "file": "config/app.json",
+   "rows": [
+    [
+     "config/app.json",
+     2,
+     "ECDSA",
+     "not_established",
+     "no_operation_seen",
+     "ECDSA usage"
+    ]
+   ],
+   "text": "{\n  \"signature\": \"ecdsa-p256-sha256\"\n}\n"
+  },
   "twins/text/use/ciphers/a.conf": {
    "file": "a.conf",
    "rows": [
@@ -1901,20 +1915,6 @@
     ]
    ],
    "text": "server {\n    ssl_ecdh_curve X25519;    # the key exchange\n}\n"
-  },
-  "twins/text/use/json/config/app.json": {
-   "file": "config/app.json",
-   "rows": [
-    [
-     "config/app.json",
-     2,
-     "ECDSA",
-     "use",
-     "setting",
-     "ECDSA usage"
-    ]
-   ],
-   "text": "{\n  \"signature\": \"ecdsa-p256-sha256\"\n}\n"
   },
   "twins/text/use/yaml_run/ci.yml": {
    "file": "ci.yml",
