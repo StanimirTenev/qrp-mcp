@@ -2661,6 +2661,29 @@ fn of_symmetric(p: &Places, start: i64, end: i64, how: &str, row: &Map<String, V
     best
 }
 
+/// A call of the hash section whose name the file defines itself: the project's own code. Its body is read, as for a
+/// public-key name: one that reaches a library or computes is a use, one that does neither is none.
+fn of_own(p: &Places, start: i64, end: i64, row: &Map<String, Value>) -> Said {
+    let word = split(row["symbol"].as_str().unwrap_or("")).last().copied().unwrap_or("");
+    let (mut said, mut at): (BTreeSet<&str>, usize) = (BTreeSet::new(), start as usize);
+    while !word.is_empty() && let Some(i) = p.f.bare.as_bytes().get(at..end as usize).and_then(|t| memchr::memmem::find(t, word.as_bytes())) {
+        let (from, to) = ((at + i) as i64, (at + i + word.len()) as i64);
+        at += i + 1;
+        if from > 0 && p.word(from - 1) || to >= p.len() || p.word(to) {
+            continue;
+        }
+        let (a, b) = p.chain(from);
+        if p.word_before(a) == "new" {
+            return ("use", "creates");
+        }
+        said.insert(p.tree.own(&p.segments(a, b), p.path, p.ext()));
+    }
+    if said.contains("use") || said.contains("own") {
+        return ("use", "operation");
+    }
+    if said.len() == 1 && said.contains("idle") { ("mention", "body_does_not_operate") } else { ("not_established", "unknown_function") }
+}
+
 /// Whether the file calls what this name holds.
 fn called_here(p: &Places, name: &str) -> bool {
     p.f.bare.match_indices(&format!("{name}(")).any(|(i, _)| !p.word(i as i64 - 1) && !is_in(FUNCTION_WORD, p.word_before(i as i64)))
@@ -2688,7 +2711,8 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     }
     // A row of the hash and cipher section.
     let how = row.get("how").and_then(Value::as_str).filter(|_| row.contains_key("symbol"));
-    if how == Some("call") {
+    let own = how.is_some() && crate::post::truthy(row.get("defined_here"));
+    if how == Some("call") && !own {
         return plain(("use", "operation"));
     }
     if how.is_some() && row["symbol"].as_str().is_some_and(|s| s.starts_with("setting ")) {
@@ -2705,6 +2729,9 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
     if family.is_empty() || end - start > LONGEST_LINE {
         return plain(("not_established", "not_settled"));
+    }
+    if own {
+        return plain(of_own(p, start as i64, end as i64, row));
     }
     if let Some(how) = how {
         let mut names = vec![];
@@ -2972,7 +2999,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     let answers: Vec<Vec<Answer>> = crate::text::par_map(&paths, |path| {
         let items = &by_file[index[path]].1;
         let ext = suffix_lower(path);
-        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && evidence_ref[c][*i]["how"] != "call").then(|| read(path)).flatten();
+        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && (evidence_ref[c][*i]["how"] != "call" || crate::post::truthy(evidence_ref[c][*i].get("defined_here")))).then(|| read(path)).flatten();
         let p = lines.as_ref().filter(|_| label_code(&ext)).map(|l| Places::new(&l.join("\n"), &ext, path, &tree));
         let mut known = HashMap::new();
         items.iter().map(|(cat, i)| {

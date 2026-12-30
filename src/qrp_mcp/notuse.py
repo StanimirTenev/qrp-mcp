@@ -1937,6 +1937,24 @@ def _of_symmetric(p: _Places | None, start: int, end: int, row: dict[str, Any], 
     return best
 
 
+def _of_own(p: _Places, start: int, end: int, row: dict[str, Any]) -> _Said:
+    """A call of the hash section whose name the file defines itself: the project's own code. Its body is read, as for a
+    public-key name: one that reaches a library or computes is a use, one that does neither is none."""
+    word = (_split(str(row["symbol"])) or [""])[-1]
+    at = p.bare.find(word, start, end) if word else -1
+    said: set[str] = set()
+    while at >= 0:
+        if (at == 0 or p.bare[at - 1] not in _WORD) and p.char(at + len(word)) not in _WORD | {""}:
+            a, b = p.chain(at)
+            if p.word_before(a) == "new":
+                return "use", "creates"
+            said.add(p.tree.own(p.segments(a, b), p.path, p.ext) if p.tree is not None else "open")
+        at = p.bare.find(word, at + 1, end)
+    if said & {"use", "own"}:
+        return "use", "operation"
+    return ("mention", "body_does_not_operate") if said == {"idle"} else ("not_established", "unknown_function")
+
+
 def _called(p: _Places, name: str) -> bool:
     """Whether the file calls what this name holds."""
     i = p.bare.find(name + "(")
@@ -2032,7 +2050,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     if kind == "import":
         return ("mention", "declaration"), []
     resolved = "how" in row and "symbol" in row                         # a row of the hash and cipher section
-    if resolved and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
+    own = resolved and bool(row.get("defined_here"))
+    if resolved and not own and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
         return ("use", "operation" if row["how"] == "call" else "setting"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
@@ -2046,6 +2065,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     family = str(row.get("algorithm") or "")
     if not family or end - start > _LONGEST_LINE:
         return ("not_established", "not_settled"), []
+    if own:
+        return _of_own(p, start, end, row), []
     if resolved:
         given: list[tuple[str, int]] = []
         return _of_symmetric(p, start, end, row, given), given
@@ -2200,7 +2221,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
     tree = Tree(files_read, lambda path: _text(lines_of(path)), _verb)
     waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
-        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and r["how"] != "call"
+        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and (r["how"] != "call" or r.get("defined_here"))
                                       for c, r in items) else None
         ext = pathname.suffix(path).lower()
         p = None

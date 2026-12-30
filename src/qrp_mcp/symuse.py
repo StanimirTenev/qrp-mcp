@@ -13,6 +13,7 @@ The module opens no file: the core hands it the text (`read`) and its generator 
 
 from __future__ import annotations
 
+import bisect
 import heapq
 import json
 import re
@@ -853,6 +854,103 @@ def _role(row: Row, flags: dict[str, str], code: str, arguments: str, line: str)
     row["role_basis"] = "the setting" if row["how"] == "configured" else "the function called"
 
 
+# --- A definition is not a call; a name the file defines is its own ----------------------------------
+
+class _Declared:
+    """Which `name(` of one file are definitions or declarations of that name, and which names the file defines
+    itself. The grammar of a language is the table's `defines`, `own` and `explains`."""
+
+    def __init__(self, lang: str, code: str, said: str):
+        spec = table()["languages"][lang]
+        self.code, self.said, self.of = code, said, spec.get("defines")
+        self.own_, self.explains = spec.get("own", ()), spec.get("explains")
+        self.braces: tuple[list[int], list[int]] | None = None
+        self.types: dict[int, bool] = {}
+        self.names: dict[str, bool] = {}
+
+    def brace(self, at: int) -> int:
+        """The innermost `{` open at `at`, or -1."""
+        if self.braces is None:
+            places, inner, open_at = [], [], []
+            for m in _rx(r"[{}]").finditer(self.code):
+                if m[0] == "{":
+                    open_at.append(m.start())
+                elif open_at:
+                    open_at.pop()
+                places.append(m.end())
+                inner.append(open_at[-1] if open_at else -1)
+            self.braces = places, inner
+        n = bisect.bisect_right(self.braces[0], at)
+        return self.braces[1][n - 1] if n else -1
+
+    def head(self, at: int) -> int:
+        """Where the statement or the member of a type that `at` is in begins; -1 inside round or square brackets."""
+        code, depth, lines = self.code, 0, "lines" in self.of
+        for i in range(at - 1, max(-1, at - 600), -1):
+            c = code[i]
+            if c in ")]" or c == "}" and depth:
+                depth += 1
+            elif c in "([{":
+                if not depth:
+                    return i + 1 if c == "{" else -1
+                depth -= 1
+            elif not depth and (c in ";}" or lines and c in ",\n"):
+                return i + 1
+        return max(0, at - 599)
+
+    def type_(self, brace: int) -> bool:
+        """Whether this `{` opens a class, a struct or an interface."""
+        if brace not in self.types:
+            text = self.code[max(0, brace - 600):brace]
+            text = text[max(text.rfind(";"), text.rfind("}")) + 1:]
+            self.types[brace] = brace >= 0 and _rx(self.of["type_head"]).search(
+                _p("attributes").sub(" ", text)) is not None
+        return self.types[brace]
+
+    def defines(self, start: int, bracket: int, suffix: str) -> bool:
+        """Whether the name at `start`, whose `(` is at `bracket`, is defined or declared here, not called."""
+        of, code = self.of, self.code
+        if not of:
+            return False
+        begins = self.head(start)
+        if begins < 0:
+            return False
+        head, close = code[begins:start], _call_end(code, bracket)
+        if "label" in of:
+            head = _rx(of["label"]).sub("", head)
+        if "typed" in of and _rx(of["typed"]).search(head):
+            return True
+        if "tail" in of and suffix in of.get("tail_in", suffix).split() and not _rx(of["not_head"]).search(head) \
+                and _rx(of["tail"]).match(code, close):
+            return True
+        if "given" in of and _rx(of["given"]).search(head) and not _rx(of["not_head"]).search(head) \
+                and _rx(of["parameters"]).fullmatch(code, bracket, close):
+            return True
+        if "member" not in of or not _rx(of["member"]).fullmatch(_p("attributes").sub(" ", head)) \
+                or "not_before" in of and _rx(of["not_before"]).search(code[max(0, begins - 80):begins]):
+            return False
+        return "member_tail" in of and _rx(of["member_tail"]).match(code, close) is not None \
+            or self.type_(self.brace(start))
+
+    def own(self, name: str) -> bool:
+        """Whether the file itself defines the function or the class `name`, and shows no library that brings it."""
+        if name not in self.names:
+            self.names[name] = self._own(name)
+        return self.names[name]
+
+    def _own(self, name: str) -> bool:
+        if not self.own_ or self.explains and _rx(self.explains).search(self.said):
+            return False
+        if any(_rx(p.replace("{name}", re.escape(name))).search(self.said) for p in self.own_):
+            return True
+        if "body" not in (self.of or ()):
+            return False
+        for m in _rx(rf"\b{re.escape(name)}\s*\(").finditer(self.code):
+            if self.brace(m.start()) < 0 and _rx(self.of["body"]).match(self.code, _call_end(self.code, m.end() - 1)):
+                return True
+        return False
+
+
 def _line_of(text: str, at: int) -> str:
     end = text.find("\n", at)
     return text[text.rfind("\n", 0, at) + 1:end if end >= 0 else len(text)]
@@ -869,6 +967,7 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
     if spec.get("bodies"):
         code = _rx(r"(?m)^[ \t]*#(?:\\\n|[^\n])*").sub(lambda m: _spaces(m[0]), code)
         bodies = _bodies(code)
+    declared = _Declared(lang, code, said)
     alias = {m[1]: m[2] for m in _rx(r"\btype\s+(\w+)(?:<[^=]*>)?\s*=\s*([^;]+);").finditer(code)
              } if lang == "Rust" else {}
     words = frozenset(table()["places"]["words"].split())
@@ -933,7 +1032,7 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             continue
         if called and not new and lang != "Ruby":
             d = _p("declared").search(same_line)
-            if d and d[1] not in words:
+            if d and d[1] not in words or call and declared.defines(start, call.end() - 1, suffix):
                 continue
         if not called:
             alone = "id" in flags or "value" in flags
@@ -985,6 +1084,8 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             if g:
                 row["bits"] = g[1]
         _role(row, flags, code, flat, _line_of(said, start))
+        if called and _defined_here(lang, name, imports, declared):
+            row["defined_here"] = True
         hits.append(row)
     held = _Held(lang, code, said, imports, hits)
     for h in hits:
@@ -993,6 +1094,18 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
     for h in out:
         held.digest(h)
     return out
+
+
+def _defined_here(lang: str, name: str, imports: dict[str, str], declared: _Declared) -> bool:
+    """Whether the called name is the file's own: no import names it, and the file defines it. A package that is
+    imported whole (`import static p.*`) gives way to it (JLS 6.4.1; C# 7.8; Python binds the last one)."""
+    head = _rx(r"(?:::)?(\w+)").match(name)[1]
+    style = table()["languages"][lang]["imports"]
+    if lang == "Ruby":
+        return all(declared.own(part) for part in name.partition(".")[0].removeprefix("::").split("::"))
+    if head in imports and not (style == "rust" and imports[head] == head) or not style and "::" in name:
+        return False
+    return declared.own(head)
 
 
 def _ciphers(hits: list[Row], code: str, held: _Held) -> list[Row]:
@@ -1180,6 +1293,8 @@ def _one(rows: list[Row]) -> Row:
     """One place of one algorithm. What two names on the line say differently (`aes128-ctr,
     aes256-ctr`) is said of neither; `variants` has them all."""
     row, several = dict(rows[0]), False
+    if not all("defined_here" in r for r in rows):
+        row.pop("defined_here", None)
     for k in ("digest", "bits", "mode", "padding"):
         said = {r[k] for r in rows if k in r}
         row.pop(k, None)
@@ -1247,7 +1362,7 @@ def section(files_read: list[str], read: Callable[[str], str | None] | Path,
         seen.setdefault((row["path"], row["line"], row["algorithm"]), []).append(row)
     places = [{"path": r["path"], "line": r["line"], "kind": kind(r["algorithm"]),
                **{k: r[k] for k in ("algorithm", "digest", "bits", "mode", "padding", "named",
-                                    "variants", "symbol", "how", "role", "role_basis") if k in r},
+                                    "variants", "symbol", "how", "defined_here", "role", "role_basis") if k in r},
                "in_test_code": detectors.in_test_code(r["path"])}
               for r in (_one(rows) for _, rows in sorted(seen.items(), key=lambda x: x[0]))]
     unresolved.sort(key=lambda r: (r["path"], r["line"], r["symbol"]))

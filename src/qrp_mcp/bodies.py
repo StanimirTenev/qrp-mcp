@@ -622,6 +622,11 @@ class Tree:
             return "use"
         return "use" if known and said == "open" else "open" if known and said == "idle" else said or "open"
 
+    def own(self, parts: list[str], path: str, ext: str) -> str:
+        """The same for a name that the calling file defines: no library is asked."""
+        lang = _LANG.get(ext)
+        return (self.body(parts, path, lang, _DEEP) if lang else "") or "open"
+
     def _of_the_import(self, parts: list[str], path: str, lang: str) -> bool:
         """Python and JavaScript write no types: `rsa_key.sign(data)` in a file that imports a known library with keys, where
         the tree has no function of that name, is that library's."""
