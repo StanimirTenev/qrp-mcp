@@ -546,6 +546,8 @@ pub fn finish(r: &mut ScanResult, block: &Value, root: &std::path::Path) -> (Map
     }
     // Row 1019: a word in a list, a description or a name is not a use.
     crate::notuse::mark(&mut r.source_findings, &mut r.iac_findings, &r.files_read, &r.skipped_files, root);
+    crate::narrowed::numbers(&mut r.source_findings, root);
+    crate::narrowed::numbers(&mut r.iac_findings, root);
     crate::configrows::join_pins(&mut r.source_findings, &r.pins);
     crate::configrows::join_pins(&mut r.iac_findings, &r.pins);
     split_named_values(&mut r.source_findings); // row 794

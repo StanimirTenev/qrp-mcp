@@ -62,7 +62,8 @@ _NAMED_IN = {"template": "template of a file that is not known to run as written
              "display_text": "text written for a person",
              "word_list": "list of words",
              "name_of_a_text": "name of a text that names no algorithm",
-             "place_code": "code in a table of short codes that are no algorithm"}
+             "place_code": "code in a table of short codes that are no algorithm",
+             "number": "digits of a hexadecimal number"}
 
 
 def _down(level: str) -> str:

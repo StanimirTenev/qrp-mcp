@@ -454,6 +454,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
     crate::inherited::label(&mut evidence, files_read, root);
     // A family only imported, defined or passed on in a file: its consumer was not seen.
     crate::unseen::settle(&mut evidence, &mut doc["use_counts"], files_read, root);
+    crate::narrowed::label(&mut evidence, &mut doc["use_counts"], root); // a helper, a table, a stored name: no use
     // The headline is of what is used; before the suppression, so it is of the code as it is.
     let places = crate::post::places_by_use(&evidence, &family_of);
     crate::post::count_uses(&mut doc["findings"], &evidence, &places);
@@ -546,6 +547,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
         let mut section = crate::symuse::section(&read, text, &generators);
         section["places"].as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
         crate::notuse::label_symmetric(&mut section, files_read, &r.skipped_files, root);
+        crate::narrowed::declarations(&mut section, root);
         doc["symmetric"] = section;
         crate::notuse::settle_by_symmetric(doc);
         if let Some(what) = doc["coverage"]["claims"]["out_of_scope_by_design"]["what"].as_array_mut() {

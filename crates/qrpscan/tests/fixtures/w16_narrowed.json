@@ -1,0 +1,1850 @@
+{
+ "files": {
+  "library/all.c": "\nint secp256k1_sha256_finalize(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_hmac_sha256_write(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_rfc6979_hmac_sha256_generate(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_scalar_split_lambda_verify(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_modinv64_update_de_62(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecmult_gen(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_signature_load(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_signature_parse_der(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ec_pubkey_serialize(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_sign(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_secp256r1(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_vli_modMult_fast(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_vli_mult(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint curve25519_mul(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint curve25519_square_times(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ed25519_hash_final(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecp_mul(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecp_point_write_binary(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_rsa_export_raw(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint br_ecdsa_raw_to_asn1(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ltc_ecc_mulmod(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint rsa_export(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint wc_ecc_mulmod(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint wc_ecc_export_x963(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint PQCLEAN_MLKEM512_CLEAN_poly_ntt(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint PQCLEAN_MLKEM512_CLEAN_kyber_shake128_absorb(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ecdsa_sig_to_der(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint crypto_eddsa_mul_add(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_xonly_pubkey_tweak_add_check(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecjpake_read_round_one(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_sign(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_verify(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_recover(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ec_pubkey_create(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint secp256k1_ecdsa_sig_sign(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_verify(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint uECC_shared_secret(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint crypto_scalarmult_curve25519(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint curve25519_donna(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ed25519_sign(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ed25519_sign_open(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_rsa_gen_key(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecdsa_write_signature(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecdsa_read_signature(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint mbedtls_ecdh_calc_secret(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint wc_ecc_sign_hash(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint ecc_sign_hash(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint rsa_make_key(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint br_ecdsa_i31_sign_asn1(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n\nint PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(unsigned char *out, const unsigned char *a)\n{\n    unsigned i;\n    for (i = 0; i < 32; i++)\n        out[i] = (unsigned char)((a[i] * 38 + (a[i] >> 3)) ^ out[i]);\n    return 1;\n}\n",
+  "lowered/1/bear_asn1/a.c": "#include \"bearssl.h\"\nint work(void)\n{\n    len = br_ecdsa_raw_to_asn1(sig, len);\n    return 1;\n}\n",
+  "lowered/1/donna_field/a.c": "\nint work(void)\n{\n    curve25519_mul(out, a, b);\n    return 1;\n}\n",
+  "lowered/1/donna_hash/a.c": "\nint work(void)\n{\n    ed25519_hash_final(&ctx, hashr);\n    return 1;\n}\n",
+  "lowered/1/donna_square/a.c": "\nint work(void)\n{\n    curve25519_square_times(out, a, 5);\n    return 1;\n}\n",
+  "lowered/1/k1_hmac/a.c": "\nint work(void)\n{\n    secp256k1_hmac_sha256_write(&hmac, data, 32);\n    return 1;\n}\n",
+  "lowered/1/k1_inverse/a.c": "\nint work(void)\n{\n    secp256k1_modinv64_update_de_62(&d, &e, &t, info);\n    return 1;\n}\n",
+  "lowered/1/k1_key_bytes/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    secp256k1_ec_pubkey_serialize(ctx, out, &len, &key, SECP256K1_EC_COMPRESSED);\n    return 1;\n}\n",
+  "lowered/1/k1_load/a.c": "\nint work(void)\n{\n    secp256k1_ecdsa_signature_load(ctx, &r, &s, sig);\n    return 1;\n}\n",
+  "lowered/1/k1_mult/a.c": "\nint work(void)\n{\n    secp256k1_ecmult_gen(ctx, &point, &number);\n    return 1;\n}\n",
+  "lowered/1/k1_parse/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    if (!secp256k1_ecdsa_signature_parse_der(ctx, &sig, in, len)) return 0;\n    return 1;\n}\n",
+  "lowered/1/k1_rfc6979/a.c": "\nint work(void)\n{\n    secp256k1_rfc6979_hmac_sha256_generate(&rng, nonce, 32);\n    return 1;\n}\n",
+  "lowered/1/k1_scalar/a.c": "\nint work(void)\n{\n    secp256k1_scalar_split_lambda_verify(r1, r2, k);\n    return 1;\n}\n",
+  "lowered/1/k1_sha/a.c": "\nint work(void)\n{\n    secp256k1_sha256_finalize(&hash, out);\n    return 1;\n}\n",
+  "lowered/1/mbed_bytes/a.c": "#include \"mbedtls/ecp.h\"\nint work(void)\n{\n    mbedtls_ecp_point_write_binary(&grp, &P, 0, &len, buf, sizeof(buf));\n    return 1;\n}\n",
+  "lowered/1/mbed_point/a.c": "#include \"mbedtls/ecp.h\"\nint work(void)\n{\n    mbedtls_ecp_mul(&grp, &R, &m, &P, rng, state);\n    return 1;\n}\n",
+  "lowered/1/mbed_rsa_bytes/a.c": "#include \"mbedtls/rsa.h\"\nint work(void)\n{\n    mbedtls_rsa_export_raw(&rsa, n, 256, 0, 0, 0, 0, 0, 0, e, 4);\n    return 1;\n}\n",
+  "lowered/1/mono_scalar/a.c": "#include \"monocypher.h\"\nint work(void)\n{\n    crypto_eddsa_mul_add(s, h, a, r);\n    return 1;\n}\n",
+  "lowered/1/pqclean_hash/a.c": "\nint work(void)\n{\n    PQCLEAN_MLKEM512_CLEAN_kyber_shake128_absorb(&state, seed, x, y);\n    return 1;\n}\n",
+  "lowered/1/pqclean_ntt/a.c": "\nint work(void)\n{\n    PQCLEAN_MLKEM512_CLEAN_poly_ntt(&p);\n    return 1;\n}\n",
+  "lowered/1/swift_bytes/a.swift": "import secp256k1\n\nfunc f() {\n    _ = secp256k1_ecdsa_signature_serialize_der(context, &out, &length, &signature)\n}\n",
+  "lowered/1/tom_bytes/a.c": "#include <tomcrypt.h>\nint work(void)\n{\n    err = rsa_export(out, &len, PK_PUBLIC, &key);\n    return 1;\n}\n",
+  "lowered/1/tom_point/a.c": "#include <tomcrypt.h>\nint work(void)\n{\n    ltc_ecc_mulmod(k, base, result, a, modulus, 1);\n    return 1;\n}\n",
+  "lowered/1/trezor_der/a.c": "\nint work(void)\n{\n    int len = ecdsa_sig_to_der(sig, der);\n    return 1;\n}\n",
+  "lowered/1/uecc_field/a.c": "#include \"uECC.h\"\nint work(void)\n{\n    uECC_sign(key, hash, 32, sig, uECC_secp256r1());\n    uECC_vli_modMult_fast(t1, t1, z, curve);\n    return 1;\n}\n",
+  "lowered/1/uecc_product/a.c": "#include \"uECC.h\"\nint work(void)\n{\n    uECC_sign(key, hash, 32, sig, uECC_secp256r1());\n    uECC_vli_mult(product, left, right, words);\n    return 1;\n}\n",
+  "lowered/1/wolf_bytes/a.c": "#include <wolfssl/wolfcrypt/ecc.h>\nint work(void)\n{\n    ret = wc_ecc_export_x963(&key, out, &len);\n    return 1;\n}\n",
+  "lowered/1/wolf_point/a.c": "#include <wolfssl/wolfcrypt/ecc.h>\nint work(void)\n{\n    wc_ecc_mulmod(k, G, R, a, modulus, 1);\n    return 1;\n}\n",
+  "lowered/2/ec_extra/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    if (EC_KEY_set_ex_data(key, 1, config) == 0) return 0;\n    return 1;\n}\n",
+  "lowered/2/ec_index/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    idx = EC_KEY_get_ex_new_index(0, NULL, NULL, NULL, NULL);\n    return 1;\n}\n",
+  "lowered/2/ec_method/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    table = EC_KEY_METHOD_new(EC_KEY_OpenSSL());\n    return 1;\n}\n",
+  "lowered/2/ec_method_get/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    EC_KEY_METHOD_get_sign(table, &sign, &setup, NULL);\n    return 1;\n}\n",
+  "lowered/2/own_method/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    ecdsa_table = agent_ecdsa_method();\n    return 1;\n}\n",
+  "lowered/2/rsa_default/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    const RSA_METHOD *d = RSA_get_default_method();\n    return 1;\n}\n",
+  "lowered/2/rsa_extra/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    struct engine *e = RSA_get_ex_data(rsa, idx);\n    return 1;\n}\n",
+  "lowered/2/rsa_getter/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    RSA_get0_key(rsa, &n, &e, NULL);\n    return 1;\n}\n",
+  "lowered/2/rsa_index/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    static int idx = RSA_get_ex_new_index(0, NULL, NULL, NULL, NULL);\n    return 1;\n}\n",
+  "lowered/2/rsa_meth/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    RSA_METHOD *m = RSA_meth_new(\"engine\", 0);\n    return 1;\n}\n",
+  "lowered/2/rsa_meth_set/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    RSA_meth_set_priv_enc(m, my_rsa_private_encrypt);\n    return 1;\n}\n",
+  "lowered/3/definition/rnd.c": "#include <stddef.h>\n\nvoid\narc4random_buf(void *buf, size_t n)\n{\n    fill(buf, n);\n}\n",
+  "lowered/3/definition_line/rnd.c": "uint32_t arc4random(void) {\n    return next();\n}\n",
+  "lowered/3/prototype/rnd.h": "#include <stdint.h>\n\nuint32_t arc4random(void);\n",
+  "lowered/3/prototype_extern/rnd.h": "extern void arc4random_buf(void *buf, size_t n);\n",
+  "lowered/3/prototype_words/rnd.h": "unsigned int arc4random(void);\nvoid arc4random_buf(void *, size_t);\n",
+  "lowered/4/alone/a.rb": "class Curve\n  ALGORITHM = \"X25519\"\n\n  def name\n    \"curve\"\n  end\nend\n",
+  "lowered/4/compared/a.js": "function f(k) {\n  return k.keyType === 'ssh-ed25519';\n}\n",
+  "lowered/4/curve_name/a.rb": "require 'openssl'\n\ndef f(key)\n  case key.ssh_type\n  when /^ecdsa$/\n    curve_name = OpenSSL::PKey::EC::CurveNames[key.group.curve_name]\n    Net::SSH::Buffer.from(:string, curve_name, :mstring, key.public_key.to_bn.to_s(2)).to_s\n  end\nend\n",
+  "lowered/4/curve_signed/a.rb": "require 'openssl'\n\ndef f(key)\n  curve_name = OpenSSL::PKey::EC::CurveNames[key.group.curve_name]\n  digest.sign(curve_name)\nend\n",
+  "lowered/4/removed/a.js": "async function f() {\n  await removeKnownHost({\n    host: 'a.test',\n    keyType: 'ssh-ed25519',\n    path\n  });\n}\n",
+  "lowered/4/saved/a.ts": "async function f(db: Db) {\n  await db.saveHost({ host: 'a.test', keyType: 'ssh-rsa' });\n}\n",
+  "lowered/4/settings/A.cs": "using System.Security.Cryptography;\nnamespace A\n{\n    internal class Csr : ICsr\n    {\n        public IRsaSettings Rsa => new InheritRsaSettings(Chain.Select(c => c?.Rsa));\n    }\n}\n",
+  "lowered/4/settings_get/A.cs": "namespace A\n{\n    internal class Csr\n    {\n        public RsaOptions Rsa { get { return new RsaOptions(Section); } }\n    }\n}\n",
+  "lowered/4/text_end/a.rb": "def params\n  OpenSSL::PKey::DH.new(\n    <<~DH_KEY\n      -----BEGIN DH PARAMETERS-----\n      MEYCQQDkZMgCTieW40x/bmCpf6m1XHERNnyOodot21UsJkCidr+T6aAcy/Oz4mWo\n      -----END DH PARAMETERS-----\n    DH_KEY\n  )\nend\n",
+  "lowered/4/unsigned_js/token.test.js": "function fake(kid) {\n  const head = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid })).toString('base64url');\n  return [head, body, 'x'].join('.');\n}\n",
+  "lowered/4/unsigned_py/test_token.py": "import base64, json\n\ndef fake():\n    head = base64.urlsafe_b64encode(json.dumps({'alg': 'RS256', 'typ': 'JWT'}).encode())\n    return head + b'.e30.' + b'x'\n",
+  "lowered/7/coverage/codecov.yml": "ignore:\n  - \"src/crypto/rsa_sign.go\"\n  - \"src/crypto/ecdsa_keys.go\"\n",
+  "lowered/7/eslint_json/.eslintrc.json": "{\n  \"ignorePatterns\": [\n    \"src/ed25519.js\",\n    \"src/rsa.ts\"\n  ]\n}\n",
+  "lowered/7/glob/golangci.yml": "issues:\n  exclude-rules:\n    - path: internal/ed25519/.*_test\\.go\n      linters: [gosec]\n",
+  "lowered/7/todo/.rubocop_todo.yml": "Metrics/MethodLength:\n  Exclude:\n    - 'lib/kex/diffie_hellman_group14_sha1.rb'\n    - 'lib/kex/ecdh_sha2_nistp256.rb'\n",
+  "numbers/5/a_json/a.json": "{\"id\": \"ed448c02\"}\n",
+  "numbers/5/color_css_ts/color.css.ts": "export const accent = '#ed448c';\n",
+  "numbers/5/digest_py/digest.py": "K = bytes.fromhex('ed25519a00')\n",
+  "numbers/5/lock_yaml/lock.yaml": "id: ed448c02\nother: 1\n",
+  "numbers/5/number_go/number.go": "package a\n\nvar magic = \"ed25519a00112233\"\n",
+  "numbers/5/table2_c/table2.c": "static const unsigned t[] = {\nS(1b9cb9a7,5ed44802,ed25519a,607b316,ff02582b,a2291bed)\n};\n",
+  "numbers/5/table_c/table.c": "static const unsigned t[] = {\nS(a0be98a5,ed448c02,8c2f8ffc,607b316,1b9cb9a7,a2291bed),\n};\n",
+  "numbers/5/uuid_java/uuid.java": "class A {\n  static final String ID = \"ed448c02-1c2d-4e5f-8a9b-0c1d2e3f4a5b\";\n}\n",
+  "open/4/cert_field/FieldTest.php": "<?php\n$input = [\n    'code' => '0',\n    'cert' => \"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\",\n    'n' => '1',\n];\n$n = $input['n'];\n",
+  "open/4/cert_line/LineTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\\r\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\r\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\r\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\r\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\r\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\r\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\r\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\r\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\r\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\r\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\r\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\r\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\r\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\r\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\r\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\r\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\r\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\r\\n-----END CERTIFICATE-----&n=1\";\n$same = $reply === $other;\n",
+  "open/4/cert_lines/LinesTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----&n=1\";\n$same = $reply === $other;\n",
+  "twins/1/not_established/donna_mult/a.c": "\nint work(void)\n{\n    curve25519_donna(shared, key, peer);\n    return 1;\n}\n",
+  "twins/1/not_established/k1_word/a.c": "/* secp256k1_sha256 */\nconst char *name = \"secp256k1\";\n",
+  "twins/1/not_established/mbed_agree/a.c": "#include \"mbedtls/ecdh.h\"\nint work(void)\n{\n    mbedtls_ecdh_calc_secret(&ctx, &len, buf, sizeof(buf), rng, state);\n    return 1;\n}\n",
+  "twins/1/not_established/openssl_point/a.c": "#include <openssl/ec.h>\nint work(void)\n{\n    EC_POINT_mul(group, r, NULL, peer, key, ctx);\n    return 1;\n}\n",
+  "twins/1/not_established/pqclean_enc/a.c": "\nint work(void)\n{\n    PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(ct, ss, pk);\n    return 1;\n}\n",
+  "twins/1/use/bear_sign/a.c": "#include \"bearssl.h\"\nint work(void)\n{\n    len = br_ecdsa_i31_sign_asn1(ec, &br_sha256_vtable, hash, &key, sig);\n    return 1;\n}\n",
+  "twins/1/use/donna_open/a.c": "#include \"ed25519.h\"\nint work(void)\n{\n    ok = ed25519_sign_open(m, mlen, pk, sig);\n    return 1;\n}\n",
+  "twins/1/use/donna_sign/a.c": "#include \"ed25519.h\"\nint work(void)\n{\n    ed25519_sign(m, mlen, sk, pk, sig);\n    return 1;\n}\n",
+  "twins/1/use/k1_both/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    ok = secp256k1_ecdsa_verify(ctx, secp256k1_ecdsa_signature_load(ctx, sig), msg, &pub);\n    return 1;\n}\n",
+  "twins/1/use/k1_create/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    if (!secp256k1_ec_pubkey_create(ctx, &pub, key)) return 0;\n    return 1;\n}\n",
+  "twins/1/use/k1_inner/a.c": "\nint work(void)\n{\n    ret = secp256k1_ecdsa_sig_sign(&ctx->gen, r, s, &sec, &msg, &non, recid);\n    return 1;\n}\n",
+  "twins/1/use/k1_recover/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    if (!secp256k1_ecdsa_recover(ctx, &pub, &sig, msg)) return 0;\n    return 1;\n}\n",
+  "twins/1/use/k1_sign/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    secp256k1_ecdsa_sign(ctx, &sig, msg, key, NULL, NULL);\n    return 1;\n}\n",
+  "twins/1/use/k1_tweak/a.c": "#include <secp256k1_extrakeys.h>\nint work(void)\n{\n    ok = secp256k1_xonly_pubkey_tweak_add_check(ctx, out, parity, &key, tweak);\n    return 1;\n}\n",
+  "twins/1/use/k1_verify/a.c": "#include <secp256k1.h>\nint work(void)\n{\n    if (!secp256k1_ecdsa_verify(ctx, &sig, msg, &pub)) return 0;\n    return 1;\n}\n",
+  "twins/1/use/mbed_jpake/a.c": "#include \"mbedtls/ecjpake.h\"\nint work(void)\n{\n    ret = mbedtls_ecjpake_read_round_one(&ctx, buf, len);\n    return 1;\n}\n",
+  "twins/1/use/mbed_key/a.c": "#include \"mbedtls/rsa.h\"\nint work(void)\n{\n    mbedtls_rsa_gen_key(&rsa, rng, state, 2048, 65537);\n    return 1;\n}\n",
+  "twins/1/use/mbed_sign/a.c": "#include \"mbedtls/ecdsa.h\"\nint work(void)\n{\n    mbedtls_ecdsa_write_signature(&key, md, hash, 32, sig, 80, &len, rng, state);\n    return 1;\n}\n",
+  "twins/1/use/mbed_verify/a.c": "#include \"mbedtls/ecdsa.h\"\nint work(void)\n{\n    ret = mbedtls_ecdsa_read_signature(&key, hash, 32, sig, len);\n    return 1;\n}\n",
+  "twins/1/use/nacl_mult/a.c": "#include \"tweetnacl.h\"\nint work(void)\n{\n    crypto_scalarmult_curve25519(shared, key, peer);\n    return 1;\n}\n",
+  "twins/1/use/openssl_load/a.c": "#include <openssl/pem.h>\nint work(void)\n{\n    RSA *rsa = PEM_read_bio_RSAPrivateKey(bio, NULL, NULL, NULL);\n    return 1;\n}\n",
+  "twins/1/use/pqclean_pair/a.c": "\nint work(void)\n{\n    PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(pk, sk);\n    return 1;\n}\n",
+  "twins/1/use/tom_key/a.c": "#include <tomcrypt.h>\nint work(void)\n{\n    err = rsa_make_key(prng, idx, 256, 65537, &key);\n    return 1;\n}\n",
+  "twins/1/use/tom_sign/a.c": "#include <tomcrypt.h>\nint work(void)\n{\n    err = ecc_sign_hash(hash, 32, sig, &len, prng, idx, &key);\n    return 1;\n}\n",
+  "twins/1/use/uecc_shared/a.c": "#include \"uECC.h\"\nint work(void)\n{\n    int ok = uECC_shared_secret(pub, key, out, uECC_secp256r1());\n    return 1;\n}\n",
+  "twins/1/use/uecc_sign/a.c": "#include \"uECC.h\"\nint work(void)\n{\n    int ok = uECC_sign(key, digest, 32, sig, uECC_secp256r1());\n    return 1;\n}\n",
+  "twins/1/use/uecc_verify/a.c": "#include \"uECC.h\"\nint work(void)\n{\n    int ok = uECC_verify(pub, digest, 32, sig, uECC_secp256r1());\n    return 1;\n}\n",
+  "twins/1/use/wolf_sign/a.c": "#include <wolfssl/wolfcrypt/ecc.h>\nint work(void)\n{\n    ret = wc_ecc_sign_hash(hash, 32, sig, &len, &rng, &key);\n    return 1;\n}\n",
+  "twins/2/not_established/through_the_table/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    return (RSA_meth_get_priv_enc(table)(len, from, to, rsa, padding));\n    return 1;\n}\n",
+  "twins/2/use/ec_sign/a.c": "#include <openssl/ecdsa.h>\nint work(void)\n{\n    sig = ECDSA_do_sign(hash, 32, key);\n    return 1;\n}\n",
+  "twins/2/use/rsa_method_run/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    ret = RSA_private_decrypt(len, from, to, method_rsa(RSA_get_ex_data(r, 0)), 1);\n    return 1;\n}\n",
+  "twins/2/use/rsa_new_key/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    RSA_generate_key_ex(rsa, 2048, e, NULL);\n    return 1;\n}\n",
+  "twins/2/use/rsa_priv/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    ret = RSA_private_encrypt(len, from, to, rsa, RSA_PKCS1_PADDING);\n    return 1;\n}\n",
+  "twins/2/use/rsa_sign/a.c": "#include <openssl/rsa.h>\nint work(void)\n{\n    RSA_sign(NID_sha256, hash, 32, sig, &len, rsa);\n    return 1;\n}\n",
+  "twins/3/use/after_line/a.c": "#include <stdlib.h>\nint work(void)\n{\n    if (ready)\n        arc4random_buf(key, 32);\n    return 1;\n}\n",
+  "twins/3/use/call/a.c": "#include <stdlib.h>\nint work(void)\n{\n    unsigned x = arc4random();\n    return 1;\n}\n",
+  "twins/3/use/call_buf/a.c": "#include <stdlib.h>\nint work(void)\n{\n    arc4random_buf(key, sizeof(key));\n    return 1;\n}\n",
+  "twins/3/use/given/a.c": "#include <stdlib.h>\nint work(void)\n{\n    mix(state, arc4random());\n    return 1;\n}\n",
+  "twins/3/use/in_a_struct_maker/a.c": "#include <stdlib.h>\n\nstruct config *\nconfig_new(void)\n{\n    unsigned char sid[32];\n\n    arc4random_buf(sid, sizeof(sid));\n    return keep(sid);\n}\n",
+  "twins/3/use/returned/a.c": "#include <stdlib.h>\n\nunsigned pick(void)\n{\n    return arc4random();\n}\n",
+  "twins/4/mention/setting_type/A.cs": "public class Csr\n{\n    public RsaSettings? Rsa { get; set; }\n}\n",
+  "twins/4/mention/signed_py/token.py": "import base64, json\n\ndef token(key):\n    head = base64.urlsafe_b64encode(json.dumps({'alg': 'RS256', 'typ': 'JWT'}).encode())\n    return head + b'.' + key.sign(head)\n",
+  "twins/4/use/cert_alone/KeyTest.php": "<?php\n$pem = \"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\";\n$key = openssl_pkey_get_public($pem);\n",
+  "twins/4/use/cert_checked/CheckTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----&n=1\";\nPay::verifySign($reply, $sign);\n",
+  "twins/4/use/cert_checked_line/CheckTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\\r\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\r\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\r\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\r\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\r\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\r\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\r\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\r\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\r\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\r\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\r\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\r\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\r\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\r\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\r\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\r\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\r\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\r\\n-----END CERTIFICATE-----&n=1\";\nPay::verifySign($reply, $sign);\n",
+  "twins/4/use/cert_file/site.crt": "-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\n",
+  "twins/4/use/cert_reply/ReplyTest.php": "<?php\n$reply = \"code=0&cert=-----BEGIN CERTIFICATE-----\\r\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\r\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\r\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\r\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\r\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\r\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\r\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\r\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\r\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\r\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\r\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\r\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\r\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\r\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\r\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\r\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\r\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\r\\n-----END CERTIFICATE-----&n=1\";\n$http->andReturn(new Response(200, [], $reply));\n",
+  "twins/4/use/cert_taken/FieldTest.php": "<?php\n$input = [\n    'code' => '0',\n    'cert' => \"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\",\n    'n' => '1',\n];\n$r = Pay::unipay()->callback($input);\n",
+  "twins/4/use/ec_new/a.rb": "require 'openssl'\n\ndef f\n  key = OpenSSL::PKey::EC.generate('prime256v1')\n  key\nend\n",
+  "twins/4/use/handed/a.rb": "require 'openssl'\n\nclass Curve\n  ALGORITHM = \"X25519\"\n\n  def self.make\n    OpenSSL::PKey.generate_key(ALGORITHM)\n  end\nend\n",
+  "twins/4/use/made/a.js": "import { generateKeys } from './keys.js';\nconst pair = await generateKeys({ keyType: 'ed25519', bits: 256 });\n",
+  "twins/4/use/openssl_doc/a.rb": "require 'openssl'\n\ndef params\n  OpenSSL::PKey::DH.new(File.read('dh.pem'))\nend\n",
+  "twins/4/use/rsa_new/A.cs": "using System.Security.Cryptography;\nclass A\n{\n    public RSA Key => new RSACryptoServiceProvider(2048);\n}\n",
+  "twins/4/use/signed_js/token.js": "const { createSign } = require('crypto');\nfunction token(key) {\n  const head = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');\n  const s = createSign('RSA-SHA256');\n  s.update(head);\n  return head + '.' + s.sign(key, 'base64url');\n}\n",
+  "twins/5/use/ssh/setup.sh": "ssh-keygen -t ed25519 -f key\n",
+  "twins/5/use/word/a.c": "#include <openssl/evp.h>\nint work(void)\n{\n    EVP_PKEY *k = EVP_PKEY_Q_keygen(NULL, NULL, \"ED448\");\n    return 1;\n}\n",
+  "twins/5/use/word_js/a.js": "const crypto = require('crypto');\nconst k = crypto.generateKeyPairSync('ed25519', {});\n",
+  "twins/5/use/word_py/a.py": "from cryptography.hazmat.primitives.asymmetric import ed448\n\nkey = ed448.Ed448PrivateKey.generate()\n",
+  "twins/7/use/host_key/sshd_config": "HostKey /etc/ssh/ssh_host_ed25519_key\n",
+  "twins/7/use/run/ci.yml": "jobs:\n  a:\n    steps:\n      - run: openssl genrsa -out rsa.key 2048\n"
+ },
+ "rows": {
+  "lowered/1/bear_asn1/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_bytes"
+   ]
+  ],
+  "lowered/1/donna_field/a.c": [
+   [
+    4,
+    "X25519",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/donna_hash/a.c": [
+   [
+    4,
+    "Ed25519",
+    "call",
+    null,
+    "mention",
+    "another_algorithm"
+   ]
+  ],
+  "lowered/1/donna_square/a.c": [
+   [
+    4,
+    "X25519",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/k1_hmac/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "another_algorithm"
+   ]
+  ],
+  "lowered/1/k1_inverse/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/k1_key_bytes/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/k1_load/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_bytes"
+   ]
+  ],
+  "lowered/1/k1_mult/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/k1_parse/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_bytes"
+   ]
+  ],
+  "lowered/1/k1_rfc6979/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "another_algorithm"
+   ]
+  ],
+  "lowered/1/k1_scalar/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/k1_sha/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "another_algorithm"
+   ]
+  ],
+  "lowered/1/mbed_bytes/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "not_established",
+    "not_settled"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "library_bytes"
+   ]
+  ],
+  "lowered/1/mbed_point/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "not_established",
+    "not_settled"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/mbed_rsa_bytes/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/mono_scalar/a.c": [
+   [
+    4,
+    "EdDSA",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/pqclean_hash/a.c": [
+   [
+    4,
+    "ML-KEM",
+    "call",
+    null,
+    "mention",
+    "another_algorithm"
+   ]
+  ],
+  "lowered/1/pqclean_ntt/a.c": [
+   [
+    4,
+    "ML-KEM",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/swift_bytes/a.swift": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/tom_bytes/a.c": [
+   [
+    4,
+    "RSA",
+    "identifier",
+    "identifier",
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/tom_point/a.c": [
+   [
+    4,
+    "EC",
+    "identifier",
+    "identifier",
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/trezor_der/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/uecc_field/a.c": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "EC",
+    "identifier",
+    "identifier",
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/uecc_product/a.c": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "EC",
+    "identifier",
+    "identifier",
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/1/wolf_bytes/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/1/wolf_point/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "library_arithmetic"
+   ]
+  ],
+  "lowered/2/ec_extra/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "extra_data"
+   ]
+  ],
+  "lowered/2/ec_index/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "extra_data"
+   ]
+  ],
+  "lowered/2/ec_method/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/2/ec_method_get/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "identifier",
+    "identifier",
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/2/own_method/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/2/rsa_default/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/2/rsa_extra/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "extra_data"
+   ]
+  ],
+  "lowered/2/rsa_getter/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/2/rsa_index/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "extra_data"
+   ]
+  ],
+  "lowered/2/rsa_meth/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/2/rsa_meth_set/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "method_table"
+   ]
+  ],
+  "lowered/3/definition/rnd.c": [
+   [
+    4,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "lowered/3/definition_line/rnd.c": [
+   [
+    1,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "lowered/3/prototype/rnd.h": [
+   [
+    3,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "lowered/3/prototype_extern/rnd.h": [
+   [
+    1,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "lowered/3/prototype_words/rnd.h": [
+   [
+    1,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "CSPRNG",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "lowered/4/alone/a.rb": [
+   [
+    2,
+    "X25519",
+    "declaration",
+    null,
+    "not_established",
+    "field"
+   ]
+  ],
+  "lowered/4/compared/a.js": [
+   [
+    2,
+    "Ed25519",
+    "declaration",
+    null,
+    "mention",
+    "comparison"
+   ]
+  ],
+  "lowered/4/curve_name/a.rb": [
+   [
+    5,
+    "ECDSA",
+    "reference",
+    null,
+    "mention",
+    "comparison"
+   ],
+   [
+    6,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "lookup"
+   ]
+  ],
+  "lowered/4/curve_signed/a.rb": [
+   [
+    4,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "lookup"
+   ]
+  ],
+  "lowered/4/removed/a.js": [
+   [
+    4,
+    "Ed25519",
+    "declaration",
+    null,
+    "mention",
+    "stored"
+   ]
+  ],
+  "lowered/4/saved/a.ts": [
+   [
+    2,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "stored"
+   ]
+  ],
+  "lowered/4/settings/A.cs": [
+   [
+    6,
+    "RSA",
+    "identifier",
+    "identifier",
+    "mention",
+    "settings_object"
+   ]
+  ],
+  "lowered/4/settings_get/A.cs": [
+   [
+    5,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "settings_object"
+   ]
+  ],
+  "lowered/4/text_end/a.rb": [
+   [
+    2,
+    "DH",
+    "call",
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    3,
+    "DH",
+    "identifier",
+    "identifier",
+    "mention",
+    "text"
+   ],
+   [
+    7,
+    "DH",
+    "identifier",
+    "identifier",
+    "mention",
+    "text"
+   ]
+  ],
+  "lowered/4/unsigned_js/token.test.js": [
+   [
+    2,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "unsigned_token"
+   ]
+  ],
+  "lowered/4/unsigned_py/test_token.py": [
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "lowered/7/coverage/codecov.yml": [
+   [
+    2,
+    "RSA",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ],
+   [
+    3,
+    "ECDSA",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ]
+  ],
+  "lowered/7/eslint_json/.eslintrc.json": [
+   [
+    3,
+    "Ed25519",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ]
+  ],
+  "lowered/7/glob/golangci.yml": [
+   [
+    3,
+    "Ed25519",
+    "declaration",
+    null,
+    "mention",
+    "file_name"
+   ]
+  ],
+  "lowered/7/todo/.rubocop_todo.yml": [
+   [
+    3,
+    "SHA1",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ],
+   [
+    4,
+    "EC",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ],
+   [
+    4,
+    "ECDH",
+    "reference",
+    null,
+    "mention",
+    "file_name"
+   ]
+  ],
+  "numbers/5/a_json/a.json": [
+   [
+    1,
+    "Ed448",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/color_css_ts/color.css.ts": [
+   [
+    1,
+    "Ed448",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/digest_py/digest.py": [
+   [
+    1,
+    "Ed25519",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/lock_yaml/lock.yaml": [
+   [
+    1,
+    "Ed448",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/number_go/number.go": [
+   [
+    3,
+    "Ed25519",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/table2_c/table2.c": [
+   [
+    2,
+    "Ed25519",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/table_c/table.c": [
+   [
+    2,
+    "Ed448",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "numbers/5/uuid_java/uuid.java": [
+   [
+    2,
+    "Ed448",
+    "comment",
+    "number",
+    "mention",
+    "text"
+   ]
+  ],
+  "open/4/cert_field/FieldTest.php": [
+   [
+    4,
+    "RSA",
+    "declaration",
+    null,
+    "not_established",
+    "field"
+   ]
+  ],
+  "open/4/cert_line/LineTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "not_established",
+    "test_data"
+   ]
+  ],
+  "open/4/cert_lines/LinesTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "not_established",
+    "test_data"
+   ]
+  ],
+  "twins/1/not_established/donna_mult/a.c": [
+   [
+    4,
+    "X25519",
+    "call",
+    null,
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/1/not_established/k1_word/a.c": [
+   [
+    1,
+    "ECDSA",
+    "comment",
+    "comment",
+    "mention",
+    "text"
+   ],
+   [
+    2,
+    "ECDSA",
+    "declaration",
+    null,
+    "not_established",
+    "field"
+   ]
+  ],
+  "twins/1/not_established/mbed_agree/a.c": [
+   [
+    1,
+    "ECDH",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDH",
+    "call",
+    null,
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/1/not_established/openssl_point/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/1/not_established/pqclean_enc/a.c": [
+   [
+    4,
+    "ML-KEM",
+    "call",
+    null,
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/1/use/bear_sign/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/donna_open/a.c": [
+   [
+    1,
+    "Ed25519",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "Ed25519",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/donna_sign/a.c": [
+   [
+    1,
+    "Ed25519",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "Ed25519",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_both/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_create/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_inner/a.c": [
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_recover/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_sign/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_tweak/a.c": [
+   [
+    1,
+    "Schnorr",
+    "declaration",
+    null,
+    "not_established",
+    "not_settled"
+   ],
+   [
+    4,
+    "Schnorr",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/k1_verify/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/mbed_jpake/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "not_established",
+    "not_settled"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/mbed_key/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/mbed_sign/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/mbed_verify/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/nacl_mult/a.c": [
+   [
+    1,
+    "Ed25519",
+    "declaration",
+    null,
+    "not_established",
+    "not_settled"
+   ],
+   [
+    4,
+    "X25519",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/openssl_load/a.c": [
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/pqclean_pair/a.c": [
+   [
+    4,
+    "ML-KEM",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/tom_key/a.c": [
+   [
+    4,
+    "RSA",
+    "identifier",
+    "identifier",
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/tom_sign/a.c": [
+   [
+    4,
+    "EC",
+    "identifier",
+    "identifier",
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/uecc_shared/a.c": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/uecc_sign/a.c": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/uecc_verify/a.c": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/1/use/wolf_sign/a.c": [
+   [
+    1,
+    "EC",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/2/not_established/through_the_table/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/2/use/ec_sign/a.c": [
+   [
+    1,
+    "ECDSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "ECDSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/2/use/rsa_method_run/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/2/use/rsa_new_key/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/2/use/rsa_priv/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/2/use/rsa_sign/a.c": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/after_line/a.c": [
+   [
+    5,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/call/a.c": [
+   [
+    4,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/call_buf/a.c": [
+   [
+    4,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/given/a.c": [
+   [
+    4,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/in_a_struct_maker/a.c": [
+   [
+    8,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/3/use/returned/a.c": [
+   [
+    5,
+    "CSPRNG",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/4/mention/setting_type/A.cs": [
+   [
+    3,
+    "RSA",
+    "reference",
+    null,
+    "mention",
+    "type"
+   ]
+  ],
+  "twins/4/mention/signed_py/token.py": [
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "twins/4/use/cert_alone/KeyTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/cert_checked/CheckTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/cert_checked_line/CheckTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/cert_file/site.crt": [
+   [
+    1,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/cert_reply/ReplyTest.php": [
+   [
+    2,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/cert_taken/FieldTest.php": [
+   [
+    4,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "key_material"
+   ]
+  ],
+  "twins/4/use/ec_new/a.rb": [
+   [
+    4,
+    "EC",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/4/use/handed/a.rb": [
+   [
+    4,
+    "X25519",
+    "declaration",
+    null,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    7,
+    "X25519",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/4/use/made/a.js": [
+   [
+    2,
+    "Ed25519",
+    "call",
+    null,
+    "use",
+    "option"
+   ]
+  ],
+  "twins/4/use/openssl_doc/a.rb": [
+   [
+    4,
+    "DH",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/4/use/rsa_new/A.cs": [
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "creates"
+   ]
+  ],
+  "twins/4/use/signed_js/token.js": [
+   [
+    3,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "option"
+   ],
+   [
+    4,
+    "RSA",
+    "call",
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "twins/5/use/ssh/setup.sh": [
+   [
+    1,
+    "Ed25519",
+    "reference",
+    null,
+    "use",
+    "command"
+   ]
+  ],
+  "twins/5/use/word/a.c": [
+   [
+    4,
+    "Ed448",
+    "call",
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "twins/5/use/word_js/a.js": [
+   [
+    2,
+    "Ed25519",
+    "call",
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "twins/5/use/word_py/a.py": [
+   [
+    3,
+    "Ed448",
+    "call",
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "twins/7/use/host_key/sshd_config": [
+   [
+    1,
+    "Ed25519",
+    "reference",
+    null,
+    "use",
+    "setting"
+   ]
+  ],
+  "twins/7/use/run/ci.yml": [
+   [
+    4,
+    "RSA",
+    "declaration",
+    null,
+    "use",
+    "command"
+   ]
+  ]
+ }
+}

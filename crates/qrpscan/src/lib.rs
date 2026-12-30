@@ -77,6 +77,7 @@ pub mod plist;
 pub mod snk;
 pub mod preproc;
 pub mod bodies;
+mod narrowed;
 pub mod notuse;
 pub mod handed;
 pub mod inherited;
@@ -170,6 +171,7 @@ mod tests063r3;
 mod tests063w;
 mod tests_w9;
 mod tests_w14;
+mod tests_w16;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]
