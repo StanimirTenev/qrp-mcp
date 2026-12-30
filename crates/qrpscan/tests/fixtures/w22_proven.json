@@ -172,7 +172,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "Ed25519 usage"
+     "Ed25519 usage",
+     null
     ]
    ]
   },
@@ -188,7 +189,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z",
+     null
     ]
    ]
   },
@@ -204,7 +206,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "RSA named as a key-type value"
+     "RSA named as a key-type value",
+     null
     ]
    ]
   },
@@ -220,7 +223,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ],
     [
      "a.py",
@@ -229,7 +233,8 @@
      "use",
      "operation",
      null,
-     "A JWT read without verifying its signature, and no verification follows in the same block: what it claims is not authenticated, so anyone can forge it"
+     "A JWT read without verifying its signature, and no verification follows in the same block: what it claims is not authenticated, so anyone can forge it",
+     null
     ]
    ]
   },
@@ -245,7 +250,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "RSA named by a library API"
+     "RSA named by a library API",
+     null
     ]
    ]
   },
@@ -261,7 +267,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -277,7 +284,8 @@
      "not_established",
      "no_operation_seen",
      null,
-     "ECDSA usage"
+     "ECDSA usage",
+     null
     ]
    ]
   },
@@ -294,7 +302,8 @@
      "mention",
      "constant",
      null,
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     "p/server.go:6"
     ],
     [
      "p/server.go",
@@ -303,7 +312,8 @@
      "use",
      "constant_of_an_operation",
      "offered",
-     "X25519 key agreement usage; read through the constant DefaultGroups"
+     "X25519 key agreement usage; read through the constant DefaultGroups",
+     null
     ],
     [
      "p/groups.go",
@@ -312,7 +322,8 @@
      "mention",
      "constant",
      null,
-     "ML-KEM usage"
+     "ML-KEM usage",
+     "p/server.go:6"
     ],
     [
      "p/server.go",
@@ -321,7 +332,8 @@
      "use",
      "constant_of_an_operation",
      "offered",
-     "ML-KEM usage; read through the constant DefaultGroups"
+     "ML-KEM usage; read through the constant DefaultGroups",
+     null
     ]
    ]
   },
@@ -337,7 +349,8 @@
      "mention",
      "constant",
      null,
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     "a.c:6"
     ],
     [
      "a.c",
@@ -346,7 +359,8 @@
      "use",
      "constant_of_an_operation",
      "offered",
-     "X25519 key agreement usage; read through the constant KEX"
+     "X25519 key agreement usage; read through the constant KEX",
+     null
     ],
     [
      "a.c",
@@ -355,7 +369,8 @@
      "mention",
      "constant",
      null,
-     "ML-KEM usage"
+     "ML-KEM usage",
+     "a.c:6"
     ],
     [
      "a.c",
@@ -364,7 +379,8 @@
      "use",
      "constant_of_an_operation",
      "offered",
-     "ML-KEM usage; read through the constant KEX"
+     "ML-KEM usage; read through the constant KEX",
+     null
     ]
    ]
   },
@@ -380,7 +396,8 @@
      "mention",
      "constant",
      null,
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z",
+     "A.cs:22"
     ],
     [
      "A.cs",
@@ -389,7 +406,8 @@
      "use",
      "constant_of_an_operation",
      "r.ImportFromPem",
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z; read through the constant Pem"
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z; read through the constant Pem",
+     null
     ]
    ]
   },
@@ -405,7 +423,8 @@
      "mention",
      "constant",
      null,
-     "RSA public key in a PEM block of the code"
+     "RSA public key in a PEM block of the code",
+     "a.go:15"
     ],
     [
      "a.go",
@@ -414,7 +433,8 @@
      "use",
      "constant_of_an_operation",
      "pem.Decode",
-     "RSA public key in a PEM block of the code; read through the constant pub"
+     "RSA public key in a PEM block of the code; read through the constant pub",
+     null
     ]
    ]
   },
@@ -430,7 +450,8 @@
      "mention",
      "constant",
      null,
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     "a.php:6"
     ],
     [
      "a.php",
@@ -439,7 +460,8 @@
      "use",
      "constant_of_an_operation",
      "JWT.encode",
-     "RSA named as a JOSE/JWT algorithm; read through the constant $alg"
+     "RSA named as a JOSE/JWT algorithm; read through the constant $alg",
+     null
     ]
    ]
   },
@@ -455,7 +477,8 @@
      "not_established",
      "table",
      null,
-     "MD5 named as a quoted string"
+     "MD5 named as a quoted string",
+     null
     ]
    ]
   },
@@ -471,7 +494,8 @@
      "use",
      "setting",
      null,
-     "SHA-1 named in a compound name"
+     "SHA-1 named in a compound name",
+     null
     ]
    ]
   },
@@ -487,7 +511,8 @@
      "use",
      "command",
      null,
-     "3DES chosen for openssl enc"
+     "3DES chosen for openssl enc",
+     null
     ]
    ]
   },
@@ -503,7 +528,25 @@
      "use",
      "argument_of_an_operation",
      "crypto.createSign",
-     "RSA usage"
+     "RSA usage",
+     null
+    ]
+   ]
+  },
+  "shown/command/cosign_default": {
+   "files": {
+    "k.sh": "#!/bin/sh\ncosign generate-key-pair --output-key-prefix release\n"
+   },
+   "rows": [
+    [
+     "k.sh",
+     2,
+     "ECDSA",
+     "use",
+     "command",
+     "cosign generate-key-pair",
+     "ECDSA as a cosign key generation (generate-key-pair: ECDSA P-256 by default)",
+     null
     ]
    ]
   },
@@ -519,7 +562,8 @@
      "use",
      "command",
      "openssl genrsa",
-     "RSA usage"
+     "RSA usage",
+     null
     ]
    ]
   },
@@ -535,7 +579,8 @@
      "use",
      "command",
      "openssl req",
-     "RSA usage"
+     "RSA usage",
+     null
     ]
    ]
   },
@@ -551,7 +596,8 @@
      "use",
      "command",
      "a call of .NET",
-     "RSA usage"
+     "RSA usage",
+     null
     ]
    ]
   },
@@ -567,7 +613,8 @@
      "use",
      "command",
      "ssh-keygen -t",
-     "Ed25519 usage"
+     "Ed25519 usage",
+     null
     ]
    ]
   },
@@ -583,7 +630,25 @@
      "use",
      "key_material",
      "key file",
-     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z",
+     null
+    ]
+   ]
+  },
+  "shown/key_material/loaded_where_it_stands": {
+   "files": {
+    "a.py": "from cryptography import x509\n\ncert = x509.load_pem_x509_certificate(b\"\"\"-----BEGIN CERTIFICATE-----\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\n-----END CERTIFICATE-----\"\"\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     3,
+     "RSA",
+     "use",
+     "key_material",
+     "x509.load_pem_x509_certificate",
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z",
+     null
     ]
    ]
   },
@@ -599,7 +664,8 @@
      "use",
      "option",
      "tls.Config",
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     null
     ]
    ]
   },
@@ -615,7 +681,8 @@
      "use",
      "constant_of_an_operation",
      "tls.Config",
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     null
     ],
     [
      "b.go",
@@ -624,7 +691,8 @@
      "use",
      "constant_of_an_operation",
      "tls.Config",
-     "ECDH key agreement usage"
+     "ECDH key agreement usage",
+     null
     ]
    ]
   },
@@ -640,7 +708,8 @@
      "use",
      "option",
      "subtle.verify",
-     "RSA named by a library API"
+     "RSA named by a library API",
+     null
     ]
    ]
   },
@@ -656,7 +725,8 @@
      "use",
      "option",
      "setProtectedHeader",
-     "ECDSA named as a JOSE/JWT algorithm"
+     "ECDSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -672,7 +742,8 @@
      "use",
      "option",
      "jwt.sign",
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -688,7 +759,8 @@
      "use",
      "constant_of_an_operation",
      "jwt.sign",
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -704,7 +776,8 @@
      "use",
      "option",
      "pubKeyCredParams",
-     "RSA named by the COSE algorithm identifier RS256 (-257)"
+     "RSA named by the COSE algorithm identifier RS256 (-257)",
+     null
     ]
    ]
   },
@@ -720,7 +793,8 @@
      "use",
      "setting",
      "object with its key",
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -736,7 +810,8 @@
      "use",
      "option",
      "jwt.decode",
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -752,7 +827,8 @@
      "use",
      "operation",
      null,
-     "RSA named as a JOSE/JWT algorithm"
+     "RSA named as a JOSE/JWT algorithm",
+     null
     ]
    ]
   },
@@ -768,7 +844,8 @@
      "use",
      "setting",
      "cfssl request",
-     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)"
+     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)",
+     null
     ]
    ]
   },
@@ -784,7 +861,8 @@
      "not_established",
      "not_settled",
      null,
-     "ECDH key agreement usage"
+     "ECDH key agreement usage",
+     null
     ],
     [
      "envoy.yaml",
@@ -793,7 +871,8 @@
      "use",
      "setting",
      "Envoy",
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     null
     ],
     [
      "envoy.yaml",
@@ -802,7 +881,8 @@
      "use",
      "setting",
      "Envoy",
-     "ML-KEM usage"
+     "ML-KEM usage",
+     null
     ],
     [
      "envoy.yaml",
@@ -811,7 +891,8 @@
      "use",
      "setting",
      "Envoy",
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     null
     ]
    ]
   },
@@ -827,7 +908,8 @@
      "use",
      "setting",
      "Kubernetes",
-     "RSA key algorithm declared in IaC"
+     "RSA key algorithm declared in IaC",
+     null
     ]
    ]
   },
@@ -843,7 +925,8 @@
      "use",
      "setting",
      "directive",
-     "X25519 key agreement usage"
+     "X25519 key agreement usage",
+     null
     ]
    ]
   }

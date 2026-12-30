@@ -50,6 +50,7 @@ SHOWN: dict[str, dict[str, Case]] = {
     "command": {
         "openssl": ("a.sh", "openssl genrsa -out a.key 2048\n", "genrsa", "RSA", "openssl genrsa"),
         "openssl_two_lines": ("b.sh", "openssl req -x509 -nodes \\\n  -newkey rsa:2048 -keyout a.key -out a.crt\n", "-newkey", "RSA", "openssl req"),
+        "cosign_default": ("k.sh", "#!/bin/sh\ncosign generate-key-pair --output-key-prefix release\n", "cosign", "ECDSA", "cosign generate-key-pair"),
         "ssh_keygen": ("c.sh", "ssh-keygen -t ed25519 -N '' -f key\n", "ssh-keygen", "Ed25519", "ssh-keygen -t"),
         "powershell": ("d.ps1", "$r = [System.Security.Cryptography.RSA]::Create(2048)\n", "Create", "RSA", ".NET"),
     },
@@ -57,6 +58,7 @@ SHOWN: dict[str, dict[str, Case]] = {
         "node_sign": ("g.js", "const crypto = require('crypto');\nconst s = crypto.createSign('RSA-SHA256');\n", "createSign", "RSA", "createSign"),
     },
     "key_material": {
+        "loaded_where_it_stands": ("a.py", f'from cryptography import x509\n\ncert = x509.load_pem_x509_certificate(b"""{_PEM}""")\n', "load_pem", "RSA", "load_pem_x509_certificate"),
         "key_file": ("site.crt", _PEM + "\n", "-----BEGIN", "RSA", "key file"),
     },
 }
@@ -130,7 +132,7 @@ def _tree(base: Path, texts: dict[str, str]) -> Path:
 
 
 def _rows(doc: dict) -> list[list]:
-    return [[r["path"], r["line"], r["algorithm"], r["use"], r["use_reason"], r.get("use_shown_by"), r.get("description")]
+    return [[r["path"], r["line"], r["algorithm"], r["use"], r["use_reason"], r.get("use_shown_by"), r.get("description"), r.get("used_at")]
             for rows in doc["evidence"].values() for r in rows if r.get("algorithm") and r.get("path")]
 
 

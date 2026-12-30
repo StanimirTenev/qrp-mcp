@@ -361,10 +361,11 @@ def _to_its_use(evidence: dict[str, list[dict[str, Any]]], category: str, row: d
     """The line that hands the constant to an operation is the use: its own row, or one more behind the constant's."""
     rows, path = evidence[category], path or row["path"]
     said = {"use": "use", "use_reason": "constant_of_an_operation"}
+    row["used_at"] = f"{path}:{line + 1}"
     there = [r for r in rows if r.get("path") == path and r.get("line") == line + 1 and r.get("algorithm") == row["algorithm"]
              and r.get("evidence_kind") not in ("comment", "ban")]
     if not there:
-        new = {**{k: v for k, v in row.items() if k != "operation" and not k.startswith("certificate") and (path == row["path"] or not k.startswith("owners"))},
+        new = {**{k: v for k, v in row.items() if k not in ("operation", "used_at") and not k.startswith("certificate") and (path == row["path"] or not k.startswith("owners"))},
                "path": path, "line": line + 1, "excerpt": text, **said}
         own = {"role": remediation.role_of(new), "operation": remediation.operation_of(new)}        # of its own line, not of the constant's
         rows.insert(next(i for i, r in enumerate(rows) if r is row) + 1, {

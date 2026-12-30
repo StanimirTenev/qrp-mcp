@@ -8,6 +8,7 @@ import json
 import pytest
 
 import _cases_w22 as cases
+from qrp_mcp.scan import scan_directory
 
 
 @pytest.fixture(scope="module")
@@ -47,12 +48,22 @@ def test_the_use_of_a_constant_stands_at_the_operation(got, name):
     assert _said(got, name)[0][:2] == ["mention", "constant"], got["trees"][name]["rows"]
     there = _said(got, name, piece=use)
     assert [r[0] for r in there] == ["use"] and want in there[0][2]
+    at = [r[7] for r in got["trees"][name]["rows"] if r[7]]
+    assert f"{cases.files()[name][1]}:{cases.at(name, cases.files()[name][1], use)}" in at
 
 
 def test_the_use_stands_in_the_file_that_offers_the_list(got):
     name = "moved/abroad/go"
     assert _said(got, name)[0][:2] == ["mention", "constant"]
     assert _said(got, name, *cases.ABROAD[2])[0][0] == "use"
+
+
+def test_the_row_of_a_group_says_what_the_source_says_at_its_place(tmp_path):
+    (tmp_path / "s.js").write_text("options.ecdhCurve = 'P-384';\n", encoding="utf-8", newline="\n")
+    (tmp_path / "t.js").write_text("show({ group: 'P-384' });\n", encoding="utf-8", newline="\n")
+    evidence = scan_directory(tmp_path)["evidence"]
+    assert [(r["path"], r["use"], bool(r.get("use_shown_by"))) for r in evidence["tls_groups"]] == [("s.js", "use", True)]
+    assert not any(r["use"] == "use" for r in evidence["source_code"] if r["path"] == "t.js")
 
 
 @pytest.mark.parametrize("name", _names("others"))

@@ -45,7 +45,7 @@ def answers(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str],
     ssh = tls = False
     for category in ("source_code", "iac"):
         for row in evidence.get(category) or ():
-            if row.get("use") != "use" or row.get("algorithm") not in ("ML-KEM", "Kyber", "NTRU") or is_test(row):
+            if row.get("use") != "use" and not row.get("used_at") or row.get("algorithm") not in ("ML-KEM", "Kyber", "NTRU") or is_test(row):
                 continue
             if ssh and tls:
                 return ssh, tls

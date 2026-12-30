@@ -406,6 +406,7 @@ pub(crate) fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(&str,
         let mut more = 0;
         for (_, i, (path, line, name, text)) in moves.iter().filter(|m| m.0 == category) {
             let mut new = rows[i + more].clone();
+            rows[i + more]["used_at"] = json!(format!("{path}:{}", line + 1));
             let same = |r: &Value| r["path"] == json!(path) && r["algorithm"] == new["algorithm"] && r["line"] == json!(line + 1) && !matches!(text_of(r, "evidence_kind"), "comment" | "ban");
             let there: Vec<usize> = rows.iter().enumerate().filter(|(_, r)| same(r)).map(|(n, _)| n).collect();
             let row = match there.first() {
@@ -413,7 +414,7 @@ pub(crate) fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(&str,
                 Some(first) => &mut rows[*first],
                 None => {
                     let other = new["path"] != json!(path);
-                    new.as_object_mut().unwrap().retain(|k, _| k != "operation" && !k.starts_with("certificate") && !(other && k.starts_with("owners")));
+                    new.as_object_mut().unwrap().retain(|k, _| k != "operation" && k != "used_at" && !k.starts_with("certificate") && !(other && k.starts_with("owners")));
                     new["path"] = json!(path);
                     new["line"] = json!(line + 1);
                     new["excerpt"] = json!(text);

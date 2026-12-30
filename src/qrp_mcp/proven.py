@@ -16,7 +16,8 @@ What gave the row its `use` decides what is asked:
 * `constant_of_an_operation`, `offered`, `callback`: the row stands at the operation or in a list or a setting that is handed on; not
   at a constant, whose reader is a row of its own.
 * `command`: a tool with a subcommand or an option that makes, signs, verifies or exchanges; not a message or a page of a manual.
-* `key_material`: a key or a certificate in a source or a document is a key. A key file keeps its row.
+* `key_material`: a key or a certificate in a source or a document is a key, unless it is written into the call that loads it. A
+  key file keeps its row.
 
 No regular expression: the Rust twin (crates/qrpscan/src/proven.rs) reads the same bytes."""
 
@@ -26,7 +27,7 @@ from typing import Any, Callable
 
 from . import narrowed, offers, pathname
 from .declared import _LONGEST_LINE
-from .notuse import _calls_dotnet, _KEYED, _LABEL_CODE, _SPACE, _WORD, _flat, _hits, _Places, _split, _words_of
+from .notuse import _calls_dotnet, _CPP, _KEYED, _LABEL_CODE, _SPACE, _WORD, _flat, _hits, _Places, _split, _words_of
 from .unseen import _count
 
 REASON = "no_operation_seen"
@@ -47,6 +48,8 @@ _OF_WHAT = _KEYED | frozenset("""key keys keypair cert certs certificate certifi
 session connection context crypto cipher csr ca acme webcrypto pkcs12 pem der socket transport channel agent provider account""".split())
 _LOADS = frozenset("import load decode parse from".split())
 _KEYS = frozenset("pem der key keypair certificate jwk pkcs8 pkcs12 x509".split())
+# Methods that give the same value in another type: `load(PEM.encode())`.
+_CONVERTS = frozenset("encode getBytes toString to_string to_vec as_bytes as_ref as_str trim strip clone into copy unwrap".split())
 _REFUSES = frozenset("blacklist blocklist denylist refused rejected forbidden disallowed banned weak insecure unsupported deprecated".split())
 _VALUES = frozenset("""policy message element response header headers params parameters entry record object model descriptor identifier description
 template spec schema document statement rule filter query view form column field attribute attributes""".split())
@@ -57,7 +60,9 @@ _STORES = frozenset("save store put insert append add push write dump dumps seri
 # with its package where the last name alone could be anybody's.
 DOCUMENTED: dict[str, tuple[str, ...]] = {
     ".go": ("tls.Config", "ssh.Config", "ssh.ClientConfig", "ssh.ServerConfig", "jose.SigningKey", "x509.Certificate", "x509.CertificateRequest",
-            "x509.RevocationList", "packet.Config", "CertificatePrivateKey"),               # the last: cert-manager's API
+            "x509.RevocationList", "packet.Config", "AppendCertsFromPEM", "CertificatePrivateKey"),    # the last: cert-manager's API
+    "c": ("EVP_KEM_fetch", "EVP_SIGNATURE_fetch", "EVP_KEYMGMT_fetch", "EVP_KEYEXCH_fetch", "EVP_ASYM_CIPHER_fetch", "EVP_PKEY_CTX_new_from_name",
+          "EVP_PKEY_Q_keygen", "OQS_KEM_new", "OQS_SIG_new"),                              # OpenSSL, liboqs
     "js": ("setProtectedHeader", "createSecureContext", "createServer", "createConnection", "generateKey", "importKey"),   # jose, node:tls, forge.tls, Web Crypto
     ".rs": ("Validation.new", "Header.new", "Preferred"),                              # jsonwebtoken, russh
     ".java": ("initialize",),                                                           # KeyPairGenerator
@@ -75,6 +80,7 @@ _SUBCOMMANDS = frozenset("""req x509 genrsa gendsa genpkey rsa dsa ec ecparam ds
 -genkey -genkeypair -genseckey -certreq -selfcert -keyalg --key-type --rsa-key-size --quick-gen-key --quick-generate-key --gen-key --full-generate-key --generate-key
 --generate-privkey --sign --verify -y sign verify sign-blob verify-blob generate-key-pair gencert genkey certificate crypto build-ca gen-req -a -k certonly renew
 -keyalgorithm --ecc --rsa -g""".split())
+_DEFAULTED = frozenset(("generate-key-pair",))                         # cosign: "generate a key pair", always of ECDSA P-256
 _SAYS = frozenset("die fail error warn skip abort echo printf log info".split())
 _KEY_FILES = frozenset("""  .pem .key .crt .cer .der .pub .p12 .pfx .jks .jceks .csr .p8 .pk8 .p7b .p7c .p7s .crl .asc .gpg .keystore .bks .ppk .jwk .jwks .sig
 .pgp .snk .cert .zone .age""".split()) | {""}
@@ -107,6 +113,7 @@ KINDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Caddy", ("apps", "tls")),
     ("step-ca", ("authority", "provisioners")),
     ("Fabric", ("BCCSP", "Default")),
+    ("Fabric CA", ("csr", "keyrequest")),                                            # fabric-ca-server-config.yaml
 )
 _NAMED = (("appsettings", "ASP.NET Core configuration"), ("application", "Spring Boot configuration"), ("bootstrap", "Spring Boot configuration"))
 
@@ -152,7 +159,7 @@ def _command(text: str, family: str) -> str:
         text = text.replace(sign, " ")
     words = text.replace("\\n", " ").replace("|", " | ").split()
     tool = ""
-    said, named, apart = "", False, False
+    said, named, apart = "", family.startswith("public-key"), False
     for w in words:
         low = w.lower()
         bare = low.rsplit("/", 1)[-1].removesuffix(".exe").strip("$\"'")
@@ -171,10 +178,10 @@ def _command(text: str, family: str) -> str:
         if low in ("-newkey", "genrsa") and not tool:
             tool = "openssl"
         if tool and low in _SUBCOMMANDS and not said:
-            said = f"{tool} {low}"
+            said, named = f"{tool} {low}", named or low in _DEFAULTED
         if any(h >= 0 for h in _hits(w, low, 0, len(w), family)) and not _file_word(w):
             named = True
-    return said if named or family.startswith("public-key") else ""
+    return said if named else ""
 
 
 def _of_command(p: _Places | None, path: str, ext: str, lines: list[str], line: int, family: str) -> str:
@@ -205,7 +212,7 @@ def _name(p: _Places, called: tuple[int, int]) -> str:
 
 
 def _known(p: _Places, name: str) -> bool:
-    last, known = name.rsplit(".", 1)[-1], DOCUMENTED.get("js" if p.ext in _JS else p.ext, ())
+    last, known = name.rsplit(".", 1)[-1], DOCUMENTED.get("js" if p.ext in _JS else "c" if p.ext in _CPP else p.ext, ())
     return last in _OFFERED or last in known or name in known
 
 
@@ -403,7 +410,7 @@ def _handed_on(p: _Places, a: int, left: str, depth: int, member: str, constant:
             n = p.after(p.chain(i)[1])
             if p.char(n) != "=" or p.char(n + 1) in ("=", ">"):
                 x, y = p.chain(i)
-                if p.char(p.after(y)) != "(" and p.f.opener(x) >= 0 and (said := _taken(p, x, y, depth + 1, member)):
+                if (p.char(p.after(y)) != "(" or p.segments(x, y)[-1] in _CONVERTS) and p.f.opener(x) >= 0 and (said := _taken(p, x, y, depth + 1, member)):
                     return said[0], x
         i = p.bare.find(name, j, last)
     return None
@@ -475,7 +482,7 @@ def _of_code(p: _Places, row: dict[str, Any], line: int, family: str) -> str:
     reason = row.get("use_reason")
     start, end = p.f.span(line)
     description = str(row.get("description") or "")
-    moved = next((x.split(" ")[0] for way in ("constant", "variable") if (x := description.partition(f"; read through the {way} ")[2])), "")
+    moved = next((x.split(" ")[0] for way in ("constant", "variable", "macro") if (x := description.partition(f"; read through the {way} ")[2])), "")
     spots = _spots(p, start, end, row, family, moved)
     if reason == "argument_of_an_operation":
         return _of_argument(p, spots)
@@ -538,7 +545,10 @@ def shown(p: _Places | None, path: str, ext: str, lines: list[str], line: int, r
     """The operation, the command or the kind of the document that shows the use, or the empty string."""
     reason = row.get("use_reason")
     if reason == "key_material":
-        return "key file" if _key_file(ext, lines) else ""
+        if _key_file(ext, lines):
+            return "key file"
+        spots = _spots(p, *p.f.span(line), row, family, "") if p is not None else []
+        return next((said[0] for a, b in spots if (said := _taken(p, a, b)) and p.f.line_of(said[1]) == line), "") if p is not None else ""
     if reason == "command":
         return _dotnet(ext, lines[line], family) or _of_command(p, path, ext, lines, line, family)
     if reason == "setting" and (p is None or ext == ".json"):
@@ -556,8 +566,15 @@ def _dotnet(ext: str, line: str, family: str) -> str:
     return "a call of .NET" if ext in (".ps1", ".psm1") and _calls_dotnet(line, family) == "command" else ""
 
 
+def _same_place(evidence: dict[str, list[dict[str, Any]]], path: str, line: int) -> str:
+    """What shows the use of the first public-key row of the source at this place."""
+    return next((r["use_shown_by"] for r in evidence.get("source_code") or () if r.get("path") == path and r.get("line") == line + 1
+                 and r.get("use") == "use" and r.get("use_shown_by")), "")
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lines_of: Callable[[str], list[str] | None], where: offers.Where) -> None:
-    """`use_shown_by` on the rows asked here that stay a use; the others are lowered, and `use_counts` is counted again."""
+    """`use_shown_by` on the rows asked here that stay a use; the others are lowered, a constant with `used_at` where its use
+    stands, and `use_counts` is counted again."""
     files: dict[str, _Places | None] = {}
     known: dict[tuple[str, int], str] = {}
     changed = False
@@ -572,7 +589,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lin
             lines = lines_of(path)
             if lines is None or not 0 <= line < len(lines) or len(lines[line]) > _LONGEST_LINE:
                 said = "not read again"
-            elif row.get("ike_group") or any(x in str(row.get("description") or "") for x in _READ):
+            elif row.get("ike_group") or any(x in str(row.get("description") or "") for x in _READ) or "/UA/SecurityPolicy#" in lines[line]:
                 said = "rule of the product"
             else:
                 if path not in files:
@@ -585,6 +602,8 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lin
                 moves.append((category, row, there, (lines_of(there[0]) or [""] * (there[1] + 1))[there[1]].strip()[:200]))
                 row["use"], row["use_reason"] = "mention", "constant"
                 changed = True
+            elif category in _GROUPS and (said := _same_place(evidence, path, line)):
+                row["use_shown_by"] = said                              # the same setting, in the list of the groups
             else:
                 row["use"], row["use_reason"] = "not_established", REASON
                 changed = True

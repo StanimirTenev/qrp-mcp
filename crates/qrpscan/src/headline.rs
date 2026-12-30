@@ -49,7 +49,7 @@ fn answers(doc: &Value, root: &Path) -> (bool, bool) {
         if ssh && tls {
             break;
         }
-        if row["use"] != "use" || !matches!(row["algorithm"].as_str(), Some("ML-KEM" | "Kyber" | "NTRU")) || is_test(row) {
+        if row["use"] != "use" && row.get("used_at").is_none() || !matches!(row["algorithm"].as_str(), Some("ML-KEM" | "Kyber" | "NTRU")) || is_test(row) {
             continue;
         }
         let path = row["path"].as_str().unwrap_or("");

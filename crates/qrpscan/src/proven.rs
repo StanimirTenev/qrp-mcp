@@ -3,7 +3,7 @@
 //! was. A port function by function; what is asked of each reason, and why, is written there.
 
 use crate::declared::{JS, LONGEST_LINE};
-use crate::notuse::{KEYED, Places, calls_dotnet, flat, hits, label_code, space, split, verb, words_of, wordy};
+use crate::notuse::{KEYED, Places, calls_dotnet, cpp, flat, hits, label_code, space, split, verb, words_of, wordy};
 use crate::offers::Where;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
@@ -40,6 +40,8 @@ const OF_WHAT: &[&str] = &["account", "acme", "agent", "agree", "ca", "cert", "c
     "signature", "signer", "socket", "ssh", "ssl", "tls", "token", "transport", "unwrap", "verifier", "verify", "webcrypto", "wrap"];
 const LOADS: &[&str] = &["decode", "from", "import", "load", "parse"];
 const KEYS: &[&str] = &["certificate", "der", "jwk", "key", "keypair", "pem", "pkcs12", "pkcs8", "x509"];
+const CONVERTS: &[&str] = &["as_bytes", "as_ref", "as_str", "clone", "copy", "encode", "getBytes", "into", "strip", "toString", "to_string",
+    "to_vec", "trim", "unwrap"];
 const OPTIONS: &[&str] = &["pubKeyCredParams"];
 const REFUSES: &[&str] = &["banned", "blacklist", "blocklist", "denylist", "deprecated", "disallowed", "forbidden", "insecure", "refused",
     "rejected", "unsupported", "weak"];
@@ -57,6 +59,7 @@ const SUBCOMMANDS: &[&str] = &["--ecc", "--full-generate-key", "--gen-key", "--g
     "-keyalg", "-keyalgorithm", "-newkey", "-selfcert", "-t", "-y", "build-ca", "ca", "certificate", "certonly", "cms", "crypto", "dgst", "dhparam",
     "dsa", "dsaparam", "ec", "ecparam", "gen-req", "gencert", "gendsa", "generate-key-pair", "genkey", "genpkey", "genrsa", "pkey", "pkeyutl",
     "renew", "req", "rsa", "rsautl", "s_client", "s_server", "sign", "sign-blob", "smime", "speed", "ts", "verify", "verify-blob", "x509"];
+const DEFAULTED: &[&str] = &["generate-key-pair"];
 const SAYS: &[&str] = &["abort", "die", "echo", "error", "fail", "info", "log", "printf", "skip", "warn"];
 const KEY_FILES: &[&str] = &["", ".age", ".asc", ".bks", ".cer", ".cert", ".crl", ".crt", ".csr", ".der", ".gpg", ".jceks", ".jks", ".jwk", ".jwks",
     ".key", ".keystore", ".p12", ".p7b", ".p7c", ".p7s", ".p8", ".pem", ".pfx", ".pgp", ".pk8", ".ppk", ".pub", ".sig", ".snk", ".zone"];
@@ -83,6 +86,7 @@ const KINDS: &[(&str, &[&str])] = &[
     ("Caddy", &["apps", "tls"]),
     ("step-ca", &["authority", "provisioners"]),
     ("Fabric", &["BCCSP", "Default"]),
+    ("Fabric CA", &["csr", "keyrequest"]),
 ];
 const NAMED: &[(&str, &str)] = &[("appsettings", "ASP.NET Core configuration"), ("application", "Spring Boot configuration"), ("bootstrap", "Spring Boot configuration")];
 
@@ -90,7 +94,8 @@ const NAMED: &[(&str, &str)] = &[("appsettings", "ASP.NET Core configuration"), 
 fn documented(ext: &str) -> &'static [&'static str] {
     match ext {
         ".go" => &["tls.Config", "ssh.Config", "ssh.ClientConfig", "ssh.ServerConfig", "jose.SigningKey", "x509.Certificate", "x509.CertificateRequest",
-            "x509.RevocationList", "packet.Config", "CertificatePrivateKey"],
+            "x509.RevocationList", "packet.Config", "AppendCertsFromPEM", "CertificatePrivateKey"],
+        _ if cpp(ext) => &["EVP_KEM_fetch", "EVP_SIGNATURE_fetch", "EVP_KEYMGMT_fetch", "EVP_KEYEXCH_fetch", "EVP_ASYM_CIPHER_fetch", "EVP_PKEY_CTX_new_from_name", "EVP_PKEY_Q_keygen", "OQS_KEM_new", "OQS_SIG_new"],
         _ if JS.contains(&ext) => &["setProtectedHeader", "createSecureContext", "createServer", "createConnection", "generateKey", "importKey"],
         ".rs" => &["Validation.new", "Header.new", "Preferred"],
         ".java" => &["initialize"],
@@ -153,7 +158,7 @@ fn file_word(word: &str) -> bool {
 fn command(text: &str, family: &str) -> String {
     let text: String = text.chars().map(|c| if "=\"'`(),;[]{}@".contains(c) { ' ' } else if c.is_ascii() { c } else { '\u{1}' }).collect();
     let text = text.replace("\\n", " ").replace('|', " | ");
-    let (mut tool, mut said, mut named, mut apart) = (String::new(), String::new(), false, false);
+    let (mut tool, mut said, mut named, mut apart) = (String::new(), String::new(), family.starts_with("public-key"), false);
     for w in text.split_whitespace() {
         let low = w.to_ascii_lowercase();
         let bare = low.rsplit('/').next().unwrap();
@@ -179,10 +184,11 @@ fn command(text: &str, family: &str) -> String {
         }
         if !tool.is_empty() && is_in(SUBCOMMANDS, &low) && said.is_empty() {
             said = format!("{tool} {low}");
+            named |= is_in(DEFAULTED, &low);
         }
         named |= !file_word(w) && hits(w, &low, 0, w.len(), family).iter().any(|h| *h >= 0);
     }
-    if named || family.starts_with("public-key") { said } else { String::new() }
+    if named { said } else { String::new() }
 }
 
 fn of_command(p: Option<&Places>, path: &str, lines: &[String], line: usize, family: &str) -> String {
@@ -491,7 +497,7 @@ fn handed_on(p: &Places, a: i64, left: &str, depth: usize, member: &str, constan
         if p.char(n) == b'=' && !matches!(p.char(n + 1), b'=' | b'>') {
             continue;
         }
-        if p.char(p.after(y)) != b'(' && p.opener(x) >= 0
+        if (p.char(p.after(y)) != b'(' || is_in(CONVERTS, p.last((x, y)))) && p.opener(x) >= 0
             && let Some(said) = taken(p, x, depth + 1, member)
         {
             return Some((said.0, x));
@@ -584,7 +590,7 @@ fn left_of<'p>(p: &'p Places, a: i64) -> &'p str {
 fn of_code(p: &Places, row: &Value, line: usize) -> String {
     let (start, end) = p.f.span(line);
     let (reason, description) = (text_of(row, "use_reason"), text_of(row, "description"));
-    let moved = ["; read through the constant ", "; read through the variable "]
+    let moved = ["; read through the constant ", "; read through the variable ", "; read through the macro "]
         .iter()
         .filter_map(|way| description.split_once(way).map(|x| x.1).filter(|x| !x.is_empty()))
         .next()
@@ -671,7 +677,11 @@ fn key_file(ext: &str, lines: &[String]) -> bool {
 fn shown(p: Option<&Places>, (path, ext): (&str, &str), lines: &[String], line: usize, row: &Value, known: &mut HashMap<usize, &'static str>) -> String {
     let family = family_of(row);
     match (text_of(row, "use_reason"), p) {
-        ("key_material", _) => if key_file(ext, lines) { "key file" } else { "" }.into(),
+        ("key_material", _) if key_file(ext, lines) => "key file".into(),
+        ("key_material", Some(p)) => {
+            let (start, end) = p.f.span(line);
+            spots(p, start, end, row, "").iter().filter_map(|s| taken(p, s.0, 0, "")).find(|said| p.f.line_of(said.1 as usize) == line).map_or(String::new(), |said| said.0)
+        }
         ("command", _) if matches!(ext, ".ps1" | ".psm1") && calls_dotnet(&lines[line], family) == Some("command") => "a call of .NET".into(),
         ("command", _) => of_command(p, path, lines, line, family),
         ("setting", None) if is_in(JSONISH, ext) => document(path, lines, line, known).into(),
@@ -689,6 +699,12 @@ enum Said {
     Shown(String),
     Elsewhere(Moved),
     Nothing,
+}
+
+/// What shows the use of the first public-key row of the source at the place of this row.
+fn same_place(evidence: &Map<String, Value>, category: &str, i: usize) -> Option<String> {
+    let row = &evidence[category][i];
+    evidence.get("source_code")?.as_array()?.iter().filter(|r| r["path"] == row["path"] && r["line"] == row["line"] && r["use"] == "use").find_map(|r| Some(r.get("use_shown_by")?.as_str()?.to_string()))
 }
 
 /// `use_shown_by` on the rows asked here that stay a use; the others are lowered, and `use_counts` is counted again.
@@ -716,7 +732,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
             let there = lines.as_ref().filter(|l| line >= 0 && (line as usize) < l.len() && l[line as usize].chars().count() <= LONGEST_LINE);
             let said = match there {
                 None => Said::Shown("not read again".into()),
-                Some(_) if crate::post::truthy(row.get("ike_group")) || READ.iter().any(|x| text_of(row, "description").contains(x)) => Said::Shown("rule of the product".into()),
+                Some(_) if crate::post::truthy(row.get("ike_group")) || READ.iter().any(|x| text_of(row, "description").contains(x)) || lines.as_ref().is_some_and(|l| l[line as usize].contains("/UA/SecurityPolicy#")) => Said::Shown("rule of the product".into()),
                 Some(lines) => {
                     let line = line as usize;
                     if file.is_none() && label_code(&ext) {
@@ -737,6 +753,10 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
     let mut answers: Vec<_> = answers.into_iter().flatten().collect();
     answers.sort_by_key(|(category, i, _)| (CATEGORIES.iter().position(|c| c == category), *i));
     for (category, i, said) in answers {
+        let said = match said {
+            Said::Nothing if matches!(category, "tls_groups" | "ssh_kex") => same_place(evidence, category, i).map_or(Said::Nothing, Said::Shown),
+            said => said,
+        };
         let row = &mut evidence[category][i];
         let (label, reason) = match said {
             Said::Shown(said) => {

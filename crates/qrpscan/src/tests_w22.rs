@@ -23,7 +23,7 @@ mod tests {
                 .values()
                 .flat_map(|g| g.as_array().into_iter().flatten())
                 .filter(|r| r["algorithm"].as_str().is_some_and(|a| !a.is_empty()) && r["path"].is_string())
-                .map(|r| json!([r["path"], r["line"], r["algorithm"], r["use"], r["use_reason"], r["use_shown_by"], r["description"]]))
+                .map(|r| json!([r["path"], r["line"], r["algorithm"], r["use"], r["use_reason"], r["use_shown_by"], r["description"], r["used_at"]]))
                 .collect();
             if json!(rows) != case["rows"] {
                 wrong.push(format!("{name}:\n  rust   {}\n  python {}", json!(rows), case["rows"]));
