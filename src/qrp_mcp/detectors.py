@@ -11123,7 +11123,8 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
                        _generated_keys(generations + source_findings + ci_findings))
     _link_fwtool_signatures(ci_findings)
     # A macro, a constant or an entry of an enum, handed to the operation that takes it.
-    source_findings += handed.rows(source_findings, files_read, lambda rel: _read_lines(repo_path / rel), in_test_code)
+    more = handed.rows(source_findings, files_read, lambda rel: _read_lines(repo_path / rel), in_test_code)
+    source_findings[:] = keyuse.settled(source_findings, more) + more
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(

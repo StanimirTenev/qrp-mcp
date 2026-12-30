@@ -143,6 +143,13 @@
      "evidence_kind": "call",
      "description": "DH key: OpenSSL::PKey.generate_parameters",
      "key_size": 2048
+    },
+    {
+     "path": "a.rb",
+     "line": 4,
+     "algorithm": "public-key algorithm not settled by the file",
+     "evidence_kind": "call",
+     "description": "OpenSSL::PKey.generate_key generates a key pair; the algorithm is the key's, not established (a documented call with a key)"
     }
    ],
    "keys": []
@@ -286,6 +293,13 @@
      "algorithm": "X448",
      "evidence_kind": "call",
      "description": "X448 key: OpenSSL::PKey.generate_key"
+    },
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "public-key algorithm not settled by the file",
+     "evidence_kind": "call",
+     "description": "OpenSSL::PKey.generate_key generates a key pair; the algorithm is the key's, not established (a documented call with a key)"
     }
    ],
    "keys": []
@@ -877,7 +891,15 @@
    "files": {
     "a.rb": "require 'openssl'\nk = OpenSSL::PKey.generate_key(ENV['ALG'])\nk.sign('SHA256', d)\nredis.compute_key(1)\n"
    },
-   "rows": [],
+   "rows": [
+    {
+     "path": "a.rb",
+     "line": 3,
+     "algorithm": "public-key algorithm not settled by the file",
+     "evidence_kind": "call",
+     "description": "k.sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)"
+    }
+   ],
    "keys": []
   },
   {
@@ -995,6 +1017,13 @@
      "description": "Elliptic curve usage",
      "key_size": "undetermined",
      "role": "undetermined"
+    },
+    {
+     "path": "a.c",
+     "line": 5,
+     "algorithm": "public-key algorithm not settled by the file",
+     "evidence_kind": "call",
+     "description": "EVP_PKEY_derive agrees on a key; the algorithm is the key's, not established (a documented call with a key)"
     }
    ],
    "keys": []
@@ -1099,7 +1128,7 @@
      "line": 5,
      "algorithm": "RSA",
      "evidence_kind": "call",
-     "description": "RSA: Bouncy Castle GetCipher",
+     "description": "RSA: Bouncy Castle GetCipher (a documented call with a key)",
      "key_size": "undetermined",
      "role": "undetermined"
     }
@@ -1145,6 +1174,13 @@
      "evidence_kind": "call",
      "description": "ECDSA key: x509.MarshalECPrivateKey's *ecdsa.PrivateKey",
      "key_size": "undetermined"
+    },
+    {
+     "path": "a.go",
+     "line": 6,
+     "algorithm": "public-key algorithm not settled by the file",
+     "evidence_kind": "call",
+     "description": "x509.ParsePKCS8PrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)"
     }
    ],
    "keys": []

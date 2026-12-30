@@ -1,5 +1,6 @@
 {
  "files": {
+  "settled/c_groups_in_an_array/a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  static const int nids[] = { NID_X25519 };\n  SSL_CTX_set1_groups(ctx, nids, 1);\n}\n",
   "twins/c_definition/a.c": "int\nEVP_PKEY_derive(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *n)\n{\n  return 0;\n}\n",
   "twins/c_dh_auto_off/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\n\nint f(void) {\n  SSL_CTX_set_dh_auto(ctx, 0);\n  return 1;\n}\n",
   "twins/c_hkdf/a.c": "#include <openssl/evp.h>\n#include <openssl/ssl.h>\nvoid g(void) { x = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, NULL); }\nint f(void) {\n  EVP_PKEY_derive(x, o, &n);\n  return 1;\n}\n",
@@ -29,6 +30,7 @@
   "twins/php_string/a.php": "<?php\nfunction f($d, $k) {\n    log('openssl_sign($d) failed');\n}\n",
   "twins/php_symmetric/a.php": "<?php\nfunction f($d, $k) {\n    openssl_encrypt($d, 'aes-256-gcm', $k);\n}\n",
   "twins/py_def/a.py": "import ssl\n\nclass A:\n    def load_cert_chain(self, a):\n        pass\n",
+  "twins/py_ecdsa_parsed/a.py": "from ecdsa import SigningKey\n\nkey = SigningKey.from_pem(text)\nkey.to_pem()\n",
   "twins/py_other/a.py": "def f(petition, name):\n    return petition.sign(name)\n",
   "twins/rb_other/a.rb": "require 'openssl'\ndoc = Document.read(path)\ndoc.sign(user)\n",
   "twins/rs_own/a.rs": "use crate::keys::KeyPair;\nfn f() {\n    let k = KeyPair::generate()?;\n}\n",
@@ -82,6 +84,7 @@
   "uses/php_verify/a.php": "<?php\nfunction f($d, $k) {\n    if (1 !== openssl_verify($d, base64_decode($s), $k, OPENSSL_ALGO_SHA256)) { return; }\n}\n",
   "uses/py_chain/a.py": "import ssl\n\nctx = ssl.create_default_context()\nctx.load_cert_chain(cert, key)\n",
   "uses/py_ecdsa/a.py": "from ecdsa import SigningKey, NIST256p\n\nkey = SigningKey.from_secret_exponent(n, NIST256p)\n",
+  "uses/py_ecdsa_file/a.py": "from ecdsa import SigningKey\n\nkey = SigningKey.from_pem(open(path).read())\n",
   "uses/py_ngu/a.py": "import ngu\n\ndef f(k, d):\n    return ngu.secp256k1.sign(k, d, 0)\n",
   "uses/py_sign/a.py": "from cryptography.hazmat.primitives.serialization import load_pem_private_key\n\nkey = load_pem_private_key(data, None)\nsig = key.sign(data)\n",
   "uses/rb_generate/a.rb": "require 'openssl'\nk = OpenSSL::PKey.generate_key(params)\n",
@@ -98,6 +101,24 @@
   "uses/swift_sign/a.swift": "import Security\nfunc f(k: SecKey, d: CFData) {\n  let s = SecKeyCreateSignature(k, algorithm, d, &error)\n}\n"
  },
  "rows": {
+  "settled/c_groups_in_an_array/a.c": [
+   [
+    3,
+    "X25519",
+    "X25519 key agreement usage",
+    "declaration",
+    "not_established",
+    "table"
+   ],
+   [
+    4,
+    "X25519",
+    "X25519 key agreement usage; read through the array nids (line 3)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
   "twins/c_definition/a.c": [],
   "twins/c_dh_auto_off/a.c": [
    [
@@ -136,6 +157,16 @@
   "twins/php_string/a.php": [],
   "twins/php_symmetric/a.php": [],
   "twins/py_def/a.py": [],
+  "twins/py_ecdsa_parsed/a.py": [
+   [
+    1,
+    "ECDSA",
+    "ECDSA usage",
+    "import",
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
   "twins/py_other/a.py": [],
   "twins/rb_other/a.rb": [],
   "twins/rs_own/a.rs": [],
@@ -649,6 +680,24 @@
     3,
     "ECDSA",
     "SigningKey.from_secret_exponent loads a private key (a documented call with a key)",
+    "call",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/py_ecdsa_file/a.py": [
+   [
+    1,
+    "ECDSA",
+    "ECDSA usage",
+    "import",
+    "mention",
+    "declaration"
+   ],
+   [
+    3,
+    "ECDSA",
+    "SigningKey.from_pem loads a private key (a documented call with a key)",
     "call",
     "use",
     "operation"

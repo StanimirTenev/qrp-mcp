@@ -69,6 +69,7 @@ USES = {
     "py_sign": at(("a.py", "from cryptography.hazmat.primitives.serialization import load_pem_private_key\n\nkey = load_pem_private_key(data, None)\nsig = key.sign(data)\n"), "key.sign"),
     "py_chain": at(("a.py", "import ssl\n\nctx = ssl.create_default_context()\nctx.load_cert_chain(cert, key)\n"), "load_cert_chain"),
     "py_ecdsa": at(("a.py", "from ecdsa import SigningKey, NIST256p\n\nkey = SigningKey.from_secret_exponent(n, NIST256p)\n"), "from_secret", "ECDSA"),
+    "py_ecdsa_file": at(("a.py", "from ecdsa import SigningKey\n\nkey = SigningKey.from_pem(open(path).read())\n"), "from_pem", "ECDSA"),
     "cs_factory": at(("A.cs", "using Org.BouncyCastle.Crypto.Operators;\nclass A {\n  object F(string alg) {\n    return new Asn1SignatureFactory(alg, key);\n  }\n}\n"), "Asn1SignatureFactory("),
     "cs_signer": at(("A.cs", "using Org.BouncyCastle.Security;\nclass A {\n  object F(string alg) {\n    return SignerUtilities.GetSigner(alg);\n  }\n}\n"), "GetSigner"),
     "rb_sign": at(("a.rb", "require 'openssl'\nkey = OpenSSL::PKey.read(File.read(path))\nsig = key.sign(digest, data)\n"), "key.sign"),
@@ -129,6 +130,7 @@ TWINS = {
     "js_document": at(("a.js", "const { utils } = require('ssh2');\nconst key = form.parse(data);\nkey.sign(blob);\n"), "key.sign"),
     "js_key_name": at(("a.js", "import { parseKey } from './keyboard';\nconst key = parseKey(e);\n"), "= parseKey("),
     "py_other": at(("a.py", "def f(petition, name):\n    return petition.sign(name)\n"), "petition.sign"),
+    "py_ecdsa_parsed": at(("a.py", "from ecdsa import SigningKey\n\nkey = SigningKey.from_pem(text)\nkey.to_pem()\n"), "from_pem", "ECDSA"),
     "py_def": at(("a.py", "import ssl\n\nclass A:\n    def load_cert_chain(self, a):\n        pass\n"), "load_cert_chain"),
     "cs_aes": at(("A.cs", "using Org.BouncyCastle.Security;\nclass A {\n  void F() {\n    var x = CipherUtilities.GetCipher(\"AES/CBC/PKCS7Padding\");\n  }\n}\n"), "GetCipher"),
     "rb_other": at(("a.rb", "require 'openssl'\ndoc = Document.read(path)\ndoc.sign(user)\n"), "doc.sign"),
@@ -139,10 +141,17 @@ TWINS = {
 }
 
 
+# Another pass reads the family of the call: the row that says it is not settled gives way.
+SETTLED = {
+    "c_groups_in_an_array": ("a.c", "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  static const int nids[] = { NID_X25519 };\n"
+                                    "  SSL_CTX_set1_groups(ctx, nids, 1);\n}\n", "set1_groups(", "X25519"),
+}
+
+
 def files() -> dict[str, tuple[str, int, str]]:
     """path -> (text, line, family)."""
     out = {}
-    for kind, table in (("uses", USES), ("twins", TWINS)):
+    for kind, table in (("uses", USES), ("twins", TWINS), ("settled", SETTLED)):
         for name, (file, text, piece, family) in table.items():
             out[f"{kind}/{name}/{file}"] = (text, next(n for n, x in enumerate(text.split("\n"), 1) if piece in x), family)
     return out
@@ -179,7 +188,7 @@ if __name__ == "__main__":
         FIXTURE.write_text(json.dumps({"files": {p: t[0] for p, t in files().items()}, "rows": got["rows"]}, indent=1, sort_keys=True) + "\n",
                            encoding="utf-8", newline="\n")
     else:
-        wrong = [p for p, said in got["said"].items() if (said == "use") != p.startswith("uses")]
+        wrong = [p for p, said in got["said"].items() if (said == "use") == p.startswith("twins")]
         for path in wrong:
             print(path, got["said"][path], got["rows"][path])
         print(len(wrong), "of", len(got["said"]), "differ")

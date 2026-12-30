@@ -711,7 +711,7 @@
      "needs": "(?m)^[ \\t]*(?:import|from)[ \\t][^\\n]*\\bngu\\b"
     },
     {
-     "call": "\\bSigningKey\\s*\\.\\s*from_(?:secret_exponent|string|pem|der)\\s*\\(",
+     "call": "\\bSigningKey\\s*\\.\\s*from_secret_exponent\\s*\\(",
      "does": "loads a private key",
      "family": "ECDSA",
      "takes": [
@@ -722,13 +722,37 @@
      "unless": "\\bEd(?:25519|448)\\b"
     },
     {
-     "call": "\\bVerifyingKey\\s*\\.\\s*from_(?:public_point|string|pem|der|public_key_recovery(?:_with_digest)?)\\s*\\(",
+     "call": "\\bSigningKey\\s*\\.\\s*from_(?:string|pem|der)\\s*\\(",
+     "does": "loads a private key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ],
+     "args": "\\bopen\\s*\\(|\\.\\s*read(?:_bytes|_text)?\\s*\\(",
+     "needs": "(?m)^[ \\t]*(?:from[ \\t]+ecdsa(?:\\.\\w+)?[ \\t]+import\\b|import[ \\t]+ecdsa\\b)",
+     "unless": "\\bEd(?:25519|448)\\b"
+    },
+    {
+     "call": "\\bVerifyingKey\\s*\\.\\s*from_public_key_recovery(?:_with_digest)?\\s*\\(",
+     "does": "checks a signature with a public key",
+     "family": "ECDSA",
+     "takes": [
+      "ECDSA",
+      "EC"
+     ],
+     "needs": "(?m)^[ \\t]*(?:from[ \\t]+ecdsa(?:\\.\\w+)?[ \\t]+import\\b|import[ \\t]+ecdsa\\b)",
+     "unless": "\\bEd(?:25519|448)\\b"
+    },
+    {
+     "call": "\\bVerifyingKey\\s*\\.\\s*from_(?:string|pem|der)\\s*\\(",
      "does": "loads a public key",
      "family": "ECDSA",
      "takes": [
       "ECDSA",
       "EC"
      ],
+     "args": "\\bopen\\s*\\(|\\.\\s*read(?:_bytes|_text)?\\s*\\(",
      "needs": "(?m)^[ \\t]*(?:from[ \\t]+ecdsa(?:\\.\\w+)?[ \\t]+import\\b|import[ \\t]+ecdsa\\b)",
      "unless": "\\bEd(?:25519|448)\\b"
     }

@@ -410,6 +410,15 @@ fn row(ctx: &FileCtx, line: usize, algorithm: String, description: String, kind:
     }
 }
 
+/// `settled`: the findings without the calls `more` gives a family to.
+pub fn settled(findings: &mut Vec<Finding>, more: &[Finding]) {
+    let known: BTreeSet<(&str, usize)> =
+        more.iter().filter(|f| is_public_key(&f.algorithm) && f.algorithm != NOT_SETTLED).map(|f| (f.path.as_str(), f.line)).collect();
+    if !known.is_empty() {
+        findings.retain(|f| f.algorithm != NOT_SETTLED || !known.contains(&(f.path.as_str(), f.line)) || !f.description.contains(DOCUMENTED));
+    }
+}
+
 /// `settings`: the rows of a server's settings that name its private key's file.
 pub fn settings(rows: &[Finding], ctx: &FileCtx) -> Vec<Finding> {
     static P: OnceLock<String> = OnceLock::new();

@@ -270,6 +270,12 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     return sorted(out, key=lambda f: f["line"])
 
 
+def settled(findings: list[dict[str, Any]], more: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The findings without the calls `more` gives a family to: `SSL_CTX_set1_groups(ctx, nids, 2)`, once the array is read."""
+    known = {(f["path"], f["line"]) for f in more if f["algorithm"] in _PUBLIC_KEY and f["algorithm"] != NOT_SETTLED}
+    return [f for f in findings if f["algorithm"] != NOT_SETTLED or (f["path"], f["line"]) not in known or DOCUMENTED not in f["description"]]
+
+
 def settings(findings: list[dict[str, Any]], lines: list[str], rel_path: str, in_test_code) -> list[dict[str, Any]]:
     """The rows of a server's settings that name its private key's file."""
     held = {f["line"] for f in findings if f["algorithm"] in _PUBLIC_KEY and f.get("evidence_kind") not in ("comment", "ban", "identifier")}

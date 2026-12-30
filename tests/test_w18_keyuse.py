@@ -28,6 +28,12 @@ def test_the_twin_is_no_use(got, path):
     assert got["said"][path] != "use", got["rows"][path]
 
 
+@pytest.mark.parametrize("path", [p for p in cases.files() if p.startswith("settled/")])
+def test_a_call_whose_family_is_read_elsewhere_has_one_row(got, path):
+    _, line, family = cases.files()[path]
+    assert [(r[1], r[4]) for r in got["rows"][path] if r[0] == line] == [(family, "use")]
+
+
 def test_the_rust_fixture_holds_todays_answers(got):
     want = json.loads(cases.FIXTURE.read_text(encoding="utf-8"))
     assert want["files"] == {p: t[0] for p, t in cases.files().items()}

@@ -306,6 +306,14 @@
     "undetermined",
     "not_established",
     "operation_beside_the_name"
+   ],
+   [
+    3,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
    ]
   ],
   "twins/1/js_payload/a.js": [
@@ -472,6 +480,14 @@
   ],
   "twins/2/js_shadow/a.js": [
    [
+    12,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
     2,
     "RSA",
     null,
@@ -491,6 +507,14 @@
    ]
   ],
   "twins/2/py_other_loaded/a.py": [
+   [
+    15,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
    [
     3,
     "RSA",
@@ -1584,6 +1608,14 @@
   ],
   "uses/2/js_create/a.js": [
    [
+    11,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
     2,
     "RSA",
     null,
@@ -1593,6 +1625,14 @@
    ]
   ],
   "uses/2/js_create_named/a.js": [
+   [
+    11,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
    [
     2,
     "RSA",
@@ -1604,6 +1644,14 @@
   ],
   "uses/2/php_get/a.php": [
    [
+    11,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
     2,
     "RSA",
     null,
@@ -1614,6 +1662,14 @@
   ],
   "uses/2/py_load/a.py": [
    [
+    13,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
     3,
     "RSA",
     null,
@@ -1623,6 +1679,14 @@
    ]
   ],
   "uses/2/py_load_encode/a.py": [
+   [
+    14,
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
    [
     3,
     "RSA",
