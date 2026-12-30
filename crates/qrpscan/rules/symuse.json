@@ -329,6 +329,7 @@
    "suffixes": ".py .pyi",
    "imports": "python",
    "source": [
+    "https://docs.python.org/3/library/uuid.html",
     "https://docs.python.org/3/library/hashlib.html",
     "https://docs.python.org/3/library/hmac.html",
     "https://cryptography.io/en/latest/hazmat/primitives/",
@@ -342,13 +343,15 @@
     "[rR]?[fF]",
     "\\{[^{}]*\\}"
    ],
-   "hint": "hashlib|hmac|cryptography|Crypto|nacl|blake3|bcrypt|passlib|argon2|scrypt|pyaes|Fernet",
+   "hint": "uuid[35]|hashlib|hmac|cryptography|Crypto|nacl|blake3|bcrypt|passlib|argon2|scrypt|pyaes|Fernet",
    "name": "[A-Za-z_]\\w*(?:[ \\t]*\\.\\s*[A-Za-z_]\\w*)*",
    "select": ".*",
    "mode": "MODE_(\\w+)|\\bmodes\\s*\\.\\s*(\\w+)",
    "after": "\\s*,\\s*(?:mode\\s*=\\s*)?(?:[\\w.]*\\bmodes\\s*\\.\\s*)?(CBC|CTR|GCM|ECB|CFB8?|OFB|XTS)\\s*\\(",
    "bits": "(?:bit_length|key_size)\\s*=\\s*(128|192|256)\\b",
    "rules": {
+    "uuid.uuid3": "MD5 | call | role=identifier",
+    "uuid.uuid5": "SHA1 | call | role=identifier",
     "hashlib.new": "@hash",
     "hashlib.file_digest": "@hash",
     "hashlib.pbkdf2_hmac": "PBKDF2",
@@ -416,15 +419,20 @@
    "suffixes": ".go",
    "imports": "go",
    "source": [
+    "https://pkg.go.dev/github.com/google/uuid",
     "https://pkg.go.dev/crypto",
     "https://pkg.go.dev/crypto/cipher",
     "https://pkg.go.dev/golang.org/x/crypto"
    ],
    "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|`[^`]*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
-   "hint": "\"(?:crypto|golang\\.org/x/crypto|github\\.com/minio/sha256-simd|github\\.com/zeebo/blake3|lukechampine\\.com/blake3|github\\.com/jzelinskie/whirlpool)[/\"]",
+   "hint": "google/uuid|(?:gofrs|satori)[./\\w-]*uuid|\"(?:crypto|golang\\.org/x/crypto|github\\.com/minio/sha256-simd|github\\.com/zeebo/blake3|lukechampine\\.com/blake3|github\\.com/jzelinskie/whirlpool)[/\"]",
    "name": "[A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*",
    "select": ".*",
    "rules": {
+    "(github.com/google/uuid|github.com/pborman/uuid).NewMD5": "MD5 | call | role=identifier",
+    "(github.com/google/uuid|github.com/pborman/uuid).NewSHA1": "SHA1 | call | role=identifier",
+    "(github.com/gofrs/uuid|github.com/gofrs/uuid/v5|github.com/satori/go.uuid).NewV3": "MD5 | call | role=identifier",
+    "(github.com/gofrs/uuid|github.com/gofrs/uuid/v5|github.com/satori/go.uuid).NewV5": "SHA1 | call | role=identifier",
     "crypto/md5.(New|Sum)": "MD5",
     "crypto/sha1.(New|Sum)": "SHA1",
     "(crypto/sha256|github.com/minio/sha256-simd).(New|Sum256)": "SHA-256",
@@ -481,17 +489,19 @@
    "suffixes": ".java .kt .kts .groovy .scala",
    "imports": "java",
    "source": [
+    "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html",
     "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
     "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html",
     "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/",
     "https://commons.apache.org/proper/commons-codec/apidocs/org/apache/commons/codec/digest/DigestUtils.html"
    ],
    "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'",
-   "hint": "java\\.security|javax\\.crypto|codec\\.digest|common\\.hash|bouncycastle|jbcrypt|security\\.crypto|favre|password4j",
+   "hint": "nameUUIDFromBytes|java\\.security|javax\\.crypto|codec\\.digest|common\\.hash|bouncycastle|jbcrypt|security\\.crypto|favre|password4j",
    "name": "[A-Za-z_$][\\w$]*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*",
    "arg": "(?:HmacAlgorithms|MessageDigestAlgorithms|SecretKeyFactoryAlgorithm)\\s*\\.\\s*(\\w+)",
    "bare_new": ".kt .kts .scala",
    "rules": {
+    "java.util.UUID.nameUUIDFromBytes": "MD5 | call | role=identifier",
     "java.security.MessageDigest.getInstance": "@hash",
     "javax.crypto.Mac.getInstance": "@mac",
     "javax.crypto.(Cipher|SecretKeyFactory|KeyGenerator|KDF).getInstance": "@",
@@ -558,6 +568,7 @@
    "suffixes": ".js .mjs .cjs .jsx .ts .tsx .mts .cts",
    "imports": "js",
    "source": [
+    "https://www.npmjs.com/package/uuid",
     "https://nodejs.org/api/crypto.html",
     "https://www.w3.org/TR/WebCryptoAPI/",
     "https://github.com/paulmillr/noble-hashes",
@@ -569,13 +580,15 @@
     "`",
     "\\$\\{[^{}]*\\}"
    ],
-   "hint": "[cC]rypt|argon2|md5|sha1|sha256|subtle|@noble|nacl",
+   "hint": "['\"/]uuid['\"/]|[cC]rypt|argon2|md5|sha1|sha256|subtle|@noble|nacl",
    "name": "[A-Za-z_$][\\w$]*(?:\\s*\\??\\.\\s*[A-Za-z_]\\w*)*",
    "select": ".*",
    "braces": true,
    "mode": "\\bmode\\s*\\.\\s*(\\w+)",
    "bits": "\\blength\\s*:\\s*(128|192|256)\\b",
    "rules": {
+    "uuid.v3": "MD5 | call | role=identifier",
+    "uuid.v5": "SHA1 | call | role=identifier",
     "crypto.(randomBytes|randomInt|randomUUID|randomFill|randomFillSync|getRandomValues)": "CSPRNG | call",
     "crypto.(createHash|hash)": "@hash",
     "crypto.createHmac": "HMAC",
