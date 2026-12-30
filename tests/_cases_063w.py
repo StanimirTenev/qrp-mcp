@@ -135,6 +135,28 @@ STEPS["m7"] = {
 # The line of each key that must be there; the rest of the file must give none.
 KEY_LINES = {"tls_key": [5], "der_under_any_name": [3], "json_list": [3], "list_item": [4], "not_a_secret": [], "not_a_key": []}
 
+# ---- M10: a function of the project with an algorithm's name -------------------------------------
+_OWN = {"use": "mention", "use_reason": "own_function"}
+STEPS["m10"] = {
+    "python": _one("a.py", "import hashlib\ndef md5(x):\n    return x\nmd5('a')\nh = hashlib.md5(b)\n", (4, "MD5", _OWN), (5, "MD5", USE), never=((2, "MD5"), (4, "MD5"))),
+    "wrapper": _one("a.py", "import hashlib\ndef md5(x):\n    return hashlib.md5(x).hexdigest()\ny = md5('a')\n", (3, "MD5", USE), (4, "MD5", _OWN)),
+    "go": _one("a.go", "package a\nfunc md5(x string) string { return x }\nfunc g() { y := md5(\"a\"); _ = y }\n", (3, "MD5", _OWN)),
+    "js": _one("a.js", "function md5(s) { return s; }\nconst sha1 = (s) => s;\nmd5(q);\nsha1(q);\n", (3, "MD5", _OWN), (4, "SHA1", _OWN)),
+    "c": _one("a.c", "static int sha1(const char *p) { return 0; }\nint f(void) { return sha1(\"x\"); }\n", (2, "SHA1", _OWN)),
+    "rust": _one("a.rs", "fn md5(x: &[u8]) -> u8 { 0 }\nfn b() { let y = md5(b\"a\"); }\n", (2, "MD5", _OWN)),
+    "ruby": _one("a.rb", "def md5(x)\n  x\nend\nmd5('a')\n", (4, "MD5", _OWN)),
+    "java": _one("A.java", "class A {\n  static String md5(String s) { return s; }\n  void f() { md5(\"a\"); }\n}\n", (3, "MD5", _OWN)),
+    "method_on_self": _one("a.py", "class A:\n    def md5(self, x):\n        return x\n    def go(self, x):\n        return self.md5(x)\n", (5, "MD5", _OWN)),
+    # Twins: another function of the name is the one called.
+    "imported": _one("a.py", "from hashlib import md5\ny = md5(b'a')\n", (2, "MD5", USE)),
+    "imported_or_own": _one("a.py", "try:\n    from hashlib import md5\nexcept ImportError:\n    def md5(x):\n        return x\nmd5(b'')\n", (6, "MD5", USE)),
+    "a_method_is_not_the_bare_name": _one("a.php", "<?php\nclass A { function md5($x) { return $x; }\n function go() { return md5(2); } }\n", (3, "MD5", USE)),
+    "a_method_in_python": _one("a.py", "from hashlib import *\nclass A:\n    def sha1(self, x):\n        return x\n    def go(self, x):\n        return sha1(x)\n",
+                               (6, "SHA1", USE)),
+    "a_prototype": _one("a.c", "unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);\nint f(void) { MD5(a, b, c); }\n", (2, "MD5", USE)),
+    "defined_elsewhere": _one("a.js", "md5(q);\n", (1, "MD5", USE)),
+}
+
 
 def _key() -> tuple[str, str]:
     """(DER, PEM) of that key, each in base64."""

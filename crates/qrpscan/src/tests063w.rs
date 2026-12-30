@@ -76,4 +76,9 @@ mod tests {
     fn m7_the_same_answers_as_python() {
         same(include_str!("../tests/fixtures/rowm7w.json"), 6);
     }
+
+    #[test]
+    fn m10_the_same_answers_as_python() {
+        same(include_str!("../tests/fixtures/rowm10w.json"), 15);
+    }
 }

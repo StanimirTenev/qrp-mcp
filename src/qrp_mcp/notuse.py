@@ -1647,6 +1647,8 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         return "mention", "type"
     if p.defines(start, end, opener):
         return "mention", "test_name" if in_test and "test" in _words_of(last) else "declaration"
+    if held == len(segments) - 1 and _own_function(p, start, segments):
+        return "mention", "own_function"
     before = p.word_before(start)
     does = p.does(*(p.object(start) or (start, end)))
     if family == "Pairing" and _flat(last) in ("pair", "pairing", "pairingcheck", "millerloop", "finalexponentiation", "multimillerloop"):
@@ -1695,6 +1697,72 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
 
 _ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 sha1 sha256 sha384 sha512 md5 md4 md2 des des3 tripledes
 rc4 arc4 arcfour rc2 aes dhkem hkdf pbkdf2 scrypt p256 p384 p521 secp256r1 secp256k1 mlkem mldsa pss oaep scalarmult rsapss sha1sum pairing""".split())
+
+
+_JS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+# Languages in which a bare name never reaches a method of the class.
+_METHOD_APART = _JS + (".py", ".php", ".rs", ".go")
+_OWN_OBJECT = frozenset(("self", "this", "$this", "Self", "static"))
+
+
+def _own_function(p: _Places, start: int, segments: list[str]) -> bool:
+    """M10 (0.63.0): the call names an algorithm, and the function of that name is the file's own:
+    it is defined here, with its body, and the file imports no other of the name. What the body does
+    is read at the body."""
+    name = segments[-1]
+    if name.lower().replace("_", "") not in _ALGORITHM_CALLS \
+            or not (len(segments) == 1 or len(segments) == 2 and segments[0] in _OWN_OBJECT):
+        return False
+    found, i = False, p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if i != start and p.char(i - 1) not in _WORD | {"$"} and p.char(j) not in _WORD or i == 0 and p.char(j) not in _WORD:
+            if p.first_word(p.statement(i)) in ("import", "from", "use", "using"):
+                return False
+            found = found or _defined_here(p, i, j, len(segments) == 2)
+        i = p.bare.find(name, j)
+    return found
+
+
+def _defined_here(p: _Places, start: int, end: int, on_object: bool) -> bool:
+    """Whether a function with a body is defined at this name; for a call on `self`, a method."""
+    n, before = p.after(end), p.word_before(start)
+    if p.ext in _JS and before in ("const", "let", "var") and p.char(n) == "=":
+        n = p.after(n + 1)
+        if p.bare[n:n + 6] == "async ":
+            n = p.after(n + 6)
+        arrow = p.after(p.close(n) + 1) if p.char(n) == "(" else p.after(p.chain(n)[1])
+        return not on_object and (p.bare[n:n + 8] == "function" or p.bare[arrow:arrow + 2] == "=>")
+    if p.char(n) != "(":
+        return False
+    receiver = p.ext == ".go" and before == "" and p.first_word(p.statement(start)) == "func" and p.defines(start, end, n)
+    if before not in _FUNCTION_WORD and not receiver and not p.defines(start, end, n):
+        return False
+    at = _header_end(p, p.close(n) + 1)
+    body = p.char(at) == "{" or p.ext in (".py", ".rb", ".rake") or p.char(at) == "=" and p.ext in (".kt", ".kts", ".scala")
+    if not body or p.ext not in _METHOD_APART:
+        return body
+    return on_object == (receiver or before not in _FUNCTION_WORD or _in_class(p, start))
+
+
+def _in_class(p: _Places, start: int) -> bool:
+    """Whether the definition here stands in the body of a class."""
+    if p.ext != ".py":
+        opener = p.f.opener(start)
+        return opener >= 0 and bool(set(_split(p.bare[p.statement(opener):opener])) & {"class", "impl", "trait", "interface"})
+    line = p.bare.rfind("\n", 0, start) + 1
+    deep = len(p.bare[line:start]) - len(p.bare[line:start].lstrip(" \t"))
+    while line > 0 and deep > 0:
+        above = p.bare.rfind("\n", 0, line - 1) + 1
+        text = p.bare[above:line - 1]
+        here = len(text) - len(text.lstrip(" \t"))
+        if text.strip(" \t\r") and here < deep:
+            deep = here
+            word = text.strip(" \t").split(" ", 1)[0]
+            if word in ("class", "def", "async"):
+                return word == "class"
+        line = above
+    return False
 
 
 def _header_end(self: _Places, statement: int) -> int:

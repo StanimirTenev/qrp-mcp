@@ -2211,6 +2211,9 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
     if p.defines(start, end, opener) {
         return ("mention", if in_test && any_in(&words, &["test"]) { "test_name" } else { "declaration" });
     }
+    if held == count - 1 && own_function(p, start, segments) {
+        return ("mention", "own_function");
+    }
     let does = p.does(p.object(start).unwrap_or((start, end)));
     if family == "Pairing" && matches!(flat(last).as_str(), "pair" | "pairing" | "pairingcheck" | "millerloop" | "finalexponentiation" | "multimillerloop") {
         return ("use", "operation");
@@ -2269,6 +2272,81 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
         }
     }
     ("not_established", "unknown_function")
+}
+
+/// `_own_function` (M10, 0.63.0): the call names an algorithm, and the function of that name is the
+/// file's own: defined here, with its body, and the file imports no other of the name.
+fn own_function(p: &Places, start: i64, segments: &[&str]) -> bool {
+    let name = segments[segments.len() - 1];
+    let on_object = segments.len() == 2 && matches!(segments[0], "self" | "this" | "$this" | "Self" | "static");
+    if !is_in(ALGORITHM_CALLS, &name.to_ascii_lowercase().replace('_', "")) || !(segments.len() == 1 || on_object) {
+        return false;
+    }
+    let mut found = false;
+    for (i, j) in p.stands(name) {
+        if i != start || i == 0 {
+            if matches!(p.first_word(p.statement(i)), "import" | "from" | "use" | "using") {
+                return false;
+            }
+            found = found || defined_here(p, i, j, on_object);
+        }
+    }
+    found
+}
+
+/// `_defined_here`: a function with a body is defined at this name; for a call on `self`, a method.
+fn defined_here(p: &Places, start: i64, end: i64, on_object: bool) -> bool {
+    let (mut n, before) = (p.after(end), p.word_before(start));
+    if p.js() && matches!(before, "const" | "let" | "var") && p.char(n) == b'=' {
+        n = p.after(n + 1);
+        if p.cut(n, n + 6) == "async " {
+            n = p.after(n + 6);
+        }
+        let arrow = if p.char(n) == b'(' { p.after(p.close(n) + 1) } else { p.after(p.chain(n).1) };
+        return !on_object && (p.cut(n, n + 8) == "function" || p.cut(arrow, arrow + 2) == "=>");
+    }
+    if p.char(n) != b'(' {
+        return false;
+    }
+    let named = is_in(FUNCTION_WORD, before);
+    let receiver = p.ext() == ".go" && before.is_empty() && p.first_word(p.statement(start)) == "func" && p.defines(start, end, n);
+    if !named && !receiver && !p.defines(start, end, n) {
+        return false;
+    }
+    let at = p.header_end(p.close(n) + 1);
+    let body = p.char(at) == b'{' || p.ext() == ".py" || ruby(p.ext()) || p.char(at) == b'=' && matches!(p.ext(), ".kt" | ".kts" | ".scala");
+    // Languages in which a bare name never reaches a method of the class.
+    if !body || !(p.js() || matches!(p.ext(), ".py" | ".php" | ".rs" | ".go")) {
+        return body;
+    }
+    on_object == (receiver || !named || in_class(p, start))
+}
+
+/// `_in_class`: the definition here stands in the body of a class.
+fn in_class(p: &Places, start: i64) -> bool {
+    if p.ext() != ".py" {
+        let opener = p.opener(start);
+        return opener >= 0 && split(p.cut(p.statement(opener), opener)).iter().any(|w| matches!(*w, "class" | "impl" | "trait" | "interface"));
+    }
+    const BLANK: [char; 2] = [' ', '\t'];
+    let line_start = |at: i64| p.cut(0, at).rfind('\n').map_or(0, |i| i as i64 + 1);
+    let indent = |text: &str| text.len() - text.trim_start_matches(BLANK).len();
+    let mut line = line_start(start);
+    let mut deep = indent(p.cut(line, start));
+    while line > 0 && deep > 0 {
+        let above = line_start(line - 1);
+        let text = p.cut(above, line - 1);
+        let here = indent(text);
+        if !text.trim_matches([' ', '\t', '\r']).is_empty() && here < deep {
+            deep = here;
+            let word = text.trim_matches(BLANK).split(' ').next().unwrap_or("");
+            if matches!(word, "class" | "def" | "async") {
+                return word == "class";
+            }
+        }
+        line = above;
+    }
+    false
 }
 
 /// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
