@@ -160,7 +160,7 @@ _DEFINE = re.compile(r"[ \t]*#[ \t]*(?:define|undef|ifdef|ifndef)[ \t]+([A-Za-z_
 UNREAD_COMPONENTS = frozenset({".vue", ".svelte", ".astro"})
 _PROSE = frozenset({".md", ".rst", ".adoc"})
 _LONGEST_LINE = 20_000      # a longer line (minified code) is not read: what it names stays a use
-_A_WORD = re.compile(r"[A-Za-z0-9_$]+")
+_NO_WORD = {c: " " for c in range(128) if not (chr(c).isalnum() or chr(c) in "_$")}
 
 
 class _File:
@@ -242,8 +242,11 @@ class _File:
         words: a pass that asks for the name on each of 20,000 lines stays linear."""
         if self._words is None:
             self._words = {}
-            for m in _A_WORD.finditer(self.bare):
-                self._words.setdefault(m.group(0), []).append(m.start())
+            text, at = self.bare.translate(_NO_WORD), 0
+            for w in text.split(" "):
+                if w:
+                    self._words.setdefault(w, []).append(at)
+                at += len(w) + 1
         return self._words.get(word, [])
 
     def strings_from(self, start: int, end: int) -> list[tuple[int, int]]:
