@@ -401,8 +401,13 @@ def _sentence(value: str) -> bool:
     return sum(1 for w in words if len(w) > 1 and w.isascii() and w.isalpha() and w == w.lower()) >= 5
 
 
-def _message(line: str, family: str) -> bool:
-    """Whether a shell script names the family only in the message of `die`, `fail`, `skip`."""
+def _message(lines: list[str], at: int, family: str) -> bool:
+    """Whether a statement of a shell script names the family only in the message of `die`, `fail`, `skip`."""
+    line, k = lines[at], at - 1
+    while k >= 0 and lines[k].rstrip().endswith("\\"):                  # "$TOOL" ecparam -name secp384r1 -genkey \
+        if any(h >= 0 for h in _hits(lines[k], lines[k].lower(), 0, len(lines[k]), family)):
+            return False
+        k -= 1
     hits = [h for h in _hits(line, line.lower(), 0, len(line), family) if h >= 0]
     return bool(hits) and all(line.count('"', 0, h) % 2 and (line[:line.rfind('"', 0, h)].split() or [""])[-1] in _SAYS for h in hits)
 
@@ -428,7 +433,7 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
     low = text.lower().strip(" \t\r\n")
     if ext == ".t" and reason == "setting" and low.startswith(_TAP):
         return "mention", "comparison"                                  # Test::More
-    if ext in (".sh", ".bash", ".ksh", ".zsh") and reason == "command" and _message(text, row["algorithm"]):
+    if ext in (".sh", ".bash", ".ksh", ".zsh") and reason == "command" and _message(lines, line, row["algorithm"]):
         return "mention", "text"                                        # || die "the list (ML-DSA) failed"
     if ext not in _DATA or reason not in ("setting", "key_material"):
         return None

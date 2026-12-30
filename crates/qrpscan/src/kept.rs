@@ -453,9 +453,14 @@ fn sentence(value: &str) -> bool {
     value.split([' ', '\t']).map(|w| w.trim_matches(['.', ',', ':', ';', '\'', '"', '(', ')', '!', '?'])).filter(|w| w.len() > 1 && w.bytes().all(|c| c.is_ascii_lowercase())).count() >= 5
 }
 
-/// Whether a shell script names the family only in the message of `die`, `fail`, `skip`.
-fn message(line: &str, family: &str) -> bool {
-    let found: Vec<usize> = hits(line, &line.to_ascii_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).map(|h| h as usize).collect();
+/// Whether a statement of a shell script names the family only in the message of `die`, `fail`, `skip`.
+fn message(lines: &[String], at: usize, family: &str) -> bool {
+    let named = |line: &str| -> Vec<usize> { hits(line, &line.to_ascii_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).map(|h| h as usize).collect() };
+    // "$TOOL" ecparam -name secp384r1 -genkey \
+    if lines[..at].iter().rev().take_while(|l| l.trim_end().ends_with('\\')).any(|l| !named(l).is_empty()) {
+        return false;
+    }
+    let (line, found) = (&lines[at], named(&lines[at]));
     !found.is_empty()
         && found.iter().all(|h| {
             let said = &line[..*h];
@@ -486,7 +491,7 @@ fn in_a_jwk(lines: &[String], line: usize) -> bool {
 
 pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row: &Value) -> Option<Said> {
     let (reason, text) = (text_of(row, "use_reason"), &lines[line]);
-    if matches!(ext, ".sh" | ".bash" | ".ksh" | ".zsh") && reason == "command" && message(text, text_of(row, "algorithm")) {
+    if matches!(ext, ".sh" | ".bash" | ".ksh" | ".zsh") && reason == "command" && message(lines, line, text_of(row, "algorithm")) {
         return Some(("mention", "text")); // || die "the list (ML-DSA) failed"
     }
     let low = text.to_lowercase();

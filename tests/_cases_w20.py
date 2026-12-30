@@ -174,6 +174,8 @@ TWINS: dict[str, dict[str, Case]] = {
         "use/py_key_given": ("b.py", "import jwt\n\n\ndef f(t):\n    return jwt.decode(t, jwt.PyJWK({'kty': 'RSA', 'alg': 'RS256', 'n': 'rJ7D6q', 'e': 'AQAB'}).key, algorithms=['RS256'])\n", "jwt.decode", "RSA"),
         "use/swift_made": ("a.swift", "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    init(raw: Data) throws {\n        self.backing = try Curve25519.Signing.PrivateKey(rawRepresentation: raw)\n    }\n}\n", "self.backing", "Ed25519"),
         "use/rs_import": ("c.rs", "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n", "use pqcrypto", "ML-DSA"),
+        "use/sh_continued": ("b.sh", "#!/bin/sh\n\"$OPENSSL\" ecparam -name secp384r1 -genkey -noout -out a.key \\\n  >/dev/null 2>&1 || die \"openssl ecparam (secp384r1) failed\"\n", "die", "EC"),
+        "use/sh_tool": ("c.sh", "#!/bin/sh\n\"$KEYGEN\" -k ed -q ED25519 -i a \\\n  sign=true >/dev/null 2>&1 \\\n  || die \"keygen (Ed25519) failed\"\n", "die", "Ed25519"),
         "use/sh_command": ("a.sh", "#!/bin/sh\nopenssl genrsa -out ca.key 2048 || die \"rsa key failed\"\n", "genrsa", "RSA"),
         "use/js_header": ("b.js", "const { SignJWT } = require('jose');\nmodule.exports = (key) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(key);\n", "alg:", "ECDSA"),
         "use/go_signing_key": ("a.go", 'package a\n\nimport "github.com/go-jose/go-jose/v4"\n\nfunc f(key any) (jose.Signer, error) {\n\treturn jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: key}, nil)\n}\n', "NewSigner", "ECDSA"),

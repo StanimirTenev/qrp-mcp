@@ -1602,6 +1602,50 @@
    ],
    "text": "#!/bin/sh\nopenssl genrsa -out ca.key 2048 || die \"rsa key failed\"\n"
   },
+  "twins/field/use/sh_continued/b.sh": {
+   "file": "b.sh",
+   "rows": [
+    [
+     "b.sh",
+     2,
+     "EC",
+     "not_established",
+     "not_settled",
+     "Elliptic curve usage"
+    ],
+    [
+     "b.sh",
+     3,
+     "EC",
+     "use",
+     "command",
+     "Elliptic curve usage"
+    ]
+   ],
+   "text": "#!/bin/sh\n\"$OPENSSL\" ecparam -name secp384r1 -genkey -noout -out a.key \\\n  >/dev/null 2>&1 || die \"openssl ecparam (secp384r1) failed\"\n"
+  },
+  "twins/field/use/sh_tool/c.sh": {
+   "file": "c.sh",
+   "rows": [
+    [
+     "c.sh",
+     2,
+     "Ed25519",
+     "not_established",
+     "not_settled",
+     "Ed25519 usage"
+    ],
+    [
+     "c.sh",
+     4,
+     "Ed25519",
+     "use",
+     "command",
+     "Ed25519 usage"
+    ]
+   ],
+   "text": "#!/bin/sh\n\"$KEYGEN\" -k ed -q ED25519 -i a \\\n  sign=true >/dev/null 2>&1 \\\n  || die \"keygen (Ed25519) failed\"\n"
+  },
   "twins/field/use/swift_made/a.swift": {
    "file": "a.swift",
    "rows": [
