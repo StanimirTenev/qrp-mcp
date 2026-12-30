@@ -595,7 +595,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     if samples:
         result["files_read"] = [p for p in files_read if p not in samples]
     _library_default_key_exchange(result, repo_path, lines_of)
-    if because := agreed.say(result, result["files_read"], lines_of):
+    if because := agreed.say(result, result.get("files_read") or [], lines_of):
         _not_established(result["summary"], because)
     _authentication_not_read(result, repo_path)
     result["tls_listeners"] = _tls_listeners(result, repo_path)
