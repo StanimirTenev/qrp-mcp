@@ -192,7 +192,7 @@ def uses() -> dict:
         "uses/own_power.cs": ({"Api.cs": own % 'return BigInteger.ModPow(N(text), N(KEY), N(MODULUS)).ToString("x");'}, "RSA", "use"),
         "twins/own_text.cs": ({"Api.cs": own % 'return text.Replace("+", "-");'}, "RSA", "other"),
         "uses/wireguard.conf": ({"wg0.conf": "[Interface]\nAddress = 10.0.0.1/24\nListenPort = 51820\n\n[Peer]\nPublicKey = CGgIv+Ava2kpGUsLfu1UEbP7mMQSCYL5ByPvBWfAPws=\nAllowedIPs = 10.0.0.2/32\n"}, "X25519", "use"),
-        "uses/a_key_block_in_a_text.py": ({"t.py": "KEY = '''" + _ARMOR + "'''\n"}, "Ed25519", "use"),
+        "open/a_key_block_in_a_text.py": ({"t.py": "KEY = '''" + _ARMOR + "'''\n"}, "Ed25519", "not_established"),
         "uses/php_const.php": ({"php_const.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  const ALG = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, self::ALG);\n  }\n}\n"}, "RSA", "use"),
         "uses/php_prop.php": ({"php_prop.php": "<?php\nuse Firebase\\JWT\\JWT;\nclass A {\n  private $alg = 'RS256';\n  function f($p, $k) {\n    return JWT::encode($p, $k, $this->alg);\n  }\n}\n"}, "RSA", "use"),
         "uses/php_openssl.php": ({"php_openssl.php": "<?php\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n"}, "RSA", "use"),

@@ -3,6 +3,7 @@
 //! reason; no row is raised and none disappears. A port function by function, over the same table.
 
 use crate::declared::LONGEST_LINE;
+use crate::kept;
 use crate::notuse::{Places, cpp, hits, label_code, verb, words_of};
 use crate::unseen::{COVERED_BY, count, wordy};
 use serde_json::{Map, Value, json};
@@ -11,6 +12,8 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 type Said = (&'static str, &'static str);
+/// Behind which row the use of its constant stands: the line, from 0, the constant's name and the line's text.
+type Move = (usize, String, String);
 type Read<'a> = dyn Fn(&str) -> Option<Vec<String>> + Sync + 'a;
 
 const PUBLIC_KEY: [&str; 16] = ["RSA", "DSA", "ECDSA", "ECDH", "EC", "DH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448", "ML-KEM", "ML-DSA", "SLH-DSA", "Falcon", "FN-DSA"];
@@ -314,7 +317,7 @@ fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
         return None;
     }
     if crate::post::truthy(row.get("certificate")) {
-        return if test { kept_in_a_test(p, start, end) } else { None };
+        return if test { kept_in_a_test(p, start, end) } else { None }.or_else(|| kept::of_code(p, row, line));
     }
     if reason == "option" {
         if let Some(at) = key_at(p, start, end, "alg")
@@ -339,7 +342,7 @@ fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
     if matches!(p.ext(), ".cs" | ".java" | ".kt" | ".ts") && reason == "creates" && returns_settings(p, start as i64, end as i64) {
         return Some(("mention", "settings_object"));
     }
-    None
+    if PUBLIC_KEY.contains(&family) { kept::of_code(p, row, line) } else { None }
 }
 
 /// Whether the line names the family in the path of a source file alone: `- 'src/hash/sha1_block.rb'`.
@@ -370,14 +373,20 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
         return;
     }
     let mut of_library: Vec<(String, usize)> = vec![];
-    for (category, i, said) in lowered {
+    let mut moves = vec![];
+    for (category, i, said, there) in lowered {
         let row = &mut evidence[&category][i];
         row["use"] = json!(said.0);
         row["use_reason"] = json!(said.1);
+        if let Some(there) = there {
+            moves.push((category != "source_code", i, there));
+        }
         if OF_A_LIBRARY.contains(&said.1) {
             of_library.push((category, i));
         }
     }
+    moves.sort_by_key(|m| (m.0, m.1));
+    to_their_uses(evidence, moves, &mut of_library);
     // Not lost: a family with no other row that is a use or open stays open.
     let open: BTreeSet<String> = evidence.values().filter_map(Value::as_array).flatten().filter(|r| matches!(text_of(r, "use"), "use" | "not_established")).map(|r| text_of(r, "algorithm").to_string()).collect();
     for (category, i) in of_library {
@@ -390,7 +399,36 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
     count(evidence, counts);
 }
 
-fn lower(evidence: &Map<String, Value>, read: &Read) -> Vec<(String, usize, Said)> {
+/// The line that hands the constant to an operation is the use: its own row, or one more behind the constant's.
+fn to_their_uses(evidence: &mut Map<String, Value>, moves: Vec<(bool, usize, Move)>, others: &mut [(String, usize)]) {
+    for category in ["source_code", "iac"] {
+        let Some(rows) = evidence.get_mut(category).and_then(Value::as_array_mut) else { continue };
+        let mut more = 0;
+        for (_, i, (line, name, text)) in moves.iter().filter(|m| m.0 == (category == "iac")) {
+            let mut new = rows[i + more].clone();
+            let same = |r: &Value| ["path", "algorithm"].iter().all(|k| r[*k] == new[*k]) && r["line"] == json!(line + 1) && !matches!(text_of(r, "evidence_kind"), "comment" | "ban");
+            let there: Vec<usize> = rows.iter().enumerate().filter(|(_, r)| same(r)).map(|(n, _)| n).collect();
+            let row = match there.first() {
+                Some(_) if there.iter().any(|n| rows[*n]["use"] == "use") => continue,
+                Some(first) => &mut rows[*first],
+                None => {
+                    new.as_object_mut().unwrap().retain(|k, _| !k.starts_with("certificate"));
+                    new["line"] = json!(line + 1);
+                    new["excerpt"] = json!(text);
+                    new["description"] = json!(format!("{}; read through the constant {name}", text_of(&new, "description")));
+                    more += 1;
+                    rows.insert(i + more, new);
+                    others.iter_mut().filter(|o| o.0 == category && o.1 >= i + more).for_each(|o| o.1 += 1);
+                    &mut rows[i + more]
+                }
+            };
+            row["use"] = json!("use");
+            row["use_reason"] = json!("constant_of_an_operation");
+        }
+    }
+}
+
+fn lower(evidence: &Map<String, Value>, read: &Read) -> Vec<(String, usize, Said, Option<Move>)> {
     let mut by_file: HashMap<String, Vec<(String, usize)>> = HashMap::new();
     for category in ["source_code", "iac"] {
         for (i, row) in evidence.get(category).and_then(Value::as_array).into_iter().flatten().enumerate() {
@@ -415,13 +453,27 @@ fn lower(evidence: &Map<String, Value>, read: &Read) -> Vec<(String, usize, Said
             }
             if !label_code(&ext) {
                 if SETTINGS_OF_TOOLS.contains(&ext.as_str()) && matches!(text_of(row, "use_reason"), "not_settled" | "setting") && is_file_name(&lines[line], text_of(row, "algorithm")) {
-                    out.push((category.clone(), *i, ("mention", "file_name")));
+                    out.push((category.clone(), *i, ("mention", "file_name"), None));
+                } else if row["use"] == "use" && (PUBLIC_KEY.contains(&text_of(row, "algorithm")) || crate::post::truthy(row.get("certificate")))
+                    && let Some(said) = kept::of_data(path, &ext, &lines, line, row)
+                {
+                    out.push((category.clone(), *i, said, None));
                 }
                 continue;
             }
-            let p = file.get_or_insert_with(|| Places::new(&lines.join("\n"), &ext, path, &tree));
-            if let Some(said) = of_code(p, row, line) {
-                out.push((category.clone(), *i, said));
+            let p = file.get_or_insert_with(|| {
+                let p = Places::new(&lines.join("\n"), &ext, path, &tree);
+                p.by_name.set(true); // the tree is not asked
+                p
+            });
+            let said = of_code(p, row, line);
+            if matches!(said, None | Some(("not_established", "key_material"))) && row["use"] == "use" && PUBLIC_KEY.contains(&text_of(row, "algorithm"))
+                && let Some((there, name)) = kept::moved(p, row, line)
+            {
+                let text = lines[there].trim().chars().take(200).collect();
+                out.push((category.clone(), *i, ("mention", "constant"), Some((there, name, text))));
+            } else if let Some(said) = said {
+                out.push((category.clone(), *i, said, None));
             }
         }
         out

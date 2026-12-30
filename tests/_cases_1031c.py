@@ -113,7 +113,7 @@ CASES = {
     # -- the key a cast names, a key written as text, and constants of another function or type
     "c_cast_key": ({"a.c": "int f(void *key) {\n    return wc_ecc_verify_hash(s, 64, h, 32, &r, (ecc_key *)key);\n}\n"}, "a.c", 2, "EC", U),
     "c_cast_key_twin": ({"a.c": "int f(void *key) {\n    return keep_it(s, (ecc_key *)key);\n}\nint g(ecc_key *k) {\n    return wc_ecc_make_key(r, 32, k);\n}\n"}, "a.c", 2, "EC", M),
-    "py_public_key_text": ({"a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAb\"}\n"}, "a.py", 1, "ECDSA", U),
+    "py_public_key_text": ({"a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAb\"}\n"}, "a.py", 1, "ECDSA", N),
     "py_public_key_twin": ({"a.py": "KEYS = {\"host\": \"ecdsa-sha2-nistp256 is the type of the key of the host\"}\n"}, "a.py", 1, "ECDSA", M),
     "py_constant_same_function": ({"a.py": "import hashlib\n\n\ndef f(d):\n    alg = \"sha1\"\n    return hashlib.new(alg, d)\n"}, "a.py", 5, "SHA1", U),
     "py_constant_other_function": ({"a.py": "import hashlib\n\n\ndef f():\n    alg = \"sha1\"\n    show(1)\n\n\ndef g(alg, d):\n    return hashlib.new(alg, d)\n"}, "a.py", 5, "SHA1", N),

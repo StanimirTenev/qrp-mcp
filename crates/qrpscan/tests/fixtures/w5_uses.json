@@ -407,7 +407,12 @@
   },
   "line": 6,
   "path": "a.py",
-  "rows": []
+  "rows": [
+   [
+    "use",
+    "constant_of_an_operation"
+   ]
+  ]
  },
  "jwt_py_other_scope": {
   "family": "ECDSA",
@@ -524,7 +529,7 @@
   "path": "a.h",
   "rows": [
    [
-    "use",
+    "not_established",
     "key_material"
    ]
   ]

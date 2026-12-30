@@ -78,6 +78,7 @@ pub mod snk;
 pub mod preproc;
 pub mod bodies;
 mod narrowed;
+mod kept;
 pub mod notuse;
 pub mod handed;
 pub mod inherited;
@@ -179,6 +180,7 @@ mod tests_w16;
 mod tests_w17;
 #[cfg(test)]
 mod tests_w18;
+mod tests_w20;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]

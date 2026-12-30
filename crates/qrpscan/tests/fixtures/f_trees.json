@@ -4857,7 +4857,7 @@
    "random": []
   }
  },
- "uses/a_key_block_in_a_text.py": {
+ "open/a_key_block_in_a_text.py": {
   "files": {
    "t.py": "KEY = '''-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEazS9KhYJKwYBBAHaRw8BAQdA5G5BAhV/J7uCocpPFCeLdcmNNw9DAU8wt6Q5\nYZvB2vO0GWYgZXhhbXBsZSA8ZkBleGFtcGxlLm9yZz6IkwQTFgoAOxYhBCp5GMgM\nKTXTi1wLYJmvLnqYhjNzBQJrNL0qAhsDBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4H\nAheAAAoJEJmvLnqYhjNz7JIA/1ouA95LmAbod3T1aeUg9N2SgstXRzXKH4JacCWh\nfwrZAP9u4EMO+a4bM41KPxZTuUXcqNyWWXbc1WjwGWYbrdQ5BA==\n=CKgD\n-----END PGP PUBLIC KEY BLOCK-----\n'''\n"
   },
@@ -4870,13 +4870,18 @@
     "broken_pqc_count": 0,
     "weak_count": 0,
     "highest_severity": "high",
-    "pqc_readiness": "classical_only",
+    "pqc_readiness": "not_established",
     "readiness_by_role": {
      "key_establishment": "none_found",
-     "signature": "classical_only",
+     "signature": "not_established",
      "roles_differ": true
     },
-    "readiness_not_established": null,
+    "readiness_not_established": {
+     "would_read": "classical_only",
+     "because": [
+      "Ed25519 is named at t.py:1, and no row settles that it is used"
+     ]
+    },
     "readiness_open": null,
     "deprecated_protocols": [],
     "by_role": {
@@ -4888,7 +4893,13 @@
       "families": [
        "Ed25519"
       ],
-      "pqc_readiness": "classical_only"
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "Ed25519"
+      ],
+      "because": [
+       "Ed25519 is named at t.py:1, and no row settles that it is used"
+      ]
      },
      "role_not_determined": []
     }
@@ -4897,9 +4908,9 @@
     [
      "Ed25519",
      {
-      "use": 1,
+      "use": 0,
       "mention": 0,
-      "not_established": 0
+      "not_established": 1
      }
     ]
    ],
@@ -4911,7 +4922,7 @@
       "Ed25519",
       "declaration",
       null,
-      "use",
+      "not_established",
       "key_material"
      ]
     ]

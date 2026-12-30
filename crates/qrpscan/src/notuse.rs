@@ -512,7 +512,7 @@ const ITERATES: &[&str] = &["each", "each_with_index", "entries", "every", "filt
 const FACTORY: &[&str] = &["cipher", "decryptor", "digest", "encryptor", "generator", "hash", "hasher", "mac", "signer", "verifier"];
 const PICKS: &[&str] = &["allowed", "available", "best", "default", "expected", "known", "preferred", "requested", "supported", "valid"];
 const KEY_WORDS: &[&str] = &["key", "keypair", "keys", "pk", "pkey", "priv", "private", "pub", "public", "signer", "sk"];
-const KEYED: &[&str] = &["agree", "decaps", "decapsulate", "decrypt", "derive", "encaps", "encapsulate", "encrypt", "exchange", "seal", "sign", "unwrap", "verify", "wrap"];
+pub(crate) const KEYED: &[&str] = &["agree", "decaps", "decapsulate", "decrypt", "derive", "encaps", "encapsulate", "encrypt", "exchange", "seal", "sign", "unwrap", "verify", "wrap"];
 const FREES: &[&str] = &["cleanse", "cleanup", "clear", "close", "delete", "destroy", "dispose", "drop", "erase", "free", "memzero", "release", "wipe", "zero", "zeroise", "zeroize"];
 const ACCESSES: &[&str] = &["bits", "bytes", "clone", "comment", "copy", "count", "curve", "der", "describe", "display", "dump", "dumps", "eq", "equal", "equals", "export", "fingerprint", "format", "has", "hashcode", "hex", "id", "index", "info", "is", "json", "kind", "label", "len", "length", "marshal", "name", "names", "params", "pem", "print", "public", "repr", "serialize", "size", "str", "string", "supported", "supports", "text", "to", "tostring", "type"];
 const COMPARE_CALLS: &[&str] = &["arrayequal", "assert", "asserteq", "assertequal", "assertequals", "assertfalse", "assertin", "assertisinstance", "assertne", "assertsame", "assertthat", "asserttrue", "compare", "compareto", "contains", "containskey", "containsstring", "deepequal", "deepstrictequal", "endswith", "eq", "equal", "equalfold", "equals", "equalsignorecase", "expect", "expected", "has", "hasattr", "haskey", "hasprefix", "hassuffix", "inarray", "includes", "indexof", "isinstance", "ismember", "issubclass", "match", "matches", "member", "memcmp", "notequal", "qcompare", "qverify", "require", "should", "startswith", "strcasecmp", "strcmp", "streq", "stricmp", "strictequal", "strncasecmp", "strncmp", "strstr", "tobe", "tocontain", "toequal", "toequals", "tomatch", "tostrictequal"];
@@ -594,9 +594,9 @@ pub const USE_MEANING: &str = "use: the code creates, loads or agrees a key, sig
 type Said = (&'static str, &'static str);
 /// The names a value is given to; true where a reader of the name settles nothing: the row does not show
 /// the algorithm that it holds.
-type Names = Vec<(String, bool)>;
+pub(crate) type Names = Vec<(String, bool)>;
 /// What holds a statement: `function`, `type` or nothing, with where it begins and ends.
-type Scope = (&'static str, i64, i64);
+pub(crate) type Scope = (&'static str, i64, i64);
 
 fn is_in(set: &[&str], w: &str) -> bool {
     set.contains(&w)
@@ -606,11 +606,11 @@ fn any_in(words: &[String], set: &[&str]) -> bool {
     words.iter().any(|w| set.contains(&w.as_str()))
 }
 
-fn wordy(c: u8) -> bool {
+pub(crate) fn wordy(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_' || c == b'$'
 }
 
-fn space(c: u8) -> bool {
+pub(crate) fn space(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\r' | b'\n')
 }
 
@@ -652,7 +652,7 @@ pub(crate) fn words_of(name: &str) -> Vec<String> {
     out
 }
 
-fn flat(name: &str) -> String {
+pub(crate) fn flat(name: &str) -> String {
     name.chars().filter(|c| !matches!(c, '_' | '-' | '$')).collect::<String>().to_ascii_lowercase()
 }
 
@@ -671,7 +671,7 @@ fn capital(name: &str) -> bool {
 }
 
 /// The words of a piece of code.
-fn split(text: &str) -> Vec<&str> {
+pub(crate) fn split(text: &str) -> Vec<&str> {
     text.split(|c: char| !(c.is_ascii() && wordy(c as u8))).filter(|w| !w.is_empty()).collect()
 }
 
@@ -938,7 +938,7 @@ pub(crate) struct Places<'a> {
     path: &'a str,
     tree: &'a Tree,
     /// Only the names count: the tree is not asked.
-    by_name: Cell<bool>,
+    pub(crate) by_name: Cell<bool>,
     /// A call was no use because of its body, or because only its name says that it operates.
     doubted: Cell<bool>,
     /// Python: the line of a definition -> where it ends.
@@ -1219,7 +1219,7 @@ impl<'a> Places<'a> {
     }
 
     /// What holds the statement at this position.
-    fn scope(&self, at: i64) -> Scope {
+    pub(crate) fn scope(&self, at: i64) -> Scope {
         if self.ext() != ".py" {
             let mut opener = self.opener(at);
             while opener >= 0 {
@@ -1275,7 +1275,7 @@ impl<'a> Places<'a> {
     /// `verb` of the name, where the call goes somewhere that is known to operate: a library of the scanner's
     /// tables or a function of the tree whose body does. `idle`: its body was read and does nothing; `open`:
     /// only the name says that it operates.
-    fn does(&self, name: (i64, i64)) -> &'static str {
+    pub(crate) fn does(&self, name: (i64, i64)) -> &'static str {
         let segments = self.segments(name.0, name.1);
         let verb = verb(&segments, self.ext());
         if verb == "use" && self.names_only(segments[segments.len() - 1]) {
@@ -1356,7 +1356,7 @@ impl<'a> Places<'a> {
     }
 
     /// Where the value written at [a, b) goes. A name it is given to is added to `names`.
-    fn goes(&self, a: i64, b: i64, mut names: Option<&mut Names>, depth: usize) -> Said {
+    pub(crate) fn goes(&self, a: i64, b: i64, mut names: Option<&mut Names>, depth: usize) -> Said {
         if depth > 12 {
             return ("not_established", "not_settled");
         }
@@ -1719,7 +1719,7 @@ impl<'a> Places<'a> {
         false
     }
 
-    fn key(&self, opener: i64, a: i64) -> String {
+    pub(crate) fn key(&self, opener: i64, a: i64) -> String {
         let mut i = self.before(a);
         if self.char(i) == b'>' && self.char(i - 1) == b'=' {
             i = self.before(i - 1);
@@ -1893,7 +1893,7 @@ impl<'a> Places<'a> {
         self.char(n)
     }
 
-    fn pieces(&self, opener: i64) -> Vec<&str> {
+    pub(crate) fn pieces(&self, opener: i64) -> Vec<&str> {
         let (mut out, mut at, mut i, close) = (vec![], opener + 1, opener + 1, self.close(opener));
         while i < close {
             if matches!(self.char(i), b'(' | b'[' | b'{') {
@@ -2056,7 +2056,7 @@ fn commanded(text: &str, command: &str) -> bool {
     text.find(command).is_some_and(|i| !text[i + command.len()..].starts_with('$'))
 }
 
-fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> Said {
+pub(crate) fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> Said {
     let text = &p.f.text;
     let value = if b - a >= 2 { &text[a + 1..b - 1] } else { "" };
     if value.contains('\n') {
@@ -2112,7 +2112,7 @@ fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> S
     said
 }
 
-fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) -> Said {
+pub(crate) fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) -> Said {
     let ext = p.ext();
     let (start, end) = p.chain(at);
     let segments = p.segments(start, end);
@@ -2291,7 +2291,9 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
             }
         }
     }
-    if matches!(p.char(p.before(start)), b':' | b'>') && p.char(start - 2) != b':' && typed_here(p, start, statement) {
+    if matches!(p.char(p.before(start)), b':' | b'>') && p.char(start - 2) != b':' && typed_here(p, start, statement)
+        || p.char(p.before(start)) == b':' && p.char(start - 3) != b':' && in_a_header(p, start)
+    {
         return ("mention", "type");
     }
     if ext == ".go" && p.char(n) == b'{' {
@@ -2495,6 +2497,12 @@ fn table_called(p: &Places, at: i64) -> bool {
 }
 
 /// `name: Type` of a parameter, a field or a variable; not a key's value.
+/// `class Request(val curve: Curve)`, `private constructor(val curve: Curve)`: Kotlin's primary constructor.
+fn in_a_header(p: &Places, start: i64) -> bool {
+    let opener = p.opener(start);
+    matches!(p.ext(), ".kt" | ".kts") && opener >= 0 && p.char(opener) == b'(' && p.callee(opener).is_some_and(|c| p.word_before(c.0) == "class" || p.last(c) == "constructor")
+}
+
 fn typed_here(p: &Places, start: i64, statement: i64) -> bool {
     if !matches!(p.ext(), ".rs" | ".ts" | ".tsx" | ".kt" | ".kts" | ".scala" | ".swift" | ".py" | ".php" | ".mts" | ".cts") {
         return false;
@@ -2505,7 +2513,7 @@ fn typed_here(p: &Places, start: i64, statement: i64) -> bool {
     }
     let opener = p.opener(start);
     if opener >= 0 && p.char(opener) == b'(' {
-        return p.callee(opener).is_some_and(|c| is_in(FUNCTION_WORD, p.word_before(c.0)));
+        return p.callee(opener).is_some_and(|c| is_in(FUNCTION_WORD, p.word_before(c.0))) || in_a_header(p, start);
     }
     if opener >= 0 && (p.char(opener) == b'[' || p.char(opener) == b'{' && p.block(opener) == "literal") {
         return false;
@@ -3017,6 +3025,17 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     ("not_established", "not_settled")
 }
 
+/// Whether a file of directives names the family only in the comment behind one: `ssl_ecdh_curve X25519;  # or X448`.
+pub(crate) fn directives_comment(line: &str, ext: &str, path: &str, family: &str) -> bool {
+    let line: String = line.chars().map(|c| if c.is_ascii() { c } else { '\u{1}' }).collect();
+    let Some(at) = line.find(" #").filter(|at| *at > 0) else { return false };
+    if !matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") && path.rsplit('/').next().unwrap_or("").contains('.') || line[..at].trim_matches(SPACES).is_empty() {
+        return false;
+    }
+    let found: Vec<i64> = hits(&line, &line.to_ascii_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).collect();
+    found.first().is_some_and(|h| *h > at as i64)
+}
+
 /// `_only_file_names`: a hash named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`.
 fn only_file_names(low: &str, family: &str) -> bool {
     if !["MD5", "SHA1", "MD4", "MD2"].contains(&family) {
@@ -3425,6 +3444,11 @@ fn same(p: &Places, name: &str, i: i64, scope: Option<Scope>) -> bool {
 /// How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a
 /// call it does not know, `compared` where it only chooses a branch, or nothing.
 fn read_as(p: &Places, name: &str, scope: Option<Scope>) -> &'static str {
+    read_at(p, name, scope).0
+}
+
+/// `read_as`, with the place of the use or the option.
+pub(crate) fn read_at(p: &Places, name: &str, scope: Option<Scope>) -> (&'static str, Option<i64>) {
     let mut found = "";
     let (from, to) = scope.filter(|s| s.0 == "function").map_or((0, p.len()), |s| (s.1, s.2 + 1));
     for (i, j) in p.stands(name, from, to) {
@@ -3448,7 +3472,7 @@ fn read_as(p: &Places, name: &str, scope: Option<Scope>) -> &'static str {
         if said.0 == "use" && cpp(p.ext()) && p.char(p.before(start)) == b'&' {
             found = "not_established"; // sign(..., &size): filled by the call
         } else if said.0 == "use" {
-            return if said.1 == "option" { "option" } else { "use" };
+            return (if said.1 == "option" { "option" } else { "use" }, Some(start));
         }
         let opener = p.opener(start);
         if found.is_empty() && said == ("mention", "comparison") && !matches!(p.word_before(i), "const" | "define") {
@@ -3459,7 +3483,7 @@ fn read_as(p: &Places, name: &str, scope: Option<Scope>) -> &'static str {
             found = "not_established";
         }
     }
-    found
+    (found, None)
 }
 
 /// Whether the line stands in a branch of a `switch`: each branch gives the name its value for its own case.

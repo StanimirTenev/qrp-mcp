@@ -1692,7 +1692,7 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
             if following in _WORD | {"(", "&", "*"} and following:
                 return _of_cast(p, i)
     c = p.char(p.before(start))
-    if c in (":", ">") and p.char(start - 2) != ":" and _typed_here(p, start, statement):
+    if c in (":", ">") and p.char(start - 2) != ":" and _typed_here(p, start, statement) or c == ":" and p.char(start - 3) != ":" and _in_a_header(p, start):
         return "mention", "type"
     if p.ext == ".go" and p.char(n) == "{":
         said = p.goes(start, p.close(n) + 1, None)
@@ -1871,6 +1871,13 @@ def _table_called(p: _Places, at: int) -> bool:
     return False
 
 
+def _in_a_header(p: _Places, start: int) -> bool:
+    """`class Request(val curve: Curve)`, `private constructor(val curve: Curve)`: Kotlin's primary constructor."""
+    opener = p.f.opener(start)
+    called = p.callee(opener) if p.ext in (".kt", ".kts") and opener >= 0 and p.bare[opener] == "(" else None
+    return bool(called) and (p.word_before(called[0]) == "class" or p.segments(*called)[-1] == "constructor")
+
+
 def _typed_here(p: _Places, start: int, statement: int) -> bool:
     """`name: Type` of a parameter, a field or a variable; not a key's value."""
     if p.ext not in (".rs", ".ts", ".tsx", ".kt", ".kts", ".scala", ".swift", ".py", ".php", ".mts", ".cts"):
@@ -1881,7 +1888,7 @@ def _typed_here(p: _Places, start: int, statement: int) -> bool:
     opener = p.f.opener(start)
     if opener >= 0 and p.bare[opener] == "(":
         called = p.callee(opener)
-        return bool(called) and p.word_before(called[0]) in _FUNCTION_WORD
+        return bool(called) and p.word_before(called[0]) in _FUNCTION_WORD or _in_a_header(p, start)
     if opener >= 0 and p.bare[opener] == "{" and p.block(opener) == "literal" or opener >= 0 and p.bare[opener] == "[":
         return False
     return p.first_word(statement) not in ("case", "default", "if", "else", "return")
@@ -2379,6 +2386,15 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     return "not_established", "not_settled"
 
 
+def _directives_comment(line: str, ext: str, path: str, family: str) -> bool:
+    """Whether a file of directives names the family only in the comment behind one: `ssl_ecdh_curve X25519;  # or X448`."""
+    at = line.find(" #")
+    if at <= 0 or ext not in _DIRECTIVES and "." in path.rsplit("/", 1)[-1] or not line[:at].strip(_SPACE):
+        return False
+    hits = [h for h in _hits(line, line.lower(), 0, len(line), family) if h >= 0]
+    return bool(hits) and min(hits) > at
+
+
 _RANK = {"use": 0, "not_established": 1, "mention": 2}
 # What a category of evidence is, where it is no line of code.
 _CATEGORY = {"embedded_keys": ("use", "key_material"), "weak_keys": ("use", "key_material"), "tls_groups": ("use", "setting"),
@@ -2645,9 +2661,9 @@ def _same(p: _Places, name: str, i: int, scope: tuple[str, int, int] | None) -> 
     return member or not p.hidden(name, i)
 
 
-def _read_as(p: _Places, name: str, scope: tuple[str, int, int] | None = None) -> str:
+def _read_as(p: _Places, name: str, scope: tuple[str, int, int] | None = None, where: list[int] | None = None) -> str:
     """How a file reads this name: `use` in an operation, `option` in a setting, `not_established` in a call it does not
-    know, or the empty string."""
+    know, or the empty string. The place of the use or the option is added to `where`."""
     here = scope is not None and scope[0] == "function"
     stop = scope[2] + 1 if here and scope else len(p.bare)
     found, i = "", p.bare.find(name, scope[1] if here and scope else 0, stop)
@@ -2665,6 +2681,8 @@ def _read_as(p: _Places, name: str, scope: tuple[str, int, int] | None = None) -
                 if said[0] == "use" and p.ext in _CPP and p.char(p.before(start)) == "&":
                     found = "not_established"                           # sign(..., &size): filled by the call
                 elif said[0] == "use":
+                    if where is not None:
+                        where.append(start)
                     return "option" if said[1] == "option" else "use"
                 opener = p.f.opener(start)
                 called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None

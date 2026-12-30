@@ -88,7 +88,7 @@ STEP3 = {
     "jwt_py": _one("a.py", 'import jwt\n\nALG = "RS256"\n\ndef f(c, k):\n    return jwt.encode(c, k, algorithm=ALG)\n', 6, "RSA", U),
     "jwt_py_list": _one("a.py", 'import jwt\n\nALG = "ES256"\n\ndef f(c, k):\n    return jwt.decode(c, k, algorithms=[ALG])\n', 6, "ECDSA", U),
     "jwt_py_other_scope": _one("a.py", 'import jwt\n\ndef g():\n    alg = "ES256"\n\ndef f(c, k, alg):\n    return jwt.decode(c, k, algorithms=[alg])\n', 7, "ECDSA", O),
-    "jwt_py_other_object": _one("a.py", 'import jwt\n\nALG = "RS256"\n\ndef f(c, k):\n    return codec.encode(c, k, algorithm=ALG)\n', 6, "RSA", O),
+    "jwt_py_other_object": _one("a.py", 'import jwt\n\nALG = "RS256"\n\ndef f(c, k):\n    return codec.encode(c, k, algorithm=ALG)\n', 6, "RSA", U),  # what took the constant (W20)
     "jwt_rb": _one("a.rb", "require 'jwt'\n\nclass B\n  ALGORITHM = 'ES256'.freeze\n\n  def f(c, k)\n    JWT.encode(c, k, ALGORITHM)\n  end\nend\n", 7, "ECDSA", U),
     "jwt_rb_other": _one("a.rb", "require 'jwt'\n\nclass B\n  ALGORITHM = 'ES256'.freeze\n\n  def f(c, k)\n    puts(ALGORITHM)\n  end\nend\n", 7, "ECDSA", O),
     "jwt_rs": _one("a.rs", "use jsonwebtoken::{Algorithm, Validation};\n\nconst POLICY: Algorithm = Algorithm::RS256;\n\nfn f() {\n    let v = Validation::new(POLICY);\n}\n", 6, "RSA", U),
@@ -107,7 +107,7 @@ STEP4 = {
     "key_pem_in_a_string": _one("a.h", "static const char PIN[] =\n    \"-----BEGIN PUBLIC KEY-----\\n\"\n    \"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaxfR8uEsQkf4vOblY6RA8ncDfYEt\\n\"\n    \"6zOg9KE5RdiYwpZP40Li/hp/m47n60p8D54WK84zV2sxXs7LtkBoN79R9Q==\\n\"\n    \"-----END PUBLIC KEY-----\\n\";\n", 2, "EC", N),
     "key_pem_shortened": _one("a.py", 'PIN = """-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----"""\n' % KEY, 1, "RSA", N),
     "key_pem_no_key": _one("a.py", 'PIN = """-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----"""\n' % ("QUJD" * 16), 1, "RSA", O),
-    "key_ssh_in_a_string": _one("a.h", 'static const char *const PIN =\n    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7u1SU1LfVLPHCozMxH2Mo";\n', 2, "RSA", U),
+    "key_ssh_in_a_string": _one("a.h", 'static const char *const PIN =\n    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7u1SU1LfVLPHCozMxH2Mo";\n', 2, "RSA", N),
     "key_ssh_only_said": _one("a.h", 'static const char *const PIN =\n    "uses the ssh-rsa host key";\n', 2, "RSA", X),
     "number_in_a_message": _one("a.js", "const e = 'the ssh-rsa key 48c264cdd57d3c24d79990b0f865674eb62a0f9018277a95011b41bfc193b831 is not known';\n", 1, "RSA", X),
     "key_in_a_comment": _one("a.h", "/* ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7u1SU1LfVLPHCozMxH2Mo */\nint f(void);\n", 1, "RSA", X),

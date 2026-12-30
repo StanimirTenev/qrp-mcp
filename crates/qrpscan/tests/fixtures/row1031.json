@@ -561,11 +561,11 @@
  "const_c_passed": {
   "family": "RSA",
   "file": "a.c",
-  "line": 1,
+  "line": 3,
   "rows": [
    [
     "use",
-    "constant_of_an_operation"
+    "operation"
    ]
   ],
   "text": "static int alg = EVP_PKEY_RSA;\nint f(void) {\n    c = EVP_PKEY_CTX_new_id(alg, NULL);\n    return 0;\n}\n",
@@ -600,11 +600,11 @@
  "const_java_passed": {
   "family": "RSA",
   "file": "A.java",
-  "line": 2,
+  "line": 3,
   "rows": [
    [
     "use",
-    "constant_of_an_operation"
+    "operation"
    ]
   ],
   "text": "class A {\n  static final String ALGO = \"SHA256withRSA\";\n  void f() throws Exception { Signature.getInstance(ALGO); }\n}\n",
@@ -860,11 +860,11 @@
  "define_read": {
   "family": "ML-KEM",
   "file": "a.c",
-  "line": 1,
+  "line": 3,
   "rows": [
    [
     "use",
-    "constant_of_an_operation"
+    "operation"
    ]
   ],
   "text": "#define KEM_ALG \"ML-KEM-768\"\nvoid f(void) {\n    k = OQS_KEM_new(KEM_ALG);\n}\n",
@@ -977,11 +977,11 @@
  "display_name_read": {
   "family": "ML-KEM",
   "file": "a.py",
-  "line": 2,
+  "line": 3,
   "rows": [
    [
     "use",
-    "constant_of_an_operation"
+    "operation"
    ]
   ],
   "text": "import oqs\nlabel = \"ML-KEM-768\"\nkem = oqs.KeyEncapsulation(label)\n",

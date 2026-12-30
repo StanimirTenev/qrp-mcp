@@ -1582,8 +1582,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    16,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/go_group/a.go": [
@@ -1592,8 +1600,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    19,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/go_group_typed/a.go": [
@@ -1620,8 +1636,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/js_create_named/a.js": [
@@ -1674,8 +1698,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    13,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/py_load_encode/a.py": [
@@ -1710,8 +1742,8 @@
     "RSA",
     null,
     2048,
-    "use",
-    "key_material"
+    "mention",
+    "constant"
    ]
   ],
   "uses/2/rs_from/a.rs": [
@@ -2688,8 +2720,8 @@
     "Ed25519",
     null,
     null,
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ],
    [
     4,
@@ -2846,8 +2878,8 @@
     "EC",
     "P-384",
     384,
-    "use",
-    "constant_of_an_operation"
+    "mention",
+    "constant"
    ],
    [
     6,

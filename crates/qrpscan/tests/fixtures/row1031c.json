@@ -676,10 +676,10 @@
   "file": "a.py",
   "line": 1,
   "family": "ECDSA",
-  "use": "use",
+  "use": "not_established",
   "rows": [
    [
-    "use",
+    "not_established",
     "key_material"
    ]
   ]

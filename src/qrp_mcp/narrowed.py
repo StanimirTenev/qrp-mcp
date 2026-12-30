@@ -24,7 +24,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable
 
-from . import pathname
+from . import kept, pathname
 from .declared import _LONGEST_LINE
 from .notuse import _CPP, _LABEL_CODE, _hits, _Places, _verb, _words_of
 from .unseen import _COVERED_BY, _count
@@ -277,7 +277,7 @@ def _of_code(p: _Places, row: dict[str, Any], line: int) -> tuple[str, str] | No
     if row["use"] != "use":
         return None
     if row.get("certificate"):
-        return _kept_in_a_test(p, start, end) if row.get("in_test_code") else None
+        return row.get("in_test_code") and _kept_in_a_test(p, start, end) or kept.of_code(p, row, line)
     if reason == "option":
         at = _key_at(p, start, end, "alg")
         if at >= 0 and any(name in _JSON for name in _around(p, at)) and not _signs(p):
@@ -292,7 +292,7 @@ def _of_code(p: _Places, row: dict[str, Any], line: int) -> tuple[str, str] | No
         return "mention", "text"
     if p.ext in (".cs", ".java", ".kt", ".ts") and reason == "creates" and _returns_settings(p, start, end):
         return "mention", "settings_object"
-    return None
+    return kept.of_code(p, row, line) if family in _PUBLIC_KEY else None
 
 
 def _is_file_name(line: str, family: str) -> bool:
@@ -317,6 +317,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any],
     texts: dict[str, list[str] | None] = {}
     files: dict[str, _Places] = {}
     lowered: list[dict[str, Any]] = []
+    moves: list[tuple[str, dict[str, Any], int, str, str]] = []
     changed = False
     for category in ("source_code", "iac"):
         for row in evidence.get(category) or ():
@@ -333,19 +334,40 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any],
                 if ext in _SETTINGS_OF_TOOLS and row.get("use_reason") in ("not_settled", "setting") and _is_file_name(lines[line], row["algorithm"]):
                     row["use"], row["use_reason"] = "mention", "file_name"
                     changed = True
+                elif row["use"] == "use" and (row["algorithm"] in _PUBLIC_KEY or row.get("certificate")) and (said := kept.of_data(path, ext, lines, line, row)):
+                    row["use"], row["use_reason"] = said
+                    changed = True
                 continue
             if path not in files:
                 files[path] = _Places("\n".join(lines), ext, path)
             said = _of_code(files[path], row, line)
+            if (said is None or said == ("not_established", "key_material")) and row["use"] == "use" and row["algorithm"] in _PUBLIC_KEY and (there := kept.moved(files[path], row, line)):
+                said = "mention", "constant"
+                moves.append((category, row, *there, lines[there[0]].strip()[:200]))
             if said:
                 row["use"], row["use_reason"] = said
                 changed = True
                 if said[1] in _OF_A_LIBRARY:
                     lowered.append(row)
+    for move in moves:
+        _to_its_use(evidence, *move)
     if lowered:
         _not_lost(evidence, lowered)
     if changed:
         _count(evidence, counts)
+
+
+def _to_its_use(evidence: dict[str, list[dict[str, Any]]], category: str, row: dict[str, Any], line: int, name: str, text: str) -> None:
+    """The line that hands the constant to an operation is the use: its own row, or one more behind the constant's."""
+    rows = evidence[category]
+    said = {"use": "use", "use_reason": "constant_of_an_operation"}
+    there = [r for r in rows if r.get("path") == row["path"] and r.get("line") == line + 1 and r.get("algorithm") == row["algorithm"]
+             and r.get("evidence_kind") not in ("comment", "ban")]
+    if not there:
+        rows.insert(next(i for i, r in enumerate(rows) if r is row) + 1, {**{k: v for k, v in row.items() if not k.startswith("certificate")}, "line": line + 1, "excerpt": text, **said,
+                    "description": f"{row.get('description')}; read through the constant {name}"})
+    elif not any(r.get("use") == "use" for r in there):
+        there[0].update(said)
 
 
 def _not_lost(evidence: dict[str, list[dict[str, Any]]], lowered: list[dict[str, Any]]) -> None:
