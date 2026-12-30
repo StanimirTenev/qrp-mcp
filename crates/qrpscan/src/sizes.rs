@@ -57,8 +57,11 @@ pub fn fold_sizes(line: &str, every: bool) -> std::borrow::Cow<'_, str> {
     });
     const BLANK: [char; 2] = [' ', '\t'];
     let (mut out, mut last) = (String::new(), 0);
-    for m in written.captures_iter(line).filter_map(Result::ok) {
+    let mut from = 0;
+    while let Some(at) = next_written(line, from) {
+        let Ok(Some(m)) = written.captures_from_pos(line, at) else { break };
         let whole = m.get(0).unwrap();
+        from = whole.end();
         let (first, shifted, times) = (&m[1], m.get(2), m.get(3));
         let hexadecimal = first.starts_with("0x") || first.starts_with("0X");
         if !(hexadecimal || shifted.is_some() || times.is_some()) {
@@ -88,6 +91,25 @@ pub fn fold_sizes(line: &str, every: bool) -> std::borrow::Cow<'_, str> {
         last = whole.end();
     }
     if last == 0 { line.into() } else { (out + &line[last..]).into() }
+}
+
+/// Where the next number starts, from `at`, that is hexadecimal or has a `<<` or a `*` after it. The
+/// others are not folded: a minified file holds a hundred thousand of them on one line.
+fn next_written(line: &str, mut at: usize) -> Option<usize> {
+    let b = line.as_bytes();
+    loop {
+        at += b[at..].iter().position(u8::is_ascii_digit)?;
+        if b[at] == b'0' && matches!(b.get(at + 1), Some(b'x' | b'X')) && b.get(at + 2).is_some_and(u8::is_ascii_hexdigit) {
+            return Some(at);
+        }
+        let end = at + b[at..].iter().take(5).take_while(|c| c.is_ascii_digit()).count();
+        let after = &b[end..];
+        let after = &after[after.iter().take_while(|c| matches!(c, b' ' | b'\t')).count()..];
+        if after.starts_with(b"<<") || after.starts_with(b"*") {
+            return Some(at);
+        }
+        at = end;
+    }
 }
 
 /// `key_size_on_line`

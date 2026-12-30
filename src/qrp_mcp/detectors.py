@@ -23,7 +23,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, libcalls,
+from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, keyuse, libcalls,
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
@@ -32,7 +32,7 @@ from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
 from .assets import _HAPROXY_CIPHERS, _HAPROXY_CURVES, _TLS_CIPHER_SETTING, _TLS_GROUP_SETTING
-from .assets import _DEPRECATED_TLS, _TLS_VERSION, _tls_version_name, GROUP_CONSTANT
+from .assets import _DEPRECATED_TLS, _FOLDS_TO_ASCII, _TLS_VERSION, _tls_version_name, GROUP_CONSTANT
 from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins, is_manifest,
                      os_packages,
                      dockerfile_pins, library_support, names_none_of, pinned_versions,
@@ -2934,7 +2934,13 @@ def fold_sizes(line: str, every: bool = False) -> str:
             value <<= int(shifted.strip(" \t<"))
         for factor in times.split("*")[1:] if times else ():
             value *= int(factor)
-        before, after = line[:m.start()].rstrip(" \t"), line[m.end():].lstrip(" \t")
+        # Two characters each way past the blanks, not the rest of the line: a minified file is one line.
+        start, end = m.span()
+        while start and line[start - 1] in " \t":
+            start -= 1
+        while end < len(line) and line[end] in " \t":
+            end += 1
+        before, after = line[max(0, start - 2):start], line[end:end + 2]
         if (not every and value not in registry._SIZES or value > 1 << 40
                 or m.start() and (line[m.start() - 1].isalnum() or line[m.start() - 1] in "_.$")
                 or line[m.end():m.end() + 1].isalnum() or line[m.end():m.end() + 1] in ("_", ".")
@@ -5105,7 +5111,10 @@ def scan_source_file(path: Path, rel_path: str,
         experimental: list[tuple[int, int]] = []
         blobs = _blob_spans(line)
         searched = _masked(line, blobs)
-        lowered = searched.lower() if searched.isascii() else None
+        # The literals are ASCII. These four are the characters outside it that match an ASCII letter
+        # (k, s, i) in another case: without them a rule needs its literal on any line. A minified file
+        # is one line, and one character of another alphabet in it had every rule search all of it.
+        lowered = searched.lower() if searched.isascii() or _FOLDS_TO_ASCII.search(searched) is None else None
         candidates = _candidate_patterns(lowered, allowed.get(line_no - 1) if allowed else None)
         for algorithm, description, pattern, literals in candidates:
             if ((algorithm in seen_on_line and algorithm not in only_said)
@@ -10389,6 +10398,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         # Row 1025: a JCA call whose algorithm the file does not settle.
         source_findings.extend(jcachoice.calls(found + through, lines, rel_path,
                                                pathname.suffix(path).lower(), in_test_code))
+        source_findings.extend(keyuse.calls(found + through, lines, rel_path, pathname.suffix(path).lower(), in_test_code))  # W18
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)
@@ -10477,6 +10487,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         for item in ike_rows:
             item.update(path=rel_path, in_test_code=in_test_code(rel_path))
             src.append(item)
+        src.extend(keyuse.settings(src, lines, rel_path, in_test_code))  # W18
         said = {f["line"] for f in src}
         material_problems.extend({"path": rel_path, "line": n, "label": setting, "reason": secsettings.REASON}
                                  for n, setting in not_decoded if n not in said)
@@ -11121,7 +11132,8 @@ def scan_repo(repo_path: Path, exclude: Path | list[Path] | None = None,
                        _generated_keys(generations + source_findings + ci_findings))
     _link_fwtool_signatures(ci_findings)
     # A macro, a constant or an entry of an enum, handed to the operation that takes it.
-    source_findings += handed.rows(source_findings, files_read, lambda rel: _read_lines(repo_path / rel), in_test_code)
+    more = handed.rows(source_findings, files_read, lambda rel: _read_lines(repo_path / rel), in_test_code)
+    source_findings[:] = keyuse.settled(source_findings, more) + more
     owners_file = next((p for p in CODEOWNERS_LOCATIONS if p in codeowners), None)
     if owners_file:
         _attach_owners(

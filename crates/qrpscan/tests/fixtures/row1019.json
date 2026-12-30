@@ -4869,7 +4869,7 @@
    "a.js": "const crypto = require(\"crypto\");\nconst rsaLabel = \"session\";\nconst s = crypto.createSign(rsaLabel);\n"
   },
   "summary": {
-   "total_findings": 1,
+   "total_findings": 2,
    "quantum_vulnerable_count": 1,
    "pqc_ready_count": 0,
    "pqc_pre_standard_count": 0,
@@ -4995,6 +4995,25 @@
      "mention": 1,
      "not_established": 1
     }
+   },
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[1]",
+    "raw_value": "public-key algorithm not settled by the file",
+    "algorithm_family": "unknown",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "unknown",
+    "quantum_vulnerable": false,
+    "weak_key": false,
+    "severity": "low",
+    "reason": "Algorithm could not be classified; manual review recommended.",
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    }
    }
   ],
   "source_code": [
@@ -5029,6 +5048,19 @@
     "use_reason": "operation_beside_the_name",
     "confidence": "low",
     "confidence_basis": "identifier carrying the family, in a file with other crypto"
+   },
+   {
+    "path": "a.js",
+    "line": 3,
+    "algorithm": "public-key algorithm not settled by the file",
+    "description": "crypto.createSign signs with a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "excerpt": "const s = crypto.createSign(rsaLabel);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
    }
   ],
   "iac": [],
@@ -7689,7 +7721,7 @@
    "a.js": "const crypto = require(\"crypto\");\nconst RSA_BEGIN = \"-----BEGIN RSA PRIVATE KEY-----\";\nconst k = crypto.createPrivateKey(RSA_BEGIN + body);\n"
   },
   "summary": {
-   "total_findings": 1,
+   "total_findings": 2,
    "quantum_vulnerable_count": 1,
    "pqc_ready_count": 0,
    "pqc_pre_standard_count": 0,
@@ -7804,6 +7836,25 @@
      "mention": 1,
      "not_established": 0
     }
+   },
+   {
+    "source": "explicit_algorithm",
+    "location": "algorithms[1]",
+    "raw_value": "public-key algorithm not settled by the file",
+    "algorithm_family": "unknown",
+    "also_present": [],
+    "pqc_family": null,
+    "pqc_status": null,
+    "classification": "unknown",
+    "quantum_vulnerable": false,
+    "weak_key": false,
+    "severity": "low",
+    "reason": "Algorithm could not be classified; manual review recommended.",
+    "use_counts": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    }
    }
   ],
   "source_code": [
@@ -7838,6 +7889,19 @@
     "use_reason": "argument_of_an_operation",
     "confidence": "low",
     "confidence_basis": "identifier carrying the family, in a file with other crypto"
+   },
+   {
+    "path": "a.js",
+    "line": 3,
+    "algorithm": "public-key algorithm not settled by the file",
+    "description": "crypto.createPrivateKey loads a private key; the algorithm is the key's, not established (a documented call with a key)",
+    "excerpt": "const k = crypto.createPrivateKey(RSA_BEGIN + body);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
    }
   ],
   "iac": [],

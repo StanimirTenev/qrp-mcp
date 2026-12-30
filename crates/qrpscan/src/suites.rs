@@ -10,15 +10,15 @@ use std::sync::OnceLock;
 struct S {
     token: pyre::Fancy,
     prefix: Regex,
-    gnutls_priority: Regex,
+    gnutls_priority: FRegex,
     cipher_entry: Regex,
-    table_entry: Regex,
-    tls_cipher_setting: Regex,
+    table_entry: FRegex,
+    tls_cipher_setting: FRegex,
     haproxy_line: Regex,
     haproxy_ciphers: FRegex,
     key_type_named: Regex,
     key_type_value: pyre::Fancy,
-    choices: Regex,
+    choices: FRegex,
     quoted_word: Regex,
 }
 
@@ -30,10 +30,10 @@ fn s() -> &'static S {
             "",
         ),
         prefix: Regex::new(r"^(?:TLS_|(?:SSL3|TLS1(?:_[123])?)_(?:CK|TXT|RFC)_|SSL_\w+_WITH_)").unwrap(),
-        gnutls_priority: Regex::new(r"(?i)--priority[= ]|\bgnutls_priority_\w+\s*\(|\bPRIORITY\s*=").unwrap(),
+        gnutls_priority: FRegex::new(r"(?i)--priority[= ]|\bgnutls_priority_\w+\s*\(|\bPRIORITY\s*=").unwrap(),
         cipher_entry: Regex::new(r#"[^:,;\s'"]+"#).unwrap(),
-        table_entry: Regex::new(r"\b\w+\(\s*0x[0-9A-Fa-f]{4}\s*,((?:\s*[A-Z0-9]*\s*,)+\s*[A-Z0-9]*)\s*\)").unwrap(),
-        tls_cipher_setting: Regex::new(concat!(
+        table_entry: FRegex::new(r"\b\w+\(\s*0x[0-9A-Fa-f]{4}\s*,((?:\s*[A-Z0-9]*\s*,)+\s*[A-Z0-9]*)\s*\)").unwrap(),
+        tls_cipher_setting: FRegex::new(concat!(
             r#"(?im)ssl_ciphers\b|SSL(?:Proxy)?CipherSuite\b|ssl-default-(?:bind|server)-ciphers(?:uites)?\b|(?:ssl_conf_command|SSLOpenSSLConfCmd)\s+(?:CipherString|Ciphersuites)\b|^\s*(?:CipherString|Ciphersuites)\s*=|\bset_cipher_list\b|\bset_ciphersuites\b|\bset_ciphers\b|\bcipher_suites\s*[:=]|\bCipherSuites\s*[:=]|\bsetEnabledCipherSuites\b|_set_(?:strict_)?cipher_list\b|\bsetCipherSuites\b|\bciphers\s*:\s*["'`]|\.ciphers\s*=[^=]|\.ciphers\s*=$|ssl-ciphers\s*:|^\s*ssl_cipher(?:_list)?\s*=|ssl\.cipher\.suites\s*=|\bSSL_CONF_cmd\s*\([^,\n]*,\s*"(?:-cipher|-ciphersuites|CipherString|Ciphersuites)""#
         ))
         .unwrap(),
@@ -44,7 +44,7 @@ fn s() -> &'static S {
             r#"(?i:key[_-]?type)\w*["']?\s*(?:[:=]=?|,|\s)\s*["']?(?i:(rsa|ecdsa|dsa|ec|ed25519|ed448))(?![A-Za-z0-9_-])"#,
             "",
         ),
-        choices: Regex::new(r"\bchoices\s*=\s*[\[(]([^\])]*)[\])]").unwrap(),
+        choices: FRegex::new(r"\bchoices\s*=\s*[\[(]([^\])]*)[\])]").unwrap(),
         quoted_word: Regex::new(r#"["']([A-Za-z0-9]+)["']"#).unwrap(),
     })
 }
@@ -76,9 +76,9 @@ fn component(p: &str) -> Option<&'static str> {
     })
 }
 
-/// `assets.names_none_of`: the line holds none of the lower-case words in any case (ASCII lines only).
+/// `assets.names_none_of`: the line holds none of the lower-case words in any case (not asked of a line with `text::lowers_plainly` false).
 fn names_none_of(line: &str, words: &[&str]) -> bool {
-    if !line.is_ascii() {
+    if !crate::text::lowers_plainly(line) {
         return false;
     }
     crate::text::with_low(line, |low| !words.iter().any(|w| low.contains(w)))
@@ -94,14 +94,14 @@ pub fn cipher_setting(line: &str) -> bool {
         return false;
     }
     let x = s();
-    x.tls_cipher_setting.is_match(line)
+    x.tls_cipher_setting.is_match(line).unwrap_or(false)
         || (x.haproxy_line.is_match(line) && x.haproxy_ciphers.is_match(line).unwrap_or(false))
 }
 
 fn cipher_string_parts(line: &str) -> Vec<(&'static str, usize)> {
     let x = s();
     let mut out = vec![];
-    let gnutls = if names_none_of(line, &["priority"]) { None } else { x.gnutls_priority.find(line) };
+    let gnutls = if names_none_of(line, &["priority"]) { None } else { x.gnutls_priority.find(line).ok().flatten() };
     if let Some(g) = gnutls {
         for entry in x.cipher_entry.find_iter(&line[g.end()..]) {
             let text = entry.as_str();
@@ -144,7 +144,7 @@ fn suite_table_entry(line: &str) -> Vec<(&'static str, usize)> {
     if !line.contains("0x") {
         return vec![];
     }
-    let Some(c) = s().table_entry.captures(line) else { return vec![] };
+    let Some(c) = s().table_entry.captures(line).ok().flatten() else { return vec![] };
     let g = c.get(1).unwrap();
     let parts: Vec<&str> = g.as_str().split(',').map(str::trim).filter(|p| !p.is_empty()).collect();
     if !parts.iter().any(|p| SUITE_CIPHER.iter().any(|c| p.starts_with(c))) {
@@ -210,7 +210,7 @@ pub fn key_type_values(line: &str) -> Vec<(&'static str, usize)> {
             out.push((f, gs));
         }
     }
-    for c in x.choices.captures_iter(line) {
+    for c in x.choices.captures_iter(line).filter_map(Result::ok) {
         let g = c.get(1).unwrap();
         for w in x.quoted_word.captures_iter(g.as_str()) {
             let wg = w.get(1).unwrap();
@@ -301,6 +301,8 @@ pub fn cipher_setting_name(line: &str) -> String {
     let found = x
         .tls_cipher_setting
         .find(line)
+        .ok()
+        .flatten()
         .map(|m| {
             // `\.ciphers\s*=(?!=)` is written `\.ciphers\s*=[^=]` here (no lookahead in this
             // engine): the character the lookahead only looks at is not part of the setting.

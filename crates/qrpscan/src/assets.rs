@@ -51,7 +51,7 @@ fn deprecated(name: &str) -> bool {
 
 /// `names_none_of`: none of the words in the lower-cased line (a non-ASCII line is never ruled out).
 pub fn names_none_of(line: &str, words: &[&str]) -> bool {
-    if !line.is_ascii() {
+    if !crate::text::lowers_plainly(line) {
         return false;
     }
     crate::text::with_low(line, |low| !words.iter().any(|w| low.contains(w)))
@@ -366,7 +366,8 @@ pub fn static_rsa_positions(line: &str) -> Vec<(String, usize)> {
     if starts_comment(line) || !crate::suites::cipher_setting(line) {
         return vec![];
     }
-    let comment = regex::Regex::new(r"\s#").unwrap().find(line).map(|m| m.start());
+    static COMMENT: OnceLock<regex::Regex> = OnceLock::new();
+    let comment = COMMENT.get_or_init(|| regex::Regex::new(r"\s#").unwrap()).find(line).map(|m| m.start());
     let mut out = vec![];
     for c in kp().static_rsa.captures_iter(line).filter_map(Result::ok) {
         let m = c.get(1).unwrap();

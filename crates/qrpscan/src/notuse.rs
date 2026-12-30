@@ -3172,7 +3172,7 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if text("excerpt").starts_with("OpenPGP ") && text("excerpt").contains(" packet, algorithm ") {
         return plain(("use", "key_material")); // a key block, in whatever file it stands
     }
-    if text("description").starts_with("WireGuard [") {
+    if text("description").starts_with("WireGuard [") || text("description").contains(crate::keyuse::SETTING) {
         return plain(("use", "setting"));
     }
     // A row of the hash and cipher section.
@@ -3188,7 +3188,7 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(("not_established", "not_settled"));
     };
     // S4, M13 (0.63.0): proven by its import.
-    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/")) {
+    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/") || d.contains(crate::keyuse::DOCUMENTED)) {
         return plain(("use", "operation"));
     }
     if how.is_some() && p.is_none() {
