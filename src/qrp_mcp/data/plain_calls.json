@@ -27,9 +27,12 @@
  "made": [],
  "java": [
   ["", "signWith", "io.jsonwebtoken", -1, []],
-  ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []]
+  ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []],
+  ["ECNamedCurveTable", "getParameterSpec", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]],
+  ["ECNamedCurveTable", "getByName", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]],
+  ["CustomNamedCurves", "getByName", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]]
  ],
- "bouncy_castle": [],
+ "bouncy_castle": ["KeyPairGenerator", "Agreement", "Signer", "Engine", "KEMGenerator", "KEMExtractor"],
  "dotnet": ["RSA", "RSACng", "RSACryptoServiceProvider", "RSAOpenSsl", "DSA", "DSACng", "DSACryptoServiceProvider", "DSAOpenSsl",
             "ECDsa", "ECDsaCng", "ECDsaOpenSsl", "ECDiffieHellman", "ECDiffieHellmanCng", "ECDiffieHellmanOpenSsl",
             "MD5", "MD5CryptoServiceProvider", "MD5Cng", "SHA1", "SHA1Managed", "SHA1CryptoServiceProvider", "SHA1Cng",

@@ -92,6 +92,30 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "ecdsa": ("A.cs", "using Signer = System.Security.Cryptography.ECDsa;\nclass A {\n  object F() => Signer.Create();\n}\n", "Signer.Create", "ECDSA"),
     "ecdh": ("A.cs", "global using Agree = System.Security.Cryptography.ECDiffieHellmanCng;\nclass A {\n  object F() => new Agree();\n}\n", "new Agree", "ECDH"),
     "dsa": ("A.cs", "using D = global::System.Security.Cryptography.DSACryptoServiceProvider;\nclass A {\n  object F() {\n    return new D(1024);\n  }\n}\n", "new D", "DSA"),
+}, 4: {
+    "kt_x448_gen": ("A.kt", "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nfun f() {\n    val g = X448KeyPairGenerator()\n    g.init(p)\n}\n", "= X448", "X448"),
+    "kt_x25519_agree": ("A.kt", "import org.bouncycastle.crypto.agreement.X25519Agreement\nfun f() {\n    val a = X25519Agreement()\n    a.init(p)\n}\n", "= X25519", "X25519"),
+    "kt_rsa_gen": ("A.kt", "import org.bouncycastle.crypto.generators.RSAKeyPairGenerator\nfun f() {\n    val g = RSAKeyPairGenerator()\n    g.init(p)\n}\n", "= RSA", "RSA"),
+    "kt_rsa_apply": ("A.kt", "import org.bouncycastle.crypto.generators.*\nfun f() = RSAKeyPairGenerator().apply { init(p) }.generateKeyPair()\n", "= RSA", "RSA"),
+    "kt_ed": ("A.kt", "import org.bouncycastle.crypto.signers.Ed25519Signer\nfun f(m: ByteArray) {\n    val s = Ed25519Signer()\n    s.init(true, k)\n}\n", "= Ed25519", "Ed25519"),
+    "kt_ecdsa": ("A.kt", "import org.bouncycastle.crypto.signers.ECDSASigner\nfun f() {\n    val s = ECDSASigner(HMacDSAKCalculator(d))\n}\n", "= ECDSA", "ECDSA"),
+    "kt_ecdh": ("A.kt", "import org.bouncycastle.crypto.agreement.ECDHBasicAgreement\nfun f(): Any {\n    return ECDHBasicAgreement()\n}\n", "return ECDH", "ECDH"),
+    "java_named": ("A.java", 'import org.bouncycastle.jce.ECNamedCurveTable;\nclass A {\n  void f() {\n    var s = ECNamedCurveTable.getParameterSpec("secp384r1");\n    g.initialize(s);\n  }\n}\n', "getParameterSpec", "EC"),
+    "java_named_sec": ("A.java", 'import org.bouncycastle.jce.ECNamedCurveTable;\nimport org.bouncycastle.jce.spec.ECParameterSpec;\nclass A {\n  private static final ECParameterSpec S = ECNamedCurveTable.getParameterSpec("P-256");\n}\n', "getParameterSpec", "EC"),
+    "kt_named": ("A.kt", 'import org.bouncycastle.jce.ECNamedCurveTable\nval s = ECNamedCurveTable.getParameterSpec("secp384r1")\n', "getParameterSpec", "EC"),
+    "java_custom": ("A.java", 'import org.bouncycastle.crypto.ec.CustomNamedCurves;\nclass A {\n  X9ECParameters p = CustomNamedCurves.getByName("secp256r1");\n}\n', "CustomNamedCurves.g", "EC"),
+    "kt_custom": ("A.kt", 'import org.bouncycastle.crypto.ec.CustomNamedCurves\nfun f() = CustomNamedCurves.getByName("secp256k1")\n', "CustomNamedCurves.g", "ECDSA"),
+    "java_table": ("A.java", 'import org.bouncycastle.asn1.x9.ECNamedCurveTable;\nclass A {\n  void f() {\n    X9ECParameters p = ECNamedCurveTable.getByName("secp521r1");\n  }\n}\n', "getByName", "EC"),
+    "psa_set": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_key_attributes_t a = PSA_KEY_ATTRIBUTES_INIT;\n  psa_set_key_algorithm(&a, PSA_ALG_ECDSA(PSA_ALG_SHA_256));\n}\n", "psa_set_key_algorithm", "ECDSA"),
+    "psa_set_rsa": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, PSA_ALG_RSA_PKCS1V15_SIGN(PSA_ALG_SHA_256));\n}\n", "psa_set_key_algorithm", "RSA"),
+    "psa_set_any": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, PSA_ALG_ECDSA_ANY);\n}\n", "psa_set_key_algorithm", "ECDSA"),
+    "psa_ecdh": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&attributes, PSA_ALG_ECDH);\n}\n", "psa_set_key_algorithm", "ECDH"),
+    "psa_type": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_RSA_KEY_PAIR);\n  psa_generate_key(&a, &id);\n}\n", "psa_set_key_type", "RSA"),
+    "psa_type_ec": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));\n  psa_generate_key(&a, &id);\n}\n", "psa_set_key_type", "EC"),
+    "psa_sha1": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_hash_compute(PSA_ALG_SHA_1, m, n, out, 20, &len);\n}\n", "psa_hash_compute", "SHA1"),
+    "psa_md5": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_status_t s = psa_hash_setup(&op, PSA_ALG_MD5);\n}\n", "psa_hash_setup", "MD5"),
+    "psa_sign": ("a.c", "#include <psa/crypto.h>\nint f(void) {\n  return psa_sign_hash(id, PSA_ALG_RSA_PSS(PSA_ALG_SHA_256), h, 32, s, n, &len);\n}\n", "psa_sign_hash", "RSA"),
+    "psa_agree": ("a.c", "#include <psa/crypto.h>\nint f(void) {\n  return psa_raw_key_agreement(PSA_ALG_ECDH, id, p, n, o, m, &len);\n}\n", "psa_raw_key", "ECDH"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -128,6 +152,20 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "parameters": ("A.cs", "using P = System.Security.Cryptography.RSAParameters;\nclass A {\n  void F() {\n    var r = new P();\n  }\n}\n", "new P", "RSA"),
     "type_only": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(R r) {\n    var s = r.ToString();\n  }\n}\n", "void F", "RSA"),
     "member": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(Shop s) {\n    s.R.Create();\n  }\n}\n", "s.R.Create", "RSA"),
+}, 4: {
+    "kt_own_class": ("A.kt", "class RSAKeyPairGenerator\nfun f() {\n    val g = RSAKeyPairGenerator()\n}\n", "val g", "RSA"),
+    "kt_import": ("A.kt", "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nfun f() {}\n", "import", "X448"),
+    "kt_class_ref": ("A.kt", "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nval names = listOf(X448KeyPairGenerator::class.java.name)\n", "names", "X448"),
+    "kt_params": ("A.kt", "import org.bouncycastle.crypto.params.RSAKeyParameters\nfun f(k: RSAKeyParameters) = k.modulus\n", "fun f", "RSA"),
+    "java_names": ("A.java", 'import org.bouncycastle.jce.ECNamedCurveTable;\nclass A {\n  boolean f(String s) {\n    return "secp384r1".equals(s);\n  }\n}\n', "equals", "EC"),
+    "java_own_table": ("A.java", 'class A {\n  Object f() {\n    return CustomNamedCurves.getByName("secp256r1");\n  }\n}\n', "getByName", "EC"),
+    "psa_is": ("a.c", "#include <psa/crypto.h>\nint f(psa_algorithm_t alg) {\n  return PSA_ALG_IS_ECDSA(alg);\n}\n", "PSA_ALG_IS_ECDSA", "ECDSA"),
+    "psa_case": ("a.c", '#include <psa/crypto.h>\nconst char *f(psa_algorithm_t alg) {\n  switch (alg) {\n    case PSA_ALG_SHA_1: return "x";\n  }\n  return 0;\n}\n', "case", "SHA1"),
+    "psa_compare": ("a.c", "#include <psa/crypto.h>\nint f(void) {\n  return psa_get_key_algorithm(&a) == PSA_ALG_ECDH;\n}\n", "PSA_ALG_ECDH", "ECDH"),
+    "psa_size": ("a.c", "#include <psa/crypto.h>\nunsigned char b[PSA_HASH_LENGTH(PSA_ALG_SHA_1)];\n", "PSA_ALG_SHA_1", "SHA1"),
+    "psa_own": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_note(PSA_ALG_ECDSA_ANY);\n}\n", "psa_note", "ECDSA"),
+    "kt_function": ("A.kt", "import org.bouncycastle.crypto.generators.*\nfun RSAKeyPairGenerator(): Any = other()\nfun f() {\n    val g = RSAKeyPairGenerator()\n}\n", "val g", "RSA"),
+    "psa_usage": ("a.c", "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, table[PSA_ALG_ECDH == alg]);\n}\n", "PSA_ALG_ECDH", "ECDH"),
 }}
 
 

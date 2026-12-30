@@ -31,6 +31,19 @@
   "twins/3/own_namespace/A.cs": "using R = My.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    var r = R.Create();\n  }\n}\n",
   "twins/3/parameters/A.cs": "using P = System.Security.Cryptography.RSAParameters;\nclass A {\n  void F() {\n    var r = new P();\n  }\n}\n",
   "twins/3/type_only/A.cs": "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F(R r) {\n    var s = r.ToString();\n  }\n}\n",
+  "twins/4/java_names/A.java": "import org.bouncycastle.jce.ECNamedCurveTable;\nclass A {\n  boolean f(String s) {\n    return \"secp384r1\".equals(s);\n  }\n}\n",
+  "twins/4/java_own_table/A.java": "class A {\n  Object f() {\n    return CustomNamedCurves.getByName(\"secp256r1\");\n  }\n}\n",
+  "twins/4/kt_class_ref/A.kt": "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nval names = listOf(X448KeyPairGenerator::class.java.name)\n",
+  "twins/4/kt_function/A.kt": "import org.bouncycastle.crypto.generators.*\nfun RSAKeyPairGenerator(): Any = other()\nfun f() {\n    val g = RSAKeyPairGenerator()\n}\n",
+  "twins/4/kt_import/A.kt": "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nfun f() {}\n",
+  "twins/4/kt_own_class/A.kt": "class RSAKeyPairGenerator\nfun f() {\n    val g = RSAKeyPairGenerator()\n}\n",
+  "twins/4/kt_params/A.kt": "import org.bouncycastle.crypto.params.RSAKeyParameters\nfun f(k: RSAKeyParameters) = k.modulus\n",
+  "twins/4/psa_case/a.c": "#include <psa/crypto.h>\nconst char *f(psa_algorithm_t alg) {\n  switch (alg) {\n    case PSA_ALG_SHA_1: return \"x\";\n  }\n  return 0;\n}\n",
+  "twins/4/psa_compare/a.c": "#include <psa/crypto.h>\nint f(void) {\n  return psa_get_key_algorithm(&a) == PSA_ALG_ECDH;\n}\n",
+  "twins/4/psa_is/a.c": "#include <psa/crypto.h>\nint f(psa_algorithm_t alg) {\n  return PSA_ALG_IS_ECDSA(alg);\n}\n",
+  "twins/4/psa_own/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_note(PSA_ALG_ECDSA_ANY);\n}\n",
+  "twins/4/psa_size/a.c": "#include <psa/crypto.h>\nunsigned char b[PSA_HASH_LENGTH(PSA_ALG_SHA_1)];\n",
+  "twins/4/psa_usage/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, table[PSA_ALG_ECDH == alg]);\n}\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -96,7 +109,30 @@
   "uses/3/dsa/A.cs": "using D = global::System.Security.Cryptography.DSACryptoServiceProvider;\nclass A {\n  object F() {\n    return new D(1024);\n  }\n}\n",
   "uses/3/ecdh/A.cs": "global using Agree = System.Security.Cryptography.ECDiffieHellmanCng;\nclass A {\n  object F() => new Agree();\n}\n",
   "uses/3/ecdsa/A.cs": "using Signer = System.Security.Cryptography.ECDsa;\nclass A {\n  object F() => Signer.Create();\n}\n",
-  "uses/3/size/A.cs": "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n    var r = new R(1024);\n    r.ExportParameters(false);\n  }\n}\n"
+  "uses/3/size/A.cs": "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n    var r = new R(1024);\n    r.ExportParameters(false);\n  }\n}\n",
+  "uses/4/java_custom/A.java": "import org.bouncycastle.crypto.ec.CustomNamedCurves;\nclass A {\n  X9ECParameters p = CustomNamedCurves.getByName(\"secp256r1\");\n}\n",
+  "uses/4/java_named/A.java": "import org.bouncycastle.jce.ECNamedCurveTable;\nclass A {\n  void f() {\n    var s = ECNamedCurveTable.getParameterSpec(\"secp384r1\");\n    g.initialize(s);\n  }\n}\n",
+  "uses/4/java_named_sec/A.java": "import org.bouncycastle.jce.ECNamedCurveTable;\nimport org.bouncycastle.jce.spec.ECParameterSpec;\nclass A {\n  private static final ECParameterSpec S = ECNamedCurveTable.getParameterSpec(\"P-256\");\n}\n",
+  "uses/4/java_table/A.java": "import org.bouncycastle.asn1.x9.ECNamedCurveTable;\nclass A {\n  void f() {\n    X9ECParameters p = ECNamedCurveTable.getByName(\"secp521r1\");\n  }\n}\n",
+  "uses/4/kt_custom/A.kt": "import org.bouncycastle.crypto.ec.CustomNamedCurves\nfun f() = CustomNamedCurves.getByName(\"secp256k1\")\n",
+  "uses/4/kt_ecdh/A.kt": "import org.bouncycastle.crypto.agreement.ECDHBasicAgreement\nfun f(): Any {\n    return ECDHBasicAgreement()\n}\n",
+  "uses/4/kt_ecdsa/A.kt": "import org.bouncycastle.crypto.signers.ECDSASigner\nfun f() {\n    val s = ECDSASigner(HMacDSAKCalculator(d))\n}\n",
+  "uses/4/kt_ed/A.kt": "import org.bouncycastle.crypto.signers.Ed25519Signer\nfun f(m: ByteArray) {\n    val s = Ed25519Signer()\n    s.init(true, k)\n}\n",
+  "uses/4/kt_named/A.kt": "import org.bouncycastle.jce.ECNamedCurveTable\nval s = ECNamedCurveTable.getParameterSpec(\"secp384r1\")\n",
+  "uses/4/kt_rsa_apply/A.kt": "import org.bouncycastle.crypto.generators.*\nfun f() = RSAKeyPairGenerator().apply { init(p) }.generateKeyPair()\n",
+  "uses/4/kt_rsa_gen/A.kt": "import org.bouncycastle.crypto.generators.RSAKeyPairGenerator\nfun f() {\n    val g = RSAKeyPairGenerator()\n    g.init(p)\n}\n",
+  "uses/4/kt_x25519_agree/A.kt": "import org.bouncycastle.crypto.agreement.X25519Agreement\nfun f() {\n    val a = X25519Agreement()\n    a.init(p)\n}\n",
+  "uses/4/kt_x448_gen/A.kt": "import org.bouncycastle.crypto.generators.X448KeyPairGenerator\nfun f() {\n    val g = X448KeyPairGenerator()\n    g.init(p)\n}\n",
+  "uses/4/psa_agree/a.c": "#include <psa/crypto.h>\nint f(void) {\n  return psa_raw_key_agreement(PSA_ALG_ECDH, id, p, n, o, m, &len);\n}\n",
+  "uses/4/psa_ecdh/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&attributes, PSA_ALG_ECDH);\n}\n",
+  "uses/4/psa_md5/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_status_t s = psa_hash_setup(&op, PSA_ALG_MD5);\n}\n",
+  "uses/4/psa_set/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_key_attributes_t a = PSA_KEY_ATTRIBUTES_INIT;\n  psa_set_key_algorithm(&a, PSA_ALG_ECDSA(PSA_ALG_SHA_256));\n}\n",
+  "uses/4/psa_set_any/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, PSA_ALG_ECDSA_ANY);\n}\n",
+  "uses/4/psa_set_rsa/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_algorithm(&a, PSA_ALG_RSA_PKCS1V15_SIGN(PSA_ALG_SHA_256));\n}\n",
+  "uses/4/psa_sha1/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_hash_compute(PSA_ALG_SHA_1, m, n, out, 20, &len);\n}\n",
+  "uses/4/psa_sign/a.c": "#include <psa/crypto.h>\nint f(void) {\n  return psa_sign_hash(id, PSA_ALG_RSA_PSS(PSA_ALG_SHA_256), h, 32, s, n, &len);\n}\n",
+  "uses/4/psa_type/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_RSA_KEY_PAIR);\n  psa_generate_key(&a, &id);\n}\n",
+  "uses/4/psa_type_ec/a.c": "#include <psa/crypto.h>\nvoid f(void) {\n  psa_set_key_type(&a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));\n  psa_generate_key(&a, &id);\n}\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -372,6 +408,160 @@
    ]
   ],
   "twins/3/type_only/A.cs": [],
+  "twins/4/java_names/A.java": [
+   [
+    1,
+    "EC",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "P-384",
+    384,
+    "mention",
+    "comparison"
+   ]
+  ],
+  "twins/4/java_own_table/A.java": [
+   [
+    3,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "argument"
+   ]
+  ],
+  "twins/4/kt_class_ref/A.kt": [
+   [
+    2,
+    "X448",
+    null,
+    null,
+    "mention",
+    "constant"
+   ]
+  ],
+  "twins/4/kt_function/A.kt": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/4/kt_import/A.kt": [
+   [
+    1,
+    "X448",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ]
+  ],
+  "twins/4/kt_own_class/A.kt": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "type"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/4/kt_params/A.kt": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ]
+  ],
+  "twins/4/psa_case/a.c": [
+   [
+    4,
+    "SHA1",
+    null,
+    null,
+    "mention",
+    "comparison"
+   ]
+  ],
+  "twins/4/psa_compare/a.c": [
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "mention",
+    "comparison"
+   ]
+  ],
+  "twins/4/psa_is/a.c": [
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "not_established",
+    "unknown_function"
+   ]
+  ],
+  "twins/4/psa_own/a.c": [
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "not_established",
+    "argument"
+   ]
+  ],
+  "twins/4/psa_size/a.c": [
+   [
+    2,
+    "SHA1",
+    null,
+    null,
+    "mention",
+    "accessor"
+   ]
+  ],
+  "twins/4/psa_usage/a.c": [
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "mention",
+    "comparison"
+   ]
+  ],
   "uses/1/authlib/a.py": [
    [
     4,
@@ -1126,6 +1316,268 @@
     1024,
     "use",
     "operation"
+   ]
+  ],
+  "uses/4/java_custom/A.java": [
+   [
+    3,
+    "EC",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/java_named/A.java": [
+   [
+    1,
+    "EC",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "P-384",
+    384,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/java_named_sec/A.java": [
+   [
+    1,
+    "EC",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/java_table/A.java": [
+   [
+    1,
+    "EC",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "EC",
+    "P-521",
+    521,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_custom/A.kt": [
+   [
+    2,
+    "ECDSA",
+    "secp256k1",
+    256,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_ecdh/A.kt": [
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_ecdsa/A.kt": [
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_ed/A.kt": [
+   [
+    3,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_named/A.kt": [
+   [
+    1,
+    "EC",
+    null,
+    "undetermined",
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "EC",
+    "P-384",
+    384,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_rsa_apply/A.kt": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_rsa_gen/A.kt": [
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_x25519_agree/A.kt": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/kt_x448_gen/A.kt": [
+   [
+    3,
+    "X448",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/psa_agree/a.c": [
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_ecdh/a.c": [
+   [
+    3,
+    "ECDH",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_md5/a.c": [
+   [
+    3,
+    "MD5",
+    null,
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_set/a.c": [
+   [
+    4,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_set_any/a.c": [
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_set_rsa/a.c": [
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/4/psa_sha1/a.c": [
+   [
+    3,
+    "SHA1",
+    null,
+    null,
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_sign/a.c": [
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_type/a.c": [
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
+   ]
+  ],
+  "uses/4/psa_type_ec/a.c": [
+   [
+    3,
+    "EC",
+    null,
+    "undetermined",
+    "use",
+    "argument_of_an_operation"
    ]
   ]
  }

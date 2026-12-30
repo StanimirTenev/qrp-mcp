@@ -49,6 +49,9 @@ OPERATIONS: dict[str, tuple[tuple[str, frozenset[str]], ...]] = {
         wolfSSL_UseKeyShare wolfSSL_UseSupportedCurve wolfSSL_CTX_UseSupportedCurve wolfSSL_CTX_set_groups wolfSSL_set_groups
         wolfSSL_CTX_set1_groups wolfSSL_set1_groups wolfSSL_CTX_set1_groups_list wolfSSL_set1_groups_list
         wolfSSL_CTX_set1_curves_list wolfSSL_set1_curves_list wolfSSL_CTX_set1_sigalgs_list wolfSSL_set1_sigalgs_list
+        psa_set_key_algorithm psa_set_key_type psa_sign_message psa_verify_message psa_sign_hash psa_verify_hash
+        psa_asymmetric_encrypt psa_asymmetric_decrypt psa_raw_key_agreement psa_key_derivation_key_agreement
+        psa_hash_compute psa_hash_compare psa_hash_setup
         """.split())),),
     "java": (("", frozenset(("getInstance",))),),
     ".py": (("jwt", frozenset(("encode", "decode"))), ("jws", frozenset(("sign", "verify"))), ("hashlib", frozenset(("new", "pbkdf2_hmac"))),
