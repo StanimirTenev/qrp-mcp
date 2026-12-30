@@ -517,6 +517,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
         read.retain(|p| !r.samples.iter().any(|s| s["path"] == *p));
     }
     crate::tlsplaces::library_default_key_exchange(doc, root);
+    crate::headline::go_default(doc, root); // a hybrid that crypto/tls offers by itself
     crate::agreed::say(doc, root);
     crate::tlsplaces::authentication_not_read(doc, root);
     crate::tlsplaces::readiness_by_role(doc);

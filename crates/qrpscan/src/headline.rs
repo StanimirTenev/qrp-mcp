@@ -71,3 +71,61 @@ pub fn holds_back(open_at: &[Open], doc: &Value, root: &Path) -> bool {
     let (ssh, tls) = answers(doc, root);
     !(ssh || tls && open_at.iter().all(|x| x.server == "TLS settings of this file" && code(&suffix_lower(&x.path))))
 }
+
+/// (1, 24) of `go 1.24.3`.
+fn go_version(line: &str) -> Option<(u64, u64)> {
+    let mut words = line.split("//").next()?.split_whitespace();
+    let (Some("go"), Some(version), None) = (words.next(), words.next(), words.next()) else { return None };
+    let mut parts = version.split('.').map(|p| p.bytes().all(|c| c.is_ascii_digit()).then(|| p.parse().ok()).flatten());
+    Some((parts.next()??, parts.next()??))
+}
+
+/// Where a module of Go 1.24 or later uses crypto/tls outside its tests, and nothing of the module sets the groups, a
+/// highest version below TLS 1.3 or `tlsmlkem=0`.
+fn go_program(files: &[&str], root: &Path) -> Option<String> {
+    use std::collections::BTreeMap;
+    let lines_of = |path: &str| crate::offers::text_of(root, path).map_or(vec![], |t| t.split('\n').map(str::to_string).collect::<Vec<_>>());
+    let mut files = files.to_vec();
+    files.sort();
+    let mut modules: BTreeMap<&str, String> = BTreeMap::new();
+    for path in files.iter().filter(|f| f.rsplit('/').next() == Some("go.mod")) {
+        let lines = lines_of(path);
+        let said = lines.iter().enumerate().find_map(|(n, line)| go_version(line).map(|v| (n + 1, v)));
+        let says = said.filter(|x| x.1 >= (1, 24) && !in_test(path) && !lines.iter().any(|l| l.contains("tlsmlkem=0")));
+        modules.insert(&path[..path.len() - "go.mod".len()], says.map_or(String::new(), |(n, v)| format!("{path}:{n} says Go {}.{}", v.0, v.1)));
+    }
+    if modules.values().all(String::is_empty) {
+        return None;
+    }
+    let mut found: BTreeMap<&str, String> = BTreeMap::new();
+    for path in files.iter().filter(|f| f.ends_with(".go")) {
+        let Some(module) = modules.keys().filter(|m| path.starts_with(**m)).max_by_key(|m| m.len()).copied() else { continue };
+        if modules[module].is_empty() || format!("/{path}").contains("/vendor/") || in_test(path) {
+            continue;
+        }
+        let lines: Vec<String> = lines_of(path).into_iter().map(|l| if l.contains("tlsmlkem=0") { l } else { l.split("//").next().unwrap_or("").to_string() }).collect();
+        if lines.iter().any(|l| l.contains("CurvePreferences") || l.contains("tlsmlkem=0") || l.contains("MaxVersion") && !l.contains("VersionTLS13")) {
+            modules.insert(module, String::new());
+        } else if lines.iter().any(|l| l.contains("\"crypto/tls\""))
+            && let Some(n) = lines.iter().position(|l| ["tls.Config{", "tls.Dial", "tls.Listen"].iter().any(|w| l.contains(w)))
+        {
+            let place = format!("{} and {path}:{} uses crypto/tls", modules[module], n + 1);
+            found.entry(module).or_insert(place);
+        }
+    }
+    found.into_iter().find(|(m, _)| !modules[m].is_empty()).map(|x| x.1)
+}
+
+/// `go_default`: key establishment does not read `classical_only` beside a hybrid that the Go library offers by default.
+pub fn go_default(doc: &mut Value, root: &Path) {
+    if !matches!(doc["summary"]["by_role"]["key_establishment"]["pqc_readiness"].as_str(), Some("classical_only" | "not_established")) {
+        return;
+    }
+    let files: Vec<&str> = doc["files_read"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let Some(at) = go_program(&files, root) else { return };
+    let role = &mut doc["summary"]["by_role"]["key_establishment"];
+    let mut because = role.get("because").and_then(Value::as_array).cloned().unwrap_or_default();
+    because.push(json!(format!("{at} with no CurvePreferences: it then offers X25519MLKEM768 by default")));
+    role["pqc_readiness"] = json!("not_established");
+    role["because"] = json!(because);
+}

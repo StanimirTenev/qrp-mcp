@@ -1564,10 +1564,10 @@ fn by_role(
         let (mut open_here, mut only_tests) = (doubt.clone(), None);
         let first: Vec<&CFinding> = chosen.iter().copied().filter(|f| held.contains(&f.algorithm_family) && of_the_rest(f, role)).collect();
         let first = settled(&first, &outside.1, set_aside, protected, "none_found");
-        if crate::headline::SAYS.contains(&first.0.as_str()) || first.1.is_some() && said != "classical_only" {
+        if crate::headline::SAYS.contains(&first.0.as_str()) || first.1.is_some() && (said != "classical_only" || the_rest_says) {
             (said, would_read) = first; // a doubt outside the tests stays one
             open_here.extend(outside.1.iter().cloned());
-        } else if the_rest_says && !chosen.is_empty() && first.0 == "none_found" && !matches!(said.as_str(), "classical_only" | "none_found" | "unknown") {
+        } else if the_rest_says && !chosen.is_empty() && first.0 == "none_found" && !matches!(said.as_str(), "none_found" | "unknown") {
             only_tests = Some(crate::headline::only_tests(chosen.iter().map(|f| &f.algorithm_family)));
         }
         let unsure: Vec<&String> = fams.intersection(&open_here).collect();

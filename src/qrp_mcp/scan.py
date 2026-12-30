@@ -598,6 +598,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     if samples:
         result["files_read"] = [p for p in files_read if p not in samples]
     _library_default_key_exchange(result, repo_path, lines_of)
+    headline.go_default(result, lines_of)
     if because := agreed.say(result, result.get("files_read") or [], lines_of):
         _not_established(result["summary"], because)
     _authentication_not_read(result, repo_path)
@@ -1800,9 +1801,9 @@ def _by_role(findings: list[Any], doubt: set[str], roles: dict[str, dict[str, in
             held = {f.algorithm_family for f in outside[0]}
             first = _settled([f for f in chosen if f.algorithm_family in held and of_the_rest(f, part)], outside[1],
                              set_aside, protected, "none_found")
-            if first[0] in headline.SAYS or first[1] and said != "classical_only":    # a doubt outside the tests stays one
+            if first[0] in headline.SAYS or first[1] and (said != "classical_only" or the_rest_says):    # a doubt outside the tests stays one
                 said, would_read, open_here = *first, doubt | outside[1]
-            elif the_rest_says and chosen and first[0] == "none_found" and said not in ("classical_only", "none_found", "unknown"):
+            elif the_rest_says and chosen and first[0] == "none_found" and said not in ("none_found", "unknown"):
                 only_tests = [headline.only_tests(f.algorithm_family for f in chosen)]
         here = {f.algorithm_family for f in chosen}
         return {"families": sorted(here), "pqc_readiness": "not_established" if would_read or only_tests else said,

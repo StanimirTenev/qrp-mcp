@@ -3104,7 +3104,7 @@
    "tls_question_open": null
   }
  },
- "same_head_ecdh_named_in_code_used_in_a_test": {
+ "head_ecdh_named_in_code_used_in_a_test": {
   "files": {
    "a.py": "import jwt\n\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n",
    "b.py": "ALGORITHM = 'ECDH'\nprint(load(ALGORITHM))\n",
@@ -3122,9 +3122,9 @@
   "summary": {
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
+    "key_establishment": "not_established",
     "signature": "classical_only",
-    "roles_differ": false
+    "roles_differ": true
    },
    "readiness_not_established": null,
    "readiness_open": null,
@@ -3133,7 +3133,13 @@
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDH"
+     ],
+     "because": [
+      "ECDH is named at b.py:1, and no row settles that it is used"
+     ]
     },
     "signature": {
      "families": [
@@ -3164,9 +3170,9 @@
   "summary": {
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
-    "key_establishment": "classical_only",
+    "key_establishment": "not_established",
     "signature": "classical_only",
-    "roles_differ": false
+    "roles_differ": true
    },
    "readiness_not_established": null,
    "readiness_open": null,
@@ -3175,7 +3181,10 @@
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "because": [
+      "only test code uses ECDH here: it does not say what the rest of the tree does"
+     ]
     },
     "signature": {
      "families": [
@@ -3208,7 +3217,7 @@
    "pqc_readiness": "hybrid_partial",
    "readiness_by_role": {
     "key_establishment": "hybrid_partial",
-    "signature": "classical_only",
+    "signature": "not_established",
     "roles_differ": true
    },
    "readiness_not_established": null,
@@ -3225,7 +3234,10 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "not_established",
+     "because": [
+      "only test code uses RSA here: it does not say what the rest of the tree does"
+     ]
     },
     "role_not_determined": []
    },
