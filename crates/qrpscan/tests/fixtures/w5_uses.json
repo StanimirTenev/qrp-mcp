@@ -685,7 +685,12 @@
   },
   "line": 4,
   "path": "a.rs",
-  "rows": []
+  "rows": [
+   [
+    "use",
+    "operation"
+   ]
+  ]
  },
  "p256_random": {
   "family": "ECDSA",

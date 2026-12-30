@@ -39,6 +39,13 @@ From 0.47.0 Swift (`.swift`) is read too, with Apple's names: CryptoKit's `P256`
 Security framework's EC key type `kSecAttrKeyTypeECSECPrimeRandom` / `kSecAttrKeyTypeEC`. The size a
 Security-framework key gets from `kSecAttrKeySizeInBits` on another line is not read, nor where the
 key lives (Secure Enclave). Objective-C (`.m`) is still not read.
+From 0.63.0 the hash calls of Perl (`Digest::*`) and of CryptoKit (`Insecure.MD5`, `Insecure.SHA1`,
+`SHA256`...), Perl's `Crypt::OpenSSL::RSA` and `Crypt::PK::*`, PowerShell's `[...RSA]::Create(1024)`,
+`[...]::new(...)` and `New-Object`, the cipher of `openssl enc -des3`, and python-rsa's `newkeys` are
+uses, with the size where one is written, also as `1 << 10`, `0x400` or `2 * 1024`. A name imported
+under another (`import RSA as Keys`, Rust `use rsa::RsaPrivateKey as Priv`) is followed whatever else
+the file holds. A call of a function the file itself defines with an algorithm's name (`def md5(x)`)
+is a mention (`own_function`), also where that function is a full MD5.
 
 **Classical crypto anywhere else** — RSA, DSA, DH, ECDSA and elliptic-curve usage, plus MD5,
 SHA-1, RC4 and DES/3DES. Not only through library calls: the names the protocols themselves use
@@ -347,8 +354,11 @@ ahead of the encrypted part, so the key type (`ssh-ed25519`, `ecdsa-sha2-nistp38
 with its modulus size, the `sk-` variants) is read even when the key has a passphrase. Until then
 it was "Embedded private key material" with no family. A **base64 certificate in a Kubernetes
 TLS Secret** (`tls.crt: LS0tLS1CRUdJTi...`, the base64 of a PEM block) is decoded and parsed
-at the line of the value; until 0.45.0 the file was read and gave nothing. Certificates only:
-a `tls.key` there is not named. Both from QCI's CBOM-Benchmark 2.6.6 (rows 467, 469).
+at the line of the value; until 0.45.0 the file was read and gave nothing. Both from QCI's CBOM-Benchmark 2.6.6 (rows 467,
+469). From 0.63.0 a **private key** there is a row too (`private key in a Kubernetes Secret`): any
+base64 value of a Secret's `data`, whatever its name, that decodes to a key, in YAML or JSON, with
+its family and size. The value is never quoted. The empty frame of a key gives none; a manifest
+inside a Markdown file is not read.
 
 From 0.33.0 an RSA key's **size** is read the same way, from its public key: the modulus in a
 SubjectPublicKeyInfo whose algorithm is `rsaEncryption` (RFC 3279 §2.3.1, RFC 8017 A.1.1) and in
@@ -629,9 +639,9 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 
 | Library or tool | Ecosystem | Version read | Operations closed (spellings) | Operations not closed |
 |---|---|---|---|---|
-| .NET | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
-| .NET | NET | not stated | `apiname` 71, `keysize` 36, `rng_source` 4, `sign` 21, `symhash` 24 | `ciphers`, `external`, `keyfile`, `protover`, `tlsgroups`, `usectx` |
-| actions/attest | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| .NET | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
+| .NET | NET | not stated | `apiname` 71, `keysize` 38, `rng_source` 4, `sign` 21, `symhash` 25 | `ciphers`, `external`, `keyfile`, `protover`, `tlsgroups`, `usectx` |
+| actions/attest | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | algorand/falcon | Go | branch main | `pqc` 3 | `apiname`, `external`, `sign`, `vrf` |
 | alloy-signer | Rust | latest | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
 | alloy-signer-local | Rust | latest | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
@@ -639,11 +649,12 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | anza-xyz/kit | JS | branch main | `apiname` 3 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | apache/couchdb | services | commit 6e5ad2a | `protover` 1 | none known |
 | apache/maven-site | Java | commit 7c9eeca | `external` 3 | `apiname`, `ciphers`, `encrypt`, `keyfile`, `keysize`, `pqc`, `protover`, `symhash`, `tlsend` |
-| Apple codesign | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| Apple codesign | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
+| Apple CryptoKit | Swift | not stated | `symhash` 6 | `external`, `keysize` |
 | ark-bn254 | Rust | latest | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
 | arkworks-rs/groth16 | Rust | branch master | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
 | auth0/node-jsonwebtoken | JS | branch master | `sign_unverified` 5 | `apiname`, `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
-| Bash | CI | not stated | `external_placeholder` 2 | `apiname`, `encrypt`, `external`, `keysize`, `sign`, `usectx` |
+| Bash | CI | not stated | `external_placeholder` 2 | `apiname`, `encrypt`, `external`, `keysize`, `sign`, `symhash`, `usectx` |
 | bitcoinjs/bip32 | JS | branch master | `apiname` 2 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | bitcoinjs/tiny-secp256k1 | JS | branch master | `apiname` 5 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | bnb-chain/tss-lib | Go | branch master | `apiname` 2 | `external`, `pqc`, `sign`, `vrf` |
@@ -658,9 +669,30 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | com.nimbusds:nimbus-jose-jwt | Java | 9.37.3 | `sign_unverified` 2 | `apiname`, `ciphers`, `encrypt`, `external`, `keyfile`, `keysize`, `pqc`, `protover`, `symhash`, `tlsend` |
 | Consensys/gnark | Go | branch master | `apiname` 4 | `external`, `pqc`, `sign`, `vrf` |
 | cosmos/cosmjs | JS | branch main | `apiname` 1, `sign` 1 | `encrypt`, `keysize`, `protover`, `usectx` |
+| Crypt::OpenSSL::RSA | Perl | not stated | `keysize` 1, `symhash` 2 | `apiname` |
+| Crypt::PK::DH | Perl | not stated | `keysize` 2 | `apiname`, `symhash` |
+| Crypt::PK::DSA | Perl | not stated | `keysize` 1 | `apiname`, `symhash` |
+| Crypt::PK::ECC | Perl | not stated | `keysize` 1 | `apiname`, `symhash` |
+| Crypt::PK::Ed25519 | Perl | not stated | `apiname` 2 | `keysize`, `symhash` |
+| Crypt::PK::Ed448 | Perl | not stated | `apiname` 2 | `keysize`, `symhash` |
+| Crypt::PK::RSA | Perl | not stated | `keysize` 1 | `apiname`, `symhash` |
+| Crypt::PK::X25519 | Perl | not stated | `apiname` 2 | `keysize`, `symhash` |
+| Crypt::PK::X448 | Perl | not stated | `apiname` 2 | `keysize`, `symhash` |
 | curl/curl | C | commit b1ef0e1 | `protover` 11 | `apiname`, `ciphers`, `external`, `keyfile`, `keysize`, `pqc`, `sign`, `tlsgroups`, `usectx` |
+| Digest | Perl | not stated | `symhash` 3 | `apiname`, `keysize` |
+| Digest::file | Perl | not stated | `symhash` 3 | `apiname`, `keysize` |
+| Digest::HMAC_MD5 | Perl | not stated | `symhash` 3 | `apiname`, `keysize` |
+| Digest::HMAC_SHA1 | Perl | not stated | `symhash` 3 | `apiname`, `keysize` |
+| Digest::MD2 | Perl | not stated | `symhash` 4 | `apiname`, `keysize` |
+| Digest::MD4 | Perl | not stated | `symhash` 4 | `apiname`, `keysize` |
+| Digest::MD5 | Perl | not stated | `symhash` 4 | `apiname`, `keysize` |
+| Digest::MD5::File | Perl | not stated | `symhash` 9 | `apiname`, `keysize` |
+| Digest::Perl::MD5 | Perl | not stated | `symhash` 3 | `apiname`, `keysize` |
+| Digest::SHA | Perl | not stated | `symhash` 7 | `apiname`, `keysize` |
+| Digest::SHA1 | Perl | not stated | `symhash` 5 | `apiname`, `keysize` |
+| Digest::SHA::PurePerl | Perl | not stated | `symhash` 7 | `apiname`, `keysize` |
 | digitalbazaar/forge | JS | commit e64c76b | `keysize` 3 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
-| Docker Compose | CI | not stated | `external_placeholder` 4 | `apiname`, `encrypt`, `external`, `keysize`, `sign`, `usectx` |
+| Docker Compose | CI | not stated | `external_placeholder` 4 | `apiname`, `encrypt`, `external`, `keysize`, `sign`, `symhash`, `usectx` |
 | eclipse-mosquitto/mosquitto | services | commit a196c2b | `protover` 6 | none known |
 | eth-account | Py | stable | `apiname` 6 | `encrypt`, `external`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | ethereum/c-kzg-4844 | JS | branch main | `apiname` 3 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
@@ -673,7 +705,7 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | github.com/ethereum/go-ethereum | Go | not stated | `apiname` 8 | `external`, `pqc`, `sign`, `vrf` |
 | github.com/golang-jwt/jwt | Go | not stated | `sign_unverified` 3 | `apiname`, `external`, `pqc`, `sign`, `vrf` |
 | GnuPG and Libgcrypt | C | not stated | `apiname` 6 | `ciphers`, `external`, `keyfile`, `keysize`, `pqc`, `protover`, `sign`, `tlsgroups`, `usectx` |
-| GnuPG and Libgcrypt | CI | not stated | `keysize_gpg` 13, `sign` 3 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| GnuPG and Libgcrypt | CI | not stated | `keysize_gpg` 13, `sign` 3 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | GnuTLS | C | not stated | `apiname` 20, `protover` 7 | `ciphers`, `external`, `keyfile`, `keysize`, `pqc`, `sign`, `tlsgroups`, `usectx` |
 | Go standard library | Go | not stated | `external` 4, `pqc_standalone` 8, `rng_source` 6 | `apiname`, `pqc`, `sign`, `vrf` |
 | Go toolchain | Go | not stated | `external` 11 | `apiname`, `pqc`, `sign`, `vrf` |
@@ -686,12 +718,13 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | herumi/bls-eth-go-binary | Go | branch master | `apiname` 2 | `external`, `pqc`, `sign`, `vrf` |
 | Hyperledger Fabric CA | PKI | latest | `keysize` 2 | `keyfile`, `pqc` |
 | iden3/circomlib | circom | commit 8852c3b | `apiname` 4, `sign` 4 | none known |
-| iden3/snarkjs | CI | branch master | `apiname` 3 | `encrypt`, `external`, `keysize`, `sign`, `usectx` |
+| iden3/snarkjs | CI | branch master | `apiname` 3 | `encrypt`, `external`, `keysize`, `sign`, `symhash`, `usectx` |
 | iden3/snarkjs | JS | branch master | `apiname` 2 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | io.jsonwebtoken:jjwt-api | Java | 0.12.6 | `sign_unverified` 4 | `apiname`, `ciphers`, `encrypt`, `external`, `keyfile`, `keysize`, `pqc`, `protover`, `symhash`, `tlsend` |
-| Java SE (JCA) | CI | 21 | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| Java SE (JCA) | CI | 21 | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | Java SE (JCA) | Java | 21, branch jdk-21+35 | `apiname` 124, `external` 7, `keysize` 52, `rng_source` 11 | `ciphers`, `encrypt`, `keyfile`, `pqc`, `protover`, `symhash`, `tlsend` |
 | kjur/jsrsasign | JS | commit 46a6461 | `keysize` 2 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
+| Kubernetes | PKI | not stated | `keyfile` 2 | `keysize`, `pqc` |
 | kubernetes/website | services | commit 81debb7 | `protover` 5 | none known |
 | leanEthereum/leanSig | Rust | branch main | `pqc` 1 | `apiname`, `keysize`, `protover`, `vrf` |
 | liboqs | C | not stated | `pqc` 677 | `apiname`, `ciphers`, `external`, `keyfile`, `keysize`, `protover`, `sign`, `tlsgroups`, `usectx` |
@@ -701,28 +734,29 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | Linux (man-pages) | C | not stated | `rng_source` 4 | `apiname`, `ciphers`, `external`, `keyfile`, `keysize`, `pqc`, `protover`, `sign`, `tlsgroups`, `usectx` |
 | M2Crypto | Py | latest | `keysize` 4 | `apiname`, `encrypt`, `external`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | Mbed TLS | C | 3.6.2, commit 107ea89, commit 5e146ad | `apiname` 33, `keysize` 9, `protover` 14 | `ciphers`, `external`, `keyfile`, `pqc`, `sign`, `tlsgroups`, `usectx` |
-| minisign | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| minisign | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | MongoDB | services | not stated | `protover` 4 | none known |
 | mtrojnar/stunnel | services | commit 1c06022 | `protover` 5 | none known |
 | nats-io/nats.docs | services | commit f115bec | `protover` 4 | none known |
 | nginx | nginx | not stated | `tlsend` 18, `tlsgroups` 8 | `ciphers`, `external`, `keysize`, `pqc`, `usectx` |
 | Node.js | JS | not stated | `rng_source` 2 | `apiname`, `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | nodejs/node | JS | commit cf6b5c2 | `keysize` 28 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
-| notaryproject/notaryproject.dev | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| notaryproject/notaryproject.dev | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | NuGet | NET | not stated | `sign` 1 | `apiname`, `ciphers`, `external`, `keyfile`, `keysize`, `protover`, `symhash`, `tlsgroups`, `usectx` |
 | NumPy | Py | stable | `rng_source` 1 | `apiname`, `encrypt`, `external`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
-| OpenSC/OpenSC | CI | branch master | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
-| OpenSSH | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| OpenSC/OpenSC | CI | branch master | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
+| OpenSSH | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | OpenSSH | SSH | not stated | `ssh` 69 | `keyfile`, `keysize`, `pqc` |
 | OpenSSL | C | 3.0, branch master, commit 4ec9ca5 | `apiname` 40, `ciphers` 270, `keysize` 43, `protover` 48, `rng_source` 4 | `external`, `keyfile`, `pqc`, `sign`, `tlsgroups`, `usectx` |
-| OpenSSL | CI | 3.0 | `sign` 2 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| OpenSSL | CI | 3.0, 3.5 | `sign` 2, `symhash` 27 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
 | OpenSSL | PKI | 3.0 | `keyfile` 5 | `keysize`, `pqc` |
 | OpenSSL | nginx | 3.5 | `tlsgroups` 8 | `ciphers`, `external`, `keysize`, `pqc`, `tlsend`, `usectx` |
 | OpenVPN/openvpn | OpenVPN | branch master | `tlsgroups` 4 | `ciphers` |
 | OpenZeppelin/openzeppelin-contracts | Solidity | branch master | `sign` 13 | `pqc` |
 | panva/jose | JS | branch main, commit 58bb92a | `keysize` 1, `sign_unverified` 2 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
 | Paramiko | Py | stable | `keysize` 2 | `apiname`, `encrypt`, `external`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
-| paulmillr/noble-curves | JS | branch main | `apiname` 1 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
+| paulmillr/noble-curves | JS | 1.9.7, branch main | `apiname` 16 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
+| paulmillr/noble-ed25519 | JS | branch main | `apiname` 8 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | petertodd/python-bitcoinlib | Py | branch master | `apiname` 1 | `encrypt`, `external`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | PHP | PHP | not stated | `rng_source` 4 | `apiname`, `keysize`, `protover` |
 | pip | Py | stable | `external` 4 | `apiname`, `encrypt`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
@@ -737,14 +771,15 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | pyOpenSSL | Py | latest | `keysize` 1 | `apiname`, `encrypt`, `external`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | Python packaging | Py | latest | `external` 3 | `apiname`, `encrypt`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | Python standard library | Py | not stated | `external` 7, `rng_source` 7 | `apiname`, `encrypt`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
+| python-rsa | Py | not stated | `keysize` 1 | `apiname`, `encrypt`, `external`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | redis/redis | services | commit 74b289a | `protover` 5 | none known |
 | Ruby OpenSSL gem | Ruby | commit e3c236b | `encrypt` 9, `keysize` 47, `sign` 21 | `apiname`, `protover` |
 | RubyCrypto/rbnacl | Ruby | commit 5204e97 | `apiname` 13 | `encrypt`, `keysize`, `protover`, `sign` |
 | rust-bitcoin/rust-secp256k1 | Rust | branch master | `apiname` 3 | `keysize`, `pqc`, `protover`, `vrf` |
 | rzcoder/node-rsa | JS | commit becc9f6 | `keysize` 2 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
 | setuptools | Py | latest | `external` 4 | `apiname`, `encrypt`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
-| sigstore/cosign | CI | branch main | `sign` 2 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
-| sigstore/gh-action-sigstore-python | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| sigstore/cosign | CI | branch main | `sign` 2 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
+| sigstore/gh-action-sigstore-python | CI | branch main | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | slh-dsa | Rust | latest | `pqc` 1 | `apiname`, `keysize`, `protover`, `vrf` |
 | solana-foundation/solana-web3.js | JS | branch maintenance | `apiname` 2 | `encrypt`, `keysize`, `protover`, `sign`, `usectx` |
 | solana-keypair | Rust | latest | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
@@ -753,7 +788,7 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | strongSwan | IPsec | latest | `ike` 35 | `keysize`, `symhash` |
 | supranational/blst | Go | branch master | `apiname` 4 | `external`, `pqc`, `sign`, `vrf` |
 | supranational/blst | Rust | branch master | `apiname` 1 | `keysize`, `pqc`, `protover`, `vrf` |
-| tpm2-software/tpm2-tools | CI | branch master | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
+| tpm2-software/tpm2-tools | CI | branch master | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | travist/jsencrypt | JS | commit a0ae319 | `keysize` 1 | `apiname`, `encrypt`, `protover`, `sign`, `usectx` |
 | trbs/rfc3161ng | Py | branch master | `external` 2 | `apiname`, `encrypt`, `keysize`, `pqc`, `protover`, `sign`, `symhash`, `usectx` |
 | varnish/hitch | services | commit c5c2e75 | `protover` 5 | none known |
@@ -766,7 +801,7 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | wolfSSL | C | commit bdd6231, not stated | `apiname` 33, `keysize` 5, `pqc` 52, `protover` 20 | `ciphers`, `external`, `keyfile`, `sign`, `tlsgroups`, `usectx` |
 | yahoo/coname | Go | branch master | `vrf` 2 | `apiname`, `external`, `pqc`, `sign` |
 
-136 rows, 2459 spellings. 166 more come from standards (RFC, IANA, PKCS#11, YAML) and 15 have no documentation source.
+161 rows, 2592 spellings. 166 more come from standards (RFC, IANA, PKCS#11, YAML) and 15 have no documentation source.
 
 <!-- library-table: end -->
 

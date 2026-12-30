@@ -278,11 +278,11 @@
   "path": "a.rs",
   "rows": [
    [
-    "not_established",
-    "consumer_not_seen"
+    "mention",
+    "declaration"
    ]
   ],
-  "use": "not_established"
+  "use": "mention"
  },
  "import_rs_pub": {
   "family": "Ed25519",
@@ -308,11 +308,11 @@
   "path": "a.rs",
   "rows": [
    [
-    "not_established",
-    "consumer_not_seen"
+    "mention",
+    "declaration"
    ]
   ],
-  "use": "not_established"
+  "use": "mention"
  },
  "import_rs_unused": {
   "family": "Ed25519",

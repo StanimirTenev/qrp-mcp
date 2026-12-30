@@ -915,6 +915,69 @@
     "(phpseclib|phpseclib3).Crypt.{}": "{} | new",
     "(phpseclib|phpseclib3).Crypt.Hash": "@hash | new"
    }
+  },
+  "Perl": {
+   "suffixes": ".pl .pm",
+   "imports": "perl",
+   "source": [
+    "https://metacpan.org/pod/Digest",
+    "https://metacpan.org/pod/Digest::MD5",
+    "https://metacpan.org/pod/Digest::SHA",
+    "https://metacpan.org/pod/Digest::SHA1",
+    "https://metacpan.org/pod/Digest::file",
+    "https://metacpan.org/pod/Digest::HMAC",
+    "https://metacpan.org/pod/Digest::SHA3",
+    "https://metacpan.org/pod/Digest::BLAKE2"
+   ],
+   "blank": "(?m)(?P<c>(?<![\\w$&\\\\{])#[^\\n]*|^=[A-Za-z].*?(?:^=cut[^\\n]*|\\Z)|^__(?:END|DATA)__.*)|(?<!\\w)\"(?:\\\\.|[^\"\\\\\\n])*\"|(?<![\\w&$])'(?:\\\\.|[^'\\\\\\n])*'",
+   "inter": [
+    "\"",
+    "@\\{\\[[^\\[\\]]*\\]\\}"
+   ],
+   "hint": "Digest",
+   "name": "[A-Za-z_]\\w*(?:::\\w+)*(?:\\s*->\\s*[A-Za-z_]\\w*)?",
+   "line_args": true,
+   "arg": "\\A\\s*\\(\\s*(1|224|256|384|512|512224|512256)\\s*[,)]",
+   "arg_prefix": "sha",
+   "rules": {
+    "Digest.(SHA|SHA.PurePerl)(|.new)": "@hash | empty=SHA1",
+    "Digest.SHA3(|.new)": "SHA-3",
+    "Digest.BLAKE2(|.new)": "@hash",
+    "Digest.new": "@hash",
+    "Digest.HMAC(|.new|.hmac|.hmac_hex)": "HMAC",
+    "Digest.file.(digest_file|digest_file_hex|digest_file_base64)": "@hash",
+    "Digest.MD5.File.(file_md5|file_md5_hex|file_md5_base64|url_md5|url_md5_hex|url_md5_base64|dir_md5|dir_md5_hex|dir_md5_base64)": "MD5",
+    "Digest.Perl.MD5(|.new|.md5|.md5_hex|.md5_base64)": "MD5",
+    "Digest.Tiger.(hash|hexhash)": "Tiger",
+    "Digest.(SHA|SHA.PurePerl|SHA3|BLAKE2|MD5|MD4|MD2|SHA1|HMAC_MD5|HMAC_SHA1).{}(|_hex|_base64|_base64url|_ascii85|_transform)": "{}",
+    "Digest.{}(|.new)": "{}"
+   }
+  },
+  "Swift": {
+   "suffixes": ".swift",
+   "imports": "swift",
+   "source": [
+    "https://developer.apple.com/documentation/cryptokit",
+    "https://developer.apple.com/documentation/cryptokit/insecure",
+    "https://developer.apple.com/documentation/cryptokit/sha256",
+    "https://developer.apple.com/documentation/cryptokit/hashfunction",
+    "https://developer.apple.com/documentation/cryptokit/hmac",
+    "https://developer.apple.com/documentation/cryptokit/hkdf",
+    "https://github.com/apple/swift-crypto"
+   ],
+   "blank": "(?P<c>//[^\\n]*|/\\*.*?\\*/)|\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"",
+   "inter": [
+    "\"",
+    "\\\\\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)"
+   ],
+   "hint": "\\b(?:CryptoKit|Crypto)\\b",
+   "name": "[A-Za-z_]\\w*(?:\\s*<[^<>()\\n]*>)?(?:\\.\\w+)*",
+   "rules": {
+    "CryptoKit.(SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512)(|.hash|.init)": "$1",
+    "CryptoKit.Insecure.(MD5|SHA1)(|.hash|.init)": "$1",
+    "CryptoKit.HMAC(|.authenticationCode|.isValidAuthenticationCode|.init)": "HMAC",
+    "CryptoKit.HKDF.(deriveKey|extract|expand)": "HKDF"
+   }
   }
  },
  "places": {
@@ -956,10 +1019,7 @@
   "not_before": "\\s*[=!]="
  },
  "no_table": {
-  ".swift": "Swift",
   ".vb": "Visual Basic",
-  ".pl": "Perl",
-  ".pm": "Perl",
   ".dart": "Dart",
   ".ex": "Elixir",
   ".exs": "Elixir",
@@ -1216,7 +1276,9 @@
    "Ruby": {
     "scope": "none"
    },
-   "PHP": {}
+   "PHP": {},
+   "Perl": {},
+   "Swift": {}
   }
  },
  "primitives": {

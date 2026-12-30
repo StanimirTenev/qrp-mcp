@@ -290,6 +290,17 @@ def _imports(style: str, code: str, said: str) -> tuple[dict[str, str], str]:
             spans.append(m.span())
             path = m[1].replace("\\", ".")
             out[m[2] or path.rsplit(".", 1)[-1]] = path
+    elif style == "perl":
+        for m in _rx(r"(?m)^[ \t]*use[ \t]+([A-Z]\w*(?:::\w+)*)\b([^;]*);").finditer(said):
+            spans.append(m.span())
+            for w in _rx(r"[A-Za-z_]\w*").findall(m[2]):
+                if w != "qw":
+                    out[w] = m[1].replace("::", ".") + "." + w
+    elif style == "swift":
+        for m in _rx(r"(?m)^[ \t]*(?:@\w+[ \t]+)*(?:\w+[ \t]+)?import[ \t]+(?:struct[ \t]+|enum[ \t]+)?(CryptoKit|Crypto)\b[^\n;]*"
+                     ).finditer(code):
+            spans.append(m.span())
+            out[m[1]] = "CryptoKit"                  # swift-crypto's `Crypto` is the same API
     for a, b in spans:
         code = code[:a] + _spaces(code[a:b]) + code[b:]
     return out, code
@@ -348,6 +359,10 @@ def _resolved(lang: str, name: str, imports: dict[str, str]) -> list[str]:
             q = _rx(r"^crypto\.webcrypto\b").sub("crypto", q).replace(".default.", ".")
             q = q.removesuffix(".default")
         return [q]
+    if style == "perl":
+        return [name] if dot else []
+    if style == "swift":
+        return ["CryptoKit." + name] if imports else []
     if style == "js":
         return [rest] if head in ("window", "globalThis", "self", "global") else []
     if style == "php":
@@ -421,7 +436,7 @@ def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], w
             said.append((m.start(), {**found, "named": m[1]}))
     if spec.get("arg"):
         for m in _rx(spec["arg"]).finditer(raw):
-            found = named(m[1])
+            found = named(spec.get("arg_prefix", "") + m[1])
             if found:
                 said.append((m.start(), found))
     said.sort(key=lambda x: x[0])
@@ -892,6 +907,15 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
                 whole + "".join(alias.get(w, "") for w in _rx(r"[A-Za-z_]\w*").findall(name[len(head):])))
             generic = g[1] if g else ""
             name = _rx(r"\s").sub("", _rx(r"(?:::\s*)?<.*?>+").sub("", whole)).replace("::", ".")
+        elif lang == "Swift":
+            g = _rx(r"<\s*(?:\w+\s*\.\s*)*(\w+)\s*>").search(name)
+            generic = g[1] if g else ""
+            name = _rx(r"\s|<[^<>]*>").sub("", name)
+        elif lang == "Perl":
+            if _rx(r"\s*=>").match(code, end) or _rx(r"\bsub\s+\Z").search(code[max(0, start - 20):start]) \
+                    or code[max(0, start - 1):start] == "{" and code[end:end + 1] == "}":
+                continue                             # a key of a hash, or a definition
+            name = _rx(r"\s").sub("", name).replace("::", ".").replace("->", ".")
         elif lang == "PHP":
             name = name.removeprefix("\\").replace("::", ".").replace("\\", ".")
         elif lang == "Ruby":
@@ -915,7 +939,11 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             g = _rx(r"<\s*(?:[\w:]*::)?(\w+)").search(call[0])
             generic = g[1] if g else ""
         if spec.get("line_args"):                    # Ruby: a method is called with or without ()
-            if "." not in name:
+            if "." not in name and lang != "Perl":
+                continue
+            # Perl: `Digest::SHA` alone is a package's name; a call has brackets, an arrow or `new`.
+            if lang == "Perl" and "::" in m[0] and "->" not in m[0] and not call \
+                    and not _p("new").search(code[max(0, start - 80):start]):
                 continue
             called = True
             if not call:
@@ -931,7 +959,7 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
         new = _p("new").search(before) is not None
         if "new" in flags and not (called and (new or suffix in spec.get("bare_new", "").split())):
             continue
-        if called and not new and lang != "Ruby":
+        if called and not new and lang not in ("Ruby", "Perl", "Swift"):
             d = _p("declared").search(same_line)
             if d and d[1] not in words:
                 continue
@@ -951,6 +979,8 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             inner = named(generic)
             row.update(inner if inner and kind(inner["algorithm"]) == "cipher"
                        else {"algorithm": "block cipher"})
+        elif "empty" in flags and (not call or not flat.strip("() \t\n")):
+            row["algorithm"] = flags["empty"]        # what the library takes where nothing is said
         elif by_argument:
             wanted = by_argument[1:]
             got, names = _from_arguments(flat, spec, constants, wanted)

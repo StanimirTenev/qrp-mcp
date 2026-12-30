@@ -23,7 +23,7 @@ from . import _warm
 _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
-from . import (aws_tls, components, config_values, dnssec, fortios, ike, indirection, jcachoice, keycalls, keydetails, libcalls,
+from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, libcalls,
                jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression,
                switches,
                wireguard)
@@ -1465,6 +1465,16 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"(?<![A-Za-z0-9-])ecc-gost(?:12)?(?![A-Za-z0-9-])", re.IGNORECASE)),
     ("DES", "DES named as an SSH cipher", re.compile(
         r"(?<![A-Za-z0-9])des-cbc(?:@ssh\.com)?(?![A-Za-z0-9-])", re.IGNORECASE)),
+    # S4 (0.63.0): `openssl enc -CIPHER` and `openssl CIPHER`, the names of openssl-enc(1), SUPPORTED
+    # CIPHERS (docs.openssl.org/3.5/man1/openssl-enc), of the families read here; in a shell line or
+    # the list of a program's arguments.
+    *[(family, f"{family} chosen for openssl enc", re.compile(
+        rf"\bopenssl(?:\.exe)?[\"'\s,]+(?:enc[\"'\s,](?:[^\n|;&]*?[\"'\s,])?-)?(?:{names})(?![\w-])"))
+      for family, names in (("DES", "des(?:-(?:cbc|cfb|ofb|ecb))?"),
+                            ("3DES", "des3|des-ede3?(?:-(?:cbc|cfb|ofb))?"),
+                            ("RC2", "rc2(?:-(?:cbc|cfb|ecb|ofb|64-cbc|40-cbc))?"),
+                            ("RC4", "rc4(?:-(?:64|40))?"),
+                            ("AES-ECB", "aes-(?:128|192|256)-ecb"))],
     ("MD5", "MD5 named as an SSH MAC", re.compile(
         r"(?<![A-Za-z0-9-])hmac-md5(?:-96)?(?:-etm@openssh\.com)?(?![A-Za-z0-9-])")),
     # strongSwan proposals (swanctl.conf `proposals`, ipsec.conf `ike`/`esp`/`ah`): the
@@ -2840,7 +2850,14 @@ _KEY_SIZE = re.compile(
     # `new RSACng(3072)`; PowerShell `New-SelfSignedCertificate ... -KeyLength 1024`.
     # And RSAOpenSsl(int), and the (int dwKeySize, CspParameters) overload (learn.microsoft.com,
     # RSAOpenSsl and RSACryptoServiceProvider constructors; closure keysize/NET).
-    r"\bRSA\.Create\(\s*(\d{3,5})\s*\)|\b(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)\(\s*(\d{3,5})\s*[,)]|"
+    # S4 (0.63.0): PowerShell's `[...RSA]::Create(1024)`, `[...RSACng]::new(1024)` and New-Object
+    # with the constructor's argument.
+    r"\bRSA(?:\.|\]::)Create\(\s*(\d{3,5})\s*\)|"
+    r"\b(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)(?:\]::new)?\(\s*(\d{3,5})\s*[,)]|"
+    r"\bNew-Object\s+(?:-TypeName\s+)?[\"']?[\w.]*(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)[\"']?\s+"
+    r"(?:-ArgumentList\s+|-Args\s+)?(?:@?\(\s*)?(\d{3,5})\b|"
+    # S4: python-rsa (stuvel.eu, usage: `rsa.newkeys(512)`; reference: `newkeys(nbits, ...)`).
+    r"(?<![\w.])rsa\.newkeys\(\s*(?:nbits\s*=\s*)?(\d{3,5})\b|"
     r"\bNew-SelfSignedCertificate\b[^\n]*?\s-KeyLength\s+(\d{3,5})\b|"
     # Row 373: CryptGenKey's dwFlags, "the key size ... is set with the upper 16 bits": written
     # as `(1024 << 16) | ...` or by the RSA1024BIT_KEY constant (Learn, CryptGenKey). The hex
@@ -2854,7 +2871,10 @@ _KEY_SIZE_GENERIC = re.compile(
     r"key_size\s*=\s*(\d{3,5})|(?<![A-Za-z])bits\s*=\s*(\d{3,5})|(?:\.|\b)initialize\(\s*(\d{3,5})\b|"
     r"\b(?:DSA|DH)\.(?:new|generate)\(\s*(\d{3,5})\b|\bcreateDiffieHellman\(\s*(\d{3,5})\b|"
     r"set_dsa_paramgen_bits\([^,]*,\s*(\d{3,5})\b|set_dh_paramgen_prime_len\([^,]*,\s*(\d{3,5})\b|"
-    r"\bDSA\.Create\(\s*(\d{3,5})\s*\)|\b(?:DSACryptoServiceProvider|DSACng)\(\s*(\d{3,5})\s*[,)]|"
+    r"\bDSA(?:\.|\]::)Create\(\s*(\d{3,5})\s*\)|"
+    r"\b(?:DSACryptoServiceProvider|DSACng)(?:\]::new)?\(\s*(\d{3,5})\s*[,)]|"
+    r"\bNew-Object\s+(?:-TypeName\s+)?[\"']?[\w.]*(?:DSACryptoServiceProvider|DSACng)[\"']?\s+"
+    r"(?:-ArgumentList\s+|-Args\s+)?(?:@?\(\s*)?(\d{3,5})\b|"
     # CryptGenKey's upper 16 bits for a Diffie-Hellman ALG_ID, as for RSA above (stage 3b).
     r"\bCryptGenKey\s*\([^,]*,\s*CALG_DH_(?:EPHEM|SF)\s*,\s*\(?\s*(\d{3,5})\s*<<\s*16\b|"
     # keysize/C, keysize/Java closure (zatv-a; row 400): OpenSSL DSA/DH_generate_parameters_ex
@@ -2893,6 +2913,38 @@ def _spki_rsa_bits(body: str) -> int | None:
     return key.key_size if isinstance(key, rsa.RSAPublicKey) else None
 
 
+# S4 (0.63.0): a size written `1 << 10`, `0x400` or `2 * 1024`. One operator, whole numbers, nothing
+# more of the sum beside it; read as its value only where a key can have it.
+_WRITTEN_NUMBER = re.compile(r"(0[xX][0-9A-Fa-f]{1,4}|[0-9]{1,5})(?:([ \t]*<<[ \t]*[0-9]{1,2})(?![0-9])|((?:[ \t]*\*[ \t]*[0-9]{1,5})+))?")
+
+
+def fold_sizes(line: str, every: bool = False) -> str:
+    """The line with each such number as its decimal value; `every`: whatever the value is."""
+    if "<<" not in line and "*" not in line and "0x" not in line and "0X" not in line:
+        return line
+    out, last = [], 0
+    for m in _WRITTEN_NUMBER.finditer(line):
+        first, shifted, times = m.groups()
+        hexadecimal = first[:2] in ("0x", "0X")
+        if not (hexadecimal or shifted or times):
+            continue
+        value = int(first, 16) if hexadecimal else int(first)
+        if shifted:
+            value <<= int(shifted.strip(" \t<"))
+        for factor in times.split("*")[1:] if times else ():
+            value *= int(factor)
+        before, after = line[:m.start()].rstrip(" \t"), line[m.end():].lstrip(" \t")
+        if (not every and value not in registry._SIZES or value > 1 << 40
+                or m.start() and (line[m.start() - 1].isalnum() or line[m.start() - 1] in "_.$")
+                or line[m.end():m.end() + 1].isalnum() or line[m.end():m.end() + 1] in ("_", ".")
+                or before.endswith(("*", "/", "%", "+", "-", "<<", ">>", "&", "|", "^", "**"))
+                or after.startswith(("*", "/", "%", "+", "-", "<<", ">>")) and not after.startswith(("//", "/*"))):
+            continue
+        out += [line[last:m.start()], str(value)]
+        last = m.end()
+    return "".join(out) + line[last:]
+
+
 def key_size_on_line(line: str, family: str = "RSA") -> int | None:
     """The key size named on this line, if any: RSA (where a size below the minimum is itself
     the finding), DSA and DH. Only a modulus size a key can have (registry._SIZES):
@@ -2920,13 +2972,18 @@ def key_size_on_line(line: str, family: str = "RSA") -> int | None:
         hexed = _CRYPTGENKEY_HEX.search(line)
         if hexed and int(hexed.group(1), 16) in registry._SIZES:
             return int(hexed.group(1), 16)
+    # S2 (0.63.0): two calls on one line are as weak as the smaller key; the first one named
+    # must not hide the other.
+    sizes = []
+    line = fold_sizes(line)
     for m in (_KEY_SIZE if family == "RSA" else _KEY_SIZE_GENERIC).finditer(line):
         if family == "RSA" and _digest_in_a_name(m, line):
             continue
         for group in m.groups():
             if group and group.isdecimal() and len(group) < 10 and int(group) in registry._SIZES:
-                return int(group)
-    return None
+                sizes.append(int(group))
+                break
+    return min(sizes, default=None)
 
 
 # Row 434 (Daniel Stokes, paramiko 0e9ccb9): `SIGNED_RSA_512`, the fixture of an
@@ -5022,6 +5079,26 @@ def scan_source_file(path: Path, rel_path: str,
             prose = prose + [yaml_prose[line_no - 1]]
         key_paths = (_key_file_path_spans(code)
                      if ext in SOURCE_EXTENSIONS and ('"' in code or "'" in code) else [])
+        # S2 (0.63.0): the families only a comment, a sentence in a string or a file's name says, with
+        # the place of their row. A word in the code found by a later rule is the line's evidence and
+        # takes the row's place: `SigningKey.generate(curve=SECP256k1)  # ECDSA key` was a comment.
+        only_said: dict[str, int] = {}
+
+        def _taken(family: str, pos: int) -> bool:
+            return family in seen_on_line and not (
+                family in only_said and not _in_spans(pos, spans) and not _in_spans(pos, prose)
+                and not _in_spans(pos, key_paths))
+
+        def _put(item: dict[str, Any]) -> None:
+            family = item["algorithm"]
+            seen_on_line.add(family)
+            if family in only_said:
+                if item["evidence_kind"] in ("comment", "ban", "identifier"):
+                    return
+                by_pattern.pop(family, None)
+                findings[only_said.pop(family)] = item
+            else:
+                findings.append(item)
         # The finding a row 136-143 pattern made, with where it matched (see components below).
         by_pattern: dict[str, tuple[dict[str, Any], list[tuple[int, int]]]] = {}
         experimental: list[tuple[int, int]] = []
@@ -5030,7 +5107,8 @@ def scan_source_file(path: Path, rel_path: str,
         lowered = searched.lower() if searched.isascii() else None
         candidates = _candidate_patterns(lowered, allowed.get(line_no - 1) if allowed else None)
         for algorithm, description, pattern, literals in candidates:
-            if (algorithm in seen_on_line or (description in RUST_ONLY and ext != ".rs")
+            if ((algorithm in seen_on_line and algorithm not in only_said)
+                    or (description in RUST_ONLY and ext != ".rs")
                     or (description in CONFIG_ONLY and not cipher_exclusions)):
                 continue
             # "ML-KEM (Kyber)": the line names the standard and gives its old name.
@@ -5058,10 +5136,11 @@ def scan_source_file(path: Path, rel_path: str,
                 matches = [m for m in matches if not _in_base64_run(searched, m)]
             if matches:
                 matches = [m for m in matches if not _names_an_owner(searched, m.start(), m.end())]
+            if algorithm in only_said:
+                matches = [m for m in matches if not _taken(algorithm, m.start())]
             if not matches:
                 continue
             matched = True
-            seen_on_line.add(algorithm)
             if algorithm in ("ECDSA", "ECDH"):
                 ec_rule_spans.extend((m.start(), m.end()) for m in matches)
             # Per match, not per line: a hardened configuration bans one algorithm
@@ -5122,33 +5201,36 @@ def scan_source_file(path: Path, rel_path: str,
                 item["curve"], item["key_size"] = DNSSEC_CURVES[description]
             if description in PAIRING_CURVES:
                 item["curve"] = PAIRING_CURVES[description]
-            findings.append(item)
-            if pattern in _NAMES_A_PIECE:
+            _put(item)
+            # A whole line that is a comment (`#   `ssh-rsa`` of an authorized_keys file) has no code
+            # another rule could find its word in.
+            if evidence == "comment" and kind != "comment" and algorithm not in only_said:
+                only_said[algorithm] = len(findings) - 1
+            if pattern in _NAMES_A_PIECE and (algorithm not in only_said or findings[only_said[algorithm]] is item):
                 by_pattern[algorithm] = (item, [(m.start(), m.end()) for m in matches])
         for family, pos in scan_openssl3_names(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            item = {
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
                 "description": f"{family} named in an OpenSSL 3 fetch or keygen call",
                 "excerpt": line.strip()[:200],
                 "evidence_kind": "ban" if _is_banned_here(line, pos, in_denial) else kind,
-            })
+            }
             # Row 394: `EVP_PKEY_Q_keygen(NULL, NULL, "RSA", (size_t)3072)`.
             size = key_size_on_line(line, family) if family in ("RSA", "DSA", "DH") else None
             if size:
-                findings[-1]["key_size"] = size
+                item["key_size"] = size
+            _put(item)
 
         for family, pos, name in scan_cose_algorithms(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5159,9 +5241,8 @@ def scan_source_file(path: Path, rel_path: str,
             })
         for family, pos, name in scan_jca_names(line):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs) or _in_spans(pos, spans):
+            if _taken(family, pos) or _in_blob(pos, blobs) or _in_spans(pos, spans):
                 continue
-            seen_on_line.add(family)
             said = (" (XDH, which generates X25519 unless initialised for X448)"
                     if name.upper() == "XDH" else f" ({name})")
             item = {
@@ -5178,7 +5259,7 @@ def scan_source_file(path: Path, rel_path: str,
             size = key_size_on_line(line, family) if family in ("RSA", "DSA", "DH") else None
             if size:
                 item["key_size"] = size
-            findings.append(item)
+            _put(item)
 
         # Names that stand for a configuration of several algorithms: an OPC UA
         # SecurityPolicy and an AWS load-balancer TLS policy. Each policy's families come
@@ -5228,10 +5309,9 @@ def scan_source_file(path: Path, rel_path: str,
             })
         for family, pos in _key_type_values(searched):
             matched = True
-            if family in seen_on_line or _in_blob(pos, blobs):
+            if _taken(family, pos) or _in_blob(pos, blobs):
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5326,14 +5406,14 @@ def scan_source_file(path: Path, rel_path: str,
             # CKM_SHA_1_HMAC_GENERAL -- the finding stays, with this description, which
             # names the identifier and the MAC or KDF use. The rules before row 131 keep
             # theirs (merge of rows 131-143).
-            if family in by_pattern:
+            if family in by_pattern and _taken(family, pos):
                 end = _IDENTIFIER_END.match(searched, pos).end()
                 item, spans_found = by_pattern[family]
                 if all(pos <= a and b <= end for a, b in spans_found):
                     item["description"] = said
                     del by_pattern[family]
                 continue
-            if family in seen_on_line:
+            if _taken(family, pos):
                 # Row 477: `ML_DSA_65 = "2.16.840.1.101.3.4.3.18"` -- the OID names the
                 # algorithm, so the name beside it is not all the line says (row 463's settle).
                 # An OID only: a library identifier is a name as the other is.
@@ -5342,8 +5422,7 @@ def scan_source_file(path: Path, rel_path: str,
                             and not _in_spans(pos, spans)):
                         held["evidence_kind"] = held.pop("_kind_if_used")
                 continue
-            seen_on_line.add(family)
-            findings.append({
+            _put({
                 "path": rel_path,
                 "line": line_no,
                 "algorithm": family,
@@ -5367,13 +5446,12 @@ def scan_source_file(path: Path, rel_path: str,
                 if "ECDH" in on_line and params and "key_size" not in on_line["ECDH"]:
                     on_line["ECDH"].update(params)
                 continue
-            if family in seen_on_line:
+            if _taken(family, pos):
                 held = on_line.get(family)
                 if (held is not None and params and "key_size" not in held
                         and "curve" not in held):
                     held.update(params)
                 continue
-            seen_on_line.add(family)
             item = {
                 "path": rel_path,
                 "line": line_no,
@@ -5386,7 +5464,7 @@ def scan_source_file(path: Path, rel_path: str,
                 "in_test_code": in_test_code(rel_path),
                 **params,
             }
-            findings.append(item)
+            _put(item)
             on_line[family] = item
         # Identifiers carrying a family (registry.identifiers): code only, strings blanked --
         # Go raw strings too, which span lines (help text, release 3d).
@@ -5469,6 +5547,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _pq_operations(findings, lines, rel_path)
     findings = _vrf_calls(findings, lines, rel_path)
     findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
+    findings = filecalls.calls(findings, lines, rel_path, ext, in_test_code)  # S4 (0.63.0)
     findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.digests(findings, lines, rel_path, ext, in_test_code)  # row 1056
     findings = rubypkey.calls(findings, lines, rel_path, ext, in_test_code)  # row 1018
@@ -5589,13 +5668,19 @@ def _pairing_curve_or_signature(findings: list[dict[str, Any]]) -> list[dict[str
 # file that includes sodium.h ("the only header that has to be included", Usage) and names no
 # post-quantum signature, they are libsodium's.
 _SODIUM_HEADER = re.compile(r"^\s*#\s*include\s*[<\"]sodium\.h[>\"]", re.MULTILINE)
+_OTHER_SIGN_API = re.compile(r"\b(?:OQS_|EVP_|MLDSA\d|mldsa_native|wc_)")
 _SODIUM_SIGN_CALL = re.compile(r"(?<![\w.>])crypto_sign(?:_keypair|_open)?\s*\(")
 
 
 def _sodium_signatures(findings: list[dict[str, Any]], lines: list[str],
                        rel_path: str) -> list[dict[str, Any]]:
     text = "\n".join(lines)
-    if not _SODIUM_HEADER.search(text) or any(f["algorithm"] in _SIG_SCHEMES for f in findings):
+    # S2 (0.63.0): a post-quantum name in a comment, or a call of another library, says nothing of
+    # these three; a post-quantum name in the code's own words still leaves them unsettled.
+    if not _SODIUM_HEADER.search(text) or any(
+            f["algorithm"] in _SIG_SCHEMES and f.get("evidence_kind") not in ("comment", "ban")
+            and "crypto_sign" not in f.get("excerpt", "") and not _OTHER_SIGN_API.search(f.get("excerpt", ""))
+            for f in findings):
         return findings
     have = {f["line"] for f in findings if f["algorithm"] == "Ed25519"}
     added = [{"path": rel_path, "line": n, "algorithm": "Ed25519",
@@ -5809,10 +5894,13 @@ def _pyspx_alias(findings: list[dict[str, Any]], lines: list[str]) -> None:
     if not any(f["algorithm"] == "SLH-DSA" for f in findings):
         return
     text = "\n".join(lines)
-    if not _PYSPX_IMPORT.search(text) or _FIPS205_WORD.search(text):
+    if not _PYSPX_IMPORT.search(text):
         return
+    # S2 (0.63.0): asked of the row's own line; a FIPS 205 word elsewhere in the file (a comment) is
+    # not what names this call.
     for f in findings:
-        if f["algorithm"] == "SLH-DSA":
+        if (f["algorithm"] == "SLH-DSA" and 0 < f["line"] <= len(lines)
+                and not _FIPS205_WORD.search(lines[f["line"] - 1])):
             f["algorithm"] = "SPHINCS+ round 3"
             f["description"] = PRE_STANDARD_SPHINCS
 
@@ -6439,7 +6527,7 @@ _KEY_SIZE_PROPERTY = re.compile(r"\b([A-Za-z_]\w*)\.KeySize\s*=\s*(\d{3,5})\s*;"
 
 def _dotnet_key_size_property(findings: list[dict[str, Any]], lines: list[str]) -> None:
     for index, line in enumerate(lines):
-        m = _KEY_SIZE_PROPERTY.search(line) if "KeySize" in line else None
+        m = _KEY_SIZE_PROPERTY.search(fold_sizes(line)) if "KeySize" in line else None
         if not m or int(m.group(2)) not in registry._SIZES:
             continue
         assigned = re.compile(rf"\b{re.escape(m.group(1))}\s*=(?!=)")
@@ -6470,7 +6558,7 @@ def size_constants(lines: list[str]) -> dict[str, int]:
     (a method's `int bits` parameter)."""
     found: dict[str, list[int]] = {}
     for line in lines:
-        m = _SIZE_CONSTANT.search(line) if ("=" in line or "define" in line) else None
+        m = _SIZE_CONSTANT.search(fold_sizes(line)) if ("=" in line or "define" in line) else None
         if m:
             name, value = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
             found.setdefault(name, []).append(int(value))
@@ -6557,7 +6645,7 @@ def _jca_initialised_later(findings: list[dict[str, Any]], lines: list[str]) -> 
             text = lines[i][m.end():] if i == start else lines[i]
             if i > start and again.search(text):
                 break
-            calls += [c.group(1) for c in call.finditer(text)]
+            calls += [c.group(1) for c in call.finditer(fold_sizes(text))]
         if len(calls) != 1:
             continue
         if constants is None:
@@ -6893,6 +6981,8 @@ _PY_KEYGEN_CALLS = (
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
     (r"\.generate_key(?=\s*\((?:[^)]*?)\bTYPE_DSA\b)", "DSA", "bits", 1, None, None,
      "pyOpenSSL PKey.generate_key", r"\bOpenSSL\b"),
+    (r"(?<![\w.])(?<!def )(?:rsa\.(?:key\.)?)?newkeys(?=\s*\()", "RSA", "nbits", 0, None, None, "python-rsa rsa.newkeys",
+     r"(?m)^[ \t]*(?:import[ \t]+rsa\b|from[ \t]+rsa[ \t]+import\b)"),
     (r"\bRSA\.gen_key", "RSA", "bits", 0, None, None, "M2Crypto RSA.gen_key", r"\bM2Crypto\b"),
     (r"\bDSA\.gen_params", "DSA", "bits", 0, None, None, "M2Crypto DSA.gen_params", r"\bM2Crypto\b"),
     (r"\bDH\.gen_params", "DH", "plen", 0, None, None, "M2Crypto DH.gen_params", r"\bM2Crypto\b"),
@@ -7380,7 +7470,7 @@ def _python_key_generation(findings: list[dict[str, Any]], lines: list[str],
     if not rel_path.endswith(".py"):
         return findings
     text = "\n".join(lines)
-    if not re.search(r"generate|gen_key|gen_params|derive_private_key", text):
+    if not re.search(r"generate|gen_key|gen_params|derive_private_key|newkeys", text):
         return findings
     # Names the file assigns, each with the one value every assignment gives it.
     assigned: dict[str, str | None] = {}
@@ -7435,7 +7525,7 @@ def _python_key_generation(findings: list[dict[str, Any]], lines: list[str],
                 continue
             size = curve = None
             if size_kw:
-                value = resolve(_py_argument(args, size_kw, size_pos))
+                value = fold_sizes(resolve(_py_argument(args, size_kw, size_pos)) or "")
                 if value and value.isdecimal() and len(value) < 10 and (int(value) in registry._SIZES
                                                   or family in ("EC", "ECDSA")):
                     size = int(value)
@@ -10632,8 +10722,11 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
             row["in_test_code"] = in_test_code(rel_path)
         source_findings.extend(rows)
         key_findings.extend(keys)
+    in_secrets, unopened = k8ssecret.scan(rel_path, raw)             # M7 (0.63.0)
+    material_problems.extend(unopened)
     if (b"-----BEGIN" not in raw and BASE64_PEM_MARK not in raw   # row 467: base64 of a PEM
             and b"0x30" not in raw):                                # row 717: a C byte array
+        key_findings.extend(in_secrets)
         return
     rows, keys, problems = embedded_material(rel_path, raw)
     for row in rows:
@@ -10645,6 +10738,7 @@ def _embedded_pem(path: Path, rel_path: str, raw: bytes, source_findings: list[d
             item.update(fields)
         if "key_algorithm" not in item and "key_unread" not in item:
             item["key_unread"] = KEY_BLOCK_NOT_WHOLE  # row 885: a body and no block to parse
+    key_findings.extend(in_secrets)
     material_problems.extend(problems)
 
 

@@ -1,0 +1,319 @@
+{
+ "about": "Library calls that a language's own spelling hides from the pattern table (filecalls.py and filecalls.rs read this one table): Perl's Digest::*, Crypt::OpenSSL::RSA and Crypt::PK::*, Swift's CryptoKit. Of a library: module = `use MODULE` makes an import row; from = the same without a row; functions = its functions, counted where the file imports them by name; calls = patterns of a call; class = its constructors, and methods the calls on what they return (receiver = the methods alone); needs = what the file must say; size = which argument of generate_key is the key's size, in units of so many bits. Names from the libraries' documentation: metacpan.org, developer.apple.com/documentation/cryptokit.",
+ "languages": [
+  {
+   "name": "Perl",
+   "suffixes": [
+    ".pl",
+    ".pm"
+   ],
+   "comment": "#",
+   "interpolates": "@{[",
+   "hint": [
+    "Digest",
+    "Crypt::"
+   ],
+   "libraries": [
+    {
+     "what": "Digest::MD5",
+     "family": "MD5",
+     "module": "Digest::MD5",
+     "functions": "md5|md5_hex|md5_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::MD5\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::MD5\\b(?!::)",
+      "(?<![\\w:$])Digest::MD5::(?:md5|md5_hex|md5_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::Perl::MD5",
+     "family": "MD5",
+     "module": "Digest::Perl::MD5",
+     "functions": "md5|md5_hex|md5_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::Perl::MD5\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::Perl::MD5\\b(?!::)",
+      "(?<![\\w:$])Digest::Perl::MD5::(?:md5|md5_hex|md5_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::MD5::File",
+     "family": "MD5",
+     "module": "Digest::MD5::File",
+     "functions": "file_md5|file_md5_hex|file_md5_base64|url_md5|url_md5_hex|url_md5_base64|dir_md5|dir_md5_hex|dir_md5_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::MD5::File\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::MD5::File\\b(?!::)",
+      "(?<![\\w:$])Digest::MD5::File::(?:file_md5|file_md5_hex|file_md5_base64|url_md5|url_md5_hex|url_md5_base64|dir_md5|dir_md5_hex|dir_md5_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::HMAC_MD5",
+     "family": "MD5",
+     "module": "Digest::HMAC_MD5",
+     "functions": "hmac_md5|hmac_md5_hex",
+     "calls": [
+      "(?<![\\w:$])Digest::HMAC_MD5\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::HMAC_MD5\\b(?!::)",
+      "(?<![\\w:$])Digest::HMAC_MD5::(?:hmac_md5|hmac_md5_hex)\\b"
+     ]
+    },
+    {
+     "what": "Digest::MD4",
+     "family": "MD4",
+     "module": "Digest::MD4",
+     "functions": "md4|md4_hex|md4_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::MD4\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::MD4\\b(?!::)",
+      "(?<![\\w:$])Digest::MD4::(?:md4|md4_hex|md4_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::MD2",
+     "family": "MD2",
+     "module": "Digest::MD2",
+     "functions": "md2|md2_hex|md2_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::MD2\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::MD2\\b(?!::)",
+      "(?<![\\w:$])Digest::MD2::(?:md2|md2_hex|md2_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::SHA1",
+     "family": "SHA1",
+     "module": "Digest::SHA1",
+     "functions": "sha1|sha1_hex|sha1_base64|sha1_transform",
+     "calls": [
+      "(?<![\\w:$])Digest::SHA1\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::SHA1\\b(?!::)",
+      "(?<![\\w:$])Digest::SHA1::(?:sha1|sha1_hex|sha1_base64|sha1_transform)\\b"
+     ]
+    },
+    {
+     "what": "Digest::HMAC_SHA1",
+     "family": "SHA1",
+     "module": "Digest::HMAC_SHA1",
+     "functions": "hmac_sha1|hmac_sha1_hex",
+     "calls": [
+      "(?<![\\w:$])Digest::HMAC_SHA1\\s*->\\s*new\\b",
+      "\\bnew\\s+Digest::HMAC_SHA1\\b(?!::)",
+      "(?<![\\w:$])Digest::HMAC_SHA1::(?:hmac_sha1|hmac_sha1_hex)\\b"
+     ]
+    },
+    {
+     "what": "Digest::SHA",
+     "family": "SHA1",
+     "from": "Digest::SHA",
+     "functions": "sha1|sha1_hex|sha1_base64|hmac_sha1|hmac_sha1_hex|hmac_sha1_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::SHA\\s*->\\s*new\\b\\s*(?:\\(\\s*[\"']?(?:(?i:sha)-?)?1[\"']?\\s*[,)]|\\(\\s*\\)|->|[;,)}]|$)",
+      "\\bnew\\s+Digest::SHA\\b(?!::)\\s*(?:\\(\\s*[\"']?(?:(?i:sha)-?)?1[\"']?\\s*[,)]|\\(\\s*\\)|->|[;,)}]|$)",
+      "(?<![\\w:$])Digest::SHA::(?:sha1|sha1_hex|sha1_base64|hmac_sha1|hmac_sha1_hex|hmac_sha1_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest::SHA::PurePerl",
+     "family": "SHA1",
+     "from": "Digest::SHA::PurePerl",
+     "functions": "sha1|sha1_hex|sha1_base64|hmac_sha1|hmac_sha1_hex|hmac_sha1_base64",
+     "calls": [
+      "(?<![\\w:$])Digest::SHA::PurePerl\\s*->\\s*new\\b\\s*(?:\\(\\s*[\"']?(?:(?i:sha)-?)?1[\"']?\\s*[,)]|\\(\\s*\\)|->|[;,)}]|$)",
+      "\\bnew\\s+Digest::SHA::PurePerl\\b(?!::)\\s*(?:\\(\\s*[\"']?(?:(?i:sha)-?)?1[\"']?\\s*[,)]|\\(\\s*\\)|->|[;,)}]|$)",
+      "(?<![\\w:$])Digest::SHA::PurePerl::(?:sha1|sha1_hex|sha1_base64|hmac_sha1|hmac_sha1_hex|hmac_sha1_base64)\\b"
+     ]
+    },
+    {
+     "what": "Digest",
+     "family": "MD5",
+     "calls": [
+      "(?<![\\w:$])Digest\\s*->\\s*new\\s*\\(\\s*[\\\"']?(?:HMAC[-_])?MD5[\\\"']?\\s*(?:[,)]|=>)",
+      "(?<![\\w:$])Digest\\s*->\\s*(?:HMAC_)?MD5\\b(?!\\s*=>)"
+     ]
+    },
+    {
+     "what": "Digest::file",
+     "family": "MD5",
+     "needs": "(?m)^[ \\t]*use[ \\t]+Digest::file\\b",
+     "calls": [
+      "(?<![\\w$>])(?:Digest::file::)?digest_file(?:_hex|_base64)?\\b[^;]*?,\\s*[\\\"']MD5[\\\"']"
+     ]
+    },
+    {
+     "what": "Digest",
+     "family": "MD4",
+     "calls": [
+      "(?<![\\w:$])Digest\\s*->\\s*new\\s*\\(\\s*[\\\"']?(?:HMAC[-_])?MD4[\\\"']?\\s*(?:[,)]|=>)",
+      "(?<![\\w:$])Digest\\s*->\\s*(?:HMAC_)?MD4\\b(?!\\s*=>)"
+     ]
+    },
+    {
+     "what": "Digest::file",
+     "family": "MD4",
+     "needs": "(?m)^[ \\t]*use[ \\t]+Digest::file\\b",
+     "calls": [
+      "(?<![\\w$>])(?:Digest::file::)?digest_file(?:_hex|_base64)?\\b[^;]*?,\\s*[\\\"']MD4[\\\"']"
+     ]
+    },
+    {
+     "what": "Digest",
+     "family": "MD2",
+     "calls": [
+      "(?<![\\w:$])Digest\\s*->\\s*new\\s*\\(\\s*[\\\"']?(?:HMAC[-_])?MD2[\\\"']?\\s*(?:[,)]|=>)",
+      "(?<![\\w:$])Digest\\s*->\\s*(?:HMAC_)?MD2\\b(?!\\s*=>)"
+     ]
+    },
+    {
+     "what": "Digest::file",
+     "family": "MD2",
+     "needs": "(?m)^[ \\t]*use[ \\t]+Digest::file\\b",
+     "calls": [
+      "(?<![\\w$>])(?:Digest::file::)?digest_file(?:_hex|_base64)?\\b[^;]*?,\\s*[\\\"']MD2[\\\"']"
+     ]
+    },
+    {
+     "what": "Digest",
+     "family": "SHA1",
+     "calls": [
+      "(?<![\\w:$])Digest\\s*->\\s*new\\s*\\(\\s*[\\\"']?(?:HMAC[-_])?SHA-?1[\\\"']?\\s*(?:[,)]|=>)",
+      "(?<![\\w:$])Digest\\s*->\\s*(?:HMAC_)?SHA-?1\\b(?!\\s*=>)",
+      "(?<![\\w:$])Digest\\s*->\\s*new\\s*\\(\\s*[\\\"']?SHA[\\\"']?\\s*(?:,|=>)\\s*1\\s*\\)",
+      "(?<![\\w:$])Digest\\s*->\\s*SHA\\s*\\(\\s*1\\s*\\)"
+     ]
+    },
+    {
+     "what": "Digest::file",
+     "family": "SHA1",
+     "needs": "(?m)^[ \\t]*use[ \\t]+Digest::file\\b",
+     "calls": [
+      "(?<![\\w$>])(?:Digest::file::)?digest_file(?:_hex|_base64)?\\b[^;]*?,\\s*[\\\"']SHA-?1[\\\"']"
+     ]
+    },
+    {
+     "what": "Crypt::OpenSSL::RSA",
+     "family": "RSA",
+     "module": "Crypt::OpenSSL::RSA",
+     "class": "Crypt::OpenSSL::RSA",
+     "methods": "generate_key|encrypt|decrypt|private_encrypt|public_decrypt|sign|verify",
+     "size": {
+      "arg": 0,
+      "unit": 1
+     }
+    },
+    {
+     "what": "Crypt::OpenSSL::RSA",
+     "family": "MD5",
+     "receiver": "Crypt::OpenSSL::RSA",
+     "methods": "use_md5_hash"
+    },
+    {
+     "what": "Crypt::OpenSSL::RSA",
+     "family": "SHA1",
+     "receiver": "Crypt::OpenSSL::RSA",
+     "methods": "use_sha1_hash"
+    },
+    {
+     "what": "Crypt::PK::RSA",
+     "family": "RSA",
+     "module": "Crypt::PK::RSA",
+     "class": "Crypt::PK::RSA",
+     "methods": "generate_key|encrypt|decrypt|sign_message|verify_message|sign_hash|verify_hash",
+     "size": {
+      "arg": 0,
+      "unit": 8,
+      "default": 2048
+     }
+    },
+    {
+     "what": "Crypt::PK::DSA",
+     "family": "DSA",
+     "module": "Crypt::PK::DSA",
+     "class": "Crypt::PK::DSA",
+     "methods": "generate_key|encrypt|decrypt|sign_message|verify_message|sign_hash|verify_hash",
+     "size": {
+      "arg": 1,
+      "unit": 8
+     }
+    },
+    {
+     "what": "Crypt::PK::DH",
+     "family": "DH",
+     "module": "Crypt::PK::DH",
+     "class": "Crypt::PK::DH",
+     "methods": "generate_key|shared_secret",
+     "size": {
+      "arg": 0,
+      "unit": 8
+     }
+    },
+    {
+     "what": "Crypt::PK::ECC",
+     "family": "EC",
+     "module": "Crypt::PK::ECC",
+     "class": "Crypt::PK::ECC",
+     "methods": "generate_key|encrypt|decrypt|shared_secret|sign_message_rfc7518|verify_message_rfc7518|sign_hash_eth|verify_hash_eth|sign_hash_rfc7518|verify_hash_rfc7518|recovery_pub|recovery_pub_eth|recovery_pub_rfc7518|sign_message|verify_message|sign_hash|verify_hash"
+    },
+    {
+     "what": "Crypt::PK::Ed25519",
+     "family": "Ed25519",
+     "module": "Crypt::PK::Ed25519",
+     "class": "Crypt::PK::Ed25519",
+     "methods": "generate_key|sign_message|verify_message|sign_message_ctx|verify_message_ctx|sign_message_ph|verify_message_ph"
+    },
+    {
+     "what": "Crypt::PK::Ed448",
+     "family": "Ed448",
+     "module": "Crypt::PK::Ed448",
+     "class": "Crypt::PK::Ed448",
+     "methods": "generate_key|sign_message|verify_message|sign_message_ctx|verify_message_ctx|sign_message_ph|verify_message_ph"
+    },
+    {
+     "what": "Crypt::PK::X25519",
+     "family": "X25519",
+     "module": "Crypt::PK::X25519",
+     "class": "Crypt::PK::X25519",
+     "methods": "generate_key|shared_secret"
+    },
+    {
+     "what": "Crypt::PK::X448",
+     "family": "X448",
+     "module": "Crypt::PK::X448",
+     "class": "Crypt::PK::X448",
+     "methods": "generate_key|shared_secret"
+    }
+   ]
+  },
+  {
+   "name": "Swift",
+   "suffixes": [
+    ".swift"
+   ],
+   "comment": "//",
+   "interpolates": "\\(",
+   "hint": [
+    "Insecure"
+   ],
+   "libraries": [
+    {
+     "what": "CryptoKit's Insecure.MD5",
+     "family": "MD5",
+     "needs": "(?m)^[ \\t]*(?:@\\w+(?:\\([^)\\n]*\\))?[ \\t]+)*(?:(?:public|internal|private|fileprivate|package)[ \\t]+)?import[ \\t]+(?:struct[ \\t]+|enum[ \\t]+|protocol[ \\t]+)?(?:CryptoKit|Crypto)\\b",
+     "calls": [
+      "(?<![\\w.])(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?Insecure\\s*\\.\\s*MD5\\s*(?:\\.\\s*(?:hash|init)\\s*)?\\(",
+      "(?<![\\w.])(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?H(?:MAC|KDF)\\s*<\\s*(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?Insecure\\s*\\.\\s*MD5\\s*>\\s*(?:\\.\\s*\\w+\\s*)?\\("
+     ]
+    },
+    {
+     "what": "CryptoKit's Insecure.SHA1",
+     "family": "SHA1",
+     "needs": "(?m)^[ \\t]*(?:@\\w+(?:\\([^)\\n]*\\))?[ \\t]+)*(?:(?:public|internal|private|fileprivate|package)[ \\t]+)?import[ \\t]+(?:struct[ \\t]+|enum[ \\t]+|protocol[ \\t]+)?(?:CryptoKit|Crypto)\\b",
+     "calls": [
+      "(?<![\\w.])(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?Insecure\\s*\\.\\s*SHA1\\s*(?:\\.\\s*(?:hash|init)\\s*)?\\(",
+      "(?<![\\w.])(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?H(?:MAC|KDF)\\s*<\\s*(?:(?:CryptoKit|Crypto)\\s*\\.\\s*)?Insecure\\s*\\.\\s*SHA1\\s*>\\s*(?:\\.\\s*\\w+\\s*)?\\("
+     ]
+    }
+   ]
+  }
+ ]
+}

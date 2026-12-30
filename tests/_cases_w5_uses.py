@@ -42,7 +42,7 @@ STEP2 = {
     "dalek_another_type": _one("a.rs", (ED % "let k = SigningKey::generate(&mut rng)").replace("ed25519_dalek", "mycrate"), 4, "Ed25519", O),
     "p256_random": _one("a.rs", P256 % ("ecdsa::{signature::Signer, Signature, SigningKey}", "let k = SigningKey::random(&mut rng)"), 4, "ECDSA", U),
     "p256_nested": _one("a.rs", P256 % ("{ecdsa::{SigningKey as Key}, ecdh}", "let k = Key::random(&mut rng)"), 4, "ECDSA", U),
-    "p256_nested_other": _one("a.rs", P256 % ("{elliptic_curve::{SigningKey as Key}, ecdh}", "let k = Key::random(&mut rng)"), 4, "ECDSA", O),
+    "p256_nested_other": _one("a.rs", P256 % ("{elliptic_curve::{SigningKey as Key}, ecdh}", "let k = Key::random(&mut rng)"), 4, "ECDSA", U),
     "p256_ecdh": _one("a.rs", P256 % ("ecdh::EphemeralSecret", "let k = EphemeralSecret::random(&mut rng)"), 4, "ECDH", U),
     "x25519_random": _one("a.rs", X255 % "EphemeralSecret::random_from_rng(OsRng)", 4, "X25519", U),
     "x25519_agree": _one("a.rs", X255 % "EphemeralSecret::random_from_rng(OsRng)", 5, "X25519", U),

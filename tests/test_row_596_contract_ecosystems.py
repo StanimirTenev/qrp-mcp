@@ -81,9 +81,9 @@ def test_the_contract_ecosystems_are_in_the_catalogue(tmp_path, name):
     assert entry["closed_scope"]["sign"], entry
 
 
-def test_swift_has_no_catalogue_entry_and_says_so(tmp_path):
+def test_swift_is_closed_for_its_hashes_only_and_says_so(tmp_path):
     entry = _eco(scan_directory(_write(tmp_path)), "Swift")
-    assert entry["status"] == "not_closed" and entry["closed_operations"] == []
+    assert entry["status"] == "partially_closed" and entry["closed_operations"] == ["symhash"]  # S4, 0.63.0
     assert entry["may_miss"].startswith("here we may miss")
 
 

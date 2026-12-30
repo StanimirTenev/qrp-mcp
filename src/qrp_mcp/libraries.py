@@ -48,7 +48,10 @@ _PAGES = (
     ("nodejs.org/", "Node.js"),
     ("developer.mozilla.org/", "Web Crypto (MDN)"),
     ("developer.android.com/", "Android"),
+    ("developer.apple.com/documentation/cryptokit", "Apple CryptoKit"),
     ("developer.apple.com/", "Apple codesign"),
+    ("stuvel.eu/python-rsa-doc", "python-rsa"),
+    ("kubernetes.io/", "Kubernetes"),
     ("docs.spring.io/", "Spring"),
     ("docs.docker.com/", "Docker Compose"),
     ("eth-account.readthedocs.io/", "eth-account"),
@@ -111,6 +114,8 @@ def of_source(url: str) -> tuple[str, str, str]:
         return "library", "/".join(package.split("/")[:3]), version.split("/")[0] or NOT_STATED
     if host == "docs.rs":
         return "library", parts[0], (parts[1] if len(parts) > 1 else NOT_STATED)
+    if host == "metacpan.org" and len(parts) > 1:      # a Perl module's page: metacpan.org/pod/Digest::MD5
+        return "library", parts[1], NOT_STATED
     if host.endswith("javadoc.io") and len(parts) > 3:
         return "library", f"{parts[1]}:{parts[2]}", parts[3]
     for start, name in _PAGES:

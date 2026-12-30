@@ -1,0 +1,1910 @@
+# Operation `symhash`: a hash, MAC or cipher in use, in the languages and commands added with 0.63.0
+# (finding S4): Perl's Digest::* (metacpan.org), Swift's CryptoKit (developer.apple.com) and `openssl enc`
+# (docs.openssl.org). Pages read 29.12.2026. `expect`: the family on its line, as a use. Variants change
+# the import, the file and what stands around the call.
+
+operation = "symhash"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Perl"
+scope = "Digest::MD5, Digest::Perl::MD5, Digest::MD5::File, Digest::MD4, Digest::MD2, Digest::SHA1, SHA-1 of Digest::SHA and Digest::SHA::PurePerl, Digest::HMAC_MD5, Digest::HMAC_SHA1: every function of the page, imported by name or called by its full name, and the constructor; Digest->new, Digest->MD5, Digest->HMAC_MD5, Digest::file; the hash a Crypt::OpenSSL::RSA key signs with. SHA-2 is a place of the symmetric section, no finding. Not covered: Digest::RIPEMD160 (its page was not read), Digest::Whirlpool, Digest::Tiger, Digest::BLAKE2 (not families of this scanner), CryptX's Crypt::Digest and Crypt::Mac, a method of an object that came from another file."
+
+[[ecosystems.spellings]]
+id = "digest-md5-md5"
+spelling = "Digest::MD5 md5"
+source = "https://metacpan.org/pod/Digest::MD5"
+quote = "my $digest = md5($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5 qw(md5);
+my $d = md5($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::md5($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-md5-hex"
+spelling = "Digest::MD5 md5_hex"
+source = "https://metacpan.org/pod/Digest::MD5"
+quote = "my $digest = md5_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5 qw(md5_hex);
+my $d = md5_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::md5_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-md5-base64"
+spelling = "Digest::MD5 md5_base64"
+source = "https://metacpan.org/pod/Digest::MD5"
+quote = "my $digest = md5_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5 qw(md5_base64);
+my $d = md5_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::md5_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-new"
+spelling = "Digest::MD5->new"
+source = "https://metacpan.org/pod/Digest::MD5"
+quote = "my $ctx = Digest::MD5->new;"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5;
+my $ctx = Digest::MD5->new;
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5;
+sub sum { return Digest::MD5->new->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-perl-md5-md5"
+spelling = "Digest::Perl::MD5 md5"
+source = "https://metacpan.org/pod/Digest::Perl::MD5"
+quote = "$hash = md5 $data;"
+file = "sum.pl"
+snippet = '''
+use Digest::Perl::MD5 qw(md5);
+my $d = md5($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::Perl::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::Perl::MD5::md5($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-perl-md5-md5-hex"
+spelling = "Digest::Perl::MD5 md5_hex"
+source = "https://metacpan.org/pod/Digest::Perl::MD5"
+quote = "$hash = md5_hex $data;"
+file = "sum.pl"
+snippet = '''
+use Digest::Perl::MD5 qw(md5_hex);
+my $d = md5_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::Perl::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::Perl::MD5::md5_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-perl-md5-md5-base64"
+spelling = "Digest::Perl::MD5 md5_base64"
+source = "https://metacpan.org/pod/Digest::Perl::MD5"
+quote = "$hash = md5_base64 $data;"
+file = "sum.pl"
+snippet = '''
+use Digest::Perl::MD5 qw(md5_base64);
+my $d = md5_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::Perl::MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::Perl::MD5::md5_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-file-md5"
+spelling = "Digest::MD5::File file_md5"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "file_md5($file);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(file_md5);
+my $d = file_md5($file);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::file_md5($file); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-file-md5-hex"
+spelling = "Digest::MD5::File file_md5_hex"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "file_md5_hex($file);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(file_md5_hex);
+my $d = file_md5_hex($file);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::file_md5_hex($file); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-file-md5-base64"
+spelling = "Digest::MD5::File file_md5_base64"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "file_md5_base64($file);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(file_md5_base64);
+my $d = file_md5_base64($file);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::file_md5_base64($file); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-url-md5"
+spelling = "Digest::MD5::File url_md5"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "url_md5($url);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(url_md5);
+my $d = url_md5($url);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::url_md5($url); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-url-md5-hex"
+spelling = "Digest::MD5::File url_md5_hex"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "url_md5_hex($url);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(url_md5_hex);
+my $d = url_md5_hex($url);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::url_md5_hex($url); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-url-md5-base64"
+spelling = "Digest::MD5::File url_md5_base64"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "url_md5_base64($url);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(url_md5_base64);
+my $d = url_md5_base64($url);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::url_md5_base64($url); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-dir-md5"
+spelling = "Digest::MD5::File dir_md5"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "dir_md5($dir);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(dir_md5);
+my $d = dir_md5($dir);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::dir_md5($dir); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-dir-md5-hex"
+spelling = "Digest::MD5::File dir_md5_hex"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "dir_md5_hex($dir);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(dir_md5_hex);
+my $d = dir_md5_hex($dir);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::dir_md5_hex($dir); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md5-file-dir-md5-base64"
+spelling = "Digest::MD5::File dir_md5_base64"
+source = "https://metacpan.org/pod/Digest::MD5::File"
+quote = "dir_md5_base64($dir);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD5::File qw(dir_md5_base64);
+my $d = dir_md5_base64($dir);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD5::File;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD5::File::dir_md5_base64($dir); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_md5-hmac-md5"
+spelling = "Digest::HMAC_MD5 hmac_md5"
+source = "https://metacpan.org/pod/Digest::HMAC_MD5"
+quote = "hmac_md5($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_MD5 qw(hmac_md5);
+my $d = hmac_md5($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::HMAC_MD5::hmac_md5($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_md5-hmac-md5-hex"
+spelling = "Digest::HMAC_MD5 hmac_md5_hex"
+source = "https://metacpan.org/pod/Digest::HMAC_MD5"
+quote = "hmac_md5_hex($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_MD5 qw(hmac_md5_hex);
+my $d = hmac_md5_hex($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_MD5;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::HMAC_MD5::hmac_md5_hex($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_md5-new"
+spelling = "Digest::HMAC_MD5->new($key)"
+source = "https://metacpan.org/pod/Digest::HMAC_MD5"
+quote = "$hmac = Digest::HMAC_MD5->new($key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_MD5;
+my $ctx = Digest::HMAC_MD5->new($key);
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_MD5;
+sub sum { return Digest::HMAC_MD5->new($key)->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_sha1-hmac-sha1"
+spelling = "Digest::HMAC_SHA1 hmac_sha1"
+source = "https://metacpan.org/pod/Digest::HMAC_SHA1"
+quote = "hmac_sha1($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_SHA1 qw(hmac_sha1);
+my $d = hmac_sha1($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::HMAC_SHA1::hmac_sha1($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_sha1-hmac-sha1-hex"
+spelling = "Digest::HMAC_SHA1 hmac_sha1_hex"
+source = "https://metacpan.org/pod/Digest::HMAC_SHA1"
+quote = "hmac_sha1_hex($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_SHA1 qw(hmac_sha1_hex);
+my $d = hmac_sha1_hex($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::HMAC_SHA1::hmac_sha1_hex($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac_sha1-new"
+spelling = "Digest::HMAC_SHA1->new($key)"
+source = "https://metacpan.org/pod/Digest::HMAC_SHA1"
+quote = "$hmac = Digest::HMAC_SHA1->new($key);"
+file = "sum.pl"
+snippet = '''
+use Digest::HMAC_SHA1;
+my $ctx = Digest::HMAC_SHA1->new($key);
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::HMAC_SHA1;
+sub sum { return Digest::HMAC_SHA1->new($key)->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md4-md4"
+spelling = "Digest::MD4 md4"
+source = "https://metacpan.org/pod/Digest::MD4"
+quote = "$digest = md4($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD4 qw(md4);
+my $d = md4($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD4;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD4::md4($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md4-md4-hex"
+spelling = "Digest::MD4 md4_hex"
+source = "https://metacpan.org/pod/Digest::MD4"
+quote = "$digest = md4_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD4 qw(md4_hex);
+my $d = md4_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD4;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD4::md4_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md4-md4-base64"
+spelling = "Digest::MD4 md4_base64"
+source = "https://metacpan.org/pod/Digest::MD4"
+quote = "$digest = md4_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD4 qw(md4_base64);
+my $d = md4_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD4;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD4::md4_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md4-new"
+spelling = "Digest::MD4->new"
+source = "https://metacpan.org/pod/Digest::MD4"
+quote = "= Digest::MD4->new;"
+file = "sum.pl"
+snippet = '''
+use Digest::MD4;
+my $ctx = Digest::MD4->new;
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD4;
+sub sum { return Digest::MD4->new->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md2-md2"
+spelling = "Digest::MD2 md2"
+source = "https://metacpan.org/pod/Digest::MD2"
+quote = "$digest = md2($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD2 qw(md2);
+my $d = md2($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD2;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD2::md2($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md2-md2-hex"
+spelling = "Digest::MD2 md2_hex"
+source = "https://metacpan.org/pod/Digest::MD2"
+quote = "$digest = md2_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD2 qw(md2_hex);
+my $d = md2_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD2;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD2::md2_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md2-md2-base64"
+spelling = "Digest::MD2 md2_base64"
+source = "https://metacpan.org/pod/Digest::MD2"
+quote = "$digest = md2_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::MD2 qw(md2_base64);
+my $d = md2_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD2;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::MD2::md2_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-md2-new"
+spelling = "Digest::MD2->new"
+source = "https://metacpan.org/pod/Digest::MD2"
+quote = "= Digest::MD2->new;"
+file = "sum.pl"
+snippet = '''
+use Digest::MD2;
+my $ctx = Digest::MD2->new;
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::MD2;
+sub sum { return Digest::MD2->new->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "MD2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha1-sha1"
+spelling = "Digest::SHA1 sha1"
+source = "https://metacpan.org/pod/Digest::SHA1"
+quote = "$digest = sha1($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA1 qw(sha1);
+my $d = sha1($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA1::sha1($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha1-sha1-hex"
+spelling = "Digest::SHA1 sha1_hex"
+source = "https://metacpan.org/pod/Digest::SHA1"
+quote = "$digest = sha1_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA1 qw(sha1_hex);
+my $d = sha1_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA1::sha1_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha1-sha1-base64"
+spelling = "Digest::SHA1 sha1_base64"
+source = "https://metacpan.org/pod/Digest::SHA1"
+quote = "$digest = sha1_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA1 qw(sha1_base64);
+my $d = sha1_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA1::sha1_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha1-sha1-transform"
+spelling = "Digest::SHA1 sha1_transform"
+source = "https://metacpan.org/pod/Digest::SHA1"
+quote = "$digest = sha1_transform($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA1 qw(sha1_transform);
+my $d = sha1_transform($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA1;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA1::sha1_transform($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha1-new"
+spelling = "Digest::SHA1->new"
+source = "https://metacpan.org/pod/Digest::SHA1"
+quote = "= Digest::SHA1->new;"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA1;
+my $ctx = Digest::SHA1->new;
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA1;
+sub sum { return Digest::SHA1->new->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-sha1"
+spelling = "Digest::SHA sha1"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "$digest = sha1($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(sha1);
+my $d = sha1($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::sha1($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-sha1-hex"
+spelling = "Digest::SHA sha1_hex"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "$digest = sha1_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(sha1_hex);
+my $d = sha1_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::sha1_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-sha1-base64"
+spelling = "Digest::SHA sha1_base64"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "$digest = sha1_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(sha1_base64);
+my $d = sha1_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::sha1_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-hmac-sha1"
+spelling = "Digest::SHA hmac_sha1"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "hmac_sha1($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(hmac_sha1);
+my $d = hmac_sha1($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::hmac_sha1($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-hmac-sha1-hex"
+spelling = "Digest::SHA hmac_sha1_hex"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "hmac_sha1_hex"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(hmac_sha1_hex);
+my $d = hmac_sha1_hex($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::hmac_sha1_hex($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-hmac-sha1-base64"
+spelling = "Digest::SHA hmac_sha1_base64"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "hmac_sha1_base64($data, $key"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA qw(hmac_sha1_base64);
+my $d = hmac_sha1_base64($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::hmac_sha1_base64($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-new"
+spelling = "Digest::SHA->new(1)"
+source = "https://metacpan.org/pod/Digest::SHA"
+quote = "$sha = Digest::SHA->new($alg);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA;
+my $ctx = Digest::SHA->new(1);
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA;
+sub sum { return Digest::SHA->new(1)->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-sha1"
+spelling = "Digest::SHA::PurePerl sha1"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "$digest = sha1($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(sha1);
+my $d = sha1($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::sha1($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-sha1-hex"
+spelling = "Digest::SHA::PurePerl sha1_hex"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "$digest = sha1_hex($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(sha1_hex);
+my $d = sha1_hex($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::sha1_hex($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-sha1-base64"
+spelling = "Digest::SHA::PurePerl sha1_base64"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "$digest = sha1_base64($data);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(sha1_base64);
+my $d = sha1_base64($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::sha1_base64($data); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-hmac-sha1"
+spelling = "Digest::SHA::PurePerl hmac_sha1"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "hmac_sha1($data, $key);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(hmac_sha1);
+my $d = hmac_sha1($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::hmac_sha1($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-hmac-sha1-hex"
+spelling = "Digest::SHA::PurePerl hmac_sha1_hex"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "hmac_sha1_hex"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(hmac_sha1_hex);
+my $d = hmac_sha1_hex($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::hmac_sha1_hex($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-hmac-sha1-base64"
+spelling = "Digest::SHA::PurePerl hmac_sha1_base64"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "hmac_sha1_base64($data, $key"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl qw(hmac_sha1_base64);
+my $d = hmac_sha1_base64($data, $key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { my ($data, $key, $file, $url, $dir) = @_; return Digest::SHA::PurePerl::hmac_sha1_base64($data, $key); }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-sha-pureperl-new"
+spelling = "Digest::SHA::PurePerl->new(1)"
+source = "https://metacpan.org/pod/Digest::SHA::PurePerl"
+quote = "$sha = Digest::SHA::PurePerl->new($alg);"
+file = "sum.pl"
+snippet = '''
+use Digest::SHA::PurePerl;
+my $ctx = Digest::SHA::PurePerl->new(1);
+$ctx->add($data);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Sum.pm"
+snippet = '''
+use Digest::SHA::PurePerl;
+sub sum { return Digest::SHA::PurePerl->new(1)->add($_[0])->hexdigest; }
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Sum.pm", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-new-md5"
+spelling = "Digest->new(\"MD5\")"
+source = "https://metacpan.org/pod/Digest"
+quote = "$md5 = Digest->new(\"MD5\");"
+file = "sum.pl"
+snippet = '''
+use Digest;
+my $md5 = Digest->new("MD5");
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Digest;
+my $md5 = Digest->MD5;
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-new-sha1"
+spelling = "Digest->new(\"SHA-1\")"
+source = "https://metacpan.org/pod/Digest"
+quote = "$sha1 = Digest->new(\"SHA-1\");"
+file = "sum.pl"
+snippet = '''
+use Digest;
+my $sha1 = Digest->new("SHA-1");
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Digest;
+my $sha1 = Digest->new('SHA-1')->add($x);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-hmac-md5"
+spelling = "Digest->HMAC_MD5($key)"
+source = "https://metacpan.org/pod/Digest"
+quote = "$hmac = Digest->HMAC_MD5($key);"
+file = "sum.pl"
+snippet = '''
+use Digest;
+my $hmac = Digest->HMAC_MD5($key);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-file-digest-file"
+spelling = "digest_file($file, \"MD5\")"
+source = "https://metacpan.org/pod/Digest::file"
+quote = "digest_file("
+file = "sum.pl"
+snippet = '''
+use Digest::file qw(digest_file);
+print digest_file($file, "MD5"), "\n";
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Digest::file qw(digest_file);
+my $d = digest_file($file, 'SHA-1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-file-digest-file-hex"
+spelling = "digest_file_hex($file, \"MD5\")"
+source = "https://metacpan.org/pod/Digest::file"
+quote = "digest_file_hex("
+file = "sum.pl"
+snippet = '''
+use Digest::file qw(digest_file_hex);
+print digest_file_hex($file, "MD5"), "\n";
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Digest::file qw(digest_file_hex);
+my $d = digest_file_hex($file, 'SHA-1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "digest-file-digest-file-base64"
+spelling = "digest_file_base64($file, \"MD5\")"
+source = "https://metacpan.org/pod/Digest::file"
+quote = "digest_file_base64("
+file = "sum.pl"
+snippet = '''
+use Digest::file qw(digest_file_base64);
+print digest_file_base64($file, "MD5"), "\n";
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Digest::file qw(digest_file_base64);
+my $d = digest_file_base64($file, 'SHA-1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sum.pl", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "crypt-openssl-rsa-use-md5-hash"
+spelling = "$rsa->use_md5_hash"
+source = "https://metacpan.org/pod/Crypt::OpenSSL::RSA"
+quote = "Use the RFC 1321 MD5 hashing algorithm by Ron Rivest when signing and verifying messages."
+file = "sign.pl"
+snippet = '''
+use Crypt::OpenSSL::RSA;
+my $rsa = Crypt::OpenSSL::RSA->new_private_key($pem);
+$rsa->use_md5_hash();
+my $sig = $rsa->sign($text);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sign.pl", line = 3, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "crypt-openssl-rsa-use-sha1-hash"
+spelling = "$rsa->use_sha1_hash"
+source = "https://metacpan.org/pod/Crypt::OpenSSL::RSA"
+quote = "Use the RFC 3174 Secure Hashing Algorithm (FIPS 180-1) when signing and verifying messages."
+file = "sign.pl"
+snippet = '''
+use Crypt::OpenSSL::RSA;
+my $rsa = Crypt::OpenSSL::RSA->new_private_key($pem);
+$rsa->use_sha1_hash();
+my $sig = $rsa->sign($text);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "sign.pl", line = 3, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems]]
+ecosystem = "Swift"
+scope = "CryptoKit (and swift-crypto's Crypto, the same API) Insecure.MD5 and Insecure.SHA1: hash(data:), the initialiser, inside HMAC<> and HKDF<>, with the module's name before them. SHA256, SHA384, SHA512, SHA3_*, HMAC and HKDF over them are places of the symmetric section, no finding (tests/_cases_symuse.py). Read only where the file imports the module. Not covered: CommonCrypto from Swift (CC_MD5), CryptoSwift."
+
+[[ecosystems.spellings]]
+id = "insecure-md5-hash"
+spelling = "Insecure.MD5.hash(data:)"
+source = "https://developer.apple.com/documentation/cryptokit/insecure/md5"
+quote = "An implementation of MD5 hashing."
+file = "Hash.swift"
+snippet = '''
+import CryptoKit
+let d = Insecure.MD5.hash(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import Crypto
+func sum(_ x: Data) -> String {
+    return Insecure.MD5.hash(data: x).map { String(format: "%02x", $0) }.joined()
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 3, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import CryptoKit
+let d = CryptoKit.Insecure.MD5.hash(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "insecure-md5-init"
+spelling = "Insecure.MD5()"
+source = "https://developer.apple.com/documentation/cryptokit/insecure/md5"
+quote = "An implementation of MD5 hashing."
+file = "Hash.swift"
+snippet = '''
+import CryptoKit
+var h = Insecure.MD5()
+h.update(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "hmac-insecure-md5"
+spelling = "HMAC<Insecure.MD5>.authenticationCode(for:using:)"
+source = "https://developer.apple.com/documentation/cryptokit/hmac"
+quote = "A hash-based message authentication algorithm."
+file = "Mac.swift"
+snippet = '''
+import CryptoKit
+let m = HMAC<Insecure.MD5>.authenticationCode(for: data, using: key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Mac.swift", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import CryptoKit
+var m = HMAC<Insecure.MD5>(key: key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Mac.swift", line = 2, algorithm = "MD5", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "insecure-sha1-hash"
+spelling = "Insecure.SHA1.hash(data:)"
+source = "https://developer.apple.com/documentation/cryptokit/insecure/sha1"
+quote = "An implementation of SHA1 hashing."
+file = "Hash.swift"
+snippet = '''
+import CryptoKit
+let d = Insecure.SHA1.hash(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import Crypto
+func sum(_ x: Data) -> String {
+    return Insecure.SHA1.hash(data: x).map { String(format: "%02x", $0) }.joined()
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 3, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import CryptoKit
+let d = CryptoKit.Insecure.SHA1.hash(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "insecure-sha1-init"
+spelling = "Insecure.SHA1()"
+source = "https://developer.apple.com/documentation/cryptokit/insecure/sha1"
+quote = "An implementation of SHA1 hashing."
+file = "Hash.swift"
+snippet = '''
+import CryptoKit
+var h = Insecure.SHA1()
+h.update(data: data)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Hash.swift", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "hmac-insecure-sha1"
+spelling = "HMAC<Insecure.SHA1>.authenticationCode(for:using:)"
+source = "https://developer.apple.com/documentation/cryptokit/hmac"
+quote = "A hash-based message authentication algorithm."
+file = "Mac.swift"
+snippet = '''
+import CryptoKit
+let m = HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Mac.swift", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import CryptoKit
+var m = HMAC<Insecure.SHA1>(key: key)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Mac.swift", line = 2, algorithm = "SHA1", use = "use"}}]}
+
+[[ecosystems]]
+ecosystem = "CI"
+scope = "openssl enc -CIPHER and openssl CIPHER in a shell line, for every DES, triple DES, RC2, RC4 and AES-ECB name of openssl-enc(1), SUPPORTED CIPHERS. Not covered: Blowfish, CAST5, DESX, IDEA, RC5, SEED (not families of this scanner), a cipher held in a variable, AES in other modes (no finding)."
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-cbc"
+spelling = "openssl enc -des-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-cbc DES in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des"
+spelling = "openssl enc -des"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des Alias for des-cbc"
+file = "backup.sh"
+snippet = '''
+openssl enc -des -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-cfb"
+spelling = "openssl enc -des-cfb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-cfb DES in CFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-cfb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-cfb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-cfb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ofb"
+spelling = "openssl enc -des-ofb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ofb DES in OFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ofb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ofb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ofb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ecb"
+spelling = "openssl enc -des-ecb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ecb DES in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ecb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ecb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ecb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede-cbc"
+spelling = "openssl enc -des-ede-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede-cbc Two key triple DES EDE in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede"
+spelling = "openssl enc -des-ede"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede Two key triple DES EDE in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede-cfb"
+spelling = "openssl enc -des-ede-cfb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede-cfb Two key triple DES EDE in CFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede-cfb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede-cfb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede-cfb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede-ofb"
+spelling = "openssl enc -des-ede-ofb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede-ofb Two key triple DES EDE in OFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede-ofb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede-ofb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede-ofb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede3-cbc"
+spelling = "openssl enc -des-ede3-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede3-cbc Three key triple DES EDE in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede3-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede3-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede3-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede3"
+spelling = "openssl enc -des-ede3"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede3 Three key triple DES EDE in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede3 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede3 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede3 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des3"
+spelling = "openssl enc -des3"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des3 Alias for des-ede3-cbc"
+file = "backup.sh"
+snippet = '''
+openssl enc -des3 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des3 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des3 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede3-cfb"
+spelling = "openssl enc -des-ede3-cfb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede3-cfb Three key triple DES EDE CFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede3-cfb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede3-cfb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede3-cfb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-des-ede3-ofb"
+spelling = "openssl enc -des-ede3-ofb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "des-ede3-ofb Three key triple DES EDE in OFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -des-ede3-ofb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -des-ede3-ofb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl des-ede3-ofb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "3DES", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-cbc"
+spelling = "openssl enc -rc2-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-cbc 128 bit RC2 in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2"
+spelling = "openssl enc -rc2"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2 Alias for rc2-cbc"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-cfb"
+spelling = "openssl enc -rc2-cfb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-cfb 128 bit RC2 in CFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-cfb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-cfb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-cfb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-ecb"
+spelling = "openssl enc -rc2-ecb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-ecb 128 bit RC2 in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-ecb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-ecb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-ecb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-ofb"
+spelling = "openssl enc -rc2-ofb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-ofb 128 bit RC2 in OFB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-ofb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-ofb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-ofb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-64-cbc"
+spelling = "openssl enc -rc2-64-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-64-cbc 64 bit RC2 in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-64-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-64-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-64-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc2-40-cbc"
+spelling = "openssl enc -rc2-40-cbc"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc2-40-cbc 40 bit RC2 in CBC mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc2-40-cbc -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc2-40-cbc -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc2-40-cbc -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC2", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc4"
+spelling = "openssl enc -rc4"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc4 128 bit RC4"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc4 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc4 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc4 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc4-64"
+spelling = "openssl enc -rc4-64"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc4-64 64 bit RC4"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc4-64 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc4-64 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc4-64 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-rc4-40"
+spelling = "openssl enc -rc4-40"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "rc4-40 40 bit RC4"
+file = "backup.sh"
+snippet = '''
+openssl enc -rc4-40 -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -rc4-40 -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl rc4-40 -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "RC4", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-aes-128-ecb"
+spelling = "openssl enc -aes-128-ecb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "aes-[128|192|256]-ecb 128/192/256 bit AES in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -aes-128-ecb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -aes-128-ecb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl aes-128-ecb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-aes-192-ecb"
+spelling = "openssl enc -aes-192-ecb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "aes-[128|192|256]-ecb 128/192/256 bit AES in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -aes-192-ecb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -aes-192-ecb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl aes-192-ecb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "openssl-enc-aes-256-ecb"
+spelling = "openssl enc -aes-256-ecb"
+source = "https://docs.openssl.org/3.5/man1/openssl-enc/"
+quote = "aes-[128|192|256]-ecb 128/192/256 bit AES in ECB mode"
+file = "backup.sh"
+snippet = '''
+openssl enc -aes-256-ecb -salt -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "restore.sh"
+snippet = '''
+openssl enc -d -a -aes-256-ecb -in a.enc | tar x
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "restore.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+openssl aes-256-ecb -in a.tar -out a.enc
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "backup.sh", line = 1, algorithm = "AES-ECB", use = "use"}}]}

@@ -28,7 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
-from . import pathname, symuse
+from . import filecalls, pathname, symuse
 from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
                        _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
@@ -321,7 +321,7 @@ _LABEL_CODE = frozenset(_TOKENS_OF) - {".json"} | _C_LIKE
 _CPP = _C | {".cxx"}
 
 # Words of a name (`_words_of`). What a function does is read from the words of its last segment.
-_OPERATES = frozenset("""generate gen keygen genkey keypair create make new build init setup begin start prepare load read parse
+_OPERATES = frozenset("""generate gen newkeys keygen genkey keypair create make new build init setup begin start prepare load read parse
 import from open decode unmarshal sign signs signer signing signature verify verifies verifier verification check validate encrypt
 encryptor decrypt decryptor encipher decipher seal unseal wrap unwrap encapsulate decapsulate encapsulation decapsulation encaps decaps derive agree agreement
 exchange compute shared digest hash hmac mac update final finalize hexdigest instance recover
@@ -1814,6 +1814,8 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
         return "mention", "type"
     if p.defines(start, end, opener):
         return "mention", "test_name" if in_test and "test" in _words_of(last) else "declaration"
+    if held == len(segments) - 1 and _own_function(p, start, segments):
+        return "mention", "own_function"
     before = p.word_before(start)
     does = p.does(*(p.object(start) or (start, end)))
     if family == "Pairing" and _flat(last) in ("pair", "pairing", "pairingcheck", "millerloop", "finalexponentiation", "multimillerloop"):
@@ -1878,6 +1880,73 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
 
 _ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 sha1 sha256 sha384 sha512 md5 md4 md2 des des3 tripledes
 rc4 arc4 arcfour rc2 aes dhkem hkdf pbkdf2 scrypt p256 p384 p521 secp256r1 secp256k1 mlkem mldsa pss oaep scalarmult rsapss sha1sum pairing""".split())
+
+
+_NOBLE_CALLED = "(a call into @noble/"            # 0.63.0, M13: read through its import by libcalls
+_JS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+# Languages in which a bare name never reaches a method of the class.
+_METHOD_APART = _JS + (".py", ".php", ".rs", ".go")
+_OWN_OBJECT = frozenset(("self", "this", "$this", "Self", "static"))
+
+
+def _own_function(p: _Places, start: int, segments: list[str]) -> bool:
+    """M10 (0.63.0): the call names an algorithm, and the function of that name is the file's own:
+    it is defined here, with its body, and the file imports no other of the name. What the body does
+    is read at the body."""
+    name = segments[-1]
+    if name.lower().replace("_", "") not in _ALGORITHM_CALLS \
+            or not (len(segments) == 1 or len(segments) == 2 and segments[0] in _OWN_OBJECT):
+        return False
+    found, i = False, p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if i != start and p.char(i - 1) not in _WORD | {"$"} and p.char(j) not in _WORD or i == 0 and p.char(j) not in _WORD:
+            if p.first_word(p.statement(i)) in ("import", "from", "use", "using"):
+                return False
+            found = found or _defined_here(p, i, j, len(segments) == 2)
+        i = p.bare.find(name, j)
+    return found
+
+
+def _defined_here(p: _Places, start: int, end: int, on_object: bool) -> bool:
+    """Whether a function with a body is defined at this name; for a call on `self`, a method."""
+    n, before = p.after(end), p.word_before(start)
+    if p.ext in _JS and before in ("const", "let", "var") and p.char(n) == "=":
+        n = p.after(n + 1)
+        if p.bare[n:n + 6] == "async ":
+            n = p.after(n + 6)
+        arrow = p.after(p.close(n) + 1) if p.char(n) == "(" else p.after(p.chain(n)[1])
+        return not on_object and (p.bare[n:n + 8] == "function" or p.bare[arrow:arrow + 2] == "=>")
+    if p.char(n) != "(":
+        return False
+    receiver = p.ext == ".go" and before == "" and p.first_word(p.statement(start)) == "func" and p.defines(start, end, n)
+    if before not in _FUNCTION_WORD and not receiver and not p.defines(start, end, n):
+        return False
+    at = _header_end(p, p.close(n) + 1)
+    body = p.char(at) == "{" or p.ext in (".py", ".rb", ".rake") or p.char(at) == "=" and p.ext in (".kt", ".kts", ".scala")
+    if not body or p.ext not in _METHOD_APART:
+        return body
+    return on_object == (receiver or before not in _FUNCTION_WORD or _in_class(p, start))
+
+
+def _in_class(p: _Places, start: int) -> bool:
+    """Whether the definition here stands in the body of a class."""
+    if p.ext != ".py":
+        opener = p.f.opener(start)
+        return opener >= 0 and bool(set(_split(p.bare[p.statement(opener):opener])) & {"class", "impl", "trait", "interface"})
+    line = p.bare.rfind("\n", 0, start) + 1
+    deep = len(p.bare[line:start]) - len(p.bare[line:start].lstrip(" \t"))
+    while line > 0 and deep > 0:
+        above = p.bare.rfind("\n", 0, line - 1) + 1
+        text = p.bare[above:line - 1]
+        here = len(text) - len(text.lstrip(" \t"))
+        if text.strip(" \t\r") and here < deep:
+            deep = here
+            word = text.strip(" \t").split(" ", 1)[0]
+            if word in ("class", "def", "async"):
+                return word == "class"
+        line = above
+    return False
 
 
 def _header_end(self: _Places, statement: int) -> int:
@@ -1947,6 +2016,36 @@ def _called(p: _Places, name: str) -> bool:
     return False
 
 
+# .NET types that only hold a key's numbers: made, but nothing is computed (as `new ECPoint()` in C#).
+_HOLDS_NUMBERS = ("parameters", "ecpoint")
+
+
+def _calls_dotnet(line: str, family: str) -> str:
+    """PowerShell: `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family:
+    "command", "creates" where the type only holds numbers, or ""."""
+    holds = False
+    low, at = line.lower(), line.find("]::")
+    made = low.find("new-object ")                                      # New-Object Namespace.Type 1024
+    if made >= 0 and family and not low.lstrip(" \t").startswith(("write-", "echo ")) \
+            and any(h >= 0 for h in _hits(line, low, made, len(line), family)):
+        kind = low[made + 11:].split()
+        if not any(word.endswith(_HOLDS_NUMBERS) for word in kind[:2]):
+            return "command"
+        holds = True
+    while at >= 0:
+        end = at + 3
+        while end < len(line) and line[end] in _WORD:
+            end += 1
+        start, close = line.rfind("[", 0, at), line.find(")", end)
+        if end > at + 3 and line[end:end + 1] == "(" and start >= 0 and family \
+                and any(h >= 0 for h in _hits(line, low, start, len(line) if close < 0 else close, family)):
+            if line[at + 3:end].lower() != "new" or not line[:at].lower().endswith(_HOLDS_NUMBERS):
+                return "command"
+            holds = True
+        at = line.find("]::", end)
+    return "creates" if holds else ""
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
@@ -1963,6 +2062,8 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
             return "use", "setting"
     if name == "cargo.toml" or low.startswith("config_") and "=" in low or name.startswith(("makefile", "cmakelists", "configure", "meson")) or ext in (".mk", ".am", ".cmake", ".inc", ".ac", ".m4"):
         return "mention", "build"
+    if ext in (".ps1", ".psm1") and (called := _calls_dotnet(line, str(row.get("algorithm") or ""))):
+        return ("use" if called == "command" else "not_established"), called
     if ext in _SCRIPT:
         if " == " in line or " = " in line and "[" in line or low.startswith("case ") or low.endswith((")", ";;")) and "(" not in low or "-eq " in low:
             return "mention", "comparison"
@@ -2036,6 +2137,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("use", "operation" if row["how"] == "call" else "setting"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
+    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED, _NOBLE_CALLED)):              # S4 (0.63.0): proven by its import
+        return ("use", "operation"), []
     ext = pathname.suffix(path).lower()
     if resolved and p is None:
         return ("not_established", "not_settled"), []
@@ -2052,6 +2155,17 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     hits = _hits(f.text, p.low, start, end, family)
     if hits and all(h < 0 for h in hits):
         return ("mention", "wrong_family"), []
+    # S2 (0.63.0): a call read through an alias is judged by that call, not by a word beside it: the
+    # comment or the variable's name of `rsa_key = Keys.generate(1024)  # RSA`.
+    alias = str(row.get("description") or "").partition("; read through the alias ")[2].partition(" ")[0]
+    if alias and kind == "call":
+        at = p.bare.find("(", start, end)
+        while at >= 0:
+            called = p.callee(at)
+            if called and p.segments(*called)[0] == alias and p.does(*called) not in ("accessor", "free", "cast", "compare", "log") \
+                    and not p.defines(called[0], called[1], at):
+                return ("use", "operation"), []
+            at = p.bare.find("(", at + 1, end)
     said: list[tuple[_Said, list[tuple[str, int]]]] = []
     done: set[tuple[int, int]] = set()
     for at in hits:
@@ -2065,6 +2179,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
             done.add(string)
             said.append((_of_string(p, *string, names, at), names))
         elif f.code[at] in _SPACE and f.text[at] not in _SPACE:
+            if "; read through " in str(row.get("description") or ""):
+                continue                                                 # the row is the call's, not the comment's
             said.append((("mention", "text"), names))                    # in a comment
         else:
             chain = p.chain(at)

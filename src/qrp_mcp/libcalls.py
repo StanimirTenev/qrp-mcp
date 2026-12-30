@@ -71,6 +71,9 @@ class Lib:
     # Go: read only where the file imports the package with a dot. The standard library's packages are
     # read by their own names (`md5.Sum`) elsewhere; `. "crypto/md5"` leaves `Sum(...)` alone.
     dot_only: bool = False
+    # JS (0.63.0, M13): objects the library exports whose `methods` are the operations
+    # (`import { p256 as c } from '@noble/curves/nist.js'`: `c.sign(`, `nist.p256.sign(`).
+    objects: tuple[str, ...] = ()
 
 
 _EXT = {".py": "py", ".pyi": "py", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js",
@@ -295,6 +298,11 @@ def _call_patterns(lib: Lib, aliases: set[str], named: dict[str, str],
         pats.append(rf"(?<![\w.$])(?:{_alt(named_classes)})::<[^>]*>::\w+")
     if named_functions:
         pats.append(rf"(?<![\w.$])(?:{_alt(named_functions)})\s*(?:<[^>()]*>\s*)?\(")
+    if lib.objects:
+        held = [_alt({b for b, o in named.items() if o in lib.objects})] if any(o in lib.objects for o in named.values()) else []
+        held += [rf"(?:{_alt(aliases)})\s*\.\s*(?:{_alt(lib.objects)})"] if aliases else []
+        if held:
+            pats.append(rf"(?<![\w.$])(?:{'|'.join(held)})(?:\s*\.\s*utils)?\s*\.\s*(?:{_alt(lib.methods)})\s*\(")
     type_news = [b for b in named if b.startswith("new(")]
     if type_news and lib.methods:
         # Go: `new(Signature).Sign(sk, msg, dst)`
@@ -342,6 +350,14 @@ def _in_file(lib: Lib, text: str) -> tuple[str, int | None]:
     family = named.pop() if len(named) == 1 else lib.family
     sizes = set(re.findall(lib.size_in_file, text)) if lib.size_in_file else set()
     return family, (int(sizes.pop()) if len(sizes) == 1 else None)
+
+
+def _said(lib: Lib, family: str, lang: str, kind: str) -> str:
+    if kind == "import":
+        return f"{family} usage ({lib.what}, which this file imports)"
+    if lang == "c":
+        return f"{family} usage (a call into {lib.what})"
+    return f"{family} usage (a call into {lib.what}, which this file imports)"
 
 
 def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: str,
@@ -421,7 +437,14 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                     held["curve"] = lib.curve
                 continue
             held = here.get(n)
+            if held is not None and kind == "call" and held.get("evidence_kind") == "comment":
+                # S2 (0.63.0): the comment beside the call says the family; the call uses it.
+                held.pop("not_a_use_rule", None)
+                held["evidence_kind"] = "call"
+                held["description"] = _said(lib, family, lang, kind)
             if held is not None:
+                if kind == "call" and lib.objects:
+                    held["description"] = _said(lib, family, lang, kind)     # the import says what the object is
                 if kind == "call" and held.get("evidence_kind") in ("import", "identifier",
                                                                    "declaration", "reference"):
                     held["evidence_kind"] = "call"
@@ -429,11 +452,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
                     held["curve"] = lib.curve
                 continue
             item = {"path": rel_path, "line": n, "algorithm": family,
-                    "description": (f"{family} usage ({lib.what}, which this file imports)"
-                                    if kind == "import" else
-                                    f"{family} usage (a call into {lib.what})" if lang == "c" else
-                                    f"{family} usage (a call into {lib.what}, which this file "
-                                    f"imports)"),
+                    "description": _said(lib, family, lang, kind),
                     "excerpt": line.strip()[:200], "evidence_kind": kind,
                     "in_test_code": in_test_code(rel_path)}
             if lib.curve:
@@ -485,6 +504,9 @@ register(
                    "ValidateSignatureValues", "VerifySignature")),
     # ethers v6 (docs.ethers.org/v6/api/wallet, /crypto) and v5 (/v5/api/signer, utils/signing-key).
     # Row 598: importing ethers is no signature (providers, contracts, unit helpers); its calls are.
+    # S4 (0.63.0): python-rsa (stuvel.eu/python-rsa-doc, reference: functions).
+    Lib("py", ("rsa",), "RSA", None, "python-rsa",
+        functions=("newkeys", "encrypt", "decrypt", "sign", "sign_hash", "verify", "find_signature_hash")),
     Lib("js", ("ethers",), "ECDSA", _K1, "ethers", import_row=False,
         classes=_ETHERS_SIGNERS,
         functions=("verifyMessage", "verifyTypedData", "recoverAddress", "computeAddress",
@@ -663,6 +685,36 @@ register(
         functions=_NOBLE_BLS, methods=_NOBLE_BLS),
     Lib("js", ("@noble/curves/bls12-381", "@noble/curves/bls12-381.js", "@noble/bls12-381"), "Pairing",
         "BLS12-381", NOBLE_BLS12, import_row=False, classes=("bls12_381",), functions=("pairing",)),
+)
+
+# 0.63.0, M13: @noble/curves (README, 2.x and 1.x: `p256` from nist.js or p256, `ed25519` and
+# `x25519` from ed25519.js, `ed448` and `x448` from ed448.js, the Brainpool curves from misc.js, the
+# same names from webcrypto.js) and @noble/ed25519 (README). Every curve is an object, and its
+# methods are the operations; `utils.randomPrivateKey` is 1.x, `utils.randomSecretKey` 2.x.
+_NOBLE_KEYS = ("keygen", "getPublicKey", "randomPrivateKey", "randomSecretKey")
+_NOBLE_SIGNS = _NOBLE_KEYS + ("sign", "verify", "recoverPublicKey")
+_NOBLE_AGREES = ("getSharedSecret", "scalarMult", "scalarMultBase")
+register(
+    *(lib for name, curve in (("p256", "P-256"), ("p384", "P-384"), ("p521", "P-521"), ("secp256k1", _K1),
+                              ("brainpoolP256r1", "brainpoolP256r1"), ("brainpoolP384r1", "brainpoolP384r1"),
+                              ("brainpoolP512r1", "brainpoolP512r1"))
+      for lib in (Lib("js", ("@noble/curves",), "ECDSA", curve, "@noble/curves", import_row=False,
+                      objects=(name,), methods=_NOBLE_SIGNS),
+                  Lib("js", ("@noble/curves",), "ECDH", curve, "@noble/curves", import_row=False,
+                      objects=(name,), methods=("getSharedSecret",)))),
+    Lib("js", ("@noble/curves",), "Schnorr", _K1, "@noble/curves", import_row=False,
+        objects=("schnorr",), methods=_NOBLE_SIGNS),
+    Lib("js", ("@noble/curves",), "Ed25519", None, "@noble/curves", import_row=False,
+        objects=("ed25519", "ed25519ctx", "ed25519ph"), methods=_NOBLE_SIGNS),
+    Lib("js", ("@noble/curves",), "Ed448", None, "@noble/curves", import_row=False,
+        objects=("ed448", "ed448ctx", "ed448ph"), methods=_NOBLE_SIGNS),
+    Lib("js", ("@noble/curves",), "X25519", None, "@noble/curves", import_row=False,
+        objects=("x25519",), methods=_NOBLE_KEYS + _NOBLE_AGREES),
+    Lib("js", ("@noble/curves",), "X448", None, "@noble/curves", import_row=False,
+        objects=("x448",), methods=_NOBLE_KEYS + _NOBLE_AGREES),
+    Lib("js", ("@noble/ed25519",), "Ed25519", None, "@noble/ed25519",
+        functions=("keygen", "keygenAsync", "getPublicKey", "getPublicKeyAsync", "sign", "signAsync",
+                   "verify", "verifyAsync", "randomPrivateKey", "randomSecretKey")),
 )
 
 # FROST (ZcashFoundation/frost, book/src/tutorial: importing.md, dkg.md, signing.md): threshold

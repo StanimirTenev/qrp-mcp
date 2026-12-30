@@ -48,7 +48,7 @@ mod tests {
             let got = crate::symuse::section(&files, |_| case["text"].as_str().map(str::to_string), &[]);
             assert_eq!(serde_json::to_string(&got).unwrap(), serde_json::to_string(&case["section"]).unwrap(), "{lang}");
         }
-        assert_eq!(cases.as_object().unwrap().len(), 9);
+        assert_eq!(cases.as_object().unwrap().len(), 11);
     }
 
     /// The size, the mode and the digest out of a name (tests/test_variants_in_cbom.py writes the answers).

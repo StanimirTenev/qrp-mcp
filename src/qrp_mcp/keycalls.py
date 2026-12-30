@@ -168,7 +168,7 @@ def read(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: s
     out, added = list(findings), []
     for line, family, said, *size in found:
         held = [i for i, f in enumerate(out) if f["line"] == line and f["algorithm"] == family]
-        if any(out[i].get("evidence_kind") != "identifier" for i in held) or any(
+        if any(out[i].get("evidence_kind") not in ("identifier", "comment") for i in held) or any(
                 a["line"] == line and a["algorithm"] == family for a in added):
             continue
         item = {"path": rel_path, "line": line, "algorithm": family, "description": said,
@@ -176,7 +176,7 @@ def read(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: s
         if size and size[0]:
             item["key_size"] = size[0]
         if held:
-            out[held[0]] = item             # a word in a name, and the call it is the name of
+            out[held[0]] = item             # a word in a name or a comment, and the call it is of
         else:
             added.append(item)
     return sorted(out + added, key=lambda f: f["line"])

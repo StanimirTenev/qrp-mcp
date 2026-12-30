@@ -105,7 +105,14 @@ def _make_material() -> dict[str, bytes]:
     csr384 = x509.CertificateSigningRequestBuilder().subject_name(name).sign(ec384, hashes.SHA384())
     n1024 = rsa1024.public_key().public_numbers().n.to_bytes(128, "big")
     SPKI = serialization.PublicFormat.SubjectPublicKeyInfo
+    def b64(data: bytes) -> bytes:                 # a value of a Kubernetes Secret's `data`
+        return base64.b64encode(data)
+
     return {
+        "RSA2048_PKCS8_PEM_B64": b64(rsa_key.private_bytes(E.PEM, P.PKCS8, none)),
+        "RSA2048_PKCS8_DER_B64": b64(rsa_key.private_bytes(E.DER, P.PKCS8, none)),
+        "EC256_SEC1_PEM_B64": b64(ec_key.private_bytes(E.PEM, P.TraditionalOpenSSL, none)),
+        "ED25519_OPENSSH_PRIVATE_B64": b64(ed_key.private_bytes(E.PEM, P.OpenSSH, none)),
         "RSA1024_PKCS8_PEM": rsa1024.private_bytes(E.PEM, P.PKCS8, none),
         "RSA1024_SPKI_PEM": rsa1024.public_key().public_bytes(E.PEM, SPKI),
         "RSA1024_OPENSSH_PUBLIC": rsa1024.public_key().public_bytes(

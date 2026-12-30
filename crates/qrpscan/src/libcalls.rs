@@ -32,6 +32,8 @@ pub struct Lib {
     pub namespaces: Vec<String>,
     /// Go: read only where the file imports the package with a dot.
     pub dot_only: bool,
+    /// JS (M13, 0.63.0): exported objects whose methods are the operations (`p256.sign(`).
+    pub objects: Vec<String>,
 }
 
 fn strs(v: &Value) -> Vec<String> {
@@ -71,6 +73,7 @@ fn libraries() -> &'static [Lib] {
                 size_in_file: l.get("size_in_file").and_then(Value::as_str).map(String::from),
                 namespaces: l.get("namespaces").map(strs).unwrap_or_default(),
                 dot_only: l.get("dot_only").and_then(Value::as_bool).unwrap_or(false),
+                objects: l.get("objects").map(strs).unwrap_or_default(),
             })
             .collect()
     })
@@ -425,6 +428,19 @@ fn call_patterns(lib: &Lib, aliases: &BTreeSet<String>, named: &[(String, String
     if !named_functions.is_empty() {
         pats.push(format!(r"(?<![\w.$])(?:{})\s*(?:<[^>()]*>\s*)?\(", alt(&named_functions)));
     }
+    if !lib.objects.is_empty() {
+        let bound: BTreeSet<String> = named.iter().filter(|(_, o)| lib.objects.contains(o)).map(|(b, _)| b.clone()).collect();
+        let mut held = vec![];
+        if !bound.is_empty() {
+            held.push(alt(&bound));
+        }
+        if !aliases.is_empty() {
+            held.push(format!(r"(?:{})\s*\.\s*(?:{})", alt(aliases), alt(&lib.objects)));
+        }
+        if !held.is_empty() {
+            pats.push(format!(r"(?<![\w.$])(?:{})(?:\s*\.\s*utils)?\s*\.\s*(?:{})\s*\(", held.join("|"), alt(&lib.methods)));
+        }
+    }
     let type_news: Vec<String> = named.iter().filter(|(b, _)| b.starts_with("new(")).map(|(b, _)| b.clone()).collect();
     if !type_news.is_empty() && !lib.methods.is_empty() {
         pats.push(format!(r"(?:{})\s*\.\s*(?:{})\s*\(", alt(&type_news), alt(&lib.methods)));
@@ -600,8 +616,24 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
                 }
                 continue;
             }
+            let description = if kind == "import" {
+                format!("{} usage ({}, which this file imports)", family, lib.what)
+            } else if lang == "c" {
+                format!("{} usage (a call into {})", family, lib.what)
+            } else {
+                format!("{} usage (a call into {}, which this file imports)", family, lib.what)
+            };
             if let Some(&i) = here.get(&n) {
                 let held = &mut findings[i];
+                if kind == "call" && held.evidence_kind == "comment" {
+                    // S2 (0.63.0): the comment beside the call says the family; the call uses it.
+                    held.evidence_kind = "call".into();
+                    held.extra.shift_remove("not_a_use_rule");
+                    held.description = description.clone();
+                }
+                if kind == "call" && !lib.objects.is_empty() {
+                    held.description = description.clone(); // the import says what the object is
+                }
                 if kind == "call" && ["import", "identifier", "declaration", "reference"].contains(&held.evidence_kind.as_str()) {
                     held.evidence_kind = "call".into();
                 }
@@ -610,13 +642,6 @@ pub fn calls(mut findings: Vec<Finding>, lines: &[String], rel_path: &str, ext: 
                 }
                 continue;
             }
-            let description = if kind == "import" {
-                format!("{} usage ({}, which this file imports)", family, lib.what)
-            } else if lang == "c" {
-                format!("{} usage (a call into {})", family, lib.what)
-            } else {
-                format!("{} usage (a call into {}, which this file imports)", family, lib.what)
-            };
             let mut extra = Map::new();
             if let Some(curve) = &lib.curve {
                 extra.insert("curve".into(), json!(curve));

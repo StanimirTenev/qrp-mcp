@@ -435,7 +435,7 @@ const ONLY_NAMES_CPP: &[&str] = &["algorithm", "algorithms", "constants", "ident
 const LOOKUPS: &[&str] = &["by", "create", "find", "for", "from", "get", "lookup", "new", "of", "parse", "try", "value"];
 const NUMBERED: &[&str] = &["message", "msg", "packet"];
 const CHECKS: &[&str] = &["check", "ensure", "valid", "validate"];
-const OPERATES: &[&str] = &["accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "prove", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
+const OPERATES: &[&str] = &["newkeys", "accept", "agree", "agreement", "begin", "build", "check", "compute", "connect", "create", "decaps", "decapsulate", "decapsulation", "decipher", "decode", "decrypt", "decryptor", "derive", "digest", "encaps", "encapsulate", "encapsulation", "encipher", "encrypt", "encryptor", "exchange", "final", "finalize", "from", "gen", "generate", "genkey", "handshake", "hash", "hexdigest", "hmac", "import", "init", "instance", "issue", "keygen", "keypair", "load", "mac", "make", "mult", "multiply", "negotiate", "new", "open", "parse", "prepare", "prove", "read", "recover", "request", "scalarmult", "seal", "setup", "shared", "sign", "signature", "signer", "signing", "signs", "start", "unmarshal", "unseal", "unwrap", "update", "validate", "verification", "verifier", "verifies", "verify", "wrap"];
 const BEGINS: &[&str] = &["create", "decode", "decrypt", "derive", "encrypt", "from", "gen", "generate", "import", "keygen", "load", "make", "new", "parse", "read", "sign", "unmarshal", "verify"];
 const TEXT_TYPES: &[&str] = &["array", "bigint", "buffer", "bytes", "encoding", "integer", "list", "path", "set", "string", "stringbuilder", "uint8array", "utf8", "vec"];
 const TEXT_NAME: &[&str] = &["banner", "context", "desc", "description", "domain", "header", "help", "info", "label", "magic", "message", "msg", "name", "prefix", "suffix", "title", "usage"];
@@ -2425,6 +2425,9 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
     if p.defines(start, end, opener) {
         return ("mention", if in_test && any_in(&words, &["test"]) { "test_name" } else { "declaration" });
     }
+    if held == count - 1 && own_function(p, start, segments) {
+        return ("mention", "own_function");
+    }
     let does = p.does(p.object(start).unwrap_or((start, end)));
     if family == "Pairing" && matches!(flat(last).as_str(), "pair" | "pairing" | "pairingcheck" | "millerloop" | "finalexponentiation" | "multimillerloop") {
         return ("use", "operation");
@@ -2509,6 +2512,118 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
     ("not_established", "unknown_function")
 }
 
+/// `_own_function` (M10, 0.63.0): the call names an algorithm, and the function of that name is the
+/// file's own: defined here, with its body, and the file imports no other of the name.
+fn own_function(p: &Places, start: i64, segments: &[&str]) -> bool {
+    let name = segments[segments.len() - 1];
+    let on_object = segments.len() == 2 && matches!(segments[0], "self" | "this" | "$this" | "Self" | "static");
+    if !is_in(ALGORITHM_CALLS, &name.to_ascii_lowercase().replace('_', "")) || !(segments.len() == 1 || on_object) {
+        return false;
+    }
+    let mut found = false;
+    for (i, j) in p.stands(name, 0, p.len()) {
+        if i != start || i == 0 {
+            if matches!(p.first_word(p.statement(i)), "import" | "from" | "use" | "using") {
+                return false;
+            }
+            found = found || defined_here(p, i, j, on_object);
+        }
+    }
+    found
+}
+
+/// `_defined_here`: a function with a body is defined at this name; for a call on `self`, a method.
+fn defined_here(p: &Places, start: i64, end: i64, on_object: bool) -> bool {
+    let (mut n, before) = (p.after(end), p.word_before(start));
+    if p.js() && matches!(before, "const" | "let" | "var") && p.char(n) == b'=' {
+        n = p.after(n + 1);
+        if p.cut(n, n + 6) == "async " {
+            n = p.after(n + 6);
+        }
+        let arrow = if p.char(n) == b'(' { p.after(p.close(n) + 1) } else { p.after(p.chain(n).1) };
+        return !on_object && (p.cut(n, n + 8) == "function" || p.cut(arrow, arrow + 2) == "=>");
+    }
+    if p.char(n) != b'(' {
+        return false;
+    }
+    let named = is_in(FUNCTION_WORD, before);
+    let receiver = p.ext() == ".go" && before.is_empty() && p.first_word(p.statement(start)) == "func" && p.defines(start, end, n);
+    if !named && !receiver && !p.defines(start, end, n) {
+        return false;
+    }
+    let at = p.header_end(p.close(n) + 1);
+    let body = p.char(at) == b'{' || p.ext() == ".py" || ruby(p.ext()) || p.char(at) == b'=' && matches!(p.ext(), ".kt" | ".kts" | ".scala");
+    // Languages in which a bare name never reaches a method of the class.
+    if !body || !(p.js() || matches!(p.ext(), ".py" | ".php" | ".rs" | ".go")) {
+        return body;
+    }
+    on_object == (receiver || !named || in_class(p, start))
+}
+
+/// `_in_class`: the definition here stands in the body of a class.
+fn in_class(p: &Places, start: i64) -> bool {
+    if p.ext() != ".py" {
+        let opener = p.opener(start);
+        return opener >= 0 && split(p.cut(p.statement(opener), opener)).iter().any(|w| matches!(*w, "class" | "impl" | "trait" | "interface"));
+    }
+    const BLANK: [char; 2] = [' ', '\t'];
+    let line_start = |at: i64| p.cut(0, at).rfind('\n').map_or(0, |i| i as i64 + 1);
+    let indent = |text: &str| text.len() - text.trim_start_matches(BLANK).len();
+    let mut line = line_start(start);
+    let mut deep = indent(p.cut(line, start));
+    while line > 0 && deep > 0 {
+        let above = line_start(line - 1);
+        let text = p.cut(above, line - 1);
+        let here = indent(text);
+        if !text.trim_matches([' ', '\t', '\r']).is_empty() && here < deep {
+            deep = here;
+            let word = text.trim_matches(BLANK).split(' ').next().unwrap_or("");
+            if matches!(word, "class" | "def" | "async") {
+                return word == "class";
+            }
+        }
+        line = above;
+    }
+    false
+}
+
+/// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
+fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
+    // .NET types that only hold a key's numbers: made, but nothing is computed.
+    let holds_numbers = |t: &str| t.ends_with("parameters") || t.ends_with("ecpoint");
+    let mut holds = false;
+    let (low, b) = (line.to_lowercase(), line.as_bytes());
+    if let Some(made) = low.find("new-object ").filter(|_| !family.is_empty()) {
+        let start = low.trim_start_matches([' ', '\t']);
+        if !start.starts_with("write-") && !start.starts_with("echo ") && hits(line, &low, made, line.len(), family).iter().any(|h| *h >= 0) {
+            if !low[made + 11..].split_whitespace().take(2).any(holds_numbers) {
+                return Some("command"); // New-Object Namespace.Type 1024
+            }
+            holds = true;
+        }
+    }
+    let mut from = 0;
+    while let Some(at) = line.get(from..).and_then(|t| t.find("]::")).map(|i| i + from) {
+        let mut end = at + 3;
+        while end < b.len() && wordy(b[end]) {
+            end += 1;
+        }
+        if end > at + 3 && b.get(end) == Some(&b'(') && !family.is_empty() {
+            if let Some(start) = line[..at].rfind('[') {
+                let close = line[end..].find(')').map_or(line.len(), |i| i + end);
+                if hits(line, &low, start, close, family).iter().any(|h| *h >= 0) {
+                    if !line[at + 3..end].eq_ignore_ascii_case("new") || !holds_numbers(&line[..at].to_lowercase()) {
+                        return Some("command");
+                    }
+                    holds = true;
+                }
+            }
+        }
+        from = end;
+    }
+    holds.then_some("creates")
+}
+
 /// A row of a file that is no source code: a setting, a command, a list of files.
 fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Said {
     let low = line.to_lowercase();
@@ -2535,6 +2650,11 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     }
     if name == "cargo.toml" || low.starts_with("config_") && low.contains('=') || ["makefile", "cmakelists", "configure", "meson"].iter().any(|s| name.starts_with(s)) || matches!(ext, ".mk" | ".am" | ".cmake" | ".inc" | ".ac" | ".m4") {
         return ("mention", "build");
+    }
+    if matches!(ext, ".ps1" | ".psm1") {
+        if let Some(called) = calls_dotnet(line, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+            return (if called == "command" { "use" } else { "not_established" }, called);
+        }
     }
     if is_in(SCRIPT, ext) {
         if line.contains(" == ") || line.contains(" = ") && line.contains('[') || low.starts_with("case ") || (low.ends_with(')') || low.ends_with(";;")) && !low.contains('(') || low.contains("-eq ") {
@@ -2697,6 +2817,10 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     let Some(line) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else {
         return plain(("not_established", "not_settled"));
     };
+    // S4, M13 (0.63.0): proven by its import.
+    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/")) {
+        return plain(("use", "operation"));
+    }
     if how.is_some() && p.is_none() {
         return plain(("not_established", "not_settled"));
     }
@@ -2715,6 +2839,20 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if !found.is_empty() && found.iter().all(|h| *h < 0) {
         return plain(("mention", "wrong_family"));
     }
+    // S2 (0.63.0): a call read through an alias is judged by that call, not by a word beside it.
+    let description = row.get("description").and_then(Value::as_str).unwrap_or("");
+    let alias = description.split_once("; read through the alias ").map_or("", |d| d.1).split(' ').next().unwrap_or("");
+    if !alias.is_empty() && row.get("evidence_kind").and_then(Value::as_str) == Some("call") {
+        let mut from = start;
+        while let Some(i) = p.f.bare[from..end].find('(').map(|i| from + i) {
+            if let Some((a, b)) = p.callee(i as i64) {
+                if p.segments(a, b)[0] == alias && !matches!(p.does((a, b)), "accessor" | "free" | "cast" | "compare" | "log") && !p.defines(a, b, i as i64) {
+                    return plain(("use", "operation"));
+                }
+            }
+            from = i + 1;
+        }
+    }
     let in_test = row.get("in_test_code").and_then(Value::as_bool).unwrap_or(false);
     let mut said: Vec<(Said, Names)> = vec![];
     let mut done: BTreeSet<(i64, i64)> = BTreeSet::new();
@@ -2727,6 +2865,9 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
                 said.push((s, names));
             }
         } else if space(p.f.code.as_bytes()[i]) && !space(p.f.text.as_bytes()[i]) {
+            if description.contains("; read through ") {
+                continue; // the row is the call's, not the comment's
+            }
             said.push((("mention", "text"), names));
         } else if done.insert(p.chain(at)) {
             let s = of_name(p, at, family, &mut names, in_test);

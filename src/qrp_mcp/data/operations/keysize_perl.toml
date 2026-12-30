@@ -1,0 +1,138 @@
+# Operation `keysize`, ecosystem Perl (0.63.0, finding S4): the size of a generated key, from the modules'
+# own pages on metacpan.org, read 29.12.2026. CryptX gives sizes in bytes; `expect` is in bits.
+
+operation = "keysize"
+catalogue_version = "1"
+
+[[ecosystems]]
+ecosystem = "Perl"
+scope = "The size of a key made by Crypt::OpenSSL::RSA->generate_key (bits) and CryptX's Crypt::PK::RSA, DSA and DH (bytes, read as bits; the module's default of 256 bytes; the IKE groups), the curve of Crypt::PK::ECC; a literal, or a name given one value in the file. Not covered: a key given by its parameters or read from a file, a curve given by its numbers."
+
+[[ecosystems.spellings]]
+id = "crypt-openssl-rsa-generate-key"
+spelling = "Crypt::OpenSSL::RSA->generate_key(bits)"
+source = "https://metacpan.org/pod/Crypt::OpenSSL::RSA"
+quote = "$rsa = Crypt::OpenSSL::RSA->generate_key(2048);"
+file = "keys.pl"
+snippet = '''
+use Crypt::OpenSSL::RSA;
+my $rsa = Crypt::OpenSSL::RSA->generate_key(1024);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "RSA", key_size = 1024, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "Keys.pm"
+snippet = '''
+use Crypt::OpenSSL::RSA;
+my $bits = 2048;
+my $rsa = Crypt::OpenSSL::RSA->generate_key($bits, $prime);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "Keys.pm", line = 3, algorithm = "RSA", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::OpenSSL::RSA;
+use constant BITS => 512;
+my $rsa = Crypt::OpenSSL::RSA->generate_key(BITS);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "RSA", key_size = 512, use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-rsa-generate-key"
+spelling = "Crypt::PK::RSA->new->generate_key(128, 65537)"
+source = "https://metacpan.org/pod/Crypt::PK::RSA"
+quote = "# $size .. [integer] key size: 128-512 bytes (DEFAULT is 256)"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::RSA;
+my $pk = Crypt::PK::RSA->new();
+$pk->generate_key(128, 65537);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "RSA", key_size = 1024, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::PK::RSA;
+my $pk = Crypt::PK::RSA->new->generate_key(256, 65537);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "RSA", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::PK::RSA;
+my $pk = Crypt::PK::RSA->new->generate_key();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "RSA", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-dsa-generate-key"
+spelling = "Crypt::PK::DSA->new->generate_key(20, 128)"
+source = "https://metacpan.org/pod/Crypt::PK::DSA"
+quote = "# generate_key(20, 128) => 80-bit security (1024-bit p, 160-bit q)"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::DSA;
+my $pk = Crypt::PK::DSA->new();
+$pk->generate_key(20, 128);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "DSA", key_size = 1024, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::PK::DSA;
+my $pk = Crypt::PK::DSA->new->generate_key(32, 256);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "DSA", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-dh-generate-key"
+spelling = "Crypt::PK::DH->new->generate_key(128)"
+source = "https://metacpan.org/pod/Crypt::PK::DH"
+quote = "# 128 => DH-1024"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::DH;
+my $pk = Crypt::PK::DH->new();
+$pk->generate_key(128);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "DH", key_size = 1024, use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::PK::DH;
+my $pk = Crypt::PK::DH->new->generate_key(256);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "DH", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-dh-generate-key-ike"
+spelling = "Crypt::PK::DH->new->generate_key('ike2048')"
+source = "https://metacpan.org/pod/Crypt::PK::DH"
+quote = "$pk->generate_key('ike2048');"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::DH;
+my $pk = Crypt::PK::DH->new();
+$pk->generate_key('ike2048');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "DH", key_size = 2048, use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "cryptx-ecc-generate-key"
+spelling = "Crypt::PK::ECC->new->generate_key('secp256r1')"
+source = "https://metacpan.org/pod/Crypt::PK::ECC"
+quote = "$pk->generate_key($curve_name);"
+file = "keys.pl"
+snippet = '''
+use Crypt::PK::ECC;
+my $pk = Crypt::PK::ECC->new();
+$pk->generate_key('secp256r1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 3, algorithm = "EC", key_size = 256, curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use Crypt::PK::ECC;
+my $pk = Crypt::PK::ECC->new->generate_key('secp384r1');
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.pl", line = 2, algorithm = "EC", key_size = 384, curve = "P-384", use = "use"}}]}

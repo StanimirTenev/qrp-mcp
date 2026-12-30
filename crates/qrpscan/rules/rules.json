@@ -2752,6 +2752,56 @@
    ]
   },
   {
+   "algorithm": "DES",
+   "description": "DES chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:des(?:-(?:cbc|cfb|ofb|ecb))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "3DES",
+   "description": "3DES chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:des3|des-ede3?(?:-(?:cbc|cfb|ofb))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "RC2",
+   "description": "RC2 chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:rc2(?:-(?:cbc|cfb|ecb|ofb|64-cbc|40-cbc))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "RC4",
+   "description": "RC4 chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:rc4(?:-(?:64|40))?)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
+   "algorithm": "AES-ECB",
+   "description": "AES-ECB chosen for openssl enc",
+   "pattern": "\\bopenssl(?:\\.exe)?[\\\"'\\s,]+(?:enc[\\\"'\\s,](?:[^\\n|;&]*?[\\\"'\\s,])?-)?(?:aes-(?:128|192|256)-ecb)(?![\\w-])",
+   "flags": "",
+   "bytes": false,
+   "literals": [
+    "openssl"
+   ]
+  },
+  {
    "algorithm": "MD5",
    "description": "MD5 named as an SSH MAC",
    "pattern": "(?<![A-Za-z0-9-])hmac-md5(?:-96)?(?:-etm@openssh\\.com)?(?![A-Za-z0-9-])",
@@ -4292,6 +4342,30 @@
    "skip_sub": []
   },
   {
+   "lang": "py",
+   "modules": [
+    "rsa"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "python-rsa",
+   "classes": [],
+   "functions": [
+    "newkeys",
+    "encrypt",
+    "decrypt",
+    "sign",
+    "sign_hash",
+    "verify",
+    "find_signature_hash"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
    "lang": "js",
    "modules": [
     "ethers"
@@ -5456,6 +5530,508 @@
    "methods": [],
    "binds": [],
    "import_row": false,
+   "go_names": {},
+   "skip_sub": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-256",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p256"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-256",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p256"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-384",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p384"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-384",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p384"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "P-521",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p521"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "P-521",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "p521"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "secp256k1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "secp256k1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP256r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP256r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP256r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP256r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP384r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP384r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP384r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP384r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDSA",
+   "curve": "brainpoolP512r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP512r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "ECDH",
+   "curve": "brainpoolP512r1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "getSharedSecret"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "brainpoolP512r1"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Schnorr",
+   "curve": "secp256k1",
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "schnorr"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "ed25519",
+    "ed25519ctx",
+    "ed25519ph"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "Ed448",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "sign",
+    "verify",
+    "recoverPublicKey"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "ed448",
+    "ed448ctx",
+    "ed448ph"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "getSharedSecret",
+    "scalarMult",
+    "scalarMultBase"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "x25519"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/curves"
+   ],
+   "family": "X448",
+   "curve": null,
+   "what": "@noble/curves",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "keygen",
+    "getPublicKey",
+    "randomPrivateKey",
+    "randomSecretKey",
+    "getSharedSecret",
+    "scalarMult",
+    "scalarMultBase"
+   ],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "objects": [
+    "x448"
+   ]
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "@noble/ed25519",
+   "classes": [],
+   "functions": [
+    "keygen",
+    "keygenAsync",
+    "getPublicKey",
+    "getPublicKeyAsync",
+    "sign",
+    "signAsync",
+    "verify",
+    "verifyAsync",
+    "randomPrivateKey",
+    "randomSecretKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": true,
    "go_names": {},
    "skip_sub": []
   },

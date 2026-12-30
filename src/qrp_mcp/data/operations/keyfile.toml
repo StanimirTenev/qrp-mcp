@@ -10,7 +10,7 @@ catalogue_version = "1"
 
 [[ecosystems]]
 ecosystem = "PKI"
-scope = "PEM labels CERTIFICATE, X509 CRL, CERTIFICATE REQUEST, NEW CERTIFICATE REQUEST, PKCS7, CMS, PRIVATE KEY, ENCRYPTED PRIVATE KEY, PUBLIC KEY, RSA PRIVATE KEY, RSA PUBLIC KEY, EC PRIVATE KEY, OPENSSH PRIVATE KEY; SSH2 PUBLIC KEY; PGP PUBLIC KEY BLOCK; DER certificate, PKCS#8 key and PKCS#7; PKCS#12; PEM in JSON and YAML. Not covered: JKS/JCEKS (Java), .ovpn inline blocks (IPsec), ATTRIBUTE CERTIFICATE, PGP private keys."
+scope = "PEM labels CERTIFICATE, X509 CRL, CERTIFICATE REQUEST, NEW CERTIFICATE REQUEST, PKCS7, CMS, PRIVATE KEY, ENCRYPTED PRIVATE KEY, PUBLIC KEY, RSA PRIVATE KEY, RSA PUBLIC KEY, EC PRIVATE KEY, OPENSSH PRIVATE KEY; SSH2 PUBLIC KEY; PGP PUBLIC KEY BLOCK; DER certificate, PKCS#8 key and PKCS#7; PKCS#12; PEM in JSON and YAML; the private keys in the base64 values of a Kubernetes Secret's data. Not covered: Kubernetes Secrets in HCL or Helm templates, SealedSecret, JKS/JCEKS (Java), .ovpn inline blocks (IPsec), ATTRIBUTE CERTIFICATE, PGP private keys."
 
 [[ecosystems.spellings]]
 id = "pem-certificate"
@@ -206,6 +206,69 @@ stringData:
   ca.crt: |
 {{CERT_RSA2048_PEM|4}}'''
 expect = {rows = [{at = "evidence.source_code", match = {algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-secret-tls-key"
+spelling = "kind: Secret, data, tls.key"
+source = "https://kubernetes.io/docs/concepts/configuration/secret/"
+quote = "the tls.key and the tls.crt key must be provided in the data"
+file = "secret.yaml"
+snippet = '''
+apiVersion: v1
+kind: Secret
+metadata:
+  name: web
+type: kubernetes.io/tls
+data:
+  tls.key: {{RSA2048_PKCS8_PEM_B64}}
+'''
+expect = {rows = [{at = "evidence.embedded_keys", match = {path = "secret.yaml", line = 7, key_algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "secret.yml"
+snippet = '''
+kind: Secret
+data:
+  tls.key: "{{EC256_SEC1_PEM_B64}}"
+apiVersion: v1
+'''
+expect = {rows = [{at = "evidence.embedded_keys", match = {path = "secret.yml", line = 3, key_algorithm = "EC", key_size = 256}}]}
+
+[[ecosystems.spellings.variants]]
+file = "secret.json"
+snippet = '''
+{"kind": "Secret", "apiVersion": "v1",
+ "data": {"tls.key": "{{RSA2048_PKCS8_PEM_B64}}"}}
+'''
+expect = {rows = [{at = "evidence.embedded_keys", match = {path = "secret.json", line = 2, key_algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "kubernetes-secret-any-value"
+spelling = "kind: Secret, data, any key whose value decodes to a private key"
+source = "https://kubernetes.io/docs/concepts/configuration/secret/"
+quote = "The values for all keys in the data field have to be base64-encoded strings."
+file = "all.yaml"
+snippet = '''
+kind: ConfigMap
+data:
+  a: b
+---
+kind: Secret
+data:
+  signing: {{RSA2048_PKCS8_DER_B64}}
+'''
+expect = {rows = [{at = "evidence.embedded_keys", match = {path = "all.yaml", line = 7, key_algorithm = "RSA", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+file = "list.yaml"
+snippet = '''
+kind: List
+items:
+- kind: Secret
+  data:
+    id_ed25519: {{ED25519_OPENSSH_PRIVATE_B64}}
+'''
+expect = {rows = [{at = "evidence.embedded_keys", match = {path = "list.yaml", line = 5, key_algorithm = "Ed25519"}}]}
 
 [[ecosystems.refresh]]
 source = "https://www.rfc-editor.org/rfc/rfc7468.txt"

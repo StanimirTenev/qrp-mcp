@@ -827,6 +827,10 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         // ASCII letter (s, k) in another case: without them this is so for a non-ASCII line too.
         let lowered = (searched.is_ascii() || !searched.contains(['\u{17f}', '\u{212a}'])).then(|| searched.to_ascii_lowercase());
         let mut seen: HashSet<&'static str> = HashSet::new();
+        // S2 (0.63.0): the families only a comment, a sentence in a string or a file's name says, with
+        // the index of their row; a word in the code found by a later rule takes the row's place.
+        let mut only_said: HashMap<&'static str, usize> = HashMap::new();
+        let in_words = |pos: usize| in_spans(pos, &spans) || in_spans(pos, &prose) || in_spans(pos, &key_paths);
         let first_on_line = findings.len();
         let mut experimental: Spans = vec![];
         let mut ec_rule_spans: Spans = vec![];
@@ -850,7 +854,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         for (rule_index, rule) in candidates.iter().map(|&i| (i, &e.rules[i])) {
             let alg: &'static str = rule.algorithm.as_str();
             let desc = rule.description.as_str();
-            if seen.contains(alg)
+            if (seen.contains(alg) && !only_said.contains_key(alg))
                 || (RUST_ONLY.contains(&desc) && ext != ".rs")
                 || (CONFIG_ONLY.contains(&desc) && !cipher_exclusions)
             {
@@ -885,11 +889,13 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             if !matches.is_empty() {
                 matches.retain(|&(s, en)| !crate::rows063b::names_an_owner(&searched, s, en)); // row 1048
             }
+            if only_said.contains_key(alg) {
+                matches.retain(|&(s, _)| !in_words(s));
+            }
             if matches.is_empty() {
                 continue;
             }
             matched = true;
-            seen.insert(alg);
             if alg == "ECDSA" || alg == "ECDH" {
                 ec_rule_spans.extend(matches.iter().copied());
             }
@@ -939,9 +945,16 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             if let Some(curve) = crate::sizes::pairing_curve(desc) {
                 item.extra.insert("curve".into(), serde_json::json!(curve));
             }
-            findings.push(item);
-            if e.piece_after != usize::MAX && rule_index > e.piece_after {
-                by_pattern.insert(alg, (findings.len() - 1, matches.clone()));
+            // A whole line that is a comment has no code another rule could find its word in.
+            let said_only = evidence == "comment" && kind != "comment";
+            let at = put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, item);
+            if let Some(at) = at {
+                if said_only {
+                    only_said.insert(alg, at);
+                }
+                if e.piece_after != usize::MAX && rule_index > e.piece_after {
+                    by_pattern.insert(alg, (at, matches.clone()));
+                }
             }
         }
         tick(0, t0); let t0 = std::time::Instant::now();
@@ -949,10 +962,9 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         // built without `in_test_code` in qrp-mcp, as the suites below.
         for (family, pos) in crate::passes060::scan_openssl3_names(line) {
             matched = true;
-            if seen.contains(family) || in_spans(pos, &blobs) {
+            if taken(&seen, &only_said, family, in_words(pos)) || in_spans(pos, &blobs) {
                 continue;
             }
-            seen.insert(family);
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, None) { "ban" } else { kind };
             let mut r = row(ctx, line_no, line, family, format!("{family} named in an OpenSSL 3 fetch or keygen call"), evidence);
             r.extra.insert(LATE_TEST.into(), Value::Bool(true));
@@ -962,32 +974,30 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                     r.extra.insert("key_size".into(), json!(size));
                 }
             }
-            findings.push(r);
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, r);
         }
         // COSE algorithm identifiers on a COSE / WebAuthn line (scan_cose_algorithms).
         for (family, pos, name) in crate::srcpasses::scan_cose_algorithms(line) {
             matched = true;
-            if seen.contains(family) || in_spans(pos, &blobs) {
+            if taken(&seen, &only_said, family, in_words(pos)) || in_spans(pos, &blobs) {
                 continue;
             }
-            seen.insert(family);
-            findings.push(row(ctx, line_no, line, family, format!("{family} named by the COSE algorithm identifier {name}"), if in_spans(pos, &spans) { "comment" } else { kind }));
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, row(ctx, line_no, line, family, format!("{family} named by the COSE algorithm identifier {name}"), if in_spans(pos, &spans) { "comment" } else { kind }));
         }
         // JCA getInstance names (scan_jca_names).
         for (family, pos, name) in crate::suites::scan_jca_names(line) {
             matched = true;
             let family = intern(&family);
-            if seen.contains(family) || in_spans(pos, &blobs) || in_spans(pos, &spans) {
+            if taken(&seen, &only_said, family, in_words(pos)) || in_spans(pos, &blobs) || in_spans(pos, &spans) {
                 continue;
             }
-            seen.insert(family);
             let said = if name.eq_ignore_ascii_case("XDH") {
                 " (XDH, which generates X25519 unless initialised for X448)".to_string()
             } else {
                 format!(" ({name})")
             };
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, Some(&code)) { "ban" } else { kind };
-            findings.push(row(ctx, line_no, line, family, format!("{family} named in a JCA getInstance call{said}"), evidence));
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, row(ctx, line_no, line, family, format!("{family} named in a JCA getInstance call{said}"), evidence));
         }
         // Names that stand for a configuration of several algorithms: an AWS load-balancer TLS
         // policy (aws_tls), each policy's families from its own table.
@@ -1027,12 +1037,11 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         // A family given as a key-type value (_key_type_values), then cipher-suite names.
         for (family, pos) in crate::suites::key_type_values(&searched) {
             matched = true;
-            if seen.contains(family) || in_spans(pos, &blobs) {
+            if taken(&seen, &only_said, family, in_words(pos)) || in_spans(pos, &blobs) {
                 continue;
             }
-            seen.insert(family);
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, Some(&code)) { "ban" } else if in_spans(pos, &spans) || in_spans(pos, &prose) { "comment" } else { kind };
-            findings.push(row(ctx, line_no, line, family, format!("{family} named as a key-type value"), evidence));
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, row(ctx, line_no, line, family, format!("{family} named as a key-type value"), evidence));
         }
         // `_property_settings`: a .properties value that is an algorithm, under a key that says so.
         if ext == ".properties" {
@@ -1097,15 +1106,14 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             if in_spans(pos, &blobs) || crate::rows063b::names_an_owner(&searched, pos, pos + 1) {
                 continue;
             }
-            if by_pattern_swap(&mut by_pattern, &mut findings, &searched, family, pos, &said) {
+            if taken(&seen, &only_said, family, in_words(pos)) && by_pattern_swap(&mut by_pattern, &mut findings, &searched, family, pos, &said) {
                 continue;
             }
-            if seen.contains(family) {
+            if taken(&seen, &only_said, family, in_words(pos)) {
                 continue;
             }
-            seen.insert(family);
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, Some(&code)) { "ban" } else if in_spans(pos, &spans) || in_spans(pos, &prose) { "comment" } else { kind };
-            findings.push(row(ctx, line_no, line, family, said, evidence));
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, row(ctx, line_no, line, family, said, evidence));
         }
         // The algorithm's OID as a number (oids.scan, rows 132-135, 477), after the library
         // names as in qrp-mcp's one loop over both. The description swap where a pattern row
@@ -1116,10 +1124,10 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 continue;
             }
             let family = intern(&family);
-            if by_pattern_swap(&mut by_pattern, &mut findings, &searched, family, pos, &said) {
+            if taken(&seen, &only_said, family, in_words(pos)) && by_pattern_swap(&mut by_pattern, &mut findings, &searched, family, pos, &said) {
                 continue;
             }
-            if seen.contains(family) {
+            if taken(&seen, &only_said, family, in_words(pos)) {
                 // Row 477: the OID names the algorithm, so a name beside it held as "if used" is used.
                 if !in_spans(pos, &spans) {
                     for held in findings[first_on_line..].iter_mut() {
@@ -1132,9 +1140,8 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 }
                 continue;
             }
-            seen.insert(family);
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, Some(&code)) { "ban" } else if in_spans(pos, &spans) || in_spans(pos, &prose) { "comment" } else { kind };
-            findings.push(row(ctx, line_no, line, family, said, evidence));
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, row(ctx, line_no, line, family, said, evidence));
         }
         // Registry names, command lines and PEM labels (registry.scan). Where an earlier rule
         // already named the family, the size or curve the name implies goes to that row.
@@ -1157,7 +1164,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 }
                 continue;
             }
-            if seen.contains(family) {
+            if taken(&seen, &only_said, family, in_words(pos)) {
                 if let Some(i) = on_line(family, &findings) {
                     let held = &mut findings[i];
                     if !params.is_empty() && !held.extra.contains_key("key_size") && !held.extra.contains_key("curve") {
@@ -1168,13 +1175,12 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 }
                 continue;
             }
-            seen.insert(family);
             let evidence = if crate::ban::is_banned_here(line, pos, in_denial, Some(&code)) { "ban" } else if in_spans(pos, &spans) || in_spans(pos, &prose) { "comment" } else { "registry_name" };
             let mut item = row(ctx, line_no, line, family, said, evidence);
             for (k, v) in params {
                 item.extra.insert(k, v);
             }
-            findings.push(item);
+            put(&mut seen, &mut only_said, &mut by_pattern, &mut findings, item);
         }
         tick(2, t0); let t0 = std::time::Instant::now();
         // Identifiers carrying a family: code only, strings blanked (Go raw strings too).
@@ -1295,6 +1301,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let findings = sp::vrf_calls(findings, ctx); // row 535
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
+    let findings = crate::filecalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // S4 (0.63.0)
     tick(4, t0);
     let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
     let findings = crate::rubypkey::digests(findings, ctx); // row 1056
@@ -1388,6 +1395,28 @@ fn split_call_names(ctx: &FileCtx, mut findings: Vec<Finding>, cipher_exclusions
 /// of that rule lies inside the identifier the library-name or OID hit starts at
 /// (`_IDENTIFIER_END`, `\w*`), the row takes the hit's description (it names the identifier and
 /// the MAC or KDF use); either way the hit adds no row. True when the family was held.
+/// Whether a family already has a row on the line that a word at this place does not replace.
+fn taken(seen: &HashSet<&'static str>, only_said: &HashMap<&'static str, usize>, family: &str, in_words: bool) -> bool {
+    seen.contains(family) && (in_words || !only_said.contains_key(family))
+}
+
+/// The row added, or put in the place of one that only a comment made; its index, where it stands.
+fn put(seen: &mut HashSet<&'static str>, only_said: &mut HashMap<&'static str, usize>, by_pattern: &mut HashMap<&'static str, (usize, Spans)>, findings: &mut Vec<Finding>, item: Finding) -> Option<usize> {
+    let family = intern(&item.algorithm);
+    seen.insert(family);
+    if let Some(&at) = only_said.get(family) {
+        if matches!(item.evidence_kind.as_str(), "comment" | "ban" | "identifier") {
+            return None;
+        }
+        by_pattern.remove(family);
+        only_said.remove(family);
+        findings[at] = item;
+        return Some(at);
+    }
+    findings.push(item);
+    Some(findings.len() - 1)
+}
+
 fn by_pattern_swap(by_pattern: &mut HashMap<&'static str, (usize, Spans)>, findings: &mut [Finding], searched: &str, family: &str, pos: usize, said: &str) -> bool {
     let Some((index, spans)) = by_pattern.get(family) else { return false };
     let end = pos + searched[pos..].chars().take_while(|c| c.is_alphanumeric() || *c == '_').map(char::len_utf8).sum::<usize>();

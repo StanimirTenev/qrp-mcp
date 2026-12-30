@@ -532,7 +532,7 @@ expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "
 
 [[ecosystems]]
 ecosystem = "JS"
-scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves bn254. A method only on a value the file got from the library."
+scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library."
 
 [[ecosystems.spellings]]
 id = "ethers-wallet-createrandom"
@@ -1002,6 +1002,530 @@ import { bn254 } from '@noble/curves/bn254.js';
 const Fr = bn254.fields.Fr;
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 2, algorithm = "Pairing"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p256-sign"
+spelling = "p256.sign, .verify, .keygen, .getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p256.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const { p256 } = require('@noble/curves/p256');
+const out = p256.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { p256 as c } from '@noble/curves/nist.js';
+const out = c.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import * as nist from '@noble/curves/nist.js';
+const out = nist.p256.getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p256-getsharedsecret"
+spelling = "p256.getSharedSecret"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p256.getSharedSecret(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDH", curve = "P-256", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p384-sign"
+spelling = "p384.sign, .verify, .keygen, .getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p384.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "P-384", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const { p384 } = require('@noble/curves/p384');
+const out = p384.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-384", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { p384 as c } from '@noble/curves/nist.js';
+const out = c.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-384", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import * as nist from '@noble/curves/nist.js';
+const out = nist.p384.getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-384", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p384-getsharedsecret"
+spelling = "p384.getSharedSecret"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p384.getSharedSecret(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDH", curve = "P-384", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p521-sign"
+spelling = "p521.sign, .verify, .keygen, .getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p521.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "P-521", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const { p521 } = require('@noble/curves/p521');
+const out = p521.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-521", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { p521 as c } from '@noble/curves/nist.js';
+const out = c.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-521", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import * as nist from '@noble/curves/nist.js';
+const out = nist.p521.getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "P-521", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-p521-getsharedsecret"
+spelling = "p521.getSharedSecret"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { p256, p384, p521 } from '@noble/curves/nist.js';"
+file = "n.ts"
+snippet = '''
+import { p256, p384, p521 } from '@noble/curves/nist.js';
+const out = p521.getSharedSecret(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDH", curve = "P-521", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-sign"
+spelling = "ed25519.sign, .verify, .keygen, .getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { ed25519 } from '@noble/curves/ed25519.js';"
+file = "n.ts"
+snippet = '''
+import { ed25519 } from '@noble/curves/ed25519.js';
+const out = ed25519.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { ed25519 } from '@noble/curves/ed25519.js';
+const out = ed25519.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { ed25519 as e } from '@noble/curves/ed25519.js';
+const out = e.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed448-sign"
+spelling = "ed448.sign, .verify, .keygen, .getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { ed448 } from '@noble/curves/ed448.js';"
+file = "n.ts"
+snippet = '''
+import { ed448 } from '@noble/curves/ed448.js';
+const out = ed448.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed448", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { ed448 } from '@noble/curves/ed448.js';
+const out = ed448.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed448", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { ed448 as e } from '@noble/curves/ed448.js';
+const out = e.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed448", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-x25519-getsharedsecret"
+spelling = "x25519.getSharedSecret"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { x25519 } from '@noble/curves/ed25519.js';"
+file = "n.ts"
+snippet = '''
+import { x25519 } from '@noble/curves/ed25519.js';
+const out = x25519.getSharedSecret(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "X25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { x25519 as x } from '@noble/curves/ed25519';
+const out = x.scalarMult(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "X25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-x448-getsharedsecret"
+spelling = "x448.getSharedSecret"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/1.9.7/README.md"
+quote = "import { x448 } from '@noble/curves/ed448';"
+file = "n.ts"
+snippet = '''
+import { x448 } from '@noble/curves/ed448';
+const out = x448.getSharedSecret(a, B);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "X448", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-brainpoolp256r1-sign"
+spelling = "brainpoolP256r1.sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';"
+file = "n.ts"
+snippet = '''
+import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';
+const out = brainpoolP256r1.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "brainpoolP256r1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-brainpoolp384r1-sign"
+spelling = "brainpoolP384r1.sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';"
+file = "n.ts"
+snippet = '''
+import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';
+const out = brainpoolP384r1.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "brainpoolP384r1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-brainpoolp512r1-sign"
+spelling = "brainpoolP512r1.sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';"
+file = "n.ts"
+snippet = '''
+import { brainpoolP256r1, brainpoolP384r1, brainpoolP512r1 } from '@noble/curves/misc.js';
+const out = brainpoolP512r1.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "brainpoolP512r1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-secp256k1-sign"
+spelling = "secp256k1.sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';"
+file = "n.ts"
+snippet = '''
+import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
+const out = secp256k1.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "ECDSA", curve = "secp256k1", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { secp256k1 as k, schnorr } from '@noble/curves/secp256k1.js';
+const out = k.verify(sig, msg, publicKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "ECDSA", curve = "secp256k1", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-schnorr-sign"
+spelling = "schnorr.sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-curves/main/README.md"
+quote = "import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';"
+file = "n.ts"
+snippet = '''
+import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
+const out = schnorr.sign(msg, secretKey);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Schnorr", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-keygen"
+spelling = "@noble/ed25519 keygen"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "ed.keygen();"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { keygen } from '@noble/ed25519';
+const out = keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.keygen();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-keygenasync"
+spelling = "@noble/ed25519 keygenAsync"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "await ed.keygenAsync();"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.keygenAsync();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { keygenAsync } from '@noble/ed25519';
+const out = keygenAsync();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.keygenAsync();
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-getpublickey"
+spelling = "@noble/ed25519 getPublicKey"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "ed.getPublicKey(secretKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { getPublicKey } from '@noble/ed25519';
+const out = getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.getPublicKey(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-getpublickeyasync"
+spelling = "@noble/ed25519 getPublicKeyAsync"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "await ed.getPublicKeyAsync(secretKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.getPublicKeyAsync(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { getPublicKeyAsync } from '@noble/ed25519';
+const out = getPublicKeyAsync(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.getPublicKeyAsync(k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-sign"
+spelling = "@noble/ed25519 sign"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "ed.sign(msg, secretKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.sign(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { sign } from '@noble/ed25519';
+const out = sign(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.sign(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-signasync"
+spelling = "@noble/ed25519 signAsync"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "await ed.signAsync(message, secretKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.signAsync(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { signAsync } from '@noble/ed25519';
+const out = signAsync(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.signAsync(m, k);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-verify"
+spelling = "@noble/ed25519 verify"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "ed.verify(sig, msg, publicKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.verify(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { verify } from '@noble/ed25519';
+const out = verify(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.verify(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "noble-ed25519-package-verifyasync"
+spelling = "@noble/ed25519 verifyAsync"
+source = "https://raw.githubusercontent.com/paulmillr/noble-ed25519/main/README.md"
+quote = "await ed.verifyAsync(signature, message, publicKey);"
+file = "n.ts"
+snippet = '''
+import * as ed from '@noble/ed25519';
+const out = ed.verifyAsync(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.ts", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+import { verifyAsync } from '@noble/ed25519';
+const out = verifyAsync(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+file = "n.js"
+snippet = '''
+const ed = require('@noble/ed25519');
+const out = ed.verifyAsync(s, m, p);
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
 
 [[ecosystems]]
 ecosystem = "Py"

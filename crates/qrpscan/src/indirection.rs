@@ -1,4 +1,4 @@
-//! `indirection.py` of qrp-mcp 0.57.0: uses reached through one step of indirection -- an
+//! `indirection.py` of qrp-mcp 0.63.0: uses reached through one step of indirection -- an
 //! alias, literals concatenated on a line, or a constant (another file's, or a String constant
 //! of this file given to `getInstance`). Lexical, on the line; the rewritten lines are read by
 //! the same rule loop, and only rows the scan did not already have are added.
@@ -34,6 +34,7 @@ fn esc(s: &str) -> String {
 
 struct Patterns {
     py_alias: Regex,
+    py_from: Regex,
     py_as: Regex,
     go_alias: Regex,
     js_destructure: Regex,
@@ -50,6 +51,7 @@ fn pats() -> &'static Patterns {
     static P: OnceLock<Patterns> = OnceLock::new();
     P.get_or_init(|| Patterns {
         py_alias: re(r"^\s*(?:from\s+[\w.]+\s+)?import\s+(.+)$"),
+        py_from: re(r"^\s*from\s+([\w.]+)\s+import\b"),
         py_as: re(r"([\w.]+)\s+as\s+(\w+)"),
         go_alias: re(r#"^\s*(?:import\s+)?(\w+)\s+"([\w./\-]+)""#),
         js_destructure: re(r#"\{([^}]*)\}\s*=\s*require\(\s*['"](?:node:)?crypto['"]\s*\)|import\s*\{([^}]*)\}\s*from\s*['"](?:node:)?crypto['"]"#),
@@ -151,15 +153,54 @@ struct Alias {
     families: Option<BTreeSet<String>>,
 }
 
-fn aliases(lines: &[String], ext: &str, named: &HashMap<usize, BTreeSet<String>>) -> Vec<Alias> {
+/// `_rust_aliases`: (alias, path) of each `use path::Name as Alias;`, nested braces and several lines included.
+fn rust_aliases(lines: &[String]) -> Vec<(String, String)> {
+    static P: OnceLock<Regex> = OnceLock::new();
+    let start = P.get_or_init(|| re(r"^(?:pub(?:\([^)]*\))?\s+)?use\s+"));
+    let (mut out, mut held) = (vec![], String::new());
+    for text in lines {
+        let code = py_strip(text.split("//").next().unwrap_or(""));
+        if held.is_empty() && !start.is_match(code).unwrap_or(false) {
+            continue;
+        }
+        held = format!("{held} {code}");
+        if code.contains(';') || held.chars().count() > 2000 {
+            let tree = start.replace_all(py_strip(&held), "").into_owned();
+            let tree = tree.split(';').next().unwrap_or("");
+            if tree.contains(" as ") {
+                let mut names = vec![];
+                crate::symuse::rust_use(tree, "", &mut names);
+                out.extend(names.into_iter().filter(|(local, path)| local != "_" && path.rsplit('.').next() != Some(local)).map(|(local, path)| (local, path.replace('.', "::"))));
+            }
+            held.clear();
+        }
+    }
+    out
+}
+
+fn aliases(lines: &[String], ext: &str, families_of: &mut dyn FnMut(&str) -> BTreeSet<String>) -> Vec<Alias> {
     let p = pats();
     let mut out = vec![];
+    if ext == ".rs" {
+        let named = if lines.iter().any(|t| t.contains(" as ")) { rust_aliases(lines) } else { vec![] };
+        for (alias, path) in named {
+            let families = families_of(&format!("use {path};"));
+            if !families.is_empty() {
+                out.push(Alias {
+                    pattern: re(&format!(r"(?<![\w.:]){}(?=\s*(?:::|\())", esc(&alias))),
+                    how: format!("the alias {alias} for {path}"),
+                    canonical: path,
+                    families: Some(families),
+                });
+            }
+        }
+        return out;
+    }
     if !(ext == ".py" || ext == ".go" || JS_EXT.contains(&ext)) {
         return out;
     }
     let mut in_import = false;
-    for (i, text) in lines.iter().enumerate() {
-        let number = i + 1;
+    for text in lines {
         if ext == ".go" {
             let stripped = py_strip(text);
             if stripped.starts_with("import (") {
@@ -173,33 +214,42 @@ fn aliases(lines: &[String], ext: &str, named: &HashMap<usize, BTreeSet<String>>
                 continue;
             }
         }
-        let fams = named.get(&number).filter(|s| !s.is_empty());
         if ext == ".py" && text.contains(" as ") {
-            if let (Some(m), Some(f)) = (is_match_at_start(&p.py_alias, text), fams) {
+            if let Some(m) = is_match_at_start(&p.py_alias, text) {
+                let module = is_match_at_start(&p.py_from, text);
                 for c in caps(&p.py_as, g(&m, 1).unwrap_or("")) {
                     let (target, alias) = (g(&c, 1).unwrap(), g(&c, 2).unwrap());
                     let canonical = target.rsplit('.').next().unwrap();
-                    if alias != canonical {
+                    if alias == canonical {
+                        continue;
+                    }
+                    // The import's line, and the name with its module: `hashlib.md5`.
+                    let mut f = families_of(py_strip(text));
+                    if let Some(m) = &module {
+                        f.extend(families_of(&format!("{}.{target}", g(m, 1).unwrap())));
+                    }
+                    if !f.is_empty() {
                         out.push(Alias {
                             pattern: re(&format!(r"(?<![\w.]){}(?=\s*[.(])", esc(alias))),
                             canonical: canonical.into(),
                             how: format!("the alias {alias} for {canonical}"),
-                            families: Some(f.clone()),
+                            families: Some(f),
                         });
                     }
                 }
             }
         } else if ext == ".go" && text.contains('"') {
-            if let (Some(m), Some(f)) = (is_match_at_start(&p.go_alias, text), fams) {
+            if let Some(m) = is_match_at_start(&p.go_alias, text) {
                 let alias = g(&m, 1).unwrap();
                 if alias != "import" && alias != "_" {
                     let canonical = g(&m, 2).unwrap().rsplit('/').next().unwrap();
-                    if alias != canonical {
+                    let f = if alias != canonical { families_of(py_strip(text)) } else { BTreeSet::new() };
+                    if !f.is_empty() {
                         out.push(Alias {
                             pattern: re(&format!(r"(?<![\w.]){}(?=\.)", esc(alias))),
                             canonical: canonical.into(),
                             how: format!("the alias {alias} for {canonical}"),
-                            families: Some(f.clone()),
+                            families: Some(f),
                         });
                     }
                 }
@@ -434,20 +484,38 @@ fn fold(text: &str) -> String {
 }
 
 /// `resolve`: the rows reached only through an alias, a folded literal or another file's constant.
-pub fn resolve(path: &Path, ctx: &FileCtx, found: &[Finding], root: &Path) -> Vec<Finding> {
+/// One takes the place of a row of `found` that is only a comment's word or a variable's name.
+pub fn resolve(path: &Path, ctx: &FileCtx, found: &mut [Finding], root: &Path) -> Vec<Finding> {
     let p = pats();
     let ext = ctx.ext;
     // Row 1016: a call over several lines is read on its first one (statements.rs).
     let (whole, spans) = crate::statements::whole_lines(ctx.lines, ext);
     let lines: &[String] = &whole;
     let first_of: HashMap<usize, usize> = spans.iter().flat_map(|&(a, b)| (a..=b).map(move |n| (n + 1, a + 1))).collect();
-    let mut named: HashMap<usize, BTreeSet<String>> = HashMap::new();
-    for f in found {
-        if f.evidence_kind != "comment" && f.evidence_kind != "ban" {
-            named.entry(f.line).or_default().insert(f.algorithm.clone());
+    // S2 (0.63.0): the families an import names, read from the import alone; a row of it in `found` is
+    // gone once the family is spelled plainly anywhere in the file.
+    let mut known: HashMap<String, BTreeSet<String>> = HashMap::new();
+    let mut families_of = |text: &str| -> BTreeSet<String> {
+        if let Some(f) = known.get(text) {
+            return f.clone();
         }
-    }
-    let al = aliases(lines, ext, &named);
+        let alone = [text.to_string()];
+        let mut families = BTreeSet::new();
+        for f in scan_source_file(&FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &alone, raw: ctx.raw }, false) {
+            if f.evidence_kind == "comment" || f.evidence_kind == "ban" {
+                continue;
+            }
+            // One import path of two families: Go's crypto/des and RustCrypto's des (_MEMBERS).
+            if f.algorithm == "DES" || f.algorithm == "3DES" {
+                families.extend(["DES".to_string(), "3DES".to_string()]);
+            } else {
+                families.insert(f.algorithm);
+            }
+        }
+        known.insert(text.to_string(), families.clone());
+        families
+    };
+    let al = aliases(lines, ext, &mut families_of);
     let co = constants(path, lines, ext, root);
     let mut changed: BTreeMap<usize, (String, Vec<String>, Option<BTreeSet<String>>)> = BTreeMap::new();
     for (i, text) in lines.iter().enumerate() {
@@ -499,7 +567,16 @@ pub fn resolve(path: &Path, ctx: &FileCtx, found: &[Finding], root: &Path) -> Ve
     }
     let rewritten: Vec<String> =
         lines.iter().enumerate().map(|(i, t)| changed.get(&(i + 1)).map(|c| c.0.clone()).unwrap_or_else(|| t.clone())).collect();
-    let mut have: HashSet<(usize, String)> = found.iter().map(|f| (first_of.get(&f.line).copied().unwrap_or(f.line), f.algorithm.clone())).collect();
+    let mut have: HashSet<(usize, String)> = HashSet::new();
+    let mut weak: HashMap<(usize, String), usize> = HashMap::new();
+    for (i, f) in found.iter().enumerate() {
+        let place = (first_of.get(&f.line).copied().unwrap_or(f.line), f.algorithm.clone());
+        if f.evidence_kind == "comment" || f.evidence_kind == "identifier" {
+            weak.entry(place).or_insert(i);
+        } else {
+            have.insert(place);
+        }
+    }
     let rctx = FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &rewritten, raw: ctx.raw };
     let mut out = vec![];
     for mut f in scan_source_file(&rctx, false) {
@@ -513,7 +590,11 @@ pub fn resolve(path: &Path, ctx: &FileCtx, found: &[Finding], root: &Path) -> Ve
         have.insert((f.line, f.algorithm.clone()));
         f.excerpt = take_chars(py_strip(&lines[f.line - 1]), 200);
         f.description = format!("{}; read through {}", f.description, how.join(", "));
-        out.push(f);
+        match weak.get(&(f.line, f.algorithm.clone())) {
+            None => out.push(f),
+            Some(&i) if f.evidence_kind != "identifier" => found[i] = f,
+            Some(_) => {}
+        }
     }
     out
 }

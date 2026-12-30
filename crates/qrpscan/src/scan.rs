@@ -922,7 +922,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         let mut found = detect::scan_source_file(&ctx, false);
         crate::srcpasses::kms_key_location(&lines, &mut found);
         crate::srcpasses::key_attributes(&lines, &mut found);
-        let through = crate::indirection::resolve(&f.abs, &ctx, &found, root);
+        let through = crate::indirection::resolve(&f.abs, &ctx, &mut found, root);
         let choices = crate::jcachoice::calls(&found, &through, &ctx, &sfx); // row 1025
         r.source_findings.extend(found);
         r.source_findings.extend(through);
@@ -1263,7 +1263,10 @@ fn embedded_pem_keys(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bo
         }));
         key_rows.extend(keys);
     }
+    let (in_secrets, unopened) = crate::k8ssecret::scan(rel_path, raw); // M7 (0.63.0)
+    r.material_problems.extend(unopened);
     if !has(b"-----BEGIN") && !has(certificates::BASE64_PEM_MARK) && !has(b"0x30") {
+        key_rows.extend(in_secrets);
         return;
     }
     let (rows, keys, problems) = certificates::embedded_material(rel_path, raw);
@@ -1285,5 +1288,6 @@ fn embedded_pem_keys(r: &mut ScanResult, rel_path: &str, raw: &[u8], in_test: bo
             item.insert("key_unread".into(), json!(crate::keybody::KEY_BLOCK_NOT_WHOLE));
         }
     }
+    key_rows.extend(in_secrets);
     r.material_problems.extend(problems);
 }

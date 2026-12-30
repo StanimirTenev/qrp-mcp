@@ -25,7 +25,7 @@ CASES = {
     "import_py_alias": _one("a.py", "from Crypto.PublicKey import RSA as t\n\nt.run(3)\n", 1, "RSA", N, R),
     "import_py_alias_unused": _one("a.py", "from Crypto.PublicKey import RSA as t\n\nrun(3)\n", 1, "RSA", M),
     "import_py_star": _one("a.py", "from Crypto.PublicKey.RSA import *\n", 1, "RSA", N, R),
-    "import_rs": _one("a.rs", "use mycrate::ed25519::{Maker, Other as Thing};\n\nfn f() {\n    Thing::go();\n}\n", 1, "Ed25519", N, R),
+    "import_rs": _one("a.rs", "use mycrate::ed25519::{Maker, Other as Thing};\n\nfn f() {\n    Thing::go();\n}\n", 1, "Ed25519", M),
     "import_rs_unused": _one("a.rs", "use mycrate::ed25519::{Maker, Other as Thing};\n\nfn f() {\n    Other::go();\n}\n", 1, "Ed25519", M),
     "import_go_blank": _one("a.go", "package a\n\nimport (\n\t_ \"example.org/x/ed25519\"\n)\n", 4, "Ed25519", N, R),
     "import_go_alias_unused": _one("a.go", "package a\n\nimport (\n\tkeys \"example.org/x/ed25519\"\n)\n\nfunc f() { other.Run() }\n", 4, "Ed25519", M),
@@ -34,7 +34,7 @@ CASES = {
     "a_use_beside_it": _one("a.c", "#define MY_DIGEST EVP_sha1()\nint f(void) {\n    SHA1_Init(&c);\n    return run(MY_DIGEST);\n}\n", 1, "SHA1", M),
     "import_rs_pub": _one("a.rs", "pub use mycrate::keys::Ed25519Thing;\n", 1, "Ed25519", N, R),
     # Whether EC is covered by ECDSA is read from the labels as they came, not as this pass leaves them.
-    "import_rs_two_families": _one("a.rs", "use mycrate::ecdsa::Maker as Thing;\nuse mycrate::elliptic_curve::Other;\n\nfn f() {\n    Thing::go();\n    Other::go();\n}\n", 2, "EC", N, R),
+    "import_rs_two_families": _one("a.rs", "use mycrate::ecdsa::Maker as Thing;\nuse mycrate::elliptic_curve::Other;\n\nfn f() {\n    Thing::go();\n    Other::go();\n}\n", 2, "EC", M),
     # -- a table, a variant -------------------------------------------------------------------------
     "table_py_unread": _one("a.py", 'NAMES = {\n    "ssh-rsa": 1,\n}\n', 2, "RSA", M),
     "table_py_read": _one("a.py", 'NAMES = {\n    "ssh-rsa": 1,\n}\n\ndef f(k):\n    return run(NAMES)\n', 2, "RSA", N, R),

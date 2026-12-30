@@ -128,6 +128,8 @@ mod tests063k;
 pub mod nesting;
 pub mod keycalls;
 pub mod keygen;
+pub mod filecalls;
+pub mod k8ssecret;
 pub mod libcalls;
 pub mod libsupport;
 pub mod listeners;
@@ -160,6 +162,8 @@ mod tests063r;
 mod tests063r2;
 #[cfg(test)]
 mod tests063r3;
+#[cfg(test)]
+mod tests063w;
 #[cfg(test)]
 mod tests1024;
 #[cfg(test)]

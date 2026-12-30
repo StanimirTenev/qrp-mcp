@@ -162,7 +162,14 @@ pub fn contract_function_names(findings: &mut [Finding], lines: &[String], ext: 
 pub fn sodium_signatures(findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> {
     let lines = ctx.lines;
     let header = re!(r#"^\s*#\s*include\s*[<"]sodium\.h[>"]"#, "m");
-    if !hit(header, &lines.join("\n")) || findings.iter().any(|f| crate::passes060::SIG.contains(&f.algorithm.as_str())) {
+    if !hit(header, &lines.join("\n")) || findings.iter().any(|f| {
+        // S2 (0.63.0): a post-quantum name in a comment, or a call of another library, says nothing of these three.
+        crate::passes060::SIG.contains(&f.algorithm.as_str())
+            && f.evidence_kind != "comment"
+            && f.evidence_kind != "ban"
+            && !f.excerpt.contains("crypto_sign")
+            && !hit(re!(r"\b(?:OQS_|EVP_|MLDSA\d|mldsa_native|wc_)"), &f.excerpt)
+    }) {
         return findings;
     }
     let call = re!(r"(?<![\w.>])crypto_sign(?:_keypair|_open)?\s*\(");
@@ -381,10 +388,11 @@ pub fn pyspx_alias(findings: &mut [Finding], lines: &[String]) {
         return;
     }
     let text = lines.join("\n");
-    if !hit(re!(r"^[ \t]*(?:import|from)[ \t]+pyspx\b", "m"), &text) || hit(re!(r"slh[-_]?dsa", "i"), &text) {
+    if !hit(re!(r"^[ \t]*(?:import|from)[ \t]+pyspx\b", "m"), &text) {
         return;
     }
-    for f in findings.iter_mut().filter(|f| f.algorithm == "SLH-DSA") {
+    // S2 (0.63.0): the FIPS 205 word is asked of the row's own line.
+    for f in findings.iter_mut().filter(|f| f.algorithm == "SLH-DSA" && f.line > 0 && f.line <= lines.len() && !hit(re!(r"slh[-_]?dsa", "i"), &lines[f.line - 1])) {
         f.algorithm = "SPHINCS+ round 3".into();
         f.description = "round-3 SPHINCS+ by a liboqs or Bouncy Castle name, not FIPS 205 SLH-DSA".into();
     }
@@ -622,7 +630,8 @@ pub fn dotnet_key_size_property(findings: &mut [Finding], lines: &[String]) {
         if !line.contains("KeySize") {
             continue;
         }
-        let Some(m) = caps(prop, line) else { continue };
+        let line = crate::sizes::fold_sizes(line, false);
+        let Some(m) = caps(prop, &line) else { continue };
         let size: i64 = m[2].parse().unwrap();
         if !crate::sizes::is_size(size) {
             continue;

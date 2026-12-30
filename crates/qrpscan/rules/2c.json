@@ -7748,8 +7748,8 @@
   "LISTENERS_MEANING": "nginx server blocks that listen with ssl or quic, each with the key-exchange groups (ssl_ecdh_curve) and the certificates (ssl_certificate[_key]) set for it in the files read: what each server asks for, not what a connection gets (tls_termination.statement). A setting outside every server block of the same file is reported as set there; `include` is not followed and other terminators are not listed here",
   "LIBRARY_DEFAULT_KEY_EXCHANGE": "No TLS group or curve is set in the files read: the key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it.",
   "LIBRARY_DEFAULT_KEY_EXCHANGE_IN_PART": "No TLS group or curve is set in the files read for the servers in `not_settled`: their key exchange is the TLS library's default, which depends on the library version that runs (OpenSSL 3.5 offers a hybrid first, earlier versions a classical group), and this scan does not resolve it. The groups found are those of other servers.",
-  "KEY_EXCHANGE_NOT_SET_HERE": "library default, not resolved: no group is set for this server in the files read",
   "KEY_EXCHANGE_NOT_SET": "library default, not resolved: no group is set in the files read",
+  "KEY_EXCHANGE_NOT_SET_HERE": "library default, not resolved: no group is set for this server in the files read",
   "KEY_NOT_READ": "not determined: key not in the files read",
   "KEY_LOCATION_UNKNOWN": "not determined from the line",
   "GPG_UID": "gpg user id ",
@@ -9093,6 +9093,7 @@
     "external",
     "keysize",
     "sign",
+    "symhash",
     "usectx"
    ],
    "DNSSEC": [
@@ -9231,7 +9232,13 @@
    ],
    "Swift": [
     "external",
-    "keysize"
+    "keysize",
+    "symhash"
+   ],
+   "Perl": [
+    "apiname",
+    "keysize",
+    "symhash"
    ],
    "OpenVPN": [
     "ciphers",
@@ -9314,6 +9321,10 @@
    ],
    "Swift": [
     ".swift"
+   ],
+   "Perl": [
+    ".pl",
+    ".pm"
    ]
   },
   "found_only": {
@@ -9536,7 +9547,7 @@
      },
      {
       "ecosystem": "JS",
-      "scope": "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves bn254. A method only on a value the file got from the library."
+      "scope": "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library."
      },
      {
       "ecosystem": "Py",
@@ -9562,6 +9573,15 @@
      {
       "ecosystem": "circom",
       "scope": "circomlib's curve arithmetic over Baby Jubjub (babyjub.circom, escalarmul*.circom, montgomery.circom), EC. Not covered: Pedersen and Poseidon (hashes), other circuit libraries."
+     }
+    ]
+   },
+   {
+    "operation": "apiname",
+    "ecosystems": [
+     {
+      "ecosystem": "Perl",
+      "scope": "CryptX Crypt::PK::Ed25519, Ed448, X25519, X448: the constructor and the methods on what it returns. RSA, DSA, DH and ECC are in keysize/Perl. Not covered: Crypt::OpenSSL::EC, ECDSA and Bignum, Crypt::Ed25519, Crypt::Curve25519."
      }
     ]
    },
@@ -9641,7 +9661,7 @@
     "ecosystems": [
      {
       "ecosystem": "PKI",
-      "scope": "PEM labels CERTIFICATE, X509 CRL, CERTIFICATE REQUEST, NEW CERTIFICATE REQUEST, PKCS7, CMS, PRIVATE KEY, ENCRYPTED PRIVATE KEY, PUBLIC KEY, RSA PRIVATE KEY, RSA PUBLIC KEY, EC PRIVATE KEY, OPENSSH PRIVATE KEY; SSH2 PUBLIC KEY; PGP PUBLIC KEY BLOCK; DER certificate, PKCS#8 key and PKCS#7; PKCS#12; PEM in JSON and YAML. Not covered: JKS/JCEKS (Java), .ovpn inline blocks (IPsec), ATTRIBUTE CERTIFICATE, PGP private keys."
+      "scope": "PEM labels CERTIFICATE, X509 CRL, CERTIFICATE REQUEST, NEW CERTIFICATE REQUEST, PKCS7, CMS, PRIVATE KEY, ENCRYPTED PRIVATE KEY, PUBLIC KEY, RSA PRIVATE KEY, RSA PUBLIC KEY, EC PRIVATE KEY, OPENSSH PRIVATE KEY; SSH2 PUBLIC KEY; PGP PUBLIC KEY BLOCK; DER certificate, PKCS#8 key and PKCS#7; PKCS#12; PEM in JSON and YAML; the private keys in the base64 values of a Kubernetes Secret's data. Not covered: Kubernetes Secrets in HCL or Helm templates, SealedSecret, JKS/JCEKS (Java), .ovpn inline blocks (IPsec), ATTRIBUTE CERTIFICATE, PGP private keys."
      }
     ]
    },
@@ -9650,7 +9670,7 @@
     "ecosystems": [
      {
       "ecosystem": "NET",
-      "scope": "System.Security.Cryptography constructors and Create(int|ECCurve) of RSA, DSA, ECDsa, ECDiffieHellman and their Cng/CryptoServiceProvider/OpenSsl classes; ECCurve.NamedCurves; AsymmetricAlgorithm.KeySize set on the next line; BCryptGenerateKeyPair dwLength with the algorithm of the handle; CryptGenKey upper 16 bits (CALG_RSA_*, CALG_DH_*); New-SelfSignedCertificate -KeyLength/-KeyAlgorithm, splatted and with backtick continuation; Schannel ClientMinKeyBitLength. Not covered: ImportParameters/ImportFromPem (the size comes from the key), CngKey.Create with CngKeyCreationParameters, ECCurve.CreateFromFriendlyName/CreateFromOid, certreq .inf files, Schannel ServerMinKeyBitLength (not on the fetched page)."
+      "scope": "System.Security.Cryptography constructors and Create(int|ECCurve) of RSA, DSA, ECDsa, ECDiffieHellman and their Cng/CryptoServiceProvider/OpenSsl classes, in PowerShell `[Type]::Create(n)`, `[Type]::new(n)` and New-Object for RSA and DSA; ECCurve.NamedCurves; AsymmetricAlgorithm.KeySize set on the next line; BCryptGenerateKeyPair dwLength with the algorithm of the handle; CryptGenKey upper 16 bits (CALG_RSA_*, CALG_DH_*); New-SelfSignedCertificate -KeyLength/-KeyAlgorithm, splatted and with backtick continuation; Schannel ClientMinKeyBitLength. Not covered: ImportParameters/ImportFromPem (the size comes from the key), CngKey.Create with CngKeyCreationParameters, ECCurve.CreateFromFriendlyName/CreateFromOid, certreq .inf files, Schannel ServerMinKeyBitLength (not on the fetched page)."
      },
      {
       "ecosystem": "PKI",
@@ -9679,8 +9699,26 @@
     "operation": "keysize",
     "ecosystems": [
      {
+      "ecosystem": "JS",
+      "scope": "The size of a key made in JavaScript or TypeScript: Node.js generateKeyPair(Sync) modulusLength for rsa, rsa-pss and dsa, primeLength and groupName for dh, namedCurve for ec, createDiffieHellman(bits), getDiffieHellman, createDiffieHellmanGroup and DiffieHellmanGroup by name; WebCrypto modulusLength and namedCurve; node-forge rsa.generateKeyPair and createKeyPairGenerationState; node-rsa; jsencrypt default_key_size; jsrsasign KEYUTIL.generateKeypair; node-jose generate and createKey; jose generateKeyPair modulusLength. The size may be a number, a constant the file sets once, or an option of an object the file names once. Not covered: a size from a parameter, an import or an expression, the default when no size is given, divisorLength, the bits of an explicit prime, a spread object, openpgp.js rsaBits, sshpk, ursa, the size of a parsed key; createECDH (read as a name with its curve, not as a call, and over several lines without the curve)."
+     }
+    ]
+   },
+   {
+    "operation": "keysize",
+    "ecosystems": [
+     {
+      "ecosystem": "Perl",
+      "scope": "The size of a key made by Crypt::OpenSSL::RSA->generate_key (bits) and CryptX's Crypt::PK::RSA, DSA and DH (bytes, read as bits; the module's default of 256 bytes; the IKE groups), the curve of Crypt::PK::ECC; a literal, or a name given one value in the file. Not covered: a key given by its parameters or read from a file, a curve given by its numbers."
+     }
+    ]
+   },
+   {
+    "operation": "keysize",
+    "ecosystems": [
+     {
       "ecosystem": "Py",
-      "scope": "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params. The size as a literal, a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
+      "scope": "pyca/cryptography rsa.generate_private_key (keyword, positional, over lines), dsa.generate_private_key and generate_parameters, dh.generate_parameters, ec.generate_private_key and derive_private_key with each curve class of the page (SECP192R1 ... SECP521R1, SECP256K1, the four Brainpool), imported bare or through the module; PyCryptodome RSA.generate, DSA.generate, ECC.generate(curve=) with the names of its ECC table for the NIST curves; paramiko RSAKey.generate, ECDSAKey.generate(bits=, curve=); pyOpenSSL PKey.generate_key(TYPE_RSA/TYPE_DSA, bits); M2Crypto RSA.gen_key, DSA.gen_params, EC.gen_params(EC.NID_*), DH.gen_params; python-rsa newkeys. The size as a literal (`1024`, `1 << 10`, `0x400`, `2 * 512`), a keyword, or a name assigned a literal in the file. Not covered: a size computed or passed in from another module (undetermined, by design), key loading (keyfile), Ed25519/X25519 (no size to set), PyNaCl, python-ecdsa, the removed binary SECT curves."
      }
     ]
    },
@@ -9729,6 +9767,19 @@
      {
       "ecosystem": "Go",
       "scope": "crypto/mlkem GenerateKey768, GenerateKey1024, NewDecapsulationKey768/1024, NewEncapsulationKey768/1024; crypto/tls CurveID MLKEM1024 (standalone) and X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (hybrids). Said of the line: ML-KEM combined with a classical KEM by hand elsewhere is not read as a hybrid. Not covered: crypto/hpke KEM identifiers, golang.org/x/crypto, cloudflare/circl (its scheme registry is row 548)."
+     }
+    ]
+   },
+   {
+    "operation": "protover",
+    "ecosystems": [
+     {
+      "ecosystem": "C",
+      "scope": "The calls of a TLS library that set a protocol version, over any number of lines, in .c .h .cc .cpp .cxx .hh .hpp: OpenSSL 3.5 SSL_CTX_/SSL_set_min|max_proto_version, set_options and clear_options with SSL_OP_NO_*, the version-specific methods, SSL_CONF_cmd MinProtocol, MaxProtocol, Protocol, -min_protocol, -max_protocol, -no_*; curl CURLOPT_SSLVERSION; Mbed TLS 2.28 and 3.6 conf_min|max version; GnuTLS VERS- items of a priority string; wolfSSL SetMinVersion, SetVersion and methods. A minimum is reported as the version it names. Not covered: a version or an option mask held in a variable or passed as a parameter, 0 and None (the library's own limits), the prefix an application gives SSL_CONF_cmd, ALL in Protocol, VERS-ALL, VERS-TLS-ALL, VERS-DTLS-ALL and VERS-DTLS0.9, the version-flexible methods (TLS_method, SSLv23_method, DTLS_method), getters, Boost.Asio and Poco (row 819), NSS SSL_VersionRangeSet, BoringSSL's own names."
+     },
+     {
+      "ecosystem": "services",
+      "scope": "The protocol version in the settings of services that have a grammar of their own: Redis tls-protocols, Mosquitto tls_version and bridge_tls_version, MongoDB disabledProtocols and its command line form, stunnel sslVersion* and options = NO_*, lighttpd ssl-conf-cmd and use-sslv3, Grafana min_tls_version, Prometheus and its exporters min_version and max_version, Kubernetes --tls-min-version and tlsMinVersion, Consul tls_min_version in JSON and HCL, NATS min_version, CouchDB tls_versions, Hitch tls-protos, HAProxy force-* and no-* and ssl-min-ver, ejabberd protocol_options, PostgreSQL ssl_min|max_protocol_version. A minimum gives the version it names and the deprecated ones above it. Read as well, by row 1020, with its tests and not here: vsftpd, Cyrus, Squid, SCHANNEL, .NET, Cassandra, RabbitMQ, Exim, ProFTPD, Asterisk, OpenLDAP, Terraform; nginx, Apache, Postfix, Dovecot, Envoy, Traefik. Not covered: MySQL tls-version with a hyphen and admin_tls_version (no page could be read), a flag in a shell script, a systemd unit (not opened), a value from the environment, Apache Traffic Server records.config and FreeRADIUS files without an extension (not opened), the default when nothing is set."
      }
     ]
    },
@@ -9857,7 +9908,24 @@
     "ecosystems": [
      {
       "ecosystem": "NET",
-      "scope": "MD5/SHA1 Create, HashData(Async), the CryptoServiceProvider/Managed classes, HMACMD5/HMACSHA1, IncrementalHash.CreateHash/CreateHMAC with HashAlgorithmName.MD5/SHA1; DES/TripleDES/RC2 Create; AES in ECB mode by CipherMode.ECB or EncryptEcb/DecryptEcb on any receiver (row 381); Rfc2898DeriveBytes without a hash (SHA-1, row 380) and with SHA1, Pbkdf2; PasswordDeriveBytes; HKDF with SHA1/MD5; New-SelfSignedCertificate -HashAlgorithm on one line, with backtick continuation and splatted, certreq .inf HashAlgorithm (row 379). Not covered: RSAEncryptionPadding.OaepSHA1 (SHA-1 in OAEP is not a weakness of the hash), System.Random (rng_source), SHA-2/SHA-3 (no finding), ProtectedData."
+      "scope": "MD5/SHA1 Create (in PowerShell too, `[Type]::Create()`), HashData(Async), the CryptoServiceProvider/Managed classes, HMACMD5/HMACSHA1, IncrementalHash.CreateHash/CreateHMAC with HashAlgorithmName.MD5/SHA1; DES/TripleDES/RC2 Create; AES in ECB mode by CipherMode.ECB or EncryptEcb/DecryptEcb on any receiver (row 381); Rfc2898DeriveBytes without a hash (SHA-1, row 380) and with SHA1, Pbkdf2; PasswordDeriveBytes; HKDF with SHA1/MD5; New-SelfSignedCertificate -HashAlgorithm on one line, with backtick continuation and splatted, certreq .inf HashAlgorithm (row 379). Not covered: RSAEncryptionPadding.OaepSHA1 (SHA-1 in OAEP is not a weakness of the hash), System.Random (rng_source), SHA-2/SHA-3 (no finding), ProtectedData."
+     }
+    ]
+   },
+   {
+    "operation": "symhash",
+    "ecosystems": [
+     {
+      "ecosystem": "Perl",
+      "scope": "Digest::MD5, Digest::Perl::MD5, Digest::MD5::File, Digest::MD4, Digest::MD2, Digest::SHA1, SHA-1 of Digest::SHA and Digest::SHA::PurePerl, Digest::HMAC_MD5, Digest::HMAC_SHA1: every function of the page, imported by name or called by its full name, and the constructor; Digest->new, Digest->MD5, Digest->HMAC_MD5, Digest::file; the hash a Crypt::OpenSSL::RSA key signs with. SHA-2 is a place of the symmetric section, no finding. Not covered: Digest::RIPEMD160 (its page was not read), Digest::Whirlpool, Digest::Tiger, Digest::BLAKE2 (not families of this scanner), CryptX's Crypt::Digest and Crypt::Mac, a method of an object that came from another file."
+     },
+     {
+      "ecosystem": "Swift",
+      "scope": "CryptoKit (and swift-crypto's Crypto, the same API) Insecure.MD5 and Insecure.SHA1: hash(data:), the initialiser, inside HMAC<> and HKDF<>, with the module's name before them. SHA256, SHA384, SHA512, SHA3_*, HMAC and HKDF over them are places of the symmetric section, no finding (tests/_cases_symuse.py). Read only where the file imports the module. Not covered: CommonCrypto from Swift (CC_MD5), CryptoSwift."
+     },
+     {
+      "ecosystem": "CI",
+      "scope": "openssl enc -CIPHER and openssl CIPHER in a shell line, for every DES, triple DES, RC2, RC4 and AES-ECB name of openssl-enc(1), SUPPORTED CIPHERS. Not covered: Blowfish, CAST5, DESX, IDEA, RC5, SEED (not families of this scanner), a cipher held in a variable, AES in other modes (no finding)."
      }
     ]
    },
@@ -9936,7 +10004,7 @@
     {
      "operation": "apiname",
      "ecosystem": "JS",
-     "spellings_count": 30,
+     "spellings_count": 53,
      "catalogue_version": "1"
     },
     {
@@ -9967,6 +10035,12 @@
      "operation": "apiname",
      "ecosystem": "circom",
      "spellings_count": 4,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "apiname",
+     "ecosystem": "Perl",
+     "spellings_count": 8,
      "catalogue_version": "1"
     },
     {
@@ -10026,13 +10100,13 @@
     {
      "operation": "keyfile",
      "ecosystem": "PKI",
-     "spellings_count": 20,
+     "spellings_count": 22,
      "catalogue_version": "1"
     },
     {
      "operation": "keysize",
      "ecosystem": "NET",
-     "spellings_count": 52,
+     "spellings_count": 54,
      "catalogue_version": "1"
     },
     {
@@ -10067,8 +10141,14 @@
     },
     {
      "operation": "keysize",
+     "ecosystem": "Perl",
+     "spellings_count": 6,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "keysize",
      "ecosystem": "Py",
-     "spellings_count": 16,
+     "spellings_count": 17,
      "catalogue_version": "1"
     },
     {
@@ -10248,7 +10328,25 @@
     {
      "operation": "symhash",
      "ecosystem": "NET",
-     "spellings_count": 26,
+     "spellings_count": 27,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "symhash",
+     "ecosystem": "Perl",
+     "spellings_count": 57,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "symhash",
+     "ecosystem": "Swift",
+     "spellings_count": 6,
+     "catalogue_version": "1"
+    },
+    {
+     "operation": "symhash",
+     "ecosystem": "CI",
+     "spellings_count": 27,
      "catalogue_version": "1"
     },
     {

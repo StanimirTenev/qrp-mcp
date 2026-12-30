@@ -233,7 +233,7 @@ pub fn read(findings: Vec<Finding>, ctx: &FileCtx, one_line: impl Fn(String) -> 
     let mut added: Vec<Finding> = vec![];
     for (n, (line, family, said)) in found.into_iter().enumerate() {
         let held: Vec<usize> = (0..out.len()).filter(|&i| out[i].line == line && out[i].algorithm == family).collect();
-        if held.iter().any(|&i| out[i].evidence_kind != "identifier") || added.iter().any(|a| a.line == line && a.algorithm == family) {
+        if held.iter().any(|&i| !matches!(out[i].evidence_kind.as_str(), "identifier" | "comment")) || added.iter().any(|a| a.line == line && a.algorithm == family) {
             continue;
         }
         let mut item = Finding {
