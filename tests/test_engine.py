@@ -271,3 +271,15 @@ def test_both_engines_give_the_same_document(name, command, level, tree, tmp_pat
     assert _engine_of(docs["python"]) == "python"
     assert (json.dumps(_without_timing_and_engine(docs["rust"]))
             == json.dumps(_without_timing_and_engine(docs["python"])))
+
+
+def test_an_extension_of_another_release_is_named(tree, stub, capsys):
+    stub.PORT_OF, stub.__version__ = "qrp-mcp 0.0.1", "0.0.1"
+    scan.scan_directory(tree, rust=True)
+    said = capsys.readouterr().err
+    assert stub.calls == [] and "qrpscan 0.0.1" in said and "is not used" in said
+
+
+def test_an_extension_of_this_release_says_nothing(tree, stub, capsys):
+    scan.scan_directory(tree, rust=True)
+    assert stub.calls and "not used" not in capsys.readouterr().err

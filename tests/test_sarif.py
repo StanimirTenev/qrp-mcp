@@ -107,3 +107,16 @@ def test_level_is_respected(tmp_path):
 def test_the_cbom_command_has_no_sarif(tmp_path):
     with pytest.raises(SystemExit):
         server.scan_to_file([str(tmp_path), "--format", "sarif"], cbom=True)
+
+
+def test_a_mention_is_a_note_and_a_doubt_a_warning(tmp_path):
+    from qrp_mcp import baseline, sarif
+    from qrp_mcp.scan import scan_directory
+    (tmp_path / "a.py").write_text("from cryptography.hazmat.primitives.asymmetric import rsa\n"
+                                   "k = rsa.generate_private_key(65537, 2048)\n")
+    result = scan_directory(tmp_path)
+    rows = [(c, r) for c, items in result["evidence"].items() for r in items if r.get("line") == 2]
+    keys = {id(i): baseline.key(c, i) for c, items in result["evidence"].items() for i in items}
+    for use, level in (("use", "warning"), ("not_established", "warning"), ("mention", "note")):
+        rows[0][1]["use"] = use
+        assert sarif._result(*rows[0], keys)["level"] == level

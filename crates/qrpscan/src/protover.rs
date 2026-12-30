@@ -39,7 +39,17 @@ pub fn scan(lines: &[String]) -> Vec<Map<String, Value>> {
         }
     };
     let start = |c: &Captures<str>, i: usize| c.get(i).unwrap().start();
+    // Row 1074: `if (method == TLSv1_method())` asks and sets nothing.
+    let compared = |start: usize, end: Option<usize>| {
+        bare[..start].trim_end().ends_with("==")
+            || bare[..start].trim_end().ends_with("!=")
+            || end.is_some_and(|e| ["==", "!="].iter().any(|o| bare[e + 1..].trim_start().starts_with(o)))
+    };
     for m in all(rx("_METHOD"), &bare) {
+        let named = m.get(1).unwrap().end();
+        if compared(start(&m, 0), crate::calltext::closes(&bare, named + bare[named..].find('(').unwrap())) {
+            continue;
+        }
         add(start(&m, 0), &m[2], &m[1], false);
     }
     for call in all(rx("_CALL"), &bare) {

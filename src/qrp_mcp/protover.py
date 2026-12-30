@@ -46,6 +46,12 @@ _CONF_ITEM = re.compile(r"([+-]?)([A-Za-z][\w.]*)")
 _DATAGRAM = "MBEDTLS_SSL_TRANSPORT_DATAGRAM"
 
 
+def _compared(bare: str, start: int, end: int | None) -> bool:
+    """`if (method == TLSv1_method())` asks and sets nothing (row 1074)."""
+    after = "" if end is None else bare[end + 1:].lstrip()
+    return bare[:start].rstrip().endswith(("==", "!=")) or after.startswith(("==", "!="))
+
+
 def scan(lines: list[str]) -> list[dict[str, Any]]:
     text = "\n".join(lines)
     if not (any(word in text for word in _WORDS) and _HINT.search(text)):
@@ -62,6 +68,8 @@ def scan(lines: list[str]) -> list[dict[str, Any]]:
             rows.append(oldtls.row(n, name, setting, lines[n - 1], banned))
 
     for m in _METHOD.finditer(bare):
+        if _compared(bare, m.start(), calltext.closes(bare, bare.index("(", m.end(1)))):
+            continue
         add(m.start(), m.group(2), m.group(1))
     for call in _CALL.finditer(bare):
         end = calltext.closes(bare, call.end() - 1)

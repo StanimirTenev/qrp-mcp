@@ -98,7 +98,7 @@ def test_the_same_bytes_from_both_engines_and_at_every_level(tmp_path, monkeypat
     tree = EXAM if which == "exam" else _tree(tmp_path, TLS if which == "tls" else FILES)
     ran = []
     real = qrpscan.scan_repo
-    monkeypatch.setattr(qrpscan, "scan_repo", lambda p: ran.append(p) or real(p))
+    monkeypatch.setattr(qrpscan, "scan_repo", lambda p, **kw: ran.append(p) or real(p, **kw))
     monkeypatch.delenv("QRP_ENGINE", raising=False)
     rust = _page(tmp_path, tree)
     assert len(ran) == 1

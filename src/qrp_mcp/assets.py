@@ -2055,6 +2055,11 @@ def upstream_hop(line: str) -> dict[str, str] | None:
     return None
 
 
+def version_spans(line: str) -> list[tuple[int, int]]:
+    """Where scan_protocols finds a TLS version on the line (versionrole.py asks what each does there)."""
+    return sorted({m.span() for rule in (_VERSION_MACRO, _METHOD_FUNCTION, _TLS_VERSION) for m in rule.finditer(line)})
+
+
 def scan_protocols(line: str) -> list[dict[str, Any]]:
     """Protocol versions pinned on this line, as assets with no algorithm claim."""
     # A commented setting configures nothing (ZA-OPRAVYANE row 107). A `*` that a host

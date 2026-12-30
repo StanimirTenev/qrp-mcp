@@ -222,7 +222,7 @@ def test_a_banned_protocol_version_is_not_a_used_one(tmp_path, line, used, banne
 @pytest.mark.parametrize("line,version", [
     ("  ctx->min_proto_version = SSL3_VERSION;", "SSLv3"),
     ("  SSL_CTX_set_min_proto_version(ctx, TLS1_VERSION);", "TLSv1.0"),
-    ("  if (v == SSL2_VERSION) return 0;", "SSLv2"),
+    ("  s->version = SSL2_VERSION;", "SSLv2"),
 ])
 def test_openssl_spells_the_oldest_versions_without_a_minor(tmp_path, line, version):
     """OpenSSL writes TLS1_VERSION and SSL3_VERSION, not TLS1_0_VERSION.

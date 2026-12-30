@@ -18,6 +18,7 @@ import qrp_mcp.secsettings as ss
 import qrp_mcp.jskeys as jskeys
 import qrp_mcp.oldtls as oldtls
 import qrp_mcp.protover as protover
+import qrp_mcp.versionrole as versionrole
 import qrp_mcp.serverxml as serverxml
 
 
@@ -56,6 +57,8 @@ out = {
     # Row 1020: oldtls.py's patterns.
     "oldtls": {**{n: rx(p) for n, p in vars(oldtls).items() if isinstance(p, re.Pattern)},
                **{n: rx(p) for n, p in {**oldtls._LISTS, **oldtls._LISTS_1015, **oldtls._BANS_1015}.items()}},
+    # Row 1074: what a protocol version is called.
+    "versionrole": {"_NAME": rx(versionrole._NAME)},
     # Row 1015: the patterns of protover.py and jskeys.py.
     "protover": {n: rx(p) for n, p in vars(protover).items() if isinstance(p, re.Pattern)},
     "jskeys": {n: rx(p) for n, p in vars(jskeys).items() if isinstance(p, re.Pattern)},

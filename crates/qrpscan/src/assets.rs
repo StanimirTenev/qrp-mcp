@@ -88,6 +88,12 @@ fn tls_version_name(groups: &[Option<String>], whole: &str) -> String {
     }
 }
 
+/// `version_spans`: where scan_protocols finds a TLS version on the line (versionrole.rs).
+pub fn version_spans(line: &str) -> std::collections::BTreeSet<(usize, usize)> {
+    let p = p();
+    [&p.version_macro, &p.method_function, &p.tls_version].iter().flat_map(|r| r.find_iter(line).filter_map(Result::ok).map(|m| (m.start(), m.end()))).collect()
+}
+
 /// `scan_protocols`
 pub fn scan_protocols(line: &str) -> Vec<Map<String, Value>> {
     let words: Vec<&str> = t()["protocol_words"].as_array().unwrap().iter().map(|w| w.as_str().unwrap()).collect();
@@ -245,14 +251,23 @@ pub fn seclevel_levels(line: &str) -> Vec<u32> {
 }
 
 /// The loop over a file's lines: protocol rows with path, line and excerpt.
-pub fn line_assets(rel_path: &str, lines: &[String], prose: &std::collections::HashSet<usize>) -> Vec<Map<String, Value>> {
+pub fn line_assets(rel_path: &str, ext: &str, lines: &[String], prose: &std::collections::HashSet<usize>) -> Vec<Map<String, Value>> {
     let mut out = vec![];
+    let mut code = None;
     for (i, line) in lines.iter().enumerate() {
         if prose.contains(&(i + 1)) {
             continue; // qrp-mcp 0.61.0: a docstring or block-comment line sets nothing
         }
         let hop = crate::listeners::upstream_hop(line); // row 159
-        for mut a in scan_protocols(line).into_iter().chain(scan_security_level(line)) {
+        let mut named = scan_protocols(line);
+        if named.iter().any(|a| a["protocol"] == "tls") && crate::versionrole::reads(ext) {
+            // Row 1074: a comparison, a label, a table of names or a log sets no version.
+            let file = code.get_or_insert_with(|| crate::declared::File::new(&lines.join("\n"), ext));
+            if let Some(kept) = crate::versionrole::set_here(file, i, line) {
+                named = scan_protocols(&kept);
+            }
+        }
+        for mut a in named.into_iter().chain(scan_security_level(line)) {
             for (k, v) in hop.iter().flatten() {
                 a.insert(k.clone(), v.clone());
             }

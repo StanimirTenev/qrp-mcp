@@ -2,7 +2,8 @@
 
 Built from the scan result at the level asked for, so a masked run quotes masked snippets.
 One result per occurrence in `evidence`, ruled by family (`qrp/RSA`); comments, bans and
-identifier rows (which never move the headline) are `note`, uses are `warning`.
+identifier rows (which never move the headline) are `note`, and so is a row labelled `use: mention`;
+uses and places whose use is not established are `warning`.
 
 What a SARIF viewer would otherwise not show is put where the format has room for it:
 
@@ -59,7 +60,7 @@ def _result(category: str, item: dict[str, Any], keys: dict[int, str]) -> dict[s
     out: dict[str, Any] = {
         "ruleId": f"qrp/{family}",
         # Row 594, the owner's decision of 25.11.2026: a decode a verification follows is low.
-        "level": "note" if kind in _NOTE or item.get("verified_after") else "warning",
+        "level": "note" if kind in _NOTE or item.get("use") == "mention" or item.get("verified_after") else "warning",
         "message": {"text": str(item.get("description") or f"{family} ({kind})")},
         "locations": [_location(str(item["path"]), item.get("line"), item.get("excerpt"))],
         "partialFingerprints": {"qrpBaseline/v1": keys[id(item)]},

@@ -54,7 +54,12 @@ def rust_scan(repo_path: Path, profile: str, settings: Any, baseline_doc: Any,
         return None
     from . import __version__, coverage
     if getattr(qrpscan, "PORT_OF", None) != f"qrp-mcp {__version__}":
-        return None                  # a port of another release: its rules are not these
+        # A port of another release: its rules are not these. Said, or an upgrade of one package
+        # alone loses the fast engine in silence.
+        print(f"qrp-mcp: the installed qrpscan {getattr(qrpscan, '__version__', '?')} is of another release "
+              f"than qrp-mcp {__version__} and is not used; upgrade both: pip install -U 'qrp-mcp[rust]'",
+              file=sys.stderr)
+        return None
     if symmetric and not getattr(qrpscan, "SYMMETRIC", False):
         return None                  # a core built without the module
     from .scan import _instrument_inputs
