@@ -1267,6 +1267,8 @@ struct Row {
     f: Found,
     role: String,
     role_basis: String,
+    /// The file defines the called name itself.
+    own: bool,
     /// A row that waits for a constant of another file: the names that may hold it, the kind it
     /// must be, and its general name ("" = no row where none is found).
     waits: Option<(Vec<String>, &'static str, &'static str)>,
@@ -1350,6 +1352,141 @@ fn line_of(text: &str, at: usize) -> &str {
     &text[start..end]
 }
 
+// --- A definition is not a call; a name the file defines is its own ---------------------------------------------------
+
+/// Which `name(` of one file are definitions or declarations of that name, and which names the file defines
+/// itself. The grammar of a language is the table's `defines`, `own` and `explains`.
+struct Declared<'a> {
+    t: &'static Value,
+    of: Option<&'static Value>,
+    code: &'a str,
+    said: &'a str,
+    /// After each brace: its end, and the innermost `{` then open.
+    braces: OnceLock<Vec<(usize, Option<usize>)>>,
+    types: std::cell::RefCell<HashMap<usize, bool>>,
+    names: std::cell::RefCell<HashMap<String, bool>>,
+}
+
+impl Declared<'_> {
+    fn new<'a>(spec: &Spec, code: &'a str, said: &'a str) -> Declared<'a> {
+        Declared { t: spec.t, of: spec.t.get("defines"), code, said, braces: OnceLock::new(), types: Default::default(), names: Default::default() }
+    }
+
+    fn rx(&self, name: &str) -> Option<&'static Rx> {
+        self.of?.get(name).map(|v| rx(st(v)))
+    }
+
+    /// The innermost `{` open at `at`.
+    fn brace(&self, at: usize) -> Option<usize> {
+        let braces = self.braces.get_or_init(|| {
+            let (mut out, mut open) = (vec![], vec![]);
+            for (i, b) in self.code.bytes().enumerate() {
+                match b {
+                    b'{' => open.push(i),
+                    b'}' => _ = open.pop(),
+                    _ => continue,
+                }
+                out.push((i + 1, open.last().copied()));
+            }
+            out
+        });
+        let n = braces.partition_point(|x| x.0 <= at);
+        if n > 0 { braces[n - 1].1 } else { None }
+    }
+
+    /// Where the statement or the member of a type that `at` is in begins; None inside round or square brackets.
+    fn head(&self, at: usize) -> Option<usize> {
+        let (b, mut depth, lines) = (self.code.as_bytes(), 0, self.of.is_some_and(|o| o.get("lines").is_some()));
+        for i in (at.saturating_sub(599)..at).rev() {
+            match b[i] {
+                b')' | b']' => depth += 1,
+                b'}' if depth > 0 => depth += 1,
+                b'{' if depth == 0 => return Some(i + 1),
+                b'(' | b'[' if depth == 0 => return None,
+                b'(' | b'[' | b'{' => depth -= 1,
+                b';' | b'}' if depth == 0 => return Some(i + 1),
+                b',' | b'\n' if depth == 0 && lines => return Some(i + 1),
+                _ => {}
+            }
+        }
+        Some(at.saturating_sub(599))
+    }
+
+    /// Whether this `{` opens a class, a struct or an interface.
+    fn is_type(&self, brace: usize) -> bool {
+        *self.types.borrow_mut().entry(brace).or_insert_with(|| {
+            let text = before(self.code, brace, 600);
+            let text = &text[text.rfind([';', '}']).map_or(0, |i| i + 1)..];
+            self.rx("type_head").is_some_and(|r| r.has(&p("attributes").strip(text, " ")))
+        })
+    }
+
+    /// Whether the name at `start`, whose `(` is at `bracket`, is defined or declared here, not called.
+    fn defines(&self, start: usize, bracket: usize, suffix: &str) -> bool {
+        let (Some(of), code) = (self.of, self.code) else { return false };
+        let Some(begins) = self.head(start) else { return false };
+        let (mut head, close) = (&code[begins..start], call_end(code, bracket));
+        if let Some(m) = self.rx("label").and_then(|r| r.begins(head)) {
+            head = &head[m[0].unwrap().1..];
+        }
+        if self.rx("typed").is_some_and(|r| r.has(head)) {
+            return true;
+        }
+        let ordinary = || !self.rx("not_head").is_some_and(|r| r.has(head));
+        if let Some(tail) = self.rx("tail").filter(|_| of.get("tail_in").is_none_or(|v| st(v).split(' ').any(|x| x == suffix))) {
+            if ordinary() && tail.begins(&code[close..]).is_some() {
+                return true;
+            }
+        }
+        if self.rx("given").is_some_and(|r| r.has(head)) && ordinary() && self.rx("parameters").unwrap().is_whole(&code[bracket..close]) {
+            return true;
+        }
+        if !self.rx("member").is_some_and(|r| r.is_whole(&p("attributes").strip(head, " "))) || self.rx("not_before").is_some_and(|r| r.has(before(code, begins, 80))) {
+            return false;
+        }
+        self.rx("member_tail").is_some_and(|r| r.begins(&code[close..]).is_some()) || self.brace(start).is_some_and(|b| self.is_type(b))
+    }
+
+    /// Whether the file itself defines the function or the class `name`, and shows no library that brings it.
+    fn own(&self, name: &str) -> bool {
+        if let Some(known) = self.names.borrow().get(name) {
+            return *known;
+        }
+        let answer = self.is_own(name);
+        self.names.borrow_mut().insert(name.to_string(), answer);
+        answer
+    }
+
+    fn is_own(&self, name: &str) -> bool {
+        let Some(own) = self.t.get("own").and_then(Value::as_array) else { return false };
+        if self.t.get("explains").is_some_and(|v| rx(st(v)).has(self.said)) {
+            return false;
+        }
+        if own.iter().any(|x| Rx::new(&st(x).replace("{name}", name)).has(self.said)) {
+            return true;
+        }
+        let Some(body) = self.rx("body") else { return false };
+        Rx::new(&format!(r"\b{name}\s*\(")).all(self.code).iter().any(|m| {
+            let (a, b) = m[0].unwrap();
+            self.brace(a).is_none() && body.begins(&self.code[call_end(self.code, b - 1)..]).is_some()
+        })
+    }
+}
+
+/// Whether the called name is the file's own: no import names it, and the file defines it. A package that is
+/// imported whole (`import static p.*`) gives way to it (JLS 6.4.1; C# 7.8; Python binds the last one).
+fn defined_here(spec: &Spec, name: &str, from: &HashMap<String, String>, declared: &Declared) -> bool {
+    let bare = name.strip_prefix("::").unwrap_or(name);
+    if spec.lang == "Ruby" {
+        return bare.split('.').next().unwrap_or("").split("::").all(|part| declared.own(part));
+    }
+    let head = &bare[..bare.bytes().position(|b| !(b == b'_' || b.is_ascii_alphanumeric())).unwrap_or(bare.len())];
+    if from.get(head).is_some_and(|q| !(spec.imports == "rust" && q == head)) || spec.imports.is_empty() && name.contains("::") {
+        return false;
+    }
+    declared.own(head)
+}
+
 /// The names of the table in a using position.
 fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMap<String, String>) -> Vec<Row> {
     let (from, mut code) = imports(spec.imports, code, said);
@@ -1369,6 +1506,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
     let code = code.as_str();
     let (rust, ruby, php) = (spec.lang == "Rust", spec.lang == "Ruby", spec.lang == "PHP");
     let (perl, swift) = (spec.lang == "Perl", spec.lang == "Swift");
+    let declared = Declared::new(spec, code, said);
     let mut alias: HashMap<&str, &str> = HashMap::new();
     if rust {
         for m in re!(r"\btype\s+(\w+)(?:<[^=]*>)?\s*=\s*([^;]+);").all(code) {
@@ -1465,7 +1603,9 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         if has("new") && !(called && (new || st(spec.t.get("bare_new").unwrap_or(&Value::Null)).split_ascii_whitespace().any(|s| s == suffix))) {
             continue;
         }
-        if called && !new && !ruby && !perl && !swift && p("declared").search(same_line).is_some_and(|d| !words.contains(g(same_line, &d, 1))) {
+        if called && !new && !ruby && (!perl && !swift && p("declared").search(same_line).is_some_and(|d| !words.contains(g(same_line, &d, 1)))
+            || call.is_some_and(|n| declared.defines(start, end + n - 1, suffix)))
+        {
             continue;
         }
         if !called {
@@ -1530,6 +1670,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
             row.f.bits = r.search(&flat).map(|m| g(&flat, &m, 1).to_string());
         }
         role(&mut row, flags.get("role"), code, &flat, line_of(said, start));
+        row.own = called && defined_here(spec, &name, &from, &declared);
         hits.push(row);
     }
     let held = Held { spec, t: &table()["held"]["languages"][spec.lang], code, said, imports: &from, known: Default::default() };
@@ -1801,6 +1942,7 @@ fn one(mut rows: Vec<Row>) -> (Row, BTreeSet<String>) {
         several |= counts && said.len() > 1;
         *field(&mut rows[0].f) = if said.len() == 1 { said.pop_first() } else { None };
     }
+    rows[0].own = rows.iter().all(|r| r.own);
     (rows.swap_remove(0), if several { names } else { BTreeSet::new() })
 }
 
@@ -1881,6 +2023,9 @@ pub fn section(files_read: &[String], read: impl Fn(&str) -> Option<String> + Sy
             m.insert("variants".into(), json!(variants));
         }
         for (k, v) in [("symbol", r.symbol.as_str()), ("how", r.how), ("role", r.role.as_str()), ("role_basis", r.role_basis.as_str())] {
+            if k == "role" && r.own {
+                m.insert("defined_here".into(), json!(true));
+            }
             m.insert(k.into(), json!(v));
         }
         m.insert("in_test_code".into(), json!(crate::claim::claim().in_test_code(path)));

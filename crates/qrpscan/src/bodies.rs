@@ -988,6 +988,12 @@ impl Tree {
         })
     }
 
+    /// The same for a name that the calling file defines: no library is asked.
+    pub fn own(&self, parts: &[&str], path: &str, ext: &str) -> &'static str {
+        let Some(lang) = lang_of(ext) else { return "open" };
+        Some(self.body(parts, path, lang, DEEP).0).filter(|s| !s.is_empty()).unwrap_or("open")
+    }
+
     /// Whether a call whose name says nothing is a function of the tree that reaches a known operation.
     pub fn reaches(&self, parts: &[&str], path: &str, ext: &str) -> bool {
         lang_of(ext).is_some_and(|lang| !self.known(parts, path, lang) && self.body(parts, path, lang, DEEP) == ("use", false))

@@ -1666,6 +1666,8 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
     if p.ext in _CPP and p.char(p.before(start)) == "&" and said[0] == "mention" and said[1] in ("table", "argument", "constant"):
         return "not_established", "function_value"                      # &sha1_done in a table of functions
     if said[1] == "argument" and not constant:
+        if len(segments) == 1 and _holds_a_running_one(p, last, start, family):
+            return "use", "object_of_an_operation"                      # save(sha1io): what is written to it is hashed
         if set(_words_of(last)) & _KEY_WORDS or last.lower() == family.lower():
             return "not_established", "argument"
         return "mention", "passed_on"
@@ -1851,6 +1853,8 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
     if does == "log":
         return "mention", "text"
     after = p.after(p.close(opener) + 1)
+    if does == "contain" and len(segments) == 2 and held == 0 and _declared_as_one(p, segments[0], family):
+        return "use", "operation"                                       # MD5 md; md.add(data, size): no list
     if does in ("holder", "contain", "test"):
         if does == "holder" and p.char(after) == "." and p.char(after + 1) in _WORD and p.char(after + 1):
             chained = p.chain(after + 1)
@@ -1876,6 +1880,21 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
     if does == "" and held == len(segments) - 1 and not set(_words_of(last)) & _CHECKS and p.tree is not None and p.tree.reaches(p.segments(start, end), p.path, p.ext):
         return "use", "body_operates"
     return "not_established", "unknown_function"
+
+
+def _declared_as_one(p: _Places, name: str, family: str) -> bool:
+    """Whether the file declares the name as an object of the hash's own class: `MD5 digestMd5;`, `SHA1 sha1 = ...`."""
+    if family not in _RUNS or p.ext not in _CPP | {".java", ".cs"}:
+        return False
+    i = p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD and p.char(p.after(j)) in (";", "=", ",", "(", "{"):
+            word = p.word_before(i)
+            if word != name and word.upper() == family:
+                return True
+        i = p.bare.find(name, j)
+    return False
 
 
 _ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 sha1 sha256 sha384 sha512 md5 md4 md2 des des3 tripledes
@@ -2006,6 +2025,24 @@ def _of_symmetric(p: _Places | None, start: int, end: int, row: dict[str, Any], 
     return best
 
 
+def _of_own(p: _Places, start: int, end: int, row: dict[str, Any]) -> _Said:
+    """A call of the hash section whose name the file defines itself: the project's own code. Its body is read, as for a
+    public-key name: one that reaches a library or computes is a use, one that does neither is none."""
+    word = (_split(str(row["symbol"])) or [""])[-1]
+    at = p.bare.find(word, start, end) if word else -1
+    said: set[str] = set()
+    while at >= 0:
+        if (at == 0 or p.bare[at - 1] not in _WORD) and p.char(at + len(word)) not in _WORD | {""}:
+            a, b = p.chain(at)
+            if p.word_before(a) == "new":
+                return "use", "creates"
+            said.add(p.tree.own(p.segments(a, b), p.path, p.ext) if p.tree is not None else "open")
+        at = p.bare.find(word, at + 1, end)
+    if said & {"use", "own"}:
+        return "use", "operation"
+    return ("mention", "body_does_not_operate") if said == {"idle"} else ("not_established", "unknown_function")
+
+
 def _called(p: _Places, name: str) -> bool:
     """Whether the file calls what this name holds."""
     i = p.bare.find(name + "(")
@@ -2046,11 +2083,136 @@ def _calls_dotnet(line: str, family: str) -> str:
     return "creates" if holds else ""
 
 
+# The commands that compute a hash, by family (coreutils, BSD md5(1), perl's shasum, certutil, Get-FileHash, openssl-dgst).
+_HASH_TOOLS = {"MD5": ("md5sum", "gmd5sum", "md5"), "SHA1": ("sha1sum", "gsha1sum", "sha1"), "MD4": (), "MD2": ()}
+_BEFORE_A_COMMAND = frozenset("if then do else elif while until time exec command sudo env xargs nohup run shell call ! - { & -exec run: script: cmd:".split())
+_WITH_OPTIONS = frozenset({"sudo", "env", "xargs"})
+_CERTUTIL = ("md2", "md4", "md5", "sha1", "sha256", "sha384", "sha512")
+
+
+def _hashes_here(low: str, family: str, script: bool) -> bool:
+    """Whether a line of a script runs a command that computes a hash of this family, whatever it does with the result:
+    `if echo "$sum  $f" | md5sum -c`, `[ "$(openssl dgst -md5 f)" = "$x" ]`, `certutil -hashfile f MD5 | find "%x%"`."""
+    if family not in _HASH_TOOLS or low.startswith(("#", "::", "rem ")):
+        return False
+    name = family.lower()
+    if not low.lstrip("@").startswith(("echo ", "write-host \"", "write-host '", "write-output \"")):
+        at = low.find("certutil")
+        while at >= 0:
+            words = [w.strip("\"'^") for w in _until(low, at, "|&)").split()]
+            for option in ("-hashfile", "/hashfile"):
+                if option in words:
+                    given = [w for w in words[words.index(option) + 2:] if w in _CERTUTIL]
+                    if given[-1:] == [name] or not given and name == "sha1":        # SHA1 where none is said
+                        return True
+            at = low.find("certutil", at + 1)
+        at = low.find("get-filehash")
+        while at >= 0:
+            words = _until(low, at, "|;").split()
+            for i, w in enumerate(words[:-1]):
+                if len(w) > 1 and "-algorithm".startswith(w) and words[i + 1].strip("\"'").split(")")[0].strip("\"'") == name:
+                    return True
+            at = low.find("get-filehash", at + 1)
+        at = low.find("cryptography." + name)
+        if at >= 0:
+            rest = low[at + 13 + len(name):]
+            made = rest.startswith(("cryptoserviceprovider", "managed", "cng"))
+            if rest.startswith(("]::create(", "]::hashdata(")) or made and ("new-object " in low[:at] or "]::new(" in rest):
+                return True
+    return _runs_a_hash(low, name, _HASH_TOOLS[family], script)
+
+
+def _until(text: str, at: int, ends: str) -> str:
+    end = at
+    while end < len(text) and text[end] not in ends:
+        end += 1
+    return text[at:end]
+
+
+def _runs_a_hash(low: str, name: str, tools: tuple[str, ...], script: bool) -> bool:
+    """The shell's grammar, as far as a command's first word needs it: quotes, `$(...)`, backticks, `|`, `&&`, `;`."""
+    inside: list[str] = []
+    first, passing, openssl, piped, i, size = True, False, False, False, 0, len(low)
+    while i < size:
+        c, two = low[i], low[i:i + 2]
+        if two == "$(" or c == "`" and inside[-1:] != ["`"]:
+            inside.append(")" if c == "$" else "`")
+            first, passing, openssl, piped = True, False, False, False
+            i += 2 if c == "$" else 1
+        elif inside[-1:] == ['"']:
+            if c == '"':
+                inside.pop()
+                first = False
+            i += 2 if c == "\\" else 1
+        elif c == '"':
+            inside.append(c)
+            i += 1
+        elif c == "\\":
+            i += 2
+        elif c == "'":
+            end = low.find("'", i + 1)
+            first, i = False, end + 1 if end >= 0 else size
+        elif c == "`" or c == ")" and inside[-1:] == [")"]:
+            inside.pop()
+            first, openssl = False, False
+            i += 1
+        elif c in ";|&()\n":
+            first, passing, openssl, piped = True, False, False, two[0] == "|" and two != "||"
+            i += 1
+        elif c in "<>":
+            while i < size and low[i] in "<>&= \t":
+                i += 1
+            while i < size and low[i] not in " \t;|&()<>\"'`\n":
+                i += 1
+        elif c in " \t\r":
+            i += 1
+        elif c == "#" and (i == 0 or low[i - 1] in " \t"):
+            return False
+        else:
+            end = i
+            while end < size and low[end] not in " \t\r;|&()<>\"'`\n" and low[end:end + 2] != "$(":
+                end += 1
+            word, i = low[i:end], max(end, i + 1)
+            if openssl and word.lstrip("-") == name:
+                return True
+            if not first:
+                continue
+            word = word.lstrip("@") if len(word) > 1 else word
+            if word in _BEFORE_A_COMMAND or word == "":
+                passing = word in _WITH_OPTIONS
+                continue
+            if passing and (word[0] == "-" or word.isdigit()) or "=" in word[1:]:
+                continue
+            first, passing = False, False
+            word = word.rsplit("/", 1)[-1]
+            after = i
+            while after < size and low[after] in " \t":
+                after += 1
+            following = low[after:after + 1]
+            if word in tools and following not in ("(", "=") and low[after:after + 2] not in (":=", "?=", "+=") \
+                    and not (following == ")" and not inside):          # md5sum() {, md5) in a `case`
+                if word != name or script and (piped or following not in ("", ";", "|", "&")):
+                    return True
+            options = _until(low, i, ";|&)").split()
+            if word == "openssl":
+                openssl = True
+            elif word == "shasum" and name == "sha1" and ("-a" not in options or options[options.index("-a") + 1:][:1] == ["1"]) \
+                    and not any(o[:2] == "-a" and o[2:] not in ("", "1") or o.startswith("--algorithm") for o in options):
+                return True
+            elif word in ("digest", "cksum") and "-a" in options and options[options.index("-a") + 1:][:1] == [name]:
+                return True
+    return False
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
     kind = row.get("evidence_kind")
     if any(c.lower() in low and low[low.index(c.lower()) + len(c):][:1] != "$" for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help", "message(")):
+        return "use", "command"
+    if (ext in _SCRIPT or ext in (".yml", ".yaml", ".mk", ".am", ".ac", ".m4") or "." not in name
+            or name.startswith(("makefile", "gnumakefile", "configure", "dockerfile", "containerfile"))) \
+            and _hashes_here(low, str(row.get("algorithm") or ""), ext in _SCRIPT):
         return "use", "command"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"
@@ -2133,7 +2295,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     if kind == "import":
         return ("mention", "declaration"), []
     resolved = "how" in row and "symbol" in row                         # a row of the hash and cipher section
-    if resolved and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
+    own = resolved and bool(row.get("defined_here"))
+    if resolved and not own and (row["how"] == "call" or str(row["symbol"]).startswith("setting ")):
         return ("use", "operation" if row["how"] == "call" else "setting"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
@@ -2149,6 +2312,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     family = str(row.get("algorithm") or "")
     if not family or end - start > _LONGEST_LINE:
         return ("not_established", "not_settled"), []
+    if own:
+        return _of_own(p, start, end, row), []
     if resolved:
         given: list[tuple[str, int]] = []
         return _of_symmetric(p, start, end, row, given), given
@@ -2201,6 +2366,10 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
             at = p.bare.find("(", at + 1, end)
         return ("not_established", "not_settled"), []
     best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on", said[i][0][1] not in ("assigned", "choices")))
+    if said[best][0][0] != "use" and said[best][0][1] not in ("declaration", "test_name"):     # fun sha1(key: K) = ...: a definition
+        below = _value_below(p, start, end, family, said[best][0][0], bool(row.get("in_test_code"))) or _key_to_load(p, start, end, said[best][0])
+        if below:
+            return below, []
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
     if said[best][0] == ("mention", "passed_on") and "-----BEGIN " in f.text[start:end] \
@@ -2212,6 +2381,107 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
 
 # Reasons that say where the word stands, not that the line does nothing.
 _ELSEWHERE = frozenset({"comparison", "passed_on", "text", "cast", "type", "accessor", "constant"})
+
+
+def _value_below(p: _Places, start: int, end: int, family: str, verdict: str, in_test: bool) -> _Said | None:
+    """`RsaKey k =` with its value on the next lines: the statement is read as if it stood on one line. None where the
+    line opens no such value, or the value says nothing more."""
+    last = p.before(end)
+    while p.char(last) == "\\" and last > start:
+        last = p.before(last)
+    if last < start:
+        return None
+    if p.char(last) == "=":
+        if p.char(last - 1) in tuple("=!<>"):
+            return None
+        at = p.after(end)
+    else:
+        at = p.after(end)
+        if p.char(at) != "=" or p.char(at + 1) in ("=", ">", "~") or p.char(last) in tuple(";{}"):
+            return None
+        at = p.after(at + 1)
+    lines = p.ext in (".py", ".go", ".rb", ".rake", ".kt", ".kts", ".scala", ".swift", *JS_ONLY)
+    i, stop = at, min(len(p.bare), at + 1000)
+    while i < stop and p.bare[i] not in ";,{)]}":
+        if p.bare[i] in "([":
+            i = p.close(i)
+        elif p.bare[i] == "\n" and lines and p.char(p.before(i)) not in tuple("=,+|&.(?:\\") and p.char(p.after(i)) not in tuple(".?|&"):
+            break
+        i += 1
+    stop = min(i, stop)
+    for hit in _hits(p.f.text, p.low, at, stop, family):
+        if hit < 0 or p.f.code[hit] in _SPACE and p.f.text[hit] not in _SPACE:
+            continue
+        opener = p.f.opener(hit)
+        while opener >= at and p.bare[opener] != "{":
+            opener = p.f.opener(opener)
+        if opener >= at:
+            continue                                                    # in the body of a function that is the value
+        string = p.f.string_at(hit)
+        said = _of_string(p, *string, [], hit) if string else _of_name(p, hit, family, [], in_test)
+        if said[0] == "use":
+            return said
+    return ("not_established", "operation_beside_the_name") if verdict == "mention" and _operates_here(p, at, stop) else None
+
+
+def _key_to_load(p: _Places, start: int, end: int, said: _Said) -> _Said | None:
+    """`rsaSpec = new PKCS8EncodedKeySpec(der)`: an encoded key (java.security.spec), where the file shows that a key
+    factory loads it: in the same statement, or under its name in the same function."""
+    if said[1] not in ("passed_on", "constant", "argument") or p.ext not in (".java", ".kt", ".kts", ".scala", ".groovy"):
+        return None
+    at = p.bare.find("KeySpec(", start, end)
+    if at < 0:
+        return None
+    made = p.chain(at)
+    names: list[tuple[str, int]] = []
+    if p.goes(made[0], p.close(at + 7) + 1, names)[0] == "use":
+        return "use", "key_of_an_operation"
+    scope = p.scope(at)
+    if scope[0] == "function" and any(_read_as(p, n, scope) == "use" and not _given_twice(p, n, scope) for n, _ in names):
+        return "use", "key_of_an_operation"
+    return None
+
+
+# The families whose object works on what it is handed: a hash that runs, a cipher.
+_RUNS = frozenset({"MD2", "MD4", "MD5", "SHA1", "RC2", "RC4", "DES", "3DES"})
+_ENDED = frozenset("digest hexdigest base64digest sum final finalize dofinal hex tostring base64 encode compute encrypt decrypt size length len".split())
+
+
+def _holds_a_running_one(p: _Places, name: str, at: int, family: str) -> bool:
+    """Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
+    `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`."""
+    scope = p.scope(at)
+    if family not in _RUNS or scope[0] == "type" or _given_twice(p, name, scope):
+        return False
+    i = p.bare.find(name, scope[1], at)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD | {"."}) and p.char(j) not in _WORD:
+            n = p.after(j)
+            step = 2 if p.bare[n:n + 2] == ":=" else 1 if p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~") else 0
+            if step:
+                value = p.after(n + step)
+                stop = value
+                while stop < at and p.bare[stop] not in ";\n{":
+                    stop = p.close(stop) + 1 if p.bare[stop] in "([" else stop + 1
+                k = p.bare.find("(", value, stop)
+                while k >= 0:
+                    called = p.callee(k)
+                    if called and _flat(p.segments(*called)[-1]) in _ENDED:
+                        return False
+                    k = p.bare.find("(", k + 1, stop)
+                return any(h >= 0 and _makes_one(p, h, family) for h in _hits(p.f.text, p.low, value, min(stop, len(p.bare)), family))
+        i = p.bare.find(name, j, at)
+    return False
+
+
+def _makes_one(p: _Places, at: int, family: str) -> bool:
+    """Whether the word at `at` is in a call that makes the object: `hashlib.sha1()`, `createHash('sha1')`."""
+    string = p.f.string_at(at)
+    if string:
+        return _of_string(p, *string, [], at)[0] == "use"
+    name = p.chain(at)
+    return p.char(p.after(name[1])) == "(" and (p.called(name) == "use" or _of_name(p, at, family, [], False)[0] == "use")
 
 
 def _operates_here(p: _Places, start: int, end: int) -> bool:
@@ -2305,18 +2575,19 @@ def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
 
 
 def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
-          lines_of: Callable[[str], list[str] | None]) -> dict[str, Any]:
-    """Set `use` and `use_reason` on every located row, and give the counts."""
+          lines_of: Callable[[str], list[str] | None], tree: Tree | None = None) -> dict[str, Any]:
+    """Set `use` and `use_reason` on every located row, and give the counts. `tree` is `functions_of` the same files,
+    where the caller has more than one section to label."""
     by_file: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for category, items in evidence.items():
         for row in items:
             if isinstance(row, dict) and "path" in row:
                 by_file.setdefault(row["path"], []).append((category, row))
     places: dict[str, _Places | None] = {}
-    tree = Tree(files_read, lambda path: _text(lines_of(path)), _verb)
+    tree = tree or functions_of(files_read, lines_of)
     waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
-        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and r["how"] != "call"
+        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and (r["how"] != "call" or r.get("defined_here"))
                                       for c, r in items) else None
         ext = pathname.suffix(path).lower()
         p = None
@@ -2352,9 +2623,15 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
             "reasons": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
 
 
-def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> None:
+def functions_of(files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> Tree:
+    """The functions of the tree, whose bodies the labels read."""
+    return Tree(files_read, lambda path: _text(lines_of(path)), _verb)
+
+
+def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Callable[[str], list[str] | None],
+                    tree: Tree | None = None) -> None:
     """The same label on the rows of the hash and cipher section, after they are made; the counts beside them."""
-    section["use_counts"] = label({"symmetric": section["places"]}, files_read, lines_of)
+    section["use_counts"] = label({"symmetric": section["places"]}, files_read, lines_of, tree)
 
 
 def settle_by_symmetric(result: dict[str, Any]) -> None:

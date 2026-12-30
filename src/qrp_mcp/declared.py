@@ -189,11 +189,18 @@ class _File:
         self.code = "".join(code) + self.text[at:]
         self.bare = "".join(bare) + self.text[at:]
         self.starts = [0] + [m.end() for m in re.finditer("\n", self.text)]
-        self.moves_output = bool(_REDIRECTS.search(self.code))
+        self._moves: bool | None = None
         self._brackets: tuple[list[int], list[int]] | None = None
         self._closers: dict[int, int] = {}
         self._words: dict[str, list[int]] | None = None
         self._ends: list[int] | None = None
+
+    @property
+    def moves_output(self) -> bool:
+        """Whether the file sends its output elsewhere. Asked of few files, so not looked for in every one."""
+        if self._moves is None:
+            self._moves = bool(_REDIRECTS.search(self.code))
+        return self._moves
 
     def line_of(self, position: int) -> int:
         """The 0-based line of a position."""

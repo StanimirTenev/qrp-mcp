@@ -406,7 +406,11 @@
     "argon2.low_level.(hash_secret|hash_secret_raw|verify_secret)": "Argon2 | call",
     "scrypt.(hash|encrypt|decrypt)": "scrypt | call",
     "blake3.blake3": "BLAKE3"
-   }
+   },
+   "own": [
+    "(?m)^(?:async[ \\t]+)?def[ \\t]+{name}\\b",
+    "(?m)^class[ \\t]+{name}\\b"
+   ]
   },
   "Go": {
    "suffixes": ".go",
@@ -534,7 +538,20 @@
     "org.springframework.security.crypto.encrypt.Encryptors.(standard|text|queryableText)": "AES | mode=cbc",
     "org.springframework.security.crypto.encrypt.AesBytesEncryptor": "AES | new",
     "org.springframework.security.crypto.keygen.KeyGenerators.(secureRandom|string|shared)": "CSPRNG"
-   }
+   },
+   "defines": {
+    "about": "as in C: a method after its type, Kotlin's `fun`, Scala's and Groovy's `def`; `tail` in the files of `tail_in` only (Kotlin's call takes a block). JLS 8.4",
+    "typed": "\\bvoid\\s+\\Z|\\]\\s+\\Z|\\w\\s*<[^=&|(;]*>\\s*\\??\\s+\\Z|\\b(?:fun|def)\\b[^(){};=]*\\Z",
+    "not_head": "[?=]|\\b(?:return|case|new|throw|else|do)\\b",
+    "tail_in": ".java",
+    "tail": "\\s*(?:throws\\b[^{};()=]*)?\\{"
+   },
+   "own": [
+    "\\b(?:class|record|interface|enum|object)\\s+{name}\\b",
+    "\\bfun\\s+(?:<[^<>()]*>\\s*)?{name}\\s*\\(",
+    "\\bdef\\s+{name}\\b",
+    "[\\w\\]>]\\s+{name}\\s*\\([^()]*\\)\\s*(?:throws\\b[^{};()=]*)?\\{"
+   ]
   },
   "JS": {
    "skip": "\\.d\\.[cm]?ts\\Z",
@@ -602,6 +619,14 @@
     "tweetnacl.(secretbox|secretbox.open)": "XSalsa20-Poly1305 | call",
     "tweetnacl.hash": "SHA-512 | call",
     "tweetnacl.randomBytes": "CSPRNG | call"
+   },
+   "defines": {
+    "about": "as in C: a method of a class or of an object, a signature of an interface. `lines`: a member may begin after a comma or a line's end, not after `not_before`. ECMAScript 15.4, TypeScript Handbook: Object Types, Classes",
+    "lines": true,
+    "not_before": "[?:=+\\-*/&|(\\[<>!~%^.]\\s*\\Z",
+    "member": "\\s*(?:(?:async|static|public|private|protected|readonly|override|abstract|declare|accessor)\\s+)*\\*?\\s*",
+    "member_tail": "[ \\t]*(?:\\?[ \\t]*)?\\{|\\s*:\\s*[A-Za-z_\\[\\\"'][^;{}()=,?\\n]*(?:[;,}{\\n]|\\Z)",
+    "type_head": "(?:\\A|[^\\w.$])(?:(?:class|interface)\\b[^;{}]*|type\\s+\\w+\\s*(?:<[^{};]*>)?\\s*=[^{}();]*)\\Z"
    }
   },
   "C#": {
@@ -656,7 +681,16 @@
     "Microsoft.AspNetCore.Identity.PasswordHasher": "PBKDF2 | new | role=password storage",
     "Konscious.Security.Cryptography.Argon2(id|i|d)": "Argon2 | new",
     "BCrypt.Net.BCrypt.(HashPassword|Verify|EnhancedHashPassword|EnhancedVerify)": "bcrypt"
-   }
+   },
+   "defines": {
+    "about": "as in Java",
+    "typed": "\\bvoid\\s+\\Z|\\]\\s+\\Z|\\w\\s*<[^=&|(;]*>\\s*\\??\\s+\\Z",
+    "not_head": "[?=]|\\b(?:return|case|new|throw|else|do)\\b",
+    "tail": "\\s*(?:where\\b[^{};()=]*)?\\{"
+   },
+   "own": [
+    "\\b(?:class|record|struct|interface)\\s+{name}\\b"
+   ]
   },
   "Rust": {
    "suffixes": ".rs",
@@ -709,7 +743,10 @@
     "openssl.sha.{}": "{} | call",
     "openssl.sha.{}.new": "{}",
     "openssl.rand.rand_bytes": "CSPRNG | call"
-   }
+   },
+   "own": [
+    "(?m)^[ \\t]*(?:pub(?:\\([^()]*\\))?[ \\t]+)?mod[ \\t]+{name}\\b"
+   ]
   },
   "C": {
    "suffixes": ".c .h .cc .cpp .cxx .hh .hpp .m .mm",
@@ -821,7 +858,24 @@
     "QCryptographicHash::hash": "@hash | call",
     "QCryptographicHash::{}": "{} | id",
     "QMessageAuthenticationCode::hash": "HMAC | call"
-   }
+   },
+   "defines": {
+    "about": "where `name(` begins a definition or a declaration: `typed` before the name; `tail` after the brackets, unless `not_head` stands before; `given` and `parameters`, a type on the line above; `member`, before a name among the members of a type (`type_head`, before the type's brace). C 6.9.1, C++ [class.mem], [dcl.fct]",
+    "label": "\\A\\s*(?:(?:public|private|protected|signals|Q_SIGNALS)\\b[\\w\\s]*:(?!:)\\s*)+",
+    "typed": "\\bvoid\\s[\\s*&]*\\Z",
+    "not_head": "[?=]|\\b(?:return|case|new|goto|throw|else|do)\\b",
+    "tail": "\\s*(?:(?:const|volatile|override|final|mutable|noexcept|throw|constexpr)\\b\\s*(?:\\((?:[^()]|\\([^()]*\\))*\\)\\s*)?|__attribute__\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*|\\[\\[.*?\\]\\]\\s*|&&?\\s*|->\\s*[\\w:<>*&\\s]+)*(?:\\{|=\\s*(?:default|delete|0)\\b|:(?!:)[^;{}?]*[({]|(?:[A-Za-z_][\\w\\s*,\\[\\]]*;\\s*)+\\{)",
+    "body": "\\s*(?:(?:const|volatile|override|final|mutable|noexcept|throw|constexpr)\\b\\s*(?:\\((?:[^()]|\\([^()]*\\))*\\)\\s*)?|__attribute__\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*|\\[\\[.*?\\]\\]\\s*|&&?\\s*|->\\s*[\\w:<>*&\\s]+)*(?:\\{|:(?!:)[^;{}?]*[({])",
+    "given": "[A-Za-z_]\\w*[ \\t*&]*\\n[\\s*&]*\\Z",
+    "parameters": "\\(\\s*(?:(?:(?:(?:const|volatile|unsigned|signed|struct|enum|union|class|register|restrict|IN|OUT)\\s+)*[A-Za-z_][\\w:]*(?:\\s*<[^<>()]*>)?(?:\\s+(?:const\\s+)?[A-Za-z_]\\w*|\\s*[*&][\\s*&]*(?:(?:const|restrict|__restrict)\\b\\s*)?\\w*)\\s*(?:\\[[^\\[\\]]*\\]\\s*)*(?:=[^,()]*)?|(?:(?:const|unsigned|signed)\\s+)*(?:void|bool|char|short|int|long|float|double|size_t|u?int\\d+_t)|\\.\\.\\.)(?:\\s*,\\s*(?:(?:(?:const|volatile|unsigned|signed|struct|enum|union|class|register|restrict|IN|OUT)\\s+)*[A-Za-z_][\\w:]*(?:\\s*<[^<>()]*>)?(?:\\s+(?:const\\s+)?[A-Za-z_]\\w*|\\s*[*&][\\s*&]*(?:(?:const|restrict|__restrict)\\b\\s*)?\\w*)\\s*(?:\\[[^\\[\\]]*\\]\\s*)*(?:=[^,()]*)?|(?:(?:const|unsigned|signed)\\s+)*(?:void|bool|char|short|int|long|float|double|size_t|u?int\\d+_t)|\\.\\.\\.))*)?\\s*\\)",
+    "member": "[^=]*",
+    "type_head": "(?:\\A|[^\\w])(?:class|struct|union)\\b[^=(){};]*\\Z"
+   },
+   "own": [
+    "(?m)^[ \\t]*#[ \\t]*define[ \\t]+{name}\\(",
+    "\\b(?:class|struct)\\s+(?:\\w+\\s+)*{name}\\b[^;(){}=]*\\{"
+   ],
+   "explains": "(?m)^[ \\t]*#[ \\t]*(?:include|import)\\b[^\\n]*(?:openssl|mbedtls|psa/|wolfssl|wolfcrypt|CommonCrypto|gcrypt|sodium|nettle|argon2|bcrypt|wincrypt|ntsecapi|QCrypto|QMessageAuth|\\bmd[245]\\.h|\\bsha[12]?\\.h|\\bsha(?:224|256|384|512)\\.h|\\bblowfish\\.h)"
   },
   "Ruby": {
    "suffixes": ".rb .rake .gemspec",
@@ -868,7 +922,11 @@
     "RbNaCl::Hash.(sha256|sha512|blake2b)": "$1",
     "RbNaCl::AEAD::\\w+.new": "ChaCha20-Poly1305",
     "RbNaCl::Random.random_bytes": "CSPRNG"
-   }
+   },
+   "own": [
+    "\\b(?:class|module)\\s+(?:\\w+::)*{name}\\b"
+   ],
+   "explains": "\\brequire\\s*\\(?\\s*['\\\"](?:digest|openssl|securerandom|bcrypt|scrypt|argon2|rbnacl)"
   },
   "PHP": {
    "suffixes": ".php .phtml .inc",
@@ -914,7 +972,10 @@
     "sodium_crypto_stream(_xor)?": "Salsa20 | call",
     "(phpseclib|phpseclib3).Crypt.{}": "{} | new",
     "(phpseclib|phpseclib3).Crypt.Hash": "@hash | new"
-   }
+   },
+   "own": [
+    "(?s)\\bnamespace\\s+[\\w\\\\]+.*?\\n[ \\t]*function\\s+&?\\s*{name}\\s*\\("
+   ]
   },
   "Perl": {
    "suffixes": ".pl .pm",
@@ -987,7 +1048,7 @@
   "equal_before": "[=!]=\\s*(?:\\(\\w+\\)\\s*)?\\(?\\s*&?\\Z",
   "equal_after": "\\s*(?:\\(\\s*\\))?\\s*[=!]=",
   "declared": "(?:^|[^\\w$>.])([A-Za-z_]\\w*(?:::\\w+)*)(?:<[^<>()]*>)?[ \\t]*[*&]*[ \\t]+[*&]*\\Z",
-  "words": "return new await in and or not else yield throw if elif assert lambda raise defer go do echo print while puts unless when then case from co_return const move unsafe ref out mut is as with del begin rescue until delete match of void",
+  "words": "return new await in and or not else yield throw if elif assert lambda raise defer go do echo print while puts unless when then case from co_return const move unsafe ref out mut is as with del begin rescue until delete match of void range",
   "selected_after": "(?:[=(\\[{,:?&|]|=>|\\breturn|\\bor|\\belse|\\byield|\\bawait|\\bfrom|\\band)\\s*&?\\s*\\Z",
   "selected_before": "[ \\t]*(?:[,)\\]};|\\n\\\\]|\\.[a-z]|\\Z|if\\b|else\\b|or\\b|for\\b)",
   "asks": "(?:isinstance|issubclass|hasattr|cast|typeof|nameof|sizeof|assertIs|assertIsInstance)",
@@ -996,7 +1057,8 @@
   "word": "[\\\"'`]([A-Za-z0-9][\\w./@ -]{1,40})[\\\"'`]",
   "public_key": "[\\\"'`](?:RSA|ECDSA|ECDH|ECIES|EC\\b|Ed25519|X25519|DSA|DH\\b)",
   "given": "([A-Za-z_]\\w*)[ \\t]*(?::[ \\t]*&?(?:'static[ \\t]+)?[\\w.<>]+[ \\t]*)?(?::=|=|:|\\[\\][ \\t]*=)[ \\t]*\\Z|#[ \\t]*define[ \\t]+(\\w+)[ \\t]+\\Z|\\bdefine\\([ \\t]*['\\\"](\\w+)['\\\"][ \\t]*,[ \\t]*\\Z",
-  "value": "[\\\"'`]([\\w./@-]{2,40})[\\\"'`]"
+  "value": "[\\\"'`]([\\w./@-]{2,40})[\\\"'`]",
+  "attributes": "\\[\\[.*?\\]\\]|\\b(?:__attribute__|__declspec|alignas|_Alignas|noexcept|explicit|requires)\\s*\\((?:[^()]|\\([^()]*\\))*\\)|\\btemplate\\s*<(?:[^<>]|<[^<>]*>)*>"
  },
  "config": {
   "suffixes": ".yml .yaml .toml .ini .conf .cfg .properties .env .json .config .cnf",

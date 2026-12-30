@@ -1,0 +1,1085 @@
+{
+ "cpp_members": {
+  "file": "a.cpp",
+  "family": "",
+  "text": "class SHA256 : public Hash {\n public:\n  SHA256() { reset(); }\n  virtual ~SHA256() { reset(); }\n  explicit SHA256(int x) : a(x), b{1} { }\n  SHA256(const SHA256&) = delete;\n  SHA256(SHA256&& o) noexcept = default;\n  SHA256 (const std::string& d);\n  [[nodiscard]] SHA256(char c);\n  template <class T> SHA256(T t) { }\n  SHA256(long n)\n  {\n  }\n  SHA256(short n)\n    : a(n)\n  { }\n  friend void SHA256(int);\n  friend class SHA256;\n  operator SHA256() const;\n  static std::string SHA256(const std::string& s) const noexcept override;\n  void SHA256(const std::string& s) { }\n  virtual void SHA256(int n) = 0;\n};\n",
+  "rows": []
+ },
+ "cpp_one_line": {
+  "file": "a.h",
+  "family": "",
+  "text": "class HMAC { public: HMAC(const std::string& algorithm, const char* key); };\nstruct MD5 { MD5(); MD5(const char *s, int n); ~MD5(); void MD5_Init(); };\n",
+  "rows": []
+ },
+ "cpp_types_that_hold": {
+  "file": "a.hpp",
+  "family": "",
+  "text": "template <typename T, int N>\nstruct EXPORT_API __attribute__((packed)) Hashes final : Base<T> {\n  SHA512(const uint8_t* d, size_t n);\n  int size = f(SHA512(d, n, o));\n};\n",
+  "rows": [
+   [
+    4,
+    "SHA-512",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "cpp_calls_stay": {
+  "file": "a.cpp",
+  "family": "",
+  "text": "#include <openssl/sha.h>\nstruct A { void g() { SHA256(d, n, out); } };\nint f() {\n  SHA256(d, n, out);\n  if (SHA256(d, n, out)) { x(); }\n  for (;;) SHA256(d, n, out);\n  while (!SHA256(d, n, out)) { }\n  do SHA256(d, n, out); while (0);\n  ok = a ? SHA256(d, n, out) : 0;\n  (void) SHA256(d, n, out);\n  x = ~SHA1(d, n, out)[0];\n  switch (n) { case 1: SHA256(d, n, out); break; default: SHA512(d, n, out); }\n  TRACE\n  SHA256(d, n, out);\n  else\n    SHA256(d, n, out);\n  m = HMAC(EVP_sha1(), k, 3, d, n, o, &l);\n  return SHA256(d, n, out);\n}\n",
+  "rows": [
+   [
+    2,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    4,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    5,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    6,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    7,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    8,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    9,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    10,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    11,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    12,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    12,
+    "SHA-512",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    14,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    16,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    17,
+    "HMAC",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    18,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "cpp_object_stays": {
+  "file": "a.cpp",
+  "family": "",
+  "text": "#include \"sha256.h\"\nstd::string f() {\n  SHA256 h(data);\n  return SHA256(data);\n}\n",
+  "rows": [
+   [
+    4,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "c_heads": {
+  "file": "a.c",
+  "family": "",
+  "text": "extern unsigned char *SHA256(const unsigned char *d, size_t n, unsigned char *md);\n#define SHA384(d, n, o) lib_sha384(d, n, o)\nstruct ctx { int a; };\nstatic void t(void) {\n  extern int SHA1_Init(SHA_CTX *);\n  void SHA512(const unsigned char *d, size_t n);\n  struct ctx *SHA224(int);\n  SHA256(d, n, out);\n}\n",
+  "rows": [
+   [
+    8,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "c_an_open_brace_above": {
+  "file": "a.c",
+  "family": "",
+  "text": "#ifdef A\nint f(int a) {\n#else\nint f(void) {\n#endif\n  return 0;\n}\nint\nSHA256_Init(SHA256_CTX *c)\n{\n  return 1;\n}\nint\nSHA1_Init(SHA_CTX *c);\nint MD5_Init(c)\n  MD5_CTX *c;\n{\n  return SHA512_Init(c);\n}\nRIPEMD160_Init(c)\n  RIPEMD160_CTX *c;\n{ return 1; }\n",
+  "rows": [
+   [
+    18,
+    "SHA-512",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_c_computes": {
+  "file": "a.c",
+  "family": "",
+  "text": "static void SHA3(const uint8_t *d, size_t n, uint8_t *o) { }\nstatic void SHA256(const uint8_t *d, size_t n, uint8_t *o) {\n  for (;;) { a ^= b; c ^= d << 3; }\n}\nint main(void) {\n  SHA256(d, n, out);\n}\n",
+  "rows": [
+   [
+    6,
+    "SHA-256",
+    "use",
+    "operation",
+    true
+   ]
+  ]
+ },
+ "own_js_method_of_an_import": {
+  "file": "a.js",
+  "family": "",
+  "text": "import md5 from 'md5'\nclass A {\n  md5(x) { return 1 }\n  static async md5 (x)\n  {\n    return md5(x)\n  }\n  *md5(x) {}\n  f() { this.md5(1) }\n}\nconst o = { md5(x) { return 1 }, async md5(x) {} }\nconst p = { a: md5(x), b: ok ? md5(x) : { c: 1 } }\nif (md5(x)) { f() }\nmd5(x)\n",
+  "rows": [
+   [
+    6,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    12,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    13,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    14,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "ts_signatures": {
+  "file": "a.ts",
+  "family": "",
+  "text": "import { sha256 } from '@noble/hashes/sha256'\ninterface A { sha256(x: string): string; n: number }\nabstract class B {\n  abstract sha256(x: string): string;\n  sha256(x: string): Promise<string>\n  public async sha256(x: number): Promise<string> { return sha256(x) }\n  private h = (x) => sha256(x)\n  sha256(x);\n}\ntype T = { sha256(x: string): string }\nexport function f(x) {\n  sha256(x);\n  return { d: sha256(x) }\n}\n",
+  "rows": [
+   [
+    6,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    7,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    12,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    13,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_java_shadows_a_star": {
+  "file": "A.java",
+  "family": "",
+  "text": "import static org.apache.commons.codec.digest.DigestUtils.*;\nclass A {\n  static byte[] sha256(byte[] b) { return b == null ? null : b; }\n  void sha1(byte[] b) throws IOException, B { }\n  static <T> List<List<T>> sha512(List<T> b);\n  byte[] f() { return sha256(b); }\n  String g() { return md5Hex(s); }\n}\n",
+  "rows": [
+   [
+    6,
+    "SHA-256",
+    "mention",
+    "body_does_not_operate",
+    true
+   ],
+   [
+    7,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "java_named_import_explains": {
+  "file": "A.java",
+  "family": "",
+  "text": "import static org.apache.commons.codec.digest.DigestUtils.sha256;\nclass A {\n  void sha256(int n) { }\n  byte[] f() { return sha256(b); }\n}\n",
+  "rows": [
+   [
+    4,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_kotlin": {
+  "file": "a.kt",
+  "family": "",
+  "text": "import org.apache.commons.codec.digest.DigestUtils.*\nfun <T> sha256(b: T): Boolean = b == null\nfun f() {\n    val a = sha256(b)\n    val c = sha512(b)\n}\n",
+  "rows": [
+   [
+    4,
+    "SHA-256",
+    "mention",
+    "body_does_not_operate",
+    true
+   ],
+   [
+    5,
+    "SHA-512",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_scala": {
+  "file": "a.scala",
+  "family": "",
+  "text": "import org.bouncycastle.crypto.digests.SHA256Digest\nobject A {\n  def f = new SHA256Digest()\n  class SHA512Digest(x: Int) extends Digest { }\n}\n",
+  "rows": [
+   [
+    3,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_csharp": {
+  "file": "a.cs",
+  "family": "",
+  "text": "using System.Security.Cryptography;\nclass SHA256 {\n  public SHA256() { }\n  ~SHA256() { }\n  public static SHA256 Create() { return null; }\n}\nclass B {\n  void F() {\n    var a = SHA256.Create();\n    var c = SHA512.Create();\n  }\n}\n",
+  "rows": [
+   [
+    9,
+    "SHA-256",
+    "not_established",
+    "unknown_function",
+    true
+   ],
+   [
+    10,
+    "SHA-512",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "csharp_library": {
+  "file": "a.cs",
+  "family": "",
+  "text": "using System.Security.Cryptography;\nclass B {\n  void F() {\n    var a = SHA256.Create();\n    var c = new SHA256Managed();\n  }\n}\n",
+  "rows": [
+   [
+    4,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    5,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_rust_module": {
+  "file": "a.rs",
+  "family": "",
+  "text": "mod md5;\nfn f(b: &[u8]) {\n    let a = md5::compute(b);\n}\n",
+  "rows": [
+   [
+    3,
+    "MD5",
+    "not_established",
+    "unknown_function",
+    true
+   ]
+  ]
+ },
+ "rust_crate": {
+  "file": "a.rs",
+  "family": "",
+  "text": "fn f(b: &[u8]) {\n    let a = md5::compute(b);\n}\n",
+  "rows": [
+   [
+    2,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_php": {
+  "file": "a.php",
+  "family": "",
+  "text": "<?php\nnamespace App;\nfunction md5($x) { return $x; }\nfunction &sha1($x) { return $x; }\nclass A {\n  public function hash($a, $b) { return $a; }\n  abstract protected function crypt($d);\n  function f() { return hash('sha256', $a); }\n}\n",
+  "rows": [
+   [
+    8,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_ruby": {
+  "file": "a.rb",
+  "family": "",
+  "text": "module Digest\n  class MD5\n    def self.hexdigest(x)\n      x\n    end\n  end\nend\na = Digest::MD5.hexdigest(x)\n",
+  "rows": [
+   [
+    8,
+    "MD5",
+    "not_established",
+    "unknown_function",
+    true
+   ]
+  ]
+ },
+ "ruby_reopened_library": {
+  "file": "a.rb",
+  "family": "",
+  "text": "require 'digest'\nmodule Digest\n  class MD5\n  end\nend\na = Digest::MD5.hexdigest(x)\n",
+  "rows": [
+   [
+    6,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "own_python_after_a_star": {
+  "file": "a.py",
+  "family": "",
+  "text": "from hashlib import *\ndef md5(x):\n    return x == b''\na = md5(b)\nc = sha1(b)\n",
+  "rows": [
+   [
+    4,
+    "MD5",
+    "mention",
+    "body_does_not_operate",
+    true
+   ],
+   [
+    5,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "python_fallback_is_explained": {
+  "file": "a.py",
+  "family": "",
+  "text": "try:\n    from hashlib import sha256\nexcept ImportError:\n    def sha256(x):\n        return x\na = sha256(b)\n",
+  "rows": [
+   [
+    6,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "go_packages": {
+  "file": "a.go",
+  "family": "",
+  "text": "package a\n\nimport \"crypto/sha256\"\n\ntype T struct{}\n\nfunc (t T) New() int { return 1 }\nfunc Sum256(b []byte) int { return 1 }\nfunc f() { Sum256(b) }\nfunc g() { for range sha256.Sum256(b) { h() } }\n",
+  "rows": [
+   [
+    10,
+    "SHA-256",
+    "use",
+    "operation",
+    false
+   ]
+  ]
+ },
+ "java_value_below": {
+  "file": "A.java",
+  "family": "RSA",
+  "text": "import java.security.*;\nimport java.security.spec.*;\nclass A {\n  void f() throws Exception {\n    PSSParameterSpec p =\n        new PSSParameterSpec(\"SHA-256\", \"MGF1\", MGF1ParameterSpec.SHA256, 32, 1);\n    RSAKeyGenParameterSpec g\n        = new RSAKeyGenParameterSpec(2048, F4);\n    RSAPublicKeySpec z =\n        cache.at(a);\n    RSAPublicKey k =\n        (RSAPublicKey) x;\n    RSAPublicKey n;\n    n = null;\n    boolean b = RSA_SIZE ==\n        other;\n  }\n}\n",
+  "rows": [
+   [
+    5,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    7,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    8,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    9,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    11,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    12,
+    "RSA",
+    "mention",
+    "cast",
+    false
+   ],
+   [
+    13,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    15,
+    "RSA",
+    "mention",
+    "comparison",
+    false
+   ]
+  ]
+ },
+ "java_encoded_key": {
+  "file": "A.java",
+  "family": "RSA",
+  "text": "import java.security.*;\nimport java.security.spec.*;\nclass A {\n  PrivateKey f(byte[] der) throws Exception {\n    PKCS8EncodedKeySpec rsaSpec = new PKCS8EncodedKeySpec(der);\n    return KeyFactory.getInstance(\"RSA\").generatePrivate(rsaSpec);\n  }\n  void g(byte[] der) throws Exception {\n    PKCS8EncodedKeySpec rsaSpec = new PKCS8EncodedKeySpec(der);\n    this.kept = der.length;\n  }\n  PublicKey h(byte[] rsaDer) throws Exception {\n    X509EncodedKeySpec s = new X509EncodedKeySpec(rsaDer);\n    return KeyFactory.getInstance(\"RSA\").generatePublic(s);\n  }\n}\n",
+  "rows": [
+   [
+    5,
+    "RSA",
+    "use",
+    "key_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    9,
+    "RSA",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    12,
+    "RSA",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    13,
+    "RSA",
+    "use",
+    "key_of_an_operation",
+    false
+   ],
+   [
+    14,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
+ },
+ "python_running_hash": {
+  "file": "a.py",
+  "family": "SHA1",
+  "text": "import hashlib\ndef f(data):\n    sha1io = Writer(hashlib.sha1())\n    save(sha1io)\ndef g(data):\n    sha1sum = hashlib.sha1(data).hexdigest()\n    save(sha1sum)\ndef h(data):\n    sha1io = Writer(data)\n    save(sha1io)\ndef i(data, sha1io):\n    save(sha1io)\ndef j(data):\n    sha1io = hashlib.sha1()\n    print(sha1io)\n",
+  "rows": [
+   [
+    3,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    4,
+    "SHA1",
+    "use",
+    "object_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    7,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    9,
+    "SHA1",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    10,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    11,
+    "SHA1",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    12,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    14,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    15,
+    "SHA1",
+    "mention",
+    "text",
+    false
+   ]
+  ]
+ },
+ "c_value_below": {
+  "file": "a.c",
+  "family": "RSA",
+  "text": "void f(void) {\n  RSA *r =\n    RSA_new();\n  RSA *t =\n    cache->t;\n  RSA *q;\n  q = 0;\n}\n",
+  "rows": [
+   [
+    2,
+    "RSA",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    3,
+    "RSA",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    4,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ]
+  ]
+ },
+ "cpp_hash_object": {
+  "file": "a.cpp",
+  "family": "MD5",
+  "text": "#include \"md5.h\"\nRSA *m(void) { return RSA_generate_key(2048, 3, 0, 0); }\nconst EVP_MD *m(void) { return EVP_sha256(); }\nint f(const char* b, size_t n) {\n  MD5    digestMd5;\n  std::vector<int> md5List;\n  if (n)\n    digestMd5   .add(b, n);\n  md5List.push_back(n);\n  md5List.add(b, n);\n  return 0;\n}\n",
+  "rows": [
+   [
+    5,
+    "MD5",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    8,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    9,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    10,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ]
+  ]
+ },
+ "kotlin_function_below": {
+  "file": "a.kt",
+  "family": "SHA1",
+  "text": "import java.security.MessageDigest\nclass Mac {\n  fun sha1(key: ByteArray) =\n    MessageDigest.getInstance(\"SHA-1\")\n  fun f(key: ByteArray) {\n    val hmacSha1 =\n      MessageDigest.getInstance(\"SHA-1\")\n  }\n}\n",
+  "rows": [
+   [
+    3,
+    "SHA1",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    4,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    7,
+    "SHA1",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
+ },
+ "js_value_below": {
+  "file": "a.js",
+  "family": "RSA",
+  "text": "const crypto = require('crypto')\nconst rsaKey =\n  crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })\nconst rsaTable =\n  [1, 2, 3]\nconst rsaMaker =\n  { run() { return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }) } }\n",
+  "rows": [
+   [
+    2,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    3,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    4,
+    "RSA",
+    "mention",
+    "constant",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "not_established",
+    "result_kept_under_the_name",
+    false
+   ],
+   [
+    7,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
+ },
+ "sh_md5": {
+  "file": "a.sh",
+  "family": "MD5",
+  "text": "if ! echo \"$x  $f\" | md5sum -c >/dev/null 2>&1; then exit 1; fi\necho \"$x  $f\" | md5sum -c -\nsum=$(md5sum \"$f\")\n[ \"$(openssl dgst -md5 \"$f\")\" == \"$want\" ] && ok\nif [ $(md5sum a | awk '{print $1}') -eq 3 ]; then\nfind . -type f | xargs -n 1 md5sum > list\nif [ \"$alg\" = \"md5\" ]; then\ncommand -v md5sum >/dev/null\nif ! command -v md5sum; then\nwhich md5sum\nMD5SUM=md5sum\nmd5sum() { cat; }\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    4,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    5,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    7,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    8,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    9,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    10,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    11,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    12,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ]
+  ]
+ },
+ "sh_sha1": {
+  "file": "a.sh",
+  "family": "SHA1",
+  "text": "if echo \"$x  $f\" | sha1sum -c; then\nsha1sum=$(cat f.sha1)\nwhich sha1sum\n",
+  "rows": [
+   [
+    1,
+    "SHA1",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "SHA1",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    3,
+    "SHA1",
+    "not_established",
+    "not_settled",
+    false
+   ]
+  ]
+ },
+ "cmd_md5": {
+  "file": "a.cmd",
+  "family": "MD5",
+  "text": "certutil -hashfile \"%f%\" MD5 | find \"%want%\"\nif \"%alg%\" == \"MD5\" goto x\nfor /f %%i in ('certutil -hashfile a.jar MD5 ^| findstr /v hash') do if \"%%i\" == \"%want%\" goto ok\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "powershell_md5": {
+  "file": "a.ps1",
+  "family": "MD5",
+  "text": "$a = [System.Security.Cryptography.MD5]::Create()\nif ($alg -eq \"MD5\") { x }\nif ((certutil -hashfile $f MD5) -eq $x) { }\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "makefile_md5": {
+  "file": "Makefile",
+  "family": "MD5",
+  "text": "check:\n\tmd5sum -c list.md5\n\tif [ \"$$(openssl dgst -md5 a)\" = \"$(W)\" ]; then echo ok; fi\n\tif command -v md5sum; then x; fi\nMD5SUM = md5sum\nMD5 := $(shell md5sum a)\n",
+  "rows": [
+   [
+    2,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    4,
+    "MD5",
+    "mention",
+    "build",
+    false
+   ],
+   [
+    5,
+    "MD5",
+    "mention",
+    "build",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "ci_md5": {
+  "file": ".github/workflows/a.yml",
+  "family": "MD5",
+  "text": "jobs:\n  a:\n    steps:\n    - run: |\n        md5sum -c a\n    - run: certutil -hashfile a MD5\n",
+  "rows": [
+   [
+    5,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ }
+}

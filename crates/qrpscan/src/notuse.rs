@@ -2260,6 +2260,9 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         return ("not_established", "function_value"); // &sha1_done in a table of functions
     }
     if said.1 == "argument" && !constant {
+        if segments.len() == 1 && holds_a_running_one(p, last, start, family) {
+            return ("use", "object_of_an_operation"); // save(sha1io): what is written to it is hashed
+        }
         return if any_in(&words, KEY_WORDS) || low == family.to_lowercase() { ("not_established", "argument") } else { ("mention", "passed_on") };
     }
     if !names.is_empty() && (cpp(ext) || ext == ".go") && record(p, start) {
@@ -2484,6 +2487,7 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
         "log" => return ("mention", "text"),
         "holder" if operated() => return ("use", "operation"), // Curve.from_name("P-256").generate()
         "holder" if p.goes(start, close + 1, None, 0).0 == "use" => return ("not_established", "argument"),
+        "contain" if count == 2 && held == 0 && declared_as_one(p, segments[0], family) => return ("use", "operation"), // MD5 md; md.add(data, size): no list
         "holder" | "contain" | "test" => return ("mention", "passed_on"),
         _ => {}
     }
@@ -2587,6 +2591,163 @@ fn in_class(p: &Places, start: i64) -> bool {
     false
 }
 
+/// Whether the file declares the name as an object of the hash's own class: `MD5 digestMd5;`, `SHA1 sha1 = ...`.
+fn declared_as_one(p: &Places, name: &str, family: &str) -> bool {
+    is_in(RUNS, family) && (cpp(p.ext()) || matches!(p.ext(), ".java" | ".cs")) && p.stands(name, 0, p.len()).into_iter().any(|(i, j)| {
+        let word = p.word_before(i);
+        matches!(p.char(p.after(j)), b';' | b'=' | b',' | b'(' | b'{') && word != name && word.to_ascii_uppercase() == family
+    })
+}
+
+/// The commands that compute a hash, by family (coreutils, BSD md5(1), perl's shasum, certutil, Get-FileHash, openssl-dgst).
+fn hash_tools(family: &str) -> Option<(&'static str, &'static [&'static str])> {
+    Some(match family {
+        "MD5" => ("md5", &["md5sum", "gmd5sum", "md5"]),
+        "SHA1" => ("sha1", &["sha1sum", "gsha1sum", "sha1"]),
+        "MD4" => ("md4", &[]),
+        "MD2" => ("md2", &[]),
+        _ => return None,
+    })
+}
+
+const BEFORE_A_COMMAND: &[&str] = &["!", "&", "-", "-exec", "call", "cmd:", "command", "do", "elif", "else", "env", "exec", "if", "nohup", "run", "run:", "script:", "shell", "sudo", "then", "time", "until", "while", "xargs", "{"];
+const CERTUTIL: &[&str] = &["md2", "md4", "md5", "sha1", "sha256", "sha384", "sha512"];
+
+fn until<'t>(text: &'t str, at: usize, ends: &[char]) -> &'t str {
+    let rest = text.get(at..).unwrap_or("");
+    &rest[..rest.find(ends).unwrap_or(rest.len())]
+}
+
+/// Whether a line of a script runs a command that computes a hash of this family, whatever it does with the result:
+/// `if echo "$sum  $f" | md5sum -c`, `[ "$(openssl dgst -md5 f)" = "$x" ]`, `certutil -hashfile f MD5 | find "%x%"`.
+fn hashes_here(low: &str, family: &str, script: bool) -> bool {
+    let Some((name, tools)) = hash_tools(family) else { return false };
+    if ["#", "::", "rem "].iter().any(|x| low.starts_with(x)) {
+        return false;
+    }
+    let bare = low.trim_start_matches('@');
+    if !["echo ", "write-host \"", "write-host '", "write-output \""].iter().any(|x| bare.starts_with(x)) {
+        for (at, _) in low.match_indices("certutil") {
+            let words: Vec<&str> = until(low, at, &['|', '&', ')']).split_whitespace().map(|w| w.trim_matches(['"', '\'', '^'])).collect();
+            for option in ["-hashfile", "/hashfile"] {
+                if let Some(i) = words.iter().position(|w| *w == option) {
+                    let given = words.iter().skip(i + 2).rfind(|w| is_in(CERTUTIL, w));
+                    if given == Some(&name) || given.is_none() && name == "sha1" {
+                        return true; // SHA1 where none is said
+                    }
+                }
+            }
+        }
+        for (at, _) in low.match_indices("get-filehash") {
+            let words: Vec<&str> = until(low, at, &['|', ';']).split_whitespace().collect();
+            if words.windows(2).any(|w| w[0].len() > 1 && "-algorithm".starts_with(w[0]) && w[1].trim_matches(['"', '\'']).split(')').next().unwrap_or("").trim_matches(['"', '\'']) == name) {
+                return true;
+            }
+        }
+        if let Some(at) = low.find(&format!("cryptography.{name}")) {
+            let rest = &low[at + 13 + name.len()..];
+            let made = ["cryptoserviceprovider", "managed", "cng"].iter().any(|x| rest.starts_with(x));
+            if rest.starts_with("]::create(") || rest.starts_with("]::hashdata(") || made && (low[..at].contains("new-object ") || rest.contains("]::new(")) {
+                return true;
+            }
+        }
+    }
+    runs_a_hash(low, name, tools, script)
+}
+
+/// The shell's grammar, as far as a command's first word needs it: quotes, `$(...)`, backticks, `|`, `&&`, `;`.
+fn runs_a_hash(low: &str, name: &str, tools: &[&str], script: bool) -> bool {
+    let (b, size) = (low.as_bytes(), low.len());
+    let two = |i: usize| b.get(i..i + 2).unwrap_or(b"");
+    let mut inside: Vec<u8> = vec![];
+    let (mut first, mut passing, mut openssl, mut piped, mut i) = (true, false, false, false, 0);
+    while i < size {
+        let (c, top) = (b[i], inside.last().copied());
+        if two(i) == b"$(" || c == b'`' && top != Some(b'`') {
+            inside.push(if c == b'$' { b')' } else { b'`' });
+            (first, passing, openssl, piped) = (true, false, false, false);
+            i += if c == b'$' { 2 } else { 1 };
+        } else if top == Some(b'"') {
+            if c == b'"' {
+                inside.pop();
+                first = false;
+            }
+            i += if c == b'\\' { 2 } else { 1 };
+        } else if c == b'"' {
+            inside.push(c);
+            i += 1;
+        } else if c == b'\\' {
+            i += 2;
+        } else if c == b'\'' {
+            first = false;
+            i = b[i + 1..].iter().position(|x| *x == b'\'').map_or(size, |n| i + n + 2);
+        } else if c == b'`' || c == b')' && top == Some(b')') {
+            inside.pop();
+            (first, openssl) = (false, false);
+            i += 1;
+        } else if b";|&()\n".contains(&c) {
+            (first, passing, openssl, piped) = (true, false, false, c == b'|' && two(i) != b"||");
+            i += 1;
+        } else if c == b'<' || c == b'>' {
+            while i < size && b"<>&= \t".contains(&b[i]) {
+                i += 1;
+            }
+            while i < size && !b" \t;|&()<>\"'`\n".contains(&b[i]) {
+                i += 1;
+            }
+        } else if b" \t\r".contains(&c) {
+            i += 1;
+        } else if c == b'#' && (i == 0 || b" \t".contains(&b[i - 1])) {
+            return false;
+        } else {
+            let mut end = i;
+            while end < size && !b" \t\r;|&()<>\"'`\n".contains(&b[end]) && two(end) != b"$(" {
+                end += 1;
+            }
+            let mut word = low.get(i..end).unwrap_or("");
+            i = end.max(i + 1);
+            if openssl && word.trim_start_matches('-') == name {
+                return true;
+            }
+            if !first {
+                continue;
+            }
+            if word.len() > 1 {
+                word = word.trim_start_matches('@');
+            }
+            if word.is_empty() || is_in(BEFORE_A_COMMAND, word) {
+                passing = matches!(word, "sudo" | "env" | "xargs");
+                continue;
+            }
+            if passing && (word.starts_with('-') || word.bytes().all(|x| x.is_ascii_digit())) || word.bytes().skip(1).any(|x| x == b'=') {
+                continue;
+            }
+            (first, passing) = (false, false);
+            word = word.rsplit('/').next().unwrap_or("");
+            let after = low.get(i..).unwrap_or("").trim_start_matches([' ', '\t']);
+            let following = after.bytes().next();
+            if tools.contains(&word) && !matches!(following, Some(b'(' | b'=')) && ![":=", "?=", "+="].iter().any(|x| after.starts_with(x))
+                && !(following == Some(b')') && inside.is_empty())
+                // md5sum() {, md5) in a `case`
+                && (word != name || script && (piped || !matches!(following, None | Some(b';' | b'|' | b'&'))))
+            {
+                return true;
+            }
+            let options: Vec<&str> = until(low, i.min(size), &[';', '|', '&', ')']).split_whitespace().collect();
+            let given = options.iter().position(|o| *o == "-a").map(|n| options.get(n + 1).copied().unwrap_or(""));
+            if word == "openssl" {
+                openssl = true;
+            } else if word == "shasum" && name == "sha1" && given.is_none_or(|g| g == "1")
+                && !options.iter().any(|o| o.strip_prefix("-a").is_some_and(|x| !matches!(x, "" | "1")) || o.starts_with("--algorithm"))
+                || matches!(word, "digest" | "cksum") && given == Some(name)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// `_calls_dotnet`: PowerShell's `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family.
 fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
     // .NET types that only hold a key's numbers: made, but nothing is computed.
@@ -2632,6 +2793,12 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     let kind = row.get("evidence_kind").and_then(Value::as_str);
     let starts = |s: &[&str]| s.iter().any(|x| low.starts_with(x));
     if COMMANDS.iter().any(|c| commanded(low, &c.to_ascii_lowercase())) && !starts(&["echo ", "#", "description", "help", "message("]) {
+        return ("use", "command");
+    }
+    if (is_in(SCRIPT, ext) || matches!(ext, ".yml" | ".yaml" | ".mk" | ".am" | ".ac" | ".m4") || !name.contains('.')
+        || ["makefile", "gnumakefile", "configure", "dockerfile", "containerfile"].iter().any(|s| name.starts_with(s)))
+        && hashes_here(low, row.get("algorithm").and_then(Value::as_str).unwrap_or(""), is_in(SCRIPT, ext))
+    {
         return ("use", "command");
     }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {
@@ -2781,6 +2948,29 @@ fn of_symmetric(p: &Places, start: i64, end: i64, how: &str, row: &Map<String, V
     best
 }
 
+/// A call of the hash section whose name the file defines itself: the project's own code. Its body is read, as for a
+/// public-key name: one that reaches a library or computes is a use, one that does neither is none.
+fn of_own(p: &Places, start: i64, end: i64, row: &Map<String, Value>) -> Said {
+    let word = split(row["symbol"].as_str().unwrap_or("")).last().copied().unwrap_or("");
+    let (mut said, mut at): (BTreeSet<&str>, usize) = (BTreeSet::new(), start as usize);
+    while !word.is_empty() && let Some(i) = p.f.bare.as_bytes().get(at..end as usize).and_then(|t| memchr::memmem::find(t, word.as_bytes())) {
+        let (from, to) = ((at + i) as i64, (at + i + word.len()) as i64);
+        at += i + 1;
+        if from > 0 && p.word(from - 1) || to >= p.len() || p.word(to) {
+            continue;
+        }
+        let (a, b) = p.chain(from);
+        if p.word_before(a) == "new" {
+            return ("use", "creates");
+        }
+        said.insert(p.tree.own(&p.segments(a, b), p.path, p.ext()));
+    }
+    if said.contains("use") || said.contains("own") {
+        return ("use", "operation");
+    }
+    if said.len() == 1 && said.contains("idle") { ("mention", "body_does_not_operate") } else { ("not_established", "unknown_function") }
+}
+
 /// Whether the file calls what this name holds.
 fn called_here(p: &Places, name: &str) -> bool {
     p.f.bare.match_indices(&format!("{name}(")).any(|(i, _)| !p.word(i as i64 - 1) && !is_in(FUNCTION_WORD, p.word_before(i as i64)))
@@ -2808,7 +2998,8 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     }
     // A row of the hash and cipher section.
     let how = row.get("how").and_then(Value::as_str).filter(|_| row.contains_key("symbol"));
-    if how == Some("call") {
+    let own = how.is_some() && crate::post::truthy(row.get("defined_here"));
+    if how == Some("call") && !own {
         return plain(("use", "operation"));
     }
     if how.is_some() && row["symbol"].as_str().is_some_and(|s| s.starts_with("setting ")) {
@@ -2829,6 +3020,9 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
     if family.is_empty() || end - start > LONGEST_LINE {
         return plain(("not_established", "not_settled"));
+    }
+    if own {
+        return plain(of_own(p, start as i64, end as i64, row));
     }
     if let Some(how) = how {
         let mut names = vec![];
@@ -2884,6 +3078,12 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(if operates { ("use", "operation") } else { ("not_established", "not_settled") });
     }
     let best = said.iter().map(|s| s.0).min_by_key(|s| (rank(*s), !matches!(s.1, "assigned" | "choices"))).unwrap();
+    if best.0 != "use" && !matches!(best.1, "declaration" | "test_name") {
+        // fun sha1(key: K) = ...: a definition
+        if let Some(said) = value_below(p, from, to, family, best.0, in_test).or_else(|| key_to_load(p, from, to, best)) {
+            return plain(said);
+        }
+    }
     if best.0 != "mention" {
         return plain(best);
     }
@@ -2896,6 +3096,118 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(("not_established", "operation_beside_the_name")); // rsaRoot = `-----BEGIN CERTIFICATE-----
     }
     (best, said.into_iter().filter(|s| matches!(s.0.1, "constant" | "table" | "assigned" | "choices")).flat_map(|s| s.1).collect())
+}
+
+/// `RsaKey k =` with its value on the next lines: the statement is read as if it stood on one line. None where the line
+/// opens no such value, or the value says nothing more.
+fn value_below(p: &Places, start: i64, end: i64, family: &str, verdict: &str, in_test: bool) -> Option<Said> {
+    let mut last = p.before(end);
+    while p.char(last) == b'\\' && last > start {
+        last = p.before(last);
+    }
+    if last < start {
+        return None;
+    }
+    let mut at = p.after(end);
+    if p.char(last) == b'=' {
+        if matches!(p.char(last - 1), b'=' | b'!' | b'<' | b'>') {
+            return None;
+        }
+    } else {
+        if p.char(at) != b'=' || matches!(p.char(at + 1), b'=' | b'>' | b'~') || matches!(p.char(last), b';' | b'{' | b'}') {
+            return None;
+        }
+        at = p.after(at + 1);
+    }
+    let lines = p.js() || matches!(p.ext(), ".py" | ".go" | ".rb" | ".rake" | ".kt" | ".kts" | ".scala" | ".swift");
+    let (mut i, stop) = (at, p.len().min(at + 1000));
+    while i < stop && !matches!(p.char(i), b';' | b',' | b'{' | b')' | b']' | b'}') {
+        if matches!(p.char(i), b'(' | b'[') {
+            i = p.close(i);
+        } else if p.char(i) == b'\n' && lines && !b"=,+|&.(?:\\".contains(&p.char(p.before(i))) && !b".?|&".contains(&p.char(p.after(i))) {
+            break;
+        }
+        i += 1;
+    }
+    let stop = i.min(stop);
+    for hit in hits(&p.f.text, &p.low, at.min(stop) as usize, stop as usize, family) {
+        let i = hit as usize;
+        if hit < 0 || space(p.f.code.as_bytes()[i]) && !space(p.f.text.as_bytes()[i]) {
+            continue;
+        }
+        let mut opener = p.opener(hit);
+        while opener >= at && p.char(opener) != b'{' {
+            opener = p.opener(opener);
+        }
+        if opener >= at {
+            continue; // in the body of a function that is the value
+        }
+        let said = match p.f.string_at(i) {
+            Some((a, b)) => of_string(p, a, b, &mut vec![], i),
+            None => of_name(p, hit, family, &mut vec![], in_test),
+        };
+        if said.0 == "use" {
+            return Some(said);
+        }
+    }
+    (verdict == "mention" && p.operates_here(at, stop)).then_some(("not_established", "operation_beside_the_name"))
+}
+
+/// `rsaSpec = new PKCS8EncodedKeySpec(der)`: an encoded key (java.security.spec), where the file shows that a key factory
+/// loads it: in the same statement, or under its name in the same function.
+fn key_to_load(p: &Places, start: i64, end: i64, said: Said) -> Option<Said> {
+    if !matches!(said.1, "passed_on" | "constant" | "argument") || !matches!(p.ext(), ".java" | ".kt" | ".kts" | ".scala" | ".groovy") {
+        return None;
+    }
+    let at = start + memchr::memmem::find(p.f.bare.as_bytes().get(start as usize..end as usize)?, b"KeySpec(")? as i64;
+    let (made, mut names) = (p.chain(at), vec![]);
+    if p.goes(made.0, p.close(at + 7) + 1, Some(&mut names), 0).0 == "use" {
+        return Some(("use", "key_of_an_operation"));
+    }
+    let scope = p.scope(at);
+    (scope.0 == "function" && names.iter().any(|n| read_as(p, &n.0, Some(scope)) == "use" && !given_twice(p, &n.0, scope))).then_some(("use", "key_of_an_operation"))
+}
+
+/// The families whose object works on what it is handed: a hash that runs, a cipher.
+const RUNS: &[&str] = &["3DES", "DES", "MD2", "MD4", "MD5", "RC2", "RC4", "SHA1"];
+const ENDED: &[&str] = &["base64", "base64digest", "compute", "decrypt", "digest", "dofinal", "encode", "encrypt", "final", "finalize", "hex", "hexdigest", "len", "length", "size", "sum", "tostring"];
+
+/// Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
+/// `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`.
+fn holds_a_running_one(p: &Places, name: &str, at: i64, family: &str) -> bool {
+    if !is_in(RUNS, family) {
+        return false;
+    }
+    let scope = p.scope(at);
+    if scope.0 == "type" || given_twice(p, name, scope) {
+        return false;
+    }
+    for (i, j) in p.stands(name, scope.1, at) {
+        let n = p.after(j);
+        let step = if p.cut(n, n + 2) == ":=" { 2 } else if p.char(n) == b'=' && !matches!(p.char(n + 1), b'=' | b'>' | b'~') { 1 } else { 0 };
+        if step == 0 || p.char(i - 1) == b'.' {
+            continue;
+        }
+        let value = p.after(n + step);
+        let mut stop = value;
+        while stop < at && !matches!(p.char(stop), b';' | b'\n' | b'{') {
+            stop = if matches!(p.char(stop), b'(' | b'[') { p.close(stop) + 1 } else { stop + 1 };
+        }
+        if p.calls(value, stop).into_iter().any(|(c, _)| is_in(ENDED, &flat(p.last(c)))) {
+            return false;
+        }
+        return hits(&p.f.text, &p.low, value as usize, stop.min(p.len()).max(value) as usize, family).into_iter().any(|h| h >= 0 && makes_one(p, h, family));
+    }
+    false
+}
+
+/// Whether the word at `at` is in a call that makes the object: `hashlib.sha1()`, `createHash('sha1')`.
+fn makes_one(p: &Places, at: i64, family: &str) -> bool {
+    if let Some((a, b)) = p.f.string_at(at as usize) {
+        return of_string(p, a, b, &mut vec![], at as usize).0 == "use";
+    }
+    let name = p.chain(at);
+    p.char(p.after(name.1)) == b'(' && (p.called(name) == "use" || of_name(p, at, family, &mut vec![], false).0 == "use")
 }
 
 /// Whether the name at `i` can be the constant: `scope` holds its definition, None where that is another file.
@@ -3113,7 +3425,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     let answers: Vec<Vec<Answer>> = crate::text::par_map(&paths, |path| {
         let items = &by_file[index[path]].1;
         let ext = suffix_lower(path);
-        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && evidence_ref[c][*i]["how"] != "call").then(|| read(path)).flatten();
+        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && (evidence_ref[c][*i]["how"] != "call" || crate::post::truthy(evidence_ref[c][*i].get("defined_here")))).then(|| read(path)).flatten();
         let p = lines.as_ref().filter(|_| label_code(&ext)).map(|l| Places::new(&l.join("\n"), &ext, path, &tree));
         let mut known = HashMap::new();
         items.iter().map(|(cat, i)| {

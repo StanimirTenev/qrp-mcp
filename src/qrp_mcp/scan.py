@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version as _pkg_version
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Callable
 
 from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod, certificates,
                confidence, config, coverage, declared, detectors, dnssec, engine, ike, opcua, operations,
@@ -144,6 +144,28 @@ def _instrument_inputs() -> dict[str, Any]:
         excluded_dirs=[detectors.VENDOR_RULE if d == "vendor" else d
                        for d in detectors.EXCLUDED_DIRS],
     )
+
+
+_KEPT_BYTES = 32_000_000
+
+
+def _kept_lines(repo_path: Path) -> Callable[[str], list[str] | None]:
+    """A file's lines, kept for the next reader while all that is kept is small."""
+    kept: dict[str, list[str] | None] = {}
+    size = 0
+
+    def lines_of(rel: str) -> list[str] | None:
+        nonlocal size
+        if rel not in kept:
+            lines = detectors._read_lines(repo_path / rel)
+            size += sum(map(len, lines or ()))
+            if size > _KEPT_BYTES:
+                kept.clear()
+                size = 0
+                return lines
+            kept[rel] = lines
+        return kept[rel]
+    return lines_of
 
 
 def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
@@ -522,13 +544,14 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # Row 1031: use or mention, one decision for every row (`use`, `use_reason`); it moves no count.
     components_too = [p for p in scan_result.get("files_skipped") or []
                       if pathname.suffix(p).lower() in (".vue", ".svelte", ".astro")]
-    result["use_counts"] = notuse.label(result["evidence"], (result.get("files_read") or []) + components_too,
-                                        lambda rel: detectors._read_lines(repo_path / rel))
+    lines_of = _kept_lines(repo_path)
+    labelled = (result.get("files_read") or []) + components_too
+    functions = notuse.functions_of(labelled, lines_of)
+    result["use_counts"] = notuse.label(result["evidence"], labelled, lines_of, functions)
     # A name handed to a documented operation, then the net: a family only imported, defined or passed on
     # in a file, its consumer not seen.
-    handed.label(result["evidence"], lambda rel: detectors._read_lines(repo_path / rel))
-    unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [],
-                  lambda rel: detectors._read_lines(repo_path / rel))
+    handed.label(result["evidence"], lines_of)
+    unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
     # How sure the scan is of each occurrence, from what it read (release E); before the
     # suppression below, so a suppressed occurrence keeps its level.
     confidence.annotate(result["evidence"])
@@ -624,7 +647,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         result["symmetric"] = symuse.section(files_read or [], detectors.text_reader(repo_path),
                                              (result["randomness"] or {}).get("calls") or [])
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
-        notuse.label_symmetric(result["symmetric"], (files_read or []) + components_too, lambda rel: detectors._read_lines(repo_path / rel))
+        notuse.label_symmetric(result["symmetric"], labelled, lines_of, functions)
         notuse.settle_by_symmetric(result)
         coverage_block["claims"]["out_of_scope_by_design"] = {
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [
