@@ -2484,8 +2484,8 @@ fn decide(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &Map
     let Some(line) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else {
         return plain(("not_established", "not_settled"));
     };
-    // S4 (0.63.0): proven by its import.
-    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED)) {
+    // S4, M13 (0.63.0): proven by its import.
+    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/")) {
         return plain(("use", "operation"));
     }
     let Some(p) = p else { return plain(of_setting(path, ext, &lines[line - 1], row)) };

@@ -157,6 +157,28 @@ STEPS["m10"] = {
     "defined_elsewhere": _one("a.js", "md5(q);\n", (1, "MD5", USE)),
 }
 
+# ---- M13: @noble/curves and @noble/ed25519 through the import ------------------------------------
+def _on(curve: str) -> dict:
+    return {"use": "use", "curve": curve}
+
+
+STEPS["m13"] = {
+    "curves_2": _one("a.ts", "import { p256, p384 as big } from '@noble/curves/nist.js';\nimport { ed25519, x25519 } from '@noble/curves/ed25519.js';\n"
+                     "import { ed448, x448 } from '@noble/curves/ed448.js';\nimport * as nist from '@noble/curves/nist.js';\nconst { secretKey } = p256.keygen();\n"
+                     "const sig = p256.sign(msg, secretKey);\nconst s2 = big.verify(msg, key);\nconst sh = p256.getSharedSecret(a, b);\nconst e = ed25519.sign(msg, k);\n"
+                     "const x = x25519.getSharedSecret(a, b);\nconst f = ed448.verify(s, m, p);\nconst y = x448.scalarMult(a, b);\nconst q = nist.p521.verify(s, m, p);\n",
+                     (5, "ECDSA", _on("P-256")), (6, "ECDSA", _on("P-256")), (7, "ECDSA", _on("P-384")), (8, "ECDH", _on("P-256")), (9, "Ed25519", USE),
+                     (10, "X25519", USE), (11, "Ed448", USE), (12, "X448", USE), (13, "ECDSA", _on("P-521"))),
+    "curves_1": _one("a.js", "const { p256 } = require('@noble/curves/p256');\nconst k = p256.utils.randomPrivateKey();\nconst s = p256.sign(m, k);\nconst n = p256.CURVE.n;\n",
+                     (2, "ECDSA", _on("P-256")), (3, "ECDSA", _on("P-256")), never=((4, "ECDSA"),)),
+    "ed25519": _one("a.ts", "import * as ed from '@noble/ed25519';\nimport { signAsync as go, verify } from '@noble/ed25519';\nconst pub = await ed.getPublicKeyAsync(k);\n"
+                    "const s = ed.sign(m, k);\nconst t = await go(m, k);\nconst v = verify(s, m, pub);\n",
+                    (3, "Ed25519", USE), (4, "Ed25519", USE), (5, "Ed25519", USE), (6, "Ed25519", USE)),
+    # Twins.
+    "another_module": _one("a.ts", "import { p256 } from './mine';\nconst s = p256.sign(m, k);\nconst t = ed.sign(m, k);\n", never=((2, "ECDSA"), (3, "Ed25519"))),
+    "a_comment": _one("a.ts", "import { p256 } from '@noble/curves/nist.js';\n// p256.sign(m, k)\n", never=((2, "ECDSA"),)),
+}
+
 
 def _key() -> tuple[str, str]:
     """(DER, PEM) of that key, each in base64."""

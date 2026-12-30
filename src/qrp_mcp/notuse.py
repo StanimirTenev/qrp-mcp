@@ -1699,6 +1699,7 @@ _ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 
 rc4 arc4 arcfour rc2 aes dhkem hkdf pbkdf2 scrypt p256 p384 p521 secp256r1 secp256k1 mlkem mldsa pss oaep scalarmult rsapss sha1sum pairing""".split())
 
 
+_NOBLE_CALLED = "(a call into @noble/"            # 0.63.0, M13: read through its import by libcalls
 _JS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
 # Languages in which a bare name never reaches a method of the class.
 _METHOD_APART = _JS + (".py", ".php", ".rs", ".go")
@@ -1874,7 +1875,7 @@ def _decide(p: _Places | None, path: str, lines: list[str], row: dict[str, Any])
         return ("mention", "declaration"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
-    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED,)):              # S4 (0.63.0): proven by its import
+    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED, _NOBLE_CALLED)):              # S4 (0.63.0): proven by its import
         return ("use", "operation"), []
     ext = pathname.suffix(path).lower()
     if p is None:
