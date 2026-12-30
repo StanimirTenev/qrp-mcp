@@ -89,3 +89,9 @@ def test_the_page_says_the_count_of_the_lists(tmp_path, monkeypatch):
     page = whatfirst.build(result)
     assert "| Weak now | 0 | 0 |\n| Weak now, in lists of certificate authorities | 2 | 0 |" in page
     assert "2 of these place(s) are in lists of certificate authorities" in page and "`a.py` (2)" in page and "own places are 0" in page
+
+
+@pytest.mark.parametrize("line, groups, hybrids", cases.GROUP_LINES)
+def test_a_comment_behind_a_directive_offers_no_group(line, groups, hybrids):
+    from qrp_mcp import assets
+    assert ([g["group"] for g in assets.scan_tls_groups(line)], assets.scan_hybrid_groups(line)) == (groups, hybrids)

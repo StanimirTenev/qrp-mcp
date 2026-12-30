@@ -31,6 +31,11 @@ mod tests {
             let role = &summary["by_role"]["key_establishment"];
             assert_eq!(json!([summary["pqc_readiness"], role["pqc_readiness"], role.get("because").cloned().unwrap_or(json!([]))]), case["said"], "{name}");
         }
+        for case in fixture["lines"].as_array().unwrap() {
+            let line = case[0].as_str().unwrap();
+            let groups: Vec<Value> = crate::assets::scan_tls_groups(line).into_iter().map(|g| g["group"].clone()).collect();
+            assert_eq!((json!(groups), json!(crate::assets::scan_hybrid_groups(line))), (case[1].clone(), case[2].clone()), "{line}");
+        }
         for case in fixture["asked"].as_array().unwrap() {
             let tree = crate::bodies::Tree::new(&[], std::path::Path::new(""), crate::notuse::verb);
             let p = crate::notuse::Places::new(case[0].as_str().unwrap(), ".py", "a.py", &tree);

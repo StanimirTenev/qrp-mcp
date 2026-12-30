@@ -6,7 +6,7 @@ public-key family that still say `use`; it only lowers. A row stays a use where 
 * `field`: the members of a JWK, a point or a key type written into an object that no operation takes; a field of a TLS message
   read (`x = message.ecdh_Yc`) or filled (`serverKeyExchange.createECDH(...)`). Open where the object may be a setting.
 * `stored`: `store_x25519_secret(handle, key)`; `table`: `{'rsa': paramiko.RSAKey}`, `suites.update(dheDsaSuites)`.
-* `text`: a sentence in a file of messages, a comment behind a directive, a line of a log.
+* `text`: a sentence in a file of messages, a line of a log.
 * `recorded_message`, `expected_output`, `message_document`: a cassette of VCR, a folder of expected results or snapshots, the
   metadata of an OAuth client or server (RFC 8414, RFC 7591) in a test.
 * `comparison`: what a test expects or wants refused; `library_bytes`: a signature read from its bytes; `wrong_family`:
@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .notuse import (_KEYED, _SPACE, _WEAK, _WORD, _directives_comment, _flat, _hits, _of_name, _of_string, _Places,
+from .notuse import (_KEYED, _SPACE, _WEAK, _WORD, _flat, _hits, _of_name, _of_string, _Places,
                      _read_as, _split, _words_of)
 
 _Said = tuple[str, str]
@@ -111,10 +111,12 @@ def _described(p: _Places, at: int) -> _Said | None:
 
 
 def _made_empty(p: _Places, at: int) -> bool:
-    """`new RsaJsonWebKey { ... }`, `new ECPoint { ... }`: numbers of a key put in an object."""
+    """`new RsaJsonWebKey()`, `new ECPoint { ... }`: numbers of a key put in an object."""
     a, b = p.chain(at)
     name = _flat(p.segments(a, b)[-1])
-    return p.char(p.after(b)) == "{" and p.word_before(a) == "new" and name.endswith(("jsonwebkey", "jwk", "ecpoint"))
+    n = p.after(b)
+    empty = p.char(n) == "{" or p.char(n) == "(" and p.after(n + 1) == p.close(n)
+    return empty and p.word_before(a) == "new" and name.endswith(("jsonwebkey", "jwk", "ecpoint"))
 
 
 def _wanted(p: _Places, at: int) -> bool:
@@ -223,7 +225,7 @@ def of_code(p: _Places, row: dict[str, Any], line: int) -> _Said | None:
                 now = _of_call(p, a, b, family) if _alone(p, start, end, a) else None
                 filled = p.after(b) if now else -1
                 parts = p.segments(a, b)
-                if now is None and p.ext == ".rs" and parts[-2:-1] == ["Signature"] and parts[-1].startswith(("from_", "try_from")) and _alone(p, start, end, a):
+                if now is None and p.ext == ".rs" and len(parts) > 1 and parts[-2].lower().endswith(("signature", "sig")) and parts[-1].startswith(("from_", "try_from")) and _alone(p, start, end, a):
                     now = "mention", "library_bytes"
             elif reason == "constant_of_an_operation":
                 parts = p.segments(a, b)
@@ -350,8 +352,6 @@ def of_data(path: str, ext: str, lines: list[str], line: int, row: dict[str, Any
     low = text.lower().strip(" \t\r\n")
     if ext == ".t" and reason == "setting" and low.startswith(_TAP):
         return "mention", "comparison"                                  # Test::More
-    if reason == "setting" and _directives_comment(text, ext, path, row["algorithm"]):
-        return "mention", "text"
     if ext not in _DATA or reason not in ("setting", "key_material"):
         return None
     if ext in (".yml", ".yaml") and any(x.startswith("http_interactions:") for x in lines[:5]):

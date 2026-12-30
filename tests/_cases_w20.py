@@ -44,6 +44,7 @@ LOWERED: dict[str, dict[str, Case]] = {
         "cs_policy": ("D.cs", 'class A\n{\n    Item Get()\n    {\n        return new PolicyItem\n        {\n            KeyType = "RSA",\n            Size = 2048\n        };\n    }\n}\n', "KeyType", "RSA"),
         "cs_new_jwk": ("E.cs", "class A\n{\n    object Get(P p)\n    {\n        return new RsaJsonWebKey\n        {\n            Exponent = Encode(p.E)\n        };\n    }\n}\n", "new RsaJsonWebKey", "RSA"),
         "cs_point": ("F.cs", "class A\n{\n    void Get(P p)\n    {\n        var q = new ECPoint\n        {\n            X = p.X\n        };\n    }\n}\n", "new ECPoint", "EC"),
+        "cs_empty_jwk": ("G.cs", "class A\n{\n    void F()\n    {\n        var key = new RsaJsonWebKey();\n        Check(key.Kid);\n    }\n}\n", "new RsaJsonWebKey", "RSA"),
         "rs_jwk": ("a.rs", "fn f() {\n    let jwk = Jwk {\n        alg: SigningAlgorithm::Ed25519,\n        key: k,\n    };\n    assert_eq!(text(&jwk), \"x\");\n}\n", "alg:", "Ed25519"),
         "js_label": ("b.js", "const { sign } = require('crypto');\nfunction f(data, key, id) {\n  const signature = sign('sha256', data, key).toString('base64');\n  return JSON.stringify({ algorithm: 'ecdsa-p256-sha256', key: id, signature });\n}\n", "algorithm:", "ECDSA"),
     },
@@ -60,7 +61,6 @@ LOWERED: dict[str, dict[str, Case]] = {
         "json": ("locales/fr.json", '{\n  "plugin.signature.unreadable": "Le fichier de signature est illisible : il contient l\'algorithme \'ecdsa-p256-sha256\' et une empreinte."\n}\n', "ecdsa", "ECDSA"),
         "json_zh": ("locales/zh.json", '{\n  "plugin.signature.unreadable": "签名文件无法读取：算法必须是 ecdsa-p256-sha256。"\n}\n', "ecdsa", "ECDSA"),
         "properties": ("messages.properties", "signature.algorithm.unknown=The file must be signed with ecdsa and its key must be known to the server.\n", "ecdsa", "ECDSA"),
-        "directive_comment": ("nginx.conf", "server {\n    ssl_ecdh_curve X25519;    # Elliptic curve Key Exchange (options: X25519|X448|secp384r1)\n}\n", "ssl_ecdh", "X448"),
         "php_log": ("a.php", "<?php\nclass A {\n  function f() {\n    $this->updateLogHistory('NET_MSG_KEXDH_INIT', 'NET_MSG_KEX_ECDH_INIT');\n  }\n}\n", "updateLog", "ECDH"),
     },
     # A message that was recorded, and what a test expects a program to write.
@@ -89,14 +89,18 @@ LOWERED: dict[str, dict[str, Case]] = {
         "go_want": ("b_test.go", "package a\n\nfunc TestA(t *testing.T) {\n\twant := Options{\n\t\tCipherSuites: []string{\n\t\t\t\"TLS_RSA_WITH_AES_128_GCM_SHA256\",\n\t\t},\n\t}\n\tequal(t, want, read())\n}\n", "TLS_RSA", "RSA"),
         "perl_like": ("ssl.t", "like(http_get('/curve', SSL => 1), qr/^prime256v1 /m, 'ssl curve');\n", "like(", "EC"),
     },
+    "declaration": {
+        "cs_nullable": ("A.cs", "using System.Security.Cryptography;\npublic class A\n{\n    public static string? GetDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n", "string? Get", "DSA"),
+    },
     # The bytes of a signature read into its two numbers.
     "library_bytes": {
+        "rs_sig": ("b.rs", "use openssl::ecdsa::EcdsaSig;\n\nfn f(r: BigNum, s: BigNum) -> Result<Vec<u8>> {\n    Ok(EcdsaSig::from_private_components(r, s)?.to_der()?)\n}\n", "Ok(EcdsaSig", "ECDSA"),
         "rs_signature": ("a.rs", "use p256::ecdsa::Signature;\n\nfn f(raw: &[u8]) -> Result<Signature> {\n    let sig = p256::ecdsa::Signature::from_der(raw)?;\n    Ok(sig)\n}\n", "from_der", "ECDSA"),
     },
 }
 # What the file leaves open is `not_established`; what does nothing with the algorithm is a `mention`.
 OPEN = {"key_material", "table", "test_document"}
-OPEN_NAMES = {("field", "cs_policy"), ("field", "js_label"), ("library_bytes", "rs_signature")}  # the last: no other row of its family
+OPEN_NAMES = {("field", "cs_policy"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
 REASON = {"test_document": "key_material"}
 
 MOVED: dict[str, tuple[str, str, str, str, str]] = {
@@ -115,6 +119,13 @@ ASKED: list[tuple[str, str, str, str, list[str] | None]] = [
     ("def f(cert, include):\n    include.update(CipherSuite.dheDsaSuites)\n", "include.update", "DSA", "argument_of_an_operation", ["not_established", "table"]),
     ("def f(key):\n    shared = key.exchange_ecdh(peer)\n", "shared", "ECDH", "operation", None),
     ("def f(key):\n    include.update(sign_dsa(key))\n", "include.update", "DSA", "argument_of_an_operation", None),
+]
+
+# A line of nginx, the groups and the hybrids that it offers.
+GROUP_LINES: list[tuple[str, list[str], list[str]]] = [
+    ("ssl_ecdh_curve X25519;    # (options: X25519|X448|secp384r1|X25519MLKEM768)", ["X25519"], []),
+    ("ssl_ecdh_curve X25519MLKEM768:X25519; # X448 is slow", ["X25519"], ["X25519MLKEM768"]),
+    ("ssl_ecdh_curve X25519:X448;", ["X25519", "X448"], []),
 ]
 
 TWINS: dict[str, dict[str, Case]] = {
@@ -154,6 +165,9 @@ TWINS: dict[str, dict[str, Case]] = {
     "wrong_family": {
         "use/x25519": ("a.rs", "use x25519_dalek::{EphemeralSecret, PublicKey};\n\nfn f(peer: &PublicKey) {\n    let s = EphemeralSecret::random();\n    let shared = s.diffie_hellman(peer);\n}\n", "diffie_hellman", "X25519"),
         "use/dh": ("a.c", "#include <openssl/dh.h>\n\nint f(DH *dh)\n{\n    return DH_generate_key(dh);\n}\n", "DH_generate", "DH"),
+    },
+    "declaration": {
+        "use/cs_ternary": ("A.cs", "using System.Security.Cryptography;\npublic class A\n{\n    AsymmetricAlgorithm F(bool dsa)\n    {\n        return dsa ? DSA.Create() : RSA.Create(2048);\n    }\n}\n", "DSA.Create", "DSA"),
     },
     "type": {
         "use/kt_made": ("A.kt", "package a\n\nfun f(): KeyPair {\n    val g = KeyPairGenerator.getInstance(\"EC\")\n    return g.generateKeyPair()\n}\n", "getInstance", "EC"),
@@ -254,7 +268,7 @@ if __name__ == "__main__":
         trees = {path: {"file": path.split("/", 4 if path.startswith("twins") else 3)[-1], "text": text, "rows": got["rows"][path]}
                  for path, (text, *_) in files().items()}
         asked = [[text, _line(text, piece) - 1, family, reason, said] for text, piece, family, reason, said in ASKED]
-        FIXTURE.write_text(json.dumps({"trees": trees, "asked": asked, "heads": {k: {"files": HEADS[k][0], "said": v} for k, v in read.items()}}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        FIXTURE.write_text(json.dumps({"trees": trees, "asked": asked, "lines": GROUP_LINES, "heads": {k: {"files": HEADS[k][0], "said": v} for k, v in read.items()}}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     else:
         for name, said in read.items():
             if said[1] != HEADS[name][1] or HEADS[name][2] not in " ".join(said[2]):

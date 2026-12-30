@@ -1329,7 +1329,8 @@ class _Places:
                 and self.segments(start, end)[-1] not in _CONTROL
         p = self.char(self.before(start))
         typed = p in _WORD and p != "" and before not in _NOT_TYPE and not before.isdigit() \
-            or p in ("*", "&", ">", "]") and p != "" and self.bare[max(0, self.before(start) - 1):self.before(start) + 1] not in ("=>", "->")
+            or p in ("*", "&", ">", "]") and p != "" and self.bare[max(0, self.before(start) - 1):self.before(start) + 1] not in ("=>", "->") \
+            or p == "?" and self.ext == ".cs" and self.char(self.before(start) - 1) in _WORD and not self.in_function(start)    # string? Sign(...)
         if not typed:
             return self.member(start)
         tail = self.first_after(n)
@@ -2384,15 +2385,6 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
                 return "use", "setting"
             break
     return "not_established", "not_settled"
-
-
-def _directives_comment(line: str, ext: str, path: str, family: str) -> bool:
-    """Whether a file of directives names the family only in the comment behind one: `ssl_ecdh_curve X25519;  # or X448`."""
-    at = line.find(" #")
-    if at <= 0 or ext not in _DIRECTIVES and "." in path.rsplit("/", 1)[-1] or not line[:at].strip(_SPACE):
-        return False
-    hits = [h for h in _hits(line, line.lower(), 0, len(line), family) if h >= 0]
-    return bool(hits) and min(hits) > at
 
 
 _RANK = {"use": 0, "not_established": 1, "mention": 2}

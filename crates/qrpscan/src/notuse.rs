@@ -1827,7 +1827,9 @@ impl<'a> Places<'a> {
             return self.char(n) == b'{' && !is_in(NOT_TYPE, before) && matches!(p, b'{' | b'}' | b';' | 0) && !is_in(CONTROL, self.last((start, end)));
         }
         let number = !before.is_empty() && before.bytes().all(|c| c.is_ascii_digit());
-        if !(wordy(p) && !is_in(NOT_TYPE, before) && !number || matches!(p, b'*' | b'&' | b'>' | b']') && !matches!(self.cut(self.before(start) - 1, self.before(start) + 1), "=>" | "->")) {
+        if !(wordy(p) && !is_in(NOT_TYPE, before) && !number || matches!(p, b'*' | b'&' | b'>' | b']') && !matches!(self.cut(self.before(start) - 1, self.before(start) + 1), "=>" | "->")
+            || p == b'?' && self.ext() == ".cs" && self.word(self.before(start) - 1) && !self.in_function(start))
+        {
             return self.member(start);
         }
         let tail = self.first_after(n);
@@ -3023,17 +3025,6 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
         }
     }
     ("not_established", "not_settled")
-}
-
-/// Whether a file of directives names the family only in the comment behind one: `ssl_ecdh_curve X25519;  # or X448`.
-pub(crate) fn directives_comment(line: &str, ext: &str, path: &str, family: &str) -> bool {
-    let line: String = line.chars().map(|c| if c.is_ascii() { c } else { '\u{1}' }).collect();
-    let Some(at) = line.find(" #").filter(|at| *at > 0) else { return false };
-    if !matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") && path.rsplit('/').next().unwrap_or("").contains('.') || line[..at].trim_matches(SPACES).is_empty() {
-        return false;
-    }
-    let found: Vec<i64> = hits(&line, &line.to_ascii_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).collect();
-    found.first().is_some_and(|h| *h > at as i64)
 }
 
 /// `_only_file_names`: a hash named by the ending of files alone: `-Filter *.sha1`, `for f in *.md5; do`.

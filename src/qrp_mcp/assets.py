@@ -2486,6 +2486,12 @@ def _group_constants(line: str) -> list[dict[str, Any]]:
     return out
 
 
+def _before_its_comment(line: str, at: int) -> str:
+    """nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide)."""
+    end = line.find(";", at)
+    return line[:end] if end >= 0 and line[end + 1:].lstrip(" \t").startswith("#") else line
+
+
 def scan_tls_groups(line: str) -> list[dict[str, Any]]:
     """Classical groups this line offers as groups of their own in a TLS group setting."""
     if line.lstrip().startswith(_COMMENT_START):
@@ -2494,6 +2500,7 @@ def scan_tls_groups(line: str) -> list[dict[str, Any]]:
     if not setting:
         return _group_constants(line) if "_" in line or "::" in line else []
     name = " ".join(setting.group(0).replace("=", " ").split())
+    line = _before_its_comment(line, setting.end())
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for token in _GROUP_TOKEN.finditer(line, setting.end()):
@@ -2735,6 +2742,7 @@ def scan_hybrid_groups(line: str) -> list[str]:
     setting = _group_setting(line)
     if not setting:
         return []
+    line = _before_its_comment(line, setting.end())
     out: list[str] = []
     for token in _GROUP_TOKEN.finditer(line, setting.end()):
         if token.start() > 0 and line[token.start() - 1] in "-!":

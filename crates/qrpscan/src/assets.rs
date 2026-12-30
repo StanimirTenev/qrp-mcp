@@ -440,6 +440,12 @@ fn group_row(group: &str, family: &str, setting: &str, description: String) -> M
     m
 }
 
+/// nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
+fn before_its_comment(line: &str, at: usize) -> &str {
+    let end = line[at..].find(';').map(|i| i + at).filter(|e| line[e + 1..].trim_start_matches([' ', '\t']).starts_with('#'));
+    &line[..end.unwrap_or(line.len())]
+}
+
 /// `scan_tls_groups`
 pub fn scan_tls_groups(line: &str) -> Vec<Map<String, Value>> {
     if starts_comment(line) {
@@ -475,6 +481,7 @@ pub fn scan_tls_groups(line: &str) -> Vec<Map<String, Value>> {
     let mut out: Vec<Map<String, Value>> = vec![];
     let mut seen: Vec<String> = vec![];
     let norm = |s: &str| s.to_lowercase().replace(['-', '_'], "");
+    let line = before_its_comment(line, end);
     let mut at = end;
     while let Ok(Some(tok)) = p.group_token.find_from_pos(line, at) {
         at = tok.end().max(at + 1);
@@ -645,6 +652,7 @@ pub fn scan_hybrid_groups(line: &str) -> Vec<String> {
     let Some((_, end, _)) = group_setting(line) else { return vec![] };
     const HYBRIDS: [&str; 9] = ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "SecP256r1MLKEM512", "MLKEM512X25519", "curveSM2MLKEM768", "MLKEM1024X448", "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00"];
     let token = &kp().group_token;
+    let line = before_its_comment(line, end);
     let mut out: Vec<String> = vec![];
     let mut pos = end;
     while pos <= line.len() {

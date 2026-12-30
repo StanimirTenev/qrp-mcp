@@ -183,6 +183,32 @@
    ]
   }
  },
+ "lines": [
+  [
+   "ssl_ecdh_curve X25519;    # (options: X25519|X448|secp384r1|X25519MLKEM768)",
+   [
+    "X25519"
+   ],
+   []
+  ],
+  [
+   "ssl_ecdh_curve X25519MLKEM768:X25519; # X448 is slow",
+   [
+    "X25519"
+   ],
+   [
+    "X25519MLKEM768"
+   ]
+  ],
+  [
+   "ssl_ecdh_curve X25519:X448;",
+   [
+    "X25519",
+    "X448"
+   ],
+   []
+  ]
+ ],
  "trees": {
   "lowered/comparison/go_refused/a_test.go": {
    "file": "a_test.go",
@@ -241,6 +267,50 @@
     ]
    ],
    "text": "like(http_get('/curve', SSL => 1), qr/^prime256v1 /m, 'ssl curve');\n"
+  },
+  "lowered/declaration/cs_nullable/A.cs": {
+   "file": "A.cs",
+   "rows": [
+    [
+     "A.cs",
+     4,
+     "DSA",
+     "mention",
+     "declaration",
+     "DSA carried by the identifier GetDSASignature"
+    ],
+    [
+     "A.cs",
+     6,
+     "DSA",
+     "use",
+     "operation",
+     "DSA usage"
+    ],
+    [
+     "A.cs",
+     8,
+     "DSA",
+     "use",
+     "operation",
+     "DSA SignData on the key dsa, of the type written at line 6"
+    ]
+   ],
+   "text": "using System.Security.Cryptography;\npublic class A\n{\n    public static string? GetDSASignature(string file, string key)\n    {\n        using var dsa = DSA.Create();\n        dsa.ImportFromPem(key);\n        return System.Convert.ToBase64String(dsa.SignData(Read(file), HashAlgorithmName.SHA256));\n    }\n}\n"
+  },
+  "lowered/field/cs_empty_jwk/G.cs": {
+   "file": "G.cs",
+   "rows": [
+    [
+     "G.cs",
+     5,
+     "RSA",
+     "mention",
+     "field",
+     "RSA named by a type or enum variant (RsaKeypair, RSAKeys, Algorithm::Rsa)"
+    ]
+   ],
+   "text": "class A\n{\n    void F()\n    {\n        var key = new RsaJsonWebKey();\n        Check(key.Kid);\n    }\n}\n"
   },
   "lowered/field/cs_jwk/A.cs": {
    "file": "A.cs",
@@ -516,6 +586,20 @@
    ],
    "text": "fn f() {\n    let good = String::from(\"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\");\n    assert_eq!(good.len(), 3);\n}\n"
   },
+  "lowered/library_bytes/rs_sig/b.rs": {
+   "file": "b.rs",
+   "rows": [
+    [
+     "b.rs",
+     4,
+     "ECDSA",
+     "not_established",
+     "library_bytes",
+     "ECDSA usage"
+    ]
+   ],
+   "text": "use openssl::ecdsa::EcdsaSig;\n\nfn f(r: BigNum, s: BigNum) -> Result<Vec<u8>> {\n    Ok(EcdsaSig::from_private_components(r, s)?.to_der()?)\n}\n"
+  },
   "lowered/library_bytes/rs_signature/a.rs": {
    "file": "a.rs",
    "rows": [
@@ -671,44 +755,6 @@
     ]
    ],
    "text": "{\n  \"keys\": [\n    {\n      \"kty\": \"AKP\",\n      \"alg\": \"ML-DSA-65\",\n      \"pub\": \"SGg9\"\n    }\n  ]\n}\n"
-  },
-  "lowered/text/directive_comment/nginx.conf": {
-   "file": "nginx.conf",
-   "rows": [
-    [
-     "nginx.conf",
-     2,
-     "EC",
-     "mention",
-     "text",
-     "Elliptic curve usage"
-    ],
-    [
-     "nginx.conf",
-     2,
-     "X25519",
-     "use",
-     "setting",
-     "X25519 key agreement usage"
-    ],
-    [
-     "nginx.conf",
-     2,
-     "X448",
-     "mention",
-     "text",
-     "X448 key agreement usage"
-    ],
-    [
-     "nginx.conf",
-     2,
-     "ECDH",
-     "use",
-     "setting",
-     "ECDH key agreement usage"
-    ]
-   ],
-   "text": "server {\n    ssl_ecdh_curve X25519;    # Elliptic curve Key Exchange (options: X25519|X448|secp384r1)\n}\n"
   },
   "lowered/text/json/locales/fr.json": {
    "file": "locales/fr.json",
@@ -1009,6 +1055,28 @@
     ]
    ],
    "text": "system(\"openssl genrsa -out $d/a.key 2048 >>$d/openssl.out 2>&1\") == 0 or die;\n"
+  },
+  "twins/declaration/use/cs_ternary/A.cs": {
+   "file": "A.cs",
+   "rows": [
+    [
+     "A.cs",
+     6,
+     "RSA",
+     "use",
+     "operation",
+     "RSA usage"
+    ],
+    [
+     "A.cs",
+     6,
+     "DSA",
+     "use",
+     "operation",
+     "DSA usage"
+    ]
+   ],
+   "text": "using System.Security.Cryptography;\npublic class A\n{\n    AsymmetricAlgorithm F(bool dsa)\n    {\n        return dsa ? DSA.Create() : RSA.Create(2048);\n    }\n}\n"
   },
   "twins/field/use/cs_key/A.cs": {
    "file": "A.cs",

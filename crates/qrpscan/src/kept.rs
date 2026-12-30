@@ -2,7 +2,7 @@
 //! of the rows of a public-key family that still say `use`; it only lowers. A port function by function: the reasons are
 //! told there. `moved` finds the line that hands a constant to an operation.
 
-use crate::notuse::{KEYED, Places, Scope, directives_comment, flat, hits, of_name, of_string, read_at, space, split, words_of, wordy};
+use crate::notuse::{KEYED, Places, Scope, flat, hits, of_name, of_string, read_at, space, split, words_of, wordy};
 use serde_json::Value;
 
 type Said = (&'static str, &'static str);
@@ -102,11 +102,12 @@ fn described(p: &Places, at: i64) -> Option<Said> {
     Some((if jwk || matches!(key.as_str(), "kty" | "crv") { "mention" } else { "not_established" }, "field"))
 }
 
-/// `new RsaJsonWebKey { ... }`, `new ECPoint { ... }`: numbers of a key put in an object.
+/// `new RsaJsonWebKey()`, `new ECPoint { ... }`: numbers of a key put in an object.
 fn made_empty(p: &Places, at: i64) -> bool {
     let (a, b) = p.chain(at);
     let name = flat(p.last((a, b)));
-    p.char(p.after(b)) == b'{' && p.word_before(a) == "new" && ["jsonwebkey", "jwk", "ecpoint"].iter().any(|s| name.ends_with(s))
+    let n = p.after(b);
+    (p.char(n) == b'{' || p.char(n) == b'(' && p.after(n + 1) == p.close(n)) && p.word_before(a) == "new" && ["jsonwebkey", "jwk", "ecpoint"].iter().any(|s| name.ends_with(s))
 }
 
 /// Whether a test names the value as what it expects, or the case around it expects an error.
@@ -239,7 +240,7 @@ pub(crate) fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
                 if alone(p, start, end, a) {
                     now = of_call(p, (a, b), family);
                     filled = if now.is_some() { next } else { -1 };
-                    if now.is_none() && p.ext() == ".rs" && n > 1 && parts[n - 2] == "Signature" && (last.starts_with("from_") || last.starts_with("try_from")) {
+                    if now.is_none() && p.ext() == ".rs" && n > 1 && ["signature", "sig"].iter().any(|s| parts[n - 2].to_ascii_lowercase().ends_with(s)) && (last.starts_with("from_") || last.starts_with("try_from")) {
                         now = Some(("mention", "library_bytes"));
                     }
                 } else {
@@ -384,9 +385,6 @@ pub(crate) fn of_data(path: &str, ext: &str, lines: &[String], line: usize, row:
     let low = low.trim_matches(SPACES);
     if ext == ".t" && reason == "setting" && TAP.iter().any(|t| low.starts_with(t)) {
         return Some(("mention", "comparison")); // Test::More
-    }
-    if reason == "setting" && directives_comment(text, ext, path, text_of(row, "algorithm")) {
-        return Some(("mention", "text"));
     }
     if !DATA.contains(&ext) || !matches!(reason, "setting" | "key_material") {
         return None;
