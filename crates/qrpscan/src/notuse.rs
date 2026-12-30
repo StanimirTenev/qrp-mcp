@@ -470,7 +470,7 @@ const COMMANDS: &[&str] = &["openssl ", "ssh-keygen", "keytool ", "gpg ", "certt
 /// cloud provider, and the operations themselves (`"signing": "ECDSA-P256"`).
 const SETTING: &[&str] = &["ah", "customermasterkeyspec", "defaultbits", "defaultmd", "encrypt", "encryption", "esp", "ike", "keyagreement", "keyexchange", "keyspec", "phase2alg", "policy", "securitypolicy", "sign", "signature", "signing", "tokensignature"];
 /// The words that lists stand under in files of directives (nginx, Apache, HAProxy, OpenVPN, sshd).
-const NAMED_LISTS: &[&str] = &["ciphers", "curves", "groups", "kexalgorithms", "macs", "sigalgs"];
+const NAMED_LISTS: &[&str] = &["authentication", "ciphers", "curves", "groups", "integrity", "kexalgorithms", "macs", "sigalgs"];
 const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
@@ -2854,6 +2854,9 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     if low.starts_with("-----begin ") || low.contains("opcfoundation.org/ua/securitypolicy#") {
         return ("use", if low.starts_with('-') { "key_material" } else { "setting" }); // OPC 10000-7: the URI names the policy that is offered
     }
+    if crate::post::truthy(row.get("ike_group")) {
+        return ("use", "setting"); // set dhgrp 20: read by the reader of that device's grammar
+    }
     if matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") || !name.contains('.') {
         // `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
         let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
@@ -2861,7 +2864,7 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
         let before = line.get(..hit).unwrap_or("").to_lowercase();
         let said: Vec<&str> = before.split_whitespace().collect();
         if said.first().is_some_and(|w| !w.starts_with(['#', ';', '/', '!']))
-            && said.iter().any(|t| t.split(['_', '-']).any(|w| is_in(OPTION, w) || is_in(NAMED_LISTS, w)))
+            && said.iter().any(|t| t.split(['_', '-']).any(|w| is_in(OPTION, w) || is_in(SETTING, w) || is_in(NAMED_LISTS, w)))
         {
             return ("use", "setting");
         }

@@ -56,6 +56,8 @@ CALLS = {
     "kms.tf": ('resource "aws_kms_key" "a" {\n  customer_master_key_spec = "RSA_2048"\n}\n', 2, "RSA"),
     "profile.json": ('{\n  "signing": "ECDSA-P256"\n}\n', 2, "ECDSA"),
     "haproxy.cfg": ("frontend f\n  bind :443 ssl crt a.pem curves X25519MLKEM768:X25519\n", 2, "ML-KEM"),
+    "router.cfg": ("crypto ikev2 proposal P\n encryption aes-cbc-128 3des\n integrity sha1\n", 2, "3DES"),
+    "srx.conf": ("set security ike proposal P1 dh-group group2\n", 1, "DH"),
     "nginx.conf": ("server {\n  proxy_ssl_conf_command Groups X25519MLKEM768;\n}\n", 2, "ML-KEM"),
     "server.json5": ('{ policies: [\n  { policy: "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" },\n] }\n', 2, "RSA"),
 }

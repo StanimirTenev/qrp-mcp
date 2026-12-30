@@ -398,7 +398,7 @@ encryption encrypt keyexchange keyagreement policy securitypolicy""".split())
 _DIRECTIVES = frozenset({".conf", ".cfg", ".cnf", ".ovpn", ".ini", ".vhost"})
 _STORES = frozenset({".p12", ".pfx", ".jks", ".jceks", ".keystore", ".der", ".crl", ".p7b", ".cer", ".crt"})
 _CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", ".cairo", ".circom"})
-_NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms".split())
+_NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms integrity authentication".split())
 _LOADS_FILE = ("tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile",
                "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers",
                "ssl_ecdh_curve", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command")
@@ -2252,12 +2252,14 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         return "use", "key_material"                                    # what the store or the certificate itself is locked or signed with
     if low.startswith("-----begin ") or "opcfoundation.org/ua/securitypolicy#" in low:
         return "use", "key_material" if low[0] == "-" else "setting"    # OPC 10000-7: the URI names the policy that is offered
+    if row.get("ike_group"):                                            # set dhgrp 20: read by the reader of that device's grammar
+        return "use", "setting"
     if ext in _DIRECTIVES or "." not in name:
         # `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
         hit = min((h for h in _hits(line, line.lower(), 0, len(line), str(row.get("algorithm") or "")) if h >= 0), default=0)
         said = line[:hit].lower().split()
         if said and said[0][:1] not in ("#", ";", "/", "!") and any(
-                w in _OPTION or w in _NAMED_LISTS for token in said for w in token.replace("_", " ").replace("-", " ").split()):
+                w in _OPTION or w in _SETTING or w in _NAMED_LISTS for token in said for w in token.replace("_", " ").replace("-", " ").split()):
             return "use", "setting"
     for at in sorted(low.find(sep) for sep in (":", "=")):          # the first of them: Groups = X25519MLKEM768:X25519
         if at > 0:
