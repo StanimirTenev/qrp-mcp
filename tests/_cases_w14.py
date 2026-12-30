@@ -85,6 +85,8 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "rb_new": ("a.rb", f"require 'openssl'\nPEM = <<~KEY\n{RSA_PEM}\nKEY\nK = OpenSSL::PKey::RSA.new(PEM)\n", "-----BEGIN", "RSA"),
     "php_get": ("a.php", f"<?php\n$pem = '{RSA_PEM}';\n$k = openssl_pkey_get_public($pem);\n", "-----BEGIN", "RSA"),
     "rs_from": ("a.rs", f'use rsa::{{RsaPublicKey, pkcs8::DecodePublicKey}};\n\nconst PEM: &str = "{RSA_PEM}";\n\nfn f() -> RsaPublicKey {{\n    RsaPublicKey::from_public_key_pem(PEM).unwrap()\n}}\n', "-----BEGIN", "RSA"),
+    "go_group": ("a.go", f'package a\n\nimport "encoding/pem"\n\nconst (\n\tname = "a"\n\tpub = `{RSA_PEM}`\n)\n\nfunc f() {{\n\tblock, _ := pem.Decode([]byte(pub))\n\t_ = block\n}}\n', "-----BEGIN", "RSA"),
+    "go_group_typed": ("a.go", f'package a\n\nimport "encoding/pem"\n\nvar (\n\tpub string = `{RSA_PEM}`\n)\n\nfunc f() {{\n\tblock, _ := pem.Decode([]byte(pub))\n\t_ = block\n}}\n', "-----BEGIN", "RSA"),
 }, 3: {
     "size": ("A.cs", "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n    var r = new R(1024);\n    r.ExportParameters(false);\n  }\n}\n", "new R", "RSA"),
     "create": ("A.cs", "using R = System.Security.Cryptography.RSA;\nclass A {\n  void F() {\n    using var r = R.Create();\n  }\n}\n", "R.Create", "RSA"),
@@ -201,6 +203,8 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "js_printed": ("a.js", f"const crypto = require('crypto');\nconst PEM = `{RSA_PEM}`;\nconsole.log(PEM);\n", "-----BEGIN", "RSA"),
     "go_compared": ("a.go", f'package a\n\nimport "encoding/pem"\n\nconst pub = `{RSA_PEM}`\n\nfunc f(s string) bool {{\n\treturn s == pub\n}}\n', "-----BEGIN", "RSA"),
     "js_shadow": ("a.js", f"import {{ createPublicKey }} from 'node:crypto';\nconst PEM = `{RSA_PEM}`;\nexport function f(PEM) {{\n  return createPublicKey(PEM);\n}}\n", "-----BEGIN", "RSA"),
+    "go_group": ("a.go", f'package a\n\nconst (\n\tname = "a"\n\tpub = `{RSA_PEM}`\n)\n\nfunc f() string {{\n\treturn name + pub\n}}\n', "-----BEGIN", "RSA"),
+    "go_assigned": ("a.go", f'package a\n\nimport "encoding/pem"\n\nfunc f(pub string) {{\n\tpem.Decode([]byte(pub))\n\tpub = `{RSA_PEM}`\n}}\n', "-----BEGIN", "RSA"),
     "js_own_loader": ("a.js", f"const PEM = `{RSA_PEM}`;\nshow(PEM);\n", "-----BEGIN", "RSA"),
 }, 3: {
     "alias_line": ("A.cs", "using R = System.Security.Cryptography.RSACryptoServiceProvider;\nclass A {\n  void F() {\n  }\n}\n", "using R", "RSA"),
@@ -250,6 +254,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "c_twice": ("a.c", "#include <openssl/evp.h>\nvoid f(int ed) {\n  int kind = EVP_PKEY_X25519;\n  if (ed) kind = other;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n", "new_id(", "X25519"),
     "c_array_sizes": ("a.c", "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx, uint16_t *g) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  log_all(groups);\n  SSL_CTX_set1_group_ids(ctx, g, 2);\n}\n", "set1_group_ids", "ML-KEM"),
     "c_array_elsewhere": ("a.c", "#include <openssl/ssl.h>\nvoid g(void) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  show(groups);\n}\nvoid f(SSL_CTX *ctx, uint16_t *groups) {\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n", "set1_group_ids", "ML-KEM"),
+    "c_no_group": ("a.c", "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  static const int nids[] = { NID_X25519, NID_rsaEncryption };\n  SSL_CTX_set1_groups(ctx, nids, 2);\n}\n", "set1_groups", "RSA"),
     "c_array_of_records": ("a.c", "#include <openssl/ssl.h>\nstatic const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, rows, 2);\n}\n", "set1_group_ids", "ML-KEM"),
     "java_shadow": ("A.java", 'import java.security.spec.NamedParameterSpec;\nclass A {\n  static final String CURVE = "X25519";\n  void f(String c) throws Exception {\n    g.initialize(new NamedParameterSpec(c));\n  }\n}\n', "NamedParameterSpec(c", "X25519"),
     "py_param": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ec\n\nCURVE = ec.SECP384R1()\n\ndef f(data):\n    return data.describe(CURVE)\n", "describe", "EC"),

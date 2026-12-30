@@ -66,6 +66,8 @@ const TAKES_LIST: &[&str] = &[
     "SSL_CTX_set1_groups", "SSL_set1_groups", "SSL_CTX_set1_group_ids", "SSL_set1_group_ids", "SSL_CTX_set1_curves", "SSL_set1_curves",
     "wolfSSL_CTX_set_groups", "wolfSSL_set_groups", "wolfSSL_CTX_set1_groups", "wolfSSL_set1_groups",
 ];
+/// What such a list cannot hold.
+const NO_GROUP: [&str; 2] = ["RSA", "DSA"];
 const CALLED: &[&str] = &["Box", "GenerateSharedSecret", "Open", "OpenAnonymous", "Precompute", "PrivateKey", "Seal", "SealAnonymous", "SealedBox", "SigningKey", "Sum", "VerifyKey", "as_diffie_hellman", "diffie_hellman", "random", "random_from_rng", "shared_key", "to_diffie_hellman", "x25519", "x448"];
 const MEASURES: &[&str] = &["bits", "bytes", "count", "iterations", "len", "length", "max", "min", "num", "offset", "rounds", "size", "sizes"];
 const CARRIED: [&str; 3] = ["curve", "key_size", "parameter_set"];
@@ -387,7 +389,7 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
             continue;
         }
         // An array is known where it is declared, not inside itself.
-        let Some((kind, name, line)) = defined(f, line, &row.algorithm).map(|(k, n)| (k, n, line)).or_else(|| array(f, line).map(|(n, l)| ("array", n, l))) else { continue };
+        let Some((kind, name, line)) = defined(f, line, &row.algorithm).map(|(k, n)| (k, n, line)).or_else(|| array(f, line).filter(|_| !NO_GROUP.contains(&row.algorithm.as_str())).map(|(n, l)| ("array", n, l))) else { continue };
         if !*once.entry((&row.path, kind, name.clone())).or_insert_with(|| given_once(f, kind, &name)) {
             continue;
         }

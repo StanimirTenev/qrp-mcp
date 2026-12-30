@@ -341,6 +341,21 @@ def _loader(f: _File, position: int, lang: str) -> bool:
     return False
 
 
+def _grouped(f: _File, line: int, quote: int) -> tuple[str, int] | None:
+    """The name Go gives a string in a group: `const (` and on its own line `pub = "..."`."""
+    b, start = f.bare, f.span(line)[0]
+    opener = f.opener(start)
+    if f.ext != ".go" or quote < start or opener < 0 or b[opener] != "(":
+        return None
+    word = _back(b, opener) + 1
+    own = end = _next(b, start)
+    while end < quote and b[end] in _WORD:
+        end += 1
+    if b[_word_to(b, word):word] not in ("const", "var") or end == own or "," in b[end:quote] or b[_back(b, quote)] != "=":
+        return None
+    return b[own:end], own
+
+
 def loaded(f: _File, line: int, whole: _Places) -> bool:
     """Whether the PEM block that begins on this line (from 0) is handed to a loader of the same file."""
     lang = _LANGUAGE.get(f.ext, f.ext)
@@ -362,10 +377,10 @@ def loaded(f: _File, line: int, whole: _Places) -> bool:
         at = line - 1
     else:
         return False
-    given = f.declares(at)
+    given = f.declares(at) or _grouped(f, at, quote)
     if not given:
         return False
-    name, own, _ = given
+    name, own = given[:2]
     scope = whole.scope(own)
     low, high = (scope[1], scope[2]) if scope[0] == "function" else (-1, len(f.bare))
     return any(i != own and low <= i < high and not whole.hidden(spelled, i) and _loader(f, i, lang)

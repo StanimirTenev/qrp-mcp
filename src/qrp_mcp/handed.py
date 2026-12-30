@@ -70,6 +70,7 @@ _NEEDS = {".rs": "jsonwebtoken"}
 # The operations that take a list of groups, and so all that an array of them holds.
 _TAKES_LIST = frozenset("""SSL_CTX_set1_groups SSL_set1_groups SSL_CTX_set1_group_ids SSL_set1_group_ids SSL_CTX_set1_curves SSL_set1_curves
 wolfSSL_CTX_set_groups wolfSSL_set_groups wolfSSL_CTX_set1_groups wolfSSL_set1_groups""".split())
+_NO_GROUP = ("RSA", "DSA")               # what such a list cannot hold
 # java-jwt (com.auth0.jwt.algorithms.Algorithm): the static methods that make the signer and verifier.
 _JAVA_JWT = {"RSA256": "RSA", "RSA384": "RSA", "RSA512": "RSA", "ECDSA256": "ECDSA", "ECDSA384": "ECDSA", "ECDSA512": "ECDSA"}
 # A constant with such a word is a number about the algorithm, not its name.
@@ -328,7 +329,7 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
                     add(row, f, row["path"], at, f"the entry {entry[1]} of the enum {entry[0]}")
             continue
         said = _defined(f, line, row["algorithm"])
-        if said is None and (array := _array(f, line)):
+        if said is None and row["algorithm"] not in _NO_GROUP and (array := _array(f, line)):
             said, line = ("array", array[0]), array[1]              # known where it is declared, not inside itself
         if said is None:
             continue

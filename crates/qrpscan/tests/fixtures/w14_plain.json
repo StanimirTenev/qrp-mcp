@@ -19,7 +19,9 @@
   "twins/1/rb_other/a.rb": "require 'jwt'\nTokens.describe(payload, key, 'RS256')\n",
   "twins/1/rb_own/a.rb": "module JWTish\n  def self.encode(a, b, c); end\nend\nJWTish.encode(payload, key, 'RS256')\n",
   "twins/1/rb_text/a.rb": "require 'jwt'\nJWT.decode(token, key, true, { algorithm: 'HS256', sub: 'RSA user' })\n",
+  "twins/2/go_assigned/a.go": "package a\n\nimport \"encoding/pem\"\n\nfunc f(pub string) {\n\tpem.Decode([]byte(pub))\n\tpub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n}\n",
   "twins/2/go_compared/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst pub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n\nfunc f(s string) bool {\n\treturn s == pub\n}\n",
+  "twins/2/go_group/a.go": "package a\n\nconst (\n\tname = \"a\"\n\tpub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n)\n\nfunc f() string {\n\treturn name + pub\n}\n",
   "twins/2/js_own_loader/a.js": "const PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nshow(PEM);\n",
   "twins/2/js_printed/a.js": "const crypto = require('crypto');\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconsole.log(PEM);\n",
   "twins/2/js_shadow/a.js": "import { createPublicKey } from 'node:crypto';\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nexport function f(PEM) {\n  return createPublicKey(PEM);\n}\n",
@@ -64,6 +66,7 @@
   "twins/9/c_array_elsewhere/a.c": "#include <openssl/ssl.h>\nvoid g(void) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  show(groups);\n}\nvoid f(SSL_CTX *ctx, uint16_t *groups) {\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n",
   "twins/9/c_array_of_records/a.c": "#include <openssl/ssl.h>\nstatic const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, rows, 2);\n}\n",
   "twins/9/c_array_sizes/a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx, uint16_t *g) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  log_all(groups);\n  SSL_CTX_set1_group_ids(ctx, g, 2);\n}\n",
+  "twins/9/c_no_group/a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  static const int nids[] = { NID_X25519, NID_rsaEncryption };\n  SSL_CTX_set1_groups(ctx, nids, 2);\n}\n",
   "twins/9/c_not_given/a.c": "#include <openssl/evp.h>\n#define KEY_KIND EVP_PKEY_RSA\nint f(int k) {\n  return k == KEY_KIND;\n}\n",
   "twins/9/c_shadow/a.c": "#include <openssl/evp.h>\nvoid g(void) {\n  int kind = EVP_PKEY_X25519;\n  show(kind);\n}\nvoid f(int kind) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
   "twins/9/c_twice/a.c": "#include <openssl/evp.h>\nvoid f(int ed) {\n  int kind = EVP_PKEY_X25519;\n  if (ed) kind = other;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
@@ -122,6 +125,8 @@
   "uses/1/rb_encode_header/a.rb": "require 'jwt'\ntoken = JWT.encode({ sub: id }, key, 'PS384', { kid: kid })\n",
   "uses/2/cs_multiline/A.cs": "class A {\n  const string Pem = @\"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----\";\n  void F(RSA r) {\n    r.ImportFromPem(Pem);\n  }\n}\n",
   "uses/2/go_decode/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst pub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n\nfunc f() *pem.Block {\n\tb, _ := pem.Decode([]byte(pub))\n\treturn b\n}\n",
+  "uses/2/go_group/a.go": "package a\n\nimport \"encoding/pem\"\n\nconst (\n\tname = \"a\"\n\tpub = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n)\n\nfunc f() {\n\tblock, _ := pem.Decode([]byte(pub))\n\t_ = block\n}\n",
+  "uses/2/go_group_typed/a.go": "package a\n\nimport \"encoding/pem\"\n\nvar (\n\tpub string = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`\n)\n\nfunc f() {\n\tblock, _ := pem.Decode([]byte(pub))\n\t_ = block\n}\n",
   "uses/2/js_create/a.js": "const crypto = require('crypto');\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconst key = crypto.createPublicKey(PEM);\n",
   "uses/2/js_create_named/a.js": "import { createPublicKey } from 'node:crypto';\nconst PEM = `-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----`;\nconst key = createPublicKey({ key: PEM, format: 'pem' });\n",
   "uses/2/php_get/a.php": "<?php\n$pem = '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo\n4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u\n+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh\nkd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ\n0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg\ncKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc\nmwIDAQAB\n-----END PUBLIC KEY-----';\n$k = openssl_pkey_get_public($pem);\n",
@@ -392,7 +397,27 @@
    ]
   ],
   "twins/1/rb_text/a.rb": [],
+  "twins/2/go_assigned/a.go": [
+   [
+    7,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
   "twins/2/go_compared/a.go": [
+   [
+    5,
+    "RSA",
+    null,
+    2048,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/2/go_group/a.go": [
    [
     5,
     "RSA",
@@ -855,6 +880,32 @@
     null,
     "not_established",
     "table"
+   ]
+  ],
+  "twins/9/c_no_group/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    3,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "table"
+   ],
+   [
+    4,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
    ]
   ],
   "twins/9/c_not_given/a.c": [
@@ -1462,6 +1513,26 @@
   "uses/2/go_decode/a.go": [
    [
     5,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/go_group/a.go": [
+   [
+    7,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "key_material"
+   ]
+  ],
+  "uses/2/go_group_typed/a.go": [
+   [
+    6,
     "RSA",
     null,
     2048,

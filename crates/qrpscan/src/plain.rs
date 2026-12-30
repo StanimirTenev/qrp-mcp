@@ -447,6 +447,22 @@ fn loader(f: &File, position: usize, lang: &str) -> bool {
     false
 }
 
+/// The name Go gives a string in a group: `const (` and on its own line `pub = "..."`.
+fn grouped<'a>(f: &'a File, line: usize, quote: usize) -> Option<(&'a str, usize)> {
+    let start = f.span(line).0;
+    let opener = f.opener(start)?;
+    if f.suffix != ".go" || quote < start || at(f, opener) != b'(' {
+        return None;
+    }
+    let word = f.bare[..back(f, opener)? + 1].rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$')).next()?;
+    let own = next(f, start);
+    let end = own + f.bare.as_bytes()[own..].iter().take_while(|c| wordy(**c)).count();
+    if !matches!(word, "const" | "var") || end == own || end > quote || f.bare[end..quote].contains(',') || at(f, back(f, quote)?) != b'=' {
+        return None;
+    }
+    Some((&f.bare[own..end], own))
+}
+
 /// Whether the PEM block that begins on this line (from 0) is handed to a loader of the same file.
 pub(crate) fn loaded(f: &File, text: &str, line: usize) -> bool {
     let lang = language(f.suffix);
@@ -468,7 +484,7 @@ pub(crate) fn loaded(f: &File, text: &str, line: usize) -> bool {
     } else {
         return false;
     };
-    let Some((name, own, _)) = f.declares(on) else { return false };
+    let Some((name, own)) = f.declares(on).map(|(n, o, _)| (n, o)).or_else(|| grouped(f, on, quote?)) else { return false };
     let spelled = if lang == ".php" { vec![name.to_string(), format!("${name}")] } else { vec![name.to_string()] };
     let mut near = spelled.iter().flat_map(|n| f.places(n).iter().map(move |i| (n, *i))).filter(|(_, i)| *i != own && loader(f, *i, lang)).peekable();
     if near.peek().is_none() {
