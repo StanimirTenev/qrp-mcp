@@ -49,6 +49,7 @@
   "twins/5/circl_names/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/schemes\"\n\nfunc f() string {\n\treturn schemes.ByName(\"X25519MLKEM768\").Name()\n}\n",
   "twins/5/circl_sizes/a.go": "package a\n\nimport \"github.com/cloudflare/circl/kem/hybrid\"\n\nfunc f() int {\n\treturn hybrid.X25519MLKEM768().PublicKeySize()\n}\n",
   "twins/5/hpke_id/a.go": "package a\n\nimport \"crypto/hpke\"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n",
+  "twins/5/hpke_x25519_is_no_ecdh/a.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n\t\"crypto/hpke\"\n)\n\nfunc f() {\n\tk, _ := hpke.DHKEM(ecdh.X25519()).GenerateKey()\n\t_ = k\n}\n",
   "twins/5/own_schemes/a.go": "package a\n\nimport \"example.com/shop/schemes\"\n\nfunc f() {\n\ts := schemes.ByName(\"X25519MLKEM768\")\n\t_ = s\n}\n",
   "twins/6/go_own/a.go": "package a\n\nimport \"example.com/shop/keyset\"\n\nfunc f() {\n\tkeyset.NewHandle(ECDSAP256KeyTemplate())\n}\n",
   "twins/6/go_template/a.go": "package a\n\nimport \"github.com/tink-crypto/tink-go/v2/signature\"\n\nfunc f() string {\n\treturn signature.ECDSAP256KeyTemplate().TypeUrl\n}\n",
@@ -716,6 +717,24 @@
     null,
     "not_established",
     "returned"
+   ]
+  ],
+  "twins/5/hpke_x25519_is_no_ecdh/a.go": [
+   [
+    9,
+    "X25519",
+    null,
+    null,
+    "use",
+    "argument_of_an_operation"
+   ],
+   [
+    9,
+    "ECDH",
+    null,
+    "undetermined",
+    "mention",
+    "wrong_family"
    ]
   ],
   "twins/5/own_schemes/a.go": [

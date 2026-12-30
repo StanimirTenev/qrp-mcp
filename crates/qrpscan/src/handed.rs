@@ -488,7 +488,7 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         if crate::libcalls::reads_exact(&suffix_lower(&path)) && of(row, "build_state") != "off" {
             asked.entry(path.clone()).or_default().push((i, Asked::Operation));
         }
-        if crate::plain::reads(&suffix_lower(&path)) && of(row, "build_state") != "off" {
+        if crate::plain::reads(&suffix_lower(&path)) && of(row, "build_state") != "off" && reason != "wrong_family" {
             asked.entry(path.clone()).or_default().push((i, Asked::Documented));
         }
         let library = matches!(reason.as_str(), "not_settled" | "constant") && said.contains(" (a call into ");

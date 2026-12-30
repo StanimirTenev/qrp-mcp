@@ -409,7 +409,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
             changed = True
             continue
         ext = pathname.suffix(path).lower()
-        if not key and ext in plain.EXTENSIONS and row.get("build_state") != "off":
+        if not key and ext in plain.EXTENSIONS and row.get("build_state") != "off" and row.get("use_reason") != "wrong_family":
             if path not in documented:
                 documented[path] = plain.Uses("\n".join(lines_of(path) or []), ext)
             if documented[path].holds(row["line"], row["algorithm"]):

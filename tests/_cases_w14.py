@@ -231,6 +231,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "own_schemes": ("a.go", 'package a\n\nimport "example.com/shop/schemes"\n\nfunc f() {\n\ts := schemes.ByName("X25519MLKEM768")\n\t_ = s\n}\n', "ByName", "ML-KEM"),
     "circl_names": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/schemes"\n\nfunc f() string {\n\treturn schemes.ByName("X25519MLKEM768").Name()\n}\n', "ByName", "ML-KEM"),
     "circl_sizes": ("a.go", 'package a\n\nimport "github.com/cloudflare/circl/kem/hybrid"\n\nfunc f() int {\n\treturn hybrid.X25519MLKEM768().PublicKeySize()\n}\n', "hybrid.X25519", "ML-KEM"),
+    "hpke_x25519_is_no_ecdh": ("a.go", 'package a\n\nimport (\n\t"crypto/ecdh"\n\t"crypto/hpke"\n)\n\nfunc f() {\n\tk, _ := hpke.DHKEM(ecdh.X25519()).GenerateKey()\n\t_ = k\n}\n', "DHKEM", "ECDH"),
     "hpke_id": ("a.go", 'package a\n\nimport "crypto/hpke"\n\nfunc f() uint16 {\n\treturn hpke.MLKEM768X25519().ID()\n}\n', "hpke.MLKEM", "ML-KEM"),
 }, 6: {
     "java_get": ("A.java", 'import com.google.crypto.tink.KeyTemplates;\nclass A {\n  static final String NAME = "ECDSA_P256";\n}\n', "NAME", "ECDSA"),
