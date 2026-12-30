@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import handed, inherited, notuse, pathname, rust_tests, tlsservers, unseen
+from . import handed, inherited, notuse, offers, pathname, rust_tests, tlsservers, unseen
 
 
 def _version() -> str:
@@ -505,7 +505,12 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # in a file, its consumer not seen.
     handed.label(result["evidence"], lines_of)
     inherited.label(result["evidence"], result.get("files_read") or [], lines_of)
+    offered = offers.label(result["evidence"], result.get("files_read") or [], lines_of)      # W17: a list of defaults
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
+    if offered:
+        unseen._count(result["evidence"], result["use_counts"])
+        offers.is_ready_too({family_of_name for name, family_of_name in (
+            (detected_by_name.get(f.raw_value), f.algorithm_family) for f in response.findings) if name in offered}, result["findings"], set_aside)
     # Before the suppression, so the inventory is the code as it is: a suppressed RSA is still RSA in
     # the code.
     family_of = {detected_by_name[f.raw_value]: f.algorithm_family for f in response.findings
