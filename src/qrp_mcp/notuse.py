@@ -1666,6 +1666,8 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
     if p.ext in _CPP and p.char(p.before(start)) == "&" and said[0] == "mention" and said[1] in ("table", "argument", "constant"):
         return "not_established", "function_value"                      # &sha1_done in a table of functions
     if said[1] == "argument" and not constant:
+        if len(segments) == 1 and _holds_a_running_one(p, last, start, family):
+            return "use", "object_of_an_operation"                      # save(sha1io): what is written to it is hashed
         if set(_words_of(last)) & _KEY_WORDS or last.lower() == family.lower():
             return "not_established", "argument"
         return "mention", "passed_on"
@@ -1849,6 +1851,8 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
     if does == "log":
         return "mention", "text"
     after = p.after(p.close(opener) + 1)
+    if does == "contain" and len(segments) == 2 and held == 0 and _declared_as_one(p, segments[0], family):
+        return "use", "operation"                                       # MD5 md; md.add(data, size): no list
     if does in ("holder", "contain", "test"):
         if does == "holder" and p.char(after) == "." and p.char(after + 1) in _WORD and p.char(after + 1):
             chained = p.chain(after + 1)
@@ -1874,6 +1878,21 @@ def _of_call(p: _Places, start: int, end: int, opener: int, held: int, segments:
     if does == "" and held == len(segments) - 1 and not set(_words_of(last)) & _CHECKS and p.tree is not None and p.tree.reaches(p.segments(start, end), p.path, p.ext):
         return "use", "body_operates"
     return "not_established", "unknown_function"
+
+
+def _declared_as_one(p: _Places, name: str, family: str) -> bool:
+    """Whether the file declares the name as an object of the hash's own class: `MD5 digestMd5;`, `SHA1 sha1 = ...`."""
+    if family not in _RUNS or p.ext not in _CPP | {".java", ".cs"}:
+        return False
+    i = p.bare.find(name)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD) and p.char(j) not in _WORD and p.char(p.after(j)) in (";", "=", ",", "(", "{"):
+            word = p.word_before(i)
+            if word != name and word.upper() == family:
+                return True
+        i = p.bare.find(name, j)
+    return False
 
 
 _ALGORITHM_CALLS = frozenset("""rsa dsa ecdsa ecdh dh ed25519 ed448 x25519 x448 sha1 sha256 sha384 sha512 md5 md4 md2 des des3 tripledes
@@ -2106,6 +2125,10 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
             at = p.bare.find("(", at + 1, end)
         return ("not_established", "not_settled"), []
     best = min(range(len(said)), key=lambda i: (_RANK[said[i][0][0]], said[i][0][1] == "passed_on", said[i][0][1] not in ("assigned", "choices")))
+    if said[best][0][0] != "use":
+        below = _value_below(p, start, end, family, said[best][0][0], bool(row.get("in_test_code"))) or _key_to_load(p, start, end, said[best][0])
+        if below:
+            return below, []
     if said[best][0][0] == "mention" and said[best][0][1] in _ELSEWHERE and _operates_here(p, start, end):
         return ("not_established", "operation_beside_the_name"), []
     if said[best][0] == ("mention", "passed_on") and "-----BEGIN " in f.text[start:end] \
@@ -2117,6 +2140,107 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
 
 # Reasons that say where the word stands, not that the line does nothing.
 _ELSEWHERE = frozenset({"comparison", "passed_on", "text", "cast", "type", "accessor", "constant"})
+
+
+def _value_below(p: _Places, start: int, end: int, family: str, verdict: str, in_test: bool) -> _Said | None:
+    """`RsaKey k =` with its value on the next lines: the statement is read as if it stood on one line. None where the
+    line opens no such value, or the value says nothing more."""
+    last = p.before(end)
+    while p.char(last) == "\\" and last > start:
+        last = p.before(last)
+    if last < start:
+        return None
+    if p.char(last) == "=":
+        if p.char(last - 1) in tuple("=!<>"):
+            return None
+        at = p.after(end)
+    else:
+        at = p.after(end)
+        if p.char(at) != "=" or p.char(at + 1) in ("=", ">", "~") or p.char(last) in tuple(";{}"):
+            return None
+        at = p.after(at + 1)
+    lines = p.ext in (".py", ".go", ".rb", ".rake", ".kt", ".kts", ".scala", ".swift", *JS_ONLY)
+    i, stop = at, min(len(p.bare), at + 1000)
+    while i < stop and p.bare[i] not in ";,{)]}":
+        if p.bare[i] in "([":
+            i = p.close(i)
+        elif p.bare[i] == "\n" and lines and p.char(p.before(i)) not in tuple("=,+|&.(?:\\") and p.char(p.after(i)) not in tuple(".?|&"):
+            break
+        i += 1
+    stop = min(i, stop)
+    for hit in _hits(p.f.text, p.low, at, stop, family):
+        if hit < 0 or p.f.code[hit] in _SPACE and p.f.text[hit] not in _SPACE:
+            continue
+        opener = p.f.opener(hit)
+        while opener >= at and p.bare[opener] != "{":
+            opener = p.f.opener(opener)
+        if opener >= at:
+            continue                                                    # in the body of a function that is the value
+        string = p.f.string_at(hit)
+        said = _of_string(p, *string, [], hit) if string else _of_name(p, hit, family, [], in_test)
+        if said[0] == "use":
+            return said
+    return ("not_established", "operation_beside_the_name") if verdict == "mention" and _operates_here(p, at, stop) else None
+
+
+def _key_to_load(p: _Places, start: int, end: int, said: _Said) -> _Said | None:
+    """`rsaSpec = new PKCS8EncodedKeySpec(der)`: an encoded key (java.security.spec), where the file shows that a key
+    factory loads it: in the same statement, or under its name in the same function."""
+    if said[1] not in ("passed_on", "constant", "argument") or p.ext not in (".java", ".kt", ".kts", ".scala", ".groovy"):
+        return None
+    at = p.bare.find("KeySpec(", start, end)
+    if at < 0:
+        return None
+    made = p.chain(at)
+    names: list[tuple[str, int]] = []
+    if p.goes(made[0], p.close(at + 7) + 1, names)[0] == "use":
+        return "use", "key_of_an_operation"
+    scope = p.scope(at)
+    if scope[0] == "function" and any(_read_as(p, n, scope) == "use" and not _given_twice(p, n, scope) for n, _ in names):
+        return "use", "key_of_an_operation"
+    return None
+
+
+# The families whose object works on what it is handed: a hash that runs, a cipher.
+_RUNS = frozenset({"MD2", "MD4", "MD5", "SHA1", "RC2", "RC4", "DES", "3DES"})
+_ENDED = frozenset("digest hexdigest base64digest sum final finalize dofinal hex tostring base64 encode compute encrypt decrypt size length len".split())
+
+
+def _holds_a_running_one(p: _Places, name: str, at: int, family: str) -> bool:
+    """Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
+    `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`."""
+    scope = p.scope(at)
+    if family not in _RUNS or scope[0] == "type" or _given_twice(p, name, scope):
+        return False
+    i = p.bare.find(name, scope[1], at)
+    while i >= 0:
+        j = i + len(name)
+        if (i == 0 or p.bare[i - 1] not in _WORD | {"."}) and p.char(j) not in _WORD:
+            n = p.after(j)
+            step = 2 if p.bare[n:n + 2] == ":=" else 1 if p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~") else 0
+            if step:
+                value = p.after(n + step)
+                stop = value
+                while stop < at and p.bare[stop] not in ";\n{":
+                    stop = p.close(stop) + 1 if p.bare[stop] in "([" else stop + 1
+                k = p.bare.find("(", value, stop)
+                while k >= 0:
+                    called = p.callee(k)
+                    if called and _flat(p.segments(*called)[-1]) in _ENDED:
+                        return False
+                    k = p.bare.find("(", k + 1, stop)
+                return any(h >= 0 and _makes_one(p, h, family) for h in _hits(p.f.text, p.low, value, min(stop, len(p.bare)), family))
+        i = p.bare.find(name, j, at)
+    return False
+
+
+def _makes_one(p: _Places, at: int, family: str) -> bool:
+    """Whether the word at `at` is in a call that makes the object: `hashlib.sha1()`, `createHash('sha1')`."""
+    string = p.f.string_at(at)
+    if string:
+        return _of_string(p, *string, [], at)[0] == "use"
+    name = p.chain(at)
+    return p.char(p.after(name[1])) == "(" and (p.called(name) == "use" or _of_name(p, at, family, [], False)[0] == "use")
 
 
 def _operates_here(p: _Places, start: int, end: int) -> bool:

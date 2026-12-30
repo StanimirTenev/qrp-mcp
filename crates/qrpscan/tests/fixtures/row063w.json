@@ -493,5 +493,320 @@
     false
    ]
   ]
+ },
+ "java_value_below": {
+  "file": "A.java",
+  "family": "RSA",
+  "text": "import java.security.*;\nimport java.security.spec.*;\nclass A {\n  void f() throws Exception {\n    PSSParameterSpec p =\n        new PSSParameterSpec(\"SHA-256\", \"MGF1\", MGF1ParameterSpec.SHA256, 32, 1);\n    RSAKeyGenParameterSpec g\n        = new RSAKeyGenParameterSpec(2048, F4);\n    RSAPublicKeySpec z =\n        cache.at(a);\n    RSAPublicKey k =\n        (RSAPublicKey) x;\n    RSAPublicKey n;\n    n = null;\n    boolean b = RSA_SIZE ==\n        other;\n  }\n}\n",
+  "rows": [
+   [
+    5,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    7,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    8,
+    "RSA",
+    "use",
+    "creates",
+    false
+   ],
+   [
+    9,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    11,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    12,
+    "RSA",
+    "mention",
+    "cast",
+    false
+   ],
+   [
+    13,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    15,
+    "RSA",
+    "mention",
+    "comparison",
+    false
+   ]
+  ]
+ },
+ "java_encoded_key": {
+  "file": "A.java",
+  "family": "RSA",
+  "text": "import java.security.*;\nimport java.security.spec.*;\nclass A {\n  PrivateKey f(byte[] der) throws Exception {\n    PKCS8EncodedKeySpec rsaSpec = new PKCS8EncodedKeySpec(der);\n    return KeyFactory.getInstance(\"RSA\").generatePrivate(rsaSpec);\n  }\n  void g(byte[] der) throws Exception {\n    PKCS8EncodedKeySpec rsaSpec = new PKCS8EncodedKeySpec(der);\n    this.kept = der.length;\n  }\n  PublicKey h(byte[] rsaDer) throws Exception {\n    X509EncodedKeySpec s = new X509EncodedKeySpec(rsaDer);\n    return KeyFactory.getInstance(\"RSA\").generatePublic(s);\n  }\n}\n",
+  "rows": [
+   [
+    5,
+    "RSA",
+    "use",
+    "key_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    9,
+    "RSA",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    12,
+    "RSA",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    13,
+    "RSA",
+    "use",
+    "key_of_an_operation",
+    false
+   ],
+   [
+    14,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
+ },
+ "python_running_hash": {
+  "file": "a.py",
+  "family": "SHA1",
+  "text": "import hashlib\ndef f(data):\n    sha1io = Writer(hashlib.sha1())\n    save(sha1io)\ndef g(data):\n    sha1sum = hashlib.sha1(data).hexdigest()\n    save(sha1sum)\ndef h(data):\n    sha1io = Writer(data)\n    save(sha1io)\ndef i(data, sha1io):\n    save(sha1io)\ndef j(data):\n    sha1io = hashlib.sha1()\n    print(sha1io)\n",
+  "rows": [
+   [
+    3,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    4,
+    "SHA1",
+    "use",
+    "object_of_an_operation",
+    false
+   ],
+   [
+    6,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    7,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    9,
+    "SHA1",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    10,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    11,
+    "SHA1",
+    "mention",
+    "declaration",
+    false
+   ],
+   [
+    12,
+    "SHA1",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    14,
+    "SHA1",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    15,
+    "SHA1",
+    "mention",
+    "text",
+    false
+   ]
+  ]
+ },
+ "c_value_below": {
+  "file": "a.c",
+  "family": "RSA",
+  "text": "void f(void) {\n  RSA *r =\n    RSA_new();\n  RSA *t =\n    cache->t;\n  RSA *q;\n  q = 0;\n}\n",
+  "rows": [
+   [
+    2,
+    "RSA",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    3,
+    "RSA",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    4,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "mention",
+    "type",
+    false
+   ]
+  ]
+ },
+ "cpp_hash_object": {
+  "file": "a.cpp",
+  "family": "MD5",
+  "text": "#include \"md5.h\"\nRSA *m(void) { return RSA_generate_key(2048, 3, 0, 0); }\nconst EVP_MD *m(void) { return EVP_sha256(); }\nint f(const char* b, size_t n) {\n  MD5    digestMd5;\n  std::vector<int> md5List;\n  if (n)\n    digestMd5   .add(b, n);\n  md5List.push_back(n);\n  md5List.add(b, n);\n  return 0;\n}\n",
+  "rows": [
+   [
+    5,
+    "MD5",
+    "mention",
+    "type",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    8,
+    "MD5",
+    "use",
+    "operation",
+    false
+   ],
+   [
+    9,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ],
+   [
+    10,
+    "MD5",
+    "mention",
+    "passed_on",
+    false
+   ]
+  ]
+ },
+ "js_value_below": {
+  "file": "a.js",
+  "family": "RSA",
+  "text": "const crypto = require('crypto')\nconst rsaKey =\n  crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })\nconst rsaTable =\n  [1, 2, 3]\nconst rsaMaker =\n  { run() { return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }) } }\n",
+  "rows": [
+   [
+    2,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    3,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ],
+   [
+    4,
+    "RSA",
+    "mention",
+    "constant",
+    false
+   ],
+   [
+    6,
+    "RSA",
+    "not_established",
+    "result_kept_under_the_name",
+    false
+   ],
+   [
+    7,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    false
+   ]
+  ]
  }
 }

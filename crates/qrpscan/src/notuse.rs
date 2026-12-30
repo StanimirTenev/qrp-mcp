@@ -2260,6 +2260,9 @@ fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_test: bool) 
         return ("not_established", "function_value"); // &sha1_done in a table of functions
     }
     if said.1 == "argument" && !constant {
+        if segments.len() == 1 && holds_a_running_one(p, last, start, family) {
+            return ("use", "object_of_an_operation"); // save(sha1io): what is written to it is hashed
+        }
         return if any_in(&words, KEY_WORDS) || low == family.to_lowercase() { ("not_established", "argument") } else { ("mention", "passed_on") };
     }
     if !names.is_empty() && (cpp(ext) || ext == ".go") && record(p, start) {
@@ -2481,6 +2484,7 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
         "log" => return ("mention", "text"),
         "holder" if operated() => return ("use", "operation"), // Curve.from_name("P-256").generate()
         "holder" if p.goes(start, close + 1, None, 0).0 == "use" => return ("not_established", "argument"),
+        "contain" if count == 2 && held == 0 && declared_as_one(p, segments[0], family) => return ("use", "operation"), // MD5 md; md.add(data, size): no list
         "holder" | "contain" | "test" => return ("mention", "passed_on"),
         _ => {}
     }
@@ -2507,6 +2511,14 @@ fn of_call(p: &Places, start: i64, end: i64, opener: i64, held: usize, segments:
         }
     }
     ("not_established", "unknown_function")
+}
+
+/// Whether the file declares the name as an object of the hash's own class: `MD5 digestMd5;`, `SHA1 sha1 = ...`.
+fn declared_as_one(p: &Places, name: &str, family: &str) -> bool {
+    is_in(RUNS, family) && (cpp(p.ext()) || matches!(p.ext(), ".java" | ".cs")) && p.stands(name, 0, p.len()).into_iter().any(|(i, j)| {
+        let word = p.word_before(i);
+        matches!(p.char(p.after(j)), b';' | b'=' | b',' | b'(' | b'{') && word != name && word.to_ascii_uppercase() == family
+    })
 }
 
 /// A row of a file that is no source code: a setting, a command, a list of files.
@@ -2770,6 +2782,11 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(if operates { ("use", "operation") } else { ("not_established", "not_settled") });
     }
     let best = said.iter().map(|s| s.0).min_by_key(|s| (rank(*s), !matches!(s.1, "assigned" | "choices"))).unwrap();
+    if best.0 != "use" {
+        if let Some(said) = value_below(p, from, to, family, best.0, in_test).or_else(|| key_to_load(p, from, to, best)) {
+            return plain(said);
+        }
+    }
     if best.0 != "mention" {
         return plain(best);
     }
@@ -2782,6 +2799,118 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(("not_established", "operation_beside_the_name")); // rsaRoot = `-----BEGIN CERTIFICATE-----
     }
     (best, said.into_iter().filter(|s| matches!(s.0.1, "constant" | "table" | "assigned" | "choices")).flat_map(|s| s.1).collect())
+}
+
+/// `RsaKey k =` with its value on the next lines: the statement is read as if it stood on one line. None where the line
+/// opens no such value, or the value says nothing more.
+fn value_below(p: &Places, start: i64, end: i64, family: &str, verdict: &str, in_test: bool) -> Option<Said> {
+    let mut last = p.before(end);
+    while p.char(last) == b'\\' && last > start {
+        last = p.before(last);
+    }
+    if last < start {
+        return None;
+    }
+    let mut at = p.after(end);
+    if p.char(last) == b'=' {
+        if matches!(p.char(last - 1), b'=' | b'!' | b'<' | b'>') {
+            return None;
+        }
+    } else {
+        if p.char(at) != b'=' || matches!(p.char(at + 1), b'=' | b'>' | b'~') || matches!(p.char(last), b';' | b'{' | b'}') {
+            return None;
+        }
+        at = p.after(at + 1);
+    }
+    let lines = p.js() || matches!(p.ext(), ".py" | ".go" | ".rb" | ".rake" | ".kt" | ".kts" | ".scala" | ".swift");
+    let (mut i, stop) = (at, p.len().min(at + 1000));
+    while i < stop && !matches!(p.char(i), b';' | b',' | b'{' | b')' | b']' | b'}') {
+        if matches!(p.char(i), b'(' | b'[') {
+            i = p.close(i);
+        } else if p.char(i) == b'\n' && lines && !b"=,+|&.(?:\\".contains(&p.char(p.before(i))) && !b".?|&".contains(&p.char(p.after(i))) {
+            break;
+        }
+        i += 1;
+    }
+    let stop = i.min(stop);
+    for hit in hits(&p.f.text, &p.low, at.min(stop) as usize, stop as usize, family) {
+        let i = hit as usize;
+        if hit < 0 || space(p.f.code.as_bytes()[i]) && !space(p.f.text.as_bytes()[i]) {
+            continue;
+        }
+        let mut opener = p.opener(hit);
+        while opener >= at && p.char(opener) != b'{' {
+            opener = p.opener(opener);
+        }
+        if opener >= at {
+            continue; // in the body of a function that is the value
+        }
+        let said = match p.f.string_at(i) {
+            Some((a, b)) => of_string(p, a, b, &mut vec![], i),
+            None => of_name(p, hit, family, &mut vec![], in_test),
+        };
+        if said.0 == "use" {
+            return Some(said);
+        }
+    }
+    (verdict == "mention" && p.operates_here(at, stop)).then_some(("not_established", "operation_beside_the_name"))
+}
+
+/// `rsaSpec = new PKCS8EncodedKeySpec(der)`: an encoded key (java.security.spec), where the file shows that a key factory
+/// loads it: in the same statement, or under its name in the same function.
+fn key_to_load(p: &Places, start: i64, end: i64, said: Said) -> Option<Said> {
+    if !matches!(said.1, "passed_on" | "constant" | "argument") || !matches!(p.ext(), ".java" | ".kt" | ".kts" | ".scala" | ".groovy") {
+        return None;
+    }
+    let at = start + memchr::memmem::find(p.f.bare.as_bytes().get(start as usize..end as usize)?, b"KeySpec(")? as i64;
+    let (made, mut names) = (p.chain(at), vec![]);
+    if p.goes(made.0, p.close(at + 7) + 1, Some(&mut names), 0).0 == "use" {
+        return Some(("use", "key_of_an_operation"));
+    }
+    let scope = p.scope(at);
+    (scope.0 == "function" && names.iter().any(|n| read_as(p, &n.0, Some(scope)) == "use" && !given_twice(p, &n.0, scope))).then_some(("use", "key_of_an_operation"))
+}
+
+/// The families whose object works on what it is handed: a hash that runs, a cipher.
+const RUNS: &[&str] = &["3DES", "DES", "MD2", "MD4", "MD5", "RC2", "RC4", "SHA1"];
+const ENDED: &[&str] = &["base64", "base64digest", "compute", "decrypt", "digest", "dofinal", "encode", "encrypt", "final", "finalize", "hex", "hexdigest", "len", "length", "size", "sum", "tostring"];
+
+/// Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
+/// `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`.
+fn holds_a_running_one(p: &Places, name: &str, at: i64, family: &str) -> bool {
+    if !is_in(RUNS, family) {
+        return false;
+    }
+    let scope = p.scope(at);
+    if scope.0 == "type" || given_twice(p, name, scope) {
+        return false;
+    }
+    for (i, j) in p.stands(name, scope.1, at) {
+        let n = p.after(j);
+        let step = if p.cut(n, n + 2) == ":=" { 2 } else if p.char(n) == b'=' && !matches!(p.char(n + 1), b'=' | b'>' | b'~') { 1 } else { 0 };
+        if step == 0 || p.char(i - 1) == b'.' {
+            continue;
+        }
+        let value = p.after(n + step);
+        let mut stop = value;
+        while stop < at && !matches!(p.char(stop), b';' | b'\n' | b'{') {
+            stop = if matches!(p.char(stop), b'(' | b'[') { p.close(stop) + 1 } else { stop + 1 };
+        }
+        if p.calls(value, stop).into_iter().any(|(c, _)| is_in(ENDED, &flat(p.last(c)))) {
+            return false;
+        }
+        return hits(&p.f.text, &p.low, value as usize, stop.min(p.len()).max(value) as usize, family).into_iter().any(|h| h >= 0 && makes_one(p, h, family));
+    }
+    false
+}
+
+/// Whether the word at `at` is in a call that makes the object: `hashlib.sha1()`, `createHash('sha1')`.
+fn makes_one(p: &Places, at: i64, family: &str) -> bool {
+    if let Some((a, b)) = p.f.string_at(at as usize) {
+        return of_string(p, a, b, &mut vec![], at as usize).0 == "use";
+    }
+    let name = p.chain(at);
+    p.char(p.after(name.1)) == b'(' && (p.called(name) == "use" || of_name(p, at, family, &mut vec![], false).0 == "use")
 }
 
 /// Whether the name at `i` can be the constant: `scope` holds its definition, None where that is another file.
