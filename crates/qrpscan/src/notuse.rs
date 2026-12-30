@@ -3625,9 +3625,10 @@ fn by_its_rule(said: Said, row: &Map<String, Value>, lines: &[String], ext: &str
         return ("use", reason);
     }
     let Some(at) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else { return said };
+    let excerpt = row.get("excerpt").and_then(Value::as_str).unwrap_or("");
     // { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
-    if description.contains(" named by the COSE algorithm identifier ") && lines[at - 1].contains("public-key")
-        && !["assert", "expect"].iter().any(|w| lines[at - 1].contains(w))
+    if description.contains(" named by the COSE algorithm identifier ") && [lines[at - 1].as_str(), excerpt].iter().any(|t| t.contains("public-key"))
+        && !["assert", "expect"].iter().any(|w| lines[at - 1].contains(w) || excerpt.contains(w)) // a call over lines
     {
         return ("use", "option");
     }
