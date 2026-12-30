@@ -106,9 +106,6 @@ LOWERED: dict[str, dict[str, Case]] = {
     "names": {
         "c_case": ("a.c", "int f(int code, key_t key)\n{\n    int algorithm;\n    switch (code) {\n    case 0x0401: algorithm = GNUTLS_SIGN_RSA_SHA256; break;\n    default: return -1;\n    }\n    return gnutls_privkey_sign_data2(key, algorithm, 0, 0, 0);\n}\n", "case 0x", "RSA"),
     },
-    "declared": {
-        "rs_use": ("c.rs", "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n", "use pqcrypto", "ML-DSA"),
-    },
     "message": {
         "sh_die": ("test/a.sh", "#!/bin/sh\nout=$(\"$TOOL\" list 2>/dev/null) || die \"tool (ML-DSA) failed\"\n", "out=", "ML-DSA"),
     },
@@ -130,7 +127,7 @@ LOWERED: dict[str, dict[str, Case]] = {
 # What the file leaves open is `not_established`; what does nothing with the algorithm is a `mention`.
 OPEN = {"key_material", "table", "names", "test_document"}
 OPEN_NAMES = {("field", "cs_policy"), ("field", "py_jwks"), ("field", "rs_public"), ("field", "php_message"), ("field", "json_message"), ("field", "php_element"), ("field", "go_answer"), ("field", "json_alg"), ("field", "php_header"), ("field", "php_jwk"), ("field", "js_label"), ("library_bytes", "rs_signature"), ("library_bytes", "rs_sig")}  # the last two: no other row of the family
-REASON = {"declared": "declaration", "names": "table", "message": "text", "test_document": "key_material"}
+REASON = {"names": "table", "message": "text", "test_document": "key_material"}
 
 MOVED: dict[str, tuple[str, str, str, str, str]] = {
     "go_key": ("b.go", f"package a\n\nconst root = `{_PEM}`\n\nfunc f() {{\n\tpool.AppendCertsFromPEM([]byte(root))\n}}\n", "const root", "AppendCerts", "RSA"),
@@ -176,6 +173,7 @@ TWINS: dict[str, dict[str, Case]] = {
         "use/php_given": ("c.php", "<?php\nfunction f($jws, $key, $p) {\n  return $jws->sign($p, $key, ['alg' => 'RS256', 'kid' => '1']);\n}\n", "'alg'", "RSA"),
         "use/py_key_given": ("b.py", "import jwt\n\n\ndef f(t):\n    return jwt.decode(t, jwt.PyJWK({'kty': 'RSA', 'alg': 'RS256', 'n': 'rJ7D6q', 'e': 'AQAB'}).key, algorithms=['RS256'])\n", "jwt.decode", "RSA"),
         "use/swift_made": ("a.swift", "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    init(raw: Data) throws {\n        self.backing = try Curve25519.Signing.PrivateKey(rawRepresentation: raw)\n    }\n}\n", "self.backing", "Ed25519"),
+        "use/rs_import": ("c.rs", "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n", "use pqcrypto", "ML-DSA"),
         "use/sh_command": ("a.sh", "#!/bin/sh\nopenssl genrsa -out ca.key 2048 || die \"rsa key failed\"\n", "genrsa", "RSA"),
         "use/js_header": ("b.js", "const { SignJWT } = require('jose');\nmodule.exports = (key) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(key);\n", "alg:", "ECDSA"),
         "use/go_signing_key": ("a.go", 'package a\n\nimport "github.com/go-jose/go-jose/v4"\n\nfunc f(key any) (jose.Signer, error) {\n\treturn jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: key}, nil)\n}\n', "NewSigner", "ECDSA"),

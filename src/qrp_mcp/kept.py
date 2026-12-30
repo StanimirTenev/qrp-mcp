@@ -74,8 +74,8 @@ def _key_text(p: _Places, start: int, end: int) -> tuple[int, int] | None:
     string = p.f.string_at(at)
     if string:
         return string
-    if at > start and text[at - 1] == '"' and text[at] == "-" and (close := text.find('"', at)) > 0:       # @"-----BEGIN over several lines (C#)
-        return at - 1 - (text[at - 2:at - 1] == "@"), close + 1
+    if text[max(start, at - 2):at] == '@"' and (close := text.find('"', at)) > 0:       # @"-----BEGIN over several lines (C#)
+        return at - 2, close + 1
     # A text that begins with `<<~EOF` further up (Ruby, PHP), which the reader of strings does not know.
     n = p.f.line_of(at)
     for k in range(n - 1, max(-1, n - 500), -1):
@@ -158,10 +158,8 @@ def _of_a_document(p: _Places, at: int, test: bool) -> _Said | None:
 
 
 def _declares(p: _Places, start: int, end: int, hits: list[int]) -> bool:
-    """`use a::b::{` of Rust, which goes on below, and `public init(key: P256.Signing.PrivateKey) {` of Swift."""
+    """`public init(key: P256.Signing.PrivateKey) {` of Swift."""
     line = p.bare[start:end].strip(_SPACE)
-    if p.ext == ".rs":
-        return line.removeprefix("pub ").startswith("use ") and line.endswith("{")
     if p.ext != ".swift" or not line.endswith("{") or "=" in line:
         return False
     at = p.bare.find("init(", start, end)

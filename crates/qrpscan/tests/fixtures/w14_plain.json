@@ -1572,8 +1572,16 @@
     "RSA",
     null,
     2048,
+    "mention",
+    "constant"
+   ],
+   [
+    12,
+    "RSA",
+    null,
+    2048,
     "use",
-    "key_material"
+    "constant_of_an_operation"
    ]
   ],
   "uses/2/go_decode/a.go": [

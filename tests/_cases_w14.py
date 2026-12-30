@@ -76,7 +76,7 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "go_alias": ("a.go", 'package a\n\nimport tok "github.com/golang-jwt/jwt/v4"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{"ES256"})\n}\n', "WithValidMethods", "ECDSA"),
     "authlib": ("a.py", "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n", "jwt.encode", "RSA"),
 }, 2: {
-    "cs_multiline": ("A.cs", f'class A {{\n  const string Pem = @"{RSA_PEM}";\n  void F(RSA r) {{\n    r.ImportFromPem(Pem);\n  }}\n}}\n', "-----BEGIN", "RSA"),
+    "cs_multiline": ("A.cs", f'class A {{\n  const string Pem = @"{RSA_PEM}";\n  void F(RSA r) {{\n    r.ImportFromPem(Pem);\n  }}\n}}\n', "r.ImportFromPem", "RSA"),
     "py_load": ("a.py", f"from cryptography.hazmat.primitives.serialization import load_pem_public_key\n\nPEM = b\"\"\"{RSA_PEM}\"\"\"\n\nkey = load_pem_public_key(PEM)\n", "key = load", "RSA"),
     "py_load_encode": ("a.py", f"from cryptography.hazmat.primitives import serialization\n\nPEM = \"\"\"{RSA_PEM}\"\"\"\n\ndef f():\n    return serialization.load_pem_public_key(PEM.encode())\n", "-----BEGIN", "RSA"),
     "js_create": ("a.js", f"const crypto = require('crypto');\nconst PEM = `{RSA_PEM}`;\nconst key = crypto.createPublicKey(PEM);\n", "const key", "RSA"),

@@ -320,20 +320,6 @@
    ],
    "text": "import Crypto\n\nstruct Key {\n    let backing: Curve25519.Signing.PrivateKey\n\n    public init(backing: Curve25519.Signing.PrivateKey) {\n        self.backing = backing\n    }\n}\n"
   },
-  "lowered/declared/rs_use/c.rs": {
-   "file": "c.rs",
-   "rows": [
-    [
-     "c.rs",
-     1,
-     "ML-DSA",
-     "mention",
-     "declaration",
-     "ML-DSA (Dilithium) usage"
-    ]
-   ],
-   "text": "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n"
-  },
   "lowered/field/cs_empty_jwk/G.cs": {
    "file": "G.cs",
    "rows": [
@@ -1587,6 +1573,20 @@
     ]
    ],
    "text": "import jwt\n\n\ndef f(t):\n    return jwt.decode(t, jwt.PyJWK({'kty': 'RSA', 'alg': 'RS256', 'n': 'rJ7D6q', 'e': 'AQAB'}).key, algorithms=['RS256'])\n"
+  },
+  "twins/field/use/rs_import/c.rs": {
+   "file": "c.rs",
+   "rows": [
+    [
+     "c.rs",
+     1,
+     "ML-DSA",
+     "use",
+     "operation",
+     "ML-DSA (Dilithium) usage"
+    ]
+   ],
+   "text": "use pqcrypto_dilithium::dilithium5::{\n    detached_sign, keypair,\n};\n\nfn f(m: &[u8]) {\n    let (_, key) = keypair();\n    detached_sign(m, &key);\n}\n"
   },
   "twins/field/use/sh_command/a.sh": {
    "file": "a.sh",

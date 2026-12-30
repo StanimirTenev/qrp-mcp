@@ -62,13 +62,10 @@ fn key_text(p: &Places, start: usize, end: usize) -> Option<(i64, i64)> {
     if let Some(string) = string_at(p, at as i64) {
         return Some(string);
     }
-    let bytes = text.as_bytes();
-    if at > start
-        && bytes[at - 1] == b'"'
-        && bytes[at] == b'-'
+    if text[start..at].ends_with("@\"")
         && let Some(close) = text[at..].find('"')
     {
-        return Some(((at - 1 - (at >= 2 && bytes[at - 2] == b'@') as usize) as i64, (at + close + 1) as i64)); // @"-----BEGIN over several lines (C#)
+        return Some((at as i64 - 2, (at + close + 1) as i64)); // @"-----BEGIN over several lines (C#)
     }
     // A text that begins with `<<~EOF` further up (Ruby, PHP), which the reader of strings does not know.
     let n = p.f.line_of(at);
@@ -174,12 +171,9 @@ fn of_a_document(p: &Places, at: i64, test: bool) -> Option<Said> {
     None
 }
 
-/// `use a::b::{` of Rust, which goes on below, and `public init(key: P256.Signing.PrivateKey) {` of Swift.
+/// `public init(key: P256.Signing.PrivateKey) {` of Swift.
 fn declares(p: &Places, start: usize, end: usize, found: &[i64]) -> bool {
     let line = p.f.bare[start..end].trim_matches(SPACES);
-    if p.ext() == ".rs" {
-        return line.strip_prefix("pub ").unwrap_or(line).starts_with("use ") && line.ends_with('{');
-    }
     p.ext() == ".swift"
         && line.ends_with('{')
         && !line.contains('=')
