@@ -32,7 +32,7 @@ from .classifier import _PQC_SCHEMES
 from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
 from .assets import _HAPROXY_CIPHERS, _HAPROXY_CURVES, _TLS_CIPHER_SETTING, _TLS_GROUP_SETTING
-from .assets import _DEPRECATED_TLS, _TLS_VERSION, _tls_version_name, GROUP_CONSTANT
+from .assets import _DEPRECATED_TLS, _FOLDS_TO_ASCII, _TLS_VERSION, _tls_version_name, GROUP_CONSTANT
 from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins, is_manifest,
                      os_packages,
                      dockerfile_pins, library_support, names_none_of, pinned_versions,
@@ -2934,7 +2934,13 @@ def fold_sizes(line: str, every: bool = False) -> str:
             value <<= int(shifted.strip(" \t<"))
         for factor in times.split("*")[1:] if times else ():
             value *= int(factor)
-        before, after = line[:m.start()].rstrip(" \t"), line[m.end():].lstrip(" \t")
+        # Two characters each way past the blanks, not the rest of the line: a minified file is one line.
+        start, end = m.span()
+        while start and line[start - 1] in " \t":
+            start -= 1
+        while end < len(line) and line[end] in " \t":
+            end += 1
+        before, after = line[max(0, start - 2):start], line[end:end + 2]
         if (not every and value not in registry._SIZES or value > 1 << 40
                 or m.start() and (line[m.start() - 1].isalnum() or line[m.start() - 1] in "_.$")
                 or line[m.end():m.end() + 1].isalnum() or line[m.end():m.end() + 1] in ("_", ".")
@@ -5105,7 +5111,10 @@ def scan_source_file(path: Path, rel_path: str,
         experimental: list[tuple[int, int]] = []
         blobs = _blob_spans(line)
         searched = _masked(line, blobs)
-        lowered = searched.lower() if searched.isascii() else None
+        # The literals are ASCII. These four are the characters outside it that match an ASCII letter
+        # (k, s, i) in another case: without them a rule needs its literal on any line. A minified file
+        # is one line, and one character of another alphabet in it had every rule search all of it.
+        lowered = searched.lower() if searched.isascii() or _FOLDS_TO_ASCII.search(searched) is None else None
         candidates = _candidate_patterns(lowered, allowed.get(line_no - 1) if allowed else None)
         for algorithm, description, pattern, literals in candidates:
             if ((algorithm in seen_on_line and algorithm not in only_said)

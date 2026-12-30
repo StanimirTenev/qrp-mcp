@@ -25,4 +25,14 @@ mod tests {
             .collect();
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
+
+    /// sizes.rs: `fold_sizes` passes over plain numbers (`python tests/test_w18_one_line.py` writes the file).
+    #[test]
+    fn sizes_are_folded_as_in_python() {
+        let lines: Vec<[String; 3]> = serde_json::from_str(include_str!("../tests/fixtures/w18_folds.json")).unwrap();
+        assert!(lines.len() > 500);
+        for [line, some, every] in &lines {
+            assert_eq!((&*crate::sizes::fold_sizes(line, false), &*crate::sizes::fold_sizes(line, true)), (&**some, &**every), "{line}");
+        }
+    }
 }

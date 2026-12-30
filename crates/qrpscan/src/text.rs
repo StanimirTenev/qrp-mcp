@@ -213,6 +213,12 @@ thread_local! {
     static LOWERED: std::cell::RefCell<(String, String)> = const { std::cell::RefCell::new((String::new(), String::new())) };
 }
 
+/// Whether an ASCII word can be looked for in the line's lower case: the two characters outside ASCII
+/// that are an ASCII letter (s, k) in another case are not in it.
+pub fn lowers_plainly(line: &str) -> bool {
+    line.is_ascii() || !line.contains(['\u{17f}', '\u{212a}'])
+}
+
 /// `use_low` over the line in lower case, which is made once for the many checks made of one line.
 pub fn with_low<T>(line: &str, use_low: impl FnOnce(&str) -> T) -> T {
     LOWERED.with_borrow_mut(|(last, low)| {

@@ -825,7 +825,8 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         let searched = masked(line, &blobs);
         // The literals are ASCII, and U+017F and U+212A are the only other characters that are an
         // ASCII letter (s, k) in another case: without them this is so for a non-ASCII line too.
-        let lowered = (searched.is_ascii() || !searched.contains(['\u{17f}', '\u{212a}'])).then(|| searched.to_ascii_lowercase());
+        let ascii = searched.is_ascii();
+        let lowered = (ascii || crate::text::lowers_plainly(&searched)).then(|| searched.to_ascii_lowercase());
         let mut seen: HashSet<&'static str> = HashSet::new();
         // S2 (0.63.0): the families only a comment, a sentence in a string or a file's name says, with
         // the index of their row; a word in the code found by a later rule takes the row's place.
@@ -867,7 +868,8 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 continue;
             }
             let (re, pre) = rule.compiled();
-            if let Some(pre) = pre {
+            // The pre-check is quick for ASCII alone; `pyre::Regex` has its own for any text.
+            if let Some(pre) = pre.filter(|_| ascii) {
                 if !pre.is_match(&searched) {
                     continue;
                 }

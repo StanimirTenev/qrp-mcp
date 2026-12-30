@@ -1939,19 +1939,21 @@ _BARE_TLS_VERSION_SETTING = re.compile(
 
 
 _LOWERED: list[Any] = [None, ""]
+# The characters outside ASCII that `re` takes for an ASCII letter (i, s, k) in another case.
+_FOLDS_TO_ASCII = re.compile("[\u0130\u0131\u017f\u212a]")
 
 
 def names_none_of(line: str, words: tuple[str, ...]) -> bool:
     """True when the line holds none of the words in any case, so a rule every match of
     which contains one of them cannot match it. Asked before the rule's regex, which costs
-    more (release D). A line that is not ASCII is never ruled out here: case-folding beyond
-    ASCII is the regex's to decide."""
+    more (release D). A line with one of the four characters outside ASCII that are an ASCII
+    letter in another case is never ruled out here: that is the regex's to decide."""
     # Asked ~70k times a scan, a dozen times of each line (release 3c): the line's
     # lower-case form is kept for the line it was made from (the object itself, held here).
     if _LOWERED[0] is line:
         low = _LOWERED[1]
     else:
-        if not line.isascii():
+        if not line.isascii() and _FOLDS_TO_ASCII.search(line):
             return False
         low = line.lower()
         _LOWERED[0], _LOWERED[1] = line, low
