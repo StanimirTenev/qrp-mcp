@@ -1,0 +1,71 @@
+{
+ "reader": {
+  "js": [
+   [["jsonwebtoken"], {"sign": [-1, ["algorithm"], 2], "verify": [-1, ["algorithms"], 2]}],
+   [["jose"], {
+    "SignJWT.*.setProtectedHeader": [-1, ["alg"], 0], "CompactSign.*.setProtectedHeader": [-1, ["alg"], 0],
+    "FlattenedSign.*.setProtectedHeader": [-1, ["alg"], 0], "GeneralSign.*.setProtectedHeader": [-1, ["alg"], 0],
+    "EncryptJWT.*.setProtectedHeader": [-1, ["alg"], 0], "CompactEncrypt.*.setProtectedHeader": [-1, ["alg"], 0],
+    "FlattenedEncrypt.*.setProtectedHeader": [-1, ["alg"], 0], "GeneralEncrypt.*.setProtectedHeader": [-1, ["alg"], 0],
+    "generateKeyPair": [0, [], -1], "importPKCS8": [1, [], -1], "importSPKI": [1, [], -1], "importX509": [1, [], -1], "importJWK": [1, [], -1],
+    "jwtVerify": [-1, ["algorithms"], 2], "compactVerify": [-1, ["algorithms"], 2], "flattenedVerify": [-1, ["algorithms"], 2],
+    "generalVerify": [-1, ["algorithms"], 2], "jwtDecrypt": [-1, ["keyManagementAlgorithms"], 2],
+    "compactDecrypt": [-1, ["keyManagementAlgorithms"], 2]}],
+   [["crypto", "node:crypto"], {
+    "createSign": [0, [], -1], "createVerify": [0, [], -1], "createHash": [0, [], -1], "createHmac": [0, [], -1], "createECDH": [0, [], -1],
+    "getDiffieHellman": [0, [], -1], "createDiffieHellmanGroup": [0, [], -1], "generateKeyPair": [0, [], -1], "generateKeyPairSync": [0, [], -1],
+    "sign": [0, [], -1], "verify": [0, [], -1], "createCipheriv": [0, [], -1], "createDecipheriv": [0, [], -1], "hash": [0, [], -1],
+    "pbkdf2": [4, [], -1], "pbkdf2Sync": [4, [], -1], "hkdf": [0, [], -1], "hkdfSync": [0, [], -1]}]
+  ],
+  "py": [
+   [["jwt"], {"encode": [2, ["algorithm"], -1], "decode": [2, ["algorithms"], -1]}],
+   [["jose"], {"jwt.encode": [2, ["algorithm"], -1], "jwt.decode": [2, ["algorithms"], -1], "jws.sign": [3, ["algorithm"], -1],
+               "jws.verify": [2, ["algorithms"], -1], "jwe.encrypt": [3, ["algorithm"], -1]}],
+   [["authlib"], {"jose.jwt.encode": [-1, ["alg"], 0]}],
+   [["joserfc"], {"jwt.encode": [-1, ["alg"], 0]}],
+   [["tink"], {"new_keyset_handle": [0, ["key_template"], -1], "KeysetHandle.generate_new": [0, ["key_template"], -1]}]
+  ],
+  "go": [
+   [["github.com/golang-jwt/jwt", "github.com/golang-jwt/jwt/v4", "github.com/golang-jwt/jwt/v5"],
+    {"New": [0, [], -1], "NewWithClaims": [0, [], -1], "WithValidMethods": [0, [], -1]}],
+   [["github.com/tink-crypto/tink-go/v2/keyset", "github.com/tink-crypto/tink-go/keyset", "github.com/google/tink/go/keyset"],
+    {"NewHandle": [0, [], -1]}]
+  ]
+ },
+ "made": [
+  [["github.com/cloudflare/circl/kem/schemes", "github.com/cloudflare/circl/kem/hybrid"],
+   ["GenerateKeyPair", "DeriveKeyPair", "Encapsulate", "EncapsulateDeterministically", "Decapsulate"]],
+  [["github.com/cloudflare/circl/sign/schemes"], ["GenerateKey", "DeriveKey", "Sign", "Verify"]],
+  [["crypto/hpke"], ["GenerateKey", "DeriveKeyPair", "NewPrivateKey", "NewPublicKey"]]
+ ],
+ "java": [
+  ["", "signWith", "io.jsonwebtoken", -1, []],
+  ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []],
+  ["KeysetHandle", "generateNew", "com.google.crypto.tink", 0, []],
+  ["ECNamedCurveTable", "getParameterSpec", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]],
+  ["ECNamedCurveTable", "getByName", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]],
+  ["CustomNamedCurves", "getByName", "org.bouncycastle", 0, ["EC", "ECDSA", "ECDH"]]
+ ],
+ "bouncy_castle": ["KeyPairGenerator", "Agreement", "Signer", "Engine", "KEMGenerator", "KEMExtractor"],
+ "dotnet": ["RSA", "RSACng", "RSACryptoServiceProvider", "RSAOpenSsl", "DSA", "DSACng", "DSACryptoServiceProvider", "DSAOpenSsl",
+            "ECDsa", "ECDsaCng", "ECDsaOpenSsl", "ECDiffieHellman", "ECDiffieHellmanCng", "ECDiffieHellmanOpenSsl",
+            "MD5", "MD5CryptoServiceProvider", "MD5Cng", "SHA1", "SHA1Managed", "SHA1CryptoServiceProvider", "SHA1Cng",
+            "DES", "DESCryptoServiceProvider", "TripleDES", "TripleDESCryptoServiceProvider", "TripleDESCng", "RC2", "RC2CryptoServiceProvider",
+            "MLKem", "MLKemCng", "MLDsa", "MLDsaCng", "SlhDsa"],
+ "dotnet_makes": ["Create", "GenerateKey", "HashData", "ImportFromPem", "ImportSubjectPublicKeyInfo", "ImportPkcs8PrivateKey"],
+ "loaders": {
+  ".py": [["", "load_pem_public_key"], ["", "load_pem_parameters"], ["", "load_pem_private_key"], ["", "load_ssh_public_key"],
+          ["RSA", "import_key"], ["RSA", "importKey"], ["ECC", "import_key"], ["DSA", "import_key"], ["PublicKey", "load_pkcs1_openssl_pem"],
+          ["PublicKey", "load_pkcs1"], ["VerifyingKey", "from_pem"]],
+  "js": [["", "createPublicKey"], ["", "createPrivateKey"], ["", "importSPKI"], ["pki", "publicKeyFromPem"]],
+  ".go": [["pem", "Decode"], ["jwt", "ParseRSAPublicKeyFromPEM"], ["jwt", "ParseECPublicKeyFromPEM"], ["jwt", "ParseEdPublicKeyFromPEM"]],
+  ".rb": [["PKey", "read"], ["RSA", "new"], ["EC", "new"], ["DSA", "new"], ["DH", "new"]],
+  ".php": [["", "openssl_pkey_get_public"], ["", "openssl_get_publickey"], ["PublicKeyLoader", "load"], ["PublicKeyLoader", "loadPublicKey"]],
+  ".rs": [["", "from_public_key_pem"], ["", "from_pkcs1_pem"], ["DecodingKey", "from_rsa_pem"], ["DecodingKey", "from_ec_pem"],
+          ["DecodingKey", "from_ed_pem"], ["", "public_key_from_pem"], ["", "public_key_from_pem_pkcs1"], ["Dh", "params_from_pem"], ["pem", "parse"]],
+  "java": [["", "PEMParser"], ["", "PemReader"]],
+  ".cs": [["", "ImportFromPem"]],
+  "c": [["", "mbedtls_pk_parse_public_key"], ["", "mbedtls_dhm_parse_dhm"], ["", "BIO_new_mem_buf"]]
+ },
+ "wrappers": ["byte", "bytes", "from", "StringReader", "InputStreamReader", "ByteArrayInputStream", "str", "String", "strlen"]
+}

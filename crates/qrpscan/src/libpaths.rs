@@ -980,7 +980,7 @@ impl<'a> Reader<'a> {
                 continue;
             }
             if self.c(i) == b'(' {
-                if self.line_of(i) != self.line_of(end) && self.lang != "rs" {
+                if self.line_of(i) != self.line_of(end) && !matches!(self.lang, "rs" | "js") {
                     break;
                 }
                 if let Some(calls) = calls.as_deref_mut() {

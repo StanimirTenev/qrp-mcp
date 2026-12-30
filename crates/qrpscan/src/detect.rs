@@ -1302,6 +1302,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let t0 = std::time::Instant::now();
     let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
     let findings = crate::filecalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // S4 (0.63.0)
+    let findings = crate::plain::templates(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // W14
     tick(4, t0);
     let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
     let findings = crate::rubypkey::digests(findings, ctx); // row 1056
@@ -1361,11 +1362,19 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
 fn split_call_names(ctx: &FileCtx, mut findings: Vec<Finding>, cipher_exclusions: bool) -> Vec<Finding> {
     static BARE: OnceLock<Regex> = OnceLock::new();
     let bare = BARE.get_or_init(|| pyre::compile(r#"^\s*(["'])[A-Za-z0-9_.-]{2,32}\1\s*(?:,|\)+\s*;?)\s*$"#, "").unwrap());
+    // W14: the same where the line above ends in the function's name and this one opens the bracket.
+    static CALL: OnceLock<Regex> = OnceLock::new();
+    let call = CALL.get_or_init(|| pyre::compile(r#"^\s*\(\s*(["'])[A-Za-z0-9_.-]{2,32}\1\s*[,)]"#, "").unwrap());
+    let ext = crate::preproc::suffix_lower(ctx.rel_path);
+    let over = crate::declared::C_LIKE.contains(&ext.as_str()) || crate::declared::JS.contains(&ext.as_str()) || ext == ".php";
     let lines = ctx.lines;
     let mut added: Vec<Finding> = vec![];
     for index in 1..lines.len() {
         let (line, above) = (&lines[index], &lines[index - 1]);
-        if !above.trim_end().ends_with('(') || !bare.is_match(line).unwrap_or(false) {
+        let named = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        if !(above.trim_end().ends_with('(') && bare.is_match(line).unwrap_or(false)
+            || over && above.trim_end().ends_with(named) && call.is_match(line).unwrap_or(false))
+        {
             continue;
         }
         let mut here: HashSet<String> = findings.iter().filter(|f| f.line == index || f.line == index + 1).map(|f| f.algorithm.clone()).collect();

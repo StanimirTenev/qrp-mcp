@@ -4755,8 +4755,8 @@
     "not_a_use_rule": "identifier",
     "role": "undetermined",
     "key_size": "undetermined",
-    "use": "not_established",
-    "use_reason": "operation_beside_the_name",
+    "use": "use",
+    "use_reason": "operation",
     "confidence": "low",
     "confidence_basis": "identifier carrying the family, in a file with other crypto"
    }

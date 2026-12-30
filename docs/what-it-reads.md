@@ -1236,6 +1236,16 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   the standard library's packages under a dot import (`. "crypto/md5"`).
 - **A public key in a string of the code** (a PEM block, whole or shortened): a row with the family and, where
   the key is whole, its size or curve. Who checks with the key is not on that line: `consumer_not_seen`.
+- **The algorithm in the brackets of a documented call** is a use, read from the call and not from the line:
+  signing and checking a token (ruby-jwt, jsonwebtoken, jose, PyJWT, python-jose, Authlib, joserfc, golang-jwt,
+  java-jwt, jjwt, .NET `SigningCredentials`, firebase/php-jwt), Tink's `generateNew`, `NewHandle` and
+  `new_keyset_handle`, Go's `crypto/hpke`, CIRCL's `kem/hybrid`, `kem/schemes` and `sign/schemes`, Bouncy Castle
+  without `new` (Kotlin), the PSA API, `SSL_CTX_set1_group_ids` with an array of the file, and a .NET class
+  under a `using` alias. The library has to be imported in the file, and the name has to stand where the library
+  reads it: an algorithm in the payload, in another option or in a function of the file's own is no use. An
+  algorithm looked up by name (`schemes.ByName`) is a use where the scheme it gives is operated on.
+- **A key as PEM handed to a loader of the same file** is a use (`key_material`); without a loader it stays
+  `consumer_not_seen`.
 
 ## Whole operations closed in 0.62.0 (row 1015)
 
