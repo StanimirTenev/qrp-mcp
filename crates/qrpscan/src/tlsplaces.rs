@@ -173,6 +173,7 @@ pub fn library_default_key_exchange(doc: &mut Value, root: &Path) {
     if beside && summary["pqc_readiness"] == "hybrid_partial" {
         // As with a pinned image, row 117.
         summary["readiness_not_established"] = json!({"would_read": "hybrid_partial", "because": because});
+        summary["readiness_open"] = Value::Null;
         summary["pqc_readiness"] = json!("not_established");
     }
     not_established(summary, &because);

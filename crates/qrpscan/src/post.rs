@@ -1220,12 +1220,29 @@ fn by_use<'a>(findings: &[&'a CFinding], places: &PlacesByUse) -> (Vec<&'a CFind
     (counted, doubt)
 }
 
+/// Values that name something found in use: a doubt beside them takes nothing away.
+const DECIDED: [&str; 4] = ["classical_only", "hybrid_partial", "hybrid_pre_standard", "broken_pqc_present"];
+
+/// `_open`: what a decided value could read if the post-quantum families in doubt were used, or null.
+fn open(findings: &[&CFinding], doubt: &BTreeSet<String>, set_aside: &BTreeSet<String>, protected: &BTreeSet<String>, places: &PlacesByUse, said: &str) -> Value {
+    let pq: BTreeSet<&String> = findings.iter().filter(|f| post_quantum(f)).map(|f| &f.algorithm_family).filter(|f| doubt.contains(*f) && !set_aside.contains(*f)).collect();
+    if pq.is_empty() {
+        return Value::Null;
+    }
+    let with: Vec<&CFinding> = findings.iter().copied().filter(|f| !doubt.contains(&f.algorithm_family) || pq.contains(&f.algorithm_family)).collect();
+    let could = summarize(&with, set_aside, Some(protected)).pqc_readiness;
+    if could == said {
+        return Value::Null;
+    }
+    json!({"could_read": could, "because": pq.iter().map(|f| doubted(f, places)).collect::<Vec<_>>()})
+}
+
 /// `_settled`: the readiness of what is used and, where the families in doubt would change a value that names
 /// nothing in use, what they would make of it.
 fn settled(findings: &[&CFinding], doubt: &BTreeSet<String>, set_aside: &BTreeSet<String>, protected: &BTreeSet<String>, nothing: &str) -> (String, Option<String>) {
     let sure: Vec<&CFinding> = findings.iter().copied().filter(|f| !doubt.contains(&f.algorithm_family)).collect();
     let said = if sure.is_empty() { nothing.to_string() } else { summarize(&sure, set_aside, Some(protected)).pqc_readiness };
-    if sure.len() == findings.len() || ["classical_only", "hybrid_partial", "hybrid_pre_standard", "broken_pqc_present"].contains(&said.as_str()) {
+    if sure.len() == findings.len() || DECIDED.contains(&said.as_str()) {
         return (said, None);
     }
     let whole = summarize(findings, set_aside, Some(protected)).pqc_readiness;
@@ -1384,6 +1401,7 @@ pub fn summary(h: &Headline, r: &ScanResult, block: &Value, places: &PlacesByUse
             }
         }
     }
+    let open = if DECIDED.contains(&readiness.as_str()) { open(&counted, &doubt, &set_aside, protected, places, &readiness) } else { Value::Null };
     if let Some(whole) = would_read {
         let mut because = not_established["because"].as_array().cloned().unwrap_or_default();
         because.extend(doubt.iter().map(|family| json!(doubted(family, places))));
@@ -1422,6 +1440,7 @@ pub fn summary(h: &Headline, r: &ScanResult, block: &Value, places: &PlacesByUse
         "pqc_readiness": readiness,
         "readiness_by_role": parts,
         "readiness_not_established": not_established,
+        "readiness_open": open,
         "deprecated_protocols": deprecated_protocols,
         "by_role": by_role,
     })

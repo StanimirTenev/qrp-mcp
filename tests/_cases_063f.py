@@ -24,6 +24,23 @@ def _at(codes: list[str], *more: str) -> list[str]:
     return sorted([*codes, *more])
 
 
+def opens() -> dict:
+    """`readiness_open`: the headline, what it could read (None: nothing is open), the families it names."""
+    rsa = "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(65537, 2048)\n"
+    returned = "export function nameOf(alg) {\n  if (alg === -48) {\n    return 'ML-DSA-44';\n  }\n}\n"
+    sha = "DIGEST = 'md5'\nregister(DIGEST, 'the old one')\n"
+    return {
+        "open/a_returned_name.ts": ({"a.py": rsa, "m.ts": returned}, "classical_only", "hybrid_partial", {"ML-DSA"}),
+        "open/two_in_doubt.py": ({"a.py": rsa, "m.ts": returned, "b.py": _MLKEM_IN_DOUBT}, "classical_only", "hybrid_partial", {"ML-DSA", "ML-KEM"}),
+        "open/only_a_mention.ts": ({"a.py": rsa, "m.ts": "if (alg === 'ML-DSA-44') {\n  skip();\n}\n"}, "classical_only", None, set()),
+        "open/one_is_used.ts": ({"a.py": rsa, "m.ts": returned, "b.py": _MLKEM}, "hybrid_partial", None, set()),
+        "open/no_doubt.py": ({"a.py": rsa}, "classical_only", None, set()),
+        "open/a_classical_doubt.py": ({"a.py": rsa, "vpn/choices.py": _CHOICES}, "classical_only", None, set()),
+        "open/a_hash_in_doubt.py": ({"a.py": rsa, "b.py": sha}, "classical_only", None, set()),
+        "open/nothing_decided.ts": ({"m.ts": returned}, "not_established", None, set()),
+    }
+
+
 def codes() -> dict:
     """Point 1: place codes, and the same words where they choose an algorithm."""
     pair = "    ('{0}', '{0} (Town, DE)'),"
@@ -233,7 +250,7 @@ def judges() -> dict:
 
 
 def trees() -> dict:
-    return {**codes(), **headlines(), **uses(), **judges()}
+    return {**codes(), **headlines(), **opens(), **uses(), **judges()}
 
 
 def answer(root: Path) -> dict:

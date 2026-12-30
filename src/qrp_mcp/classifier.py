@@ -720,6 +720,9 @@ class FingerprintSummary(_Model):
     # Set when a value that says nothing classical is present was withheld: what it would
     # have read, and what the scan did not read or determine. None otherwise.
     readiness_not_established: dict[str, Any] | None = None
+    # Beside a value that names something in use: what it could read if the post-quantum families whose use no row
+    # settles were used, and their places (task F). None where nothing is open.
+    readiness_open: dict[str, Any] | None = None
     # Deprecated protocol versions enabled somewhere in the tree. Not in weak_count, which
     # counts keys and algorithms; until 0.34.0 nothing in the summary carried them.
     deprecated_protocols: list[str] = field(default_factory=list)

@@ -20,6 +20,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -57,6 +58,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -112,6 +114,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -165,6 +168,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -218,6 +222,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -273,6 +278,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -328,6 +334,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -388,6 +395,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -456,6 +464,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -524,6 +533,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -592,6 +602,7 @@
      "ML-KEM is named at a.py:4, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -660,6 +671,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -728,6 +740,7 @@
      "ML-KEM is named at a.py:1 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -812,6 +825,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -880,6 +894,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -948,6 +963,7 @@
      "ML-KEM is named at a.mjs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1016,6 +1032,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1084,6 +1101,7 @@
      "ML-KEM is named at a.ts:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1152,6 +1170,7 @@
      "ML-KEM is named at a.ts:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1220,6 +1239,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1288,6 +1308,7 @@
      "ML-KEM is named at A.java:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1356,6 +1377,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1424,6 +1446,7 @@
      "ML-KEM is named at a.kt:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1492,6 +1515,7 @@
      "ML-KEM is named at a.kt:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1560,6 +1584,7 @@
      "ML-KEM is named at A.scala:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1628,6 +1653,7 @@
      "ML-KEM is named at a.swift:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1696,6 +1722,7 @@
      "ML-KEM is named at a.swift:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1764,6 +1791,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1832,6 +1860,7 @@
      "ML-KEM is named at a.go:4, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1900,6 +1929,7 @@
      "ML-KEM is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -1968,6 +1998,7 @@
      "ML-KEM is named at a.rs:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2036,6 +2067,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2104,6 +2136,7 @@
      "ML-KEM is named at a.cs:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2172,6 +2205,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2240,6 +2274,7 @@
      "ML-KEM is named at a.rb:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2303,6 +2338,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2358,6 +2394,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2418,6 +2455,7 @@
      "ML-KEM is named at a.c:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2487,6 +2525,7 @@
      "ML-KEM is named at a.c:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2556,6 +2595,7 @@
      "ML-KEM is named at a.cpp:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2620,6 +2660,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2675,6 +2716,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2735,6 +2777,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2798,6 +2841,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2853,6 +2897,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2908,6 +2953,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -2968,6 +3014,7 @@
      "ML-KEM is named at a.json:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3031,6 +3078,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3086,6 +3134,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3146,6 +3195,7 @@
      "ML-KEM is named at a.js:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3209,6 +3259,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3264,6 +3315,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3319,6 +3371,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3374,6 +3427,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3429,6 +3483,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3484,6 +3539,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3539,6 +3595,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3594,6 +3651,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3649,6 +3707,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3704,6 +3763,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3759,6 +3819,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3819,6 +3880,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3882,6 +3944,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -3942,6 +4005,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4010,6 +4074,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4078,6 +4143,7 @@
      "ML-KEM is named at a.c:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4147,6 +4213,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4215,6 +4282,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4283,6 +4351,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4351,6 +4420,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4419,6 +4489,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4487,6 +4558,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4555,6 +4627,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4618,6 +4691,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4678,6 +4752,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4746,6 +4821,7 @@
      "ML-KEM is named at a.kt:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4814,6 +4890,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4882,6 +4959,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -4950,6 +5028,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5018,6 +5097,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5086,6 +5166,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5154,6 +5235,7 @@
      "ML-KEM is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5222,6 +5304,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5290,6 +5373,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5358,6 +5442,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5426,6 +5511,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5489,6 +5575,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5550,6 +5637,7 @@
      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5619,6 +5707,7 @@
      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5693,6 +5782,7 @@
      "ML-KEM is named at cfg.h:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5762,6 +5852,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5825,6 +5916,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5882,6 +5974,7 @@
      "ML-KEM is named at a.tsx:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -5945,6 +6038,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6000,6 +6094,7 @@
     "roles_differ": false
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6060,6 +6155,7 @@
      "ML-KEM is named at a.mts:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6123,6 +6219,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6178,6 +6275,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6233,6 +6331,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6300,6 +6399,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6367,6 +6467,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6439,6 +6540,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6499,6 +6601,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6571,6 +6674,7 @@
      "ML-KEM is named at a.py:2 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6651,6 +6755,7 @@
      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6722,6 +6827,7 @@
      "ML-KEM is named at cfg.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6793,6 +6899,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6858,6 +6965,7 @@
      "ML-KEM is named at a.py:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6923,6 +7031,7 @@
      "ML-KEM is named at a.py:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -6988,6 +7097,7 @@
      "ML-KEM is named at a.py:4, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7053,6 +7163,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7113,6 +7224,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7172,6 +7284,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7237,6 +7350,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7302,6 +7416,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7367,6 +7482,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7432,6 +7548,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7497,6 +7614,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7557,6 +7675,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7616,6 +7735,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7676,6 +7796,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7730,6 +7851,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7789,6 +7911,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7854,6 +7977,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7919,6 +8043,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -7984,6 +8109,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8049,6 +8175,7 @@
      "ML-KEM is named at a.c:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8115,6 +8242,7 @@
      "ML-KEM is named at a.c:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8181,6 +8309,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8246,6 +8375,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8311,6 +8441,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8376,6 +8507,7 @@
      "ML-KEM is named at a.kt:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8441,6 +8573,7 @@
      "ML-KEM is named at a.swift:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8506,6 +8639,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8571,6 +8705,7 @@
      "ML-KEM is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8636,6 +8771,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8701,6 +8837,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8766,6 +8903,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8831,6 +8969,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8896,6 +9035,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8961,6 +9101,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9026,6 +9167,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9091,6 +9233,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9156,6 +9299,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9221,6 +9365,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9287,6 +9432,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9357,6 +9503,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9422,6 +9569,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9487,6 +9635,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9552,6 +9701,7 @@
      "ML-KEM is named at A.java:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9617,6 +9767,7 @@
      "ML-KEM is named at a.go:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9682,6 +9833,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9747,6 +9899,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9812,6 +9965,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9877,6 +10031,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -9937,6 +10092,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10009,6 +10165,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10074,6 +10231,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10140,6 +10298,7 @@
      "ML-KEM is named at a.json:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10206,6 +10365,7 @@
      "ML-KEM is named at a.ts:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10271,6 +10431,7 @@
      "ML-KEM is named at a.go:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10336,6 +10497,7 @@
      "ML-KEM is named at a.rs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10401,6 +10563,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10466,6 +10629,7 @@
      "ML-KEM is named at a.php:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10531,6 +10695,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10596,6 +10761,7 @@
      "ML-KEM is named at a.rb:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10656,6 +10822,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10728,6 +10895,7 @@
      "ML-KEM is named at a.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10793,6 +10961,7 @@
      "ML-KEM is named at a.swift:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10854,6 +11023,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -10932,6 +11102,7 @@
      "ML-KEM is named at C.java:2 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11011,6 +11182,7 @@
      "ML-KEM is named at c.ts:1 and 1 more, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11085,6 +11257,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11158,6 +11331,7 @@
      "ML-KEM is named at c.cs:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11224,6 +11398,7 @@
      "ML-KEM is named at c.go:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11285,6 +11460,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11354,6 +11530,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11423,6 +11600,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11490,6 +11668,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11562,6 +11741,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11627,6 +11807,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11692,6 +11873,7 @@
      "ML-KEM is named at a.py:3, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11757,6 +11939,7 @@
      "ML-KEM is named at a.tsx:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11822,6 +12005,7 @@
      "ML-KEM is named at a.cjs:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11888,6 +12072,7 @@
      "ML-KEM is named at c.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -11954,6 +12139,7 @@
      "ML-KEM is named at c.ts:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12019,6 +12205,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12085,6 +12272,7 @@
      "ML-KEM is named at a.py:2, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12150,6 +12338,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12215,6 +12404,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12280,6 +12470,7 @@
      "ML-KEM is named at a.py:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12340,6 +12531,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12399,6 +12591,7 @@
      "ML-KEM is named at a.js:1, and no row settles that it is used"
     ]
    },
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12459,6 +12652,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12521,6 +12715,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12588,6 +12783,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12666,6 +12862,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12742,6 +12939,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12796,6 +12994,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12850,6 +13049,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -12904,6 +13104,7 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
+   "readiness_open": null,
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
