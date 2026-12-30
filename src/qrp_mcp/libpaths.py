@@ -397,6 +397,8 @@ class Reader:
         name, start = self.word_before(o)
         then = self.after(close + 1)
         if self.lang == "js":
+            if name == "catch" and b[then:then + 1] == "{":
+                return o, f.closer(then)
             if name in _CONTROL or b[q] not in "(,{[.:" and self.word_before(at)[0] not in ("private", "public", "protected", "readonly"):
                 return None
             if b[then:then + 1] == ":":                             # f(p256: Curve): Promise<X> {
@@ -529,14 +531,16 @@ class Reader:
                 if value < 0 and self.lang == "go" and b[self.near(end):self.near(end) + 1] not in ("\n", "\r", ""):
                     return _Event(at, *around, self.near(end), "", True, True)      # var sk rsa.PrivateKey
                 of = self.word(self.after(end))
-                if of in ("of", "in") and self.lang == "js":
-                    return _Event(at, *self._around(start), -1, "", False, True)
+                if of in ("of", "in") and self.lang == "js":        # for (const p256 of list) {
+                    o = self.f.opener(at)
+                    then = self.after(self.f.closer(o) + 1) if o >= 0 else -1
+                    if then >= 0 and b[o] == "(" and b[then:then + 1] == "{":
+                        around = o, self.f.closer(then)
+                    return _Event(at, *around, -1, "", False, True)
                 if value >= 0:
                     return _Event(at, *around, value, "", False, True)
                 return _Event(at, *around, -2, "", False, True)     # let sk;
         if said in _OWN[self.lang]:
-            if self.lang == "py" and said == "as" and self.word_before(start)[0] == "":
-                return None
             if self.lang == "rs" and said == "for" and self.word(self.after(end)) != "in":
                 return None                                         # impl Signer for Key
             return _Event(at, *self._around(start), -1, "", False, True)

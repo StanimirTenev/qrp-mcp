@@ -609,6 +609,9 @@ impl<'a> Reader<'a> {
         let (name, start) = self.word_before(o);
         let mut then = self.after(close + 1);
         if self.lang == "js" {
+            if name == "catch" && self.c(then) == b'{' {
+                return Some((o, self.closer(then)));
+            }
             if CONTROL.contains(&name) || !b"(,{[.:".contains(&self.c(q)) && !["private", "public", "protected", "readonly"].contains(&self.word_before(at).0) {
                 return None;
             }
@@ -791,15 +794,15 @@ impl<'a> Reader<'a> {
                     return make(around, near, true, true);
                 }
                 if self.lang == "js" && ["of", "in"].contains(&self.word(self.after(end))) {
-                    return make(around, -1, false, true);
+                    let o = self.opener(at);
+                    let then = if o >= 0 { self.after(self.closer(o) + 1) } else { -1 };
+                    let within = then >= 0 && self.c(o) == b'(' && self.c(then) == b'{';
+                    return make(if within { (o, self.closer(then)) } else { around }, -1, false, true);
                 }
                 return make(around, if value >= 0 { value } else { -2 }, false, true);
             }
         }
         if own(self.lang).contains(&said) {
-            if self.lang == "py" && said == "as" && self.word_before(start).0.is_empty() {
-                return None;
-            }
             if self.lang == "rs" && said == "for" && self.word(self.after(end)) != "in" {
                 return None;
             }

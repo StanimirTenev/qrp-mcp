@@ -206,6 +206,9 @@ def probe(entry: dict, shape: str) -> tuple[str, list[tuple[int, str, str]]]:
 # What is no operation of the library: (file, text, line, family). No row that is a use may stand there.
 TS = "import { p256 } from '@noble/curves/p256';\n"
 TWINS = {
+    "caught": ("a.ts", TS + "try {\n  a();\n} catch (p256) {\n  p256.sign(m, k);\n}\n", 5, "ECDSA"),
+    "of_a_loop": ("a.ts", TS + "for (const p256 of all) {\n  p256.sign(m, k);\n}\n", 3, "ECDSA"),
+    "python_opened_as": ("a.py", "from nacl import signing\nwith open(f) as signing:\n    signing.SigningKey.generate()\n", 3, "Ed25519"),
     "go_number_of_a_key": ("a.go", 'package a\n\nimport "crypto/ecdsa"\n\nfunc f(key *ecdsa.PrivateKey) bool {\n\treturn key.D.Sign() <= 0\n}\n', 6, "ECDSA"),
     "own_object": ("a.ts", "import { p256 } from './curves';\np256.sign(m, k);\n", 2, "ECDSA"),
     "own_const": ("a.ts", "const p256 = make();\np256.sign(m, k);\n", 2, "ECDSA"),
@@ -248,6 +251,7 @@ TWINS = {
 # More shapes of an object: (file, text, line, family, curve). A use stands there.
 EC_TS = "import { ec as EC } from 'elliptic';\n"
 SHAPES = {
+    "after_a_loop": ("a.ts", TS + "for (const p256 of all) {\n  use(p256);\n}\np256.sign(m, k);\n", 5, "ECDSA", "P-256"),
     "field_of_a_class": ("a.ts", EC_TS + "class W {\n  private ec: EC;\n  constructor() {\n    this.ec = new EC('p256');\n  }\n  s(m) {\n    return this.ec.sign(m, k);\n  }\n}\n", 8, "ECDSA", "P-256"),
     "field_with_a_value": ("a.ts", EC_TS + "class W {\n  s(m) {\n    const key = this.ec.keyFromPrivate(k);\n    return key.sign(m);\n  }\n  init() {\n    this.ec = new EC('secp256k1');\n  }\n}\n", 5, "ECDSA", "secp256k1"),
     "given_later": ("a.js", "const EC = require('elliptic').ec;\nlet ec;\nfunction init() {\n  ec = new EC('p384');\n}\nfunction s(m) {\n  return ec.sign(m, k);\n}\n", 7, "ECDSA", "P-384"),

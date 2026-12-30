@@ -180,8 +180,10 @@
   "p46/s1.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n)\n\nfunc f() {\n\tc := ecdh.P256()\n\tkey, _ := ecdh.P256().GenerateKey(r)\n\tc.GenerateKey(r)\n\tkey.ECDH(p)\n}\n",
   "p47/s0.go": "package a\n\nimport (\n\t\"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tx25519.KeyGen(&p, &k)\n\tx25519.Shared(&s, &k, &p)\n}\n",
   "p47/s1.go": "package a\n\nimport (\n\tzz \"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tzz.KeyGen(&p, &k)\n\tzz.Shared(&s, &k, &p)\n}\n",
+  "twins/after_a_loop/a.ts": "import { p256 } from '@noble/curves/p256';\nfor (const p256 of all) {\n  use(p256);\n}\np256.sign(m, k);\n",
   "twins/after_a_shadow/a.ts": "import { p256 } from '@noble/curves/p256';\nconst g = (p256) => p256;\np256.sign(m, k);\n",
   "twins/awaited_in_brackets/a.ts": "async function f() {\n  const { p256 } = (await import('@noble/curves/p256'));\n  return p256.sign(m, k);\n}\n",
+  "twins/caught/a.ts": "import { p256 } from '@noble/curves/p256';\ntry {\n  a();\n} catch (p256) {\n  p256.sign(m, k);\n}\n",
   "twins/chained/a.js": "const EC = require('elliptic').ec;\nconst s = new EC('p256').keyFromPrivate(k).sign(m);\n",
   "twins/default_and_named/a.ts": "import nacl, { box } from 'tweetnacl';\nbox.keyPair();\n",
   "twins/elliptic_no_operation/a.js": "const EC = require('elliptic').ec;\nconst ec = new EC('p256');\nec.keyFromPublic(p).getPublic().encode('hex');\n",
@@ -207,6 +209,7 @@
   "twins/no_operation/a.ts": "import { p256 } from '@noble/curves/p256';\np256.CURVE;\np256.toString();\np256.Point.fromHex(h);\n",
   "twins/no_operation_curve/a.ts": "import { p256 } from '@noble/curves/p256';\nconst n = p256.CURVE.n;\n",
   "twins/node_rsa_import/a.js": "const NodeRSA = require('node-rsa');\nconst k = new NodeRSA(pem);\nk.exportKey('pkcs8');\n",
+  "twins/of_a_loop/a.ts": "import { p256 } from '@noble/curves/p256';\nfor (const p256 of all) {\n  p256.sign(m, k);\n}\n",
   "twins/of_the_default/a.js": "const ed = require('@noble/ed25519').default;\ned.sign(m, k);\n",
   "twins/operation_taken_apart/a.ts": "import { p521 } from '@noble/curves/p521';\nconst { sign, verify: check } = p521;\nsign(m, k);\ncheck(s, m, p);\n",
   "twins/over_lines/a.js": "const nacl = require('tweetnacl');\nconst s = nacl.sign\n  .detached(m, k);\n",
@@ -222,6 +225,7 @@
   "twins/python_import_over_lines/a.py": "from rsa import (\n    newkeys,\n    sign as put,\n)\nput(m, k, 'SHA-1')\n",
   "twins/python_local/a.py": "from ecdsa import SigningKey\n\ndef f():\n    SigningKey = Mock()\n    SigningKey.generate()\n",
   "twins/python_no_operation/a.py": "from ecdsa import SigningKey\n\nsk = SigningKey.from_pem(p)\nsk.to_pem()\n",
+  "twins/python_opened_as/a.py": "from nacl import signing\nwith open(f) as signing:\n    signing.SigningKey.generate()\n",
   "twins/python_other_function/a.py": "from ecdsa import SigningKey\n\ndef f():\n    sk = SigningKey.generate()\n\ndef g(sk):\n    sk.sign(m)\n",
   "twins/python_own/a.py": "from mine import SigningKey\n\nsk = SigningKey.generate()\nsk.sign(m)\n",
   "twins/python_pair/a.py": "import rsa as r\n\n(pub, priv) = r.newkeys(1024)\n",
@@ -8756,6 +8760,24 @@
     "operation"
    ]
   ],
+  "twins/after_a_loop/a.ts": [
+   [
+    1,
+    "EC",
+    "P-256",
+    256,
+    "mention",
+    "declaration"
+   ],
+   [
+    5,
+    "ECDSA",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ]
+  ],
   "twins/after_a_shadow/a.ts": [
    [
     1,
@@ -8790,6 +8812,16 @@
     256,
     "use",
     "operation"
+   ]
+  ],
+  "twins/caught/a.ts": [
+   [
+    1,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "consumer_not_seen"
    ]
   ],
   "twins/chained/a.js": [
@@ -9037,6 +9069,16 @@
    ]
   ],
   "twins/node_rsa_import/a.js": [],
+  "twins/of_a_loop/a.ts": [
+   [
+    1,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
   "twins/of_the_default/a.js": [
    [
     1,
@@ -9233,6 +9275,7 @@
     "consumer_not_seen"
    ]
   ],
+  "twins/python_opened_as/a.py": [],
   "twins/python_other_function/a.py": [
    [
     4,
