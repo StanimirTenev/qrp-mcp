@@ -3600,6 +3600,55 @@ pub fn settle_by_symmetric(doc: &mut Value) {
     }
 }
 
+/// `_READ_BY_THE_RULE`: what the rule that made a row has read already, by a piece of its description.
+const READ_BY_THE_RULE: [(&str, &str); 10] = [
+    ("AWS ELB TLS policy ", "setting"),
+    ("OPC UA SecurityPolicy ", "setting"),
+    ("FortiOS additional key exchange id", "setting"),
+    ("named by an age recipient", "key_material"),
+    (" strong-name ", "key_material"),
+    ("the P256VERIFY precompile", "operation"),
+    ("(OpenZeppelin's ", "operation"),
+    ("(Vyper's ", "operation"),
+    ("(circomlib's ", "operation"),
+    ("(a call into the VRF library ", "operation"),
+];
+
+/// `_by_its_rule`
+fn by_its_rule(said: Said, row: &Map<String, Value>, lines: &[String], ext: &str) -> Said {
+    if said.0 != "not_established" || !matches!(said.1, "not_settled" | "argument" | "unknown_function") {
+        return said;
+    }
+    let description = row.get("description").and_then(Value::as_str).unwrap_or("");
+    if let Some((_, reason)) = READ_BY_THE_RULE.iter().find(|(piece, _)| description.contains(piece)) {
+        return ("use", reason);
+    }
+    let Some(at) = row.get("line").and_then(Value::as_u64).map(|n| n as usize).filter(|n| *n > 0 && *n <= lines.len()) else { return said };
+    // { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
+    if description.contains(" named by the COSE algorithm identifier ") && lines[at - 1].contains("public-key") {
+        return ("use", "option");
+    }
+    if matches!(ext, ".yaml" | ".yml") && lines[at - 1].trim_start_matches([' ', '\t']).starts_with("- ") && chosen_in_a_list(lines, at - 1) {
+        return ("use", "setting");
+    }
+    said
+}
+
+/// `_chosen_in_a_list`: whether the list this YAML item stands in is the value of a key that chooses: `cipher_suites:`.
+fn chosen_in_a_list(lines: &[String], at: usize) -> bool {
+    let of = |l: &str| l.len() - l.trim_start_matches([' ', '\t']).len();
+    let indent = of(&lines[at]);
+    for i in ((at + 1).saturating_sub(200)..at).rev() {
+        let (line, here) = (lines[i].trim_matches([' ', '\t', '\r', '\n']), of(&lines[i]));
+        if line.is_empty() || line.starts_with('#') || line.starts_with("- ") && here == indent || here > indent {
+            continue;
+        }
+        let key = line.strip_prefix("- ").unwrap_or(line).trim_matches(['"', '\'', ' ']).to_lowercase();
+        return key.ends_with(':') && split(&key.replace(['_', '-'], " ")).iter().any(|w| is_in(OPTION, w) || matches!(*w, "curves" | "groups" | "suites" | "sigalgs" | "macs"));
+    }
+    false
+}
+
 /// Set `use` and `use_reason` on every located row, and give the counts.
 /// `files_skipped` gives the component files (.vue and the like) that may read a constant.
 pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_skipped: &[String], root: &Path) -> Value {
@@ -3635,7 +3684,10 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
                 Some(_) if crate::post::truthy(row.get("banned")) || kind == Some("ban") => (("mention", "ban"), vec![]),
                 Some(_) if kind == Some("comment") => (("mention", "text"), vec![]),
                 Some(said) => (said, vec![]),
-                None => decide(p.as_ref(), path, &ext, lines.as_deref().unwrap_or(&[]), row),
+                None => {
+                    let (said, names) = decide(p.as_ref(), path, &ext, lines.as_deref().unwrap_or(&[]), row);
+                    (by_its_rule(said, row, lines.as_deref().unwrap_or(&[]), &ext), names)
+                }
             };
             let reads = match (&p, row.get("line").and_then(Value::as_u64)) {
                 (Some(p), Some(line)) if !names.is_empty() => read_here(p, line as usize, &names, &mut known),

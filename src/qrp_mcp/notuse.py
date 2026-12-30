@@ -2710,6 +2710,53 @@ def _read_again(p: _Places, name: str, scope: tuple[str, int, int]) -> bool:
     return False
 
 
+# What the rule that made a row has read already, by a piece of its description: a listener's policy, a recipient's key,
+# a call of a contract's library. The place says nothing more, or only a name that nobody resolved.
+_READ_BY_THE_RULE = (
+    ("AWS ELB TLS policy ", "setting"),
+    ("OPC UA SecurityPolicy ", "setting"),
+    ("FortiOS additional key exchange id", "setting"),
+    ("named by an age recipient", "key_material"),
+    (" strong-name ", "key_material"),
+    ("the P256VERIFY precompile", "operation"),
+    ("(OpenZeppelin's ", "operation"),
+    ("(Vyper's ", "operation"),
+    ("(circomlib's ", "operation"),
+    ("(a call into the VRF library ", "operation"),
+)
+
+
+def _by_its_rule(said: _Said, row: dict[str, Any], lines: list[str], ext: str) -> _Said:
+    if said[0] != "not_established" or said[1] not in ("not_settled", "argument", "unknown_function"):
+        return said
+    description, at = str(row.get("description") or ""), row.get("line")
+    for piece, reason in _READ_BY_THE_RULE:
+        if piece in description:
+            return "use", reason
+    if not isinstance(at, int) or not 0 < at <= len(lines):
+        return said
+    # { type: "public-key", alg: -257 }: what a WebAuthn server asks the authenticator for (PublicKeyCredentialParameters)
+    if " named by the COSE algorithm identifier " in description and "public-key" in lines[at - 1]:
+        return "use", "option"
+    if ext in (".yaml", ".yml") and lines[at - 1].lstrip(" \t").startswith("- ") and _chosen_in_a_list(lines, at - 1):
+        return "use", "setting"
+    return said
+
+
+def _chosen_in_a_list(lines: list[str], at: int) -> bool:
+    """Whether the list this YAML item stands in is the value of a key that chooses: `cipher_suites:`, `ecdh_curves:`."""
+    indent = len(lines[at]) - len(lines[at].lstrip(" \t"))
+    for i in range(at - 1, max(-1, at - 200), -1):
+        line = lines[i].strip(" \t\r\n")
+        here = len(lines[i]) - len(lines[i].lstrip(" \t"))
+        if not line or line.startswith("#") or line.startswith("- ") and here == indent or here > indent:
+            continue
+        key = line.removeprefix("- ").strip("\"' ").lower()
+        return key.endswith(":") and any(w in _OPTION or w in ("curves", "groups", "suites", "sigalgs", "macs") for w in
+                                         _split(key.replace("_", " ").replace("-", " ")))
+    return False
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
           lines_of: Callable[[str], list[str] | None], tree: Tree | None = None) -> dict[str, Any]:
     """Set `use` and `use_reason` on every located row, and give the counts. `tree` is `functions_of` the same files,
@@ -2736,6 +2783,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
                                ("mention", "text") if row.get("evidence_kind") == "comment" else _CATEGORY[category]), []
             else:
                 said, names = _decide(p, path, lines or [], row)
+                said = _by_its_rule(said, row, lines or [], ext)
             row["use"], row["use_reason"] = said
             if names:
                 waits.append((row, path, names))

@@ -5011,6 +5011,475 @@
    "random": []
   }
  },
+ "uses/a_list_of_envoy.yaml": {
+  "files": {
+   "envoy.yaml": "tls_params:\n  cipher_suites:\n    - ECDHE-RSA-AES128-GCM-SHA256\n  ecdh_curves:\n    # the hybrid first\n    - X25519MLKEM768\n    - X25519\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 4,
+    "quantum_vulnerable_count": 3,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "hybrid_partial",
+    "readiness_by_role": {
+     "key_establishment": "hybrid_partial",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ECDH",
+       "ML-KEM",
+       "X25519"
+      ],
+      "pqc_readiness": "hybrid_partial"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ECDH",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "ML-KEM",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "X25519",
+     {
+      "use": 3,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "envoy.yaml",
+      3,
+      "ECDH",
+      "reference",
+      null,
+      "use",
+      "setting"
+     ],
+     [
+      "envoy.yaml",
+      3,
+      "RSA",
+      "reference",
+      null,
+      "use",
+      "setting"
+     ],
+     [
+      "envoy.yaml",
+      4,
+      "ECDH",
+      "declaration",
+      null,
+      "not_established",
+      "not_settled"
+     ],
+     [
+      "envoy.yaml",
+      6,
+      "X25519",
+      "reference",
+      null,
+      "use",
+      "setting"
+     ],
+     [
+      "envoy.yaml",
+      6,
+      "ML-KEM",
+      "reference",
+      null,
+      "use",
+      "setting"
+     ],
+     [
+      "envoy.yaml",
+      7,
+      "X25519",
+      "reference",
+      null,
+      "use",
+      "setting"
+     ]
+    ],
+    "tls_groups": [
+     [
+      "envoy.yaml",
+      7,
+      null,
+      null,
+      null,
+      "use",
+      "setting"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "twins/a_list_of_words.yaml": {
+  "files": {
+   "a.yaml": "seen:\n  - X25519MLKEM768\n  - X25519\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 1,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "not_established",
+    "readiness_by_role": {
+     "key_establishment": "not_established",
+     "signature": "none_found",
+     "roles_differ": true
+    },
+    "readiness_not_established": {
+     "would_read": "hybrid_partial",
+     "because": [
+      "ML-KEM is named at a.yaml:2, and no row settles that it is used",
+      "X25519 is named at a.yaml:2 and 1 more, and no row settles that it is used"
+     ]
+    },
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ML-KEM",
+       "X25519"
+      ],
+      "pqc_readiness": "not_established",
+      "use_not_established": [
+       "ML-KEM",
+       "X25519"
+      ],
+      "because": [
+       "ML-KEM is named at a.yaml:2, and no row settles that it is used",
+       "X25519 is named at a.yaml:2 and 1 more, and no row settles that it is used"
+      ]
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ML-KEM",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     }
+    ],
+    [
+     "X25519",
+     {
+      "use": 0,
+      "mention": 0,
+      "not_established": 2
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "a.yaml",
+      2,
+      "X25519",
+      "reference",
+      null,
+      "not_established",
+      "not_settled"
+     ],
+     [
+      "a.yaml",
+      2,
+      "ML-KEM",
+      "reference",
+      null,
+      "not_established",
+      "not_settled"
+     ],
+     [
+      "a.yaml",
+      3,
+      "X25519",
+      "reference",
+      null,
+      "not_established",
+      "not_settled"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/asked_of_an_authenticator.ts": {
+  "files": {
+   "r.ts": "export const options = {\n  pubKeyCredParams: [\n    { type: 'public-key', alg: -257 },\n  ],\n};\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "r.ts",
+      3,
+      "RSA",
+      "declaration",
+      null,
+      "use",
+      "option"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/a_listener.tf": {
+  "files": {
+   "main.tf": "resource \"aws_lb_listener\" \"a\" {\n  port     = 443\n  protocol = \"HTTPS\"\n  certificate_arn = aws_acm_certificate.site.arn\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 2,
+    "quantum_vulnerable_count": 2,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "classical_only",
+     "signature": "none_found",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [
+       "ECDH",
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "signature": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "ECDH",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ],
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "iac": [
+     [
+      "main.tf",
+      1,
+      "ECDH",
+      "default",
+      null,
+      "use",
+      "setting"
+     ],
+     [
+      "main.tf",
+      1,
+      "RSA",
+      "default",
+      null,
+      "use",
+      "setting"
+     ]
+    ],
+    "protocols": [
+     [
+      "main.tf",
+      1,
+      null,
+      null,
+      null,
+      "use",
+      "setting"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
+ "uses/a_contract.sol": {
+  "files": {
+   "C.sol": "pragma solidity ^0.8.24;\nimport {RSA} from \"@openzeppelin/contracts/utils/cryptography/RSA.sol\";\ncontract C {\n    function f() external view {\n        bool ok = RSA.pkcs1Sha256(message, signature, exponent, modulus);\n    }\n}\n"
+  },
+  "want": {
+   "summary": {
+    "total_findings": 1,
+    "quantum_vulnerable_count": 1,
+    "pqc_ready_count": 0,
+    "pqc_pre_standard_count": 0,
+    "broken_pqc_count": 0,
+    "weak_count": 0,
+    "highest_severity": "high",
+    "pqc_readiness": "classical_only",
+    "readiness_by_role": {
+     "key_establishment": "none_found",
+     "signature": "classical_only",
+     "roles_differ": true
+    },
+    "readiness_not_established": null,
+    "deprecated_protocols": [],
+    "by_role": {
+     "key_establishment": {
+      "families": [],
+      "pqc_readiness": "none_found"
+     },
+     "signature": {
+      "families": [
+       "RSA"
+      ],
+      "pqc_readiness": "classical_only"
+     },
+     "role_not_determined": []
+    }
+   },
+   "findings": [
+    [
+     "RSA",
+     {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     }
+    ]
+   ],
+   "rows": {
+    "source_code": [
+     [
+      "C.sol",
+      5,
+      "RSA",
+      "call",
+      null,
+      "use",
+      "operation"
+     ]
+    ]
+   },
+   "symmetric": [],
+   "cut": [],
+   "random": []
+  }
+ },
  "uses/star_import.py": {
   "files": {
    "k.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"
