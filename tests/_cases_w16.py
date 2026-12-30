@@ -196,9 +196,9 @@ def library() -> str:
 
 TWINS[4].update({
     "use/cert_reply": ("ReplyTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\n$http->andReturn(new Response(200, [], $reply));\n', "BEGIN", "RSA"),
-    "use/cert_taken": ("FieldTest.php", _RECORD + "$r = Pay::unipay()->callback($input);\n", "BEGIN", "RSA"),
-    "use/cert_checked": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\nPay::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
-    "use/cert_checked_line": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\nPay::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
+    "use/cert_taken": ("FieldTest.php", _RECORD + "$r = Gateway::receive($input);\n", "BEGIN", "RSA"),
+    "use/cert_checked": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\nGateway::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
+    "use/cert_checked_line": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\nGateway::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
     "use/cert_alone": ("KeyTest.php", '<?php\n$pem = "' + _PEM + '";\n$key = openssl_pkey_get_public($pem);\n', "BEGIN", "RSA"),
     "use/cert_file": ("site.crt", _PEM + "\n", "BEGIN", "RSA"),
 })
