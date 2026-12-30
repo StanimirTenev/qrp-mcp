@@ -36,12 +36,12 @@ const OPERATIONS: &[(&str, &str, &[&str])] = &[
             "mbedtls_rsa_pkcs1_verify", "wolfSSL_CTX_UseSupportedCurve", "wolfSSL_CTX_set1_curves_list", "wolfSSL_CTX_set1_groups", "wolfSSL_CTX_set1_groups_list",
             "wolfSSL_CTX_set1_sigalgs_list", "wolfSSL_set1_curves_list", "wolfSSL_set1_groups", "wolfSSL_set1_groups_list",
             "wolfSSL_set1_sigalgs_list", "wolfSSL_CTX_set_groups", "wolfSSL_UseKeyShare",
-            "wolfSSL_UseSupportedCurve", "wolfSSL_set_groups",
+            "wolfSSL_UseSupportedCurve", "wolfSSL_set_groups", "SSL_CTX_set1_group_ids", "SSL_set1_group_ids",
             "psa_set_key_algorithm", "psa_set_key_type", "psa_sign_message", "psa_verify_message", "psa_sign_hash", "psa_verify_hash",
             "psa_asymmetric_encrypt", "psa_asymmetric_decrypt", "psa_raw_key_agreement", "psa_key_derivation_key_agreement",
             "psa_hash_compute", "psa_hash_compare", "psa_hash_setup",
         ]),
-    ("java", "", &["getInstance"]),
+    ("java", "", &["getInstance", "NamedParameterSpec"]),
     (".py", "jwt", &["decode", "encode"]),
     (".py", "jws", &["sign", "verify"]),
     (".py", "hashlib", &["new", "pbkdf2_hmac"]),
@@ -60,6 +60,11 @@ const OPERATIONS: &[(&str, &str, &[&str])] = &[
             "createCipheriv", "createDecipheriv", "createECDH", "createHash", "createHmac", "createSign", "createVerify",
             "generateKeyPairSync",
         ]),
+];
+/// The operations that take a list of groups, and so all that an array of them holds.
+const TAKES_LIST: &[&str] = &[
+    "SSL_CTX_set1_groups", "SSL_set1_groups", "SSL_CTX_set1_group_ids", "SSL_set1_group_ids", "SSL_CTX_set1_curves", "SSL_set1_curves",
+    "wolfSSL_CTX_set_groups", "wolfSSL_set_groups", "wolfSSL_CTX_set1_groups", "wolfSSL_set1_groups",
 ];
 const CALLED: &[&str] = &["Box", "GenerateSharedSecret", "Open", "OpenAnonymous", "Precompute", "PrivateKey", "Seal", "SealAnonymous", "SealedBox", "SigningKey", "Sum", "VerifyKey", "as_diffie_hellman", "diffie_hellman", "random", "random_from_rng", "shared_key", "to_diffie_hellman", "x25519", "x448"];
 const MEASURES: &[&str] = &["bits", "bytes", "count", "iterations", "len", "length", "max", "min", "num", "offset", "rounds", "size", "sizes"];
@@ -194,6 +199,26 @@ fn defined(f: &File, line: usize, family: &str) -> Option<(&'static str, String)
         }
     }
     None
+}
+
+/// The C array of plain values this line declares or is a part of, and the line that names it.
+fn array(f: &File, line: usize) -> Option<(String, usize)> {
+    if !C.contains(&f.suffix) {
+        return None;
+    }
+    let (start, end) = f.span(line);
+    let (opener, (name, own, _)) = if let Some(given) = f.declares(line) {
+        (end - f.bare[given.2.min(end)..end].trim_start_matches(BLANK).len(), given)
+    } else {
+        let first = end - f.bare[start..end].trim_start_matches(BLANK).len();
+        let opener = f.opener(first)?;
+        let equals = f.bare[..opener].trim_end_matches(SPACE).len().checked_sub(1).filter(|e| f.byte(*e) == b'=')?;
+        (opener, f.declares(f.line_of(equals)).filter(|g| g.2 == equals + 1)?)
+    };
+    if f.bare.as_bytes().get(opener) != Some(&b'{') || f.bare[opener + 1..f.closer(opener).max(opener + 1)].contains(['{', '=']) {
+        return None;
+    }
+    Some((name.to_string(), f.line_of(own)))
 }
 
 /// Where a name defined on this line is known: strictly after the first position, before the second.
@@ -361,7 +386,8 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
             }
             continue;
         }
-        let Some((kind, name)) = defined(f, line, &row.algorithm) else { continue };
+        // An array is known where it is declared, not inside itself.
+        let Some((kind, name, line)) = defined(f, line, &row.algorithm).map(|(k, n)| (k, n, line)).or_else(|| array(f, line).map(|(n, l)| ("array", n, l))) else { continue };
         if !*once.entry((&row.path, kind, name.clone())).or_insert_with(|| given_once(f, kind, &name)) {
             continue;
         }
@@ -372,7 +398,7 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
             definitions.entry(key.clone()).or_insert_with(|| { names.push(key); vec![] }).push((row, kind));
         }
         for (at, _) in places(f, &name) {
-            if f.line_of(at) != line && low < at as i64 && (at as i64) < high && operation(f, at, of).is_some() {
+            if f.line_of(at) != line && low < at as i64 && (at as i64) < high && operation(f, at, of).is_some_and(|o| kind != "array" || TAKES_LIST.contains(&callee(f, o).1)) {
                 to.add(row, f, lines, &row.path, at, &format!("the {kind} {name}"));
             }
         }

@@ -96,6 +96,10 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   GnuTLS, Redis, MongoDB, stunnel and others.
 - **Name-based UUIDs** (row 1077): version 3 is MD5 and version 5 is SHA-1, listed with the role `identifier`.
 - **A public key written in a string**, PEM or `ssh-rsa`, is a row.
+- **The algorithm in the brackets of a documented call is a use**: signing and checking a JWT in seven languages,
+  Tink keysets, Go's `crypto/hpke` and CIRCL's KEMs by name, Bouncy Castle from Kotlin, the PSA API, a renamed
+  import of `node:crypto`, a call broken over two lines, a .NET class under an alias, and a PEM key handed to a
+  loader of its file. These rows were there, and read `not_established`.
 
 ### Fixed
 - **BLS12-381 used as a curve is not a BLS signature** (row 1044): `bls12381.PairingCheck` is `Pairing`; a

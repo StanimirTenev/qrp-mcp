@@ -61,6 +61,14 @@
   "twins/8/go_field/a.go": "package a\n\nimport \"example.com/shop/rsa\"\n\nfunc f() {\n\trsa.\n\t\tDescribe(\"RSA\")\n}\n",
   "twins/8/go_text/a.go": "package a\n\nfunc f(s Shop) {\n\ts.rsa.\n\t\tPrint(\"a\")\n}\n",
   "twins/8/java_text/A.java": "class A {\n  void f() {\n    label.setText\n        (\"RSA\");\n  }\n}\n",
+  "twins/9/c_array_elsewhere/a.c": "#include <openssl/ssl.h>\nvoid g(void) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  show(groups);\n}\nvoid f(SSL_CTX *ctx, uint16_t *groups) {\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n",
+  "twins/9/c_array_of_records/a.c": "#include <openssl/ssl.h>\nstatic const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, rows, 2);\n}\n",
+  "twins/9/c_array_sizes/a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx, uint16_t *g) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  log_all(groups);\n  SSL_CTX_set1_group_ids(ctx, g, 2);\n}\n",
+  "twins/9/c_not_given/a.c": "#include <openssl/evp.h>\n#define KEY_KIND EVP_PKEY_RSA\nint f(int k) {\n  return k == KEY_KIND;\n}\n",
+  "twins/9/c_shadow/a.c": "#include <openssl/evp.h>\nvoid g(void) {\n  int kind = EVP_PKEY_X25519;\n  show(kind);\n}\nvoid f(int kind) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
+  "twins/9/c_twice/a.c": "#include <openssl/evp.h>\nvoid f(int ed) {\n  int kind = EVP_PKEY_X25519;\n  if (ed) kind = other;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
+  "twins/9/java_shadow/A.java": "import java.security.spec.NamedParameterSpec;\nclass A {\n  static final String CURVE = \"X25519\";\n  void f(String c) throws Exception {\n    g.initialize(new NamedParameterSpec(c));\n  }\n}\n",
+  "twins/9/py_param/a.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\nCURVE = ec.SECP384R1()\n\ndef f(data):\n    return data.describe(CURVE)\n",
   "uses/1/authlib/a.py": "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n",
   "uses/1/go_alias/a.go": "package a\n\nimport tok \"github.com/golang-jwt/jwt/v4\"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{\"ES256\"})\n}\n",
   "uses/1/go_claims/a.go": "package a\n\nimport \"github.com/golang-jwt/jwt/v5\"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{\"sub\": \"a\"})\n\treturn t.SignedString(k)\n}\n",
@@ -189,7 +197,19 @@
   "uses/8/go_md5/a.go": "package a\n\nimport \"crypto/md5\"\n\nfunc f(b []byte) [16]byte {\n\treturn md5.\n\t\tSum(b)\n}\n",
   "uses/8/java_two/A.java": "class A {\n  void f() throws Exception {\n    KeyPairGenerator g = KeyPairGenerator.getInstance\n        (\"RSA\");\n  }\n}\n",
   "uses/8/js_two/a.js": "const crypto = require('crypto');\nconst p = crypto\n  .generateKeyPairSync\n  ('rsa', { modulusLength: 2048 });\n",
-  "uses/8/php_two/a.php": "<?php\n$h = hash\n  ('md5', $m);\n"
+  "uses/8/php_two/a.php": "<?php\n$h = hash\n  ('md5', $m);\n",
+  "uses/9/c_groups_array/a.c": "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768, SSL_GROUP_X25519 };\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n",
+  "uses/9/c_groups_static/a.c": "#include <openssl/ssl.h>\nstatic const uint16_t kGroups[] = {\n    SSL_GROUP_X25519_MLKEM768,\n};\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, kGroups, 1);\n}\n",
+  "uses/9/c_id_const/a.c": "#include <openssl/evp.h>\nstatic const int kind = EVP_PKEY_ED25519;\nvoid f(void) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
+  "uses/9/c_id_local/a.c": "#include <openssl/evp.h>\nvoid f(void) {\n  int kind = EVP_PKEY_X25519;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n",
+  "uses/9/c_id_macro/a.c": "#include <openssl/evp.h>\n#define KEY_KIND EVP_PKEY_RSA\nvoid f(void) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(KEY_KIND, NULL);\n}\n",
+  "uses/9/c_wolf_local/a.c": "#include <wolfssl/ssl.h>\nvoid f(WOLFSSL_CTX *ctx) {\n  char groups[] = \"X25519MLKEM768:P-256\";\n  wolfSSL_CTX_set1_groups_list(ctx, groups);\n}\n",
+  "uses/9/c_wolf_macro/a.c": "#include <wolfssl/ssl.h>\n#define GROUPS \"X25519MLKEM768\"\nvoid f(WOLFSSL_CTX *ctx) {\n  wolfSSL_CTX_set1_groups_list(ctx, GROUPS);\n}\n",
+  "uses/9/java_named/A.java": "import java.security.spec.NamedParameterSpec;\nclass A {\n  static final String CURVE = \"X25519\";\n  void f() throws Exception {\n    g.initialize(new NamedParameterSpec(CURVE));\n  }\n}\n",
+  "uses/9/java_named_local/A.java": "import java.security.spec.NamedParameterSpec;\nclass A {\n  void f() throws Exception {\n    String curve = \"Ed448\";\n    var s = new NamedParameterSpec(curve);\n    g.initialize(s);\n  }\n}\n",
+  "uses/9/py_curve_const/a.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\nCURVE = ec.SECP384R1()\n\ndef f():\n    return ec.generate_private_key(CURVE)\n",
+  "uses/9/py_curve_default/a.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\ndef f(curve=ec.SECP256R1()):\n    return ec.generate_private_key(curve)\n",
+  "uses/9/py_curve_local/a.py": "from cryptography.hazmat.primitives.asymmetric import ec\n\ndef f():\n    curve = ec.SECP256K1()\n    return ec.generate_private_key(curve, None)\n"
  },
  "rows": {
   "twins/1/go_compare/a.go": [
@@ -783,6 +803,110 @@
   "twins/8/go_field/a.go": [],
   "twins/8/go_text/a.go": [],
   "twins/8/java_text/A.java": [],
+  "twins/9/c_array_elsewhere/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    3,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "table"
+   ]
+  ],
+  "twins/9/c_array_of_records/a.c": [
+   [
+    2,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ],
+   [
+    2,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/9/c_array_sizes/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    3,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "table"
+   ]
+  ],
+  "twins/9/c_not_given/a.c": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
+  "twins/9/c_shadow/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/9/c_twice/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "constant"
+   ]
+  ],
+  "twins/9/java_shadow/A.java": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "field"
+   ]
+  ],
+  "twins/9/py_param/a.py": [
+   [
+    3,
+    "EC",
+    "P-384",
+    384,
+    "not_established",
+    "field"
+   ]
+  ],
   "uses/1/authlib/a.py": [
    [
     4,
@@ -2311,6 +2435,294 @@
     null,
     "use",
     "argument_of_an_operation"
+   ]
+  ],
+  "uses/9/c_groups_array/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    3,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    4,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_groups_static/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    3,
+    "ML-KEM",
+    null,
+    null,
+    "not_established",
+    "table"
+   ],
+   [
+    6,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_id_const/a.c": [
+   [
+    2,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_id_local/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    4,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_id_macro/a.c": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_wolf_local/a.c": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    3,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    4,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/c_wolf_macro/a.c": [
+   [
+    2,
+    "X25519",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    2,
+    "ML-KEM",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    4,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "ML-KEM",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/java_named/A.java": [
+   [
+    3,
+    "X25519",
+    null,
+    null,
+    "not_established",
+    "field"
+   ],
+   [
+    5,
+    "X25519",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "uses/9/java_named_local/A.java": [
+   [
+    4,
+    "Ed448",
+    null,
+    null,
+    "not_established",
+    "field"
+   ],
+   [
+    5,
+    "Ed448",
+    null,
+    null,
+    "use",
+    "constant_of_an_operation"
+   ]
+  ],
+  "uses/9/py_curve_const/a.py": [
+   [
+    3,
+    "EC",
+    "P-384",
+    384,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    6,
+    "EC",
+    "P-384",
+    384,
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/py_curve_default/a.py": [
+   [
+    3,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "default"
+   ],
+   [
+    4,
+    "EC",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "uses/9/py_curve_local/a.py": [
+   [
+    4,
+    "EC",
+    "secp256k1",
+    256,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    4,
+    "ECDSA",
+    "secp256k1",
+    256,
+    "use",
+    "constant_of_an_operation"
+   ],
+   [
+    5,
+    "EC",
+    null,
+    "undetermined",
+    "use",
+    "operation"
    ]
   ]
  }

@@ -160,6 +160,19 @@ USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "js_two": ("a.js", "const crypto = require('crypto');\nconst p = crypto\n  .generateKeyPairSync\n  ('rsa', { modulusLength: 2048 });\n", "('rsa'", "RSA"),
     "cs_two": ("A.cs", "using System.Security.Cryptography;\nclass A {\n  void F() {\n    var r = RSA.Create\n      (2048);\n  }\n}\n", "RSA.Create", "RSA"),
     "php_two": ("a.php", "<?php\n$h = hash\n  ('md5', $m);\n", "('md5'", "MD5"),
+}, 9: {
+    "c_id_macro": ("a.c", "#include <openssl/evp.h>\n#define KEY_KIND EVP_PKEY_RSA\nvoid f(void) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(KEY_KIND, NULL);\n}\n", "new_id(", "RSA"),
+    "c_id_local": ("a.c", "#include <openssl/evp.h>\nvoid f(void) {\n  int kind = EVP_PKEY_X25519;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n", "new_id(", "X25519"),
+    "c_id_const": ("a.c", "#include <openssl/evp.h>\nstatic const int kind = EVP_PKEY_ED25519;\nvoid f(void) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n", "new_id(", "Ed25519"),
+    "c_groups_array": ("a.c", "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768, SSL_GROUP_X25519 };\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n", "set1_group_ids", "ML-KEM"),
+    "c_groups_static": ("a.c", "#include <openssl/ssl.h>\nstatic const uint16_t kGroups[] = {\n    SSL_GROUP_X25519_MLKEM768,\n};\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, kGroups, 1);\n}\n", "set1_group_ids", "ML-KEM"),
+    "c_wolf_macro": ("a.c", '#include <wolfssl/ssl.h>\n#define GROUPS "X25519MLKEM768"\nvoid f(WOLFSSL_CTX *ctx) {\n  wolfSSL_CTX_set1_groups_list(ctx, GROUPS);\n}\n', "groups_list(ctx", "ML-KEM"),
+    "c_wolf_local": ("a.c", '#include <wolfssl/ssl.h>\nvoid f(WOLFSSL_CTX *ctx) {\n  char groups[] = "X25519MLKEM768:P-256";\n  wolfSSL_CTX_set1_groups_list(ctx, groups);\n}\n', "groups_list(ctx", "ML-KEM"),
+    "java_named": ("A.java", 'import java.security.spec.NamedParameterSpec;\nclass A {\n  static final String CURVE = "X25519";\n  void f() throws Exception {\n    g.initialize(new NamedParameterSpec(CURVE));\n  }\n}\n', "NamedParameterSpec(C", "X25519"),
+    "java_named_local": ("A.java", 'import java.security.spec.NamedParameterSpec;\nclass A {\n  void f() throws Exception {\n    String curve = "Ed448";\n    var s = new NamedParameterSpec(curve);\n    g.initialize(s);\n  }\n}\n', "NamedParameterSpec(c", "Ed448"),
+    "py_curve_const": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ec\n\nCURVE = ec.SECP384R1()\n\ndef f():\n    return ec.generate_private_key(CURVE)\n", "generate_private_key", "EC"),
+    "py_curve_default": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ec\n\ndef f(curve=ec.SECP256R1()):\n    return ec.generate_private_key(curve)\n", "generate_private_key", "EC"),
+    "py_curve_local": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ec\n\ndef f():\n    curve = ec.SECP256K1()\n    return ec.generate_private_key(curve, None)\n", "generate_private_key", "EC"),
 }}
 
 TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
@@ -231,6 +244,15 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "go_text": ("a.go", 'package a\n\nfunc f(s Shop) {\n\ts.rsa.\n\t\tPrint("a")\n}\n', "Print", "RSA"),
     "java_text": ("A.java", 'class A {\n  void f() {\n    label.setText\n        ("RSA");\n  }\n}\n', '("RSA")', "RSA"),
     "c_prototype": ("a.c", "int RSA_generate_key_ex\n    (RSA *rsa, int bits, BIGNUM *e, BN_GENCB *cb);\n", "RSA_generate_key_ex", "RSA"),
+}, 9: {
+    "c_not_given": ("a.c", "#include <openssl/evp.h>\n#define KEY_KIND EVP_PKEY_RSA\nint f(int k) {\n  return k == KEY_KIND;\n}\n", "k == KEY", "RSA"),
+    "c_shadow": ("a.c", "#include <openssl/evp.h>\nvoid g(void) {\n  int kind = EVP_PKEY_X25519;\n  show(kind);\n}\nvoid f(int kind) {\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n", "new_id(", "X25519"),
+    "c_twice": ("a.c", "#include <openssl/evp.h>\nvoid f(int ed) {\n  int kind = EVP_PKEY_X25519;\n  if (ed) kind = other;\n  EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_id(kind, NULL);\n}\n", "new_id(", "X25519"),
+    "c_array_sizes": ("a.c", "#include <openssl/ssl.h>\nvoid f(SSL_CTX *ctx, uint16_t *g) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  log_all(groups);\n  SSL_CTX_set1_group_ids(ctx, g, 2);\n}\n", "set1_group_ids", "ML-KEM"),
+    "c_array_elsewhere": ("a.c", "#include <openssl/ssl.h>\nvoid g(void) {\n  const uint16_t groups[] = { SSL_GROUP_X25519_MLKEM768 };\n  show(groups);\n}\nvoid f(SSL_CTX *ctx, uint16_t *groups) {\n  SSL_CTX_set1_group_ids(ctx, groups, 2);\n}\n", "set1_group_ids", "ML-KEM"),
+    "c_array_of_records": ("a.c", "#include <openssl/ssl.h>\nstatic const struct row rows[] = { { SSL_GROUP_X25519_MLKEM768, 1 } };\nvoid f(SSL_CTX *ctx) {\n  SSL_CTX_set1_group_ids(ctx, rows, 2);\n}\n", "set1_group_ids", "ML-KEM"),
+    "java_shadow": ("A.java", 'import java.security.spec.NamedParameterSpec;\nclass A {\n  static final String CURVE = "X25519";\n  void f(String c) throws Exception {\n    g.initialize(new NamedParameterSpec(c));\n  }\n}\n', "NamedParameterSpec(c", "X25519"),
+    "py_param": ("a.py", "from cryptography.hazmat.primitives.asymmetric import ec\n\nCURVE = ec.SECP384R1()\n\ndef f(data):\n    return data.describe(CURVE)\n", "describe", "EC"),
 }}
 
 

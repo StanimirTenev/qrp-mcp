@@ -49,11 +49,12 @@ OPERATIONS: dict[str, tuple[tuple[str, frozenset[str]], ...]] = {
         wolfSSL_UseKeyShare wolfSSL_UseSupportedCurve wolfSSL_CTX_UseSupportedCurve wolfSSL_CTX_set_groups wolfSSL_set_groups
         wolfSSL_CTX_set1_groups wolfSSL_set1_groups wolfSSL_CTX_set1_groups_list wolfSSL_set1_groups_list
         wolfSSL_CTX_set1_curves_list wolfSSL_set1_curves_list wolfSSL_CTX_set1_sigalgs_list wolfSSL_set1_sigalgs_list
+        SSL_CTX_set1_group_ids SSL_set1_group_ids
         psa_set_key_algorithm psa_set_key_type psa_sign_message psa_verify_message psa_sign_hash psa_verify_hash
         psa_asymmetric_encrypt psa_asymmetric_decrypt psa_raw_key_agreement psa_key_derivation_key_agreement
         psa_hash_compute psa_hash_compare psa_hash_setup
         """.split())),),
-    "java": (("", frozenset(("getInstance",))),),
+    "java": (("", frozenset(("getInstance", "NamedParameterSpec"))),),
     ".py": (("jwt", frozenset(("encode", "decode"))), ("jws", frozenset(("sign", "verify"))), ("hashlib", frozenset(("new", "pbkdf2_hmac"))),
             ("hmac", frozenset(("new", "digest"))), ("oqs", frozenset(("KeyEncapsulation", "Signature")))),
     ".rb": (("JWT", frozenset(("encode", "decode"))), ("Digest", frozenset(("new",))), ("Cipher", frozenset(("new",))),
@@ -66,6 +67,9 @@ OPERATIONS: dict[str, tuple[tuple[str, frozenset[str]], ...]] = {
 }
 # A plain owner's name that means the library only where the file names it.
 _NEEDS = {".rs": "jsonwebtoken"}
+# The operations that take a list of groups, and so all that an array of them holds.
+_TAKES_LIST = frozenset("""SSL_CTX_set1_groups SSL_set1_groups SSL_CTX_set1_group_ids SSL_set1_group_ids SSL_CTX_set1_curves SSL_set1_curves
+wolfSSL_CTX_set_groups wolfSSL_set_groups wolfSSL_CTX_set1_groups wolfSSL_set1_groups""".split())
 # java-jwt (com.auth0.jwt.algorithms.Algorithm): the static methods that make the signer and verifier.
 _JAVA_JWT = {"RSA256": "RSA", "RSA384": "RSA", "RSA512": "RSA", "ECDSA256": "ECDSA", "ECDSA384": "ECDSA", "ECDSA512": "ECDSA"}
 # A constant with such a word is a number about the algorithm, not its name.
@@ -175,6 +179,27 @@ def _defined(f: _File, line: int, family: str) -> tuple[str, str] | None:
         if words and owner and f.opener(opener) < 0 and f.bare[first + words[0][2]:end].lstrip(" \t")[:1] == "=":
             return "field", owner + "." + words[0][0]
     return None
+
+
+def _array(f: _File, line: int) -> tuple[str, int] | None:
+    """The C array of plain values this line declares or is a part of, and the line that names it:
+    `const uint16_t groups[] = { SSL_GROUP_X25519 };`."""
+    if f.ext not in _C:
+        return None
+    start, end = f.span(line)
+    first = start + len(f.bare[start:end]) - len(f.bare[start:end].lstrip(" \t"))
+    given = f.declares(line)
+    if given:
+        opener = given[2] + len(f.bare[given[2]:end]) - len(f.bare[given[2]:end].lstrip(" \t"))
+    else:
+        opener = f.opener(first)
+        equals = _before(f, opener) if opener >= 0 else -1
+        given = f.declares(f.line_of(equals)) if equals >= 0 and f.bare[equals] == "=" else None
+        if given is None or given[2] != equals + 1:
+            return None
+    if f.bare[opener:opener + 1] != "{" or "{" in f.bare[opener + 1:f.closer(opener)] or "=" in f.bare[opener + 1:f.closer(opener)]:
+        return None
+    return given[0], f.line_of(given[1])
 
 
 def _scope(f: _File, line: int) -> tuple[int, int]:
@@ -303,6 +328,8 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
                     add(row, f, row["path"], at, f"the entry {entry[1]} of the enum {entry[0]}")
             continue
         said = _defined(f, line, row["algorithm"])
+        if said is None and (array := _array(f, line)):
+            said, line = ("array", array[0]), array[1]              # known where it is declared, not inside itself
         if said is None:
             continue
         if (row["path"], *said) not in once:
@@ -314,7 +341,8 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
         if kind in ("macro", "constant") and name != name.lower() and (kind == "macro" or after < 0 or ext in (".java", ".rb")):
             defined.setdefault((_language(ext), name), []).append((row, kind))
         for start, _ in _places(f, name):
-            if f.line_of(start) != line and after < start < before and _operation(f, start, _language(ext)) >= 0:
+            opener = _operation(f, start, _language(ext)) if f.line_of(start) != line and after < start < before else -1
+            if opener >= 0 and (kind != "array" or _callee(f, opener)[1] in _TAKES_LIST):
                 add(row, f, row["path"], start, f"the {kind} {name}")
     wanted = {k: v for k, v in defined.items() if len({(r["path"], r["line"]) for r, _ in v}) == 1 and len(k[1]) >= 4}
     if not wanted:
