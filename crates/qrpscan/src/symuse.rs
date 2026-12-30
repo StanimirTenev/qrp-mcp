@@ -843,7 +843,11 @@ fn made_as(code: &str, at: usize) -> String {
 
 /// A digest that is computed here, not one handed on.
 fn computed(h: &Row) -> bool {
-    h.how == "call" && rx(st(&table()["computes"])).is_whole(&h.symbol)
+    h.how == "call" && computes(&h.symbol)
+}
+
+pub fn computes(symbol: &str) -> bool {
+    rx(st(&table()["computes"])).is_whole(symbol)
 }
 
 /// The names of one file. `code` and `said` are the lexed text; `hits` the rows found in it.

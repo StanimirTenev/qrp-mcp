@@ -53,8 +53,10 @@ def test_an_algorithm_seen_is_one_component(tmp_path, name, seen):
 
 def test_a_real_difference_stays_apart(tmp_path):
     by_ref = {c["bom-ref"]: c for c in cases.document(tmp_path, "opcua_and_aes")["components"]}
-    assert {"crypto:aes", "implied:aes-256-cbc", "crypto:hmac", "implied:hmac-sha-256"} <= set(by_ref)
-    assert "implied_by" not in _props(by_ref["crypto:aes"]) and "implied_by" not in _props(by_ref["crypto:hmac"])
+    assert {"crypto:aes-gcm", "implied:aes-256-cbc"} <= set(by_ref)
+    assert "implied_by" not in _props(by_ref["crypto:aes-gcm"])
+    # The code's HMAC is with SHA-256 and has that name now: one component with the policy's.
+    assert "implied:hmac-sha-256" not in by_ref and "implied_by" in _props(by_ref["crypto:hmac-sha-256"])
 
 
 def test_what_is_only_implied_is_marked_and_what_no_policy_names_is_not(tmp_path):

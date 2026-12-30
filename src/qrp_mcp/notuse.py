@@ -28,7 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
-from . import pathname
+from . import pathname, symuse
 from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
                        _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
@@ -2243,9 +2243,11 @@ def label_symmetric(section: dict[str, Any], files_read: list[str], lines_of: Ca
 
 def settle_by_symmetric(result: dict[str, Any]) -> None:
     """`hasher = hashlib.md5()`: the core reads a name given to a variable and does not settle it; the hash section has
-    resolved the call to its library. The call decides, for the row of the same line and algorithm."""
+    resolved the call to its library. A call that computes decides, for the row of the same line and algorithm;
+    `return EVP_md5()` hands on a method and stays as it was."""
+    computes = re.compile(symuse.table()["computes"])
     computed = {(r["path"], r["line"], name): r["use_reason"] for r in result["symmetric"]["places"]
-                if r["use"] == "use" and r["how"] == "call"
+                if r["use"] == "use" and r["how"] == "call" and computes.fullmatch(r["symbol"])
                 for name in (r["algorithm"], *(("AES-ECB",) if r.get("mode") == "ecb" else ()))}
     counts = result["use_counts"]
     for row in result["evidence"].get("source_code") or ():

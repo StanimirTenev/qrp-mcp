@@ -35,6 +35,20 @@ def test_a_name_alone_stays_as_it_was(tmp_path):
     assert "use" not in _core(_scan(tmp_path, NAME))
 
 
+def test_a_method_that_is_handed_on_is_not_settled(tmp_path):
+    (tmp_path / "b.c").write_text("const EVP_MD *pick(void) { return EVP_md5(); }\n", encoding="utf-8")
+    assert _core(scan_directory(tmp_path, symmetric=True)) == {"not_established"}
+
+
+@pytest.mark.parametrize("line", [
+    "from pqcrypto.kem import ml_kem_768\nk = ml_kem_768.generate_keypair()\n",
+    "from jwcrypto import jwk\nk = jwk.JWK.generate(kty='RSA', size=2048)\n"])
+def test_a_library_the_manifest_rules_know_is_known_here(tmp_path, line):
+    (tmp_path / "k.py").write_text(line, encoding="utf-8")
+    rows = scan_directory(tmp_path)["evidence"]["source_code"]
+    assert rows and any(r["line"] == 2 for r in rows) and all(r["use"] == "use" for r in rows if r["line"] == 2), rows
+
+
 @pytest.mark.parametrize("use", ["use", "mention", "not_established"])
 def test_the_cbom_follows_the_label_of_a_hash_row(tmp_path, use):
     result = _scan(tmp_path, "import hashlib\nh = hashlib.sha256(b'x').digest()\nk = hashlib.sha256(b'y').digest()\n")

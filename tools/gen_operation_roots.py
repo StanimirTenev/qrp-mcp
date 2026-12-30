@@ -4,7 +4,7 @@ No name is typed in here."""
 import sys,re,json
 from pathlib import Path
 R=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]; sys.path.insert(0,str(R/'src'))
-from qrp_mcp import operations,symuse,libcalls,components
+from qrp_mcp import assets, operations,symuse,libcalls,components
 from qrp_mcp.notuse import _Places,_SPELLED
 ext=lambda s:'.'+(s.get('file') or '').rsplit('.',1)[-1].lower()
 SN=[s for d in operations.catalogue() for e in d['ecosystems'] for s in e['spellings'] if s.get('snippet') and s.get('source')!='none']
@@ -63,6 +63,9 @@ for k in T['Python']['rules']: py|={a.split('.')[0] for a in alternatives(k) if 
 for k in T['JS']['rules']: js|={re.split(r'(?<=\w)\.(?!js\b)|/\[|\(|\{',a.replace('(.js)?',''))[0].rstrip('/') for a in alternatives(k)}
 more=json.loads((R/'tools/operation_libraries.json').read_text(encoding='utf-8')); add=lambda k:{e['name'] for e in more[k]}
 go|=add('go'); rs|=add('rust')
+# The packages whose name in a manifest already says cryptography (assets.DEPENDENCY_FAMILIES); web3 does much else.
+deps=assets.DEPENDENCY_FAMILIES
+py|={assets._py_module(p) for p in deps['pypi']}; js|=set(deps['npm'])-{'web3'}; go|=set(deps['go'])-{'golang.org/x/crypto'}; rs|={p.replace('-','_') for p in deps['cargo']}
 java={x for x in java if not x.startswith('java.util')}
 generic={'System','java.math','java.util','java.io','java.nio.charset','java.nio.file'}
 module=re.search(r'\((RSA\|[^)]*)\)',components._MODULE_API.pattern).group(1).split('|')

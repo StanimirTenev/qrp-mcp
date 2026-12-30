@@ -2908,11 +2908,11 @@ pub fn label_symmetric(section: &mut Value, files_read: &[String], files_skipped
     section["places"] = rows["symmetric"].take();
 }
 
-/// `settle_by_symmetric`: the hash section has resolved the call to its library, so the call decides for the core's row
-/// of the same line and algorithm that is not settled.
+/// `settle_by_symmetric`: the hash section has resolved the call to its library, so a call that computes decides for the
+/// core's row of the same line and algorithm that is not settled.
 pub fn settle_by_symmetric(doc: &mut Value) {
     let mut computed: HashMap<(String, i64, String), Value> = HashMap::new();
-    for r in doc["symmetric"]["places"].as_array().into_iter().flatten().filter(|r| r["use"] == "use" && r["how"] == "call") {
+    for r in doc["symmetric"]["places"].as_array().into_iter().flatten().filter(|r| r["use"] == "use" && r["how"] == "call" && crate::symuse::computes(r["symbol"].as_str().unwrap_or(""))) {
         let key = |name: &str| (r["path"].as_str().unwrap_or("").to_string(), r["line"].as_i64().unwrap_or(0), name.to_string());
         computed.insert(key(r["algorithm"].as_str().unwrap_or("")), r["use_reason"].clone());
         if r["mode"] == "ecb" {

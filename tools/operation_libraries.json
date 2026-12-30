@@ -27,7 +27,14 @@
   {"name": "libcrux_ml_kem", "why": "generate_key_pair, encapsulate, decapsulate", "source": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/"},
   {"name": "boring", "why": "Rsa::generate, private_decrypt", "source": "https://docs.rs/boring/latest/boring/rsa/struct.Rsa.html"},
   {"name": "rcgen", "why": "KeyPair::generate_for", "source": "https://docs.rs/rcgen/latest/rcgen/struct.KeyPair.html"},
-  {"name": "rsa", "why": "RsaPrivateKey::new, sign, decrypt", "source": "https://docs.rs/rsa/latest/rsa/"}
+  {"name": "rsa", "why": "RsaPrivateKey::new, sign, decrypt", "source": "https://docs.rs/rsa/latest/rsa/"},
+  {"name": "ml_kem", "why": "generate, encapsulate, decapsulate", "source": "https://docs.rs/ml-kem"},
+  {"name": "ml_dsa", "why": "key generation, sign, verify", "source": "https://docs.rs/ml-dsa"},
+  {"name": "fips203", "why": "try_keygen, try_encaps, try_decaps", "source": "https://docs.rs/fips203"},
+  {"name": "fips204", "why": "key generation, sign, verify", "source": "https://docs.rs/fips204"},
+  {"name": "fips205", "why": "key generation, sign, verify", "source": "https://docs.rs/fips205"},
+  {"name": "pqcrypto", "why": "keypair, encapsulate, detached_sign", "source": "https://docs.rs/pqcrypto"},
+  {"name": "oqs", "why": "Kem::keypair, Sig::sign", "source": "https://docs.rs/oqs"}
  ],
  "java": [
   {"name": "org.bitcoinj.crypto", "why": "ECKey.random, sign, verify", "source": "https://bitcoinj.org/javadoc/0.16.2/org/bitcoinj/core/ECKey.html"},
@@ -64,7 +71,10 @@
   {"name": "gnupg", "why": "gen_key, sign, encrypt, decrypt", "source": "https://gnupg.readthedocs.io/en/latest/"},
   {"name": "botan3", "why": "PrivateKey.create, PKSign, PKVerify", "source": "https://botan.randombit.net/handbook/api_ref/python.html"},
   {"name": "oqs", "why": "KeyEncapsulation, Signature", "source": "https://github.com/open-quantum-safe/liboqs-python"},
-  {"name": "libnacl", "why": "crypto_box", "source": "https://libnacl.readthedocs.io/en/latest/topics/raw_public.html"}
+  {"name": "libnacl", "why": "crypto_box", "source": "https://libnacl.readthedocs.io/en/latest/topics/raw_public.html"},
+  {"name": "pqcrypto", "why": "generate_keypair, encapsulate, decapsulate, sign, verify of each scheme", "source": "https://pypi.org/project/pqcrypto/"},
+  {"name": "kyber_py", "why": "ML_KEM_768.keygen, encaps, decaps", "source": "https://pypi.org/project/kyber-py/"},
+  {"name": "dilithium_py", "why": "ML_DSA_65.keygen, sign, verify", "source": "https://pypi.org/project/dilithium-py/"}
  ],
  "js": [
   {"name": "node-forge", "why": "pki.rsa.generateKeyPair, md, cipher", "source": "https://github.com/digitalbazaar/forge"},
@@ -76,7 +86,9 @@
   {"name": "libsodium-wrappers", "why": "crypto_secretbox and the other functions of libsodium", "source": "https://github.com/jedisct1/libsodium.js"},
   {"name": "sshpk", "why": "generatePrivateKey, createSign, parsePrivateKey", "source": "https://github.com/TritonDataCenter/node-sshpk"},
   {"name": "@noble/ed25519", "why": "sign, verify", "source": "https://github.com/paulmillr/noble-ed25519"},
-  {"name": "@noble/post-quantum", "why": "ml_kem768.keygen, encapsulate", "source": "https://github.com/paulmillr/noble-post-quantum"}
+  {"name": "@noble/post-quantum", "why": "ml_kem768.keygen, encapsulate", "source": "https://github.com/paulmillr/noble-post-quantum"},
+  {"name": "mlkem", "why": "generateKeyPair, encap, decap", "source": "https://www.npmjs.com/package/mlkem"},
+  {"name": "crystals-kyber", "why": "KeyGen768, Encrypt768, Decrypt768", "source": "https://www.npmjs.com/package/crystals-kyber"}
  ],
  "js_globals": [
   {"name": "crypto", "why": "the Web Cryptography API: crypto.subtle.sign, generateKey, digest", "source": "https://www.w3.org/TR/WebCryptoAPI/"},

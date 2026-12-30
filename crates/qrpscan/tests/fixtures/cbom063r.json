@@ -99,7 +99,8 @@
        ],
        "classicalSecurityLevel": 192,
        "nistQuantumSecurityLevel": 0
-      }
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -125,6 +126,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
        "name": "qrp:use",
@@ -702,18 +707,12 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "ae"
+       "primitive": "ae",
+       "cryptoFunctions": [
+        "encrypt",
+        "decrypt"
+       ]
       }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "b.py",
-        "line": 2,
-        "symbol": "cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305",
-        "additionalContext": "[call][role: encryption, the function called]"
-       }
-      ]
      },
      "properties": [
       {
@@ -742,9 +741,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.py",
+        "line": 2,
+        "symbol": "cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305",
+        "additionalContext": "[call][role: encryption, the function called]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -754,18 +763,14 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 2,
-        "symbol": "hashlib.sha256",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "256",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
      "properties": [
       {
@@ -785,6 +790,10 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -794,9 +803,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 2,
+        "symbol": "hashlib.sha256",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -806,18 +825,14 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 3,
-        "symbol": "hashlib.sha384",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "384",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
      "properties": [
       {
@@ -837,6 +852,10 @@
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -846,9 +865,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 3,
+        "symbol": "hashlib.sha384",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -858,18 +887,13 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "512"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 4,
-        "symbol": "hashlib.sha512",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "512",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 256
+      },
+      "oid": "2.16.840.1.101.3.4.2.3"
      },
      "properties": [
       {
@@ -881,6 +905,10 @@
        "value": "{\"not established\": 1}"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -890,9 +918,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 4,
+        "symbol": "hashlib.sha512",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -903,8 +941,11 @@
       "algorithmProperties": {
        "primitive": "block-cipher",
        "parameterSetIdentifier": "256",
-       "mode": "cbc"
-      }
+       "mode": "cbc",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.1.42"
      },
      "properties": [
       {
@@ -922,6 +963,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -933,8 +978,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "key-agree",
-       "curve": "secp384r1"
-      }
+       "curve": "secp384r1",
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -956,6 +1004,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -966,8 +1018,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "signature"
-      }
+       "primitive": "signature",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.4.3.3"
      },
      "properties": [
       {
@@ -989,6 +1043,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -999,8 +1057,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.28"
      },
      "properties": [
       {
@@ -1018,6 +1078,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -1028,8 +1092,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.29"
      },
      "properties": [
       {
@@ -1047,6 +1113,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -1057,8 +1127,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.9"
      },
      "properties": [
       {
@@ -1076,6 +1148,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -1086,8 +1162,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.10"
      },
      "properties": [
       {
@@ -1105,6 +1183,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -1145,8 +1227,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "pke",
-       "padding": "oaep"
-      }
+       "padding": "oaep",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.7"
      },
      "properties": [
       {
@@ -1168,6 +1252,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -1179,8 +1267,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "signature",
-       "padding": "pkcs1v15"
-      }
+       "padding": "pkcs1v15",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.11"
      },
      "properties": [
       {
@@ -1202,6 +1292,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -1214,7 +1308,8 @@
       "algorithmProperties": {
        "primitive": "hash",
        "parameterSetIdentifier": "160"
-      }
+      },
+      "oid": "1.3.14.3.2.26"
      },
      "properties": [
       {
@@ -1232,6 +1327,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 8017, Appendices A.2 and B.1\", \"not_stated\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3: at most 80 bits for collision resistance, a bound and no number (footnote 74)\"}"
       }
      ]
     },
@@ -1374,9 +1473,41 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
+       "parameterSetIdentifier": "256",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
+     "properties": [
+      {
+       "name": "qrp:proof",
+       "value": "name resolved to a library and using position"
+      },
+      {
+       "name": "qrp:roles",
+       "value": "{\"not established\": 1}"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+      }
+     ],
      "evidence": {
       "occurrences": [
        {
@@ -1386,29 +1517,7 @@
         "additionalContext": "[call][role: not established, the code does not say]"
        }
       ]
-     },
-     "properties": [
-      {
-       "name": "qrp:proof",
-       "value": "name resolved to a library and using position"
-      },
-      {
-       "name": "qrp:roles",
-       "value": "{\"not established\": 1}"
-      },
-      {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
-      },
-      {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      }
-     ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -1418,18 +1527,14 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 3,
-        "symbol": "hashlib.sha384",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "384",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
      "properties": [
       {
@@ -1441,6 +1546,10 @@
        "value": "{\"not established\": 1}"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -1450,9 +1559,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 3,
+        "symbol": "hashlib.sha384",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -1462,18 +1581,13 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "512"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 4,
-        "symbol": "hashlib.sha512",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "512",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 256
+      },
+      "oid": "2.16.840.1.101.3.4.2.3"
      },
      "properties": [
       {
@@ -1493,6 +1607,10 @@
        "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -1502,9 +1620,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 4,
+        "symbol": "hashlib.sha512",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -1514,8 +1642,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "signature",
-       "curve": "secp521r1"
-      }
+       "curve": "secp521r1",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.4.3.4"
      },
      "properties": [
       {
@@ -1537,6 +1668,10 @@
       {
        "name": "qrp:implied_source",
        "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -1548,8 +1683,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "signature",
-       "curve": "Ed448"
-      }
+       "curve": "Ed448",
+       "classicalSecurityLevel": 224,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.101.113"
      },
      "properties": [
       {
@@ -1571,6 +1709,10 @@
       {
        "name": "qrp:implied_source",
        "value": "CharIN, Implementation guide for TLS with ISO 15118 (18.04.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-186 (Curve25519 and Edwards25519: 128; Curve448 and Edwards448: 224)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8410, 3\"}"
       }
      ]
     },
@@ -1629,7 +1771,8 @@
         "keyderive"
        ],
        "nistQuantumSecurityLevel": 0
-      }
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -1659,6 +1802,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
        "name": "qrp:use",
@@ -1982,9 +2129,49 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
+       "parameterSetIdentifier": "256",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
+     "properties": [
+      {
+       "name": "qrp:proof",
+       "value": "name resolved to a library and using position"
+      },
+      {
+       "name": "qrp:roles",
+       "value": "{\"not established\": 1}"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"ELBSecurityPolicy-2016-08\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+      }
+     ],
      "evidence": {
       "occurrences": [
        {
@@ -1994,37 +2181,7 @@
         "additionalContext": "[call][role: not established, the code does not say]"
        }
       ]
-     },
-     "properties": [
-      {
-       "name": "qrp:proof",
-       "value": "name resolved to a library and using position"
-      },
-      {
-       "name": "qrp:roles",
-       "value": "{\"not established\": 1}"
-      },
-      {
-       "name": "qrp:implied_by",
-       "value": "[\"ELBSecurityPolicy-2016-08\"]"
-      },
-      {
-       "name": "qrp:implied_source",
-       "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
-      },
-      {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
-      },
-      {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      }
-     ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -2034,18 +2191,14 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 3,
-        "symbol": "hashlib.sha384",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "384",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
      "properties": [
       {
@@ -2065,6 +2218,10 @@
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2074,9 +2231,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 3,
+        "symbol": "hashlib.sha384",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -2086,18 +2253,13 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "512"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 4,
-        "symbol": "hashlib.sha512",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "512",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 256
+      },
+      "oid": "2.16.840.1.101.3.4.2.3"
      },
      "properties": [
       {
@@ -2109,6 +2271,10 @@
        "value": "{\"not established\": 1}"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -2118,9 +2284,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 4,
+        "symbol": "hashlib.sha512",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -2131,8 +2307,11 @@
       "algorithmProperties": {
        "primitive": "block-cipher",
        "parameterSetIdentifier": "128",
-       "mode": "cbc"
-      }
+       "mode": "cbc",
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 1
+      },
+      "oid": "2.16.840.1.101.3.4.1.2"
      },
      "properties": [
       {
@@ -2150,6 +2329,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -2162,8 +2345,11 @@
       "algorithmProperties": {
        "primitive": "ae",
        "parameterSetIdentifier": "128",
-       "mode": "gcm"
-      }
+       "mode": "gcm",
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 1
+      },
+      "oid": "2.16.840.1.101.3.4.1.6"
      },
      "properties": [
       {
@@ -2181,6 +2367,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -2193,8 +2383,11 @@
       "algorithmProperties": {
        "primitive": "block-cipher",
        "parameterSetIdentifier": "256",
-       "mode": "cbc"
-      }
+       "mode": "cbc",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.1.42"
      },
      "properties": [
       {
@@ -2212,6 +2405,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -2224,8 +2421,11 @@
       "algorithmProperties": {
        "primitive": "ae",
        "parameterSetIdentifier": "256",
-       "mode": "gcm"
-      }
+       "mode": "gcm",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.1.46"
      },
      "properties": [
       {
@@ -2243,6 +2443,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -2253,8 +2457,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 128
+      },
+      "oid": "1.2.840.113549.2.7"
      },
      "properties": [
       {
@@ -2272,6 +2478,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -2282,8 +2492,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.9"
      },
      "properties": [
       {
@@ -2301,6 +2513,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -2311,8 +2527,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.10"
      },
      "properties": [
       {
@@ -2330,6 +2548,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -2341,8 +2563,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "pke",
-       "padding": "pkcs1v15"
-      }
+       "padding": "pkcs1v15",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.1"
      },
      "properties": [
       {
@@ -2364,6 +2588,10 @@
       {
        "name": "qrp:implied_source",
        "value": "AWS, \"Security policies for your Application Load Balancer\" and \"... Network Load Balancer\", Ciphers by policy (describe-ssl-policies, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -2503,7 +2731,8 @@
        ],
        "classicalSecurityLevel": 192,
        "nistQuantumSecurityLevel": 0
-      }
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -2529,6 +2758,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
        "name": "qrp:use",
@@ -2943,7 +3176,7 @@
           "implied:sha-1",
           "implied:p-sha-256",
           "implied:aes-256-cbc",
-          "implied:hmac-sha-256"
+          "crypto:hmac-sha-256"
          ]
         }
        ]
@@ -3101,26 +3334,24 @@
     },
     {
      "type": "cryptographic-asset",
-     "bom-ref": "crypto:aes",
-     "name": "AES",
+     "bom-ref": "crypto:aes-gcm",
+     "name": "AES-GCM",
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "block-cipher",
-       "mode": "gcm"
+       "primitive": "ae",
+       "mode": "gcm",
+       "cryptoFunctions": [
+        "encrypt",
+        "decrypt"
+       ]
       }
      },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 2,
-        "symbol": "cryptography.hazmat.primitives.ciphers.aead.AESGCM",
-        "additionalContext": "[call][role: encryption, the function called][mode: gcm]"
-       }
-      ]
-     },
      "properties": [
+      {
+       "name": "qrp:family",
+       "value": "AES"
+      },
       {
        "name": "qrp:proof",
        "value": "name resolved to a library and using position"
@@ -3139,31 +3370,40 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
-    },
-    {
-     "type": "cryptographic-asset",
-     "bom-ref": "crypto:hmac",
-     "name": "HMAC",
-     "cryptoProperties": {
-      "assetType": "algorithm",
-      "algorithmProperties": {
-       "primitive": "mac"
-      }
-     },
+     ],
      "evidence": {
       "occurrences": [
        {
-        "location": "h.py",
+        "location": "a.py",
         "line": 2,
-        "symbol": "hmac.new",
-        "additionalContext": "[call][role: MAC, the function called][digest: SHA-256]"
+        "symbol": "cryptography.hazmat.primitives.ciphers.aead.AESGCM",
+        "additionalContext": "[call][role: encryption, the function called][mode: gcm]"
        }
       ]
+     }
+    },
+    {
+     "type": "cryptographic-asset",
+     "bom-ref": "crypto:hmac-sha-256",
+     "name": "HMAC-SHA-256",
+     "cryptoProperties": {
+      "assetType": "algorithm",
+      "algorithmProperties": {
+       "primitive": "mac",
+       "cryptoFunctions": [
+        "tag"
+       ],
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.9"
      },
      "properties": [
+      {
+       "name": "qrp:family",
+       "value": "HMAC"
+      },
       {
        "name": "qrp:proof",
        "value": "name resolved to a library and using position"
@@ -3171,6 +3411,18 @@
       {
        "name": "qrp:roles",
        "value": "{\"MAC\": 1}"
+      },
+      {
+       "name": "qrp:implied_by",
+       "value": "[\"OPC UA SecurityPolicy Basic256Sha256\"]"
+      },
+      {
+       "name": "qrp:implied_source",
+       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       },
       {
        "name": "qrp:confidence",
@@ -3182,9 +3434,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "h.py",
+        "line": 2,
+        "symbol": "hmac.new",
+        "additionalContext": "[call][role: MAC, the function called][digest: SHA-256]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -3195,8 +3457,11 @@
       "algorithmProperties": {
        "primitive": "block-cipher",
        "parameterSetIdentifier": "256",
-       "mode": "cbc"
-      }
+       "mode": "cbc",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.1.42"
      },
      "properties": [
       {
@@ -3214,6 +3479,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -3254,8 +3523,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "key-agree",
-       "curve": "secp384r1"
-      }
+       "curve": "secp384r1",
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -3277,6 +3549,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -3287,8 +3563,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "signature"
-      }
+       "primitive": "signature",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.4.3.3"
      },
      "properties": [
       {
@@ -3310,6 +3588,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -3320,8 +3602,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.28"
      },
      "properties": [
       {
@@ -3339,6 +3623,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -3349,8 +3637,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.29"
      },
      "properties": [
       {
@@ -3368,35 +3658,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
-      }
-     ]
-    },
-    {
-     "type": "cryptographic-asset",
-     "bom-ref": "implied:hmac-sha-256",
-     "name": "HMAC-SHA-256",
-     "cryptoProperties": {
-      "assetType": "algorithm",
-      "algorithmProperties": {
-       "primitive": "mac"
-      }
-     },
-     "properties": [
-      {
-       "name": "qrp:basis",
-       "value": "implied_by_protocol"
       },
       {
-       "name": "qrp:seen_in_source",
-       "value": "false"
-      },
-      {
-       "name": "qrp:implied_by",
-       "value": "[\"OPC UA SecurityPolicy Basic256Sha256\"]"
-      },
-      {
-       "name": "qrp:implied_source",
-       "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -3407,8 +3672,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.10"
      },
      "properties": [
       {
@@ -3426,6 +3693,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -3466,8 +3737,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "pke",
-       "padding": "oaep"
-      }
+       "padding": "oaep",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.7"
      },
      "properties": [
       {
@@ -3489,6 +3762,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3500,8 +3777,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "signature",
-       "padding": "pkcs1v15"
-      }
+       "padding": "pkcs1v15",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.11"
      },
      "properties": [
       {
@@ -3523,6 +3802,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3535,7 +3818,8 @@
       "algorithmProperties": {
        "primitive": "hash",
        "parameterSetIdentifier": "160"
-      }
+      },
+      "oid": "1.3.14.3.2.26"
      },
      "properties": [
       {
@@ -3553,6 +3837,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 8017, Appendices A.2 and B.1\", \"not_stated\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3: at most 80 bits for collision resistance, a bound and no number (footnote 74)\"}"
       }
      ]
     },
@@ -3564,8 +3852,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
+       "parameterSetIdentifier": "256",
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
      "properties": [
       {
@@ -3583,6 +3874,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -3594,8 +3889,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
+       "parameterSetIdentifier": "384",
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
      "properties": [
       {
@@ -3613,6 +3911,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -3652,8 +3954,8 @@
       "protocol:opc-ua-securitypolicy-ecc-nistp384-e5885364",
       "protocol:opc-ua-securitypolicy-basic256sha256-199e7352",
       "protocol:opc-ua-securitypolicy-ecc-curve25519-chachapoly-d052eae4",
-      "crypto:aes",
-      "crypto:hmac"
+      "crypto:aes-gcm",
+      "crypto:hmac-sha-256"
      ]
     }
    ]
@@ -3755,7 +4057,8 @@
        ],
        "classicalSecurityLevel": 192,
        "nistQuantumSecurityLevel": 0
-      }
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -3781,6 +4084,10 @@
       {
        "name": "qrp:classical_status_source",
        "value": "meets the 224-bit minimum length of NIST SP 800-131A Rev. 2 (March 2019), Table 2 (ECDSA: len(n) < 224 disallowed for signature generation) and Table 4 (EC DH: len(n) < 224 disallowed); whether the curve is one SP 800-56A or SP 800-186 lists is not checked"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       },
       {
        "name": "qrp:use",
@@ -4360,8 +4667,11 @@
       "algorithmProperties": {
        "primitive": "block-cipher",
        "parameterSetIdentifier": "256",
-       "mode": "cbc"
-      }
+       "mode": "cbc",
+       "classicalSecurityLevel": 256,
+       "nistQuantumSecurityLevel": 5
+      },
+      "oid": "2.16.840.1.101.3.4.1.42"
      },
      "properties": [
       {
@@ -4379,6 +4689,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -4419,8 +4733,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "key-agree",
-       "curve": "secp384r1"
-      }
+       "curve": "secp384r1",
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.3.132.1.12"
      },
      "properties": [
       {
@@ -4442,6 +4759,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -4452,8 +4773,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "signature"
-      }
+       "primitive": "signature",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.10045.4.3.3"
      },
      "properties": [
       {
@@ -4475,6 +4798,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -4485,8 +4812,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.28"
      },
      "properties": [
       {
@@ -4504,6 +4833,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -4514,8 +4847,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "kdf"
-      }
+       "primitive": "kdf",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.1.9.16.3.29"
      },
      "properties": [
       {
@@ -4533,6 +4868,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8619, 2\"}"
       }
      ]
     },
@@ -4543,8 +4882,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.9"
      },
      "properties": [
       {
@@ -4562,6 +4903,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -4572,8 +4917,10 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "mac"
-      }
+       "primitive": "mac",
+       "classicalSecurityLevel": 256
+      },
+      "oid": "1.2.840.113549.2.10"
      },
      "properties": [
       {
@@ -4591,6 +4938,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)\", \"oid\": \"RFC 8018, Appendices A.2 and B\"}"
       }
      ]
     },
@@ -4631,8 +4982,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "pke",
-       "padding": "oaep"
-      }
+       "padding": "oaep",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.7"
      },
      "properties": [
       {
@@ -4654,6 +5007,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -4665,8 +5022,10 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "signature",
-       "padding": "pkcs1v15"
-      }
+       "padding": "pkcs1v15",
+       "nistQuantumSecurityLevel": 0
+      },
+      "oid": "1.2.840.113549.1.1.11"
      },
      "properties": [
       {
@@ -4688,6 +5047,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -4700,7 +5063,8 @@
       "algorithmProperties": {
        "primitive": "hash",
        "parameterSetIdentifier": "160"
-      }
+      },
+      "oid": "1.3.14.3.2.26"
      },
      "properties": [
       {
@@ -4718,6 +5082,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"oid\": \"RFC 8017, Appendices A.2 and B.1\", \"not_stated\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3: at most 80 bits for collision resistance, a bound and no number (footnote 74)\"}"
       }
      ]
     },
@@ -4729,8 +5097,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
+       "parameterSetIdentifier": "256",
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
      "properties": [
       {
@@ -4748,6 +5119,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -4759,8 +5134,11 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
+       "parameterSetIdentifier": "384",
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
      "properties": [
       {
@@ -4778,6 +5156,10 @@
       {
        "name": "qrp:implied_source",
        "value": "OPC Foundation profile database, UACore 1.05, conformance units of the SecurityPolicy (profiles.opcfoundation.org, export/xml/171, read 25.12.2026)"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
       }
      ]
     },
@@ -4835,18 +5217,12 @@
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
-       "primitive": "ae"
+       "primitive": "ae",
+       "cryptoFunctions": [
+        "encrypt",
+        "decrypt"
+       ]
       }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "b.py",
-        "line": 2,
-        "symbol": "cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305",
-        "additionalContext": "[call][role: encryption, the function called]"
-       }
-      ]
      },
      "properties": [
       {
@@ -4867,9 +5243,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "b.py",
+        "line": 2,
+        "symbol": "cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305",
+        "additionalContext": "[call][role: encryption, the function called]"
+       }
+      ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -4879,9 +5265,41 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "256"
-      }
+       "parameterSetIdentifier": "256",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 128,
+       "nistQuantumSecurityLevel": 2
+      },
+      "oid": "2.16.840.1.101.3.4.2.1"
      },
+     "properties": [
+      {
+       "name": "qrp:proof",
+       "value": "name resolved to a library and using position"
+      },
+      {
+       "name": "qrp:roles",
+       "value": "{\"not established\": 1}"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+      }
+     ],
      "evidence": {
       "occurrences": [
        {
@@ -4891,29 +5309,7 @@
         "additionalContext": "[call][role: not established, the code does not say]"
        }
       ]
-     },
-     "properties": [
-      {
-       "name": "qrp:proof",
-       "value": "name resolved to a library and using position"
-      },
-      {
-       "name": "qrp:roles",
-       "value": "{\"not established\": 1}"
-      },
-      {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
-      },
-      {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      }
-     ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -4923,9 +5319,41 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "384"
-      }
+       "parameterSetIdentifier": "384",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 192,
+       "nistQuantumSecurityLevel": 4
+      },
+      "oid": "2.16.840.1.101.3.4.2.2"
      },
+     "properties": [
+      {
+       "name": "qrp:proof",
+       "value": "name resolved to a library and using position"
+      },
+      {
+       "name": "qrp:roles",
+       "value": "{\"not established\": 1}"
+      },
+      {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"nistQuantumSecurityLevel\": \"NIST PQC evaluation criteria, 4.A.5: key search on AES-128, -192, -256 is category 1, 3, 5; collision search on a 256-bit and a 384-bit hash is 2 and 4\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
+       "name": "qrp:confidence",
+       "value": "[\"high\"]"
+      },
+      {
+       "name": "qrp:evidence_kind",
+       "value": "[\"call\"]"
+      },
+      {
+       "name": "qrp:occurrence_evidence",
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
+      }
+     ],
      "evidence": {
       "occurrences": [
        {
@@ -4935,29 +5363,7 @@
         "additionalContext": "[call][role: not established, the code does not say]"
        }
       ]
-     },
-     "properties": [
-      {
-       "name": "qrp:proof",
-       "value": "name resolved to a library and using position"
-      },
-      {
-       "name": "qrp:roles",
-       "value": "{\"not established\": 1}"
-      },
-      {
-       "name": "qrp:confidence",
-       "value": "[\"high\"]"
-      },
-      {
-       "name": "qrp:evidence_kind",
-       "value": "[\"call\"]"
-      },
-      {
-       "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
-      }
-     ]
+     }
     },
     {
      "type": "cryptographic-asset",
@@ -4967,18 +5373,13 @@
       "assetType": "algorithm",
       "algorithmProperties": {
        "primitive": "hash",
-       "parameterSetIdentifier": "512"
-      }
-     },
-     "evidence": {
-      "occurrences": [
-       {
-        "location": "a.py",
-        "line": 4,
-        "symbol": "hashlib.sha512",
-        "additionalContext": "[call][role: not established, the code does not say]"
-       }
-      ]
+       "parameterSetIdentifier": "512",
+       "cryptoFunctions": [
+        "digest"
+       ],
+       "classicalSecurityLevel": 256
+      },
+      "oid": "2.16.840.1.101.3.4.2.3"
      },
      "properties": [
       {
@@ -4990,6 +5391,10 @@
        "value": "{\"not established\": 1}"
       },
       {
+       "name": "qrp:standard",
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)\", \"oid\": \"NIST Computer Security Objects Register, Algorithm Registration (aes 2.16.840.1.101.3.4.1, hashAlgs 2.16.840.1.101.3.4.2)\"}"
+      },
+      {
        "name": "qrp:confidence",
        "value": "[\"high\"]"
       },
@@ -4999,9 +5404,19 @@
       },
       {
        "name": "qrp:occurrence_evidence",
-       "value": "[{\"evidence_kind\": \"call\"}]"
+       "value": "[{\"evidence_kind\": \"call\", \"use\": \"use\", \"use_reason\": \"operation\"}]"
       }
-     ]
+     ],
+     "evidence": {
+      "occurrences": [
+       {
+        "location": "a.py",
+        "line": 4,
+        "symbol": "hashlib.sha512",
+        "additionalContext": "[call][role: not established, the code does not say]"
+       }
+      ]
+     }
     }
    ],
    "dependencies": null,
