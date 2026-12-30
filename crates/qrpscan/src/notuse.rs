@@ -2521,6 +2521,155 @@ fn declared_as_one(p: &Places, name: &str, family: &str) -> bool {
     })
 }
 
+/// The commands that compute a hash, by family (coreutils, BSD md5(1), perl's shasum, certutil, Get-FileHash, openssl-dgst).
+fn hash_tools(family: &str) -> Option<(&'static str, &'static [&'static str])> {
+    Some(match family {
+        "MD5" => ("md5", &["md5sum", "gmd5sum", "md5"]),
+        "SHA1" => ("sha1", &["sha1sum", "gsha1sum", "sha1"]),
+        "MD4" => ("md4", &[]),
+        "MD2" => ("md2", &[]),
+        _ => return None,
+    })
+}
+
+const BEFORE_A_COMMAND: &[&str] = &["!", "&", "-", "-exec", "call", "cmd:", "command", "do", "elif", "else", "env", "exec", "if", "nohup", "run", "run:", "script:", "shell", "sudo", "then", "time", "until", "while", "xargs", "{"];
+const CERTUTIL: &[&str] = &["md2", "md4", "md5", "sha1", "sha256", "sha384", "sha512"];
+
+fn until<'t>(text: &'t str, at: usize, ends: &[char]) -> &'t str {
+    let rest = text.get(at..).unwrap_or("");
+    &rest[..rest.find(ends).unwrap_or(rest.len())]
+}
+
+/// Whether a line of a script runs a command that computes a hash of this family, whatever it does with the result:
+/// `if echo "$sum  $f" | md5sum -c`, `[ "$(openssl dgst -md5 f)" = "$x" ]`, `certutil -hashfile f MD5 | find "%x%"`.
+fn hashes_here(low: &str, family: &str, script: bool) -> bool {
+    let Some((name, tools)) = hash_tools(family) else { return false };
+    if ["#", "::", "rem "].iter().any(|x| low.starts_with(x)) {
+        return false;
+    }
+    let bare = low.trim_start_matches('@');
+    if !["echo ", "write-host \"", "write-host '", "write-output \""].iter().any(|x| bare.starts_with(x)) {
+        for (at, _) in low.match_indices("certutil") {
+            let words: Vec<&str> = until(low, at, &['|', '&', ')']).split_whitespace().map(|w| w.trim_matches(['"', '\'', '^'])).collect();
+            for option in ["-hashfile", "/hashfile"] {
+                if let Some(i) = words.iter().position(|w| *w == option) {
+                    let given = words.iter().skip(i + 2).rfind(|w| is_in(CERTUTIL, w));
+                    if given == Some(&name) || given.is_none() && name == "sha1" {
+                        return true; // SHA1 where none is said
+                    }
+                }
+            }
+        }
+        for (at, _) in low.match_indices("get-filehash") {
+            let words: Vec<&str> = until(low, at, &['|', ';']).split_whitespace().collect();
+            if words.windows(2).any(|w| w[0].len() > 1 && "-algorithm".starts_with(w[0]) && w[1].trim_matches(['"', '\'']).split(')').next().unwrap_or("").trim_matches(['"', '\'']) == name) {
+                return true;
+            }
+        }
+        if let Some(at) = low.find(&format!("cryptography.{name}")) {
+            let rest = &low[at + 13 + name.len()..];
+            let made = ["cryptoserviceprovider", "managed", "cng"].iter().any(|x| rest.starts_with(x));
+            if rest.starts_with("]::create(") || rest.starts_with("]::hashdata(") || made && (low[..at].contains("new-object ") || rest.contains("]::new(")) {
+                return true;
+            }
+        }
+    }
+    runs_a_hash(low, name, tools, script)
+}
+
+/// The shell's grammar, as far as a command's first word needs it: quotes, `$(...)`, backticks, `|`, `&&`, `;`.
+fn runs_a_hash(low: &str, name: &str, tools: &[&str], script: bool) -> bool {
+    let (b, size) = (low.as_bytes(), low.len());
+    let two = |i: usize| b.get(i..i + 2).unwrap_or(b"");
+    let mut inside: Vec<u8> = vec![];
+    let (mut first, mut passing, mut openssl, mut piped, mut i) = (true, false, false, false, 0);
+    while i < size {
+        let (c, top) = (b[i], inside.last().copied());
+        if two(i) == b"$(" || c == b'`' && top != Some(b'`') {
+            inside.push(if c == b'$' { b')' } else { b'`' });
+            (first, passing, openssl, piped) = (true, false, false, false);
+            i += if c == b'$' { 2 } else { 1 };
+        } else if top == Some(b'"') {
+            if c == b'"' {
+                inside.pop();
+                first = false;
+            }
+            i += if c == b'\\' { 2 } else { 1 };
+        } else if c == b'"' {
+            inside.push(c);
+            i += 1;
+        } else if c == b'\\' {
+            i += 2;
+        } else if c == b'\'' {
+            first = false;
+            i = b[i + 1..].iter().position(|x| *x == b'\'').map_or(size, |n| i + n + 2);
+        } else if c == b'`' || c == b')' && top == Some(b')') {
+            inside.pop();
+            (first, openssl) = (false, false);
+            i += 1;
+        } else if b";|&()\n".contains(&c) {
+            (first, passing, openssl, piped) = (true, false, false, c == b'|' && two(i) != b"||");
+            i += 1;
+        } else if c == b'<' || c == b'>' {
+            while i < size && b"<>&= \t".contains(&b[i]) {
+                i += 1;
+            }
+            while i < size && !b" \t;|&()<>\"'`\n".contains(&b[i]) {
+                i += 1;
+            }
+        } else if b" \t\r".contains(&c) {
+            i += 1;
+        } else if c == b'#' && (i == 0 || b" \t".contains(&b[i - 1])) {
+            return false;
+        } else {
+            let mut end = i;
+            while end < size && !b" \t\r;|&()<>\"'`\n".contains(&b[end]) && two(end) != b"$(" {
+                end += 1;
+            }
+            let mut word = low.get(i..end).unwrap_or("");
+            i = end.max(i + 1);
+            if openssl && word.trim_start_matches('-') == name {
+                return true;
+            }
+            if !first {
+                continue;
+            }
+            if word.len() > 1 {
+                word = word.trim_start_matches('@');
+            }
+            if word.is_empty() || is_in(BEFORE_A_COMMAND, word) {
+                passing = matches!(word, "sudo" | "env" | "xargs");
+                continue;
+            }
+            if passing && (word.starts_with('-') || word.bytes().all(|x| x.is_ascii_digit())) || word.bytes().skip(1).any(|x| x == b'=') {
+                continue;
+            }
+            (first, passing) = (false, false);
+            word = word.rsplit('/').next().unwrap_or("");
+            let after = low.get(i..).unwrap_or("").trim_start_matches([' ', '\t']);
+            let following = after.bytes().next();
+            if tools.contains(&word) && !matches!(following, Some(b'(' | b'=')) && ![":=", "?=", "+="].iter().any(|x| after.starts_with(x))
+                && !(following == Some(b')') && inside.is_empty())
+                // md5sum() {, md5) in a `case`
+                && (word != name || script && (piped || !matches!(following, None | Some(b';' | b'|' | b'&'))))
+            {
+                return true;
+            }
+            let options: Vec<&str> = until(low, i.min(size), &[';', '|', '&', ')']).split_whitespace().collect();
+            let given = options.iter().position(|o| *o == "-a").map(|n| options.get(n + 1).copied().unwrap_or(""));
+            if word == "openssl" {
+                openssl = true;
+            } else if word == "shasum" && name == "sha1" && given.is_none_or(|g| g == "1")
+                && !options.iter().any(|o| o.strip_prefix("-a").is_some_and(|x| !matches!(x, "" | "1")) || o.starts_with("--algorithm"))
+                || matches!(word, "digest" | "cksum") && given == Some(name)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// A row of a file that is no source code: a setting, a command, a list of files.
 fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Said {
     let low = line.to_lowercase();
@@ -2529,6 +2678,12 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     let kind = row.get("evidence_kind").and_then(Value::as_str);
     let starts = |s: &[&str]| s.iter().any(|x| low.starts_with(x));
     if COMMANDS.iter().any(|c| commanded(low, &c.to_ascii_lowercase())) && !starts(&["echo ", "#", "description", "help", "message("]) {
+        return ("use", "command");
+    }
+    if (is_in(SCRIPT, ext) || matches!(ext, ".yml" | ".yaml" | ".mk" | ".am" | ".ac" | ".m4") || !name.contains('.')
+        || ["makefile", "gnumakefile", "configure", "dockerfile", "containerfile"].iter().any(|s| name.starts_with(s)))
+        && hashes_here(low, row.get("algorithm").and_then(Value::as_str).unwrap_or(""), is_in(SCRIPT, ext))
+    {
         return ("use", "command");
     }
     if starts(&["ssh-", "ecdsa-sha2-", "sk-ssh-"]) && low.contains(" aaaa") || row.get("excerpt").and_then(Value::as_str).is_some_and(|e| e.starts_with("OpenPGP ")) {

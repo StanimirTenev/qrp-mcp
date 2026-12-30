@@ -333,7 +333,46 @@ MENTIONS = {
         ("const rsaMaker =", N),
         ("  { run() { return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }) } }", U)], "RSA"),
 }
-CASES = {**DEFINITIONS, **MENTIONS}
+SCRIPTS = {
+    "sh_md5": ("a.sh", [
+        ("if ! echo \"$x  $f\" | md5sum -c >/dev/null 2>&1; then exit 1; fi", U),
+        ("echo \"$x  $f\" | md5sum -c -", U),
+        ("sum=$(md5sum \"$f\")", U),
+        ("[ \"$(openssl dgst -md5 \"$f\")\" == \"$want\" ] && ok", U),
+        ("if [ $(md5sum a | awk '{print $1}') -eq 3 ]; then", U),
+        ("find . -type f | xargs -n 1 md5sum > list", U),
+        ("if [ \"$alg\" = \"md5\" ]; then", M),
+        ("command -v md5sum >/dev/null", N),
+        ("if ! command -v md5sum; then", N),
+        ("which md5sum", N),
+        ("MD5SUM=md5sum", N),
+        ("md5sum() { cat; }", N)], "MD5"),
+    "sh_sha1": ("a.sh", [
+        ("if echo \"$x  $f\" | sha1sum -c; then", U),
+        ("sha1sum=$(cat f.sha1)", N),
+        ("which sha1sum", N)], "SHA1"),
+    "cmd_md5": ("a.cmd", [
+        ("certutil -hashfile \"%f%\" MD5 | find \"%want%\"", U),
+        ("if \"%alg%\" == \"MD5\" goto x", M),
+        ("for /f %%i in ('certutil -hashfile a.jar MD5 ^| findstr /v hash') do if \"%%i\" == \"%want%\" goto ok", U)], "MD5"),
+    "powershell_md5": ("a.ps1", [
+        ("$a = [System.Security.Cryptography.MD5]::Create()", U),
+        ("if ($alg -eq \"MD5\") { x }", M),
+        ("if ((certutil -hashfile $f MD5) -eq $x) { }", U)], "MD5"),
+    "makefile_md5": ("Makefile", [
+        ("check:", ANY),
+        ("\tmd5sum -c list.md5", U),
+        ("\tif [ \"$$(openssl dgst -md5 a)\" = \"$(W)\" ]; then echo ok; fi", U),
+        ("\tif command -v md5sum; then x; fi", M),
+        ("MD5SUM = md5sum", M),
+        ("MD5 := $(shell md5sum a)", U)], "MD5"),
+    "ci_md5": (".github/workflows/a.yml", [
+        ("jobs:", ANY), ("  a:", ANY), ("    steps:", ANY),
+        ("    - run: |", ANY),
+        ("        md5sum -c a", U),
+        ("    - run: certutil -hashfile a MD5", U)], "MD5"),
+}
+CASES = {**DEFINITIONS, **MENTIONS, **SCRIPTS}
 
 
 def write(root: Path, cases: dict = CASES) -> None:

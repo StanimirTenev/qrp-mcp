@@ -1984,11 +1984,136 @@ def _called(p: _Places, name: str) -> bool:
     return False
 
 
+# The commands that compute a hash, by family (coreutils, BSD md5(1), perl's shasum, certutil, Get-FileHash, openssl-dgst).
+_HASH_TOOLS = {"MD5": ("md5sum", "gmd5sum", "md5"), "SHA1": ("sha1sum", "gsha1sum", "sha1"), "MD4": (), "MD2": ()}
+_BEFORE_A_COMMAND = frozenset("if then do else elif while until time exec command sudo env xargs nohup run shell call ! - { & -exec run: script: cmd:".split())
+_WITH_OPTIONS = frozenset({"sudo", "env", "xargs"})
+_CERTUTIL = ("md2", "md4", "md5", "sha1", "sha256", "sha384", "sha512")
+
+
+def _hashes_here(low: str, family: str, script: bool) -> bool:
+    """Whether a line of a script runs a command that computes a hash of this family, whatever it does with the result:
+    `if echo "$sum  $f" | md5sum -c`, `[ "$(openssl dgst -md5 f)" = "$x" ]`, `certutil -hashfile f MD5 | find "%x%"`."""
+    if family not in _HASH_TOOLS or low.startswith(("#", "::", "rem ")):
+        return False
+    name = family.lower()
+    if not low.lstrip("@").startswith(("echo ", "write-host \"", "write-host '", "write-output \"")):
+        at = low.find("certutil")
+        while at >= 0:
+            words = [w.strip("\"'^") for w in _until(low, at, "|&)").split()]
+            for option in ("-hashfile", "/hashfile"):
+                if option in words:
+                    given = [w for w in words[words.index(option) + 2:] if w in _CERTUTIL]
+                    if given[-1:] == [name] or not given and name == "sha1":        # SHA1 where none is said
+                        return True
+            at = low.find("certutil", at + 1)
+        at = low.find("get-filehash")
+        while at >= 0:
+            words = _until(low, at, "|;").split()
+            for i, w in enumerate(words[:-1]):
+                if len(w) > 1 and "-algorithm".startswith(w) and words[i + 1].strip("\"'").split(")")[0].strip("\"'") == name:
+                    return True
+            at = low.find("get-filehash", at + 1)
+        at = low.find("cryptography." + name)
+        if at >= 0:
+            rest = low[at + 13 + len(name):]
+            made = rest.startswith(("cryptoserviceprovider", "managed", "cng"))
+            if rest.startswith(("]::create(", "]::hashdata(")) or made and ("new-object " in low[:at] or "]::new(" in rest):
+                return True
+    return _runs_a_hash(low, name, _HASH_TOOLS[family], script)
+
+
+def _until(text: str, at: int, ends: str) -> str:
+    end = at
+    while end < len(text) and text[end] not in ends:
+        end += 1
+    return text[at:end]
+
+
+def _runs_a_hash(low: str, name: str, tools: tuple[str, ...], script: bool) -> bool:
+    """The shell's grammar, as far as a command's first word needs it: quotes, `$(...)`, backticks, `|`, `&&`, `;`."""
+    inside: list[str] = []
+    first, passing, openssl, piped, i, size = True, False, False, False, 0, len(low)
+    while i < size:
+        c, two = low[i], low[i:i + 2]
+        if two == "$(" or c == "`" and inside[-1:] != ["`"]:
+            inside.append(")" if c == "$" else "`")
+            first, passing, openssl, piped = True, False, False, False
+            i += 2 if c == "$" else 1
+        elif inside[-1:] == ['"']:
+            if c == '"':
+                inside.pop()
+                first = False
+            i += 2 if c == "\\" else 1
+        elif c == '"':
+            inside.append(c)
+            i += 1
+        elif c == "\\":
+            i += 2
+        elif c == "'":
+            end = low.find("'", i + 1)
+            first, i = False, end + 1 if end >= 0 else size
+        elif c == "`" or c == ")" and inside[-1:] == [")"]:
+            inside.pop()
+            first, openssl = False, False
+            i += 1
+        elif c in ";|&()\n":
+            first, passing, openssl, piped = True, False, False, two[0] == "|" and two != "||"
+            i += 1
+        elif c in "<>":
+            while i < size and low[i] in "<>&= \t":
+                i += 1
+            while i < size and low[i] not in " \t;|&()<>\"'`\n":
+                i += 1
+        elif c in " \t\r":
+            i += 1
+        elif c == "#" and (i == 0 or low[i - 1] in " \t"):
+            return False
+        else:
+            end = i
+            while end < size and low[end] not in " \t\r;|&()<>\"'`\n" and low[end:end + 2] != "$(":
+                end += 1
+            word, i = low[i:end], max(end, i + 1)
+            if openssl and word.lstrip("-") == name:
+                return True
+            if not first:
+                continue
+            word = word.lstrip("@") if len(word) > 1 else word
+            if word in _BEFORE_A_COMMAND or word == "":
+                passing = word in _WITH_OPTIONS
+                continue
+            if passing and (word[0] == "-" or word.isdigit()) or "=" in word[1:]:
+                continue
+            first, passing = False, False
+            word = word.rsplit("/", 1)[-1]
+            after = i
+            while after < size and low[after] in " \t":
+                after += 1
+            following = low[after:after + 1]
+            if word in tools and following not in ("(", "=") and low[after:after + 2] not in (":=", "?=", "+=") \
+                    and not (following == ")" and not inside):          # md5sum() {, md5) in a `case`
+                if word != name or script and (piped or following not in ("", ";", "|", "&")):
+                    return True
+            options = _until(low, i, ";|&)").split()
+            if word == "openssl":
+                openssl = True
+            elif word == "shasum" and name == "sha1" and ("-a" not in options or options[options.index("-a") + 1:][:1] == ["1"]) \
+                    and not any(o[:2] == "-a" and o[2:] not in ("", "1") or o.startswith("--algorithm") for o in options):
+                return True
+            elif word in ("digest", "cksum") and "-a" in options and options[options.index("-a") + 1:][:1] == [name]:
+                return True
+    return False
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
     kind = row.get("evidence_kind")
     if any(c.lower() in low and low[low.index(c.lower()) + len(c):][:1] != "$" for c in _COMMANDS) and not low.startswith(("echo ", "#", "description", "help", "message(")):
+        return "use", "command"
+    if (ext in _SCRIPT or ext in (".yml", ".yaml", ".mk", ".am", ".ac", ".m4") or "." not in name
+            or name.startswith(("makefile", "gnumakefile", "configure", "dockerfile", "containerfile"))) \
+            and _hashes_here(low, str(row.get("algorithm") or ""), ext in _SCRIPT):
         return "use", "command"
     if low.startswith(("ssh-", "ecdsa-sha2-", "sk-ssh-")) and " aaaa" in low or str(row.get("excerpt", "")).startswith("OpenPGP "):
         return "use", "key_material"

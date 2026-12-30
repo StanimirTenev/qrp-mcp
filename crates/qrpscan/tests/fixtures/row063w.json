@@ -808,5 +808,243 @@
     false
    ]
   ]
+ },
+ "sh_md5": {
+  "file": "a.sh",
+  "family": "MD5",
+  "text": "if ! echo \"$x  $f\" | md5sum -c >/dev/null 2>&1; then exit 1; fi\necho \"$x  $f\" | md5sum -c -\nsum=$(md5sum \"$f\")\n[ \"$(openssl dgst -md5 \"$f\")\" == \"$want\" ] && ok\nif [ $(md5sum a | awk '{print $1}') -eq 3 ]; then\nfind . -type f | xargs -n 1 md5sum > list\nif [ \"$alg\" = \"md5\" ]; then\ncommand -v md5sum >/dev/null\nif ! command -v md5sum; then\nwhich md5sum\nMD5SUM=md5sum\nmd5sum() { cat; }\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    4,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    5,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    7,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    8,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    9,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    10,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    11,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    12,
+    "MD5",
+    "not_established",
+    "not_settled",
+    false
+   ]
+  ]
+ },
+ "sh_sha1": {
+  "file": "a.sh",
+  "family": "SHA1",
+  "text": "if echo \"$x  $f\" | sha1sum -c; then\nsha1sum=$(cat f.sha1)\nwhich sha1sum\n",
+  "rows": [
+   [
+    1,
+    "SHA1",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "SHA1",
+    "not_established",
+    "not_settled",
+    false
+   ],
+   [
+    3,
+    "SHA1",
+    "not_established",
+    "not_settled",
+    false
+   ]
+  ]
+ },
+ "cmd_md5": {
+  "file": "a.cmd",
+  "family": "MD5",
+  "text": "certutil -hashfile \"%f%\" MD5 | find \"%want%\"\nif \"%alg%\" == \"MD5\" goto x\nfor /f %%i in ('certutil -hashfile a.jar MD5 ^| findstr /v hash') do if \"%%i\" == \"%want%\" goto ok\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "powershell_md5": {
+  "file": "a.ps1",
+  "family": "MD5",
+  "text": "$a = [System.Security.Cryptography.MD5]::Create()\nif ($alg -eq \"MD5\") { x }\nif ((certutil -hashfile $f MD5) -eq $x) { }\n",
+  "rows": [
+   [
+    1,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    2,
+    "MD5",
+    "mention",
+    "comparison",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "makefile_md5": {
+  "file": "Makefile",
+  "family": "MD5",
+  "text": "check:\n\tmd5sum -c list.md5\n\tif [ \"$$(openssl dgst -md5 a)\" = \"$(W)\" ]; then echo ok; fi\n\tif command -v md5sum; then x; fi\nMD5SUM = md5sum\nMD5 := $(shell md5sum a)\n",
+  "rows": [
+   [
+    2,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    3,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    4,
+    "MD5",
+    "mention",
+    "build",
+    false
+   ],
+   [
+    5,
+    "MD5",
+    "mention",
+    "build",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
+ },
+ "ci_md5": {
+  "file": ".github/workflows/a.yml",
+  "family": "MD5",
+  "text": "jobs:\n  a:\n    steps:\n    - run: |\n        md5sum -c a\n    - run: certutil -hashfile a MD5\n",
+  "rows": [
+   [
+    5,
+    "MD5",
+    "use",
+    "command",
+    false
+   ],
+   [
+    6,
+    "MD5",
+    "use",
+    "command",
+    false
+   ]
+  ]
  }
 }
