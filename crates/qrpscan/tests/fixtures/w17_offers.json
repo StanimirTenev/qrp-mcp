@@ -2510,7 +2510,7 @@
  },
  "role_ecdh_method": {
   "files": {
-   "a.py": "import ngu\n\n\ndef f(his):\n    pair = ngu.secp256k1.keypair()\n    return pair.ecdh_multiply(his)\n"
+   "a.py": "import curves\n\n\ndef f(his):\n    mine = curves.new_pair()\n    return mine.ecdh_agree(his)\n"
   },
   "path": "a.py",
   "line": 6,
@@ -2525,8 +2525,8 @@
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
     "key_establishment": "classical_only",
-    "signature": "classical_only",
-    "roles_differ": false
+    "signature": "none_found",
+    "roles_differ": true
    },
    "readiness_not_established": null,
    "readiness_open": null,
@@ -2538,10 +2538,8 @@
      "pqc_readiness": "classical_only"
     },
     "signature": {
-     "families": [
-      "ECDSA"
-     ],
-     "pqc_readiness": "classical_only"
+     "families": [],
+     "pqc_readiness": "none_found"
     },
     "role_not_determined": []
    },
@@ -2551,7 +2549,7 @@
  },
  "role_ecdh_function": {
   "files": {
-   "a.c": "#include \"ec.h\"\nvoid f(const uint8_t *pub, const uint8_t *priv, uint8_t *out)\n{\n\tps256_ecdh(pub, priv, out);\n}\n"
+   "a.c": "#include \"ec.h\"\nvoid f(const uint8_t *pub, const uint8_t *priv, uint8_t *out)\n{\n\tp384_ecdh(pub, priv, out);\n}\n"
   },
   "path": "a.c",
   "line": 4,

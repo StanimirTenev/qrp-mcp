@@ -6,7 +6,7 @@ that takes it, through the names it is given: the key it stands under, the call 
 field it is kept in, the function that returns it, in the file and in the other files of the language. It arrives
 
 * at an option or a call that an SSH library documents for it (_SSH_KEYS, _SSH_CALLS): ssh2's `algorithms`, x/crypto/ssh's
-  `KeyExchanges`, paramiko's `_preferred_kex`, asyncssh's `kex_algs`, net-ssh's `kex:`, libssh, libssh2, JSch, phpseclib;
+  `KeyExchanges`, paramiko's `_preferred_kex`, asyncssh's `kex_algs`, Ruby's `Net::SSH.start(kex:)`, libssh, libssh2, JSch, phpseclib;
 * at a setter of TLS groups (_TLS_KEYS, _TLS_CALLS): SSL_CTX_set1_groups_list(3), tls_config_set_ecdhecurves(3), crypto/tls
   `CurvePreferences`, node:tls `ecdhCurve`, ssl.SSLContext.set_groups, SSLParameters.setNamedGroups, CURLOPT_SSL_EC_CURVES;
   or inside the definition of such a setter, where a parameter is given the list;
