@@ -113,6 +113,9 @@ fn of_a_library(p: &Places, start: i64, end: i64) -> &'static str {
         let name = segments[segments.len() - 1];
         let said = of_name(name, p.ext());
         if OF_A_LIBRARY.contains(&said) {
+            if said == "method_table" && p.char(p.after(p.close(opener) + 1)) == b'(' {
+                return ""; // `RSA_meth_get_priv_enc(m)(...)` calls what it gets
+            }
             if reason.is_empty() && !p.defines(called.0, called.1, opener) {
                 reason = said;
             }
@@ -256,37 +259,38 @@ fn looked_up(p: &Places, start: usize, end: usize, family: &str) -> bool {
     })
 }
 
-/// A certificate in a test that is a field of a record, or a piece of a longer text: nobody was seen to read it.
+/// A certificate in a test that is a field of a record, or a piece of a longer text, and that no call takes.
 fn kept_in_a_test(p: &Places, start: usize, end: usize) -> Option<Said> {
     let text = &p.f.text;
     let at = text[start..end].find("-----BEGIN ")? + start;
     let first = p.f.string_at(at).map(|s| s.0).or_else(|| text[start..at].rfind(['"', '\'']).map(|q| q + start)).unwrap_or(at);
     let before = &text[first..at];
-    if !before.trim_matches(['"', '\'', '`', '<', '~', '-', '\n', '\r', ' ', '\t']).is_empty() && !before.contains('\n') {
-        return (!handed_on(p, first as i64)).then_some(("not_established", "test_data"));
-    }
     let i = p.before(first as i64);
-    if p.char(i) != b':' && p.cut(i - 1, i + 1) != "=>" || in_an_operation(p, first as i64) {
+    let said = if !before.trim_matches(['"', '\'', '`', '<', '~', '-', '\n', '\r', ' ', '\t']).is_empty() && !before.contains('\n') {
+        "test_data"
+    } else if p.char(i) == b':' || p.cut(i - 1, i + 1) == "=>" {
+        "field"
+    } else {
         return None;
-    }
-    Some(("not_established", "field"))
+    };
+    (!handed_on(p, first as i64)).then_some(("not_established", said))
 }
 
-fn in_an_operation(p: &Places, at: i64) -> bool {
-    around(p, at).iter().any(|name| verb(&[name.as_str()], p.ext()) == "use")
-}
-
-/// `text = "..."` and `verify(text)`: the text stands in an operation, or the name it is given does, in this file.
+/// `text = "..."` and `callback(text)`: the text, or the record it is in, stands in a call, or its name does, in this file.
 fn handed_on(p: &Places, first: i64) -> bool {
-    if in_an_operation(p, first) {
+    if !around(p, first).is_empty() {
         return true;
+    }
+    let (mut first, mut opener) = (first, p.opener(first));
+    while opener >= 0 && (p.char(opener) == b'[' || p.char(opener) == b'{' && p.block(opener) == "literal") {
+        (first, opener) = (opener, p.opener(opener));
     }
     let i = p.before(first);
     let name = if p.char(i) == b'=' { p.word_before(i).to_string() } else { String::new() };
     !name.is_empty()
         && p.f.bare.match_indices(name.as_str()).any(|(at, _)| {
             let at = at as i64;
-            !letter(p.char(at - 1)) && !letter(p.char(at + name.len() as i64)) && in_an_operation(p, at)
+            !letter(p.char(at - 1)) && !letter(p.char(at + name.len() as i64)) && !around(p, at).is_empty()
         })
 }
 
@@ -449,7 +453,7 @@ pub fn declarations(section: &mut Value, root: &Path) {
             if end - start > LONGEST_LINE {
                 continue;
             }
-            let said: Vec<bool> = p.calls(start as i64, end as i64).into_iter().filter(|(name, _)| p.last(*name) == text_of(row, "symbol")).map(|(name, opener)| p.defines(name.0, name.1, opener)).collect();
+            let said: Vec<bool> = p.calls(start as i64, end as i64).into_iter().filter(|(name, _)| p.last(*name) == text_of(row, "symbol")).map(|(name, opener)| p.defines(name.0, name.1, opener) && !p.member(name.0)).collect();
             if !said.is_empty() && said.iter().all(|x| *x) {
                 found.push(*i);
             }

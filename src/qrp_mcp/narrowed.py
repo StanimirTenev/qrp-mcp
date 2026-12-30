@@ -110,6 +110,8 @@ def _of_a_library(p: _Places, start: int, end: int) -> str:
         name = segments[-1]
         said = of_name(name, p.ext)
         if said in _OF_A_LIBRARY:
+            if said == "method_table" and p.char(p.after(p.close(opener) + 1)) == "(":     # `RSA_meth_get_priv_enc(m)(...)` calls what it gets
+                return ""
             if not p.defines(a, b, opener):
                 reason = reason or said
         elif said == "operation" or name != name.upper() and _verb(segments, p.ext) == "use":
@@ -229,7 +231,7 @@ def _looked_up(p: _Places, start: int, end: int, family: str) -> bool:
 
 
 def _kept_in_a_test(p: _Places, start: int, end: int) -> tuple[str, str] | None:
-    """A certificate in a test that is a field of a record, or a piece of a longer text: nobody was seen to read it."""
+    """A certificate in a test that is a field of a record, or a piece of a longer text, and that no call takes."""
     at = p.f.text.find("-----BEGIN ", start, end)
     if at < 0:
         return None
@@ -238,26 +240,28 @@ def _kept_in_a_test(p: _Places, start: int, end: int) -> tuple[str, str] | None:
     if first < 0:
         first = at
     before = p.f.text[first:at]
+    said = ""
     if before.strip("\"'`<~-\n\r \t") and "\n" not in before:
-        return None if _handed_on(p, first) else ("not_established", "test_data")
-    i = p.before(first)
-    if p.char(i) != ":" and p.bare[max(0, i - 1):i + 1] != "=>":
-        return None
-    if any(_verb([name], p.ext) == "use" for name in _around(p, first)):
-        return None
-    return "not_established", "field"
+        said = "test_data"
+    else:
+        i = p.before(first)
+        if p.char(i) == ":" or p.bare[max(0, i - 1):i + 1] == "=>":
+            said = "field"
+    return ("not_established", said) if said and not _handed_on(p, first) else None
 
 
 def _handed_on(p: _Places, first: int) -> bool:
-    """`text = "..."` and `verify(text)`: the text stands in an operation, or the name it is given does, in this file."""
-    if any(_verb([name], p.ext) == "use" for name in _around(p, first)):
+    """`text = "..."` and `callback(text)`: the text, or the record it is in, stands in a call, or its name does, in this file."""
+    if _around(p, first):
         return True
+    opener = p.f.opener(first)
+    while opener >= 0 and (p.bare[opener] == "[" or p.bare[opener] == "{" and p.block(opener) == "literal"):
+        first, opener = opener, p.f.opener(opener)
     i = p.before(first)
     name = p.word_before(i) if p.char(i) == "=" else ""
     at = p.bare.find(name) if name else -1
     while at >= 0:
-        if p.bare[at - 1:at] not in _WORD and p.bare[at + len(name):at + len(name) + 1] not in _WORD \
-                and any(_verb([n], p.ext) == "use" for n in _around(p, at)):
+        if p.bare[at - 1:at] not in _WORD and p.bare[at + len(name):at + len(name) + 1] not in _WORD and _around(p, at):
             return True
         at = p.bare.find(name, at + 1)
     return False
@@ -372,7 +376,8 @@ def declarations(section: dict[str, Any], lines_of: Callable[[str], list[str] | 
         if end - start > _LONGEST_LINE:
             continue
         name = str(row.get("symbol") or "")
-        said = [p.defines(a, b, opener) for a, b, opener in _calls(p, start, end) if p.segments(a, b)[-1] == name]
+        # `member` is for classes, and a body after `struct config *new(void)` can look like one
+        said = [p.defines(a, b, opener) and not p.member(a) for a, b, opener in _calls(p, start, end) if p.segments(a, b)[-1] == name]
         if said and all(said):
             row["use"], row["use_reason"] = "mention", "declaration"
             changed = True

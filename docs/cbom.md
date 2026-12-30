@@ -280,7 +280,7 @@ From 0.63.0 the CBOM keeps what the scan knows of each place (rows 1043, 1030):
   names is read); `text`; `stored` (a key type compared or kept); `unsigned_token` (`alg` of a token that nothing in the file signs);
   `settings_object` (a property that gives back settings); `file_name` (a path in the settings of a linter or a coverage tool). Where a family has no
   other place in the tree, the first five of these reasons are in `qrp:not_established`, so the family is not lost. A certificate that a test
-  writes inside a longer text (`test_data`) or in a field of a record (`field`), with nothing in the file that reads it, is not established either. A hexadecimal
+  writes inside a longer text (`test_data`) or in a field of a record (`field`), with no call in the file that takes it, is not established either. A hexadecimal
   literal (`ed448c02`) is a number: its row stays with the rule `number` and makes no finding.
 - **One line has one answer.** Where a line is an occurrence of a family in one component (`RSA key transport`) and undecided in
   another of the same family (`RSA`), the use stands and the second list leaves it out; `qrp:used_on_the_same_line:count` says how many.

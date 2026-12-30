@@ -37,7 +37,7 @@ def test_what_is_no_use_is_a_mention(got, path):
 
 
 @pytest.mark.parametrize("path", [p for p in cases.files() if p.startswith("open/")])
-def test_a_certificate_nobody_was_seen_to_read_is_open(got, path):
+def test_a_certificate_no_call_takes_is_open(got, path):
     assert got["said"][path] == "not_established", got["rows"][path]
 
 

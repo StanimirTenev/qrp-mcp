@@ -982,7 +982,7 @@ impl<'a> Places<'a> {
         if a < b { &self.f.bare[a..b] } else { "" }
     }
 
-    fn close(&self, opener: i64) -> i64 {
+    pub(crate) fn close(&self, opener: i64) -> i64 {
         self.pair.get(&(opener as usize)).map_or(self.len(), |p| *p as i64)
     }
 
@@ -1006,7 +1006,7 @@ impl<'a> Places<'a> {
         at
     }
 
-    fn after(&self, at: i64) -> i64 {
+    pub(crate) fn after(&self, at: i64) -> i64 {
         let mut at = at;
         while at < self.len() && space(self.char(at)) {
             at += 1;
@@ -1850,7 +1850,7 @@ impl<'a> Places<'a> {
 
     /// Whether the name stands where a class body declares a constructor or a destructor, or is the
     /// class's own outside it: `Key::Key(...)`, `~Key()`.
-    fn member(&self, start: i64) -> bool {
+    pub(crate) fn member(&self, start: i64) -> bool {
         if !(cpp(self.ext()) || matches!(self.ext(), ".java" | ".cs")) {
             return false;
         }

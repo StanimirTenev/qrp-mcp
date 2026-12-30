@@ -86,14 +86,15 @@ LOWERED: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "glob": ("golangci.yml", "issues:\n  exclude-rules:\n    - path: internal/ed25519/.*_test\\.go\n      linters: [gosec]\n", "internal/ed25519", "Ed25519"),
 }}
 
-# A certificate in a text of a test: nobody was seen to read it, so it is open and no use.
+# A certificate in a text of a test that no call takes: it is open, and no use.
 _PEM = (ROOT / "tests/fixtures/row-200/certs/site.crt").read_text(encoding="utf-8").strip()
 _PEM = _PEM[_PEM.index("-----BEGIN"):]
-_REPLY = "$http = Mockery::mock(Client::class);\n$http->shouldReceive('sendRequest')->andReturn(new Response(200, [], $reply));\n"
+_LINE = _PEM.replace("\n", "\\r\\n")
+_RECORD = "<?php\n$input = [\n    'code' => '0',\n    'cert' => \"" + _PEM + "\",\n    'n' => '1',\n];\n"
 OPEN: dict[str, tuple[str, str, str, str]] = {
-    "cert_reply": ("ReplyTest.php", '<?php\n$reply = "code=0&cert=' + _PEM.replace("\n", "\\r\\n") + '&n=1";\n' + _REPLY, "BEGIN", "RSA"),
-    "cert_lines": ("LinesTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\n' + _REPLY, "BEGIN", "RSA"),
-    "cert_field": ("FieldTest.php", "<?php\n$input = [\n    'code' => '0',\n    'cert' => \"" + _PEM + "\",\n    'n' => '1',\n];\n$r = Pay::unipay()->callback($input);\n", "BEGIN", "RSA"),
+    "cert_line": ("LineTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\n$same = $reply === $other;\n', "BEGIN", "RSA"),
+    "cert_lines": ("LinesTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\n$same = $reply === $other;\n', "BEGIN", "RSA"),
+    "cert_field": ("FieldTest.php", _RECORD + "$n = $input['n'];\n", "BEGIN", "RSA"),
 }
 
 # A hexadecimal or other literal is no name: file -> (text, piece of the line, the family that must have no use and no finding).
@@ -138,6 +139,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/openssl_load": ("a.c", c("RSA *rsa = PEM_read_bio_RSAPrivateKey(bio, NULL, NULL, NULL);", "#include <openssl/pem.h>"), "PEM_read", "RSA"),
     "not_established/k1_word": ("a.c", "/* secp256k1_sha256 */\nconst char *name = \"secp256k1\";\n", "const char", "ECDSA"),
 }, 2: {
+    "not_established/through_the_table": ("a.c", c("return (RSA_meth_get_priv_enc(table)(len, from, to, rsa, padding));", "#include <openssl/rsa.h>"), "RSA_meth_get", "RSA"),
     "use/rsa_sign": ("a.c", c("RSA_sign(NID_sha256, hash, 32, sig, &len, rsa);", "#include <openssl/rsa.h>"), "RSA_sign", "RSA"),
     "use/rsa_new_key": ("a.c", c("RSA_generate_key_ex(rsa, 2048, e, NULL);", "#include <openssl/rsa.h>"), "RSA_generate", "RSA"),
     "use/ec_sign": ("a.c", c("sig = ECDSA_do_sign(hash, 32, key);", "#include <openssl/ecdsa.h>"), "ECDSA_do_sign", "ECDSA"),
@@ -148,6 +150,7 @@ TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
     "use/call_buf": ("a.c", c("arc4random_buf(key, sizeof(key));", "#include <stdlib.h>"), "arc4random", "CSPRNG"),
     "use/returned": ("a.c", "#include <stdlib.h>\n\nunsigned pick(void)\n{\n    return arc4random();\n}\n", "return arc4", "CSPRNG"),
     "use/given": ("a.c", c("mix(state, arc4random());", "#include <stdlib.h>"), "arc4random", "CSPRNG"),
+    "use/in_a_struct_maker": ("a.c", "#include <stdlib.h>\n\nstruct config *\nconfig_new(void)\n{\n    unsigned char sid[32];\n\n    arc4random_buf(sid, sizeof(sid));\n    return keep(sid);\n}\n", "arc4random", "CSPRNG"),
     "use/after_line": ("a.c", c("if (ready)\n        arc4random_buf(key, 32);", "#include <stdlib.h>"), "arc4random", "CSPRNG"),
 }, 4: {
     "use/handed": ("a.rb", "require 'openssl'\n\nclass Curve\n  ALGORITHM = \"X25519\"\n\n  def self.make\n    OpenSSL::PKey.generate_key(ALGORITHM)\n  end\nend\n", "ALGORITHM =", "X25519"),
@@ -192,8 +195,10 @@ def library() -> str:
 
 
 TWINS[4].update({
+    "use/cert_reply": ("ReplyTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\n$http->andReturn(new Response(200, [], $reply));\n', "BEGIN", "RSA"),
+    "use/cert_taken": ("FieldTest.php", _RECORD + "$r = Pay::unipay()->callback($input);\n", "BEGIN", "RSA"),
     "use/cert_checked": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM + '&n=1";\nPay::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
-    "use/cert_checked_line": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _PEM.replace("\n", "\\r\\n") + '&n=1";\nPay::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
+    "use/cert_checked_line": ("CheckTest.php", '<?php\n$reply = "code=0&cert=' + _LINE + '&n=1";\nPay::verifySign($reply, $sign);\n', "BEGIN", "RSA"),
     "use/cert_alone": ("KeyTest.php", '<?php\n$pem = "' + _PEM + '";\n$key = openssl_pkey_get_public($pem);\n', "BEGIN", "RSA"),
     "use/cert_file": ("site.crt", _PEM + "\n", "BEGIN", "RSA"),
 })
