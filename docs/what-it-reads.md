@@ -292,7 +292,16 @@ value and a post-quantum family is open beside it, the value stays and `readines
 the family with one place (`{"could_read": "hybrid_partial", "because": [...]}`); it is null otherwise. A mention, a
 classical family or a hash in doubt never sets it. The CBOM has it as `qrp:summary:readiness_open`, the Markdown page in
 its first paragraph. A hash or a cipher in doubt is no doubt
-here, because the question is of public-key and post-quantum algorithms. The counts (`quantum_vulnerable_count` and the
+here, because the question is of public-key and post-quantum algorithms. A list of defaults is a setting: an SSH algorithm
+list or a TLS group list kept in the code is followed, through names, functions and files, to the option or the call that
+takes it (`algorithms.kex` of ssh2, `KeyExchanges`, `SSL_CTX_set1_groups_list`, `CurvePreferences`, `ecdhCurve` and the like), and
+its rows are then uses with the reason `offered`. A list that is compared, printed, refused or expected by a test is not.
+Test code decides the readiness only where the rest of the tree names nothing in use; where it would have changed the value,
+`test_code_set_aside` says what it would have read. A TLS server without a group does not hold back `hybrid_partial` where the
+hybrid is SSH's, or where the open places are parts of a program that hands on a hybrid group list; the question is then in
+`tls_question_open`. A call that takes a key and no algorithm (`openssl_pkey_derive`, `privateDecrypt`, `EVP_PKEY_derive`) settles
+that the tree establishes keys: `by_role.key_establishment` is then `not_established` and never `none_found`, and
+`decided_by_the_key` lists the calls. The counts (`quantum_vulnerable_count` and the
 others) stay counts of the listed `findings`, and the gates count as before ([the gate](gate-and-suppression.md)).
 
 **Which module implements it, where the file says.** Validation belongs to a module, not to an
