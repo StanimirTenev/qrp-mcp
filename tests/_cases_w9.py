@@ -127,6 +127,12 @@ LIBRARIES = {
         "named": ("from nacl.public import PrivateKey, Box\nbox = Box(k, p)", "PrivateKey"), "module": ("import nacl.public\nbox = nacl.public.Box(k, p)", "nacl.public.PrivateKey"),
         "submodule": ("from nacl import public\nbox = public.Box(k, p)", "public.PrivateKey")},
         [("%s.generate()", "X25519"), ("box.encrypt(m)", "X25519"), ("box.decrypt(m)", "X25519"), ("box.shared_key()", "X25519")], "https://pynacl.readthedocs.io/en/latest/public/"),
+    "paramiko": _shapes("paramiko", "py", {
+        "named": ("from paramiko import RSAKey, ECDSAKey, Ed25519Key\nk1 = RSAKey(filename=f)\nk2 = ECDSAKey(filename=f)\nk3 = Ed25519Key(filename=f)", "RSAKey"),
+        "module": ("import paramiko\nk1 = paramiko.RSAKey(filename=f)\nk2 = paramiko.ECDSAKey(filename=f)\nk3 = paramiko.Ed25519Key(filename=f)", "paramiko.RSAKey"),
+        "submodule": ("from paramiko.rsakey import RSAKey as zz\nfrom paramiko.ecdsakey import ECDSAKey as ee\nfrom paramiko.ed25519key import Ed25519Key as dd\nk1 = zz(filename=f)\nk2 = ee(filename=f)\nk3 = dd(filename=f)", "zz")},
+        [("%s.generate(2048)", "RSA"), ("k1.sign_ssh_data(m)", "RSA"), ("k1.verify_ssh_sig(m, s)", "RSA"), ("k2.sign_ssh_data(m)", "ECDSA"),
+         ("k3.sign_ssh_data(m)", "Ed25519")], "https://docs.paramiko.org/en/stable/api/keys.html"),
     "rust rsa": _shapes("rsa", "rs", {
         "named": ("use rsa::{RsaPrivateKey, RsaPublicKey};\nlet key = RsaPrivateKey::from_pkcs8_pem(pem)?;\nlet p = RsaPublicKey::from(&key);", "RsaPrivateKey"),
         "renamed": ("use rsa::RsaPrivateKey as Zz;\nuse rsa::RsaPublicKey as Pp;\nlet key = Zz::from_pkcs8_pem(pem)?;\nlet p = Pp::from(&key);", "Zz"),

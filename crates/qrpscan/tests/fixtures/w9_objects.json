@@ -147,36 +147,39 @@
   "p31/s0.py": "from nacl.public import PrivateKey, Box\nbox = Box(k, p)\n\ndef f(m, k, p, s, h, c):\n    PrivateKey.generate()\n    box.encrypt(m)\n    box.decrypt(m)\n    box.shared_key()\n",
   "p31/s1.py": "import nacl.public\nbox = nacl.public.Box(k, p)\n\ndef f(m, k, p, s, h, c):\n    nacl.public.PrivateKey.generate()\n    box.encrypt(m)\n    box.decrypt(m)\n    box.shared_key()\n",
   "p31/s2.py": "from nacl import public\nbox = public.Box(k, p)\n\ndef f(m, k, p, s, h, c):\n    public.PrivateKey.generate()\n    box.encrypt(m)\n    box.decrypt(m)\n    box.shared_key()\n",
-  "p32/s0.rs": "use rsa::{RsaPrivateKey, RsaPublicKey};\n\nfn f() {\n    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;\n    let p = RsaPublicKey::from(&key);\n    RsaPrivateKey::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
-  "p32/s1.rs": "use rsa::RsaPrivateKey as Zz;\nuse rsa::RsaPublicKey as Pp;\n\nfn f() {\n    let key = Zz::from_pkcs8_pem(pem)?;\n    let p = Pp::from(&key);\n    Zz::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
-  "p32/s2.rs": "\nfn f() {\n    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;\n    let p = rsa::RsaPublicKey::from(&key);\n    rsa::RsaPrivateKey::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
-  "p33/s0.rs": "use ring::signature::Ed25519KeyPair;\n\nfn f() {\n    let kp = Ed25519KeyPair::from_pkcs8(b)?;\n    Ed25519KeyPair::generate_pkcs8(&rng);\n    kp.sign(m);\n}\n",
-  "p33/s1.rs": "use ring::signature;\n\nfn f() {\n    let kp = signature::Ed25519KeyPair::from_pkcs8(b)?;\n    signature::Ed25519KeyPair::generate_pkcs8(&rng);\n    kp.sign(m);\n}\n",
-  "p34/s0.rs": "use ring::signature::{EcdsaKeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};\n\nfn f() {\n    let kp = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, b, &rng)?;\n    kp.sign(&rng, m);\n}\n",
-  "p35/s0.rs": "use ring::signature::RsaKeyPair;\n\nfn f() {\n    let kp = RsaKeyPair::from_pkcs8(b)?;\n    kp.sign(pad, &rng, m, &mut s);\n}\n",
-  "p36/s0.rs": "use ed25519_dalek::SigningKey;\n\nfn f() {\n    let key = SigningKey::from_bytes(&b);\n    SigningKey::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
-  "p36/s1.rs": "use ed25519_dalek::SigningKey as Zz;\n\nfn f() {\n    let key = Zz::from_bytes(&b);\n    Zz::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
-  "p36/s2.rs": "\nfn f() {\n    let key = ed25519_dalek::SigningKey::from_bytes(&b);\n    ed25519_dalek::SigningKey::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
-  "p37/s0.rs": "use ml_kem::{MlKem768, KemCore};\n\nfn f() {\n    let (dk, ek) = MlKem768::generate(&mut rng);\n    ek.encapsulate(&mut rng);\n    dk.decapsulate(&c);\n}\n",
-  "p38/s0.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\trsa.GenerateKey(rand.Reader, 2048)\n\trsa.SignPKCS1v15(r, k, h, d)\n\trsa.VerifyPSS(p, h, d, s, nil)\n\trsa.EncryptOAEP(h, r, p, m, nil)\n\trsa.DecryptPKCS1v15(r, k, c)\n}\n",
-  "p38/s1.go": "package a\n\nimport (\n\tzz \"crypto/rsa\"\n)\n\nfunc f() {\n\tzz.GenerateKey(rand.Reader, 2048)\n\tzz.SignPKCS1v15(r, k, h, d)\n\tzz.VerifyPSS(p, h, d, s, nil)\n\tzz.EncryptOAEP(h, r, p, m, nil)\n\tzz.DecryptPKCS1v15(r, k, c)\n}\n",
-  "p39/s0.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\tkey, _ := rsa.GenerateKey(r, 2048)\n\tkey.Sign(r, d, h)\n\tkey.Decrypt(r, c, nil)\n}\n",
-  "p39/s1.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\tvar key *rsa.PrivateKey\n\tkey.Sign(r, d, h)\n\tkey.Decrypt(r, c, nil)\n}\n",
-  "p40/s0.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tecdsa.GenerateKey(elliptic.P256(), r)\n\tecdsa.Sign(r, k, d)\n\tecdsa.SignASN1(r, k, d)\n\tecdsa.VerifyASN1(p, d, s)\n}\n",
-  "p40/s1.go": "package a\n\nimport (\n\tzz \"crypto/ecdsa\"\n)\n\nfunc f() {\n\tzz.GenerateKey(elliptic.P256(), r)\n\tzz.Sign(r, k, d)\n\tzz.SignASN1(r, k, d)\n\tzz.VerifyASN1(p, d, s)\n}\n",
-  "p41/s0.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tkey, _ := ecdsa.GenerateKey(c, r)\n\tkey.Sign(r, d, h)\n}\n",
-  "p41/s1.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tvar key *ecdsa.PrivateKey\n\tkey.Sign(r, d, h)\n}\n",
-  "p42/s0.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\ted25519.GenerateKey(r)\n\ted25519.NewKeyFromSeed(s)\n\ted25519.Sign(k, m)\n\ted25519.Verify(p, m, s)\n}\n",
-  "p42/s1.go": "package a\n\nimport (\n\tzz \"crypto/ed25519\"\n)\n\nfunc f() {\n\tzz.GenerateKey(r)\n\tzz.NewKeyFromSeed(s)\n\tzz.Sign(k, m)\n\tzz.Verify(p, m, s)\n}\n",
-  "p42/s2.go": "package a\n\nimport (\n\t\"golang.org/x/crypto/ed25519\"\n)\n\nfunc f() {\n\ted25519.GenerateKey(r)\n\ted25519.NewKeyFromSeed(s)\n\ted25519.Sign(k, m)\n\ted25519.Verify(p, m, s)\n}\n",
-  "p43/s0.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\tkey := ed25519.NewKeyFromSeed(s)\n\tkey.Sign(r, m, o)\n}\n",
-  "p43/s1.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\tvar key ed25519.PrivateKey\n\tkey.Sign(r, m, o)\n}\n",
-  "p44/s0.go": "package a\n\nimport (\n\t\"golang.org/x/crypto/curve25519\"\n)\n\nfunc f() {\n\tcurve25519.X25519(k, p)\n\tcurve25519.ScalarMult(&d, &k, &p)\n\tcurve25519.ScalarBaseMult(&d, &k)\n}\n",
-  "p44/s1.go": "package a\n\nimport (\n\tzz \"golang.org/x/crypto/curve25519\"\n)\n\nfunc f() {\n\tzz.X25519(k, p)\n\tzz.ScalarMult(&d, &k, &p)\n\tzz.ScalarBaseMult(&d, &k)\n}\n",
-  "p45/s0.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n)\n\nfunc f() {\n\tc := ecdh.P256()\n\tkey, _ := c.GenerateKey(r)\n\tc.GenerateKey(r)\n\tkey.ECDH(p)\n}\n",
-  "p45/s1.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n)\n\nfunc f() {\n\tc := ecdh.P256()\n\tkey, _ := ecdh.P256().GenerateKey(r)\n\tc.GenerateKey(r)\n\tkey.ECDH(p)\n}\n",
-  "p46/s0.go": "package a\n\nimport (\n\t\"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tx25519.KeyGen(&p, &k)\n\tx25519.Shared(&s, &k, &p)\n}\n",
-  "p46/s1.go": "package a\n\nimport (\n\tzz \"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tzz.KeyGen(&p, &k)\n\tzz.Shared(&s, &k, &p)\n}\n",
+  "p32/s0.py": "from paramiko import RSAKey, ECDSAKey, Ed25519Key\nk1 = RSAKey(filename=f)\nk2 = ECDSAKey(filename=f)\nk3 = Ed25519Key(filename=f)\n\ndef f(m, k, p, s, h, c):\n    RSAKey.generate(2048)\n    k1.sign_ssh_data(m)\n    k1.verify_ssh_sig(m, s)\n    k2.sign_ssh_data(m)\n    k3.sign_ssh_data(m)\n",
+  "p32/s1.py": "import paramiko\nk1 = paramiko.RSAKey(filename=f)\nk2 = paramiko.ECDSAKey(filename=f)\nk3 = paramiko.Ed25519Key(filename=f)\n\ndef f(m, k, p, s, h, c):\n    paramiko.RSAKey.generate(2048)\n    k1.sign_ssh_data(m)\n    k1.verify_ssh_sig(m, s)\n    k2.sign_ssh_data(m)\n    k3.sign_ssh_data(m)\n",
+  "p32/s2.py": "from paramiko.rsakey import RSAKey as zz\nfrom paramiko.ecdsakey import ECDSAKey as ee\nfrom paramiko.ed25519key import Ed25519Key as dd\nk1 = zz(filename=f)\nk2 = ee(filename=f)\nk3 = dd(filename=f)\n\ndef f(m, k, p, s, h, c):\n    zz.generate(2048)\n    k1.sign_ssh_data(m)\n    k1.verify_ssh_sig(m, s)\n    k2.sign_ssh_data(m)\n    k3.sign_ssh_data(m)\n",
+  "p33/s0.rs": "use rsa::{RsaPrivateKey, RsaPublicKey};\n\nfn f() {\n    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;\n    let p = RsaPublicKey::from(&key);\n    RsaPrivateKey::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
+  "p33/s1.rs": "use rsa::RsaPrivateKey as Zz;\nuse rsa::RsaPublicKey as Pp;\n\nfn f() {\n    let key = Zz::from_pkcs8_pem(pem)?;\n    let p = Pp::from(&key);\n    Zz::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
+  "p33/s2.rs": "\nfn f() {\n    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;\n    let p = rsa::RsaPublicKey::from(&key);\n    rsa::RsaPrivateKey::new(&mut rng, 2048);\n    key.sign(pad, &h);\n    key.decrypt(pad, &c);\n    p.encrypt(&mut rng, pad, &m);\n    p.verify(pad, &h, &s);\n}\n",
+  "p34/s0.rs": "use ring::signature::Ed25519KeyPair;\n\nfn f() {\n    let kp = Ed25519KeyPair::from_pkcs8(b)?;\n    Ed25519KeyPair::generate_pkcs8(&rng);\n    kp.sign(m);\n}\n",
+  "p34/s1.rs": "use ring::signature;\n\nfn f() {\n    let kp = signature::Ed25519KeyPair::from_pkcs8(b)?;\n    signature::Ed25519KeyPair::generate_pkcs8(&rng);\n    kp.sign(m);\n}\n",
+  "p35/s0.rs": "use ring::signature::{EcdsaKeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};\n\nfn f() {\n    let kp = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, b, &rng)?;\n    kp.sign(&rng, m);\n}\n",
+  "p36/s0.rs": "use ring::signature::RsaKeyPair;\n\nfn f() {\n    let kp = RsaKeyPair::from_pkcs8(b)?;\n    kp.sign(pad, &rng, m, &mut s);\n}\n",
+  "p37/s0.rs": "use ed25519_dalek::SigningKey;\n\nfn f() {\n    let key = SigningKey::from_bytes(&b);\n    SigningKey::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
+  "p37/s1.rs": "use ed25519_dalek::SigningKey as Zz;\n\nfn f() {\n    let key = Zz::from_bytes(&b);\n    Zz::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
+  "p37/s2.rs": "\nfn f() {\n    let key = ed25519_dalek::SigningKey::from_bytes(&b);\n    ed25519_dalek::SigningKey::generate(&mut rng);\n    key.sign(m);\n    key.verifying_key().verify(m, &s);\n}\n",
+  "p38/s0.rs": "use ml_kem::{MlKem768, KemCore};\n\nfn f() {\n    let (dk, ek) = MlKem768::generate(&mut rng);\n    ek.encapsulate(&mut rng);\n    dk.decapsulate(&c);\n}\n",
+  "p39/s0.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\trsa.GenerateKey(rand.Reader, 2048)\n\trsa.SignPKCS1v15(r, k, h, d)\n\trsa.VerifyPSS(p, h, d, s, nil)\n\trsa.EncryptOAEP(h, r, p, m, nil)\n\trsa.DecryptPKCS1v15(r, k, c)\n}\n",
+  "p39/s1.go": "package a\n\nimport (\n\tzz \"crypto/rsa\"\n)\n\nfunc f() {\n\tzz.GenerateKey(rand.Reader, 2048)\n\tzz.SignPKCS1v15(r, k, h, d)\n\tzz.VerifyPSS(p, h, d, s, nil)\n\tzz.EncryptOAEP(h, r, p, m, nil)\n\tzz.DecryptPKCS1v15(r, k, c)\n}\n",
+  "p40/s0.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\tkey, _ := rsa.GenerateKey(r, 2048)\n\tkey.Sign(r, d, h)\n\tkey.Decrypt(r, c, nil)\n}\n",
+  "p40/s1.go": "package a\n\nimport (\n\t\"crypto/rsa\"\n)\n\nfunc f() {\n\tvar key *rsa.PrivateKey\n\tkey.Sign(r, d, h)\n\tkey.Decrypt(r, c, nil)\n}\n",
+  "p41/s0.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tecdsa.GenerateKey(elliptic.P256(), r)\n\tecdsa.Sign(r, k, d)\n\tecdsa.SignASN1(r, k, d)\n\tecdsa.VerifyASN1(p, d, s)\n}\n",
+  "p41/s1.go": "package a\n\nimport (\n\tzz \"crypto/ecdsa\"\n)\n\nfunc f() {\n\tzz.GenerateKey(elliptic.P256(), r)\n\tzz.Sign(r, k, d)\n\tzz.SignASN1(r, k, d)\n\tzz.VerifyASN1(p, d, s)\n}\n",
+  "p42/s0.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tkey, _ := ecdsa.GenerateKey(c, r)\n\tkey.Sign(r, d, h)\n}\n",
+  "p42/s1.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n)\n\nfunc f() {\n\tvar key *ecdsa.PrivateKey\n\tkey.Sign(r, d, h)\n}\n",
+  "p43/s0.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\ted25519.GenerateKey(r)\n\ted25519.NewKeyFromSeed(s)\n\ted25519.Sign(k, m)\n\ted25519.Verify(p, m, s)\n}\n",
+  "p43/s1.go": "package a\n\nimport (\n\tzz \"crypto/ed25519\"\n)\n\nfunc f() {\n\tzz.GenerateKey(r)\n\tzz.NewKeyFromSeed(s)\n\tzz.Sign(k, m)\n\tzz.Verify(p, m, s)\n}\n",
+  "p43/s2.go": "package a\n\nimport (\n\t\"golang.org/x/crypto/ed25519\"\n)\n\nfunc f() {\n\ted25519.GenerateKey(r)\n\ted25519.NewKeyFromSeed(s)\n\ted25519.Sign(k, m)\n\ted25519.Verify(p, m, s)\n}\n",
+  "p44/s0.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\tkey := ed25519.NewKeyFromSeed(s)\n\tkey.Sign(r, m, o)\n}\n",
+  "p44/s1.go": "package a\n\nimport (\n\t\"crypto/ed25519\"\n)\n\nfunc f() {\n\tvar key ed25519.PrivateKey\n\tkey.Sign(r, m, o)\n}\n",
+  "p45/s0.go": "package a\n\nimport (\n\t\"golang.org/x/crypto/curve25519\"\n)\n\nfunc f() {\n\tcurve25519.X25519(k, p)\n\tcurve25519.ScalarMult(&d, &k, &p)\n\tcurve25519.ScalarBaseMult(&d, &k)\n}\n",
+  "p45/s1.go": "package a\n\nimport (\n\tzz \"golang.org/x/crypto/curve25519\"\n)\n\nfunc f() {\n\tzz.X25519(k, p)\n\tzz.ScalarMult(&d, &k, &p)\n\tzz.ScalarBaseMult(&d, &k)\n}\n",
+  "p46/s0.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n)\n\nfunc f() {\n\tc := ecdh.P256()\n\tkey, _ := c.GenerateKey(r)\n\tc.GenerateKey(r)\n\tkey.ECDH(p)\n}\n",
+  "p46/s1.go": "package a\n\nimport (\n\t\"crypto/ecdh\"\n)\n\nfunc f() {\n\tc := ecdh.P256()\n\tkey, _ := ecdh.P256().GenerateKey(r)\n\tc.GenerateKey(r)\n\tkey.ECDH(p)\n}\n",
+  "p47/s0.go": "package a\n\nimport (\n\t\"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tx25519.KeyGen(&p, &k)\n\tx25519.Shared(&s, &k, &p)\n}\n",
+  "p47/s1.go": "package a\n\nimport (\n\tzz \"github.com/cloudflare/circl/dh/x25519\"\n)\n\nfunc f() {\n\tzz.KeyGen(&p, &k)\n\tzz.Shared(&s, &k, &p)\n}\n",
   "twins/after_a_shadow/a.ts": "import { p256 } from '@noble/curves/p256';\nconst g = (p256) => p256;\np256.sign(m, k);\n",
   "twins/awaited_in_brackets/a.ts": "async function f() {\n  const { p256 } = (await import('@noble/curves/p256'));\n  return p256.sign(m, k);\n}\n",
   "twins/chained/a.js": "const EC = require('elliptic').ec;\nconst s = new EC('p256').keyFromPrivate(k).sign(m);\n",
@@ -7503,7 +7506,205 @@
     "operation"
    ]
   ],
-  "p32/s0.rs": [
+  "p32/s0.py": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "creates"
+   ],
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "creates"
+   ],
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "creates"
+   ],
+   [
+    7,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ],
+   [
+    8,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p32/s1.py": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "creates"
+   ],
+   [
+    3,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "creates"
+   ],
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "creates"
+   ],
+   [
+    7,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ],
+   [
+    8,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p32/s2.py": [
+   [
+    9,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    12,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    13,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "ECDSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p33/s0.rs": [
    [
     1,
     "RSA",
@@ -7569,7 +7770,7 @@
     "operation"
    ]
   ],
-  "p32/s1.rs": [
+  "p33/s1.rs": [
    [
     1,
     "RSA",
@@ -7643,7 +7844,7 @@
     "operation"
    ]
   ],
-  "p32/s2.rs": [
+  "p33/s2.rs": [
    [
     3,
     "RSA",
@@ -7701,59 +7902,59 @@
     "operation"
    ]
   ],
-  "p33/s0.rs": [
-   [
-    4,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    5,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    6,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ]
-  ],
-  "p33/s1.rs": [
-   [
-    4,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    5,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    6,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ]
-  ],
   "p34/s0.rs": [
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p34/s1.rs": [
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    6,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p35/s0.rs": [
    [
     1,
     "ECDSA",
@@ -7775,24 +7976,6 @@
     "ECDSA",
     "P-256",
     256,
-    "use",
-    "operation"
-   ]
-  ],
-  "p35/s0.rs": [
-   [
-    4,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    5,
-    "RSA",
-    null,
-    "undetermined",
     "use",
     "operation"
    ]
@@ -7800,6 +7983,24 @@
   "p36/s0.rs": [
    [
     4,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    5,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "p37/s0.rs": [
+   [
+    4,
     "Ed25519",
     null,
     null,
@@ -7831,7 +8032,7 @@
     "operation"
    ]
   ],
-  "p36/s1.rs": [
+  "p37/s1.rs": [
    [
     1,
     "Ed25519",
@@ -7873,7 +8074,7 @@
     "operation"
    ]
   ],
-  "p36/s2.rs": [
+  "p37/s2.rs": [
    [
     3,
     "Ed25519",
@@ -7907,7 +8108,7 @@
     "operation"
    ]
   ],
-  "p37/s0.rs": [
+  "p38/s0.rs": [
    [
     1,
     "ML-KEM",
@@ -7937,98 +8138,6 @@
     "ML-KEM",
     null,
     null,
-    "use",
-    "operation"
-   ]
-  ],
-  "p38/s0.go": [
-   [
-    8,
-    "RSA",
-    null,
-    2048,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    12,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ]
-  ],
-  "p38/s1.go": [
-   [
-    4,
-    "RSA",
-    null,
-    "undetermined",
-    "mention",
-    "declaration"
-   ],
-   [
-    8,
-    "RSA",
-    null,
-    2048,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "RSA",
-    null,
-    "undetermined",
-    "use",
-    "operation"
-   ],
-   [
-    12,
-    "RSA",
-    null,
-    "undetermined",
     "use",
     "operation"
    ]
@@ -8046,7 +8155,7 @@
     9,
     "RSA",
     null,
-    2048,
+    "undetermined",
     "use",
     "operation"
    ],
@@ -8054,19 +8163,43 @@
     10,
     "RSA",
     null,
-    2048,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    12,
+    "RSA",
+    null,
+    "undetermined",
     "use",
     "operation"
    ]
   ],
   "p39/s1.go": [
    [
-    8,
+    4,
     "RSA",
     null,
     "undetermined",
-    "not_established",
-    "not_settled"
+    "mention",
+    "declaration"
+   ],
+   [
+    8,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
    ],
    [
     9,
@@ -8078,6 +8211,22 @@
    ],
    [
     10,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    12,
     "RSA",
     null,
     "undetermined",
@@ -8088,6 +8237,58 @@
   "p40/s0.go": [
    [
     8,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "RSA",
+    null,
+    2048,
+    "use",
+    "operation"
+   ]
+  ],
+  "p40/s1.go": [
+   [
+    8,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "not_settled"
+   ],
+   [
+    9,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "operation"
+   ]
+  ],
+  "p41/s0.go": [
+   [
+    8,
     "ECDSA",
     "P-256",
     256,
@@ -8127,7 +8328,7 @@
     "operation"
    ]
   ],
-  "p40/s1.go": [
+  "p41/s1.go": [
    [
     4,
     "ECDSA",
@@ -8177,7 +8378,7 @@
     "operation"
    ]
   ],
-  "p41/s0.go": [
+  "p42/s0.go": [
    [
     8,
     "ECDSA",
@@ -8195,7 +8396,7 @@
     "operation"
    ]
   ],
-  "p41/s1.go": [
+  "p42/s1.go": [
    [
     8,
     "ECDSA",
@@ -8209,116 +8410,6 @@
     "ECDSA",
     null,
     "undetermined",
-    "use",
-    "operation"
-   ]
-  ],
-  "p42/s0.go": [
-   [
-    8,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ]
-  ],
-  "p42/s1.go": [
-   [
-    4,
-    "Ed25519",
-    null,
-    null,
-    "mention",
-    "declaration"
-   ],
-   [
-    8,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ]
-  ],
-  "p42/s2.go": [
-   [
-    8,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "Ed25519",
-    null,
-    null,
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "Ed25519",
-    null,
-    null,
     "use",
     "operation"
    ]
@@ -8339,9 +8430,119 @@
     null,
     "use",
     "operation"
+   ],
+   [
+    10,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
    ]
   ],
   "p43/s1.go": [
+   [
+    4,
+    "Ed25519",
+    null,
+    null,
+    "mention",
+    "declaration"
+   ],
+   [
+    8,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p43/s2.go": [
+   [
+    8,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p44/s0.go": [
+   [
+    8,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "Ed25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p44/s1.go": [
    [
     8,
     "Ed25519",
@@ -8359,7 +8560,7 @@
     "operation"
    ]
   ],
-  "p44/s0.go": [
+  "p45/s0.go": [
    [
     8,
     "X25519",
@@ -8385,7 +8586,7 @@
     "operation"
    ]
   ],
-  "p44/s1.go": [
+  "p45/s1.go": [
    [
     4,
     "X25519",
@@ -8419,117 +8620,117 @@
     "operation"
    ]
   ],
-  "p45/s0.go": [
-   [
-    8,
-    "EC",
-    "P-256",
-    256,
-    "not_established",
-    "constant"
-   ],
-   [
-    8,
-    "ECDH",
-    "P-256",
-    256,
-    "not_established",
-    "constant"
-   ],
-   [
-    9,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ]
-  ],
-  "p45/s1.go": [
-   [
-    8,
-    "EC",
-    "P-256",
-    256,
-    "not_established",
-    "constant"
-   ],
-   [
-    8,
-    "ECDH",
-    "P-256",
-    256,
-    "not_established",
-    "constant"
-   ],
-   [
-    9,
-    "EC",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ],
-   [
-    9,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ],
-   [
-    10,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ],
-   [
-    11,
-    "ECDH",
-    "P-256",
-    256,
-    "use",
-    "operation"
-   ]
-  ],
   "p46/s0.go": [
    [
     8,
-    "X25519",
-    null,
-    null,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "constant"
+   ],
+   [
+    8,
+    "ECDH",
+    "P-256",
+    256,
+    "not_established",
+    "constant"
+   ],
+   [
+    9,
+    "ECDH",
+    "P-256",
+    256,
     "use",
     "operation"
    ],
    [
-    9,
-    "X25519",
-    null,
-    null,
+    10,
+    "ECDH",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "ECDH",
+    "P-256",
+    256,
     "use",
     "operation"
    ]
   ],
   "p46/s1.go": [
+   [
+    8,
+    "EC",
+    "P-256",
+    256,
+    "not_established",
+    "constant"
+   ],
+   [
+    8,
+    "ECDH",
+    "P-256",
+    256,
+    "not_established",
+    "constant"
+   ],
+   [
+    9,
+    "EC",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "ECDH",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ],
+   [
+    10,
+    "ECDH",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ],
+   [
+    11,
+    "ECDH",
+    "P-256",
+    256,
+    "use",
+    "operation"
+   ]
+  ],
+  "p47/s0.go": [
+   [
+    8,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ],
+   [
+    9,
+    "X25519",
+    null,
+    null,
+    "use",
+    "operation"
+   ]
+  ],
+  "p47/s1.go": [
    [
     4,
     "X25519",

@@ -9543,19 +9543,19 @@
     "ecosystems": [
      {
       "ecosystem": "Go",
-      "scope": "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under."
+      "scope": "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under. Operations of a library's object whose call names no algorithm (0.63.0, W9): crypto/rsa, ecdsa, ed25519 and ecdh, x/crypto/curve25519 and circl's x25519."
      },
      {
       "ecosystem": "JS",
-      "scope": "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library."
+      "scope": "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library. Operations of a library's object whose call names no algorithm (0.63.0, W9): tweetnacl, elliptic, node-forge (RSA, Ed25519), secp256k1, node-rsa, jsencrypt and eccrypto."
      },
      {
       "ecosystem": "Py",
-      "scope": "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py)."
+      "scope": "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ecdsa, pycryptodome (RSA, DSS, eddsa), PyNaCl and paramiko's keys."
      },
      {
       "ecosystem": "Rust",
-      "scope": "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust)."
+      "scope": "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ring's key pairs, ed25519-dalek and ml-kem."
      },
      {
       "ecosystem": "CI",
@@ -9998,25 +9998,25 @@
     {
      "operation": "apiname",
      "ecosystem": "Go",
-     "spellings_count": 20,
+     "spellings_count": 44,
      "catalogue_version": "1"
     },
     {
      "operation": "apiname",
      "ecosystem": "JS",
-     "spellings_count": 53,
+     "spellings_count": 104,
      "catalogue_version": "1"
     },
     {
      "operation": "apiname",
      "ecosystem": "Py",
-     "spellings_count": 9,
+     "spellings_count": 45,
      "catalogue_version": "1"
     },
     {
      "operation": "apiname",
      "ecosystem": "Rust",
-     "spellings_count": 10,
+     "spellings_count": 24,
      "catalogue_version": "1"
     },
     {

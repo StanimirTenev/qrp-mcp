@@ -15,7 +15,7 @@ catalogue_version = "1"
 
 [[ecosystems]]
 ecosystem = "Go"
-scope = "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under."
+scope = "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under. Operations of a library's object whose call names no algorithm (0.63.0, W9): crypto/rsa, ecdsa, ed25519 and ecdh, x/crypto/curve25519 and circl's x25519."
 
 [[ecosystems.spellings]]
 id = "geth-generatekey"
@@ -530,9 +530,817 @@ func run(msg []byte) {
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "BLS", evidence_kind = "call"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-rsa-generatekey"
+spelling = "rsa.GenerateKey(rand.Reader, 2048)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func GenerateKey(random io.Reader, bits int) (*PrivateKey, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	rsa.GenerateKey(rand.Reader, 2048)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/rsa"
+)
+
+func f() {
+	zz.GenerateKey(rand.Reader, 2048)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-rsa-signpkcs1v15"
+spelling = "rsa.SignPKCS1v15(r, k, h, d)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func SignPKCS1v15(random io.Reader, priv *PrivateKey, hash crypto.Hash, hashed []byte) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	rsa.SignPKCS1v15(r, k, h, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/rsa"
+)
+
+func f() {
+	zz.SignPKCS1v15(r, k, h, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-rsa-verifypss"
+spelling = "rsa.VerifyPSS(p, h, d, s, nil)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func VerifyPSS(pub *PublicKey, hash crypto.Hash, digest []byte, sig []byte, opts *PSSOptions) error"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	rsa.VerifyPSS(p, h, d, s, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/rsa"
+)
+
+func f() {
+	zz.VerifyPSS(p, h, d, s, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-rsa-encryptoaep"
+spelling = "rsa.EncryptOAEP(h, r, p, m, nil)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func EncryptOAEP(hash hash.Hash, random io.Reader, pub *PublicKey, msg []byte, label []byte) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	rsa.EncryptOAEP(h, r, p, m, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/rsa"
+)
+
+func f() {
+	zz.EncryptOAEP(h, r, p, m, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-rsa-decryptpkcs1v15"
+spelling = "rsa.DecryptPKCS1v15(r, k, c)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func DecryptPKCS1v15(random io.Reader, priv *PrivateKey, ciphertext []byte) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	rsa.DecryptPKCS1v15(r, k, c)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/rsa"
+)
+
+func f() {
+	zz.DecryptPKCS1v15(r, k, c)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-key-key-sign"
+spelling = "key.Sign(r, d, h)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func (priv *PrivateKey) Sign(rand io.Reader, digest []byte, opts crypto.SignerOpts) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	key, _ := rsa.GenerateKey(r, 2048)
+	key.Sign(r, d, h)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	var key *rsa.PrivateKey
+	key.Sign(r, d, h)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-rsa-key-key-decrypt"
+spelling = "key.Decrypt(r, c, nil)"
+source = "https://pkg.go.dev/crypto/rsa"
+quote = "func (priv *PrivateKey) Decrypt(rand io.Reader, ciphertext []byte, opts crypto.DecrypterOpts) (plaintext []byte, err error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	key, _ := rsa.GenerateKey(r, 2048)
+	key.Decrypt(r, c, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/rsa"
+)
+
+func f() {
+	var key *rsa.PrivateKey
+	key.Decrypt(r, c, nil)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdsa-ecdsa-generatekey"
+spelling = "ecdsa.GenerateKey(elliptic.P256(), r)"
+source = "https://pkg.go.dev/crypto/ecdsa"
+quote = "func GenerateKey(c elliptic.Curve, r io.Reader) (*PrivateKey, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	ecdsa.GenerateKey(elliptic.P256(), r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/ecdsa"
+)
+
+func f() {
+	zz.GenerateKey(elliptic.P256(), r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdsa-ecdsa-sign"
+spelling = "ecdsa.Sign(r, k, d)"
+source = "https://pkg.go.dev/crypto/ecdsa"
+quote = "func Sign(rand io.Reader, priv *PrivateKey, hash []byte) (r, s *big.Int, err error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	ecdsa.Sign(r, k, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/ecdsa"
+)
+
+func f() {
+	zz.Sign(r, k, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdsa-ecdsa-signasn1"
+spelling = "ecdsa.SignASN1(r, k, d)"
+source = "https://pkg.go.dev/crypto/ecdsa"
+quote = "func SignASN1(r io.Reader, priv *PrivateKey, hash []byte) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	ecdsa.SignASN1(r, k, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/ecdsa"
+)
+
+func f() {
+	zz.SignASN1(r, k, d)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdsa-ecdsa-verifyasn1"
+spelling = "ecdsa.VerifyASN1(p, d, s)"
+source = "https://pkg.go.dev/crypto/ecdsa"
+quote = "func VerifyASN1(pub *PublicKey, hash, sig []byte) bool"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	ecdsa.VerifyASN1(p, d, s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "crypto/ecdsa"
+)
+
+func f() {
+	zz.VerifyASN1(p, d, s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdsa-key-key-sign"
+spelling = "key.Sign(r, d, h)"
+source = "https://pkg.go.dev/crypto/ecdsa"
+quote = "func (priv *PrivateKey) Sign(random io.Reader, digest []byte, opts crypto.SignerOpts) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	key, _ := ecdsa.GenerateKey(c, r)
+	key.Sign(r, d, h)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/ecdsa"
+)
+
+func f() {
+	var key *ecdsa.PrivateKey
+	key.Sign(r, d, h)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ed25519-ed25519-generatekey"
+spelling = "ed25519.GenerateKey(r)"
+source = "https://pkg.go.dev/crypto/ed25519"
+quote = "func GenerateKey(random io.Reader) (PublicKey, PrivateKey, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	ed25519.GenerateKey(r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/ed25519"
+)
+
+func f() {
+	ed25519.GenerateKey(r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ed25519-ed25519-newkeyfromseed"
+spelling = "ed25519.NewKeyFromSeed(s)"
+source = "https://pkg.go.dev/crypto/ed25519"
+quote = "func NewKeyFromSeed(seed []byte) PrivateKey"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	ed25519.NewKeyFromSeed(s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/ed25519"
+)
+
+func f() {
+	ed25519.NewKeyFromSeed(s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ed25519-ed25519-sign"
+spelling = "ed25519.Sign(k, m)"
+source = "https://pkg.go.dev/crypto/ed25519"
+quote = "func Sign(privateKey PrivateKey, message []byte) []byte"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	ed25519.Sign(k, m)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/ed25519"
+)
+
+func f() {
+	ed25519.Sign(k, m)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ed25519-ed25519-verify"
+spelling = "ed25519.Verify(p, m, s)"
+source = "https://pkg.go.dev/crypto/ed25519"
+quote = "func Verify(publicKey PublicKey, message, sig []byte) bool"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	ed25519.Verify(p, m, s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/ed25519"
+)
+
+func f() {
+	ed25519.Verify(p, m, s)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ed25519-key-key-sign"
+spelling = "key.Sign(r, m, o)"
+source = "https://pkg.go.dev/crypto/ed25519"
+quote = "func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOpts) (signature []byte, err error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	key := ed25519.NewKeyFromSeed(s)
+	key.Sign(r, m, o)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/ed25519"
+)
+
+func f() {
+	var key ed25519.PrivateKey
+	key.Sign(r, m, o)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-x-crypto-curve25519-curve25519-x25519"
+spelling = "curve25519.X25519(k, p)"
+source = "https://pkg.go.dev/golang.org/x/crypto/curve25519"
+quote = "func X25519(scalar, point []byte) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	curve25519.X25519(k, p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	zz.X25519(k, p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-x-crypto-curve25519-curve25519-scalarmult"
+spelling = "curve25519.ScalarMult(&d, &k, &p)"
+source = "https://pkg.go.dev/golang.org/x/crypto/curve25519"
+quote = "func ScalarMult(dst, scalar, point *[32]byte)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	curve25519.ScalarMult(&d, &k, &p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	zz.ScalarMult(&d, &k, &p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-x-crypto-curve25519-curve25519-scalarbasemult"
+spelling = "curve25519.ScalarBaseMult(&d, &k)"
+source = "https://pkg.go.dev/golang.org/x/crypto/curve25519"
+quote = "func ScalarBaseMult(dst, scalar *[32]byte)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	curve25519.ScalarBaseMult(&d, &k)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "golang.org/x/crypto/curve25519"
+)
+
+func f() {
+	zz.ScalarBaseMult(&d, &k)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdh-c-generatekey"
+spelling = "c.GenerateKey(r)"
+source = "https://pkg.go.dev/crypto/ecdh"
+quote = "GenerateKey(rand io.Reader) (*PrivateKey, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdh"
+)
+
+func f() {
+	c := ecdh.P256()
+	key, _ := c.GenerateKey(r)
+	c.GenerateKey(r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/ecdh"
+)
+
+func f() {
+	c := ecdh.P256()
+	key, _ := ecdh.P256().GenerateKey(r)
+	c.GenerateKey(r)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-ecdh-key-ecdh"
+spelling = "key.ECDH(p)"
+source = "https://pkg.go.dev/crypto/ecdh"
+quote = "func (k *PrivateKey) ECDH(remote *PublicKey) ([]byte, error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/ecdh"
+)
+
+func f() {
+	c := ecdh.P256()
+	key, _ := c.GenerateKey(r)
+	key.ECDH(p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/ecdh"
+)
+
+func f() {
+	c := ecdh.P256()
+	key, _ := ecdh.P256().GenerateKey(r)
+	key.ECDH(p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-circl-x25519-x25519-keygen"
+spelling = "x25519.KeyGen(&p, &k)"
+source = "https://pkg.go.dev/github.com/cloudflare/circl/dh/x25519"
+quote = "func KeyGen(public, secret *Key)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"github.com/cloudflare/circl/dh/x25519"
+)
+
+func f() {
+	x25519.KeyGen(&p, &k)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "github.com/cloudflare/circl/dh/x25519"
+)
+
+func f() {
+	zz.KeyGen(&p, &k)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-circl-x25519-x25519-shared"
+spelling = "x25519.Shared(&s, &k, &p)"
+source = "https://pkg.go.dev/github.com/cloudflare/circl/dh/x25519"
+quote = "func Shared(shared, secret, public *Key) bool"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"github.com/cloudflare/circl/dh/x25519"
+)
+
+func f() {
+	x25519.Shared(&s, &k, &p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	zz "github.com/cloudflare/circl/dh/x25519"
+)
+
+func f() {
+	zz.Shared(&s, &k, &p)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "JS"
-scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library."
+scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library. Operations of a library's object whose call names no algorithm (0.63.0, W9): tweetnacl, elliptic, node-forge (RSA, Ed25519), secp256k1, node-rsa, jsencrypt and eccrypto."
 
 [[ecosystems.spellings]]
 id = "ethers-wallet-createrandom"
@@ -1527,9 +2335,1366 @@ const out = ed.verifyAsync(s, m, p);
 '''
 expect = {rows = [{at = "evidence.source_code", match = {path = "n.js", line = 2, algorithm = "Ed25519", use = "use"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-box-keypair"
+spelling = "nacl.box.keyPair()"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.box.keyPair()"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.box.keyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.box.keyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-box"
+spelling = "nacl.box(m, n, p, k)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.box(message, nonce, theirPublicKey, mySecretKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.box(m, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.box(m, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-box-open"
+spelling = "nacl.box.open(c, n, p, k)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.box.open(box, nonce, theirPublicKey, mySecretKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.box.open(c, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.box.open(c, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-box-before"
+spelling = "nacl.box.before(p, k)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.box.before(theirPublicKey, mySecretKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.box.before(p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.box.before(p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-scalarmult"
+spelling = "nacl.scalarMult(n, p)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.scalarMult(n, p)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.scalarMult(n, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.scalarMult(n, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign-keypair"
+spelling = "nacl.sign.keyPair()"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign.keyPair()"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign.keyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign.keyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign-keypair-fromseed"
+spelling = "nacl.sign.keyPair.fromSeed(s)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign.keyPair.fromSeed(seed)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign.keyPair.fromSeed(s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign.keyPair.fromSeed(s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign"
+spelling = "nacl.sign(m, k)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign(message, secretKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign-open"
+spelling = "nacl.sign.open(m, p)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign.open(signedMessage, publicKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign.open(m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign.open(m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign-detached"
+spelling = "nacl.sign.detached(m, k)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign.detached(message, secretKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign.detached(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign.detached(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-tweetnacl-nacl-sign-detached-verify"
+spelling = "nacl.sign.detached.verify(m, s, p)"
+source = "https://unpkg.com/tweetnacl@1.0.3/README.md"
+quote = "#### nacl.sign.detached.verify(message, signature, publicKey)"
+file = "w9.ts"
+snippet = '''
+import zz from 'tweetnacl';
+
+export function f(m, k, p, s) {
+  zz.sign.detached.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('tweetnacl');
+
+export function f(m, k, p, s) {
+  zz.sign.detached.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-ec-genkeypair"
+spelling = "ec.genKeyPair()"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var key = ec.genKeyPair();"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.genKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.genKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-key-sign"
+spelling = "key.sign(m)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var signature = key.sign(msgHash);"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-key-verify"
+spelling = "key.verify(m, s)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "console.log(key.verify(msgHash, derSign));"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-ec-sign"
+spelling = "ec.sign(m, k)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var signature = key.sign(msgHash);"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-ec-verify"
+spelling = "ec.verify(m, s, p)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "console.log(key.verify(msgHash, derSign));"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  ec.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-ec-key-derive"
+spelling = "key.derive(p)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var shared1 = key1.derive(key2.getPublic());"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.derive(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.ec('p256');
+const key = ec.keyFromPrivate(k);
+
+export function f(m, k, p, s) {
+  key.derive(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-eddsa-key-sign"
+spelling = "key.sign(m)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var signature = key.sign(msgHash).toHex();"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-eddsa-key-verify"
+spelling = "key.verify(m, s)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "console.log(key.verify(msgHash, signature));"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-eddsa-ec-sign"
+spelling = "ec.sign(m, k)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "var signature = key.sign(msgHash).toHex();"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  ec.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  ec.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-elliptic-eddsa-ec-verify"
+spelling = "ec.verify(m, s, p)"
+source = "https://unpkg.com/elliptic@6.6.1/README.md"
+quote = "console.log(key.verify(msgHash, signature));"
+file = "w9.ts"
+snippet = '''
+import zz from 'elliptic';
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  ec.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('elliptic');
+const ec = new zz.eddsa('ed25519');
+const key = ec.keyFromSecret(k);
+
+export function f(m, k, p, s) {
+  ec.verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-rsa-forge-pki-rsa-generatekeypair"
+spelling = "forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 })"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var keypair = rsa.generateKeyPair({bits: 2048, e: 0x10001});"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+
+export function f(m, k, p, s) {
+  zz.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+
+export function f(m, k, p, s) {
+  zz.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-rsa-forge-rsa-generatekeypair"
+spelling = "forge.rsa.generateKeyPair(2048)"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var keypair = rsa.generateKeyPair({bits: 2048, e: 0x10001});"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+
+export function f(m, k, p, s) {
+  zz.rsa.generateKeyPair(2048);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+
+export function f(m, k, p, s) {
+  zz.rsa.generateKeyPair(2048);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-keys-key-sign"
+spelling = "key.sign(md)"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var signature = privateKey.sign(md);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  key.sign(md);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  key.sign(md);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-keys-key-decrypt"
+spelling = "key.decrypt(c)"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var decrypted = privateKey.decrypt(encrypted);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  key.decrypt(c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  key.decrypt(c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-keys-pub-verify"
+spelling = "pub.verify(d, s)"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var verified = publicKey.verify(md.digest().bytes(), signature);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  pub.verify(d, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  pub.verify(d, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-keys-pub-encrypt"
+spelling = "pub.encrypt(m)"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var encrypted = publicKey.encrypt(bytes);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  pub.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const key = zz.pki.privateKeyFromPem(pem);
+const pub = zz.pki.publicKeyFromPem(pem);
+
+export function f(m, k, p, s) {
+  pub.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-ed25519-ed-generatekeypair"
+spelling = "ed.generateKeyPair()"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var keypair = ed25519.generateKeyPair();"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-ed25519-ed-sign"
+spelling = "ed.sign({ message: m, privateKey: k })"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var signature = ED25519.sign({"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.sign({ message: m, privateKey: k });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.sign({ message: m, privateKey: k });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-forge-ed25519-ed-verify"
+spelling = "ed.verify({ message: m, signature: s, publicKey: p })"
+source = "https://unpkg.com/node-forge@1.6.0/README.md"
+quote = "var verified = ED25519.verify({"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-forge';
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.verify({ message: m, signature: s, publicKey: p });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-forge');
+const ed = zz.pki.ed25519;
+
+export function f(m, k, p, s) {
+  ed.verify({ message: m, signature: s, publicKey: p });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-secp256k1-npm-secp256k1-publickeycreate"
+spelling = "secp256k1.publicKeyCreate(k)"
+source = "https://unpkg.com/secp256k1@5.0.2/API.md"
+quote = "##### .publicKeyCreate(privateKey: Uint8Array, compressed: boolean = true, output: Uint8Array | ((len: number) => Uint8Array) = (len) => new Uint8Array(len)): U"
+file = "w9.ts"
+snippet = '''
+import zz from 'secp256k1';
+
+export function f(m, k, p, s) {
+  zz.publicKeyCreate(k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('secp256k1');
+
+export function f(m, k, p, s) {
+  zz.publicKeyCreate(k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-secp256k1-npm-secp256k1-ecdsasign"
+spelling = "secp256k1.ecdsaSign(m, k)"
+source = "https://unpkg.com/secp256k1@5.0.2/API.md"
+quote = "##### .ecdsaSign(message: Uint8Array, privateKey: Uint8Array, { data, noncefn }: { data?: Uint8Array, noncefn?: ((message: Uint8Array, privateKey: Uint8Array, a"
+file = "w9.ts"
+snippet = '''
+import zz from 'secp256k1';
+
+export function f(m, k, p, s) {
+  zz.ecdsaSign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('secp256k1');
+
+export function f(m, k, p, s) {
+  zz.ecdsaSign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-secp256k1-npm-secp256k1-ecdsaverify"
+spelling = "secp256k1.ecdsaVerify(s, m, p)"
+source = "https://unpkg.com/secp256k1@5.0.2/API.md"
+quote = "##### .ecdsaVerify(signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array): boolean"
+file = "w9.ts"
+snippet = '''
+import zz from 'secp256k1';
+
+export function f(m, k, p, s) {
+  zz.ecdsaVerify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('secp256k1');
+
+export function f(m, k, p, s) {
+  zz.ecdsaVerify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-secp256k1-npm-secp256k1-ecdsarecover"
+spelling = "secp256k1.ecdsaRecover(s, r, m)"
+source = "https://unpkg.com/secp256k1@5.0.2/API.md"
+quote = "##### .ecdsaRecover(signature: Uint8Array, recid: number, message: Uint8Array, compressed: boolean = true, output: Uint8Array | ((len: number) => Uint8Array) ="
+file = "w9.ts"
+snippet = '''
+import zz from 'secp256k1';
+
+export function f(m, k, p, s) {
+  zz.ecdsaRecover(s, r, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('secp256k1');
+
+export function f(m, k, p, s) {
+  zz.ecdsaRecover(s, r, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-secp256k1-npm-secp256k1-ecdh"
+spelling = "secp256k1.ecdh(p, k)"
+source = "https://unpkg.com/secp256k1@5.0.2/API.md"
+quote = "##### .ecdh(publicKey: Uint8Array, privateKey: Uint8Array, { data, xbuf, ybuf, hashfn }: { data?: Uint8Array, xbuf?: Uint8Array, ybuf?: Uint8Array, hashfn?: ((x"
+file = "w9.ts"
+snippet = '''
+import zz from 'secp256k1';
+
+export function f(m, k, p, s) {
+  zz.ecdh(p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('secp256k1');
+
+export function f(m, k, p, s) {
+  zz.ecdh(p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "secp256k1"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-nodersa"
+spelling = "new NodeRSA({ b: 2048 })"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "const key = new NodeRSA({ b: 2048 });"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+
+export function f(m, k, p, s) {
+  new zz({ b: 2048 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+
+export function f(m, k, p, s) {
+  new zz({ b: 2048 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-key-key-generatekeypair"
+spelling = "key.generateKeyPair()"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "key.generateKeyPair([bits], [exp]);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-key-key-encrypt"
+spelling = "key.encrypt(m)"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "const encrypted = key.encrypt(text, 'base64');"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-key-key-decrypt"
+spelling = "key.decrypt(c)"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "const decrypted = key.decrypt(encrypted, 'utf8');"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.decrypt(c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.decrypt(c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-key-key-sign"
+spelling = "key.sign(m)"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "key.sign(buffer, [encoding], [source_encoding]);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-node-rsa-key-key-verify"
+spelling = "key.verify(m, s)"
+source = "https://unpkg.com/node-rsa@2.1.0/README.md"
+quote = "key.verify(buffer, signature, [source_encoding], [signature_encoding]);"
+file = "w9.ts"
+snippet = '''
+import zz from 'node-rsa';
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('node-rsa');
+const key = new zz(pem);
+
+export function f(m, k, p, s) {
+  key.verify(m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-jsencrypt-c-encrypt"
+spelling = "c.encrypt(m)"
+source = "https://unpkg.com/jsencrypt@3.5.4/lib/JSEncrypt.d.ts"
+quote = "encrypt(str: string): string | false;"
+file = "w9.ts"
+snippet = '''
+import zz from 'jsencrypt';
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('jsencrypt');
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.encrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-jsencrypt-c-decrypt"
+spelling = "c.decrypt(m)"
+source = "https://unpkg.com/jsencrypt@3.5.4/lib/JSEncrypt.d.ts"
+quote = "decrypt(str: string): string | false;"
+file = "w9.ts"
+snippet = '''
+import zz from 'jsencrypt';
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.decrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('jsencrypt');
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.decrypt(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-jsencrypt-c-sign"
+spelling = "c.sign(m, d, 'sha256')"
+source = "https://unpkg.com/jsencrypt@3.5.4/lib/JSEncrypt.d.ts"
+quote = "sign(str: string, digestMethod?: (str: string) => string, digestName?: string): string | false;"
+file = "w9.ts"
+snippet = '''
+import zz from 'jsencrypt';
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.sign(m, d, 'sha256');
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('jsencrypt');
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.sign(m, d, 'sha256');
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-jsencrypt-c-verify"
+spelling = "c.verify(m, s, d)"
+source = "https://unpkg.com/jsencrypt@3.5.4/lib/JSEncrypt.d.ts"
+quote = "verify(str: string, signature: string, digestMethod?: (str: string) => string): boolean;"
+file = "w9.ts"
+snippet = '''
+import zz from 'jsencrypt';
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.verify(m, s, d);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('jsencrypt');
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.verify(m, s, d);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-jsencrypt-c-getkey"
+spelling = "c.getKey()"
+source = "https://unpkg.com/jsencrypt@3.5.4/lib/JSEncrypt.d.ts"
+quote = "getKey(cb?: () => void): JSEncryptRSAKey;"
+file = "w9.ts"
+snippet = '''
+import zz from 'jsencrypt';
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.getKey();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('jsencrypt');
+const c = new zz();
+
+export function f(m, k, p, s) {
+  c.getKey();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-eccrypto-eccrypto-sign"
+spelling = "eccrypto.sign(k, m)"
+source = "https://unpkg.com/eccrypto@1.1.6/README.md"
+quote = "eccrypto.sign(privateKey, msg).then(function(sig) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'eccrypto';
+
+export function f(m, k, p, s) {
+  zz.sign(k, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('eccrypto');
+
+export function f(m, k, p, s) {
+  zz.sign(k, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-eccrypto-eccrypto-verify"
+spelling = "eccrypto.verify(p, m, s)"
+source = "https://unpkg.com/eccrypto@1.1.6/README.md"
+quote = "eccrypto.verify(publicKey, msg, sig).then(function() {"
+file = "w9.ts"
+snippet = '''
+import zz from 'eccrypto';
+
+export function f(m, k, p, s) {
+  zz.verify(p, m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('eccrypto');
+
+export function f(m, k, p, s) {
+  zz.verify(p, m, s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-eccrypto-eccrypto-derive"
+spelling = "eccrypto.derive(k, p)"
+source = "https://unpkg.com/eccrypto@1.1.6/README.md"
+quote = "eccrypto.derive(privateKeyA, publicKeyB).then(function(sharedKey1) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'eccrypto';
+
+export function f(m, k, p, s) {
+  zz.derive(k, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDH", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('eccrypto');
+
+export function f(m, k, p, s) {
+  zz.derive(k, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECDH", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-eccrypto-eccrypto-encrypt"
+spelling = "eccrypto.encrypt(p, m)"
+source = "https://unpkg.com/eccrypto@1.1.6/README.md"
+quote = "eccrypto.encrypt(publicKeyB, Buffer.from(\"msg to b\")).then(function(encrypted) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'eccrypto';
+
+export function f(m, k, p, s) {
+  zz.encrypt(p, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECIES", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('eccrypto');
+
+export function f(m, k, p, s) {
+  zz.encrypt(p, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECIES", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-eccrypto-eccrypto-decrypt"
+spelling = "eccrypto.decrypt(k, c)"
+source = "https://unpkg.com/eccrypto@1.1.6/README.md"
+quote = "eccrypto.decrypt(privateKeyB, encrypted).then(function(plaintext) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'eccrypto';
+
+export function f(m, k, p, s) {
+  zz.decrypt(k, c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECIES", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('eccrypto');
+
+export function f(m, k, p, s) {
+  zz.decrypt(k, c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECIES", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "Py"
-scope = "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py)."
+scope = "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ecdsa, pycryptodome (RSA, DSS, eddsa), PyNaCl and paramiko's keys."
 
 [[ecosystems.spellings]]
 id = "eth-account-create"
@@ -1690,9 +3855,951 @@ sig = SignMessage(key, message)
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 2, algorithm = "ECDSA", evidence_kind = "call"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-newkeys"
+spelling = "rsa.newkeys(2048)"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/key.py"
+quote = "def newkeys("
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.newkeys(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    newkeys(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-encrypt"
+spelling = "rsa.encrypt(m, p)"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/pkcs1.py"
+quote = "def encrypt(message: bytes, pub_key: key.PublicKey) -> bytes:"
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.encrypt(m, p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    encrypt(m, p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-decrypt"
+spelling = "rsa.decrypt(c, k)"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/pkcs1.py"
+quote = "def decrypt(crypto: bytes, priv_key: key.PrivateKey) -> bytes:"
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.decrypt(c, k)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    decrypt(c, k)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-sign"
+spelling = "rsa.sign(m, k, 'SHA-256')"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/pkcs1.py"
+quote = "def sign(message: bytes, priv_key: key.PrivateKey, hash_method: str) -> bytes:"
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.sign(m, k, 'SHA-256')
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    sign(m, k, 'SHA-256')
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-sign_hash"
+spelling = "rsa.sign_hash(h, k, 'SHA-256')"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/pkcs1.py"
+quote = "def sign_hash(hash_value: bytes, priv_key: key.PrivateKey, hash_method: str) -> bytes:"
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.sign_hash(h, k, 'SHA-256')
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    sign_hash(h, k, 'SHA-256')
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-rsa-rsa-verify"
+spelling = "rsa.verify(m, s, p)"
+source = "https://raw.githubusercontent.com/sybrenstuvel/python-rsa/main/rsa/pkcs1.py"
+quote = "def verify(message: bytes, signature: bytes, pub_key: key.PublicKey) -> str:"
+file = "w9.py"
+snippet = '''
+import rsa
+
+def f(m, k, p, s, h, c):
+    rsa.verify(m, s, p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from rsa import newkeys, encrypt, decrypt, sign, sign_hash, verify
+
+def f(m, k, p, s, h, c):
+    verify(m, s, p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-ecdsa-generate"
+spelling = "ecdsa.generate(curve=NIST256p)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def generate(cls, curve=NIST192p, entropy=None, hashfunc=sha1):"
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    SigningKey.generate(curve=NIST256p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    ecdsa.SigningKey.generate(curve=NIST256p)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-sk-sign"
+spelling = "sk.sign(m)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def sign("
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-sk-sign_deterministic"
+spelling = "sk.sign_deterministic(m)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def sign_deterministic("
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign_deterministic(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign_deterministic(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-sk-sign_digest"
+spelling = "sk.sign_digest(m)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def sign_digest("
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign_digest(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    sk.sign_digest(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-vk-verify"
+spelling = "vk.verify(s, m)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def verify("
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    vk.verify(s, m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    vk.verify(s, m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-vk-verify_digest"
+spelling = "vk.verify_digest(s, m)"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/keys.py"
+quote = "def verify_digest("
+file = "w9.py"
+snippet = '''
+from ecdsa import SigningKey, VerifyingKey, NIST256p
+sk = SigningKey.from_pem(pem)
+vk = VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    vk.verify_digest(s, m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+sk = ecdsa.SigningKey.from_pem(pem)
+vk = ecdsa.VerifyingKey.from_pem(pem)
+
+def f(m, k, p, s, h, c):
+    vk.verify_digest(s, m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-ecdh-e-generate_private_key"
+spelling = "e.generate_private_key()"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/ecdh.py"
+quote = "def generate_private_key(self):"
+file = "w9.py"
+snippet = '''
+from ecdsa import ECDH, NIST256p
+e = ECDH(curve=NIST256p)
+
+def f(m, k, p, s, h, c):
+    e.generate_private_key()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+e = ecdsa.ECDH(curve=ecdsa.NIST256p)
+
+def f(m, k, p, s, h, c):
+    e.generate_private_key()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-python-ecdsa-ecdh-e-generate_sharedsecret_bytes"
+spelling = "e.generate_sharedsecret_bytes()"
+source = "https://raw.githubusercontent.com/tlsfuzzer/python-ecdsa/master/src/ecdsa/ecdh.py"
+quote = "def generate_sharedsecret_bytes(self):"
+file = "w9.py"
+snippet = '''
+from ecdsa import ECDH, NIST256p
+e = ECDH(curve=NIST256p)
+
+def f(m, k, p, s, h, c):
+    e.generate_sharedsecret_bytes()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import ecdsa
+e = ecdsa.ECDH(curve=ecdsa.NIST256p)
+
+def f(m, k, p, s, h, c):
+    e.generate_sharedsecret_bytes()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ECDH", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-crypto-generate"
+spelling = "Crypto.generate(2048)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/PublicKey/RSA.py"
+quote = "def generate(bits: int, randfunc: Optional[RNG] = None, e: Int = 65537) -> RsaKey:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    RSA.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    zz.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-sig-sign"
+spelling = "sig.sign(h)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/pkcs1_15.py"
+quote = "def sign(self, msg_hash: Hash) -> bytes:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    sig.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    sig.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-sig-verify"
+spelling = "sig.verify(h, s)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/pkcs1_15.py"
+quote = "def verify(self, msg_hash: Hash, signature: bytes) -> None:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    sig.verify(h, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    sig.verify(h, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-ps-sign"
+spelling = "ps.sign(h)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/pss.py"
+quote = "def sign(self, msg_hash: Hash) -> bytes:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    ps.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    ps.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-oaep-encrypt"
+spelling = "oaep.encrypt(m)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/Doc/src/cipher/oaep.rst"
+quote = ">>> ciphertext = cipher.encrypt(message)"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    oaep.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    oaep.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-rsa-oaep-decrypt"
+spelling = "oaep.decrypt(m)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/Doc/src/cipher/oaep.rst"
+quote = ">>> message = cipher.decrypt(ciphertext)"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import RSA
+from Crypto.Signature import pkcs1_15, pss
+from Crypto.Cipher import PKCS1_OAEP
+sig = pkcs1_15.new(k)
+ps = pss.new(k)
+oaep = PKCS1_OAEP.new(k)
+
+def f(m, k, p, s, h, c):
+    oaep.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from Crypto.PublicKey import RSA as zz
+from Crypto.Signature import pkcs1_15 as p15, pss as pp
+from Crypto.Cipher import PKCS1_OAEP as oa
+sig = p15.new(k)
+ps = pp.new(k)
+oaep = oa.new(k)
+
+def f(m, k, p, s, h, c):
+    oaep.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-dss-d-sign"
+spelling = "d.sign(h)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/DSS.py"
+quote = "def sign(self, msg_hash: Hash) -> bytes:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import ECC
+from Crypto.Signature import DSS
+key = ECC.import_key(pem)
+d = DSS.new(key, 'fips-186-3')
+
+def f(m, k, p, s, h, c):
+    d.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-dss-d-verify"
+spelling = "d.verify(h, s)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/DSS.py"
+quote = "def verify(self, msg_hash: Hash, signature: bytes) -> bool:"
+file = "w9.py"
+snippet = '''
+from Crypto.PublicKey import ECC
+from Crypto.Signature import DSS
+key = ECC.import_key(pem)
+d = DSS.new(key, 'fips-186-3')
+
+def f(m, k, p, s, h, c):
+    d.verify(h, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-eddsa-d-sign"
+spelling = "d.sign(h)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/eddsa.py"
+quote = "def sign(self, msg_or_hash: Union[bytes, Hash, XOF]) -> bytes:"
+file = "w9.py"
+snippet = '''
+from Crypto.Signature import eddsa
+d = eddsa.new(key, 'rfc8032')
+
+def f(m, k, p, s, h, c):
+    d.sign(h)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "EdDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pycryptodome-eddsa-d-verify"
+spelling = "d.verify(h, s)"
+source = "https://raw.githubusercontent.com/Legrandin/pycryptodome/master/lib/Crypto/Signature/eddsa.py"
+quote = "def verify(self, msg_or_hash: Union[bytes, Hash, XOF], signature: bytes) -> None:"
+file = "w9.py"
+snippet = '''
+from Crypto.Signature import eddsa
+d = eddsa.new(key, 'rfc8032')
+
+def f(m, k, p, s, h, c):
+    d.verify(h, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "EdDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-signing-nacl-generate"
+spelling = "nacl.generate()"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/signing.py"
+quote = "def generate(cls) -> SigningKey:"
+file = "w9.py"
+snippet = '''
+from nacl.signing import SigningKey
+sk = SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    SigningKey.generate()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import signing
+sk = signing.SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    signing.SigningKey.generate()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-signing-sk-sign"
+spelling = "sk.sign(m)"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/signing.py"
+quote = "def sign("
+file = "w9.py"
+snippet = '''
+from nacl.signing import SigningKey
+sk = SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    sk.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import signing
+sk = signing.SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    sk.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-signing-sk-verify_key-verify"
+spelling = "sk.verify_key.verify(m)"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/signing.py"
+quote = "def verify("
+file = "w9.py"
+snippet = '''
+from nacl.signing import SigningKey
+sk = SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    sk.verify_key.verify(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import signing
+sk = signing.SigningKey(seed)
+
+def f(m, k, p, s, h, c):
+    sk.verify_key.verify(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-public-nacl-generate"
+spelling = "nacl.generate()"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/public.py"
+quote = "def generate(cls) -> PrivateKey:"
+file = "w9.py"
+snippet = '''
+from nacl.public import PrivateKey, Box
+box = Box(k, p)
+
+def f(m, k, p, s, h, c):
+    PrivateKey.generate()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import public
+box = public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    public.PrivateKey.generate()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-public-box-encrypt"
+spelling = "box.encrypt(m)"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/public.py"
+quote = "def encrypt("
+file = "w9.py"
+snippet = '''
+from nacl.public import PrivateKey, Box
+box = Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import public
+box = public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-public-box-decrypt"
+spelling = "box.decrypt(m)"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/public.py"
+quote = "def decrypt("
+file = "w9.py"
+snippet = '''
+from nacl.public import PrivateKey, Box
+box = Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import public
+box = public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-pynacl-public-box-shared_key"
+spelling = "box.shared_key()"
+source = "https://raw.githubusercontent.com/pyca/pynacl/main/src/nacl/public.py"
+quote = "def shared_key(self) -> bytes:"
+file = "w9.py"
+snippet = '''
+from nacl.public import PrivateKey, Box
+box = Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.shared_key()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from nacl import public
+box = public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    box.shared_key()
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-paramiko-paramiko-generate"
+spelling = "paramiko.generate(2048)"
+source = "https://raw.githubusercontent.com/paramiko/paramiko/main/paramiko/rsakey.py"
+quote = "def generate(bits, progress_func=None):"
+file = "w9.py"
+snippet = '''
+from paramiko import RSAKey, ECDSAKey, Ed25519Key
+k1 = RSAKey(filename=f)
+k2 = ECDSAKey(filename=f)
+k3 = Ed25519Key(filename=f)
+
+def f(m, k, p, s, h, c):
+    RSAKey.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from paramiko.rsakey import RSAKey as zz
+from paramiko.ecdsakey import ECDSAKey as ee
+from paramiko.ed25519key import Ed25519Key as dd
+k1 = zz(filename=f)
+k2 = ee(filename=f)
+k3 = dd(filename=f)
+
+def f(m, k, p, s, h, c):
+    zz.generate(2048)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-paramiko-k1-sign_ssh_data"
+spelling = "k1.sign_ssh_data(m)"
+source = "https://raw.githubusercontent.com/paramiko/paramiko/main/paramiko/rsakey.py"
+quote = "def sign_ssh_data(self, data, algorithm=None):"
+file = "w9.py"
+snippet = '''
+from paramiko import RSAKey, ECDSAKey, Ed25519Key
+k1 = RSAKey(filename=f)
+k2 = ECDSAKey(filename=f)
+k3 = Ed25519Key(filename=f)
+
+def f(m, k, p, s, h, c):
+    k1.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from paramiko.rsakey import RSAKey as zz
+from paramiko.ecdsakey import ECDSAKey as ee
+from paramiko.ed25519key import Ed25519Key as dd
+k1 = zz(filename=f)
+k2 = ee(filename=f)
+k3 = dd(filename=f)
+
+def f(m, k, p, s, h, c):
+    k1.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-paramiko-k1-verify_ssh_sig"
+spelling = "k1.verify_ssh_sig(m, s)"
+source = "https://raw.githubusercontent.com/paramiko/paramiko/main/paramiko/rsakey.py"
+quote = "def verify_ssh_sig(self, data, msg):"
+file = "w9.py"
+snippet = '''
+from paramiko import RSAKey, ECDSAKey, Ed25519Key
+k1 = RSAKey(filename=f)
+k2 = ECDSAKey(filename=f)
+k3 = Ed25519Key(filename=f)
+
+def f(m, k, p, s, h, c):
+    k1.verify_ssh_sig(m, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from paramiko.rsakey import RSAKey as zz
+from paramiko.ecdsakey import ECDSAKey as ee
+from paramiko.ed25519key import Ed25519Key as dd
+k1 = zz(filename=f)
+k2 = ee(filename=f)
+k3 = dd(filename=f)
+
+def f(m, k, p, s, h, c):
+    k1.verify_ssh_sig(m, s)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-paramiko-k2-sign_ssh_data"
+spelling = "k2.sign_ssh_data(m)"
+source = "https://raw.githubusercontent.com/paramiko/paramiko/main/paramiko/ecdsakey.py"
+quote = "def sign_ssh_data(self, data, algorithm=None):"
+file = "w9.py"
+snippet = '''
+from paramiko import RSAKey, ECDSAKey, Ed25519Key
+k1 = RSAKey(filename=f)
+k2 = ECDSAKey(filename=f)
+k3 = Ed25519Key(filename=f)
+
+def f(m, k, p, s, h, c):
+    k2.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from paramiko.rsakey import RSAKey as zz
+from paramiko.ecdsakey import ECDSAKey as ee
+from paramiko.ed25519key import Ed25519Key as dd
+k1 = zz(filename=f)
+k2 = ee(filename=f)
+k3 = dd(filename=f)
+
+def f(m, k, p, s, h, c):
+    k2.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "ECDSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-paramiko-k3-sign_ssh_data"
+spelling = "k3.sign_ssh_data(m)"
+source = "https://raw.githubusercontent.com/paramiko/paramiko/main/paramiko/ed25519key.py"
+quote = "def sign_ssh_data(self, data, algorithm=None):"
+file = "w9.py"
+snippet = '''
+from paramiko import RSAKey, ECDSAKey, Ed25519Key
+k1 = RSAKey(filename=f)
+k2 = ECDSAKey(filename=f)
+k3 = Ed25519Key(filename=f)
+
+def f(m, k, p, s, h, c):
+    k3.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from paramiko.rsakey import RSAKey as zz
+from paramiko.ecdsakey import ECDSAKey as ee
+from paramiko.ed25519key import Ed25519Key as dd
+k1 = zz(filename=f)
+k2 = ee(filename=f)
+k3 = dd(filename=f)
+
+def f(m, k, p, s, h, c):
+    k3.sign_ssh_data(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "Rust"
-scope = "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust)."
+scope = "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ring's key pairs, ed25519-dalek and ml-kem."
 
 [[ecosystems.spellings]]
 id = "alloy-privatekeysigner-random"
@@ -1835,6 +4942,342 @@ fn main() {
 }
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 3, algorithm = "BLS", evidence_kind = "call"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-rust-rsa-rsa-new"
+spelling = "rsa::new(&mut rng, 2048)"
+source = "https://docs.rs/rsa/0.9.8/rsa/struct.RsaPrivateKey.html"
+quote = "pub fn new<R: CryptoRngCore + ?Sized>("
+file = "w9.rs"
+snippet = '''
+use rsa::{RsaPrivateKey, RsaPublicKey};
+
+fn f() {
+    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = RsaPublicKey::from(&key);
+    RsaPrivateKey::new(&mut rng, 2048);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = rsa::RsaPublicKey::from(&key);
+    rsa::RsaPrivateKey::new(&mut rng, 2048);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-rust-rsa-key-sign"
+spelling = "key.sign(pad, &h)"
+source = "https://docs.rs/rsa/0.9.8/rsa/struct.RsaPrivateKey.html"
+quote = "pub fn sign<S: SignatureScheme>("
+file = "w9.rs"
+snippet = '''
+use rsa::{RsaPrivateKey, RsaPublicKey};
+
+fn f() {
+    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = RsaPublicKey::from(&key);
+    key.sign(pad, &h);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = rsa::RsaPublicKey::from(&key);
+    key.sign(pad, &h);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-rust-rsa-key-decrypt"
+spelling = "key.decrypt(pad, &c)"
+source = "https://docs.rs/rsa/0.9.8/rsa/struct.RsaPrivateKey.html"
+quote = "pub fn decrypt<P: PaddingScheme>("
+file = "w9.rs"
+snippet = '''
+use rsa::{RsaPrivateKey, RsaPublicKey};
+
+fn f() {
+    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = RsaPublicKey::from(&key);
+    key.decrypt(pad, &c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = rsa::RsaPublicKey::from(&key);
+    key.decrypt(pad, &c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-rust-rsa-p-encrypt"
+spelling = "p.encrypt(&mut rng, pad, &m)"
+source = "https://docs.rs/rsa/0.9.8/rsa/struct.RsaPublicKey.html"
+quote = "pub fn encrypt<R: CryptoRngCore, P: PaddingScheme>("
+file = "w9.rs"
+snippet = '''
+use rsa::{RsaPrivateKey, RsaPublicKey};
+
+fn f() {
+    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = RsaPublicKey::from(&key);
+    p.encrypt(&mut rng, pad, &m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = rsa::RsaPublicKey::from(&key);
+    p.encrypt(&mut rng, pad, &m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-rust-rsa-p-verify"
+spelling = "p.verify(pad, &h, &s)"
+source = "https://docs.rs/rsa/0.9.8/rsa/struct.RsaPublicKey.html"
+quote = "pub fn verify<S: SignatureScheme>("
+file = "w9.rs"
+snippet = '''
+use rsa::{RsaPrivateKey, RsaPublicKey};
+
+fn f() {
+    let key = RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = RsaPublicKey::from(&key);
+    p.verify(pad, &h, &s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 6, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem)?;
+    let p = rsa::RsaPublicKey::from(&key);
+    p.verify(pad, &h, &s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ring-ed25519-ring-generate_pkcs8"
+spelling = "ring::generate_pkcs8(&rng)"
+source = "https://docs.rs/ring/0.17/ring/signature/struct.Ed25519KeyPair.html"
+quote = "pub fn generate_pkcs8(rng: &dyn SecureRandom) -> Result<Document, Unspecified>"
+file = "w9.rs"
+snippet = '''
+use ring::signature::Ed25519KeyPair;
+
+fn f() {
+    let kp = Ed25519KeyPair::from_pkcs8(b)?;
+    Ed25519KeyPair::generate_pkcs8(&rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use ring::signature;
+
+fn f() {
+    let kp = signature::Ed25519KeyPair::from_pkcs8(b)?;
+    signature::Ed25519KeyPair::generate_pkcs8(&rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ring-ed25519-kp-sign"
+spelling = "kp.sign(m)"
+source = "https://docs.rs/ring/0.17/ring/signature/struct.Ed25519KeyPair.html"
+quote = "pub fn sign(&self, msg: &[u8]) -> Signature"
+file = "w9.rs"
+snippet = '''
+use ring::signature::Ed25519KeyPair;
+
+fn f() {
+    let kp = Ed25519KeyPair::from_pkcs8(b)?;
+    kp.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+use ring::signature;
+
+fn f() {
+    let kp = signature::Ed25519KeyPair::from_pkcs8(b)?;
+    kp.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ring-ecdsa-kp-sign"
+spelling = "kp.sign(&rng, m)"
+source = "https://docs.rs/ring/0.17/ring/signature/struct.EcdsaKeyPair.html"
+quote = "pub fn sign("
+file = "w9.rs"
+snippet = '''
+use ring::signature::{EcdsaKeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};
+
+fn f() {
+    let kp = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, b, &rng)?;
+    kp.sign(&rng, m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ECDSA", evidence_kind = "call", use = "use", curve = "P-256"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ring-rsa-kp-sign"
+spelling = "kp.sign(pad, &rng, m, &mut s)"
+source = "https://docs.rs/ring/0.17/ring/rsa/struct.KeyPair.html"
+quote = "pub fn sign("
+file = "w9.rs"
+snippet = '''
+use ring::signature::RsaKeyPair;
+
+fn f() {
+    let kp = RsaKeyPair::from_pkcs8(b)?;
+    kp.sign(pad, &rng, m, &mut s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "RSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-dalek-ed25519_dalek-generate"
+spelling = "ed25519_dalek::generate(&mut rng)"
+source = "https://docs.rs/ed25519-dalek/2/ed25519_dalek/struct.SigningKey.html"
+quote = "pub fn generate<R: CryptoRngCore + ?Sized>(csprng: &mut R) -> SigningKey"
+file = "w9.rs"
+snippet = '''
+use ed25519_dalek::SigningKey;
+
+fn f() {
+    let key = SigningKey::from_bytes(&b);
+    SigningKey::generate(&mut rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = ed25519_dalek::SigningKey::from_bytes(&b);
+    ed25519_dalek::SigningKey::generate(&mut rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-dalek-key-sign"
+spelling = "key.sign(m)"
+source = "https://docs.rs/ed25519-dalek/2/ed25519_dalek/struct.SigningKey.html"
+quote = "fn sign(&self, msg: &[u8]) -> S"
+file = "w9.rs"
+snippet = '''
+use ed25519_dalek::SigningKey;
+
+fn f() {
+    let key = SigningKey::from_bytes(&b);
+    key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = ed25519_dalek::SigningKey::from_bytes(&b);
+    key.sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-dalek-key-verifying_key"
+spelling = "key.verifying_key().verify(m, &s)"
+source = "https://docs.rs/ed25519-dalek/2/ed25519_dalek/struct.VerifyingKey.html"
+quote = "fn verify("
+file = "w9.rs"
+snippet = '''
+use ed25519_dalek::SigningKey;
+
+fn f() {
+    let key = SigningKey::from_bytes(&b);
+    key.verifying_key().verify(m, &s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let key = ed25519_dalek::SigningKey::from_bytes(&b);
+    key.verifying_key().verify(m, &s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ml-kem-ek-encapsulate"
+spelling = "ek.encapsulate(&mut rng)"
+source = "https://docs.rs/ml-kem/0.2/ml_kem/kem/trait.Encapsulate.html"
+quote = "fn encapsulate("
+file = "w9.rs"
+snippet = '''
+use ml_kem::{MlKem768, KemCore};
+
+fn f() {
+    let (dk, ek) = MlKem768::generate(&mut rng);
+    ek.encapsulate(&mut rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ml-kem-dk-decapsulate"
+spelling = "dk.decapsulate(&c)"
+source = "https://docs.rs/kem/0.3.0-pre.0/kem/trait.Decapsulate.html"
+quote = "fn decapsulate(&self, encapsulated_key: &EK) -> Result<SS, Self::Error>;"
+file = "w9.rs"
+snippet = '''
+use ml_kem::{MlKem768, KemCore};
+
+fn f() {
+    let (dk, ek) = MlKem768::generate(&mut rng);
+    dk.decapsulate(&c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
 
 [[ecosystems]]
 ecosystem = "CI"

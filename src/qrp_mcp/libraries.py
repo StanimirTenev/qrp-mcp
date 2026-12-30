@@ -112,6 +112,9 @@ def of_source(url: str) -> tuple[str, str, str]:
         if "." not in parts[0]:
             return "library", "Go standard library", NOT_STATED
         return "library", "/".join(package.split("/")[:3]), version.split("/")[0] or NOT_STATED
+    if host == "unpkg.com" and "@" in parts[0][1:]:      # a file of an npm package: unpkg.com/elliptic@6.6.1/README.md
+        name, _, version = parts[0].rpartition("@")
+        return "library", name, version
     if host == "docs.rs":
         return "library", parts[0], (parts[1] if len(parts) > 1 else NOT_STATED)
     if host == "metacpan.org" and len(parts) > 1:      # a Perl module's page: metacpan.org/pod/Digest::MD5
