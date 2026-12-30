@@ -9231,6 +9231,529 @@
    "needs": [],
    "never": [],
    "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "ml_kem512.keygen",
+    "ml_kem512.encapsulate",
+    "ml_kem512.decapsulate",
+    "ml_kem768.keygen",
+    "ml_kem768.encapsulate",
+    "ml_kem768.decapsulate",
+    "ml_kem1024.keygen",
+    "ml_kem1024.encapsulate",
+    "ml_kem1024.decapsulate"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "ml_dsa44.keygen",
+    "ml_dsa44.sign",
+    "ml_dsa44.verify",
+    "ml_dsa65.keygen",
+    "ml_dsa65.sign",
+    "ml_dsa65.verify",
+    "ml_dsa87.keygen",
+    "ml_dsa87.sign",
+    "ml_dsa87.verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "@noble/post-quantum"
+   ],
+   "family": "SLH-DSA",
+   "curve": null,
+   "what": "@noble/post-quantum",
+   "classes": [],
+   "functions": [
+    "slh_dsa_sha2_128f.keygen",
+    "slh_dsa_sha2_128f.sign",
+    "slh_dsa_sha2_128f.verify",
+    "slh_dsa_sha2_128s.keygen",
+    "slh_dsa_sha2_128s.sign",
+    "slh_dsa_sha2_128s.verify",
+    "slh_dsa_sha2_192f.keygen",
+    "slh_dsa_sha2_192f.sign",
+    "slh_dsa_sha2_192f.verify",
+    "slh_dsa_sha2_192s.keygen",
+    "slh_dsa_sha2_192s.sign",
+    "slh_dsa_sha2_192s.verify",
+    "slh_dsa_sha2_256f.keygen",
+    "slh_dsa_sha2_256f.sign",
+    "slh_dsa_sha2_256f.verify",
+    "slh_dsa_sha2_256s.keygen",
+    "slh_dsa_sha2_256s.sign",
+    "slh_dsa_sha2_256s.verify",
+    "slh_dsa_shake_128f.keygen",
+    "slh_dsa_shake_128f.sign",
+    "slh_dsa_shake_128f.verify",
+    "slh_dsa_shake_128s.keygen",
+    "slh_dsa_shake_128s.sign",
+    "slh_dsa_shake_128s.verify",
+    "slh_dsa_shake_192f.keygen",
+    "slh_dsa_shake_192f.sign",
+    "slh_dsa_shake_192f.verify",
+    "slh_dsa_shake_192s.keygen",
+    "slh_dsa_shake_192s.sign",
+    "slh_dsa_shake_192s.verify",
+    "slh_dsa_shake_256f.keygen",
+    "slh_dsa_shake_256f.sign",
+    "slh_dsa_shake_256f.verify",
+    "slh_dsa_shake_256s.keygen",
+    "slh_dsa_shake_256s.sign",
+    "slh_dsa_shake_256s.verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "mlkem"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "mlkem",
+   "classes": [],
+   "functions": [],
+   "methods": [
+    "generateKeyPair",
+    "deriveKeyPair",
+    "encap",
+    "decap"
+   ],
+   "binds": [
+    "MlKem512",
+    "MlKem768",
+    "MlKem1024"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "libsodium-wrappers",
+    "libsodium-wrappers-sumo"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "libsodium.js",
+   "classes": [],
+   "functions": [
+    "crypto_sign",
+    "crypto_sign_keypair",
+    "crypto_sign_seed_keypair",
+    "crypto_sign_detached",
+    "crypto_sign_open",
+    "crypto_sign_verify_detached",
+    "crypto_sign_init",
+    "crypto_sign_update",
+    "crypto_sign_final_create",
+    "crypto_sign_final_verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "libsodium-wrappers",
+    "libsodium-wrappers-sumo"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "libsodium.js",
+   "classes": [],
+   "functions": [
+    "crypto_box_keypair",
+    "crypto_box_seed_keypair",
+    "crypto_box_easy",
+    "crypto_box_open_easy",
+    "crypto_box_detached",
+    "crypto_box_open_detached",
+    "crypto_box_beforenm",
+    "crypto_box_easy_afternm",
+    "crypto_box_open_easy_afternm",
+    "crypto_box_seal",
+    "crypto_box_seal_open",
+    "crypto_scalarmult",
+    "crypto_scalarmult_base",
+    "crypto_kx_keypair",
+    "crypto_kx_seed_keypair",
+    "crypto_kx_client_session_keys",
+    "crypto_kx_server_session_keys"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "openpgp"
+   ],
+   "family": "RSA",
+   "curve": null,
+   "what": "OpenPGP.js",
+   "classes": [],
+   "functions": [
+    "generateKey"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": true,
+   "needs": [
+    "rsa"
+   ],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "js",
+   "modules": [
+    "ed25519"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "ed25519",
+   "classes": [],
+   "functions": [
+    "MakeKeypair",
+    "Sign",
+    "Verify"
+   ],
+   "methods": [],
+   "binds": [],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "libnacl"
+   ],
+   "family": "Ed25519",
+   "curve": null,
+   "what": "libnacl",
+   "classes": [],
+   "functions": [
+    "crypto_sign_keypair",
+    "crypto_sign",
+    "crypto_sign_detached",
+    "crypto_sign_open",
+    "crypto_sign_seed_keypair"
+   ],
+   "methods": [
+    "sign",
+    "signature",
+    "verify"
+   ],
+   "binds": [
+    "sign.Signer",
+    "sign.Verifier"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "py",
+   "modules": [
+    "libnacl"
+   ],
+   "family": "X25519",
+   "curve": null,
+   "what": "libnacl",
+   "classes": [],
+   "functions": [
+    "crypto_box_keypair",
+    "crypto_box",
+    "crypto_box_open",
+    "crypto_box_seal",
+    "crypto_box_seal_open",
+    "crypto_scalarmult_base"
+   ],
+   "methods": [
+    "encrypt",
+    "decrypt"
+   ],
+   "binds": [
+    "public.Box",
+    "sealed.SealedBox"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "ml_dsa"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "RustCrypto's ml-dsa",
+   "classes": [],
+   "functions": [
+    "MlDsa44.key_gen",
+    "MlDsa44.from_seed",
+    "MlDsa65.key_gen",
+    "MlDsa65.from_seed",
+    "MlDsa87.key_gen",
+    "MlDsa87.from_seed",
+    "SigningKey.generate"
+   ],
+   "methods": [
+    "sign",
+    "try_sign",
+    "sign_deterministic",
+    "sign_randomized",
+    "verify",
+    "verify_with_context"
+   ],
+   "binds": [
+    "SigningKey",
+    "VerifyingKey",
+    "ExpandedSigningKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "fips204"
+   ],
+   "family": "ML-DSA",
+   "curve": null,
+   "what": "fips204",
+   "classes": [],
+   "functions": [
+    "ml_dsa_44.try_keygen",
+    "ml_dsa_44.try_keygen_with_rng",
+    "ml_dsa_65.try_keygen",
+    "ml_dsa_65.try_keygen_with_rng",
+    "ml_dsa_87.try_keygen",
+    "ml_dsa_87.try_keygen_with_rng",
+    "ml_dsa_44.KG.try_keygen",
+    "ml_dsa_44.KG.try_keygen_with_rng",
+    "ml_dsa_44.KG.keygen_from_seed",
+    "ml_dsa_65.KG.try_keygen",
+    "ml_dsa_65.KG.try_keygen_with_rng",
+    "ml_dsa_65.KG.keygen_from_seed",
+    "ml_dsa_87.KG.try_keygen",
+    "ml_dsa_87.KG.try_keygen_with_rng",
+    "ml_dsa_87.KG.keygen_from_seed"
+   ],
+   "methods": [
+    "try_sign",
+    "try_sign_with_rng",
+    "try_hash_sign",
+    "verify",
+    "hash_verify"
+   ],
+   "binds": [
+    "ml_dsa_44.PrivateKey",
+    "ml_dsa_44.PublicKey",
+    "ml_dsa_65.PrivateKey",
+    "ml_dsa_65.PublicKey",
+    "ml_dsa_87.PrivateKey",
+    "ml_dsa_87.PublicKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "rs",
+   "modules": [
+    "fips203"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "fips203",
+   "classes": [],
+   "functions": [
+    "ml_kem_512.KG.try_keygen",
+    "ml_kem_512.KG.try_keygen_with_rng",
+    "ml_kem_512.KG.keygen_from_seed",
+    "ml_kem_768.KG.try_keygen",
+    "ml_kem_768.KG.try_keygen_with_rng",
+    "ml_kem_768.KG.keygen_from_seed",
+    "ml_kem_1024.KG.try_keygen",
+    "ml_kem_1024.KG.try_keygen_with_rng",
+    "ml_kem_1024.KG.keygen_from_seed"
+   ],
+   "methods": [
+    "try_encaps",
+    "try_encaps_with_rng",
+    "try_decaps"
+   ],
+   "binds": [
+    "ml_kem_512.EncapsKey",
+    "ml_kem_512.DecapsKey",
+    "ml_kem_768.EncapsKey",
+    "ml_kem_768.DecapsKey",
+    "ml_kem_1024.EncapsKey",
+    "ml_kem_1024.DecapsKey"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
+  },
+  {
+   "lang": "go",
+   "modules": [
+    "crypto/mlkem"
+   ],
+   "family": "ML-KEM",
+   "curve": null,
+   "what": "Go's crypto/mlkem",
+   "classes": [],
+   "functions": [
+    "GenerateKey768",
+    "GenerateKey1024"
+   ],
+   "methods": [
+    "Encapsulate",
+    "Decapsulate"
+   ],
+   "binds": [
+    "NewDecapsulationKey768",
+    "NewDecapsulationKey1024",
+    "NewEncapsulationKey768",
+    "NewEncapsulationKey1024",
+    "DecapsulationKey768",
+    "DecapsulationKey1024",
+    "EncapsulationKey768",
+    "EncapsulationKey1024"
+   ],
+   "import_row": false,
+   "go_names": {},
+   "skip_sub": [],
+   "exact": true,
+   "curves": {},
+   "sized": false,
+   "needs": [],
+   "never": [],
+   "given": []
   }
  ],
  "secsettings": {

@@ -15,7 +15,7 @@ catalogue_version = "1"
 
 [[ecosystems]]
 ecosystem = "Go"
-scope = "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under. Operations of a library's object whose call names no algorithm (0.63.0, W9): crypto/rsa, ecdsa, ed25519 and ecdh, x/crypto/curve25519 and circl's x25519."
+scope = "go-ethereum/crypto, gnark groth16 and gnark-crypto ecc.BN254, bnb-chain tss-lib ecdsa/keygen, blst's Go binding, herumi bls-eth-go-binary (Falcon is in pqc/Go, CometBFT signing in sign/Go). Not covered: other Go chain libraries, a call through a variable the package is not imported under. Operations of a library's object whose call names no algorithm (0.63.0, W9): crypto/rsa, ecdsa, ed25519 and ecdh, x/crypto/curve25519 and circl's x25519. Also crypto/mlkem."
 
 [[ecosystems.spellings]]
 id = "geth-generatekey"
@@ -1338,9 +1338,83 @@ func f() {
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 8, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-go-crypto-mlkem-key-encapsulate"
+spelling = "key.Encapsulate()"
+source = "https://pkg.go.dev/crypto/mlkem"
+quote = "func (ek *EncapsulationKey768) Encapsulate() (sharedKey, ciphertext []byte)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/mlkem"
+)
+
+func f() {
+	c, _ := mlkem.GenerateKey768()
+	key := c.EncapsulationKey()
+	key.Encapsulate()
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/mlkem"
+)
+
+func f() {
+	var c *mlkem.DecapsulationKey768
+	var key *mlkem.EncapsulationKey768
+	key.Encapsulate()
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-go-crypto-mlkem-c-decapsulate"
+spelling = "c.Decapsulate(b)"
+source = "https://pkg.go.dev/crypto/mlkem"
+quote = "func (dk *DecapsulationKey768) Decapsulate(ciphertext []byte) (sharedKey []byte, err error)"
+file = "w9.go"
+snippet = '''
+package a
+
+import (
+	"crypto/mlkem"
+)
+
+func f() {
+	c, _ := mlkem.GenerateKey768()
+	key := c.EncapsulationKey()
+	c.Decapsulate(b)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+package a
+
+import (
+	"crypto/mlkem"
+)
+
+func f() {
+	var c *mlkem.DecapsulationKey768
+	var key *mlkem.EncapsulationKey768
+	c.Decapsulate(b)
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 10, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "JS"
-scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library. Operations of a library's object whose call names no algorithm (0.63.0, W9): tweetnacl, elliptic, node-forge (RSA, Ed25519), secp256k1, node-rsa, jsencrypt and eccrypto."
+scope = "ethers v6 (and v5 by its namespace), viem, snarkjs, c-kzg (node), tiny-secp256k1, bip32, @solana/keys, @solana/web3.js Keypair, cosmjs DirectSecp256k1HdWallet, noble-curves (p256, p384, p521, secp256k1, schnorr, Brainpool, ed25519, ed448, x25519, x448, bn254) and @noble/ed25519. A method only on a value the file got from the library. Operations of a library's object whose call names no algorithm (0.63.0, W9): tweetnacl, elliptic, node-forge (RSA, Ed25519), secp256k1, node-rsa, jsencrypt and eccrypto. Also @noble/post-quantum, mlkem, libsodium-wrappers, openpgp (RSA) and ed25519."
 
 [[ecosystems.spellings]]
 id = "ethers-wallet-createrandom"
@@ -3692,9 +3766,574 @@ export function f(m, k, p, s) {
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ECIES", evidence_kind = "call", use = "use"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_kem768-ml_kem768-keygen"
+spelling = "ml_kem768.keygen()"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const aliceKeys = ml_kem768.keygen(seed);"
+file = "w9.ts"
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+
+export function f(m, k, p, s) {
+  ml_kem768.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+const zz = ml_kem768;
+
+export function f(m, k, p, s) {
+  zz.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_kem768-ml_kem768-encapsulate"
+spelling = "ml_kem768.encapsulate(p)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const { cipherText, sharedSecret: bobShared } = ml_kem768.encapsulate(aliceKeys.publicKey);"
+file = "w9.ts"
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+
+export function f(m, k, p, s) {
+  ml_kem768.encapsulate(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+const zz = ml_kem768;
+
+export function f(m, k, p, s) {
+  zz.encapsulate(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_kem768-ml_kem768-decapsulate"
+spelling = "ml_kem768.decapsulate(c, k)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const aliceShared = ml_kem768.decapsulate(cipherText, aliceKeys.secretKey);"
+file = "w9.ts"
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+
+export function f(m, k, p, s) {
+  ml_kem768.decapsulate(c, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+const zz = ml_kem768;
+
+export function f(m, k, p, s) {
+  zz.decapsulate(c, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_dsa65-ml_dsa65-keygen"
+spelling = "ml_dsa65.keygen()"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const keys = ml_dsa65.keygen(seed);"
+file = "w9.ts"
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+
+export function f(m, k, p, s) {
+  ml_dsa65.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+const zz = ml_dsa65;
+
+export function f(m, k, p, s) {
+  zz.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_dsa65-ml_dsa65-sign"
+spelling = "ml_dsa65.sign(m, k)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const sig = ml_dsa65.sign(msg, keys.secretKey);"
+file = "w9.ts"
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+
+export function f(m, k, p, s) {
+  ml_dsa65.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+const zz = ml_dsa65;
+
+export function f(m, k, p, s) {
+  zz.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-ml_dsa65-ml_dsa65-verify"
+spelling = "ml_dsa65.verify(s, m, p)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const isValid = ml_dsa65.verify(sig, msg, keys.publicKey);"
+file = "w9.ts"
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+
+export function f(m, k, p, s) {
+  ml_dsa65.verify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+const zz = ml_dsa65;
+
+export function f(m, k, p, s) {
+  zz.verify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-slh_dsa_sha2_128f-slh_dsa_sha2_128f-keygen"
+spelling = "slh_dsa_sha2_128f.keygen()"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const keys2 = sph.keygen();"
+file = "w9.ts"
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+
+export function f(m, k, p, s) {
+  slh_dsa_sha2_128f.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+const zz = slh_dsa_sha2_128f;
+
+export function f(m, k, p, s) {
+  zz.keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-slh_dsa_sha2_128f-slh_dsa_sha2_128f-sign"
+spelling = "slh_dsa_sha2_128f.sign(m, k)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const sig2 = sph.sign(msg2, keys2.secretKey);"
+file = "w9.ts"
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+
+export function f(m, k, p, s) {
+  slh_dsa_sha2_128f.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+const zz = slh_dsa_sha2_128f;
+
+export function f(m, k, p, s) {
+  zz.sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-noble-post-quantum-slh_dsa_sha2_128f-slh_dsa_sha2_128f-verify"
+spelling = "slh_dsa_sha2_128f.verify(s, m, p)"
+source = "https://unpkg.com/@noble/post-quantum@0.8.1/README.md"
+quote = "const isValid2 = sph.verify(sig2, msg2, keys2.publicKey);"
+file = "w9.ts"
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+
+export function f(m, k, p, s) {
+  slh_dsa_sha2_128f.verify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+import { slh_dsa_sha2_128f } from '@noble/post-quantum/slh-dsa.js';
+const zz = slh_dsa_sha2_128f;
+
+export function f(m, k, p, s) {
+  zz.verify(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "SLH-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-mlkem-r-generatekeypair"
+spelling = "r.generateKeyPair()"
+source = "https://unpkg.com/mlkem@2.3.1/README.md"
+quote = "const [pkR, skR] = await recipient.generateKeyPair();"
+file = "w9.ts"
+snippet = '''
+import { MlKem768 } from 'mlkem';
+const r = new MlKem768();
+
+export function f(m, k, p, s) {
+  r.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const { MlKem768: Zz } = require('mlkem');
+const r = new Zz();
+
+export function f(m, k, p, s) {
+  r.generateKeyPair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-mlkem-r-encap"
+spelling = "r.encap(p)"
+source = "https://unpkg.com/mlkem@2.3.1/README.md"
+quote = "const [ct, ssS] = await sender.encap(pkR);"
+file = "w9.ts"
+snippet = '''
+import { MlKem768 } from 'mlkem';
+const r = new MlKem768();
+
+export function f(m, k, p, s) {
+  r.encap(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const { MlKem768: Zz } = require('mlkem');
+const r = new Zz();
+
+export function f(m, k, p, s) {
+  r.encap(p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-mlkem-r-decap"
+spelling = "r.decap(c, k)"
+source = "https://unpkg.com/mlkem@2.3.1/README.md"
+quote = "const ssR = await recipient.decap(ct, skR);"
+file = "w9.ts"
+snippet = '''
+import { MlKem768 } from 'mlkem';
+const r = new MlKem768();
+
+export function f(m, k, p, s) {
+  r.decap(c, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const { MlKem768: Zz } = require('mlkem');
+const r = new Zz();
+
+export function f(m, k, p, s) {
+  r.decap(c, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_sign_keypair"
+spelling = "sodium.crypto_sign_keypair()"
+source = "https://doc.libsodium.org/public-key_cryptography/public-key_signatures"
+quote = "crypto_sign_keypair(pk, sk);"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_keypair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_keypair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_sign_detached"
+spelling = "sodium.crypto_sign_detached(m, k)"
+source = "https://doc.libsodium.org/public-key_cryptography/public-key_signatures"
+quote = "crypto_sign_detached(sig, NULL, MESSAGE, MESSAGE_LEN, sk);"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_detached(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_detached(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_sign_verify_detached"
+spelling = "sodium.crypto_sign_verify_detached(s, m, p)"
+source = "https://doc.libsodium.org/public-key_cryptography/public-key_signatures"
+quote = "if (crypto_sign_verify_detached(sig, MESSAGE, MESSAGE_LEN, pk) != 0) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_verify_detached(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_sign_verify_detached(s, m, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_box_keypair"
+spelling = "sodium.crypto_box_keypair()"
+source = "https://raw.githubusercontent.com/jedisct1/libsodium.js/master/README.md"
+quote = "an object. For example, the `sodium.crypto_box_keypair()` function"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_box_keypair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_box_keypair();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_box_easy"
+spelling = "sodium.crypto_box_easy(m, n, p, k)"
+source = "https://doc.libsodium.org/public-key_cryptography/authenticated_encryption"
+quote = "if (crypto_box_easy(ciphertext, MESSAGE, MESSAGE_LEN, nonce,"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_box_easy(m, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_box_easy(m, n, p, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libsodium-wrappers-sodium-crypto_scalarmult"
+spelling = "sodium.crypto_scalarmult(k, p)"
+source = "https://doc.libsodium.org/advanced/scalar_multiplication"
+quote = "int crypto_scalarmult(unsigned char *q, const unsigned char *n,"
+file = "w9.ts"
+snippet = '''
+import zz from 'libsodium-wrappers';
+
+export function f(m, k, p, s) {
+  zz.crypto_scalarmult(k, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('libsodium-wrappers');
+
+export function f(m, k, p, s) {
+  zz.crypto_scalarmult(k, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-openpgp-openpgp-generatekey"
+spelling = "openpgp.generateKey({ type: 'rsa', rsaBits: 2048 })"
+source = "https://unpkg.com/openpgp@6.4.0/README.md"
+quote = "const { privateKey, publicKey, revocationCertificate } = await openpgp.generateKey({"
+file = "w9.ts"
+snippet = '''
+import zz from 'openpgp';
+
+export function f(m, k, p, s) {
+  zz.generateKey({ type: 'rsa', rsaBits: 2048 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('openpgp');
+
+export function f(m, k, p, s) {
+  zz.generateKey({ type: 'rsa', rsaBits: 2048 });
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "RSA", evidence_kind = "call", use = "use", key_size = 2048}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-npm-ed-makekeypair"
+spelling = "ed.MakeKeypair(s)"
+source = "https://unpkg.com/ed25519@0.0.5/example.js"
+quote = "var aliceKeypair = ed25519.MakeKeypair(aliceSeed);"
+file = "w9.ts"
+snippet = '''
+import zz from 'ed25519';
+
+export function f(m, k, p, s) {
+  zz.MakeKeypair(s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('ed25519');
+
+export function f(m, k, p, s) {
+  zz.MakeKeypair(s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-npm-ed-sign"
+spelling = "ed.Sign(m, k)"
+source = "https://unpkg.com/ed25519@0.0.5/example.js"
+quote = "var signature = ed25519.Sign(Buffer.from(message, 'utf8'), aliceKeypair); //Using Sign(Buffer, Keypair object)"
+file = "w9.ts"
+snippet = '''
+import zz from 'ed25519';
+
+export function f(m, k, p, s) {
+  zz.Sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('ed25519');
+
+export function f(m, k, p, s) {
+  zz.Sign(m, k);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ed25519-npm-ed-verify"
+spelling = "ed.Verify(m, s, p)"
+source = "https://unpkg.com/ed25519@0.0.5/example.js"
+quote = "if (ed25519.Verify(Buffer.from(message, 'utf8'), signature, aliceKeypair.publicKey)) {"
+file = "w9.ts"
+snippet = '''
+import zz from 'ed25519';
+
+export function f(m, k, p, s) {
+  zz.Verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+const zz = await import('ed25519');
+
+export function f(m, k, p, s) {
+  zz.Verify(m, s, p);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "Py"
-scope = "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ecdsa, pycryptodome (RSA, DSS, eddsa), PyNaCl and paramiko's keys."
+scope = "eth_account, eth_keys, py_ecc.bls, python-bitcoinlib signmessage (pyspx is in pqc/Py). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ecdsa, pycryptodome (RSA, DSS, eddsa), PyNaCl and paramiko's keys. Also libnacl."
 
 [[ecosystems.spellings]]
 id = "eth-account-create"
@@ -4797,9 +5436,125 @@ def f(m, k, p, s, h, c):
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 9, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
 
+[[ecosystems.spellings]]
+id = "w9-libnacl-s1-sign"
+spelling = "s1.sign(m)"
+source = "https://raw.githubusercontent.com/saltstack/libnacl/master/libnacl/sign.py"
+quote = "def sign(self, msg):"
+file = "w9.py"
+snippet = '''
+import libnacl.sign
+import libnacl.public
+s1 = libnacl.sign.Signer()
+b1 = libnacl.public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    s1.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from libnacl.sign import Signer
+from libnacl.public import Box as Bb
+s1 = Signer()
+b1 = Bb(k, p)
+
+def f(m, k, p, s, h, c):
+    s1.sign(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libnacl-s1-signature"
+spelling = "s1.signature(m)"
+source = "https://raw.githubusercontent.com/saltstack/libnacl/master/libnacl/sign.py"
+quote = "def signature(self, msg):"
+file = "w9.py"
+snippet = '''
+import libnacl.sign
+import libnacl.public
+s1 = libnacl.sign.Signer()
+b1 = libnacl.public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    s1.signature(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from libnacl.sign import Signer
+from libnacl.public import Box as Bb
+s1 = Signer()
+b1 = Bb(k, p)
+
+def f(m, k, p, s, h, c):
+    s1.signature(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "Ed25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libnacl-b1-encrypt"
+spelling = "b1.encrypt(m)"
+source = "https://raw.githubusercontent.com/saltstack/libnacl/master/libnacl/public.py"
+quote = "def encrypt(self, msg, nonce=None, pack_nonce=True):"
+file = "w9.py"
+snippet = '''
+import libnacl.sign
+import libnacl.public
+s1 = libnacl.sign.Signer()
+b1 = libnacl.public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    b1.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from libnacl.sign import Signer
+from libnacl.public import Box as Bb
+s1 = Signer()
+b1 = Bb(k, p)
+
+def f(m, k, p, s, h, c):
+    b1.encrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-libnacl-b1-decrypt"
+spelling = "b1.decrypt(m)"
+source = "https://raw.githubusercontent.com/saltstack/libnacl/master/libnacl/public.py"
+quote = "def decrypt(self, ctxt, nonce=None):"
+file = "w9.py"
+snippet = '''
+import libnacl.sign
+import libnacl.public
+s1 = libnacl.sign.Signer()
+b1 = libnacl.public.Box(k, p)
+
+def f(m, k, p, s, h, c):
+    b1.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+from libnacl.sign import Signer
+from libnacl.public import Box as Bb
+s1 = Signer()
+b1 = Bb(k, p)
+
+def f(m, k, p, s, h, c):
+    b1.decrypt(m)
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 7, algorithm = "X25519", evidence_kind = "call", use = "use"}}]}
+
 [[ecosystems]]
 ecosystem = "Rust"
-scope = "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ring's key pairs, ed25519-dalek and ml-kem."
+scope = "alloy-signer(-local), ethers-signers, rust-secp256k1, solana-sdk, ark-groth16 and ark-bn254, blst (slh-dsa and leanSig are in pqc/Rust). Operations of a library's object whose call names no algorithm (0.63.0, W9): rsa, ring's key pairs, ed25519-dalek and ml-kem. Also ml-dsa, fips203 and fips204."
 
 [[ecosystems.spellings]]
 id = "alloy-privatekeysigner-random"
@@ -5275,6 +6030,180 @@ use ml_kem::{MlKem768, KemCore};
 fn f() {
     let (dk, ek) = MlKem768::generate(&mut rng);
     dk.decapsulate(&c);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ml-dsa-ml_dsa-key_gen"
+spelling = "ml_dsa::key_gen(&mut rng)"
+source = "https://docs.rs/ml-dsa/0.1.0-rc.2/ml_dsa/trait.KeyGen.html"
+quote = "fn key_gen<R: CryptoRng + ?Sized>(rng: &mut R) -> Self::KeyPair;"
+file = "w9.rs"
+snippet = '''
+use ml_dsa::{MlDsa65, KeyGen};
+
+fn f() {
+    let kp = MlDsa65::key_gen(&mut rng);
+    MlDsa65::key_gen(&mut rng);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ml-dsa-kp-signing_key"
+spelling = "kp.signing_key().sign(m)"
+source = "https://docs.rs/ml-dsa/0.1.0-rc.2/ml_dsa/index.html"
+quote = "let sig = kp.signing_key().sign(msg);"
+file = "w9.rs"
+snippet = '''
+use ml_dsa::{MlDsa65, KeyGen};
+
+fn f() {
+    let kp = MlDsa65::key_gen(&mut rng);
+    kp.signing_key().sign(m);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-ml-dsa-kp-verifying_key"
+spelling = "kp.verifying_key().verify(m, &s)"
+source = "https://docs.rs/ml-dsa/0.1.3/ml_dsa/index.html"
+quote = "sk.verifying_key().verify(msg, &sig)?;"
+file = "w9.rs"
+snippet = '''
+use ml_dsa::{MlDsa65, KeyGen};
+
+fn f() {
+    let kp = MlDsa65::key_gen(&mut rng);
+    kp.verifying_key().verify(m, &s);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips204-fips204-try_keygen"
+spelling = "fips204::try_keygen()"
+source = "https://docs.rs/fips204/0.4.6/fips204/index.html"
+quote = "let (pk1, sk) = ml_dsa_44::try_keygen()?;  // Generate both public and secret keys"
+file = "w9.rs"
+snippet = '''
+use fips204::ml_dsa_65;
+
+fn f() {
+    let (pk, sk) = ml_dsa_65::try_keygen()?;
+    ml_dsa_65::try_keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let (pk, sk) = fips204::ml_dsa_65::try_keygen()?;
+    fips204::ml_dsa_65::try_keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips204-sk-try_sign"
+spelling = "sk.try_sign(m, &[])"
+source = "https://docs.rs/fips204/0.4.6/fips204/index.html"
+quote = "let sig = sk.try_sign(&message, &[])?;  // Use the secret key to generate a message signature"
+file = "w9.rs"
+snippet = '''
+use fips204::ml_dsa_65;
+
+fn f() {
+    let (pk, sk) = ml_dsa_65::try_keygen()?;
+    sk.try_sign(m, &[]);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let (pk, sk) = fips204::ml_dsa_65::try_keygen()?;
+    sk.try_sign(m, &[]);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips204-pk-verify"
+spelling = "pk.verify(m, &s, &[])"
+source = "https://docs.rs/fips204/0.4.6/fips204/traits/trait.Verifier.html"
+quote = "fn verify("
+file = "w9.rs"
+snippet = '''
+use fips204::ml_dsa_65;
+
+fn f() {
+    let (pk, sk) = ml_dsa_65::try_keygen()?;
+    pk.verify(m, &s, &[]);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings.variants]]
+snippet = '''
+
+fn f() {
+    let (pk, sk) = fips204::ml_dsa_65::try_keygen()?;
+    pk.verify(m, &s, &[]);
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 4, algorithm = "ML-DSA", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips203-fips203-kg-try_keygen"
+spelling = "fips203::KG::try_keygen()"
+source = "https://docs.rs/fips203/0.4.3/fips203/traits/trait.KeyGen.html"
+quote = "fn try_keygen() -> Result<(Self::EncapsKey, Self::DecapsKey), &'static str> { ... }"
+file = "w9.rs"
+snippet = '''
+use fips203::ml_kem_512;
+
+fn f() {
+    let (ek, dk) = ml_kem_512::KG::try_keygen()?;
+    ml_kem_512::KG::try_keygen();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips203-ek-try_encaps"
+spelling = "ek.try_encaps()"
+source = "https://docs.rs/fips203/0.4.3/fips203/traits/trait.Encaps.html"
+quote = "fn try_encaps("
+file = "w9.rs"
+snippet = '''
+use fips203::ml_kem_512;
+
+fn f() {
+    let (ek, dk) = ml_kem_512::KG::try_keygen()?;
+    ek.try_encaps();
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}
+
+[[ecosystems.spellings]]
+id = "w9-fips203-dk-try_decaps"
+spelling = "dk.try_decaps(&c)"
+source = "https://docs.rs/fips203/0.4.3/fips203/traits/trait.Decaps.html"
+quote = "fn try_decaps("
+file = "w9.rs"
+snippet = '''
+use fips203::ml_kem_512;
+
+fn f() {
+    let (ek, dk) = ml_kem_512::KG::try_keygen()?;
+    dk.try_decaps(&c);
 }
 '''
 expect = {rows = [{at = "evidence.source_code", match = {line = 5, algorithm = "ML-KEM", evidence_kind = "call", use = "use"}}]}

@@ -1070,3 +1070,42 @@ register(
                  functions=("GenerateKey", "NewKeyFromSeed", "Sign", "SignPh", "SignWithCtx", "Verify", "VerifyPh", "VerifyWithCtx", "VerifyAny"),
                  binds=("PrivateKey",), methods=("Sign",)) for name, family in (("ed25519", "Ed25519"), ("ed448", "Ed448"))),
 )
+
+# The second group: post-quantum libraries and the bindings of libsodium (each library's README; docs.rs for ml-dsa,
+# fips203, fips204; pkg.go.dev for crypto/mlkem). Not read: noble's hybrids (`ml_kem768_x25519`), openpgp's default ECC key.
+_KEM, _SIGN = ("keygen", "encapsulate", "decapsulate"), ("keygen", "sign", "verify")
+_SLH = tuple(f"slh_dsa_{h}_{n}{s}" for h in ("sha2", "shake") for n in (128, 192, 256) for s in "fs")
+_SODIUM_SIGN = ("keypair", "seed_keypair", "detached", "open", "verify_detached", "init", "update", "final_create", "final_verify")
+_SODIUM_BOX = ("keypair", "seed_keypair", "easy", "open_easy", "detached", "open_detached", "beforenm", "easy_afternm", "open_easy_afternm",
+               "seal", "seal_open")
+register(
+    _exact_lib("js", ("@noble/post-quantum",), "ML-KEM", None, "@noble/post-quantum", functions=_of(("ml_kem512", "ml_kem768", "ml_kem1024"), _KEM)),
+    _exact_lib("js", ("@noble/post-quantum",), "ML-DSA", None, "@noble/post-quantum", functions=_of(("ml_dsa44", "ml_dsa65", "ml_dsa87"), _SIGN)),
+    _exact_lib("js", ("@noble/post-quantum",), "SLH-DSA", None, "@noble/post-quantum", functions=_of(_SLH, _SIGN)),
+    _exact_lib("js", ("mlkem",), "ML-KEM", None, "mlkem", binds=("MlKem512", "MlKem768", "MlKem1024"),
+               methods=("generateKeyPair", "deriveKeyPair", "encap", "decap")),
+    _exact_lib("js", ("libsodium-wrappers", "libsodium-wrappers-sumo"), "Ed25519", None, "libsodium.js",
+               functions=("crypto_sign", *(f"crypto_sign_{n}" for n in _SODIUM_SIGN))),
+    _exact_lib("js", ("libsodium-wrappers", "libsodium-wrappers-sumo"), "X25519", None, "libsodium.js",
+               functions=(*(f"crypto_box_{n}" for n in _SODIUM_BOX), "crypto_scalarmult", "crypto_scalarmult_base",
+                          *(f"crypto_kx_{n}" for n in ("keypair", "seed_keypair", "client_session_keys", "server_session_keys")))),
+    _exact_lib("js", ("openpgp",), "RSA", None, "OpenPGP.js", functions=("generateKey",), needs=("rsa",), sized=True),
+    _exact_lib("js", ("ed25519",), "Ed25519", None, "ed25519", functions=("MakeKeypair", "Sign", "Verify")),
+    _exact_lib("py", ("libnacl",), "Ed25519", None, "libnacl", binds=("sign.Signer", "sign.Verifier"), methods=("sign", "signature", "verify"),
+               functions=("crypto_sign_keypair", "crypto_sign", "crypto_sign_detached", "crypto_sign_open", "crypto_sign_seed_keypair")),
+    _exact_lib("py", ("libnacl",), "X25519", None, "libnacl", binds=("public.Box", "sealed.SealedBox"), methods=("encrypt", "decrypt"),
+               functions=("crypto_box_keypair", "crypto_box", "crypto_box_open", "crypto_box_seal", "crypto_box_seal_open", "crypto_scalarmult_base")),
+    _exact_lib("rs", ("ml_dsa",), "ML-DSA", None, "RustCrypto's ml-dsa", binds=("SigningKey", "VerifyingKey", "ExpandedSigningKey"),
+               functions=(*_of(("MlDsa44", "MlDsa65", "MlDsa87"), ("key_gen", "from_seed")), "SigningKey.generate"),
+               methods=("sign", "try_sign", "sign_deterministic", "sign_randomized", "verify", "verify_with_context")),
+    _exact_lib("rs", ("fips204",), "ML-DSA", None, "fips204", binds=_of(("ml_dsa_44", "ml_dsa_65", "ml_dsa_87"), ("PrivateKey", "PublicKey")),
+               functions=(*_of(("ml_dsa_44", "ml_dsa_65", "ml_dsa_87"), ("try_keygen", "try_keygen_with_rng")),
+                          *_of(("ml_dsa_44.KG", "ml_dsa_65.KG", "ml_dsa_87.KG"), ("try_keygen", "try_keygen_with_rng", "keygen_from_seed"))),
+               methods=("try_sign", "try_sign_with_rng", "try_hash_sign", "verify", "hash_verify")),
+    _exact_lib("rs", ("fips203",), "ML-KEM", None, "fips203", binds=_of(("ml_kem_512", "ml_kem_768", "ml_kem_1024"), ("EncapsKey", "DecapsKey")),
+               functions=_of(("ml_kem_512.KG", "ml_kem_768.KG", "ml_kem_1024.KG"), ("try_keygen", "try_keygen_with_rng", "keygen_from_seed")),
+               methods=("try_encaps", "try_encaps_with_rng", "try_decaps")),
+    _exact_lib("go", ("crypto/mlkem",), "ML-KEM", None, "Go's crypto/mlkem", functions=("GenerateKey768", "GenerateKey1024"),
+               binds=("NewDecapsulationKey768", "NewDecapsulationKey1024", "NewEncapsulationKey768", "NewEncapsulationKey1024", "DecapsulationKey768",
+                      "DecapsulationKey1024", "EncapsulationKey768", "EncapsulationKey1024"), methods=("Encapsulate", "Decapsulate")),
+)
