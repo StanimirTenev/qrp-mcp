@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from . import libcalls, pathname
+from . import libcalls, notuse, pathname, plain
 from .declared import _LONGEST_LINE, _File
 from .certificates import PUBLIC_KEY_IN_CODE
 from .unseen import REASON, _material, _C, _CODE, _LANGUAGE, _SPACE, _WORD, _enum, _flat, _table, _words
@@ -358,6 +358,7 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
     own brackets. Whether any changed."""
     files: dict[str, _File | None] = {}
     operations: dict[str, set[tuple[int, str]]] = {}
+    documented: dict[str, plain.Uses] = {}
     changed = False
     for row in evidence.get("source_code") or ():
         key = row.get("description", "").endswith(PUBLIC_KEY_IN_CODE) or _ssh_key(row)
@@ -375,7 +376,15 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
             row["use"], row["use_reason"] = "use", "operation"          # a documented operation of an object of the library
             changed = True
             continue
-        language = _language(pathname.suffix(path).lower())
+        ext = pathname.suffix(path).lower()
+        if not key and ext in plain.EXTENSIONS and row.get("build_state") != "off":
+            if path not in documented:
+                documented[path] = plain.Uses("\n".join(lines_of(path) or []), ext)
+            if documented[path].holds(row["line"], row["algorithm"]):
+                row["use"], row["use_reason"] = "use", "operation"
+                changed = True
+                continue
+        language = _language(ext)
         library = row.get("use_reason") in ("not_settled", "constant") and " (a call into " in row.get("description", "")
         if not key and (not library and language not in ("c", "java") or row.get("use_reason") not in (
                 "cast", "argument", "passed_on", "type", "unknown_function", "lookup", "not_settled", "constant", "accessor")):
@@ -391,6 +400,10 @@ def label(evidence: dict[str, list[dict[str, Any]]], lines_of: Callable[[str], l
         if end - start > _LONGEST_LINE:
             continue
         if key:                                                 # who checks with the key is not on its line
+            if plain.loaded(f, line, notuse._Places(f.text, f.ext)):
+                row["use"], row["use_reason"] = "use", "key_material"
+                changed = True
+                continue
             if _material(f, line):
                 row["use"], row["use_reason"] = "not_established", REASON
                 changed = True

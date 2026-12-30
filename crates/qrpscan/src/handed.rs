@@ -67,6 +67,7 @@ const BLANK: [char; 2] = [' ', '\t'];
 /// What is asked of a row's line: a key's string, a library's call, a name in an operation's brackets.
 enum Asked {
     Operation,
+    Documented,
     Key,
     Library,
     Name,
@@ -456,6 +457,9 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         if crate::libcalls::reads_exact(&suffix_lower(&path)) && of(row, "build_state") != "off" {
             asked.entry(path.clone()).or_default().push((i, Asked::Operation));
         }
+        if crate::plain::reads(&suffix_lower(&path)) && of(row, "build_state") != "off" {
+            asked.entry(path.clone()).or_default().push((i, Asked::Documented));
+        }
         let library = matches!(reason.as_str(), "not_settled" | "constant") && said.contains(" (a call into ");
         let ext = suffix_lower(&path);
         if library
@@ -472,6 +476,7 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         let java = language(&s.ext) == "java";
         let mut out: Vec<(usize, &str)> = vec![];
         let mut operations = None;
+        let mut documented = None;
         for (i, asked) in &asked[path] {
             let (i, library) = (*i, matches!(asked, Asked::Library));
             let line = items[i]["line"].as_i64().unwrap_or(0) - 1;
@@ -479,6 +484,13 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
                 // A documented operation of an object of the library.
                 let here = operations.get_or_insert_with(|| crate::libcalls::operations(&s.text, &s.ext));
                 if here.iter().any(|(n, lib, ..)| *n as i64 == line + 1 && lib.family == of(&items[i], "algorithm")) {
+                    out.push((i, "operation"));
+                }
+                continue;
+            }
+            if matches!(asked, Asked::Documented) {
+                let here = documented.get_or_insert_with(|| crate::plain::Uses::new(&s.text, &s.ext));
+                if here.holds((line + 1).max(0) as usize, &of(&items[i], "algorithm")) {
                     out.push((i, "operation"));
                 }
                 continue;
@@ -492,7 +504,9 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
             }
             if matches!(asked, Asked::Key) {
                 // Who checks with the key is not on its line.
-                if material(&f, line as usize) {
+                if crate::plain::loaded(&f, &s.text, line as usize) {
+                    out.push((i, "key_material"));
+                } else if material(&f, line as usize) {
                     out.push((i, REASON));
                 }
                 continue;

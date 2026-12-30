@@ -1891,9 +1891,18 @@ fn triple(low: &str, at: usize, to: usize) -> bool {
     ["3", "3-", "3_", "triple", "triple_", "triple-", "triple "].iter().any(|s| before.ends_with(s)) || ["ede", "_ede", "-ede", "3", "_3"].iter().any(|s| after.starts_with(s))
 }
 
+/// Whether one of these places of a name is the constant given at `own`: inside the function that gives it,
+/// and no parameter of the function around.
+pub(crate) fn reads_the_constant(text: &str, ext: &str, own: usize, places: &[(&str, usize)]) -> bool {
+    let tree = Tree::new(&[], Path::new(""), verb);
+    let p = Places::new(text, ext, "", &tree);
+    let (what, low, high) = p.scope(own as i64);
+    places.iter().any(|(name, i)| (what != "function" || low <= *i as i64 && (*i as i64) < high) && !p.hidden(name, *i as i64))
+}
+
 /// Where a spelling of the family stands in this part of the text; negative (-1 - position) where
 /// it is a neighbour's name (the DES of TripleDES).
-fn hits(text: &str, low: &str, start: usize, end: usize, family: &str) -> Vec<i64> {
+pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str) -> Vec<i64> {
     let lower = family.to_lowercase();
     let own = [lower.clone(), lower.replace('-', ""), lower.replace('-', "_")];
     let spellings: Vec<&str> = SPELLED.iter().find(|(f, _)| *f == family).map_or_else(|| own.iter().map(String::as_str).collect(), |(_, s)| s.to_vec());

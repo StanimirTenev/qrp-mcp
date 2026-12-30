@@ -1,0 +1,148 @@
+"""W14: calls that stand in the code with the algorithm beside them, by the documentation of their libraries.
+
+USES and TWINS: point of the task -> name -> (file, text, the line by a piece of it, family). A twin is not a use.
+`python tests/_cases_w14.py` prints what this checkout answers; `... fixture` writes the Rust twin's fixture."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE = ROOT / "crates" / "qrpscan" / "tests" / "fixtures" / "w14_plain.json"
+
+RSA_PEM = """-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo
+4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u
++qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh
+kd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ
+0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg
+cKWTjpBP2dPwVZ4WWC+9aGVd+Gyn1o0CLelf4rEjGoXbAAEgAqeGUxrcIlbjXfbc
+mwIDAQAB
+-----END PUBLIC KEY-----"""
+
+# point -> name -> (file, text, a piece of the line, family)
+USES: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
+    "rb_encode": ("a.rb", "require 'jwt'\n\ndef issue(payload, key)\n  JWT.encode(payload, key, 'RS256')\nend\n", "JWT.encode", "RSA"),
+    "rb_encode_bare": ("a.rb", "require 'jwt'\n\ndef issue(payload, key)\n  JWT.encode payload, key, 'ES256'\nend\n", "JWT.encode", "ECDSA"),
+    "rb_encode_header": ("a.rb", "require 'jwt'\ntoken = JWT.encode({ sub: id }, key, 'PS384', { kid: kid })\n", "JWT.encode", "RSA"),
+    "rb_decode": ("a.rb", "require 'jwt'\n\ndef read(token, key)\n  JWT.decode(token, key, true, { algorithm: 'RS256' })\nend\n", "JWT.decode", "RSA"),
+    "rb_decode_bare": ("a.rb", "require 'jwt'\nbody, = JWT.decode token, key, true, { algorithm: 'ES384' }\n", "JWT.decode", "ECDSA"),
+    "rb_decode_list": ("a.rb", "require 'jwt'\nbody = JWT.decode(token, nil, true, algorithms: ['RS512'], jwks: keys)\n", "JWT.decode", "RSA"),
+    "rb_decode_lines": ("a.rb", "require 'jwt'\nbody = JWT.decode(\n  token,\n  key,\n  true,\n  algorithm: 'RS256'\n)\n", "algorithm:", "RSA"),
+    "js_literal": ("a.js", "const jwt = require('jsonwebtoken');\nconst t = jwt.sign({ sub }, key, { algorithm: 'RS256' });\n", "jwt.sign", "RSA"),
+    "js_literal_full": ("a.ts", "import jwt from 'jsonwebtoken';\nexport const t = (u: User) => jwt.sign({ sub: u.id, role: 'a' }, key, { algorithm: 'ES256', expiresIn: '1h' });\n", "jwt.sign", "ECDSA"),
+    "js_literal_lines": ("a.js", "const jwt = require('jsonwebtoken');\nfunction f(sub, key) {\n  return jwt.sign(\n    { sub },\n    key,\n    { algorithm: 'RS256' }\n  );\n}\n", "algorithm:", "RSA"),
+    "js_literal_lines2": ("a.js", "const jwt = require('jsonwebtoken');\nfunction f(sub, key) {\n  return jwt.sign({ sub }, key, {\n    algorithm: 'PS256',\n    expiresIn: '5m',\n  });\n}\n", "algorithm:", "RSA"),
+    "js_other_name": ("a.js", "import * as tokens from 'jsonwebtoken';\nexport const t = tokens.sign({ sub: 1 }, key, { algorithm: 'RS384' });\n", "tokens.sign", "RSA"),
+    "js_named": ("a.js", "import { sign, verify } from 'jsonwebtoken';\nexport const t = sign({ sub: 1 }, key, { algorithm: 'RS384' });\n", "= sign(", "RSA"),
+    "js_verify": ("a.js", "const jwt = require('jsonwebtoken');\nconst c = jwt.verify(token, key, { algorithms: ['RS256'] });\n", "jwt.verify", "RSA"),
+    "jose_header": ("a.ts", "import { SignJWT } from 'jose';\nconst t = await new SignJWT({ sub }).setProtectedHeader({ alg: 'ES256' }).sign(key);\n", "SignJWT({", "ECDSA"),
+    "jose_header_lines": ("a.ts", "import { SignJWT } from 'jose';\nconst t = await new SignJWT({ sub })\n  .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })\n  .setIssuedAt()\n  .sign(key);\n", "alg:", "RSA"),
+    "jose_compact": ("a.js", "import * as jose from 'jose';\nconst t = await new jose.CompactSign(data)\n  .setProtectedHeader({ alg: 'PS256' })\n  .sign(key);\n", "alg:", "RSA"),
+    "jose_encrypt": ("a.js", "import * as jose from 'jose';\nconst t = await new jose.EncryptJWT({ sub })\n  .setProtectedHeader({ alg: 'RSA-OAEP-256', enc: 'A256GCM' })\n  .encrypt(key);\n", "alg:", "RSA"),
+    "jose_generate": ("a.js", "import { generateKeyPair } from 'jose';\nconst { privateKey } = await generateKeyPair('PS256');\n", "generateKeyPair('", "RSA"),
+    "jose_import": ("a.js", "import { importPKCS8 } from 'jose';\nconst key = await importPKCS8(pem, 'RS256');\n", "importPKCS8(pem", "RSA"),
+    "jose_verify": ("a.js", "import { jwtVerify } from 'jose';\nconst r = await jwtVerify(token, key, { algorithms: ['ES256'] });\n", "jwtVerify(t", "ECDSA"),
+    "py_encode": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n", "jwt.encode", "RSA"),
+    "py_encode_place": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, 'ES256')\n", "jwt.encode", "ECDSA"),
+    "py_encode_dict": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode(dict(sub='1'), key, 'RS256', headers={'kid': 'a'})\n", "jwt.encode", "RSA"),
+    "py_decode": ("a.py", "import jwt\n\ndef f(t, key):\n    return jwt.decode(t, key, algorithms=['RS256', 'ES256'])\n", "jwt.decode", "RSA"),
+    "py_named": ("a.py", "from jwt import encode, decode\n\ndef f(key):\n    return encode({'sub': '1'}, key, 'RS256')\n", "return encode", "RSA"),
+    "py_lines": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode(\n        {'sub': '1'},\n        key,\n        'RS256',\n    )\n", "'RS256'", "RSA"),
+    "pyjose_encode": ("a.py", "from jose import jwt\n\ndef f(key):\n    return jwt.encode({'sub': '1'}, key, algorithm='RS256')\n", "jwt.encode", "RSA"),
+    "go_claims": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f(k any) (string, error) {\n\tt := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{"sub": "a"})\n\treturn t.SignedString(k)\n}\n', "NewWithClaims", "RSA"),
+    "go_new": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f() *jwt.Token {\n\treturn jwt.New(jwt.SigningMethodES256)\n}\n', "jwt.New", "ECDSA"),
+    "go_get": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f() *jwt.Token {\n\treturn jwt.New(jwt.GetSigningMethod("RS256"))\n}\n', "jwt.New", "RSA"),
+    "go_valid": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f(s string, kf jwt.Keyfunc) (*jwt.Token, error) {\n\treturn jwt.Parse(s, kf, jwt.WithValidMethods([]string{"RS256"}))\n}\n', "WithValidMethods", "RSA"),
+    "go_lines": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f() *jwt.Token {\n\treturn jwt.NewWithClaims(\n\t\tjwt.SigningMethodPS256,\n\t\tjwt.MapClaims{},\n\t)\n}\n', "SigningMethodPS256", "RSA"),
+    "java_auth0": ("A.java", 'import com.auth0.jwt.JWT;\nimport com.auth0.jwt.algorithms.Algorithm;\nclass A {\n  String f(RSAPublicKey p, RSAPrivateKey k) {\n    return JWT.create().withIssuer("a").sign(Algorithm.RSA256(p, k));\n  }\n}\n', "Algorithm.RSA256", "RSA"),
+    "java_auth0_kt": ("A.kt", 'import com.auth0.jwt.JWT\nimport com.auth0.jwt.algorithms.Algorithm\nfun f(p: ECPublicKey, k: ECPrivateKey): String =\n  JWT.create().withIssuer("a").sign(Algorithm.ECDSA256(p, k))\n', "Algorithm.ECDSA256", "ECDSA"),
+    "java_auth0_var": ("A.java", 'import com.auth0.jwt.algorithms.Algorithm;\nclass A {\n  void f(ECPublicKey p, ECPrivateKey k) {\n    Algorithm a = Algorithm.ECDSA384(p, k);\n    use(a);\n  }\n}\n', "Algorithm.ECDSA384", "ECDSA"),
+    "jjwt_enum": ("A.java", 'import io.jsonwebtoken.Jwts;\nimport io.jsonwebtoken.SignatureAlgorithm;\nclass A {\n  String f(PrivateKey k) {\n    return Jwts.builder().setSubject("a").signWith(k, SignatureAlgorithm.RS256).compact();\n  }\n}\n', "signWith", "RSA"),
+    "jjwt_old": ("A.java", 'import io.jsonwebtoken.*;\nclass A {\n  String f(PrivateKey k) {\n    return Jwts.builder().setSubject("a").signWith(SignatureAlgorithm.ES256, k).compact();\n  }\n}\n', "signWith", "ECDSA"),
+    "jjwt_sig": ("A.java", 'import io.jsonwebtoken.Jwts;\nclass A {\n  String f(PrivateKey k) {\n    return Jwts.builder()\n        .subject("a")\n        .signWith(k, Jwts.SIG.RS256)\n        .compact();\n  }\n}\n', "signWith", "RSA"),
+    "jjwt_pair": ("A.kt", 'import io.jsonwebtoken.Jwts\nval pair = Jwts.SIG.ES384.keyPair().build()\n', "Jwts.SIG", "ECDSA"),
+    "jjwt_keys": ("A.java", 'import io.jsonwebtoken.SignatureAlgorithm;\nimport io.jsonwebtoken.security.Keys;\nclass A {\n  KeyPair p = Keys.keyPairFor(SignatureAlgorithm.PS512);\n}\n', "keyPairFor", "RSA"),
+    "net_creds": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  object F(RSA rsa) {\n    return new SigningCredentials(new RsaSecurityKey(rsa), SecurityAlgorithms.RsaSha256);\n  }\n}\n', "SigningCredentials(", "RSA"),
+    "net_creds_ec": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  void F(SecurityKey k) {\n    var c = new SigningCredentials(k, SecurityAlgorithms.EcdsaSha256);\n    Use(c);\n  }\n}\n', "SigningCredentials(", "ECDSA"),
+    "net_creds_text": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  void F(SecurityKey k) {\n    var c = new SigningCredentials(k, "RS256");\n    Use(c);\n  }\n}\n', "SigningCredentials(", "RSA"),
+    "net_creds_lines": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  void F(SecurityKey k) {\n    var d = new SecurityTokenDescriptor {\n      SigningCredentials = new SigningCredentials(\n        k,\n        SecurityAlgorithms.RsaSsaPssSha256)\n    };\n  }\n}\n', "RsaSsaPssSha256", "RSA"),
+    "php_encode": ("a.php", "<?php\nuse Firebase\\JWT\\JWT;\n$t = JWT::encode($payload, $key, 'RS256');\n", "JWT::encode", "RSA"),
+    "php_encode_array": ("a.php", "<?php\nuse Firebase\\JWT\\JWT;\nfunction f($key) {\n    return JWT::encode(['sub' => 1], $key, 'ES256', 'kid');\n}\n", "JWT::encode", "ECDSA"),
+    "php_decode": ("a.php", "<?php\nuse Firebase\\JWT\\JWT;\nuse Firebase\\JWT\\Key;\n$c = JWT::decode($jwt, new Key($pub, 'RS256'));\n", "JWT::decode", "RSA"),
+    "php_key": ("a.php", "<?php\nuse Firebase\\JWT\\{JWT, Key};\n$k = new Key($pub, 'RS256');\n$c = JWT::decode($jwt, $k);\n", "new Key", "RSA"),
+    "go_alias": ("a.go", 'package a\n\nimport tok "github.com/golang-jwt/jwt/v4"\n\nfunc f() tok.ParserOption {\n\treturn tok.WithValidMethods([]string{"ES256"})\n}\n', "WithValidMethods", "ECDSA"),
+    "authlib": ("a.py", "from authlib.jose import jwt\n\ndef f(key):\n    return jwt.encode({'alg': 'RS256'}, {'sub': '1'}, key)\n", "jwt.encode", "RSA"),
+}}
+
+TWINS: dict[int, dict[str, tuple[str, str, str, str]]] = {1: {
+    "rb_other": ("a.rb", "require 'jwt'\nTokens.describe(payload, key, 'RS256')\n", "RS256", "RSA"),
+    "rb_own": ("a.rb", "module JWTish\n  def self.encode(a, b, c); end\nend\nJWTish.encode(payload, key, 'RS256')\n", "'RS256'", "RSA"),
+    "rb_compare": ("a.rb", "require 'jwt'\nraise 'no' if alg == 'RS256'\n", "RS256", "RSA"),
+    "rb_text": ("a.rb", "require 'jwt'\nJWT.decode(token, key, true, { algorithm: 'HS256', sub: 'RSA user' })\n", "RSA user", "RSA"),
+    "js_payload": ("a.js", "const jwt = require('jsonwebtoken');\nconst t = jwt.sign({ note: 'RS256' }, secret, { algorithm: 'HS256' });\n", "RS256", "RSA"),
+    "js_own": ("a.js", "import { sign } from './paint';\nexport const t = sign({ sub: 1 }, key, { shape: 'RS384' });\n", "RS384", "RSA"),
+    "js_decode": ("a.js", "const jwt = require('jsonwebtoken');\nconst h = jwt.decode(token, { complete: true });\nif (h.header.alg !== 'RS256') throw new Error('x');\n", "RS256", "RSA"),
+    "jose_type": ("a.ts", "import type { JWTHeaderParameters } from 'jose';\nexport type H = { alg: 'RS256' };\n", "RS256", "RSA"),
+    "py_payload": ("a.py", "import jwt\n\ndef f(key):\n    return jwt.encode({'wants': 'RS256'}, key, algorithm='HS256')\n", "RS256", "RSA"),
+    "py_header": ("a.py", "import jwt\n\ndef f(t):\n    return jwt.get_unverified_header(t)['alg'] == 'RS256'\n", "RS256", "RSA"),
+    "go_type": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f(t *jwt.Token) bool {\n\t_, ok := t.Method.(*jwt.SigningMethodRSA)\n\treturn ok\n}\n', "SigningMethodRSA", "RSA"),
+    "go_compare": ("a.go", 'package a\n\nimport "github.com/golang-jwt/jwt/v5"\n\nfunc f(t *jwt.Token) bool {\n\treturn t.Method == jwt.SigningMethodRS256\n}\n', "SigningMethodRS256", "RSA"),
+    "jjwt_compare": ("A.java", 'import io.jsonwebtoken.SignatureAlgorithm;\nclass A {\n  boolean f(SignatureAlgorithm a) {\n    return a == SignatureAlgorithm.RS256;\n  }\n}\n', "RS256", "RSA"),
+    "jjwt_name": ("A.java", 'import io.jsonwebtoken.SignatureAlgorithm;\nclass A {\n  String f() {\n    return SignatureAlgorithm.RS256.getDescription();\n  }\n}\n', "RS256", "RSA"),
+    "own_algorithm": ("A.java", 'class A {\n  Object f() {\n    return Algorithm.RSA256(1, 2);\n  }\n}\n', "RSA256", "RSA"),
+    "net_compare": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  bool F(string a) {\n    return a == SecurityAlgorithms.RsaSha256;\n  }\n}\n', "RsaSha256", "RSA"),
+    "net_list": ("A.cs", 'using Microsoft.IdentityModel.Tokens;\nclass A {\n  static readonly string[] Known = { SecurityAlgorithms.RsaSha256 };\n}\n', "RsaSha256", "RSA"),
+    "php_own": ("a.php", "<?php\n$k = new Key($room, 'RS256');\n", "RS256", "RSA"),
+    "php_compare": ("a.php", "<?php\nuse Firebase\\JWT\\JWT;\nif ($alg === 'RS256') { echo 'a'; }\n", "RS256", "RSA"),
+}}
+
+
+def files() -> dict[str, tuple[str, int, str]]:
+    """path -> (text, line, family)."""
+    out = {}
+    for kind, table in (("uses", USES), ("twins", TWINS)):
+        for point, cases in table.items():
+            for name, (file, text, piece, family) in cases.items():
+                line = next(n for n, x in enumerate(text.split("\n"), 1) if piece in x)
+                out[f"{kind}/{point}/{name}/{file}"] = (text, line, family)
+    return out
+
+
+def write(root: Path) -> None:
+    for path, (text, *_) in files().items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8", newline="\n")
+
+
+def answers(root: Path) -> dict:
+    from qrp_mcp.scan import scan_directory
+    write(root)
+    by_path: dict = {}
+    for rows in scan_directory(root, symmetric=True)["evidence"].values():
+        for r in rows:
+            if "algorithm" in r:
+                by_path.setdefault(r.get("path"), []).append(r)
+    out: dict = {"said": {}, "rows": {}}
+    for path, (_, line, family) in files().items():
+        rows = by_path.get(path, [])
+        here = {r["use"] for r in rows if r["line"] == line and r["algorithm"] == family}
+        out["said"][path] = next((u for u in ("use", "not_established", "mention") if u in here), "none")
+        out["rows"][path] = [[r["line"], r["algorithm"], r.get("curve"), r.get("key_size"), r["use"], r["use_reason"]] for r in rows]
+    return out
+
+
+if __name__ == "__main__":
+    import tempfile
+    sys.path.insert(0, str(ROOT / "src"))
+    with tempfile.TemporaryDirectory() as folder:
+        got = answers(Path(folder))
+    if sys.argv[1:] == ["fixture"]:
+        FIXTURE.write_text(json.dumps({"files": {p: t[0] for p, t in files().items()}, "rows": got["rows"]}, indent=1, sort_keys=True) + "\n",
+                           encoding="utf-8", newline="\n")
+    else:
+        for path, said in got["said"].items():
+            if (said == "use") != path.startswith("uses"):
+                print(path, said, got["rows"][path] if "-v" in sys.argv else "")

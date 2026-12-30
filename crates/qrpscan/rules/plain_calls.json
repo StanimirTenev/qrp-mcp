@@ -1,0 +1,37 @@
+{
+ "reader": {
+  "js": [
+   [["jsonwebtoken"], {"sign": [-1, ["algorithm"], 2], "verify": [-1, ["algorithms"], 2]}],
+   [["jose"], {
+    "SignJWT.*.setProtectedHeader": [-1, ["alg"], 0], "CompactSign.*.setProtectedHeader": [-1, ["alg"], 0],
+    "FlattenedSign.*.setProtectedHeader": [-1, ["alg"], 0], "GeneralSign.*.setProtectedHeader": [-1, ["alg"], 0],
+    "EncryptJWT.*.setProtectedHeader": [-1, ["alg"], 0], "CompactEncrypt.*.setProtectedHeader": [-1, ["alg"], 0],
+    "FlattenedEncrypt.*.setProtectedHeader": [-1, ["alg"], 0], "GeneralEncrypt.*.setProtectedHeader": [-1, ["alg"], 0],
+    "generateKeyPair": [0, [], -1], "importPKCS8": [1, [], -1], "importSPKI": [1, [], -1], "importX509": [1, [], -1], "importJWK": [1, [], -1],
+    "jwtVerify": [-1, ["algorithms"], 2], "compactVerify": [-1, ["algorithms"], 2], "flattenedVerify": [-1, ["algorithms"], 2],
+    "generalVerify": [-1, ["algorithms"], 2], "jwtDecrypt": [-1, ["keyManagementAlgorithms"], 2],
+    "compactDecrypt": [-1, ["keyManagementAlgorithms"], 2]}]
+  ],
+  "py": [
+   [["jwt"], {"encode": [2, ["algorithm"], -1], "decode": [2, ["algorithms"], -1]}],
+   [["jose"], {"jwt.encode": [2, ["algorithm"], -1], "jwt.decode": [2, ["algorithms"], -1], "jws.sign": [3, ["algorithm"], -1],
+               "jws.verify": [2, ["algorithms"], -1], "jwe.encrypt": [3, ["algorithm"], -1]}],
+   [["authlib"], {"jose.jwt.encode": [-1, ["alg"], 0]}],
+   [["joserfc"], {"jwt.encode": [-1, ["alg"], 0]}]
+  ],
+  "go": [
+   [["github.com/golang-jwt/jwt", "github.com/golang-jwt/jwt/v4", "github.com/golang-jwt/jwt/v5"],
+    {"New": [0, [], -1], "NewWithClaims": [0, [], -1], "WithValidMethods": [0, [], -1]}]
+  ]
+ },
+ "made": [],
+ "java": [
+  ["", "signWith", "io.jsonwebtoken", -1, []],
+  ["Keys", "keyPairFor", "io.jsonwebtoken", 0, []]
+ ],
+ "bouncy_castle": [],
+ "dotnet": [],
+ "dotnet_makes": [],
+ "loaders": {},
+ "wrappers": []
+}
