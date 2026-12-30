@@ -42,7 +42,9 @@ def test_the_headline_is_of_what_is_used(got, name):
 def test_what_the_headline_rests_on_is_read_as_a_use(got, name):
     _, family, wanted = cases.uses()[name]
     said = {r[5] for group in got[name]["rows"].values() for r in group if r[2] == family}
-    if wanted == "use":
+    if wanted == "none":
+        assert not said, got[name]["rows"]
+    elif wanted == "use":
         assert "use" in said, got[name]["rows"]
     else:
         assert "use" not in said and (wanted == "other" or wanted in said), got[name]["rows"]

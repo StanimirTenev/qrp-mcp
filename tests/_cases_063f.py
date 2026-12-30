@@ -211,6 +211,13 @@ def uses() -> dict:
         "twins/a_list_of_words.yaml": ({"a.yaml": "seen:\n  - X25519MLKEM768\n  - X25519\n"}, "ML-KEM", "not_established"),
         "uses/asked_of_an_authenticator.ts": ({"r.ts": "export const options = {\n  pubKeyCredParams: [\n    { type: 'public-key', alg: -257 },\n  ],\n};\n"}, "RSA", "use"),
         "twins/asserted_over_lines.ts": ({"r.test.ts": "Deno.test('a', () => {\n  assertEquals(\n    options.pubKeyCredParams,\n    [\n      { alg: -48, type: 'public-key' },\n      { alg: -257, type: 'public-key' },\n    ],\n  );\n});\n"}, "RSA", "other"),
+        # A service's SDK is no library of one algorithm: its import names none.
+        "twins/an_sdk_error.ts": ({"a.ts": "import { NotFoundError } from '@stellar/stellar-sdk';\nthrow new NotFoundError('x');\n"}, "Ed25519", "none"),
+        "twins/an_sdk_type.ts": ({"a.ts": "import type { HorizonApi } from '@stellar/stellar-sdk/lib/esm/horizon/horizon_api';\nexport type A = HorizonApi.Root;\n"}, "Ed25519", "none"),
+        "twins/an_sdk_server.ts": ({"a.ts": "import { Horizon } from '@stellar/stellar-sdk';\nexport const s = new Horizon.Server(url);\n"}, "Ed25519", "none"),
+        "uses/an_sdk_key_that_signs.ts": ({"a.ts": "import { Keypair } from '@stellar/stellar-sdk';\nexport function f(s, d) {\n  const k = Keypair.fromSecret(s);\n  return k.sign(d);\n}\n"}, "Ed25519", "use"),
+        "twins/a_library_of_one_algorithm.ts": ({"a.ts": "import nacl from 'tweetnacl';\nregister(nacl);\n"}, "Ed25519", "not_established"),
+        "twins/another_of_one_algorithm.ts": ({"a.ts": "import * as ed from '@noble/ed25519';\nregister(ed);\n"}, "Ed25519", "not_established"),
         "uses/a_listener.tf": ({"main.tf": 'resource "aws_lb_listener" "a" {\n  port     = 443\n  protocol = "HTTPS"\n  certificate_arn = aws_acm_certificate.site.arn\n}\n'}, "ECDH", "use"),
         "uses/a_contract.sol": ({"C.sol": 'pragma solidity ^0.8.24;\nimport {RSA} from "@openzeppelin/contracts/utils/cryptography/RSA.sol";\ncontract C {\n    function f() external view {\n        bool ok = RSA.pkcs1Sha256(message, signature, exponent, modulus);\n    }\n}\n'}, "RSA", "use"),
         "uses/star_import.py": ({"k.py": "from pqcrypto.kem.ml_kem_768 import *\npk, sk = generate_keypair()\n"}, "ML-KEM", "use"),
