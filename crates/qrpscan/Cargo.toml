@@ -1,6 +1,6 @@
 [package]
 name = "qrpscan"
-version = "0.62.0"
+version = "0.63.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Open-source CBOM scanner for source code: finds quantum-vulnerable RSA, ECDSA and DH, offline; the Rust core of qrp-mcp"

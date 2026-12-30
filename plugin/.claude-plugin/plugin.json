@@ -2,7 +2,7 @@
   "name": "qrp",
   "description": "Open-source CBOM scanner for source code: finds quantum-vulnerable RSA, ECDSA and DH, offline",
   "icon": "./icon.png",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "author": {
     "name": "Stanimir Tenev",
     "url": "https://quantumreadiness.eu"
