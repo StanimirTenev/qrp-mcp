@@ -1760,7 +1760,9 @@ def _of_name(p: _Places, at: int, family: str, names: list[tuple[str, int]], in_
     if p.ext in _CPP and p.char(p.before(start)) == "&" and said[0] == "mention" and said[1] in ("table", "argument", "constant"):
         return "not_established", "function_value"                      # &sha1_done in a table of functions
     if said[1] == "argument" and not constant:
-        if len(segments) == 1 and _holds_a_running_one(p, last, start, family):
+        if len(segments) == 1 and (holds := _holds_a_running_one(p, last, start, family)):
+            if holds == "finished":
+                return "mention", "passed_on"                           # setAttribute("id", md5ForLink): the hash was made above
             return "use", "object_of_an_operation"                      # save(sha1io): what is written to it is hashed
         if set(_words_of(last)) & _KEY_WORDS or last.lower() == family.lower():
             return "not_established", "argument"
@@ -2595,12 +2597,39 @@ _RUNS = frozenset({"MD2", "MD4", "MD5", "SHA1", "RC2", "RC4", "DES", "3DES"})
 _ENDED = frozenset("digest hexdigest base64digest sum final finalize dofinal hex tostring base64 encode compute encrypt decrypt size length len".split())
 
 
-def _holds_a_running_one(p: _Places, name: str, at: int, family: str) -> bool:
-    """Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
-    `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`."""
+# A function whose name holds one of these makes the object of a hash; one of PHP's gives the finished value (php.net, `hash`).
+_MAKERS = frozenset("""new create make init get start open context ctx hasher digester writer reader stream state builder factory engine
+algorithm provider object instance update""".split())
+_GIVES_THE_HASH = frozenset(("hash", "hash_file"))
+_TYPE_IS_CALLED = (".py", ".rb", ".rake", ".kt", ".kts", ".swift", ".scala", ".rs")     # an object is made without `new`
+
+
+def _finished(p: _Places, value: int, stop: int, family: str) -> bool:
+    """Whether the whole value is one call of a function named after the hash, with what it hashes: `md5(text)`,
+    `CryptoJS.MD5(text)`, `hash_file("md5", $path)`. hashlib.md5(data) gives an object, as a type does."""
+    if p.bare[value:value + 6] == "await ":
+        value = p.after(value + 5)
+    a, b = p.chain(value)
+    opener = p.after(b)
+    if a != value or p.char(opener) != "(" or p.after(p.close(opener) + 1) < p.before(stop) + 1 or not p.f.text[opener + 1:p.close(opener)].strip(_SPACE):
+        return False
+    segments = p.segments(a, b)
+    last = segments[-1]
+    if p.ext == ".php" and last.lower() in _GIVES_THE_HASH:
+        return True
+    if set(_words_of(last)) & _MAKERS or "hashlib" in segments or p.ext in _TYPE_IS_CALLED and last[:1].isupper() \
+            or p.ext == ".py" and last.lower() == family.lower():
+        return False
+    return any(h >= 0 for h in _hits(last, last.lower(), 0, len(last), family))
+
+
+def _holds_a_running_one(p: _Places, name: str, at: int, family: str) -> str:
+    """`running` where this name was given, in the same function, the object of a hash or a cipher, not its result:
+    `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`. `finished` where it was given the result by a call that
+    could be taken for one that makes the object, or the empty string."""
     scope = p.scope(at)
     if family not in _RUNS or scope[0] == "type" or _given_twice(p, name, scope):
-        return False
+        return ""
     i = p.bare.find(name, scope[1], at)
     while i >= 0:
         j = i + len(name)
@@ -2616,11 +2645,13 @@ def _holds_a_running_one(p: _Places, name: str, at: int, family: str) -> bool:
                 while k >= 0:
                     called = p.callee(k)
                     if called and _flat(p.segments(*called)[-1]) in _ENDED:
-                        return False
+                        return ""
                     k = p.bare.find("(", k + 1, stop)
-                return any(h >= 0 and _makes_one(p, h, family) for h in _hits(p.f.text, p.low, value, min(stop, len(p.bare)), family))
+                if not any(h >= 0 and _makes_one(p, h, family) for h in _hits(p.f.text, p.low, value, min(stop, len(p.bare)), family)):
+                    return ""
+                return "finished" if _finished(p, value, stop, family) else "running"
         i = p.bare.find(name, j, at)
-    return False
+    return ""
 
 
 def _makes_one(p: _Places, at: int, family: str) -> bool:

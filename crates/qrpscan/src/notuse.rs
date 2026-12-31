@@ -508,7 +508,7 @@ const BEGINS: &[&str] = &["create", "decode", "decrypt", "derive", "encrypt", "f
 const TEXT_TYPES: &[&str] = &["array", "bigint", "buffer", "bytes", "encoding", "integer", "list", "path", "set", "string", "stringbuilder", "uint8array", "utf8", "vec"];
 const TEXT_NAME: &[&str] = &["banner", "context", "desc", "description", "domain", "header", "help", "info", "label", "magic", "message", "msg", "name", "prefix", "suffix", "title", "usage"];
 const MEASURES: &[&str] = &["bits", "bytes", "columns", "count", "dimension", "exponent", "iterations", "len", "length", "magic", "max", "min", "modulus", "multiplier", "num", "offset", "prefix", "rounds", "rows", "shift", "size", "sizes"];
-const ITERATES: &[&str] = &["each", "each_with_index", "entries", "every", "filter", "flatMap", "forEach", "items", "iter", "keys", "map", "pop", "shift", "some", "stream", "values"];
+pub(crate) const ITERATES: &[&str] = &["each", "each_with_index", "entries", "every", "filter", "flatMap", "forEach", "items", "iter", "keys", "map", "pop", "shift", "some", "stream", "values"];
 const FACTORY: &[&str] = &["cipher", "decryptor", "digest", "encryptor", "generator", "hash", "hasher", "mac", "signer", "verifier"];
 const PICKS: &[&str] = &["allowed", "available", "best", "default", "expected", "known", "preferred", "requested", "supported", "valid"];
 const KEY_WORDS: &[&str] = &["key", "keypair", "keys", "pk", "pkey", "priv", "private", "pub", "public", "signer", "sk"];
@@ -531,8 +531,8 @@ pub(crate) const FUNCTION_WORD: &[&str] = &["def", "fn", "fun", "func", "functio
 pub(crate) const CONTROL: &[&str] = &["and", "catch", "do", "elif", "else", "elsif", "for", "foreach", "guard", "if", "in", "loop", "match", "not", "or", "return", "switch", "unless", "until", "when", "while", "with"];
 pub(crate) const NOT_TYPE: &[&str] = &["and", "as", "assert", "await", "case", "defer", "delete", "do", "echo", "else", "extends", "from", "go", "goto", "if", "implements", "import", "in", "instanceof", "is", "move", "new", "not", "or", "print", "raise", "return", "sizeof", "throw", "throws", "typeof", "using", "when", "while", "yield"];
 const MODIFIERS: &[&str] = &["abstract", "async", "auto", "const", "constexpr", "crate", "default", "explicit", "export", "extern", "external", "final", "friend", "inline", "internal", "let", "mut", "native", "open", "override", "partial", "private", "protected", "pub", "public", "readonly", "sealed", "static", "super", "suspend", "synchronized", "unsafe", "val", "var", "virtual", "volatile"];
-const ERRORS: &[&str] = &["err", "error", "errors", "exception", "exceptions", "failure"];
-const SCRIPT: &[&str] = &[".bash", ".bat", ".cmd", ".fish", ".ksh", ".ps1", ".psm1", ".sh", ".zsh"];
+pub(crate) const ERRORS: &[&str] = &["err", "error", "errors", "exception", "exceptions", "failure"];
+pub(crate) const SCRIPT: &[&str] = &[".bash", ".bat", ".cmd", ".fish", ".ksh", ".ps1", ".psm1", ".sh", ".zsh"];
 const ALGORITHM_CALLS: &[&str] = &["aes", "arc4", "arcfour", "des", "des3", "dh", "dhkem", "dsa", "ecdh", "ecdsa", "ed25519", "ed448", "hkdf", "md2", "md4", "md5", "mldsa", "mlkem", "oaep", "p256", "p384", "p521", "pairing", "pbkdf2", "pss", "rc2", "rc4", "rsa", "rsapss", "scalarmult", "scrypt", "secp256k1", "secp256r1", "sha1", "sha1sum", "sha256", "sha384", "sha512", "tripledes", "x25519", "x448"];
 const ELSEWHERE: &[&str] = &["accessor", "cast", "comparison", "constant", "passed_on", "text", "type"];
 const COMMANDS: &[&str] = &["openssl ", "ssh-keygen", "keytool ", "gpg ", "certtool", "cosign ", "cfssl", "certbot", "-newkey", "genrsa", "ssh-keyscan", "dnssec-keygen", "New-SelfSignedCertificate", "minisign", "easyrsa", "step ca", "step certificate"];
@@ -599,11 +599,11 @@ pub(crate) type Names = Vec<(String, bool)>;
 /// What holds a statement: `function`, `type` or nothing, with where it begins and ends.
 pub(crate) type Scope = (&'static str, i64, i64);
 
-fn is_in(set: &[&str], w: &str) -> bool {
+pub(crate) fn is_in(set: &[&str], w: &str) -> bool {
     set.contains(&w)
 }
 
-fn any_in(words: &[String], set: &[&str]) -> bool {
+pub(crate) fn any_in(words: &[String], set: &[&str]) -> bool {
     words.iter().any(|w| set.contains(&w.as_str()))
 }
 
@@ -677,7 +677,7 @@ pub(crate) fn split(text: &str) -> Vec<&str> {
 }
 
 /// The position of the assignment's `=` in the text before a value.
-fn assigns(head: &str) -> Option<usize> {
+pub(crate) fn assigns(head: &str) -> Option<usize> {
     let h = head.as_bytes();
     let mut depth = 0i64;
     for i in (0..h.len()).rev() {
@@ -2383,8 +2383,10 @@ pub(crate) fn of_name(p: &Places, at: i64, family: &str, names: &mut Names, in_t
         return ("not_established", "function_value"); // &sha1_done in a table of functions
     }
     if said.1 == "argument" && !constant {
-        if segments.len() == 1 && holds_a_running_one(p, last, start, family) {
-            return ("use", "object_of_an_operation"); // save(sha1io): what is written to it is hashed
+        match if segments.len() == 1 { holds_a_running_one(p, last, start, family) } else { "" } {
+            "finished" => return ("mention", "passed_on"), // setAttribute("id", md5ForLink): the hash was made above
+            "running" => return ("use", "object_of_an_operation"), // save(sha1io): what is written to it is hashed
+            _ => {}
         }
         return if any_in(&words, KEY_WORDS) || low == family.to_lowercase() { ("not_established", "argument") } else { ("mention", "passed_on") };
     }
@@ -3378,15 +3380,46 @@ fn key_to_load(p: &Places, start: i64, end: i64, said: Said) -> Option<Said> {
 const RUNS: &[&str] = &["3DES", "DES", "MD2", "MD4", "MD5", "RC2", "RC4", "SHA1"];
 const ENDED: &[&str] = &["base64", "base64digest", "compute", "decrypt", "digest", "dofinal", "encode", "encrypt", "final", "finalize", "hex", "hexdigest", "len", "length", "size", "sum", "tostring"];
 
-/// Whether this name was given, in the same function, the object of a hash or a cipher, not its result:
-/// `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`.
-fn holds_a_running_one(p: &Places, name: &str, at: i64, family: &str) -> bool {
-    if !is_in(RUNS, family) {
+/// A function whose name holds one of these makes the object of a hash; one of PHP's gives the finished value (php.net, `hash`).
+const MAKERS: &[&str] = &["algorithm", "builder", "context", "create", "ctx", "digester", "engine", "factory", "get", "hasher", "init", "instance",
+    "make", "new", "object", "open", "provider", "reader", "start", "state", "stream", "update", "writer"];
+/// An object is made without `new`.
+const TYPE_IS_CALLED: &[&str] = &[".kt", ".kts", ".py", ".rake", ".rb", ".rs", ".scala", ".swift"];
+
+/// Whether the whole value is one call of a function named after the hash, with what it hashes: `md5(text)`,
+/// `CryptoJS.MD5(text)`, `hash_file("md5", $path)`. hashlib.md5(data) gives an object, as a type does.
+fn finished(p: &Places, value: i64, stop: i64, family: &str) -> bool {
+    let value = if p.cut(value, value + 6) == "await " { p.after(value + 5) } else { value };
+    let (a, b) = p.chain(value);
+    let opener = p.after(b);
+    if a != value || p.char(opener) != b'(' || p.after(p.close(opener) + 1) < p.before(stop) + 1 {
         return false;
+    }
+    if p.f.text[opener as usize + 1..(p.close(opener) as usize).max(opener as usize + 1)].trim_matches([' ', '\t', '\r', '\n']).is_empty() {
+        return false;
+    }
+    let segments = p.segments(a, b);
+    let last = segments[segments.len() - 1];
+    let low = last.to_lowercase();
+    if p.ext() == ".php" && matches!(low.as_str(), "hash" | "hash_file") {
+        return true;
+    }
+    if any_in(&words_of(last), MAKERS) || segments.contains(&"hashlib") || is_in(TYPE_IS_CALLED, p.ext()) && capital(last) || p.ext() == ".py" && low == family.to_lowercase() {
+        return false;
+    }
+    hits(last, &low, 0, last.len(), family).into_iter().any(|h| h >= 0)
+}
+
+/// `running` where this name was given, in the same function, the object of a hash or a cipher, not its result:
+/// `sha1io = Writer(hashlib.sha1())`, then `save(sha1io)`. `finished` where it was given the result by a call that
+/// could be taken for one that makes the object, or the empty string.
+fn holds_a_running_one(p: &Places, name: &str, at: i64, family: &str) -> &'static str {
+    if !is_in(RUNS, family) {
+        return "";
     }
     let scope = p.scope(at);
     if scope.0 == "type" || given_twice(p, name, scope) {
-        return false;
+        return "";
     }
     for (i, j) in p.stands(name, scope.1, at) {
         let n = p.after(j);
@@ -3400,11 +3433,14 @@ fn holds_a_running_one(p: &Places, name: &str, at: i64, family: &str) -> bool {
             stop = if matches!(p.char(stop), b'(' | b'[') { p.close(stop) + 1 } else { stop + 1 };
         }
         if p.calls(value, stop).into_iter().any(|(c, _)| is_in(ENDED, &flat(p.last(c)))) {
-            return false;
+            return "";
         }
-        return hits(&p.f.text, &p.low, value as usize, stop.min(p.len()).max(value) as usize, family).into_iter().any(|h| h >= 0 && makes_one(p, h, family));
+        if !hits(&p.f.text, &p.low, value as usize, stop.min(p.len()).max(value) as usize, family).into_iter().any(|h| h >= 0 && makes_one(p, h, family)) {
+            return "";
+        }
+        return if finished(p, value, stop, family) { "finished" } else { "running" };
     }
-    false
+    ""
 }
 
 /// Whether the word at `at` is in a call that makes the object: `hashlib.sha1()`, `createHash('sha1')`.
