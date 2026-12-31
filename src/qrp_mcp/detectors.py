@@ -5925,6 +5925,9 @@ _SCHNORR_SECP_C = re.compile(
     r"[<\"]secp256k1_(?:schnorrsig|musig|extrakeys)\.h[>\"]")
 _SCHNORR_FROST = re.compile(
     r"(?<![A-Za-z0-9])frost[-_](?:secp256k1(?:[-_]tr)?|p256|ristretto255|ed448)(?![A-Za-z0-9])")
+# W23: the ciphersuites of FROST over secp256k1 (RFC 9591, Schnorr; `...TR` is Taproot).
+# A line that has its Schnorr row keeps both here: `proven` says which one is the wrong family.
+_SCHNORR_NAMED = re.compile(r"\b(?:Secp256K1Sha256(?:TR)?\b|frost_core::)")
 _C_EXT = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"})
 _ECDSA_WORD = re.compile(r"ecdsa|ecrecover", re.IGNORECASE)
 
@@ -5938,14 +5941,15 @@ def _schnorr_not_ecdsa(findings: list[dict[str, Any]], lines: list[str],
     for f in findings:
         n = f.get("line", 0)
         line = lines[n - 1] if 0 < n <= len(lines) else ""
+        named = n not in schnorr_lines and bool(_SCHNORR_NAMED.search(line))
         if (f["algorithm"] == "ECDSA"
-                and (_SCHNORR_FROST.search(line)
+                and (named or _SCHNORR_FROST.search(line)
                      or (rel_path.lower().endswith(tuple(_C_EXT)) and _SCHNORR_SECP_C.search(line)))
                 and not _ECDSA_WORD.search(line)):
             if n not in schnorr_lines:
                 frost = _SCHNORR_FROST.search(line)
-                curve = ("secp256k1" if not frost or "secp256k1" in frost.group(0)
-                         else None)
+                curve = ("secp256k1" if frost and "secp256k1" in frost.group(0) or not frost and not named
+                         or named and "secp256k1" in line.lower() else None)
                 f = {**f, "algorithm": "Schnorr",
                      "description": "Schnorr usage (BIP-340 / MuSig2 / FROST)"}
                 f.pop("curve", None)

@@ -3,10 +3,10 @@
 //! was. A port function by function; what is asked of each reason, and why, is written there.
 
 use crate::declared::{JS, LONGEST_LINE};
-use crate::notuse::{KEYED, Places, calls_dotnet, cpp, flat, hits, label_code, space, split, verb, words_of, wordy};
+use crate::notuse::{CONTROL, FUNCTION_WORD, KEYED, NOT_TYPE, Places, calls_dotnet, cpp, flat, hits, label_code, space, split, verb, words_of, wordy};
 use crate::offers::Where;
 use serde_json::{Map, Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 /// The operation, and where the value or the name that holds it stands in its brackets.
@@ -15,6 +15,8 @@ type Taken = Option<(String, i64)>;
 type Moved = (String, usize, String, String);
 
 pub const REASON: &str = "no_operation_seen";
+const REFUSED: &str = "expected_to_be_refused";
+const BUILT: &str = "only_built";
 const CATEGORIES: [&str; 5] = ["source_code", "iac", "ssh_kex", "tls_groups", "embedded_keys"];
 const BLANK: [char; 4] = [' ', '\t', '\r', '\n'];
 const BEFORE_A_SIGN: [char; 6] = [' ', '\t', ':', '+', '|', '?'];
@@ -63,6 +65,23 @@ const DEFAULTED: &[&str] = &["generate-key-pair"];
 const SAYS: &[&str] = &["abort", "die", "echo", "error", "fail", "info", "log", "printf", "skip", "warn"];
 const KEY_FILES: &[&str] = &["", ".age", ".asc", ".bks", ".cer", ".cert", ".crl", ".crt", ".csr", ".der", ".gpg", ".jceks", ".jks", ".jwk", ".jwks",
     ".key", ".keystore", ".p12", ".p7b", ".p7c", ".p7s", ".p8", ".pem", ".pfx", ".pgp", ".pk8", ".ppk", ".pub", ".sig", ".snk", ".zone"];
+/// Files that hold declarations and nothing else.
+const STUBS: &[&str] = &[".d.ts", ".d.mts", ".d.cts", ".pyi"];
+/// A test's words for "this call must raise".
+const RAISES: &[&str] = &["XCTAssertThrowsError", "assertRaises", "assertRaisesRegex", "assertThrows", "assertThrowsExactly", "raises"];
+const THROWS: &[&str] = &["Catch", "CatchAsync", "Throws", "ThrowsAny", "ThrowsAnyAsync", "ThrowsAsync", "ThrowsExactly", "ThrowsExactlyAsync",
+    "ThrowsException", "ThrowsExceptionAsync"];
+const VERIFIES: &[&str] = &["authenticate", "check", "decapsulate", "decode", "decrypt", "is", "open", "unwrap", "validate", "verification",
+    "verified", "verifier", "verifies", "verify"];
+/// Words of an error that is raised before anything is computed.
+const OF_THE_KEY: &[&str] = &["alg", "algorithm", "algorithms", "argument", "arguments", "key", "keys", "parameter", "parameters", "supported",
+    "type", "unsupported"];
+const MAKES: &[&str] = &["create", "from", "gen", "generate", "import", "load", "new"];
+const REGISTERS: &[&str] = &["criterion_group", "criterion_main"];
+const SAMPLES: &[&str] = &["bench", "benches", "benchmark", "benchmarks", "demo", "demos", "doc", "docs", "example", "examples", "fixture",
+    "fixtures", "mock", "mocks", "sample", "samples", "spec", "specs", "template", "templates", "test", "testdata", "testing", "tests"];
+const CONFIGURES: &[&str] = &["application", "appsettings", "conf", "config", "configs", "configuration", "credential", "credentials", "env",
+    "environment", "secret", "secrets", "settings"];
 /// What a rule read in the grammar of one product.
 const READ: &[&str] = &["AWS ELB TLS policy ", "OPC UA SecurityPolicy ", "Hyperledger Fabric BCCSP ", "FortiOS ", "named by an age recipient",
     "WireGuard ["];
@@ -87,7 +106,19 @@ const KINDS: &[(&str, &[&str])] = &[
     ("step-ca", &["authority", "provisioners"]),
     ("Fabric", &["BCCSP", "Default"]),
     ("Fabric CA", &["csr", "keyrequest"]),
+    ("python3-saml and php-saml", &["security", "signatureAlgorithm"]),
+    ("Authelia", &["identity_providers", "oidc", "jwks"]),
 ];
+/// A key that says the algorithm by itself, in whatever file of settings.
+const SETTINGS: &[(&str, &str)] = &[
+    ("mp.jwt.verify.publickey.algorithm", "MicroProfile JWT"),
+    ("mp.jwt.decrypt.key.algorithm", "MicroProfile JWT"),
+    ("smallrye.jwt.verify.algorithm", "SmallRye JWT"),
+    ("smallrye.jwt.new-token.signature-algorithm", "SmallRye JWT"),
+    ("allowed_signature_algorithms", "Elasticsearch JWT realm"),
+];
+/// Documented as values, by library.
+const BUILDS: &[(&str, &str)] = &[("SigningPackage", "new")];
 const NAMED: &[(&str, &str)] = &[("appsettings", "ASP.NET Core configuration"), ("application", "Spring Boot configuration"), ("bootstrap", "Spring Boot configuration")];
 
 /// Types and calls that a library documents as the configuration of its handshake, its signature or its key.
@@ -125,6 +156,12 @@ fn text_of<'v>(row: &'v Value, key: &str) -> &'v str {
 fn public(family: &str) -> bool {
     let family = family.to_uppercase();
     PUBLIC.iter().any(|p| family.starts_with(p))
+}
+
+fn named_setting(line: &str) -> &'static str {
+    let head = line.trim_matches([' ', '\t', '\r']);
+    let head = head[..head.find(['=', ':']).unwrap_or(0)].trim_matches([' ', '\t', '"', '\'']);
+    SETTINGS.iter().find(|(key, _)| head.strip_suffix(key).is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))).map_or("", |s| s.1)
 }
 
 /// The words that stand as a key in a JSON or a YAML document.
@@ -589,12 +626,8 @@ fn left_of<'p>(p: &'p Places, a: i64) -> &'p str {
 
 fn of_code(p: &Places, row: &Value, line: usize) -> String {
     let (start, end) = p.f.span(line);
-    let (reason, description) = (text_of(row, "use_reason"), text_of(row, "description"));
-    let moved = ["; read through the constant ", "; read through the variable ", "; read through the macro "]
-        .iter()
-        .filter_map(|way| description.split_once(way).map(|x| x.1).filter(|x| !x.is_empty()))
-        .next()
-        .map_or("", |x| x.split(' ').next().unwrap());
+    let reason = text_of(row, "use_reason");
+    let moved = moved_by(row);
     let spots = spots(p, start, end, row, moved);
     let by = |a: i64| taken(p, a, 0, "").map(|said| said.0);
     if reason == "argument_of_an_operation" {
@@ -610,6 +643,9 @@ fn of_code(p: &Places, row: &Value, line: usize) -> String {
         return if spots.iter().any(|s| is_constant(p, s.0)) { "" } else { "offered" }.into();
     }
     for (a, b) in spots {
+        if of_saml(p, a) {
+            return "python3-saml and php-saml".into();
+        }
         if asserted(p, a) {
             continue;
         }
@@ -668,6 +704,345 @@ fn operation_of(p: &Places, path: &str, line: usize, row: &Value, whose: &Where)
     })
 }
 
+// -- a declaration, a refused call, a value that is built (W23) ------------------------------------
+
+/// The constant, the variable or the macro the row was read through.
+fn moved_by(row: &Value) -> &str {
+    let description = text_of(row, "description");
+    ["; read through the constant ", "; read through the variable ", "; read through the macro "]
+        .iter()
+        .find_map(|way| description.split_once(way).map(|x| x.1).filter(|x| !x.is_empty()))
+        .map_or("", |x| x.split(' ').next().unwrap())
+}
+
+fn string_at(p: &Places, a: i64) -> Option<(i64, i64)> {
+    p.f.string_at(usize::try_from(a).ok()?).map(|s| (s.0 as i64, s.1 as i64))
+}
+
+fn in_macro(p: &Places, a: i64) -> bool {
+    let line = |to: i64| p.cut(0, to).rfind('\n').map_or(0, |i| i as i64 + 1);
+    let mut k = line(a);
+    while k > 1 && p.char(k - 2) == b'\\' {
+        k = line(k - 1);
+    }
+    p.cut(k, a).trim_start_matches([' ', '\t']).starts_with('#')
+}
+
+/// Whether the brackets of a C++ declaration hold values: `Signer s(key, 3);` makes an object.
+fn given(p: &Places, opener: i64) -> bool {
+    let pieces = p.pieces(opener);
+    if pieces == [""] || pieces == ["void"] {
+        return false;
+    }
+    let value = |x: &&str| {
+        x.starts_with(|c: char| matches!(c, '"' | '\'' | '&' | '-' | '!') || c.is_ascii_digit()) || x.contains('(') && !["(*", "(^", "(&", "<", "__attribute__"].iter().any(|w| x.contains(w))
+    };
+    pieces.iter().any(value) || !pieces.iter().any(|x| split(x).len() > 1 || x.contains(['*', '&']))
+}
+
+/// From behind the parameters: whether a `;` comes before a body or a value.
+fn ends_there(p: &Places, n: i64) -> bool {
+    let mut n = n;
+    for _ in 0..40 {
+        let c = p.char(n);
+        let arrow = p.cut(n, n + 2) == "->";
+        if c == b';' || c == 0 {
+            return c == b';';
+        }
+        if matches!(c, b'(' | b'[') {
+            n = p.after(p.close(n) + 1);
+        } else if wordy(c) {
+            while wordy(p.char(n)) {
+                n += 1;
+            }
+            n = p.after(n);
+        } else if c == b'=' {
+            n = p.after(n + 1);
+            if !(p.char(n) == b'0' || p.cut(n, n + 7) == "default" || p.cut(n, n + 6) == "delete") {
+                return false;
+            }
+        } else if b"-<>&*:.!?,+".contains(&c) && matches!(p.ext(), ".rs" | ".php") || arrow {
+            n = p.after(n + if arrow { 2 } else { 1 });
+        } else {
+            return false;
+        }
+    }
+    false
+}
+
+/// Whether the word at `a` stands in a function's declaration without a body: its name or its parameters.
+fn declares(p: &Places, path: &str, a: i64) -> bool {
+    let low = path.to_lowercase();
+    if STUBS.iter().any(|x| low.ends_with(x)) {
+        return true;
+    }
+    let n = p.after(p.chain(a).1);
+    let mut outer = if p.char(n) == b'(' && string_at(p, a).is_none() { n } else { -1 };
+    let mut around = p.opener(a);
+    while around >= 0 && matches!(p.char(around), b'(' | b'[') {
+        if p.char(around) == b'(' {
+            outer = around;
+        }
+        around = p.opener(around);
+    }
+    let Some(called) = Some(outer).filter(|o| *o >= 0).and_then(|o| p.callee(o)) else { return false };
+    let (start, behind) = (called.0, p.after(p.close(outer) + 1));
+    let before = p.word_before(start);
+    let head = split(p.cut(p.statement(start), start));
+    let holder = if around >= 0 { p.first_word(p.statement(around)) } else { "" };
+    let ext = p.ext();
+    if cpp(ext) || matches!(ext, ".java" | ".cs") {
+        let at = p.before(start);
+        let c = p.char(at);
+        if !(wordy(c) || matches!(c, b'*' | b'&' | b'>' | b']'))
+            || is_in(NOT_TYPE, before)
+            || is_in(CONTROL, before)
+            || !before.is_empty() && before.bytes().all(|c| c.is_ascii_digit())
+            || matches!(p.cut((at - 1).max(0), at + 1), "=>" | "->")
+            || p.in_function(start)
+            || cpp(ext) && (in_macro(p, start) || given(p, outer))
+        {
+            return false;
+        }
+        return ends_there(p, behind);
+    }
+    if matches!(ext, ".rs" | ".php") {
+        return is_in(FUNCTION_WORD, before) && ends_there(p, behind);
+    }
+    if JS.contains(&ext) {
+        return holder == "interface" || head.contains(&"abstract") || head.contains(&"declare");
+    }
+    match ext {
+        ".go" => around >= 0 && p.word_before(around) == "interface",
+        ".swift" => holder == "protocol",
+        ".kt" | ".kts" if is_in(FUNCTION_WORD, before) => {
+            let len = p.f.bare.len() as i64;
+            let end = p.cut(behind - 1, len).find('\n').map_or(len, |i| behind - 1 + i as i64);
+            let rest = p.cut(p.close(outer) + 1, end);
+            (holder == "interface" || head.contains(&"abstract") || head.contains(&"external")) && !rest.contains(['{', '='])
+        }
+        ".py" if before == "def" => {
+            let close = p.close(outer);
+            p.cut(close, p.f.bare.len() as i64).find(':').is_some_and(|i| {
+                let at = p.after(close + i as i64 + 1);
+                p.cut(at, at + 3) == "..."
+            })
+        }
+        _ => false,
+    }
+}
+
+/// Where the last statement of the block begins, or -1.
+fn last_statement(p: &Places, opener: i64) -> i64 {
+    let mut last = p.before(p.close(opener));
+    while last > opener && p.char(last) == b';' {
+        last = p.before(last);
+    }
+    if last > opener && matches!(p.char(last), b')' | b']' | b'}') {
+        last = p.opener(last);
+    }
+    if last > opener { p.statement(last) } else { -1 }
+}
+
+/// Whether the block holds one statement.
+fn alone(p: &Places, opener: i64) -> bool {
+    last_statement(p, opener) == p.after(opener + 1)
+}
+
+/// `with pytest.raises(X):` over this statement alone, in Python: the text of what is expected.
+fn with_raises(p: &Places, a: i64) -> Option<String> {
+    let n = p.f.line_of(p.statement(a) as usize);
+    let depth = p.indent(n).filter(|d| *d > 0)?;
+    let own = |line: usize| p.indent(line).filter(|_| p.opener(p.f.span(line).0 as i64) < 0);
+    let up = (0..n).rev().find(|k| own(*k).is_some())?;
+    let less = own(up).filter(|d| *d < depth)?;
+    let (start, end) = p.f.span(up);
+    let start = (start + less) as i64;
+    let opener = start + p.cut(start, end as i64).find('(')? as i64;
+    let called = p.callee(opener)?;
+    if p.first_word(start) != "with" || !is_in(RAISES, p.last(called)) {
+        return None;
+    }
+    let down = (n + 1..p.f.starts.len()).find(|k| own(*k).is_some());
+    down.is_none_or(|k| own(k).is_some_and(|d| d < depth)).then(|| part(p, opener, p.close(opener)).to_string())
+}
+
+/// `#[should_panic]` over the function, where the statement is its last one.
+fn panics(p: &Places, a: i64) -> Option<String> {
+    let (kind, first, _) = p.scope(a);
+    if p.ext() != ".rs" || kind != "function" {
+        return None;
+    }
+    let head = part(p, p.statement(first), first);
+    let at = head.find("should_panic")?;
+    (last_statement(p, first) == p.statement(a)).then(|| head[at..].to_string())
+}
+
+/// What this call expects to be raised by the value written at `a` in its brackets, or None where it expects nothing.
+fn expected(p: &Places, called: (i64, i64), opener: i64, a: i64) -> Option<String> {
+    let names = p.segments(called.0, called.1);
+    let last = names[names.len() - 1];
+    if JS.contains(&p.ext()) {
+        if last != "expect" {
+            return None;
+        }
+        let n = p.after(p.close(opener) + 1);
+        let said = if p.char(n) == b'.' { p.chain(n + 1) } else { (n, n) };
+        let words = p.segments(said.0, said.1);
+        if words.contains(&"not") || !(words.first() == Some(&"rejects") || words.last().is_some_and(|w| w.starts_with("toThrow"))) {
+            return None;
+        }
+        let n = p.after(said.1);
+        return Some(if p.char(n) == b'(' { part(p, n, p.close(n)).to_string() } else { String::new() });
+    }
+    if !is_in(RAISES, last) && !(p.ext() == ".cs" && is_in(THROWS, last) && names.len() > 1 && names[names.len() - 2] == "Assert") {
+        return None;
+    }
+    if last == "XCTAssertThrowsError" {
+        return Some(String::new());
+    }
+    let first = p.cut(opener, a).find(',').map_or("", |i| part(p, opener, opener + i as i64));
+    Some(format!("{}{first}", part(p, called.1, opener)))
+}
+
+/// Whether the call around the word is the one that the test expects to be refused: nothing else stands in what it watches,
+/// and a call among the arguments, which runs, is not meant.
+fn is_refused(p: &Places, a: i64, b: i64) -> bool {
+    let text = string_at(p, a).is_some();
+    let behind = p.after(b);
+    let own = p.char(behind) == b'(' && !text;
+    let mut last_call = if own { behind } else { -1 };
+    let mut names: Vec<&str> = if text { vec![] } else { vec![p.last((a, b))] };
+    let runs = own && operates(p, (a, b), behind);
+    let (mut i, mut crossed, mut said) = (a, 0, None);
+    for _ in 0..16 {
+        let opener = p.opener(i);
+        if opener < 0 {
+            break;
+        }
+        let kind = p.char(opener);
+        let from = std::mem::replace(&mut i, opener);
+        if kind == b'(' && let Some(called) = p.callee(opener) {
+            said = expected(p, called, opener, from);
+            if said.is_some() {
+                break;
+            }
+            crossed += 1;
+            last_call = opener;
+            names.push(p.last(called));
+            i = called.0;
+        } else if kind == b'{' && p.block(opener) != "literal" {
+            let scope = p.scope(a);
+            if p.ext() == ".rs" && scope.0 == "function" && scope.1 == opener {
+                break;
+            }
+            if !alone(p, opener) {
+                return false;
+            }
+        }
+    }
+    let said = said.or_else(|| if p.ext() == ".py" { with_raises(p, i) } else { panics(p, a) });
+    let Some(said) = said else { return false };
+    if crossed > 1 || crossed == 1 && runs {
+        return false;
+    }
+    if last_call >= 0 {
+        let mut n = p.after(p.close(last_call) + 1);
+        if p.char(n) == b'.' && names.last().is_some_and(|x| any(&words_of(x), MAKES)) && !matches!(p.last(p.chain(n + 1)), "unwrap" | "expect") {
+            return false; // RSA.generate(1024).sign(data): the key was made
+        }
+        while p.char(n) == b'.' {
+            let to = p.chain(n + 1); // XMLVerifier().verify(...)
+            if !matches!(p.last(to), "unwrap" | "expect") {
+                names.push(p.last(to));
+            }
+            n = p.after(to.1);
+            if p.char(n) != b'(' {
+                break;
+            }
+            n = p.after(p.close(n) + 1);
+        }
+    }
+    !names.iter().any(|x| any(&words_of(x), VERIFIES)) || split(&said).into_iter().any(|x| any(&words_of(x), OF_THE_KEY))
+}
+
+/// A structure or a value by its library's documentation: asn1tools `encode("PublicKeyInfo", {...})`, `SigningPackage::new(...)`.
+fn only_built(p: &Places, a: i64, b: i64) -> bool {
+    let mut opener = p.opener(a);
+    if p.ext() == ".rs" {
+        let names = p.segments(a, b);
+        if let [.., of, last] = names[..]
+            && BUILDS.contains(&(of, last))
+            && p.char(p.after(b)) == b'('
+        {
+            return true;
+        }
+        return p.char(opener) == b'(' && p.callee(opener).is_some_and(|called| is_in(REGISTERS, p.last(called)));
+    }
+    if p.ext() != ".py" {
+        return false;
+    }
+    while opener >= 0 && p.char(opener) != b'(' {
+        opener = p.opener(opener);
+    }
+    if opener < 0 || !p.callee(opener).is_some_and(|called| p.last(called) == "encode") {
+        return false;
+    }
+    string_at(p, p.after(opener + 1)).is_some_and(|first| {
+        let n = p.after(first.1);
+        p.char(n) == b',' && p.char(p.after(n + 1)) == b'{'
+    })
+}
+
+/// `'security' => ['signatureAlgorithm' => ...]`: the settings of php-saml and python3-saml, as an array or a dictionary.
+fn of_saml(p: &Places, a: i64) -> bool {
+    let opener = p.opener(a);
+    if !matches!(p.ext(), ".php" | ".py") || opener < 0 || p.key(opener, a) != "signatureAlgorithm" {
+        return false;
+    }
+    let start = if p.char(opener) == b'(' { p.callee(opener).map_or(opener, |called| called.0) } else { opener };
+    let around = p.opener(start);
+    around >= 0 && p.key(around, start) == "security"
+}
+
+/// (label, reason) where every place of the line that gives the row its name is a declaration, refused or only built.
+fn no_use(p: &Places, path: &str, row: &Value, line: usize) -> Option<(&'static str, &'static str)> {
+    if text_of(row, "use_reason") == "key_material" {
+        return None;
+    }
+    let (start, end) = p.f.span(line);
+    let mut spots = spots(p, start, end, row, moved_by(row));
+    if spots.is_empty() {
+        spots.extend(p.f.bare[start..end].find('(').and_then(|i| p.callee((start + i) as i64))); // mbedtls_pk_sign( ...: no family in the name
+    }
+    if spots.is_empty() {
+        return None;
+    }
+    if spots.iter().all(|s| declares(p, path, s.0)) {
+        return Some(("mention", "declaration"));
+    }
+    if spots.iter().all(|s| is_refused(p, s.0, s.1)) {
+        return Some(("not_established", REFUSED));
+    }
+    spots.iter().all(|s| only_built(p, s.0, s.1)).then_some(("not_established", BUILT))
+}
+
+/// A private key outside of tests, examples and templates is in use where its file is: a program or its configuration, a Secret.
+fn deployed(category: &str, row: &Value, text: &str, ext: &str, kind: &str) -> bool {
+    if text_of(row, "use_reason") != "key_material" || crate::headline::is_test(row) || category != "embedded_keys" && !text.contains("PRIVATE KEY-----") {
+        return false;
+    }
+    let words: Vec<String> = split(text_of(row, "path")).into_iter().flat_map(words_of).collect();
+    !any(&words, SAMPLES) && (!is_in(JSONISH, ext) || !kind.is_empty() || any(&words, CONFIGURES))
+}
+
+/// `secp256k1.schnorr.verify(...)`: the call names the scheme, and the line has its row.
+fn names_schnorr(p: &Places, row: &Value, line: usize) -> bool {
+    let (start, end) = p.f.span(line);
+    let spots = spots(p, start, end, row, "");
+    !spots.is_empty() && spots.iter().all(|s| string_at(p, s.0).is_none() && p.segments(s.0, s.1).contains(&"schnorr"))
+}
+
 fn key_file(ext: &str, lines: &[String]) -> bool {
     let first = lines.iter().map(|x| x.trim()).find(|x| !x.is_empty()).unwrap_or("");
     is_in(KEY_FILES, ext) || ["-----BEGIN", "ssh-", "ecdsa-sha2-", "sk-ssh-"].iter().any(|x| first.starts_with(x))
@@ -684,7 +1059,7 @@ fn shown(p: Option<&Places>, (path, ext): (&str, &str), lines: &[String], line: 
         }
         ("command", _) if matches!(ext, ".ps1" | ".psm1") && calls_dotnet(&lines[line], family) == Some("command") => "a call of .NET".into(),
         ("command", _) => of_command(p, path, lines, line, family),
-        ("setting", None) if is_in(JSONISH, ext) => document(path, lines, line, known).into(),
+        ("setting", None) if is_in(JSONISH, ext) => Some(named_setting(&lines[line])).filter(|x| !x.is_empty()).unwrap_or_else(|| document(path, lines, line, known)).into(),
         ("setting", None) => if matches!(ext, ".t" | ".pl" | ".pm") && lines[line].split_whitespace().next() == Some("my") { "" } else { "directive" }.into(),
         (_, Some(p)) => of_code(p, row, line),
         _ => String::new(),
@@ -698,6 +1073,7 @@ fn family_of(row: &Value) -> &str {
 enum Said {
     Shown(String),
     Elsewhere(Moved),
+    Less(&'static str, &'static str),
     Nothing,
 }
 
@@ -712,11 +1088,19 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
     let mut by_file: HashMap<String, Vec<(&str, usize)>> = HashMap::new();
     for category in CATEGORIES {
         for (i, row) in evidence.get(category).and_then(Value::as_array).into_iter().flatten().enumerate() {
-            if row["use"] == "use" && public(family_of(row)) && !is_in(SEEN, text_of(row, "use_reason")) && row["line"].is_i64() {
+            if row["use"] == "use" && public(family_of(row)) && row["line"].is_i64() {
                 by_file.entry(text_of(row, "path").to_string()).or_default().push((category, i));
             }
         }
     }
+    let schnorr: HashSet<(&str, i64)> = evidence
+        .get("source_code")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|r| r["algorithm"] == "Schnorr" && r["use"] == "use")
+        .filter_map(|r| Some((r["path"].as_str()?, r["line"].as_i64()?)))
+        .collect();
     let mut paths: Vec<String> = by_file.keys().cloned().collect();
     paths.sort();
     let read = |path: &str| std::fs::read(root.join(path)).ok().map(|raw| crate::text::splitlines(&crate::text::decode_text(&raw)));
@@ -729,20 +1113,41 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
         for (category, i) in &by_file[path] {
             let row = &evidence[*category][*i];
             let line = row["line"].as_i64().unwrap() - 1;
+            let seen = is_in(SEEN, text_of(row, "use_reason"));
             let there = lines.as_ref().filter(|l| line >= 0 && (line as usize) < l.len() && l[line as usize].chars().count() <= LONGEST_LINE);
+            if file.is_none() && label_code(&ext) && ext != ".json"
+                && let (Some(lines), true) = (&lines, there.is_some())
+            {
+                let p = Places::new(&lines.join("\n"), &ext, path, &tree);
+                p.by_name.set(true); // the tree is not asked
+                file = Some(p);
+            }
+            let less = file.as_ref().filter(|_| there.is_some()).and_then(|p| {
+                let wrong = *category == "source_code" && family_of(row) == "ECDSA" && schnorr.contains(&(path.as_str(), line + 1)) && names_schnorr(p, row, line as usize);
+                if wrong { Some(("mention", "wrong_family")) } else { no_use(p, path, row, line as usize) }
+            });
+            if let Some((label, reason)) = less {
+                out.push((*category, *i, Said::Less(label, reason)));
+                continue;
+            }
+            if seen {
+                continue;
+            }
             let said = match there {
                 None => Said::Shown("not read again".into()),
-                Some(_) if crate::post::truthy(row.get("ike_group")) || READ.iter().any(|x| text_of(row, "description").contains(x)) || lines.as_ref().is_some_and(|l| l[line as usize].contains("/UA/SecurityPolicy#")) => Said::Shown("rule of the product".into()),
+                Some(lines) if crate::post::truthy(row.get("ike_group")) || READ.iter().any(|x| text_of(row, "description").contains(x)) || lines[line as usize].contains("/UA/SecurityPolicy#") => Said::Shown("rule of the product".into()),
                 Some(lines) => {
                     let line = line as usize;
-                    if file.is_none() && label_code(&ext) {
-                        let p = Places::new(&lines.join("\n"), &ext, path, &tree);
-                        p.by_name.set(true); // the tree is not asked
-                        file = Some(p);
-                    }
                     let shown = shown(file.as_ref(), (path, &ext), lines, line, row, &mut known);
                     let moves = || file.as_ref().and_then(|p| operation_of(p, path, line, row, whose));
-                    if !shown.is_empty() { Said::Shown(shown) } else { moves().map_or(Said::Nothing, Said::Elsewhere) }
+                    if !shown.is_empty() {
+                        Said::Shown(shown)
+                    } else if let Some(there) = moves() {
+                        Said::Elsewhere(there)
+                    } else {
+                        let kind = if is_in(JSONISH, &ext) { document(path, lines, line, &mut known) } else { "" };
+                        if deployed(category, row, &lines[line], &ext, kind) { Said::Shown("private key in a deployed file".into()) } else { Said::Nothing }
+                    }
                 }
             };
             out.push((*category, *i, said));
@@ -770,6 +1175,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
                 ("mention", "constant")
             }
             Said::Nothing => ("not_established", REASON),
+            Said::Less(label, reason) => (label, reason),
         };
         row["use"] = json!(label);
         row["use_reason"] = json!(reason);

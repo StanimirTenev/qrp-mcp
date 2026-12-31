@@ -296,6 +296,7 @@ pub fn schnorr_not_ecdsa(findings: Vec<Finding>, lines: &[String], rel_path: &st
     }
     let secp_c = re!(r#"\bsecp256k1_(?:schnorrsig_\w+|musig_\w+|keypair_\w+|keypair\b|xonly_pubkey\w*)|[<"]secp256k1_(?:schnorrsig|musig|extrakeys)\.h[>"]"#);
     let frost_re = re!(r"(?<![A-Za-z0-9])frost[-_](?:secp256k1(?:[-_]tr)?|p256|ristretto255|ed448)(?![A-Za-z0-9])");
+    let named_re = re!(r"\b(?:Secp256K1Sha256(?:TR)?\b|frost_core::)"); // W23: RFC 9591 by the names of the call
     let ecdsa_word = re!(r"ecdsa|ecrecover", "i");
     let low = rel_path.to_lowercase();
     let c_file = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"].iter().any(|e| low.ends_with(e));
@@ -303,12 +304,14 @@ pub fn schnorr_not_ecdsa(findings: Vec<Finding>, lines: &[String], rel_path: &st
     let mut out = vec![];
     for mut f in findings {
         let line = line_of(&f, lines).to_string();
-        if f.algorithm == "ECDSA" && (hit(frost_re, &line) || (c_file && hit(secp_c, &line))) && !hit(ecdsa_word, &line) {
+        let named = !schnorr_lines.contains(&f.line) && hit(named_re, &line);
+        if f.algorithm == "ECDSA" && (named || hit(frost_re, &line) || (c_file && hit(secp_c, &line))) && !hit(ecdsa_word, &line) {
             if !schnorr_lines.contains(&f.line) {
                 let frost = frost_re.find(&line).ok().flatten().map(|m| m.as_str().to_string());
                 let curve = match &frost {
-                    None => Some("secp256k1"),
                     Some(s) if s.contains("secp256k1") => Some("secp256k1"),
+                    None if !named => Some("secp256k1"),
+                    _ if named && line.to_lowercase().contains("secp256k1") => Some("secp256k1"),
                     _ => None,
                 };
                 f.algorithm = "Schnorr".into();

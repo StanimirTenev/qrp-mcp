@@ -19,18 +19,28 @@ What gave the row its `use` decides what is asked:
 * `key_material`: a key or a certificate in a source or a document is a key, unless it is written into the call that loads it. A
   key file keeps its row.
 
+W23 adds, for the same rows only:
+
+* a declaration is no call (`_declares`): a prototype, a method of an interface or a protocol, an abstract or a foreign function, a stub;
+* a call that the test expects to be refused (`_refused`): it stands alone in `pytest.raises`, `assertThrows`, `expect(...).toThrow` and
+  the like. A verification stays a use: it was done, whatever it answered, unless the expected error speaks of the key or the algorithm;
+* a value that is only encoded or built, by the documentation of its library (`_only_built`);
+* a private key in a file that is deployed is in use (`_deployed`).
+
 No regular expression: the Rust twin (crates/qrpscan/src/proven.rs) reads the same bytes."""
 
 from __future__ import annotations
 
 from typing import Any, Callable
 
-from . import narrowed, offers, pathname
+from . import headline, narrowed, offers, pathname
 from .declared import _LONGEST_LINE
-from .notuse import _calls_dotnet, _CPP, _KEYED, _LABEL_CODE, _SPACE, _WORD, _flat, _hits, _Places, _split, _words_of
+from .notuse import _calls_dotnet, _CONTROL, _CPP, _FUNCTION_WORD, _KEYED, _LABEL_CODE, _NOT_TYPE, _SPACE, _WORD, _flat, _hits, _Places, _split, _words_of
 from .unseen import _count
 
 REASON = "no_operation_seen"
+REFUSED = "expected_to_be_refused"
+BUILT = "only_built"
 _PUBLIC = ("RSA", "DSA", "ECDSA", "ECDH", "EC", "DH", "ED25519", "ED448", "EDDSA", "X25519", "X448", "ML-", "SLH-DSA", "FALCON", "FN-DSA", "SCHNORR",
            "ELGAMAL", "KYBER", "DILITHIUM", "NTRU", "HQC", "FRODOKEM", "XMSS", "LMS", "PUBLIC-KEY")
 _SEEN = frozenset("operation creates key_of_an_operation body_operates function_of_a_table object_of_an_operation".split())
@@ -114,8 +124,21 @@ KINDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("step-ca", ("authority", "provisioners")),
     ("Fabric", ("BCCSP", "Default")),
     ("Fabric CA", ("csr", "keyrequest")),                                            # fabric-ca-server-config.yaml
+    ("python3-saml and php-saml", ("security", "signatureAlgorithm")),               # settings.json, advanced_settings.json
+    ("Authelia", ("identity_providers", "oidc", "jwks")),                            # configuration.yml
 )
 _NAMED = (("appsettings", "ASP.NET Core configuration"), ("application", "Spring Boot configuration"), ("bootstrap", "Spring Boot configuration"))
+
+# A key that says the algorithm by itself, in whatever file of settings: the products' configuration references.
+_SETTINGS = (("mp.jwt.verify.publickey.algorithm", "MicroProfile JWT"), ("mp.jwt.decrypt.key.algorithm", "MicroProfile JWT"),
+             ("smallrye.jwt.verify.algorithm", "SmallRye JWT"), ("smallrye.jwt.new-token.signature-algorithm", "SmallRye JWT"),
+             ("allowed_signature_algorithms", "Elasticsearch JWT realm"))
+
+
+def _named_setting(line: str) -> str:
+    head = line.strip(" \t\r")
+    head = head[:min((i for i in (head.find("="), head.find(":")) if i >= 0), default=0)].strip(" \t\"'")
+    return next((product for key, product in _SETTINGS if head == key or head.endswith("." + key)), "")
 
 
 def _keys(lines: list[str]) -> set[str]:
@@ -481,8 +504,7 @@ def _of_argument(p: _Places, spots: list[tuple[int, int]]) -> str:
 def _of_code(p: _Places, row: dict[str, Any], line: int, family: str) -> str:
     reason = row.get("use_reason")
     start, end = p.f.span(line)
-    description = str(row.get("description") or "")
-    moved = next((x.split(" ")[0] for way in ("constant", "variable", "macro") if (x := description.partition(f"; read through the {way} ")[2])), "")
+    moved = _moved(row)
     spots = _spots(p, start, end, row, family, moved)
     if reason == "argument_of_an_operation":
         return _of_argument(p, spots)
@@ -493,6 +515,8 @@ def _of_code(p: _Places, row: dict[str, Any], line: int, family: str) -> str:
     if reason == "offered":
         return "" if any(_is_constant(p, a) for a, _ in spots) else "offered"
     for a, b in spots:
+        if _of_saml(p, a):
+            return "python3-saml and php-saml"
         if _asserted(p, a):
             continue
         n = p.after(b)
@@ -536,6 +560,297 @@ def _operation_of(p: _Places, row: dict[str, Any], line: int, family: str, where
     return (file, there, name, "offered") if name and (file, there) != (path, line) else None
 
 
+# -- a declaration, a refused call, a value that is built (W23) -------------------------------------
+
+_STUBS = (".d.ts", ".d.mts", ".d.cts", ".pyi")                            # files that hold declarations and nothing else
+# A test's words for "this call must raise": pytest, unittest, JUnit, kotlin.test's JUnit twin, XCTest; xUnit, NUnit and MSTest stand behind `Assert`.
+_RAISES = frozenset("raises assertRaises assertRaisesRegex assertThrows assertThrowsExactly XCTAssertThrowsError".split())
+_THROWS = frozenset("Throws ThrowsAsync ThrowsAny ThrowsAnyAsync ThrowsException ThrowsExceptionAsync ThrowsExactly ThrowsExactlyAsync Catch CatchAsync".split())
+_VERIFIES = frozenset("verify verifies verified verifier verification validate decode check authenticate decrypt unwrap decapsulate open is".split())
+# Words of an error that is raised before anything is computed.
+_OF_THE_KEY = frozenset("key keys algorithm algorithms alg argument arguments unsupported supported type parameter parameters".split())
+_MAKES = frozenset("generate gen create load import from new".split())
+# Documented as values, by library: frost_core `SigningPackage` (what the coordinator sends to the signers).
+_BUILDS = (("SigningPackage", "new"),)
+_REGISTERS = frozenset(("criterion_group", "criterion_main"))             # criterion: a list of functions that run later
+_SAMPLES = frozenset("""test tests testing testdata example examples sample samples demo demos template templates fixture fixtures mock mocks
+benchmark benchmarks bench benches spec specs doc docs""".split())
+_CONFIGURES = frozenset("config configuration configs conf settings application appsettings secret secrets credential credentials env environment".split())
+
+
+def _in_macro(p: _Places, a: int) -> bool:
+    k = p.bare.rfind("\n", 0, a) + 1
+    while k > 1 and p.bare[k - 2] == "\\":
+        k = p.bare.rfind("\n", 0, k - 1) + 1
+    return p.bare[k:a].lstrip(" \t").startswith("#")
+
+
+def _given(p: _Places, opener: int) -> bool:
+    """Whether the brackets of a C++ declaration hold values: `Signer s(key, 3);` makes an object."""
+    pieces = p.pieces(opener)
+    if pieces in ([""], ["void"]):
+        return False
+    for piece in pieces:
+        if piece[:1] in ('"', "'", "&", "-", "!") or piece[:1].isdigit() or "(" in piece and not any(x in piece for x in ("(*", "(^", "(&", "<", "__attribute__")):
+            return True
+    return not any(len(_split(x)) > 1 or "*" in x or "&" in x for x in pieces)
+
+
+def _ends_there(p: _Places, n: int) -> bool:
+    """From behind the parameters: whether a `;` comes before a body or a value."""
+    for _ in range(40):
+        c = p.char(n)
+        if c == ";" or not c:
+            return c == ";"
+        if c in "([":
+            n = p.after(p.close(n) + 1)
+        elif c in _WORD:
+            while p.char(n) in _WORD and p.char(n):
+                n += 1
+            n = p.after(n)
+        elif c == "=":
+            n = p.after(n + 1)
+            if not (p.char(n) == "0" or p.bare[n:n + 7] == "default" or p.bare[n:n + 6] == "delete"):
+                return False
+        elif c in "-<>&*:.!?,+" and p.ext in (".rs", ".php") or p.bare[n:n + 2] == "->":
+            n = p.after(n + (2 if p.bare[n:n + 2] == "->" else 1))
+        else:
+            return False
+    return False
+
+
+def _declares(p: _Places, a: int) -> bool:
+    """Whether the word at `a` stands in a function's declaration without a body: its name or its parameters."""
+    if p.path.lower().endswith(_STUBS):
+        return True
+    n = p.after(p.chain(a)[1])
+    outer = n if p.char(n) == "(" and p.f.string_at(a) is None else -1
+    around = p.f.opener(a)
+    while around >= 0 and p.bare[around] in "([":
+        if p.bare[around] == "(":
+            outer = around
+        around = p.f.opener(around)
+    called = p.callee(outer) if outer >= 0 else None
+    if called is None:
+        return False
+    start, behind = called[0], p.after(p.close(outer) + 1)
+    before = p.word_before(start)
+    head = _split(p.bare[p.statement(start):start])
+    holder = p.first_word(p.statement(around)) if around >= 0 else ""
+    if p.ext in _CPP | {".java", ".cs"}:
+        c = p.char(p.before(start))
+        if not c or c not in _WORD | {"*", "&", ">", "]"} or before in _NOT_TYPE | _CONTROL or before.isdigit() or p.bare[max(0, p.before(start) - 1):p.before(start) + 1] in ("=>", "->") \
+                or p.in_function(start) or p.ext in _CPP and (_in_macro(p, start) or _given(p, outer)):
+            return False
+        return _ends_there(p, behind)
+    if p.ext in (".rs", ".php"):
+        return before in _FUNCTION_WORD and _ends_there(p, behind)
+    if p.ext in _JS:
+        return holder == "interface" or bool({"abstract", "declare"} & set(head))
+    if p.ext == ".go":
+        return around >= 0 and p.word_before(around) == "interface"
+    if p.ext == ".swift":
+        return holder == "protocol"
+    if p.ext in (".kt", ".kts") and before in _FUNCTION_WORD:
+        end = p.bare.find("\n", behind - 1)
+        rest = p.bare[p.close(outer) + 1:end if end >= 0 else len(p.bare)]
+        return (holder == "interface" or bool({"abstract", "external"} & set(head))) and "{" not in rest and "=" not in rest
+    if p.ext == ".py" and before == "def":
+        colon = p.bare.find(":", p.close(outer))
+        return colon >= 0 and p.bare[p.after(colon + 1):p.after(colon + 1) + 3] == "..."
+    return False
+
+
+def _last_statement(p: _Places, opener: int) -> int:
+    """Where the last statement of the block begins, or -1."""
+    last = p.before(p.close(opener))
+    while last > opener and p.bare[last] == ";":
+        last = p.before(last)
+    if last > opener and p.bare[last] in ")]}":
+        last = p.f.opener(last)
+    return p.statement(last) if last > opener else -1
+
+
+def _alone(p: _Places, opener: int) -> bool:
+    """Whether the block holds one statement."""
+    return _last_statement(p, opener) == p.after(opener + 1)
+
+
+def _with_raises(p: _Places, a: int) -> str | None:
+    """`with pytest.raises(X):` over this statement alone, in Python: the text of what is expected."""
+    f = p.f
+    n = f.line_of(p.statement(a))
+    depth, up = p._indent(n), n - 1
+    while up >= 0 and (p._indent(up) is None or f.opener(f.span(up)[0]) >= 0):
+        up -= 1
+    if up < 0 or not depth or p._indent(up) >= depth:
+        return None
+    start, _ = f.span(up)
+    start += p._indent(up)
+    opener = p.bare.find("(", start, f.span(up)[1])
+    called = p.callee(opener) if opener >= 0 else None
+    if p.first_word(start) != "with" or called is None or p.segments(*called)[-1] not in _RAISES:
+        return None
+    down = n + 1
+    while down < len(f.starts) and (p._indent(down) is None or f.opener(f.span(down)[0]) >= 0):
+        down += 1
+    return f.text[opener:p.close(opener)] if down >= len(f.starts) or p._indent(down) < depth else None
+
+
+def _panics(p: _Places, a: int) -> str | None:
+    """`#[should_panic]` over the function, where the statement is its last one."""
+    kind, first, last = p.scope(a)
+    if p.ext != ".rs" or kind != "function":
+        return None
+    head = p.f.text[p.statement(first):first]
+    return head[head.find("should_panic"):] if "should_panic" in head and _last_statement(p, first) == p.statement(a) else None
+
+
+def _expected(p: _Places, called: tuple[int, int], opener: int, a: int) -> str | None:
+    """What this call expects to be raised by the value written at `a` in its brackets, or None where it expects nothing."""
+    names = p.segments(*called)
+    if p.ext in _JS:
+        if names[-1] != "expect":
+            return None
+        n = p.after(p.close(opener) + 1)
+        said = p.chain(n + 1) if p.char(n) == "." else (n, n)
+        words = p.segments(*said)
+        if "not" in words or not (words[0] == "rejects" or words[-1].startswith("toThrow")):
+            return None
+        n = p.after(said[1])
+        return p.f.text[n:p.close(n)] if p.char(n) == "(" else ""
+    if names[-1] not in _RAISES and not (p.ext == ".cs" and names[-1] in _THROWS and names[-2:-1] == ["Assert"]):
+        return None
+    if names[-1] == "XCTAssertThrowsError":
+        return ""
+    comma = p.bare.find(",", opener, a)
+    return p.f.text[called[1]:opener] + (p.f.text[opener:comma] if comma >= 0 else "")
+
+
+def _refused(p: _Places, a: int, b: int) -> bool:
+    """Whether the call around the word is the one that the test expects to be refused: nothing else stands in what it watches, and a
+    call among the arguments, which runs, is not meant."""
+    own = p.char(p.after(b)) == "(" and p.f.string_at(a) is None
+    calls = [p.after(b)] if own else []
+    names = [p.segments(a, b)[-1]] if p.f.string_at(a) is None else []
+    runs = own and _operates(p, (a, b), p.after(b))
+    i, crossed, said = a, 0, None
+    for _ in range(16):
+        opener = p.f.opener(i)
+        if opener < 0:
+            break
+        kind = p.bare[opener]
+        if kind == "(" and (called := p.callee(opener)):
+            if (said := _expected(p, called, opener, i)) is not None:
+                break
+            crossed += 1
+            calls.append(opener)
+            names.append(p.segments(*called)[-1])
+            i = called[0]
+        elif kind == "{" and p.block(opener) != "literal":
+            if p.scope(a)[0] == "function" and p.scope(a)[1] == opener and p.ext == ".rs":
+                break
+            if not _alone(p, opener):
+                return False
+            i = opener
+        else:
+            i = opener
+    if said is None:
+        said = _with_raises(p, i) if p.ext == ".py" else _panics(p, a)
+    if said is None or crossed > 1 or crossed and runs:
+        return False
+    if calls:
+        last = calls[-1]
+        n = p.after(p.close(last) + 1)
+        if p.char(n) == "." and set(_words_of(names[-1])) & _MAKES:
+            follows = p.segments(*p.chain(n + 1))[-1]
+            if follows not in ("unwrap", "expect"):
+                return False                                            # RSA.generate(1024).sign(data): the key was made
+        while p.char(n) == ".":                                         # XMLVerifier().verify(...)
+            to = p.chain(n + 1)
+            if p.segments(*to)[-1] not in ("unwrap", "expect"):         # Rust's `unwrap()` opens a result, no wrapped key
+                names.append(p.segments(*to)[-1])
+            n = p.after(to[1])
+            if p.char(n) != "(":
+                break
+            n = p.after(p.close(n) + 1)
+    expected = {w for part in _split(said) for w in _words_of(part)}
+    return not {w for x in names for w in _words_of(x)} & _VERIFIES or bool(expected & _OF_THE_KEY)
+
+
+def _only_built(p: _Places, a: int, b: int) -> bool:
+    """A structure or a value by its library's documentation: asn1tools `encode("PublicKeyInfo", {...})`, `SigningPackage::new(...)`."""
+    if p.ext == ".rs":
+        if tuple(p.segments(a, b)[-2:]) in _BUILDS and p.char(p.after(b)) == "(":
+            return True
+        opener = p.f.opener(a)
+        called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
+        return called is not None and p.segments(*called)[-1] in _REGISTERS
+    if p.ext != ".py":
+        return False
+    opener = p.f.opener(a)
+    while opener >= 0 and p.bare[opener] != "(":
+        opener = p.f.opener(opener)
+    called = p.callee(opener) if opener >= 0 else None
+    if called is None or p.segments(*called)[-1] != "encode":
+        return False
+    first = p.f.string_at(p.after(opener + 1))
+    n = p.after(first[1]) if first else -1
+    return first is not None and p.char(n) == "," and p.char(p.after(n + 1)) == "{"
+
+
+def _of_saml(p: _Places, a: int) -> bool:
+    """`'security' => ['signatureAlgorithm' => ...]`: the settings of php-saml and python3-saml, as an array or a dictionary."""
+    opener = p.f.opener(a)
+    if p.ext not in (".php", ".py") or opener < 0 or p.key(opener, a) != "signatureAlgorithm":
+        return False
+    start = p.callee(opener)[0] if p.bare[opener] == "(" and p.callee(opener) else opener
+    around = p.f.opener(start)
+    return around >= 0 and p.key(around, start) == "security"
+
+
+def _no_use(p: _Places, row: dict[str, Any], line: int, family: str) -> tuple[str, str] | None:
+    """(label, reason) where every place of the line that gives the row its name is a declaration, refused or only built."""
+    if row.get("use_reason") == "key_material":
+        return None
+    start, end = p.f.span(line)
+    spots = _spots(p, start, end, row, family, _moved(row))
+    if not spots:                                                       # mbedtls_pk_sign( ...: no family in the name
+        opener = p.bare.find("(", start, end)
+        called = p.callee(opener) if opener >= 0 else None
+        spots = [called] if called else []
+    if not spots:
+        return None
+    if all(_declares(p, a) for a, _ in spots):
+        return "mention", "declaration"
+    if all(_refused(p, a, b) for a, b in spots):
+        return "not_established", REFUSED
+    return ("not_established", BUILT) if all(_only_built(p, a, b) for a, b in spots) else None
+
+
+def _moved(row: dict[str, Any]) -> str:
+    """The constant, the variable or the macro the row was read through."""
+    description = str(row.get("description") or "")
+    return next((x.split(" ")[0] for way in ("constant", "variable", "macro") if (x := description.partition(f"; read through the {way} ")[2])), "")
+
+
+def _deployed(category: str, row: dict[str, Any], text: str, ext: str, kind: str) -> str:
+    """A private key outside of tests, examples and templates is in use where its file is: a program or its configuration, a Secret. A
+    document that is neither of a declared kind nor named as a configuration is data."""
+    if row.get("use_reason") != "key_material" or headline.is_test(row) or category != "embedded_keys" and "PRIVATE KEY-----" not in text:
+        return ""
+    words = {w for part in _split(str(row["path"])) for w in _words_of(part)}
+    return "" if words & _SAMPLES or ext in _JSONISH and not (kind or words & _CONFIGURES) else "private key in a deployed file"
+
+
+def _names_schnorr(p: _Places, row: dict[str, Any], line: int, family: str, schnorr: set[tuple[Any, Any]]) -> bool:
+    """`secp256k1.schnorr.verify(...)`: the call names the scheme, and the line has its row."""
+    if family != "ECDSA" or (row["path"], row["line"]) not in schnorr:
+        return False
+    spots = _spots(p, *p.f.span(line), row, family, "")
+    return bool(spots) and all(p.f.string_at(a) is None and "schnorr" in p.segments(a, b) for a, b in spots)
+
+
 def _key_file(ext: str, lines: list[str]) -> bool:
     first = next((x.strip() for x in lines if x.strip()), "")
     return ext in _KEY_FILES or first.startswith(("-----BEGIN", "ssh-", "ecdsa-sha2-", "sk-ssh-"))
@@ -554,7 +869,7 @@ def shown(p: _Places | None, path: str, ext: str, lines: list[str], line: int, r
     if reason == "setting" and (p is None or ext == ".json"):
         if ext not in _JSONISH:
             return "" if ext in (".t", ".pl", ".pm") and lines[line].split()[:1] == ["my"] else "directive"
-        return _document(path, lines, line, known)
+        return _named_setting(lines[line]) or _document(path, lines, line, known)
     return _of_code(p, row, line, family) if p is not None else ""
 
 
@@ -578,24 +893,35 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lin
     files: dict[str, _Places | None] = {}
     known: dict[tuple[str, int], str] = {}
     changed = False
+    schnorr = {(r.get("path"), r.get("line")) for r in evidence.get("source_code") or () if r.get("algorithm") == "Schnorr" and r.get("use") == "use"}
     moves: list[tuple[str, dict[str, Any], tuple[str, int, str, str], str]] = []
     for category in ("source_code", "iac", *sorted(_GROUPS), "embedded_keys"):
         for row in evidence.get(category) or ():
             family = str(row.get("algorithm") or row.get("family") or row.get("key_algorithm") or "")
-            if row.get("use") != "use" or not _public(family) or row.get("use_reason") in _SEEN or not isinstance(row.get("line"), int):
+            if row.get("use") != "use" or not _public(family) or not isinstance(row.get("line"), int):
                 continue
-            path, line = row["path"], row["line"] - 1
+            path, line, seen = row["path"], row["line"] - 1, row.get("use_reason") in _SEEN
             ext = pathname.suffix(path).lower()
             lines = lines_of(path)
+            if seen and (ext not in _LABEL_CODE or ext == ".json"):
+                continue
+            readable = lines is not None and 0 <= line < len(lines) and len(lines[line]) <= _LONGEST_LINE
+            if readable and path not in files:
+                files[path] = _Places("\n".join(lines), ext, path) if ext in _LABEL_CODE and ext != ".json" else None
+            p = files.get(path)
+            if readable and p is not None and (less := ("mention", "wrong_family") if category == "source_code" and _names_schnorr(p, row, line, family, schnorr)
+                                               else _no_use(p, row, line, family)):
+                row["use"], row["use_reason"] = less
+                changed = True
+                continue
+            if seen:
+                continue
             if lines is None or not 0 <= line < len(lines) or len(lines[line]) > _LONGEST_LINE:
                 said = "not read again"
             elif row.get("ike_group") or any(x in str(row.get("description") or "") for x in _READ) or "/UA/SecurityPolicy#" in lines[line]:
                 said = "rule of the product"
             else:
-                if path not in files:
-                    files[path] = _Places("\n".join(lines), ext, path) if ext in _LABEL_CODE and ext != ".json" else None
-                said = shown(files[path], path, ext, lines, line, row, family, known)
-            p = files.get(path)
+                said = shown(p, path, ext, lines, line, row, family, known)
             if said:
                 row["use_shown_by"] = said
             elif p is not None and (there := _operation_of(p, row, line, family, where)):
@@ -604,6 +930,8 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lin
                 changed = True
             elif category in _GROUPS and (said := _same_place(evidence, path, line)):
                 row["use_shown_by"] = said                              # the same setting, in the list of the groups
+            elif said := _deployed(category, row, lines[line], ext, _document(path, lines, line, known) if ext in _JSONISH else ""):
+                row["use_shown_by"] = said
             else:
                 row["use"], row["use_reason"] = "not_established", REASON
                 changed = True

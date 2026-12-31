@@ -16,7 +16,7 @@ fn in_test(path: &str) -> bool {
     crate::claim::claim().in_test_code(path)
 }
 
-fn is_test(row: &Value) -> bool {
+pub(crate) fn is_test(row: &Value) -> bool {
     match row.get("in_test_code") {
         Some(v) => crate::post::truthy(Some(v)),
         None => in_test(row["path"].as_str().unwrap_or("")),

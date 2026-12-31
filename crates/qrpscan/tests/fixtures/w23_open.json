@@ -1,0 +1,944 @@
+{
+ "heads": {
+  "2/asn1_encoded": [
+   "not_established",
+   {
+    "because": [
+     "RSA is named at a.py:3, and no row settles that it is used"
+    ],
+    "would_read": "classical_only"
+   }
+  ],
+  "3/py_raises": [
+   "not_established",
+   {
+    "because": [
+     "RSA is named at test_a.py:7, and no row settles that it is used"
+    ],
+    "would_read": "classical_only"
+   }
+  ]
+ },
+ "trees": {
+  "1/c_attribute": {
+   "files": {
+    "c.h": "extern \"C\" {\nint mbedtls_ecp_gen_key(mbedtls_ecp_group_id g, mbedtls_ecp_keypair *key,\n    int (*f_rng)(void *, unsigned char *, size_t), void *p_rng) __attribute__((nonnull(2)));\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "c.h",
+     2,
+     "EC",
+     "mention",
+     "declaration",
+     null,
+     "EC named by the Mbed TLS API"
+    ]
+   ]
+  },
+  "1/c_call_twin": {
+   "files": {
+    "e.c": "int f(void)\n{\n    mbedtls_ecp_gen_key(grp_id,\n                        key,\n                        f_rng, p_rng);\n    return 0;\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "e.c",
+     3,
+     "EC",
+     "use",
+     "operation",
+     null,
+     "EC named by the Mbed TLS API"
+    ]
+   ]
+  },
+  "1/c_lines": {
+   "files": {
+    "b.h": "int mbedtls_ecp_gen_key(mbedtls_ecp_group_id grp_id,\n                        mbedtls_ecp_keypair *key,\n                        int (*f_rng)(void *, unsigned char *, size_t), void *p_rng);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "b.h",
+     1,
+     "EC",
+     "mention",
+     "declaration",
+     null,
+     "EC named by the Mbed TLS API"
+    ],
+    [
+     "source_code",
+     "b.h",
+     2,
+     "EC",
+     "not_established",
+     "not_settled",
+     null,
+     "EC named by the Mbed TLS API"
+    ]
+   ]
+  },
+  "1/c_one_line": {
+   "files": {
+    "a.h": "int mbedtls_ecp_gen_key(mbedtls_ecp_group_id grp_id, mbedtls_ecp_keypair *key, int (*f_rng)(void *, unsigned char *, size_t), void *p_rng);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.h",
+     1,
+     "EC",
+     "mention",
+     "declaration",
+     null,
+     "EC named by the Mbed TLS API"
+    ]
+   ]
+  },
+  "1/c_returned_twin": {
+   "files": {
+    "f.c": "int gen(mbedtls_ecp_keypair *key, int (*f_rng)(void *, unsigned char *, size_t), void *p_rng)\n{\n    return mbedtls_ecp_gen_key(MBEDTLS_ECP_DP_SECP256R1, key,\n                               f_rng, p_rng);\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "f.c",
+     1,
+     "EC",
+     "not_established",
+     "not_settled",
+     null,
+     "EC named by the Mbed TLS API"
+    ],
+    [
+     "source_code",
+     "f.c",
+     3,
+     "EC",
+     "use",
+     "argument_of_an_operation",
+     "mbedtls_ecp_gen_key",
+     "Elliptic curve usage"
+    ]
+   ]
+  },
+  "1/c_second_line": {
+   "files": {
+    "d.h": "int RSA_sign(int type, const unsigned char *m, unsigned int m_len,\n             unsigned char *sigret, unsigned int *siglen, RSA *rsa);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "d.h",
+     1,
+     "RSA",
+     "mention",
+     "declaration",
+     null,
+     "RSA usage"
+    ],
+    [
+     "source_code",
+     "d.h",
+     2,
+     "RSA",
+     "mention",
+     "declaration",
+     null,
+     "RSA named by a C type"
+    ]
+   ]
+  },
+  "1/swift_call_twin": {
+   "files": {
+    "Q.swift": "import CryptoKit\nstruct P {\n    func f() { let k = P256.Signing.PrivateKey() }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "Q.swift",
+     3,
+     "ECDSA",
+     "use",
+     "operation",
+     null,
+     "ECDSA named by Apple CryptoKit"
+    ]
+   ]
+  },
+  "1/swift_protocol": {
+   "files": {
+    "P.swift": "import CryptoKit\nprotocol P {\n    init(p256Key: P256.Signing.PrivateKey)\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "P.swift",
+     3,
+     "ECDSA",
+     "mention",
+     "declaration",
+     null,
+     "ECDSA named by Apple CryptoKit"
+    ]
+   ]
+  },
+  "2/asn1_encoded": {
+   "files": {
+    "a.py": "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'algorithm': {'algorithm': '1.2.840.113549.1.1.1'}, 'publicKey': (k, n)})\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.py",
+     3,
+     "RSA",
+     "not_established",
+     "only_built",
+     null,
+     "RSA named by the OID 1.2.840.113549.1.1.1 (rsaEncryption)"
+    ]
+   ]
+  },
+  "2/frost_package": {
+   "files": {
+    "a.rs": "use frost_ed25519 as frost;\n\nfn f() {\n    let p = frost_ed25519::SigningPackage::new(commitments, message);\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.rs",
+     1,
+     "Ed25519",
+     "mention",
+     "declaration",
+     null,
+     "Ed25519 usage"
+    ],
+    [
+     "source_code",
+     "a.rs",
+     4,
+     "Ed25519",
+     "not_established",
+     "only_built",
+     null,
+     "Ed25519 usage"
+    ]
+   ]
+  },
+  "2/jwt_twin": {
+   "files": {
+    "b.py": "import jwt\n\nt = jwt.encode({'a': 1}, key, algorithm='RS256')\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "b.py",
+     3,
+     "RSA",
+     "use",
+     "option",
+     "jwt.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/cs_throws": {
+   "files": {
+    "ATests.cs": "class ATests {\n  void T() {\n    Assert.Throws<CryptographicException>(() => RSA.Create(1));\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "ATests.cs",
+     3,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/java_throws": {
+   "files": {
+    "ATest.java": "class ATest {\n  void t() {\n    assertThrows(NoSuchAlgorithmException.class, () -> KeyPairGenerator.getInstance(\"RSA\"));\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "ATest.java",
+     3,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/java_twin": {
+   "files": {
+    "BTest.java": "class BTest {\n  void t() {\n    assertNotNull(KeyPairGenerator.getInstance(\"RSA\"));\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "BTest.java",
+     3,
+     "RSA",
+     "use",
+     "argument_of_an_operation",
+     "KeyPairGenerator.getInstance",
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/js_block": {
+   "files": {
+    "d.test.js": "const { generateKeyPairSync } = require('crypto');\ntest('x', () => {\n  expect(() => {\n    generateKeyPairSync('rsa', { modulusLength: 1 });\n  }).toThrow();\n});\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "d.test.js",
+     4,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/js_block_of_two_twin": {
+   "files": {
+    "e.test.js": "const { generateKeyPairSync } = require('crypto');\ntest('x', () => {\n  expect(() => {\n    const k = generateKeyPairSync('rsa', { modulusLength: 2048 });\n    use(k);\n  }).toThrow();\n});\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "e.test.js",
+     4,
+     "RSA",
+     "use",
+     "argument_of_an_operation",
+     "generateKeyPairSync",
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/js_does_not_throw_twin": {
+   "files": {
+    "b.test.js": "const { generateKeyPairSync } = require('crypto');\ntest('x', () => {\n  expect(() => generateKeyPairSync('rsa', { modulusLength: 2048 })).not.toThrow();\n});\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "b.test.js",
+     3,
+     "RSA",
+     "use",
+     "argument_of_an_operation",
+     "generateKeyPairSync",
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/js_rejects": {
+   "files": {
+    "c.test.js": "const jwt = require('jsonwebtoken');\ntest('x', async () => {\n  await expect(jwt.sign({}, null, { algorithm: 'RS256' })).rejects.toThrow('no key');\n});\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "c.test.js",
+     3,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/js_throws": {
+   "files": {
+    "a.test.js": "const { generateKeyPairSync } = require('crypto');\ntest('x', () => {\n  expect(() => generateKeyPairSync('rsa', { modulusLength: 1 })).toThrow();\n});\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.test.js",
+     3,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/py_among_the_arguments_twin": {
+   "files": {
+    "test_d.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(ValueError):\n        store(jwt.encode({}, key, algorithm='RS256'))\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_d.py",
+     7,
+     "RSA",
+     "use",
+     "option",
+     "jwt.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_behind_twin": {
+   "files": {
+    "test_c.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(ValueError):\n        f()\n    jwt.encode({}, key, algorithm='RS256')\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_c.py",
+     8,
+     "RSA",
+     "use",
+     "option",
+     "jwt.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_raises": {
+   "files": {
+    "test_a.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(ValueError):\n        jwt.encode({}, None, algorithm='RS256')\n    assert True\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_a.py",
+     7,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_two_statements_twin": {
+   "files": {
+    "test_b.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(ValueError):\n        token = jwt.encode({}, key, algorithm='RS256')\n        use(token)\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_b.py",
+     7,
+     "RSA",
+     "use",
+     "option",
+     "jwt.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_unittest": {
+   "files": {
+    "test_g.py": "import jwt\n\n\nclass T(TestCase):\n    def test_it(self):\n        self.assertRaises(TypeError, lambda: jwt.encode({}, None, algorithm='RS256'))\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_g.py",
+     6,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_verified_twin": {
+   "files": {
+    "test_e.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(jwt.InvalidSignatureError):\n        jwt.decode(token, key, algorithms=['RS256'])\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_e.py",
+     7,
+     "RSA",
+     "use",
+     "option",
+     "jwt.decode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/py_wrong_algorithm": {
+   "files": {
+    "test_f.py": "import jwt\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(jwt.InvalidAlgorithmError):\n        jwt.decode(token, key, algorithms=['RS256'])\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_f.py",
+     7,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "3/rs_should_panic": {
+   "files": {
+    "a.rs": "use rsa::RsaPrivateKey;\n\n#[test]\n#[should_panic]\nfn t() {\n    let mut rng = rng();\n    RsaPrivateKey::new(&mut rng, 1).unwrap();\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.rs",
+     7,
+     "RSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/rs_twin": {
+   "files": {
+    "b.rs": "use rsa::RsaPrivateKey;\n\n#[test]\nfn t() {\n    let mut rng = rng();\n    RsaPrivateKey::new(&mut rng, 2048).unwrap();\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "b.rs",
+     6,
+     "RSA",
+     "use",
+     "operation",
+     null,
+     "RSA usage"
+    ]
+   ]
+  },
+  "3/swift_throws": {
+   "files": {
+    "ATests.swift": "import CryptoKit\nfunc testX() {\n    XCTAssertThrowsError(try P256.Signing.PrivateKey(rawRepresentation: Data()))\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "ATests.swift",
+     3,
+     "ECDSA",
+     "not_established",
+     "expected_to_be_refused",
+     null,
+     "ECDSA named by Apple CryptoKit"
+    ]
+   ]
+  },
+  "4/frost_taproot": {
+   "files": {
+    "bench.rs": "fn b(c: &mut C) {\n    frost_core::benches::bench_sign::<Secp256K1Sha256TR, _>(c, \"secp256k1\", &mut rng);\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "bench.rs",
+     2,
+     "Schnorr",
+     "not_established",
+     "argument",
+     null,
+     "Schnorr usage (BIP-340 / MuSig2 / FROST)"
+    ]
+   ]
+  },
+  "4/noble": {
+   "files": {
+    "a.js": "import { secp256k1 } from '@noble/secp256k1';\nconst ok = secp256k1.schnorr.verify(sig, msg, pub);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.js",
+     2,
+     "ECDSA",
+     "mention",
+     "wrong_family",
+     null,
+     "secp256k1 (ECDSA) usage"
+    ],
+    [
+     "source_code",
+     "a.js",
+     2,
+     "Schnorr",
+     "use",
+     "operation",
+     null,
+     "Schnorr signature usage"
+    ]
+   ]
+  },
+  "4/noble_twin": {
+   "files": {
+    "b.js": "import { secp256k1 } from '@noble/secp256k1';\nconst ok = secp256k1.verify(sig, msg, pub);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "b.js",
+     2,
+     "ECDSA",
+     "use",
+     "operation",
+     null,
+     "secp256k1 (ECDSA) usage"
+    ]
+   ]
+  },
+  "5a/authelia": {
+   "files": {
+    "configuration.yml": "identity_providers:\n  oidc:\n    jwks:\n      - key_id: a\n        algorithm: 'RS256'\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "configuration.yml",
+     5,
+     "RSA",
+     "use",
+     "setting",
+     "Authelia",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "5a/elasticsearch": {
+   "files": {
+    "elasticsearch.yml": "xpack.security.authc.realms.jwt.jwt1:\n  order: 1\n  allowed_signature_algorithms: [RS256]\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "elasticsearch.yml",
+     3,
+     "RSA",
+     "use",
+     "setting",
+     "Elasticsearch JWT realm",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "5a/mp_jwt": {
+   "files": {
+    "META-INF/microprofile-config.properties": "mp.jwt.verify.issuer=a\nmp.jwt.verify.publickey.algorithm=ES256\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "META-INF/microprofile-config.properties",
+     2,
+     "ECDSA",
+     "use",
+     "setting",
+     "MicroProfile JWT",
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "5a/mp_jwt_twin": {
+   "files": {
+    "META-INF/other.properties": "a.b.algorithm=ES256\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "META-INF/other.properties",
+     1,
+     "ECDSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "ECDSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "5a/saml_json": {
+   "files": {
+    "advanced_settings.json": "{\n  \"security\": {\n    \"signatureAlgorithm\": \"http://www.w3.org/2001/04/xmldsig-more#rsa-sha256\"\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "advanced_settings.json",
+     3,
+     "RSA",
+     "use",
+     "setting",
+     "python3-saml and php-saml",
+     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)"
+    ]
+   ]
+  },
+  "5a/saml_json_twin": {
+   "files": {
+    "record.json": "{\n  \"answer\": {\n    \"signatureAlgorithm\": \"http://www.w3.org/2001/04/xmldsig-more#rsa-sha256\"\n  }\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "record.json",
+     3,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)"
+    ]
+   ]
+  },
+  "5a/saml_php": {
+   "files": {
+    "advanced_settings.php": "<?php\n$advancedSettings = array(\n    'security' => array(\n        'signatureAlgorithm' => 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256',\n    ),\n);\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "advanced_settings.php",
+     4,
+     "RSA",
+     "use",
+     "option",
+     "python3-saml and php-saml",
+     "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)"
+    ]
+   ]
+  },
+  "5b/certificate_twin": {
+   "files": {
+    "config/a.json": "{\n  \"x5c\": \"-----BEGIN CERTIFICATE-----\\nMIIDDzCCAfegAwIBAgIUG+JpNYGxJTPOLS+tswW9CcMcE50wDQYJKoZIhvcNAQEL\\nBQAwFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMB4XDTI2MTEwNDA1MzA0NloXDTI3\\nMTEwNDA1MzA0NlowFzEVMBMGA1UEAwwMYmFuay5leGFtcGxlMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxJ5kc7v50iprXJK1wdA63vsCxfewFsO6Abwy\\nijPR/uudPQy/ph4rbhGJD5dst/gUi3pVk4JuSSIDx0Z60wwhjZWr7ae6eyiMPeFS\\n76/f8uoNvoMUcMQwd9KuPONjjirOTEWNOsLqpNY3Z4lSwJey9L8gcqK3cZfDx9Wz\\nBfLTGBc8SeOB8HjVZXL23HroslElZrlreoYMwqL5vv+E7PNsMEVfdYdnCpkG6QoN\\nhoeUHTTtVzUsEgzn7eFmwO8Jzn4pnx5bD3eVSwHPmUQEDX6lWRBrw3y//U0apmIB\\nu5mwPQmUZeRg8N1iuWzd6J8zpKs2y7iUSv6oOCg8CGv0k6qKXwIDAQABo1MwUTAd\\nBgNVHQ4EFgQUlg0gbxPws0jCmzX7mvK6lHEMUqswHwYDVR0jBBgwFoAUlg0gbxPw\\ns0jCmzX7mvK6lHEMUqswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC\\nAQEAnFFB5gBdl1BMdvoEQXIukkMW5f/BP0D9VNW1lfb9T34hXYUkC66niyLXHGa0\\nBBySyTuxWVithSXhIL49/vuzagrao4sUMwseTtXKwPMeKlYl/0qYKnP4tWhse02R\\ntmdcey//SRlCPqjPg8XCEC+sXSU4Yyih9ZllF9HeewTpmW+EyxA7nznH+1UVeObA\\nKZzV2VykoZ1nmhKEOsNW1g4wby04yJ0LQcISOOxd8Xj8DQqDjhr2jK8FMIqhU7R2\\npsfavamNaHuNQg2bVQaynKnAQPgtySYvy9AkiLaqYUN2hkNkZdZ7e3559etmd8PV\\nm2uEd8OlTAHlN2tbnzsx/SLi+A==\\n-----END CERTIFICATE-----\"\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "config/a.json",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     null,
+     "RSA in certificate 1 (CN=bank.example): key RSA 2048, signed with sha256WithRSAEncryption, valid 2026-11-04T05:30:46Z to 2027-11-04T05:30:46Z"
+    ]
+   ]
+  },
+  "5b/config": {
+   "files": {
+    "config/application.json": "{\n  \"signingKey\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\\n-----END PRIVATE KEY-----\"\n}\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "config/application.json",
+     2,
+     null,
+     "use",
+     "key_material",
+     "private key in a deployed file",
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/data_twin": {
+   "files": {
+    "plans/a.json": "{\n  \"client\": {\"key\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\\n-----END PRIVATE KEY-----\"}\n}\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "plans/a.json",
+     2,
+     null,
+     "not_established",
+     "no_operation_seen",
+     null,
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/env": {
+   "files": {
+    ".env.production": "SIGNING_KEY=\"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\\n-----END PRIVATE KEY-----\"\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     ".env.production",
+     1,
+     null,
+     "use",
+     "key_material",
+     "private key in a deployed file",
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/example_twin": {
+   "files": {
+    "examples/a.json": "{\n  \"signingKey\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\\n-----END PRIVATE KEY-----\"\n}\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "examples/a.json",
+     2,
+     null,
+     "not_established",
+     "no_operation_seen",
+     null,
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/secret": {
+   "files": {
+    "deploy/secret.yaml": "apiVersion: v1\nkind: Secret\nstringData:\n  tls.key: |\n    -----BEGIN PRIVATE KEY-----\n    MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\n    OF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\n    1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\n    -----END PRIVATE KEY-----\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "deploy/secret.yaml",
+     5,
+     null,
+     "use",
+     "key_material",
+     "private key in a deployed file",
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/source": {
+   "files": {
+    "lib/default.rb": "SECRET_KEY = <<EOS\n-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\n-----END PRIVATE KEY-----\nEOS\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "lib/default.rb",
+     2,
+     null,
+     "use",
+     "key_material",
+     "private key in a deployed file",
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/test_data_twin": {
+   "files": {
+    "tests/a.json": "{\n  \"signingKey\": \"-----BEGIN PRIVATE KEY-----\\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgevZzL1gdAFr88hb2\\nOF/2NxApJCzGCEDdfSp6VQO30hyhRANCAAQRWz+jn65BtOMvdyHKcvjBeBSDZH2r\\n1RTwjmYSi9R/zpBnuQ4EiMnCqfMPWiZqB4QdbAd0E7oH50VpuZ1P087G\\n-----END PRIVATE KEY-----\"\n}\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "tests/a.json",
+     2,
+     null,
+     "not_established",
+     "no_operation_seen",
+     null,
+     "Embedded private key material"
+    ]
+   ]
+  },
+  "5b/wireguard": {
+   "files": {
+    "wg0.conf": "[Interface]\nPrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\nListenPort = 51820\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "wg0.conf",
+     2,
+     null,
+     "use",
+     "key_material",
+     "private key in a deployed file",
+     "private key material: a WireGuard X25519 private key (wg genkey)"
+    ],
+    [
+     "source_code",
+     "wg0.conf",
+     1,
+     "X25519",
+     "use",
+     "setting",
+     "rule of the product",
+     "WireGuard [Interface]: key exchange by Curve25519 ECDH, fixed by the protocol"
+    ]
+   ]
+  },
+  "5b/wireguard_twin": {
+   "files": {
+    "tests/wg0.conf": "[Interface]\nPrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\nListenPort = 51820\n"
+   },
+   "rows": [
+    [
+     "embedded_keys",
+     "tests/wg0.conf",
+     2,
+     null,
+     "not_established",
+     "no_operation_seen",
+     null,
+     "private key material: a WireGuard X25519 private key (wg genkey)"
+    ],
+    [
+     "source_code",
+     "tests/wg0.conf",
+     1,
+     "X25519",
+     "use",
+     "setting",
+     "rule of the product",
+     "WireGuard [Interface]: key exchange by Curve25519 ECDH, fixed by the protocol"
+    ]
+   ]
+  },
+  "others/hash": {
+   "files": {
+    "test_h.py": "import hashlib\nimport pytest\n\n\ndef test_it():\n    with pytest.raises(TypeError):\n        hashlib.md5(1)\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "test_h.py",
+     7,
+     "MD5",
+     "use",
+     "operation",
+     null,
+     "MD5 usage"
+    ]
+   ]
+  }
+ }
+}

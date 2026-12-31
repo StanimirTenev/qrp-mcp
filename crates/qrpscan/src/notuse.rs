@@ -527,9 +527,9 @@ const OPTION: &[&str] = &["alg", "algo", "algorithm", "algorithms", "algs", "cip
 const WEB_CRYPTO: [&str; 4] = ["namedCurve", "modulusLength", "publicExponent", "hash"];
 const SHOWN: &[&str] = &["caption", "comment", "desc", "description", "help", "label", "message", "name", "note", "placeholder", "reason", "summary", "text", "title", "tooltip", "usage"];
 const TYPE_WORD: &[&str] = &["actor", "class", "enum", "extension", "impl", "interface", "mod", "module", "namespace", "object", "package", "protocol", "record", "struct", "trait", "type", "typedef", "union"];
-const FUNCTION_WORD: &[&str] = &["def", "fn", "fun", "func", "function", "sub"];
-const CONTROL: &[&str] = &["and", "catch", "do", "elif", "else", "elsif", "for", "foreach", "guard", "if", "in", "loop", "match", "not", "or", "return", "switch", "unless", "until", "when", "while", "with"];
-const NOT_TYPE: &[&str] = &["and", "as", "assert", "await", "case", "defer", "delete", "do", "echo", "else", "extends", "from", "go", "goto", "if", "implements", "import", "in", "instanceof", "is", "move", "new", "not", "or", "print", "raise", "return", "sizeof", "throw", "throws", "typeof", "using", "when", "while", "yield"];
+pub(crate) const FUNCTION_WORD: &[&str] = &["def", "fn", "fun", "func", "function", "sub"];
+pub(crate) const CONTROL: &[&str] = &["and", "catch", "do", "elif", "else", "elsif", "for", "foreach", "guard", "if", "in", "loop", "match", "not", "or", "return", "switch", "unless", "until", "when", "while", "with"];
+pub(crate) const NOT_TYPE: &[&str] = &["and", "as", "assert", "await", "case", "defer", "delete", "do", "echo", "else", "extends", "from", "go", "goto", "if", "implements", "import", "in", "instanceof", "is", "move", "new", "not", "or", "print", "raise", "return", "sizeof", "throw", "throws", "typeof", "using", "when", "while", "yield"];
 const MODIFIERS: &[&str] = &["abstract", "async", "auto", "const", "constexpr", "crate", "default", "explicit", "export", "extern", "external", "final", "friend", "inline", "internal", "let", "mut", "native", "open", "override", "partial", "private", "protected", "pub", "public", "readonly", "sealed", "static", "super", "suspend", "synchronized", "unsafe", "val", "var", "virtual", "volatile"];
 const ERRORS: &[&str] = &["err", "error", "errors", "exception", "exceptions", "failure"];
 const SCRIPT: &[&str] = &[".bash", ".bat", ".cmd", ".fish", ".ksh", ".ps1", ".psm1", ".sh", ".zsh"];
@@ -565,6 +565,7 @@ const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "h
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
     ("DSA", &["dsa", "dss"]),
+    ("Schnorr", &["schnorr", "secp256k1", "frost_core"]),
     ("ECDSA", &["ecdsa", "es256", "es384", "es512", "nistp", "p256", "p384", "p521", "secp256", "prime256", "ecc", "ec"]),
     ("ECDH", &["ecdh", "ecies", "x9_62", "nistp", "p256", "p384", "p521", "ec"]),
     ("EC", &["ec", "ecc", "ecdsa", "ecdh", "ecies", "nistp", "p256", "p384", "p521", "secp", "prime256", "brainpool", "sect", "elliptic", "es256", "es384", "es512", "1.3.132.0", "1.2.840.10045"]),
@@ -1203,7 +1204,7 @@ impl<'a> Places<'a> {
         "literal"
     }
 
-    fn in_function(&self, at: i64) -> bool {
+    pub(crate) fn in_function(&self, at: i64) -> bool {
         let mut opener = self.opener(at);
         while opener >= 0 {
             if self.char(opener) == b'{' {
@@ -1259,7 +1260,7 @@ impl<'a> Places<'a> {
     }
 
     /// The spaces before a line of code; none where the line has no code.
-    fn indent(&self, n: usize) -> Option<usize> {
+    pub(crate) fn indent(&self, n: usize) -> Option<usize> {
         let (a, b) = self.f.span(n);
         let line = &self.f.bare[a..b];
         (!line.trim_matches(SPACES).is_empty()).then(|| line.len() - line.trim_start_matches([' ', '\t']).len())
