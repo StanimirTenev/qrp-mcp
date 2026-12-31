@@ -99,7 +99,7 @@ MORE_WANT: dict[str, tuple[Case, str, str]] = {
     "same_role_ecdh_bytes": (({"a.go": "package a\n\nimport \"crypto/ecdh\"\n\nfunc f(curve ecdh.Curve, b *big) ([]byte, error) {\n\tbytes, err := bigBytesECDH(curve, b)\n\treturn bytes, err\n}\n"}, "a.go", "bigBytesECDH", "ECDH"), "not_established", "none_found"),
     "same_role_named_only": (({"a.py": SIGNS, "b.php": "<?php\n// openssl_pkey_derive($pub, $key) would agree on a key\necho 'openssl_pkey_derive(';\n"}, "a.py", "RS256", "RSA"), "classical_only", "none_found"),
     "same_role_own_function": (({"a.py": SIGNS, "b.php": "<?php\nif (!function_exists('openssl_pkey_derive')) {\n    function openssl_pkey_derive($a, $b) { return false; }\n}\n"}, "a.py", "RS256", "RSA"), "classical_only", "none_found"),
-    "same_role_only_a_test": (({"a.py": SIGNS, "tests/b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"}, "a.py", "RS256", "RSA"), "classical_only", "none_found"),
+    "same_role_only_a_test": (({"a.py": SIGNS, "tests/b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"}, "a.py", "RS256", "RSA"), "classical_only", "not_established"),
     "same_role_pq_behind_a_switch": (({"a.c": "#include <oqs/oqs.h>\n#ifdef WITH_MLKEM_SECRET\nOQS_KEM *k = OQS_KEM_new(OQS_KEM_alg_ml_kem_768);\n#endif\nRSA *r = RSA_new();\n"}, "a.c", "RSA_new", "RSA"), "classical_only", "no_quantum_vulnerable_detected"),
     "same_role_known": (({"a.py": AGREES, "b.php": "<?php\n$s = openssl_pkey_derive($pub, $key);\n"}, "a.py", "ECDH", "ECDH"), "classical_only", "classical_only"),
     # -- point 3: test code, and a TLS question beside SSH ----------------------------------------------------------
