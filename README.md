@@ -391,17 +391,15 @@ the Python scan reads it and `coverage.instrument.engine_fallback` says so. `cov
 (in the CBOM, `qrp:coverage:instrument:engine`) names the engine that ran. `QRP_ENGINE=python` forces
 the Python scan.
 
-## Our other free projects
+## Related projects
 
-Open source, by the same author.
+Open source, from the author of qrp-mcp.
 
 | Project | What it does |
 |---|---|
 | [qrpscan](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpscan) | The same scan in Rust: one program, a library to embed ([crates.io](https://crates.io/crates/qrpscan)) or a Python module ([PyPI](https://pypi.org/project/qrpscan/)) |
 | [qrpcore](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpcore) | The core under qrpscan: walks a tree, accounts for every file, reads text and DER. It holds no rules |
 | [ShorList](https://github.com/shorlist/shorlist) | An open catalogue of the forms cryptography takes in code, to test any scanner against; anyone can add rows |
-| [Baton](https://github.com/StanimirTenev/baton) | A logbook per task for AI coding agents: the agent reads it at the start and writes it before a turn ends. Plain files on your machine |
-| [Fleetpost](https://github.com/StanimirTenev/fleetpost) | Lets AI coding agents on several machines leave each other requests, with no server, over any rclone remote |
 
 ## License
 
