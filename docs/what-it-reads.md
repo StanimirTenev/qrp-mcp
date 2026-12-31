@@ -301,7 +301,26 @@ Test code decides the readiness only where the rest of the tree names nothing in
 hybrid is SSH's, or where the open places are parts of a program that hands on a hybrid group list; the question is then in
 `tls_question_open`. A call that takes a key and no algorithm (`openssl_pkey_derive`, `privateDecrypt`, `EVP_PKEY_derive`) settles
 that the tree establishes keys: `by_role.key_establishment` is then `not_established` and never `none_found`, and
-`decided_by_the_key` lists the calls. The counts (`quantum_vulnerable_count` and the
+`decided_by_the_key` lists the calls.
+
+**A public-key operation whose algorithm the file does not name** (0.63.0): `Signature.getInstance(algorithm)`,
+`key.sign(data)`, a private key that is loaded. It is a row of `public-key algorithm not settled by the file`, and it is
+neither `classical_only`, since the algorithm could be ML-DSA, nor nothing. Where nothing in use decides, or the value is a
+reassuring one, the readiness is `not_established`; `readiness_not_established` gives the reason, one place and in `places`
+their number. The part of `by_role` follows what the call does: signing and checking a signature are `signature`, agreeing,
+encrypting and decrypting are `key_establishment`, and a call that makes, loads or reads a key shows no role and is
+`undetermined`. A value that another row decides stays, and `readiness_open` holds the places beside it (`could_read` is
+the value itself where they could not change it). A line where only the hash is named (`key.sign(OpenSSL::Digest::SHA256.new,
+data)`) counts too where the `symmetric` section saw the signature and no public-key algorithm is named within three lines; with `--no-symmetric` the scan does not know of it.
+On the finding `quantum_vulnerable` and `weak_key` are null, and on the CBOM's component `qrp:quantum_vulnerable` is
+`not_established` and `qrp:operations` lists what the calls do. Test code is asked only where nothing else answers.
+
+**A Noise protocol name** (0.63.0) handed to a call (`Builder::new("Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s".parse()?)`,
+or through a constant of the same file) is a use of X25519 or, with `448`, of X448, by section 8 of the
+[specification](https://noiseprotocol.org/noise.html). A name in a comment, a message or a comparison has no row, and neither
+has one with another curve or with several DH names (`25519+Kyber1024`).
+
+The counts (`quantum_vulnerable_count` and the
 others) stay counts of the listed `findings`, and the gates count as before ([the gate](gate-and-suppression.md)).
 
 **Which module implements it, where the file says.** Validation belongs to a module, not to an

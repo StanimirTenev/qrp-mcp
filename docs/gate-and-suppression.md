@@ -120,7 +120,9 @@ Both read the finished result, exit 1 and name the places on stderr (five) and i
 - An entry of a baseline says `weak` where its row was weak that day. A row that is weak now and was
   not then is new, though its line reads the same (a constant fell from 4096 to 1024): `because`
   says `not weak at the baseline`. A baseline written before 0.63.0 answers without this.
-- Nothing found over files that were not read is `gate: not_established`; exit 0.
+- Nothing found over files that were not read is `gate: not_established`; exit 0. So is nothing found beside a public-key
+  operation whose algorithm the file does not name: no gate can judge it, `not_counted.algorithm_not_named` counts the
+  places and `gate_not_established_because` names them. A mandate says the same, with `algorithm_not_named` beside `in_scope`.
 
 ## What a pass did not judge, and `--strict` (0.63.0)
 
@@ -137,6 +139,7 @@ qrp-mcp: passed, not judged: 12 file(s) were not read; 1 file(s) not decoded (k.
 - RSA, DSA, DH and EC uses in product code whose line gave no key size (`key_size=int(BITS)`, a size
   from the environment). A line that only signs or verifies gets its key from another and is not
   counted.
+- Public-key operations in product code whose algorithm the file does not name (`algorithms_not_named`).
 - `--strict` makes any of these exit 1. Text for people (`.md`, `.rst`, `LICENSE`), pictures, fonts and
   files such as `.gitignore` run nothing and are not counted here; they stay in `coverage` as not read.
   A `.txt` counts: keys are left in notes.

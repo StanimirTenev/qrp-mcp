@@ -22,7 +22,8 @@ answers in two steps:
    scan the first commit again with the instrument that did the second.
 2. **Only then, occurrence by occurrence, without line numbers:** `closed`, still open (and how
    many only moved lines), `relocated` to another path (a rename is not a fix), `changed` (gone
-   from a file in which the second run finds the same family again: not closed), moved into or
+   from a file in which the second run finds the same family again, or a new public-key operation that no
+   longer names its algorithm, given in `now_algorithm`: not closed), moved into or
    out of test code (neither is a fix), `new`, `unverifiable` — in a file the second run did
    not read — and `removed`: the whole file is gone from the second tree. A deleted file does
    remove its code, but it is also the cheapest way to make a finding disappear, so it is named
@@ -214,7 +215,8 @@ places and the replacement text the JSON findings carry (`findings[].replacement
   in one group, the first that takes it.
 - *Certificates* are the rows read from a certificate; the other groups follow the role the scan
   gave the line, and *not established* holds the lines whose role it could not say, after the scan's own
-  statements of what it could not settle (a TLS library's default group, a certificate outside the files read).
+  statements of what it could not settle (a TLS library's default group, a certificate outside the files read). The
+  public-key operations whose algorithm the file does not name stand there too, each with what the call does.
 - In each group the places that are used come first; those the file does not settle stand apart below them, under
   "Named, and no file settles that it is used".
 - *Not read* lists the files by reason, ten of each, with the count of the rest.
