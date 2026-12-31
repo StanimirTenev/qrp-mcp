@@ -186,6 +186,9 @@ pub(crate) fn defines(code: &str, start: usize, closer: usize, ext: &str) -> boo
         i -= 1;
     }
     let before = &code[i..end];
+    if before.eq_ignore_ascii_case("php") && code[..i].ends_with("<?") {
+        return false; // <?php openssl_sign(...): the opening tag
+    }
     !before.is_empty() && !before.as_bytes()[0].is_ascii_digit() && !WORDS_BEFORE_A_CALL.contains(&before)
 }
 

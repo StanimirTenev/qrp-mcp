@@ -134,6 +134,8 @@ def _defines(code: str, start: int, closer: int, ext: str) -> bool:
     while i and code[i - 1] in _WORD:
         i -= 1
     word = code[i:end]
+    if word.lower() == "php" and code[max(0, i - 2):i] == "<?":
+        return False                                    # <?php openssl_sign(...): the opening tag
     return bool(word) and not word[0].isdigit() and word not in _WORDS_BEFORE_A_CALL
 
 
