@@ -33,5 +33,7 @@ def test_identifier(tmp_path, family, name, line):
 ])
 def test_lookalikes(tmp_path, line):
     (tmp_path / "a.rs").write_text(line + "\n", encoding="utf-8")
-    found = set(scan_directory(tmp_path)["detected_algorithms"])
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = {r["algorithm"] for r in scan_directory(tmp_path)["evidence"]["source_code"]
+             if r["evidence_kind"] != "identifier"}
     assert not found & {"EC", "SHA1"}, found

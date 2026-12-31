@@ -1310,12 +1310,13 @@
    "rows": [
     {
      "path": "a.go",
-     "line": 6,
+     "line": 7,
      "algorithm": "ECDSA",
      "evidence_kind": "call",
-     "description": "ECDSA usage (a call into go-ethereum's crypto, which this file imports) (the call is written over several lines)",
+     "description": "ECDSA carried by the identifier LoadECDSA (the call is written over several lines)",
      "curve": "secp256k1",
-     "key_size": 256
+     "key_size": 256,
+     "not_a_use_rule": "identifier"
     }
    ],
    "keys": []

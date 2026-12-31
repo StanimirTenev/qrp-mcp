@@ -22,6 +22,13 @@ def _families(line: str, name: str) -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str) -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line], cipher_exclusions=True)
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 @pytest.mark.parametrize("line,name,family", [
     ("SignatureAlgorithms = rsa_pss_rsae_sha256", "openssl.cnf", "RSA"),
     ("SignatureAlgorithms = rsa_pss_pss_sha512", "openssl.cnf", "RSA"),
@@ -92,7 +99,7 @@ def test_settings(line, name, family):
     ("x = rsa_pss_flag", "a.py"), ("hmac_md5_count = 0", "a.py"),
 ])
 def test_lookalikes_stay_silent(line, name):
-    assert _families(line, name) - {"EC", "RSA", "Ed25519"} == set(), line
+    assert _told(line, name) - {"EC", "RSA", "Ed25519"} == set(), line
 
 
 def test_short_names_do_not_leak_into_other_families():

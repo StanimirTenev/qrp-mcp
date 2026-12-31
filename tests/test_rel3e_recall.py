@@ -64,16 +64,17 @@ def test_an_identifier_with_a_key_word_stands_alone(line):
     assert ("RSA", "identifier") in [(f["algorithm"], f["evidence_kind"]) for f in rows]
 
 
-@pytest.mark.parametrize("line", [
-    "void rsa_logo_draw(void);",          # no operation
-    "rsa_key = load(path)",               # a name without an operation
-    "int t = KEY_RSA_CERT;",
-    "ec_key = make_ec_key()",             # EC is two letters: needs the file's crypto context
-    "md5_key = cache_key(x)",             # a hash, not a public-key family
-    "dh_group_key = lookup(g)",           # DH likewise
+@pytest.mark.parametrize("line, algorithm", [
+    ("void rsa_logo_draw(void);", "RSA"),
+    ("rsa_key = load(path)", "RSA"),
+    ("int t = KEY_RSA_CERT;", "RSA"),
+    ("md5_key = cache_key(x)", "MD5"),
 ])
-def test_an_identifier_without_context_stays_silent(line):
-    assert not _rows([line], "x.py")
+def test_an_identifier_is_shown_whatever_else_the_file_holds(line, algorithm):
+    """Up to 0.63 such a line gave no row unless the file held other crypto: a word far away decided about it (1163)."""
+    alone, beside = _rows([line], "x.py"), _rows([line, "import hashlib", 'NAMES = ["rc4", "RSA"]'], "x.py")
+    assert algorithm in [r["algorithm"] for r in alone]
+    assert alone == [r for r in beside if r["line"] == 1]
 
 
 def test_the_close_of_a_triple_quoted_value_opens_no_docstring():
@@ -227,4 +228,3 @@ def registry_descriptions() -> tuple[str, ...]:
 
 def test_release_3e_patterns_are_there():
     assert len(registry_descriptions()) >= 6
-    assert registry.stands_alone("generate_rsa_keys") and not registry.stands_alone("rsa_logo_draw")

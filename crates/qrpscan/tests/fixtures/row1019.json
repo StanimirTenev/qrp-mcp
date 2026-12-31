@@ -751,9 +751,77 @@
    }
   },
   "findings": [],
-  "source_code": [],
+  "source_code": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier rsaLabel",
+    "excerpt": "const rsaLabel = \"universal echo\";",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "name_of_a_text",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "text",
+    "confidence": "low",
+    "confidence_basis": "name of a text that names no algorithm: named, not used"
+   },
+   {
+    "path": "a.js",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier rsaLabel",
+    "excerpt": "console.log(rsaLabel);",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "name_of_a_text",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "text",
+    "confidence": "low",
+    "confidence_basis": "name of a text that names no algorithm: named, not used"
+   },
+   {
+    "path": "a.js",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier rsaLabel",
+    "excerpt": "show(rsaLabel);",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "name_of_a_text",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "text",
+    "confidence": "low",
+    "confidence_basis": "name of a text that names no algorithm: named, not used"
+   }
+  ],
   "iac": [],
-  "named_but_not_used_lines": []
+  "named_but_not_used_lines": [
+   {
+    "family": "RSA",
+    "path": "a.js",
+    "line": 1,
+    "rule": "name_of_a_text"
+   },
+   {
+    "family": "RSA",
+    "path": "a.js",
+    "line": 2,
+    "rule": "name_of_a_text"
+   },
+   {
+    "family": "RSA",
+    "path": "a.js",
+    "line": 3,
+    "rule": "name_of_a_text"
+   }
+  ]
  },
  {
   "name": "py_words",
@@ -2369,9 +2437,55 @@
    }
   },
   "findings": [],
-  "source_code": [],
+  "source_code": [
+   {
+    "path": "a.go",
+    "line": 2,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier rsaBegin",
+    "excerpt": "const rsaBegin = \"-----BEGIN RSA PRIVATE KEY-----\"",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "name_of_a_text",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "text",
+    "confidence": "low",
+    "confidence_basis": "name of a text that names no algorithm: named, not used"
+   },
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "RSA",
+    "description": "RSA carried by the identifier rsaBegin",
+    "excerpt": "func f(s string) bool { return strings.HasPrefix(s, rsaBegin) }",
+    "evidence_kind": "comment",
+    "in_test_code": false,
+    "not_a_use_rule": "name_of_a_text",
+    "role": "undetermined",
+    "key_size": "undetermined",
+    "use": "mention",
+    "use_reason": "text",
+    "confidence": "low",
+    "confidence_basis": "name of a text that names no algorithm: named, not used"
+   }
+  ],
   "iac": [],
-  "named_but_not_used_lines": []
+  "named_but_not_used_lines": [
+   {
+    "family": "RSA",
+    "path": "a.go",
+    "line": 2,
+    "rule": "name_of_a_text"
+   },
+   {
+    "family": "RSA",
+    "path": "a.go",
+    "line": 3,
+    "rule": "name_of_a_text"
+   }
+  ]
  },
  {
   "name": "rs_param",
@@ -2965,7 +3079,7 @@
     "use": "mention",
     "use_reason": "table",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.py",
@@ -2981,7 +3095,7 @@
     "use": "not_established",
     "use_reason": "argument",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    }
   ],
   "iac": [],
@@ -3226,7 +3340,7 @@
     "use": "mention",
     "use_reason": "comparison",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    }
   ],
   "iac": [],
@@ -4396,7 +4510,7 @@
     "use": "mention",
     "use_reason": "passed_on",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.py",
@@ -4412,7 +4526,7 @@
     "use": "not_established",
     "use_reason": "unknown_function",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    }
   ],
   "iac": [],
@@ -5163,7 +5277,7 @@
     "use": "mention",
     "use_reason": "constant",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.js",
@@ -5179,7 +5293,7 @@
     "use": "not_established",
     "use_reason": "operation_beside_the_name",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.js",
@@ -8187,7 +8301,7 @@
     "use": "mention",
     "use_reason": "constant",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.js",
@@ -8204,7 +8318,7 @@
     "use_reason": "argument_of_an_operation",
     "use_shown_by": "crypto.createPrivateKey",
     "confidence": "low",
-    "confidence_basis": "identifier carrying the family, in a file with other crypto"
+    "confidence_basis": "identifier carrying the family"
    },
    {
     "path": "a.js",

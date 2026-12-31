@@ -54,5 +54,7 @@ def test_ec_types_when_the_curve_is_a_constant(tmp_path):
 ])
 def test_not_a_classical_family(tmp_path, line):
     (tmp_path / "A.java").write_text(line + "\n", encoding="utf-8")
-    found = set(scan_directory(tmp_path)["detected_algorithms"])
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = {r["algorithm"] for r in scan_directory(tmp_path)["evidence"]["source_code"]
+             if r["evidence_kind"] != "identifier"}
     assert not found & {"SHA1", "EC", "DES", "RSA"}, found

@@ -20,6 +20,13 @@ def _families(line: str, name: str) -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str) -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line])
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 @pytest.mark.parametrize("line,family", [
     ("var _ *dsa.PublicKey", "DSA"), ("_ = dsa.L2048N256", "DSA"),
     ("elliptic.Marshal(c, x, y)", "EC"), ("var _ *elliptic.CurveParams", "EC"),
@@ -105,4 +112,4 @@ def test_python(line, family):
     ("dsa::LinkedList<int> list;", "a.cpp"), ("auto b = des::Button();", "a.cpp"),
 ])
 def test_lookalikes_stay_silent(line, name):
-    assert _families(line, name) == set(), line
+    assert _told(line, name) == set(), line

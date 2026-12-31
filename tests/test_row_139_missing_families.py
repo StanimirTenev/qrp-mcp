@@ -22,6 +22,13 @@ def _families(line: str, name: str = "A.java") -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str = "A.java") -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line])
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 def _classify(name: str):
     return classify_algorithm(name, "explicit", source="t", location="t")
 
@@ -115,7 +122,7 @@ def test_sm2_is_no_longer_plain_ec():
     ("gostinyi_dvor = 1", "a.py"),
 ])
 def test_lookalikes_stay_silent(line, name):
-    assert _families(line, name) == set(), line
+    assert _told(line, name) == set(), line
 
 
 def test_the_cbom_names_their_primitives():

@@ -27,6 +27,13 @@ def _families(tmp_path, name, text):
     return {r["algorithm"] for r in rows}, result
 
 
+def _told(tmp_path, name, text):
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    _, result = _families(tmp_path, name, text)
+    return {r["algorithm"] for r in result["evidence"]["source_code"] + result["evidence"]["iac"]
+            if r["path"] == name and r["evidence_kind"] != "identifier"}
+
+
 @pytest.mark.parametrize("name, text, family", [
     ("templates/sites-default.conf.j2",
      "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;\n", "ECDSA"),
@@ -66,7 +73,7 @@ def test_an_ssh_key_file_names_its_type(tmp_path, name, text, family):
     "grid_rsa = 1\n", "valid_dsa: true\n", "id_rsassa: x\n", "ssh_host_rsakeys: []\n",
 ])
 def test_key_file_lookalikes(tmp_path, text):
-    assert not _families(tmp_path, "a.yml", text)[0] & {"RSA", "DSA"}
+    assert not _told(tmp_path, "a.yml", text) & {"RSA", "DSA"}
 
 
 @pytest.mark.parametrize("text, family", [
@@ -101,7 +108,7 @@ def test_dh_parameters_configured(tmp_path, name, text):
 
 
 def test_a_dh_params_variable_in_code_is_not_a_setting(tmp_path):
-    assert "DH" not in _families(tmp_path, "a.py", "ssl_dhparams = None\n")[0]
+    assert "DH" not in _told(tmp_path, "a.py", "ssl_dhparams = None\n")
 
 
 @pytest.mark.parametrize("text", [
@@ -140,4 +147,4 @@ def test_rust_lookalikes(tmp_path, text):
 
 def test_snake_case_words_are_rust_only(tmp_path):
     # A Python test name is not given the Rust reading.
-    assert "DSA" not in _families(tmp_path, "t.py", "def decode_dsa_openssh():\n    pass\n")[0]
+    assert "DSA" not in _told(tmp_path, "t.py", "def decode_dsa_openssh():\n    pass\n")

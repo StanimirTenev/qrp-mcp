@@ -22,6 +22,13 @@ def _families(line: str, name: str = "a.c") -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str = "a.c") -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line])
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 @pytest.mark.parametrize("line,name", [
     ('x = "sha1WithRSAEncryption"', "a.py"), ('x = "ecdsa-with-SHA1"', "a.py"),
     ('x = "DSA-SHA1"', "a.py"), ('use(Signature.getInstance("DSAwithSHA1"));', "A.java"),
@@ -50,7 +57,7 @@ def test_sha1_glued_and_component_forms(line, name):
     ('log_msg("legacy SHA1 path removed");', "a.c"), ('fail "keygen fingerprint sha1"', "a.sh"),
 ])
 def test_other_hashes_are_not_sha1(line, name):
-    assert "SHA1" not in _families(line, name), line
+    assert "SHA1" not in _told(line, name), line
 
 
 @pytest.mark.parametrize("line,family", [
@@ -76,4 +83,4 @@ def test_narrow_names(line, family):
     "x = LMS_SHARED_SECRET;", "x = edwards_curve;",
 ])
 def test_lookalikes_stay_silent(line):
-    assert _families(line) == set(), line
+    assert _told(line) == set(), line

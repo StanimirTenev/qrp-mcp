@@ -106,7 +106,7 @@ def assess(category: str, item: dict[str, Any]) -> tuple[str, str]:
         # Release 3b: a family read from a component of an identifier in a file that holds
         # other crypto (registry.identifiers). No row of the calibration corpora is one, so
         # the level is set below every measured one, not measured.
-        return "low", "identifier carrying the family, in a file with other crypto"
+        return "low", "identifier carrying the family"
     elif kind == "registry_name":
         # A registry's algorithm name, an OpenSSL / ssh-keygen command line or a PEM label
         # (registry.scan): the name is the algorithm, the line need not use it.

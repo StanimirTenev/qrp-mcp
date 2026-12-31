@@ -10472,7 +10472,24 @@
     "consumer_not_seen"
    ]
   ],
-  "twins/node_rsa_import/a.js": [],
+  "twins/node_rsa_import/a.js": [
+   [
+    1,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "constant"
+   ],
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "use",
+    "creates"
+   ]
+  ],
   "twins/of_a_loop/a.ts": [
    [
     1,

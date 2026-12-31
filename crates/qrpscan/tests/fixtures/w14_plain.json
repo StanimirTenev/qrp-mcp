@@ -231,7 +231,16 @@
     "comparison"
    ]
   ],
-  "twins/1/go_type/a.go": [],
+  "twins/1/go_type/a.go": [
+   [
+    6,
+    "RSA",
+    null,
+    "undetermined",
+    "mention",
+    "cast"
+   ]
+  ],
   "twins/1/jjwt_compare/A.java": [
    [
     4,
@@ -426,7 +435,16 @@
     "argument"
    ]
   ],
-  "twins/1/rb_own_name/a.rb": [],
+  "twins/1/rb_own_name/a.rb": [
+   [
+    2,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "consumer_not_seen"
+   ]
+  ],
   "twins/1/rb_text/a.rb": [],
   "twins/2/go_assigned/a.go": [
    [
@@ -841,7 +859,16 @@
     "argument"
    ]
   ],
-  "twins/6/java_own_name/A.java": [],
+  "twins/6/java_own_name/A.java": [
+   [
+    4,
+    "RSA",
+    null,
+    "undetermined",
+    "not_established",
+    "operation_beside_the_name"
+   ]
+  ],
   "twins/6/py_name/a.py": [
    [
     3,

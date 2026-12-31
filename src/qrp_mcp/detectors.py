@@ -4961,9 +4961,9 @@ def scan_source_file(path: Path, rel_path: str,
     denial_block_indent: int | None = None
     denial_block_calls = False
     signature_lines: set[int] = set()
-    # Release 3b: rows from identifiers alone, kept only if the file turns out to hold crypto.
+    # Release 3b: rows from identifiers alone. Until 0.64.0 most were kept only where the file held other crypto, so a list of
+    # names at its end decided whether a call above it was seen (row 1163).
     by_identifier: list[dict[str, Any]] = []
-    standing_alone: list[dict[str, Any]] = []   # release 3e: kept without that (stands_alone)
     docstring_tests = _rejection_tests(lines) if ext in _DOCSTRING_EXT else set()
     helpers = _helpers_in_rejection_tests(lines, docstring_tests) if docstring_tests else {}
     rejection_tests = (docstring_tests | _rejection_blocks(lines)
@@ -5481,7 +5481,6 @@ def scan_source_file(path: Path, rel_path: str,
         bare = (_STRING_LITERAL.sub(lambda m: " " * len(m.group(0)),
                                     _code_only(_masked(code, blobs), raw))
                 if registry.might_carry_a_family(code) else "")
-        named_here: dict[str, dict[str, Any]] = {}
         carried = registry.identifiers(bare, members=not cipher_exclusions)
         if any(family == "DH" for family, _, _ in carried) and _names_the_curve(bare):
             carried = [hit for hit in carried if hit[0] != "DH" or "DH" not in components.components(
@@ -5492,12 +5491,7 @@ def scan_source_file(path: Path, rel_path: str,
             # (Google Cloud KMS's `...Algorithm.EC_SIGN_P256_SHA256`) is that row, not a note.
             if family == "EC" and any(s <= pos < e for s, e in ec_rule_spans):
                 continue
-            alone = registry.stands_alone(registry._MEMBER.match(bare, pos).group(0))
             if family in seen_on_line:
-                # The line's row for the family stands alone if any identifier for it does.
-                held = named_here.get(family)
-                if alone and held is not None and held not in standing_alone:
-                    standing_alone.append(held)
                 continue
             seen_on_line.add(family)
             item = {
@@ -5515,9 +5509,6 @@ def scan_source_file(path: Path, rel_path: str,
             if size:
                 item["key_size"] = size
             by_identifier.append(item)
-            named_here[family] = item
-            if alone:
-                standing_alone.append(item)
         if cipher_exclusions and "PPK" not in seen_on_line and PPK_CONFIG_ASSIGN.search(line):
             matched = True
             findings.append({
@@ -5530,10 +5521,6 @@ def scan_source_file(path: Path, rel_path: str,
         if statements_too and not matched:
             quiet[index] = (before, (inside_block, inside_doc, inside_raw), code, kind,
                             line_no in signature_lines)
-    # Release 3e: in a file without crypto context, the identifiers that stand alone.
-    if by_identifier and not (any(f.get("evidence_kind") not in ("comment", "ban") for f in findings)
-                              or registry.CRYPTO_IMPORT.search("\n".join(lines))):
-        by_identifier = standing_alone
     if by_identifier:
         findings = sorted(findings + by_identifier, key=lambda f: f["line"])
     _settle_names_defined_here(findings)

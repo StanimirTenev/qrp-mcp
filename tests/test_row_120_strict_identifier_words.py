@@ -23,6 +23,13 @@ def _families(line: str, name: str = "a.c") -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str = "a.c") -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line])
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 @pytest.mark.parametrize("line", [
     "typedef void (*Curl_MD5_update_func)(void *context, const unsigned char *data);",
     'Curl_MD5_update(ctxt, (const unsigned char *)":", 1);',
@@ -85,5 +92,5 @@ def test_configuration_key_names_stay_silent(line, name):
 
 
 def test_words_without_a_crypto_prefix_stay_silent():
-    assert _families("DHCP_STATUS_OK = rsa_logo_draw(ECHO);") == set()
-    assert _families("int DSA_COUNTY_CODE = 3;") == set()
+    assert _told("DHCP_STATUS_OK = rsa_logo_draw(ECHO);") == set()
+    assert _told("int DSA_COUNTY_CODE = 3;") == set()

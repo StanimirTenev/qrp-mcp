@@ -511,7 +511,7 @@ pub fn assess(category: &str, item: &Map<String, Value>) -> (String, String) {
     let go_sig = GO_SIG.get_or_init(|| regex::Regex::new(r"^\s*func\b").unwrap());
     let (level, basis): (&str, String) = match kind {
         Some("call") => ("high", "call".into()),
-        Some("identifier") => return ("low".into(), "identifier carrying the family, in a file with other crypto".into()),
+        Some("identifier") => return ("low".into(), "identifier carrying the family".into()),
         Some("registry_name") => ("medium", "registry name".into()),
         Some("import") => return ("low".into(), "import: the module is named, not used".into()),
         Some("reference") if path.ends_with(".go") && go_sig.is_match(&excerpt) => {

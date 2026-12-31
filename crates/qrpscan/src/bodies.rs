@@ -662,6 +662,7 @@ pub struct Tree {
     imports: Mutex<HashMap<String, Arc<Imported>>>,
     holders: Mutex<HashMap<String, bool>>,
     kept: Mutex<HashMap<String, Arc<String>>>,
+    bared: Mutex<HashMap<String, Arc<String>>>,
 }
 
 impl Tree {
@@ -676,6 +677,7 @@ impl Tree {
             imports: Mutex::default(),
             holders: Mutex::default(),
             kept: Mutex::default(),
+            bared: Mutex::default(),
         }
     }
 
@@ -691,6 +693,21 @@ impl Tree {
         }
         let t = Arc::new(self.read(path));
         let mut kept = self.kept.lock().unwrap();
+        if kept.len() > 64 {
+            kept.clear();
+        }
+        kept.insert(path.to_string(), t.clone());
+        t
+    }
+
+    /// The text with its strings and comments blanked: a word there is no type (`["rc4"]`).
+    fn bare(&self, path: &str) -> Arc<String> {
+        if let Some(t) = self.bared.lock().unwrap().get(path) {
+            return t.clone();
+        }
+        let ext = format!(".{}", last_of(path, '.').to_lowercase());
+        let t = Arc::new(crate::declared::File::new(&self.text(path), &ext).bare);
+        let mut kept = self.bared.lock().unwrap();
         if kept.len() > 64 {
             kept.clear();
         }
@@ -943,7 +960,7 @@ impl Tree {
         if let Some(k) = self.holders.lock().unwrap().get(&key) {
             return *k;
         }
-        let text = self.text(path);
+        let text = self.bare(path);
         let b = text.as_bytes();
         let mut tried: HashSet<&str> = HashSet::new();
         let answer = memchr::memmem::find_iter(b, holder.as_bytes()).any(|at| {

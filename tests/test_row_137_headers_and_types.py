@@ -20,6 +20,13 @@ def _families(line: str, name: str = "a.c") -> set[str]:
     return {f["algorithm"] for f in found if f["evidence_kind"] not in ("ban", "comment")}
 
 
+def _told(line: str, name: str = "a.c") -> set[str]:
+    # A name alone is a row of its own kind ("identifier", row 1163); nothing else may be said.
+    found = detectors.scan_source_file(Path(name), name, lines=[line])
+    return {f["algorithm"] for f in found
+            if f["evidence_kind"] not in ("ban", "comment", "identifier")}
+
+
 @pytest.mark.parametrize("header,family", [
     ("openssl/ec.h", "EC"), ("openssl/ec_key.h", "EC"), ("openssl/des.h", "DES"),
     ("openssl/rsaerr.h", "RSA"), ("openssl/dsaerr.h", "DSA"), ("openssl/dherr.h", "DH"),
@@ -94,4 +101,4 @@ def test_other_languages(line, name, family):
     ("use(new PSSManager());", "A.java"), ("x = ec.ECHO", "a.py"),
 ])
 def test_lookalikes_stay_silent(line, name):
-    assert _families(line, name) == set(), line
+    assert _told(line, name) == set(), line

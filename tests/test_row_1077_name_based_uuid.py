@@ -28,7 +28,8 @@ def test_the_hash_is_named_with_its_role(tmp_path, name):
     places = [p for p in result["symmetric"]["places"] if p["algorithm"] != "CSPRNG"]
     assert {(p["line"], p["algorithm"]) for p in places} == want
     assert {(p["role"], p["use"]) for p in places} == {("identifier", "use")}
-    assert result["findings"] == []
+    # `uuid.NewMD5` names the hash, and a name alone is a row of its own kind (row 1163).
+    assert [r for r in result["evidence"]["source_code"] if r["evidence_kind"] != "identifier"] == []
 
 
 @pytest.mark.parametrize("name", TWINS)

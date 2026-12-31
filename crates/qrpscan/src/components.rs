@@ -1,5 +1,5 @@
 //! `components.py` (algorithm names as components of library identifiers) and the identifier
-//! half of `registry.py` (`identifiers`, `_carried`, `stands_alone`, `CRYPTO_IMPORT`).
+//! half of `registry.py` (`identifiers`, `_carried`).
 
 use crate::pyre;
 use crate::pyre::Regex as FRegex;
@@ -26,7 +26,6 @@ struct C {
     r_member: FRegex,
     hint: FRegex,
     word: Regex,
-    crypto_import: Regex,
 }
 
 const PREFIXES: &[&str] = &[
@@ -81,20 +80,6 @@ fn c() -> &'static C {
             )
             .unwrap(),
             word: Regex::new(r"[A-Za-z]+").unwrap(),
-            crypto_import: Regex::new(concat!(
-                r#"(?m)#\s*include\s*[<"](?:openssl|mbedtls|psa|wolfssl|gnutls|nettle|botan|bearssl|cryptopp|"#,
-                r"libssh2?|nss|sodium|gcrypt|tomcrypt|polarssl|libressl|boringssl)[/._]|",
-                r"^\s*(?:from|import)\s+(?:hashlib|ssl|cryptography|Crypto|Cryptodome|nacl|OpenSSL|jwt|jose|",
-                r"josepy|paramiko|rsa|ecdsa|ed25519|hmac)\b|",
-                r#"["'](?:crypto/\w+|golang\.org/x/crypto[\w/]*|node:crypto|crypto|node-forge|jose|"#,
-                r#"@noble/\w+|tweetnacl|elliptic|jsrsasign)["']|"#,
-                r"^\s*import\s+(?:static\s+)?(?:java\.security|javax\.crypto|org\.bouncycastle)\b|",
-                r"^\s*use\s+(?:ring|openssl|rsa|p256|p384|ed25519_dalek|x25519_dalek|rustls|sha1|md5|",
-                r"aws_lc_rs)\b|",
-                r"^\s*using\s+System\.Security\.Cryptography\b|",
-                r"^\s*Imports\s+System\.Security\.Cryptography\b"
-            ))
-            .unwrap(),
         }
     })
 }
@@ -282,9 +267,6 @@ const DENIAL_PARTS: &[&str] = &["NO", "NOT", "NON", "DISABLE", "DISABLED", "DENY
     "UNSUPPORTED", "REMOVED", "WITHOUT", "DISALLOW", "DISALLOWED", "PROHIBITED"];
 const PROSE: &[&str] = &["is", "are", "was", "were", "be", "the", "by", "of", "for", "with", "this", "that", "it", "not",
     "and", "or", "to", "an", "a"];
-const ALONE_FAMILIES: &[&str] = &["RSA", "DSA", "ECDSA", "ECDH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448"];
-const ALONE_WORDS: &[&str] = &["GENERATE", "GEN", "KEYGEN", "SIGN", "SIG", "SIGNATURE", "VERIFY", "ENCRYPT", "DECRYPT",
-    "DERIVE", "AGREE", "COMPUTE", "EXCHANGE", "KEX", "CREATE", "OAEP", "PSS", "PKCS1", "MGF1"];
 
 pub fn might_carry_a_family(code: &str) -> bool {
     hint(code)
@@ -325,10 +307,6 @@ fn hint(code: &str) -> bool {
         }
     }
     false
-}
-
-pub fn crypto_import(text: &str) -> bool {
-    c().crypto_import.is_match(text)
 }
 
 /// `registry._carried`: (family, description) for each family one identifier carries; the same
@@ -381,15 +359,6 @@ fn carried_uncached(name: &str) -> Vec<(&'static str, String)> {
         ));
     }
     out
-}
-
-/// `registry.stands_alone`
-pub fn stands_alone(name: &str) -> bool {
-    let parts = components(name);
-    if !parts.iter().any(|p| ALONE_WORDS.contains(&p.as_str())) {
-        return false;
-    }
-    carried(name).iter().any(|(f, _)| ALONE_FAMILIES.contains(f))
 }
 
 /// `registry.identifiers`: (family, byte position, description, the identifier).
@@ -494,8 +463,6 @@ mod tests {
     fn identifiers_carry_families() {
         assert_eq!(carried("SecureDESKey").len(), 1);
         assert!(carried("NO_RSA").is_empty());
-        assert!(stands_alone("generate_rsa_keys"));
-        assert!(!stands_alone("rsaKey"));
     }
 }
 

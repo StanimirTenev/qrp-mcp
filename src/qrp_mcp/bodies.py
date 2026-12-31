@@ -441,6 +441,7 @@ class Tree:
         self.mixed: set[tuple[str, str, str, str, int]] = set()
         self.imports: dict[str, Any] = {}
         self.kept: dict[str, str] = {}
+        self.bared: dict[str, str] = {}
         self.read: dict[tuple[str, int, str, bool], _Read | None] = {}
         self.python: list[str] | None = None
 
@@ -450,6 +451,15 @@ class Tree:
                 self.kept.clear()
             self.kept[path] = self.text_of(path) or ""
         return self.kept[path]
+
+    def bare(self, path: str) -> str:
+        """The text with its strings and comments blanked: a word there is no type (`["rc4"]`)."""
+        if path not in self.bared:
+            from .declared import _File
+            if len(self.bared) > 64:
+                self.bared.clear()
+            self.bared[path] = _File(self.text(path), "." + path.rsplit(".", 1)[-1].lower()).bare
+        return self.bared[path]
 
     def defined(self, lang: str, name: str) -> list[tuple[str, int, bool]]:
         if self.index is None:
@@ -604,9 +614,10 @@ class Tree:
         if len(parts) < 2:
             return False
         # A variable: what the file declares it as, or what it is given.
-        holder, text = parts[-2], self.text(path)
+        holder = parts[-2]
         key = path + "\0" + holder
         if key not in self.imports:
+            text = self.bare(path)
             types: set[str] = set()
             at = text.find(holder)
             while at >= 0:

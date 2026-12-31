@@ -411,7 +411,8 @@ def test_a_library_api_names_its_algorithm(tmp_path, family, group, line):
 def test_a_name_without_an_operation_is_still_not_a_library_api(tmp_path, line):
     src = tmp_path / "names.py"
     src.write_text(line + "\n", encoding="utf-8")
-    families = {f["algorithm"] for f in scan_source_file(src, src.name)}
+    # Row 1163: `rsaKey` is an identifier that carries the family, in any file; it is no library API.
+    families = {f["algorithm"] for f in scan_source_file(src, src.name) if f["evidence_kind"] != "identifier"}
     assert not families & {"RSA", "DSA", "ECDSA"}, f"{line!r} gave {families}"
 
 

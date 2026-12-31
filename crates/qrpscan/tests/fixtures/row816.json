@@ -1988,6 +1988,22 @@
       "use_reason": "text",
       "confidence": "low",
       "confidence_basis": "template of a file that is not known to run as written: named, not used"
+     },
+     {
+      "path": "main.tf.example",
+      "line": 3,
+      "algorithm": "RSA",
+      "description": "RSA carried by the identifier rsa_bits",
+      "excerpt": "rsa_bits  = 2048",
+      "evidence_kind": "comment",
+      "in_test_code": false,
+      "key_size": 2048,
+      "not_a_use_rule": "template",
+      "role": "undetermined",
+      "use": "mention",
+      "use_reason": "text",
+      "confidence": "low",
+      "confidence_basis": "template of a file that is not known to run as written: named, not used"
      }
     ],
     "embedded_keys": [],
@@ -2036,13 +2052,19 @@
      "path": "main.tf.example",
      "line": 2,
      "rule": "template"
+    },
+    {
+     "family": "RSA",
+     "path": "main.tf.example",
+     "line": 3,
+     "rule": "template"
     }
    ],
    "test_code": {
     "rule": "a path component named test/tests/testing/spec/specs/fixtures/testdata/unittest/unittests/regress/regression, or a file named test_*, conftest, *_test, *.test.*, *Test, *Tests, *_spec, *.spec, or as test vectors (*_test_vectors, *-test-vectors, *testvectors, *TestVectors); or, in a .rs file, a line inside an item compiled only for tests (#[cfg(test)] or another cfg that cannot hold without test, #[test], #[bench]), or a file whose mod declaration is such an item",
     "meaning": "whether the finding sits in test code; named, not excluded",
     "findings_in_test_code": 0,
-    "findings_in_other_code": 1
+    "findings_in_other_code": 2
    },
    "tls_listeners": null,
    "tls_client_groups": null,

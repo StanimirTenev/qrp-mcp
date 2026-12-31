@@ -102,8 +102,10 @@ def test_the_pem_armour_line_is_the_key_readers():
 
 
 def test_a_checksum_tool_stays_a_word():
-    # Row 143: `sha1sum file.tar` is a tool's name; so is BSD's `| md5`.
-    assert not _uses("sha1sum file.tar") and not _uses("(date; echo $i) | md5 >> out")
+    # Row 143: `sha1sum file.tar` is a tool's name; so is BSD's `| md5`. Since row 1163 the name is shown as what it is, an
+    # identifier, whether or not the file holds other crypto; it is no call of a library.
+    assert {(f["algorithm"], f["evidence_kind"]) for f in _rows("sha1sum file.tar")} == {("SHA1", "identifier")}
+    assert not _uses("(date; echo $i) | md5 >> out")
 
 
 C_WITH_CRYPTO = ["#include <openssl/evp.h>", "int t = KEY_RSA_CERT;",
@@ -118,9 +120,13 @@ def test_identifiers_are_read_in_a_file_with_crypto():
     assert confidence.assess("source_code", item)[0] == "low"
 
 
-def test_identifiers_alone_are_not_crypto():
+def test_identifiers_alone_are_identifiers_too():
+    """Row 1163: up to 0.63 these gave no row unless the file held other crypto. A line is read for what it says itself."""
     lines = ["int t = KEY_RSA_CERT;", "void rsa_logo_draw(void);"]
-    assert not _rows("", "k.c", lines=lines)
+    alone = _rows("", "k.c", lines=lines)
+    assert [(f["line"], f["algorithm"], f["evidence_kind"]) for f in alone] == [(1, "RSA", "identifier"), (2, "RSA", "identifier")]
+    beside = _rows("", "k.c", lines=[*lines, "#include <openssl/evp.h>", "EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);"])
+    assert [f for f in beside if f["line"] <= 2] == alone
 
 
 @pytest.mark.parametrize("code,not_family", [

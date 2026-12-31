@@ -157,7 +157,7 @@ CASES: dict[str, tuple] = {
     "c_lines": _c("RSA *k = RSA_generate_key(\n  1024,\n  RSA_F4, NULL, NULL);\nmbedtls_ecp_group_load(\n  &grp,\n  MBEDTLS_ECP_DP_SECP256R1);",
                   (2, "RSA", {"key_size": 1024}), (5, "EC", P256)),
     "go_lines": ({"a.go": 'package a\nimport (\n\t"github.com/ethereum/go-ethereum/crypto"\n)\nfunc f() {\n\tk, _ := crypto.\n\t\t'
-                          'LoadECDSA("n")\n}\n'}, ((6, "ECDSA", K1),), ()),
+                          'LoadECDSA("n")\n}\n'}, ((7, "ECDSA", K1),), ()),
     "py_import_lines": ({"a.py": "from Crypto.PublicKey import (\n    DSA,\n)\nk = DSA.generate(3072)\n"},
                         ((4, "DSA", {"key_size": 3072}),), ()),
     # A comment inside the call, a declaration block, and a block longer than a statement.

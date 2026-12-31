@@ -338,22 +338,6 @@ _DENIAL_PARTS = {"NO", "NOT", "NON", "DISABLE", "DISABLED", "DENY", "DENIED", "R
 # policy`) is named, not used. Words only prose uses, as detectors._PROSE_WORDS.
 _PROSE = {"is", "are", "was", "were", "be", "the", "by", "of", "for", "with", "this", "that",
           "it", "not", "and", "or", "to", "an", "a"}
-# A crypto library imported in the file: C headers, Python, Go, Java, JavaScript, Rust, .NET.
-CRYPTO_IMPORT = re.compile(
-    r"#\s*include\s*[<\"](?:openssl|mbedtls|psa|wolfssl|gnutls|nettle|botan|bearssl|cryptopp|"
-    r"libssh2?|nss|sodium|gcrypt|tomcrypt|polarssl|libressl|boringssl)[/._]|"
-    r"^\s*(?:from|import)\s+(?:hashlib|ssl|cryptography|Crypto|Cryptodome|nacl|OpenSSL|jwt|jose|"
-    r"josepy|paramiko|rsa|ecdsa|ed25519|hmac)\b|"
-    r"[\"'](?:crypto/\w+|golang\.org/x/crypto[\w/]*|node:crypto|crypto|node-forge|jose|"
-    r"@noble/\w+|tweetnacl|elliptic|jsrsasign)[\"']|"
-    r"^\s*import\s+(?:static\s+)?(?:java\.security|javax\.crypto|org\.bouncycastle)\b|"
-    r"^\s*use\s+(?:ring|openssl|rsa|p256|p384|ed25519_dalek|x25519_dalek|rustls|sha1|md5|"
-    r"aws_lc_rs)\b|"
-    r"^\s*using\s+System\.Security\.Cryptography\b|"
-    # apiname/NET closure (zatv-a): VB.NET's import of the same namespace.
-    r"^\s*Imports\s+System\.Security\.Cryptography\b", re.M)
-
-
 # Speed only: every key of components.FAMILY, and every name components() puts together
 # (SHA+1, DES+EDE3, EC+DH, Ed+DSA), contains one of these; a name without one has no family.
 # EC, DH and DES are short enough to sit inside ordinary words (`sec`, `check`, `codes`): a
@@ -384,24 +368,6 @@ def identifiers(code: str, members: bool = False) -> list[tuple[str, int, str]]:
 
 
 _WORD = re.compile(r"[A-Za-z]+")
-# An identifier that needs no crypto elsewhere in its file (release 3e): a public-key family
-# beside an operation on it or one of its own schemes -- `generate_rsa_keys`,
-# `_create_raw_rsa_keyring`, `RSA_OAEP_SHA1_MGF1` in AWS Encryption SDK tests that import
-# nothing from a crypto library. A name without an operation (`rsaKey`, `KEY_RSA_CERT`)
-# still needs the file's context, as do the two-letter EC / DH / DSS; hashes and ciphers too.
-_ALONE_FAMILIES = {"RSA", "DSA", "ECDSA", "ECDH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448"}
-_ALONE_WORDS = {"GENERATE", "GEN", "KEYGEN", "SIGN", "SIG", "SIGNATURE", "VERIFY", "ENCRYPT",
-                "DECRYPT", "DERIVE", "AGREE", "COMPUTE", "EXCHANGE", "KEX", "CREATE",
-                "OAEP", "PSS", "PKCS1", "MGF1"}
-
-
-def stands_alone(name: str) -> bool:
-    """Whether identifier `name` names a public-key family without the file's crypto context."""
-    if not set(components.components(name)) & _ALONE_WORDS:
-        return False
-    return any(family in _ALONE_FAMILIES for family, _ in _carried(name))
-
-
 @lru_cache(maxsize=1 << 16)
 def _carried(name: str) -> tuple[tuple[str, str], ...]:
     """(family, description) for each family one identifier carries; the same name recurs

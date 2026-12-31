@@ -7522,6 +7522,15 @@
       "switch off",
       "mention",
       "ban"
+     ],
+     [
+      "u-boot.cfg",
+      2,
+      "RSA",
+      "ban",
+      "switch off",
+      "mention",
+      "ban"
      ]
     ]
    },

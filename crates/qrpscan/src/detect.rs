@@ -748,7 +748,6 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let ext = ctx.ext;
     let mut findings: Vec<Finding> = vec![];
     let mut by_identifier: Vec<Finding> = vec![];
-    let mut standing_alone: Vec<usize> = vec![]; // indices into by_identifier
     let mut inside_block = false;
     let mut inside_doc = String::new();
     let mut inside_raw = false;
@@ -1195,21 +1194,12 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         if carried.iter().any(|h| h.0 == "DH") && names_the_curve(&bare) {
             carried.retain(|h| h.0 != "DH" || !components::components(&h.3).iter().any(|p| p == "DH"));
         }
-        let mut named_here: Vec<(&'static str, usize)> = vec![];
-        for (family, pos, said, name) in carried {
+        for (family, pos, said, _) in carried {
             matched = true;
             if family == "EC" && ec_rule_spans.iter().any(|&(s, e)| s <= pos && pos < e) {
                 continue;
             }
-            let alone = components::stands_alone(&name);
             if seen.contains(family) {
-                if alone {
-                    if let Some(&(_, idx)) = named_here.iter().find(|(f, _)| *f == family) {
-                        if !standing_alone.contains(&idx) {
-                            standing_alone.push(idx);
-                        }
-                    }
-                }
                 continue;
             }
             seen.insert(family);
@@ -1221,11 +1211,6 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
                 }
             }
             by_identifier.push(item);
-            let idx = by_identifier.len() - 1;
-            named_here.push((family, idx));
-            if alone {
-                standing_alone.push(idx);
-            }
         }
         tick(3, t0);
         // RFC 8784 PPK set in a configuration (`ppk = yes`): a row built with no evidence_kind
@@ -1260,15 +1245,8 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             }));
         }
     }
-    // Release 3e: in a file without crypto context, only the identifiers that stand alone.
+    // Whatever else the file holds: a list of names at its end decides nothing about a call above it (row 1163).
     if !by_identifier.is_empty() {
-        let context = findings.iter().any(|f| f.evidence_kind != "comment" && f.evidence_kind != "ban")
-            || components::crypto_import(&ctx.lines.join("\n"));
-        if !context {
-            let mut keep: Vec<usize> = standing_alone.clone();
-            keep.sort();
-            by_identifier = keep.into_iter().map(|i| by_identifier[i].clone()).collect();
-        }
         findings.extend(by_identifier);
         findings.sort_by_key(|f| f.line); // stable, as Python's sorted
     }
