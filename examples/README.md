@@ -1,6 +1,7 @@
 # Use the scanner from your own program
 
-Every example takes a folder, and all of them are run by `tests/test_examples.py`.
+Every example takes a folder. `tests/test_examples.py` runs each one whose language is installed; the Rust one, which
+downloads its crates, with `QRP_EXAMPLES_RUST=1`.
 
 | Language | How it calls the scanner | You need |
 |---|---|---|
