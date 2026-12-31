@@ -69,6 +69,9 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: qrpcore
+        working-directory: crates/qrpcore
+        run: cargo test --release --locked
       - name: qrpscan
         working-directory: crates/qrpscan
         run: cargo test --release --locked
