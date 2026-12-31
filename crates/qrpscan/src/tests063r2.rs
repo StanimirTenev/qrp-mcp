@@ -6,13 +6,16 @@ mod tests {
     use serde_json::{json, Value};
 
     /// The answers were written on Linux. Windows sorts paths without regard to case, as Python does there (WindowsPath):
-    /// `a.gemspec` comes before `A.podspec`, so only there the rows are compared without their order.
+    /// `a.gemspec` comes before `A.podspec`, so only there the rows and their places are compared without their order.
     fn in_order(rows: &Value) -> Vec<String> {
-        let mut rows: Vec<String> = rows.as_array().unwrap().iter().map(Value::to_string).collect();
+        let mut rows = rows.as_array().unwrap().clone();
         if cfg!(windows) {
-            rows.sort();
+            for places in rows.iter_mut().filter_map(|r| r.pointer_mut("/evidence/occurrences")?.as_array_mut()) {
+                places.sort_by_key(Value::to_string);
+            }
+            rows.sort_by_key(Value::to_string);
         }
-        rows
+        rows.iter().map(Value::to_string).collect()
     }
 
     #[test]
