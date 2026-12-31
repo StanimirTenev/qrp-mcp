@@ -982,7 +982,8 @@ fn only_built(p: &Places, a: i64, b: i64) -> bool {
     if p.ext() != ".py" {
         return false;
     }
-    while opener >= 0 && p.char(opener) != b'(' {
+    // a tuple, a length
+    while opener >= 0 && (p.char(opener) != b'(' || p.callee(opener).is_none_or(|called| p.last(called) == "len")) {
         opener = p.opener(opener);
     }
     if opener < 0 || !p.callee(opener).is_some_and(|called| p.last(called) == "encode") {

@@ -188,7 +188,7 @@
   },
   "2/asn1_encoded": {
    "files": {
-    "a.py": "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'algorithm': {'algorithm': '1.2.840.113549.1.1.1'}, 'publicKey': (k, n)})\n"
+    "a.py": "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'algorithm': {'algorithm': '1.2.840.113549.1.1.1'}, 'publicKey': (rsa_key, len(rsa_key) * 8)})\n"
    },
    "rows": [
     [
@@ -200,6 +200,23 @@
      "only_built",
      null,
      "RSA named by the OID 1.2.840.113549.1.1.1 (rsaEncryption)"
+    ]
+   ]
+  },
+  "2/asn1_twin": {
+   "files": {
+    "c.py": "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'publicKey': rsa.generate_private_key(65537, 2048)})\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "c.py",
+     3,
+     "RSA",
+     "not_established",
+     "unknown_function",
+     null,
+     "RSA usage"
     ]
    ]
   },

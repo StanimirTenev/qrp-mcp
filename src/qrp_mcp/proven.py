@@ -789,7 +789,7 @@ def _only_built(p: _Places, a: int, b: int) -> bool:
     if p.ext != ".py":
         return False
     opener = p.f.opener(a)
-    while opener >= 0 and p.bare[opener] != "(":
+    while opener >= 0 and (p.bare[opener] != "(" or (called := p.callee(opener)) is None or p.segments(*called)[-1] == "len"):   # a tuple, a length
         opener = p.f.opener(opener)
     called = p.callee(opener) if opener >= 0 else None
     if called is None or p.segments(*called)[-1] != "encode":
