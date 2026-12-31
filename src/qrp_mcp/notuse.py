@@ -484,7 +484,7 @@ _SPELLED = {
     "RSA": ("rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep",
             "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"),
     "DSA": ("dsa", "dss"),
-    "Schnorr": ("schnorr", "secp256k1sha256", "frost_core"),
+    "Schnorr": ("schnorr", "frost_core"),
     "ECDSA": ("ecdsa", "es256", "es384", "es512", "nistp", "p256", "p384", "p521", "secp256", "prime256", "ecc", "ec"),
     "ECDH": ("ecdh", "ecies", "x9_62", "nistp", "p256", "p384", "p521", "ec"),
     "EC": ("ec", "ecc", "ecdsa", "ecdh", "ecies", "nistp", "p256", "p384", "p521", "secp", "prime256", "brainpool", "sect", "elliptic",
@@ -1476,7 +1476,10 @@ def _hits(text: str, low: str, start: int, end: int, family: str) -> list[int]:
     """Where a spelling of the family stands in this part of the text; negative (-1 - position)
     where it is a neighbour's name (the DES of TripleDES)."""
     out: list[int] = []
-    for spelled in _SPELLED.get(family, (family.lower(), family.lower().replace("-", ""), family.lower().replace("-", "_"))):
+    spellings = _SPELLED.get(family, (family.lower(), family.lower().replace("-", ""), family.lower().replace("-", "_")))
+    if family == "Schnorr" and any(low.find(x, start, end) >= 0 for x in ("secp256k1sha256", "frost_core::")):
+        spellings += ("secp256k1",)                                     # FROST's ciphersuite: the curve's name is the scheme's here
+    for spelled in spellings:
         at = low.find(spelled, start, end)
         while at >= 0:
             to = at + len(spelled)

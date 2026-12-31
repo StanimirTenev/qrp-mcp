@@ -565,7 +565,7 @@ const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "h
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
     ("DSA", &["dsa", "dss"]),
-    ("Schnorr", &["schnorr", "secp256k1sha256", "frost_core"]),
+    ("Schnorr", &["schnorr", "frost_core"]),
     ("ECDSA", &["ecdsa", "es256", "es384", "es512", "nistp", "p256", "p384", "p521", "secp256", "prime256", "ecc", "ec"]),
     ("ECDH", &["ecdh", "ecies", "x9_62", "nistp", "p256", "p384", "p521", "ec"]),
     ("EC", &["ec", "ecc", "ecdsa", "ecdh", "ecies", "nistp", "p256", "p384", "p521", "secp", "prime256", "brainpool", "sect", "elliptic", "es256", "es384", "es512", "1.3.132.0", "1.2.840.10045"]),
@@ -2006,7 +2006,11 @@ pub(crate) fn reads_the_constant(text: &str, ext: &str, own: usize, places: &[(&
 pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str) -> Vec<i64> {
     let lower = family.to_lowercase();
     let own = [lower.clone(), lower.replace('-', ""), lower.replace('-', "_")];
-    let spellings: Vec<&str> = SPELLED.iter().find(|(f, _)| *f == family).map_or_else(|| own.iter().map(String::as_str).collect(), |(_, s)| s.to_vec());
+    let mut spellings: Vec<&str> = SPELLED.iter().find(|(f, _)| *f == family).map_or_else(|| own.iter().map(String::as_str).collect(), |(_, s)| s.to_vec());
+    // FROST's ciphersuite: the curve's name is the scheme's here
+    if family == "Schnorr" && low.get(start..end).is_some_and(|part| part.contains("secp256k1sha256") || part.contains("frost_core::")) {
+        spellings.push("secp256k1");
+    }
     let (t, mut out) = (text.as_bytes(), BTreeSet::new());
     for spelled in spellings {
         let mut from = start;

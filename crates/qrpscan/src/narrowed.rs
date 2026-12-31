@@ -16,7 +16,7 @@ type Said = (&'static str, &'static str);
 pub(crate) type Move = (String, usize, String, String);
 type Read<'a> = dyn Fn(&str) -> Option<Vec<String>> + Sync + 'a;
 
-const PUBLIC_KEY: [&str; 16] = ["RSA", "DSA", "ECDSA", "ECDH", "EC", "DH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448", "ML-KEM", "ML-DSA", "SLH-DSA", "Falcon", "FN-DSA"];
+const PUBLIC_KEY: [&str; 17] = ["RSA", "DSA", "ECDSA", "ECDH", "EC", "DH", "Ed25519", "Ed448", "EdDSA", "X25519", "X448", "ML-KEM", "ML-DSA", "SLH-DSA", "Falcon", "FN-DSA", "Schnorr"];
 const OF_A_LIBRARY: [&str; 5] = ["library_arithmetic", "library_bytes", "another_algorithm", "method_table", "extra_data"];
 const JSON: [&str; 8] = ["stringify", "dumps", "json_encode", "writeValueAsString", "toJson", "to_json", "encodeToString", "Marshal"];
 const SIGNS: [&str; 7] = ["sign", "signer", "signed", "signature", "encrypt", "mac", "hmac"];
@@ -304,7 +304,7 @@ fn text_of<'v>(row: &'v Value, key: &str) -> &'v str {
 fn of_code(p: &Places, row: &Value, line: usize) -> Option<Said> {
     let (start, end) = p.f.span(line);
     let (family, reason, test) = (text_of(row, "algorithm"), text_of(row, "use_reason"), row["in_test_code"] == true);
-    if PUBLIC_KEY.contains(&family) || family == "Schnorr" {
+    if PUBLIC_KEY.contains(&family) {
         let said = of_a_library(p, start as i64, end as i64);
         if !said.is_empty() {
             return Some(("mention", said));

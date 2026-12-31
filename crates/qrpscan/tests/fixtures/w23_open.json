@@ -581,7 +581,7 @@
      2,
      "Schnorr",
      "not_established",
-     "operation_beside_the_name",
+     "argument",
      null,
      "Schnorr usage (BIP-340 / MuSig2 / FROST)"
     ]
@@ -628,6 +628,50 @@
      "operation",
      null,
      "secp256k1 (ECDSA) usage"
+    ]
+   ]
+  },
+  "4/schnorr_bytes": {
+   "files": {
+    "a.rs": "fn w() {\n    let sig = secp256k1::schnorr::Signature::from_byte_array(bytes);\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.rs",
+     2,
+     "ECDSA",
+     "not_established",
+     "library_bytes",
+     null,
+     "secp256k1 (ECDSA) usage"
+    ],
+    [
+     "source_code",
+     "a.rs",
+     2,
+     "Schnorr",
+     "not_established",
+     "library_bytes",
+     null,
+     "Schnorr signature usage"
+    ]
+   ]
+  },
+  "4/xonly_twin": {
+   "files": {
+    "a.c": "int work(void)\n{\n    ok = secp256k1_xonly_pubkey_from_pubkey(ctx, &x, &p, pk);\n    return 1;\n}\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "a.c",
+     3,
+     "Schnorr",
+     "not_established",
+     "not_settled",
+     null,
+     "Schnorr usage (BIP-340 / MuSig2 / FROST)"
     ]
    ]
   },
