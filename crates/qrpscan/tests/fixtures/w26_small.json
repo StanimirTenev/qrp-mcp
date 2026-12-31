@@ -2027,6 +2027,191 @@
    }
   ]
  },
+ "run_csharp": {
+  "files": {
+   "a.cs": "class E {\n  void F() {\n    var c = \"ssh-keygen -t ed25519 -f key\";\n    Process.Start(\"sh\", \"-c \" + c);\n  }\n}\n"
+  },
+  "rows": [
+   [
+    "a.cs",
+    3,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_csharp_arguments": {
+  "files": {
+   "a.cs": "class E {\n  void F() {\n    var line = \"req -x509 -newkey rsa:2048\";\n    info.Arguments = line;\n  }\n}\n"
+  },
+  "rows": [
+   [
+    "a.cs",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl -newkey",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_go_session": {
+  "files": {
+   "a.go": "package a\nfunc f() {\n\ts.CombinedOutput(\"ssh-keygen -t ed25519 -f key\")\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_appended": {
+  "files": {
+   "a.py": "import subprocess\ncmds = []\ncmds.append(\"ssh-keygen -t ed25519 -f key\")\nfor c in cmds:\n    subprocess.run(c, shell=True)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    3,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_each": {
+  "files": {
+   "a.ts": "const steps = [\"ssh-keygen -t ed25519 -f key\"];\nsteps.forEach(s => execSync(s));\n"
+  },
+  "rows": [
+   [
+    "a.ts",
+    1,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
  "run_shell_script": {
   "files": {
    "a.sh": "#!/bin/sh\nssh-keygen -t ed25519 -f key\n"

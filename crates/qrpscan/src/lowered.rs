@@ -16,7 +16,7 @@ const STRUCTURES: &[&str] = &["secp256k1_context", "secp256k1_ecdsa_recoverable_
     "secp256k1_xonly_pubkey"];
 const CONTEXTS: &[&str] = &["secp256k1_context_create", "secp256k1_context_preallocated_create"];
 /// Words of a call that runs a command line.
-const RUNS: &[&str] = &["arg", "args", "bash", "call", "check_output", "cmd", "command", "commands", "eval", "exe", "exec", "execute", "executes",
+const RUNS: &[&str] = &["arg", "args", "bash", "call", "check_output", "cmd", "combinedoutput", "command", "commands", "eval", "exe", "exec", "execute", "executes",
     "getoutput", "getstatusoutput", "gpg", "invoke", "keytool", "launch", "openssl", "passthru", "popen", "powershell", "proc_open", "process",
     "pwsh", "run", "runner", "runs", "sh", "shell", "spawn", "ssh", "subprocess", "sudo", "system", "zsh"];
 /// Calls whose value still holds the text.
@@ -25,6 +25,7 @@ const CARRIES: &[&str] = &["add", "append", "array", "arrayof", "arrays", "aslis
     "sprintf", "str", "string", "strings", "strip", "to_string", "tostring", "trim", "trimindent", "trimmargin", "vec"];
 const BINDS: &[&str] = &["const", "let", "val", "var"];
 const LOOP: &[&str] = &["as", "auto", "const", "each", "final", "for", "foreach", "in", "let", "mut", "of", "range", "str", "string", "val", "var"];
+const ADDS: &[&str] = &["add", "append", "extend", "push"];
 const DEEP: usize = 4;
 const AT_MOST: usize = 200;
 const BLANK: [char; 4] = [' ', '\t', '\r', '\n'];
@@ -116,7 +117,9 @@ fn empty_secp(p: &Places, start: i64, end: i64) -> bool {
 
 fn is_run(p: &Places, called: (i64, i64)) -> bool {
     let last = p.last(called);
-    any_in(&words_of(last), RUNS) || is_in(RUNS, &last.to_lowercase())
+    let segments = p.segments(called.0, called.1);
+    let of_net = matches!(segments[..], [.., a, b] if a.eq_ignore_ascii_case("process") && b.eq_ignore_ascii_case("start")); // .NET
+    any_in(&words_of(last), RUNS) || is_in(RUNS, &last.to_lowercase()) || of_net
 }
 
 /// What the brackets around a value do with it: `runs`, `text`, `on` (the value goes further out), `stop` or `unknown`.
@@ -173,7 +176,7 @@ fn bound_to(p: &Places, at: i64) -> Vec<String> {
 
 /// Where the value that starts at `at` goes: `runs`, `unknown` or `text`.
 fn sent(p: &Places, at: i64, seen: &mut HashSet<String>, depth: usize) -> &'static str {
-    let mut at = at;
+    let (mut at, mut onto) = (at, vec![]);
     for _ in 0..16 {
         if is_in(RUNS, &p.word_before(at).to_lowercase()) {
             return "runs"; // system "openssl ...": a call without brackets
@@ -189,10 +192,24 @@ fn sent(p: &Places, at: i64, seen: &mut HashSet<String>, depth: usize) -> &'stat
         }
         let called = if p.char(opener) == b'(' { p.callee(opener) } else { None };
         at = called.map_or(opener, |c| c.0);
+        if let Some(c) = called
+            && let [.., of, last] = p.segments(c.0, c.1)[..]
+            && is_in(ADDS, &last.to_lowercase())
+        {
+            onto = vec![of.to_string()]; // cmds.append("openssl ..."): read on where the list is read
+        }
+    }
+    let head = p.cut(p.statement(at), at);
+    if assigns(head).is_some_and(|equals| {
+        let left = head[..equals].trim_end_matches(BLANK).to_lowercase();
+        left.ends_with(".arguments") || left.ends_with(".args") // ProcessStartInfo.Arguments, Process.arguments of Foundation, Cmd.Args of Go
+    }) {
+        return "runs";
     }
     let mut best = "text";
     if depth < DEEP {
-        for name in bound_to(p, at) {
+        onto.extend(bound_to(p, at));
+        for name in onto {
             if seen.insert(name.clone()) {
                 match of_variable(p, &name, seen, depth + 1) {
                     "runs" => return "runs",
@@ -230,7 +247,8 @@ fn of_variable(p: &Places, name: &str, seen: &mut HashSet<String>, depth: usize)
             if p.char(n) == b'(' && member && is_run(p, (start, end)) {
                 said = "runs"; // cmd.execute()
             } else if p.char(n) == b'(' && member && is_in(ITERATES, last) {
-                said = "unknown";
+                // steps.forEach(s => execSync(s))
+                said = if p.calls(n + 1, p.close(n)).into_iter().any(|(c, _)| is_run(p, c)) { "runs" } else { "unknown" };
             } else if !step {
                 said = sent(p, start, seen, depth);
             }

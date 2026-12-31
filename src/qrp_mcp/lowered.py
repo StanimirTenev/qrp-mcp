@@ -31,13 +31,16 @@ _CONTEXTS = frozenset(("secp256k1_context_create", "secp256k1_context_preallocat
 _OF_SECP = ("secp256k1", "ecdsa", "schnorr")
 
 _RUNS = frozenset("""exec execute executes exe system popen spawn run runs runner shell subprocess process command commands cmd sh bash zsh powershell pwsh
-sudo ssh invoke launch call check_output getoutput getstatusoutput args arg passthru proc_open eval openssl keytool gpg""".split())
+sudo ssh invoke launch call check_output getoutput getstatusoutput combinedoutput args arg passthru proc_open eval openssl keytool gpg""".split())
 _CARRIES = frozenset("""sprintf format f string str strings bytes vec list array arrays aslist listof arrayof of split shlex splitn fields join concat quote trim
 strip replace dedent trimindent trimmargin from into append push add extend echo tostring to_string ok some box""".split())
 _BINDS = frozenset("const var let val".split())
 _LOOP = frozenset("for foreach let const var val auto final in of as each range mut string str".split())
+_ADDS = frozenset("append push add extend".split())
+_ARGUMENTS = (".arguments", ".args")          # ProcessStartInfo.Arguments, Process.arguments of Foundation, Cmd.Args of Go
 _DEEP = 4
 _AT_MOST = 200
+_BLANK = " \t\r\n"
 
 
 def _tokens(p: _Places, start: int, end: int) -> list[tuple[int, int]]:
@@ -101,8 +104,9 @@ def _is_empty_secp(p: _Places, start: int, end: int) -> bool:
 
 
 def _is_run(p: _Places, called: tuple[int, int]) -> bool:
-    last = p.segments(*called)[-1]
-    return bool(set(_words_of(last)) & _RUNS) or last.lower() in _RUNS
+    segments = p.segments(*called)
+    last = segments[-1]
+    return bool(set(_words_of(last)) & _RUNS) or last.lower() in _RUNS or [s.lower() for s in segments[-2:]] == ["process", "start"]     # .NET
 
 
 def _kind(p: _Places, at: int, opener: int) -> str:
@@ -150,6 +154,7 @@ def _bound_to(p: _Places, at: int) -> list[str]:
 
 def _sent(p: _Places, at: int, seen: set[str], depth: int) -> str:
     """Where the value that starts at `at` goes: `runs`, `unknown` or `text`."""
+    onto: list[str] = []
     for _ in range(16):
         if p.word_before(at).lower() in _RUNS:
             return "runs"                                               # system "openssl ...": a call without brackets
@@ -163,9 +168,15 @@ def _sent(p: _Places, at: int, seen: set[str], depth: int) -> str:
             return kind
         called = p.callee(opener) if p.bare[opener] == "(" else None
         at = called[0] if called else opener
+        if called and len(of := p.segments(*called)) > 1 and of[-1].lower() in _ADDS:
+            onto = [of[-2]]                                             # cmds.append("openssl ..."): read on where the list is read
+    head = p.bare[p.statement(at):at]
+    equals = _assigns(head)
+    if equals >= 0 and head[:equals].rstrip(_BLANK).lower().endswith(_ARGUMENTS):
+        return "runs"
     best = "text"
     if depth < _DEEP:
-        for name in _bound_to(p, at):
+        for name in onto + _bound_to(p, at):
             if name not in seen:
                 seen.add(name)
                 said = _of_variable(p, name, seen, depth + 1)
@@ -195,7 +206,8 @@ def _of_variable(p: _Places, name: str, seen: set[str], depth: int) -> str:
             if p.char(n) == "(" and end > j and _is_run(p, (start, end)):
                 said = "runs"                                           # cmd.execute()
             elif p.char(n) == "(" and end > j and last in _ITERATES:
-                said = "unknown"
+                inside = [c for k in range(n + 1, p.close(n)) if p.bare[k] == "(" and (c := p.callee(k))]
+                said = "runs" if any(_is_run(p, c) for c in inside) else "unknown"      # steps.forEach(s => execSync(s))
             elif not step:
                 said = _sent(p, start, seen, depth)
         if said == "runs":
