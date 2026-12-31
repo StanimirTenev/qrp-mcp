@@ -295,7 +295,7 @@ impl<'a> File<'a> {
     }
 
     /// Each bracket's position, and the position of the one open after it.
-    fn brackets(&self) -> &(Vec<usize>, Vec<Option<usize>>) {
+    pub(crate) fn brackets(&self) -> &(Vec<usize>, Vec<Option<usize>>) {
         self.brackets.get_or_init(|| {
             let (mut places, mut tops, mut stack) = (vec![], vec![], vec![]);
             for m in rx().bracket.find_iter(&self.bare) {

@@ -1,0 +1,4686 @@
+{
+ "cases": {
+  "alone_js": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "unknown_function": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "function f(n) {\n  return rc4_encrypt(n);\n}\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.js",
+     2,
+     "RC4",
+     "not_established",
+     "unknown_function",
+     "RC4 carried by the identifier rc4_encrypt"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "alone_python": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "unknown_function": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "def f(n):\n    return rc4_encrypt(n)\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.py",
+     2,
+     "RC4",
+     "not_established",
+     "unknown_function",
+     "RC4 carried by the identifier rc4_encrypt"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_after": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\nmd5(b'a')\nmd5 = my_function\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_function": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\nmd5 = my_function\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     "mention",
+     "bound_again",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_in_function": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\n\ndef f(d):\n    md5 = my_function\n    return md5(d)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "bound_again",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_lambda": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\nmd5 = lambda d: d\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     "mention",
+     "bound_again",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_module": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\n\nhashlib = my_module\nhashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     "mention",
+     "bound_again",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_parameter": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "bound_again": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\n\ndef f(md5, d):\n    return md5(d)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "mention",
+     "bound_again",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_to_a_call": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\nmd5 = make()\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     4,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_to_a_wrapper": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nfrom hashlib import md5\n\n\ndef quick(d):\n    return hashlib.md5(d)\n\n\nmd5 = quick\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ],
+    [
+     "a.py",
+     10,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ],
+    [
+     "a.py",
+     10,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_to_an_import": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\nfrom .fast import quick\n\nmd5 = quick\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_to_itself": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 1
+     },
+     "reasons": {
+      "not_established": {
+       "unknown_function": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nmd5 = hashlib.md5\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     2,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     2,
+     "MD5",
+     "use",
+     "callback",
+     "MD5 usage"
+    ],
+    [
+     "a.py",
+     3,
+     "MD5",
+     "not_established",
+     "unknown_function",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "bound_under_condition": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from hashlib import md5\n\nif FAST:\n    md5 = my_function\nmd5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_call": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.sha256(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_call_md5": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.md5(b\"sha1\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ],
+    [
+     "a.py",
+     6,
+     "SHA1",
+     "mention",
+     "text",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_cs": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.cs": "using System.Security.Cryptography;\nclass A { void F(byte[] salt, byte[] d) {\n    SHA256.HashData(Encoding.UTF8.GetBytes(\"md5\"));\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.cs",
+     3,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "System.Security.Cryptography.SHA256.HashData",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.cs",
+     3,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { string[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "data_cs_method": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.cs": "using System.Security.Cryptography;\nclass A { void F(byte[] salt, byte[] d) {\n    var h = SHA256.Create();\n    h.ComputeHash(Encoding.UTF8.GetBytes(\"md5\"));\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.cs",
+     3,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "System.Security.Cryptography.SHA256.Create",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.cs",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { string[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "data_field": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\n\n\nclass A:\n    def __init__(self):\n        self.h = hashlib.sha256()\n\n    def add(self):\n        self.h.update(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_hmac_method": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hmac.new(k, digestmod=\"sha256\")\n    h.update(b\"sha1\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "SHA1",
+     "mention",
+     "text",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_java": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nclass A { void f(String bits) throws Exception {\n    MessageDigest md = MessageDigest.getInstance(\"SHA-256\");\n    md.update(\"md5\".getBytes());\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "A.java",
+     4,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { String[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "data_java_chain": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nclass A { void f(String bits) throws Exception {\n    MessageDigest.getInstance(\"SHA-256\").digest(\"md5\".getBytes());\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "A.java",
+     4,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "A.java",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { String[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "data_js_chain": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHmac('sha256', k).update('sha1').digest('hex');\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     2,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "crypto.createHmac",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     2,
+     "SHA1",
+     "mention",
+     "text",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "data_js_name": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\nconst h = crypto.createHash('sha256');\nh.update('md5');\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     2,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     3,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "data_js_two": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHash('sha256').update(a).update('md5');\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     2,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "data_method": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.sha256()\n    h.update(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_method_open": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.new(name)\n    h.update(b\"md5\")\n"
+   },
+   "open": [
+    {
+     "line": 6,
+     "path": "a.py",
+     "symbol": "hashlib.new"
+    }
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_ruby": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.rb": "require 'openssl'\nOpenSSL::Digest::SHA256.new.update('md5')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.rb",
+     2,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "OpenSSL::Digest::SHA256.new",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.rb",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "data_rust": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.rs": "use sha2::{Digest, Sha256};\nfn f() {\n    let mut h = Sha256::new();\n    h.update(b\"md5\");\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.rs",
+     3,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "sha2.Sha256.new",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.rs",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES: [&str; 8] = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "data_rust_call": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.rs": "use sha2::{Digest, Sha256};\nfn f() {\n    let d = Sha256::digest(b\"md5\");\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.rs",
+     3,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "sha2.Sha256.digest",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.rs",
+     3,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES: [&str; 8] = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "dead_after_continue": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    for x in k:\n        continue\n        hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     8,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     8,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_after_raise": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    raise ValueError(k)\n    hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_after_return": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    return k\n    hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_after_return_lines": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    return (k,\n  m)\n    if m:\n        hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_c": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 2,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1,
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    return;\n    MD5(d, n, out);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     4,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "dead_go_if": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.go": "package a\n\nimport \"crypto/md5\"\n\nfunc f(d []byte) {\n\tif false {\n\t\tmd5.Sum(d)\n\t}\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.go",
+     7,
+     "MD5",
+     null,
+     null,
+     null,
+     "crypto/md5.Sum",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.go",
+     7,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "var names = []string{\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}\n"
+   }
+  },
+  "dead_if": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nif False:\n    hashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_if_line": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nif False: hashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     2,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     2,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "dead_java": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nclass A { void f(String bits) throws Exception {\n    if (false) {\n    MessageDigest.getInstance(\"MD5\");\n    }\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { String[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "dead_js_if": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\nif (false) {\n  crypto.createHash('md5');\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     3,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "dead_js_return": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\nfunction f(d) {\n  return d;\n  crypto.createHash('md5');\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     4,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "dead_rust": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.rs": "use md5;\nfn f(d: &[u8]) {\n    return;\n    md5::compute(d);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.rs",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "md5.compute",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.rs",
+     4,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES: [&str; 8] = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "dead_while": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "cannot_run": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nwhile False:\n    hashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     "mention",
+     "cannot_run",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_from_outside": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n\ndef g(a):\n    return Cipher(a.alg, modes.ECB())\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_given_twice": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n    def r(self, k):\n        self.alg = make(k)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_handed_on": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n    def g(self):\n        return self.alg\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_in_a_subclass": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n\nclass B(A):\n    def g(self):\n        return Cipher(self.alg, modes.ECB())\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_mode": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     "cbc",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_mode_imported": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\nfrom cryptography.hazmat.primitives.ciphers.modes import CBC\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, CBC(iv)).decryptor()\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     "cbc",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_mode_named": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(algorithm=self.alg, mode=modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(algorithm=self.alg, mode=modes.CBC(iv)).decryptor()\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     "cbc",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_mode_size": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n    def n(self):\n        return self.alg.block_size\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     "cbc",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_mode_two_classes": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n\n\nclass B:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self):\n        return Cipher(self.alg, modes.ECB())\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     "cbc",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ],
+    [
+     "a.py",
+     18,
+     "AES",
+     null,
+     null,
+     "ecb",
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_of_another": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.sha256()\n    k.h.update(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_of_the_class": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    alg = None\n\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     9,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_own_cipher": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import modes\nfrom .own import Cipher\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).decryptor()\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     8,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_two_modes": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self):\n        return Cipher(self.alg, modes.ECB())\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_unknown_mode": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n\n    def e(self, iv):\n        return Cipher(self.alg, modes.CBC(iv)).encryptor()\n\n    def d(self, mode):\n        return Cipher(self.alg, mode)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "field_unused": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.ciphers.algorithms import AES\n\n\nclass A:\n    def __init__(self, k):\n        self.alg = AES(k)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     7,
+     "AES",
+     null,
+     null,
+     null,
+     "cryptography.hazmat.primitives.ciphers.algorithms.AES",
+     "use"
+    ]
+   ],
+   "rows": [],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "given_twice": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.sha256()\n    h = k\n    h.update(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     8,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "go_write": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.go": "package a\n\nimport \"crypto/sha256\"\n\nfunc f(d []byte) {\n\th := sha256.New()\n\th.Write([]byte(\"md5\"))\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.go",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "crypto/sha256.New",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.go",
+     7,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "var names = []string{\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}\n"
+   }
+  },
+  "parameter_default": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 1
+     },
+     "reasons": {
+      "not_established": {
+       "default": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 1
+     },
+     "reasons": {
+      "not_established": {
+       "default": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nfrom hashlib import md5\n\n\ndef f(d, md5=hashlib.md5):\n    return md5(d)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "not_established"
+    ],
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "not_established",
+     "default",
+     "MD5 usage"
+    ],
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "parameter_object": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\n\n\ndef f(hashlib, d):\n    return hashlib.md5(d)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "real_chain": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHash('md5').update('md5');\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     2,
+     "MD5",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     2,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "real_data_is_a_hash": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.sha256()\n    h.update(hashlib.new(\"md5\", m).digest())\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "use"
+    ],
+    [
+     "a.py",
+     7,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     7,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "real_random_chosen": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "A.java": "import java.security.SecureRandom;\nclass A { SecureRandom f() throws Exception {\n    return SecureRandom.getInstance(\"SHA1PRNG\");\n}}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "A.java",
+     3,
+     "CSPRNG",
+     null,
+     null,
+     null,
+     "java.security.SecureRandom.getInstance",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "A.java",
+     3,
+     "SHA1",
+     "use",
+     "argument_of_an_operation",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "class N { String[] names = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"}; }\n"
+   }
+  },
+  "recorded_id": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "recorded_id": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "report.json": "{\n  \"source\": {\n    \"fixed_file\": \"sign/a.go\",\n    \"fixed_git_blob_algorithm\": \"git_sha1\",\n    \"fixed_git_blob_sha\": \"0fcf450ef30cfc167775f1c938a20f2f027cf9ca\"\n  }\n}\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "report.json",
+     4,
+     "SHA1",
+     "mention",
+     "recorded_id",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {}
+  },
+  "recorded_id_before": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "recorded_id": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "recorded_id": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "report.json": "{\n  \"git_commit\": \"0fcf450ef30cfc167775f1c938a20f2f027cf9ca\",\n  \"tags\": [\n    \"a\"\n  ],\n  \"git_commit_hash_algorithm\": \"sha1\"\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "report.json",
+     6,
+     "SHA1",
+     null,
+     null,
+     null,
+     "setting git_commit_hash_algorithm",
+     "mention"
+    ]
+   ],
+   "rows": [
+    [
+     "report.json",
+     6,
+     "SHA1",
+     "mention",
+     "recorded_id",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {}
+  },
+  "runs_after_a_branch": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    if k:\n        return k\n    hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     8,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     8,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_case": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    switch (n) { case 1: n = 2; return;\n    case 2: MD5(d, n, out); }\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     4,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "runs_do_while": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    do { n++; } while (0);\n    MD5(d, n, out);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     4,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "runs_else": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nif False:\n    pass\nelse:\n    hashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_finally": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    try:\n        return k\n    finally:\n        hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_if_debug": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nif DEBUG:\n    hashlib.md5(b'a')\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_in_a_text": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    x = \"\"\"\n    return\n    \"\"\"\n    hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     9,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_js_function": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\nfunction f(d) {\n  return g(d);\n  function g(x) { return crypto.createHash('md5'); }\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.js",
+     4,
+     "MD5",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.js",
+     4,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "runs_label": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    if (n) goto out;\n    return;\nout:\n    MD5(d, n, out);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     6,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "runs_preprocessor": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    n++;\n#ifdef A\n    n = 1; return;\n#endif\n    MD5(d, n, out);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     7,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     7,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "runs_tabs": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\ndef f(m):\n    if m:\n\treturn 1\n    hashlib.md5(m)\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.py",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "runs_unbraced": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {
+      "mention": {
+       "declaration": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.c": "#include <openssl/md5.h>\nvoid f(char *d, int n, char *out) {\n    if (n)\n        return;\n    MD5(d, n, out);\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.c",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "MD5",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.c",
+     1,
+     "MD5",
+     "mention",
+     "declaration",
+     "MD5 usage"
+    ],
+    [
+     "a.c",
+     5,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "static const char *names[] = {\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"};\n"
+   }
+  },
+  "setting_alone": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.json": "{\n  \"git_blob_algorithm\": \"git_sha1\",\n  \"path\": \"a\"\n}\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.json",
+     2,
+     "SHA1",
+     "use",
+     "setting",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {}
+  },
+  "setting_id_elsewhere": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.json": "{\n  \"a\": {\n    \"git_blob_algorithm\": \"git_sha1\"\n  },\n  \"git_blob_sha\": \"0fcf450ef30cfc167775f1c938a20f2f027cf9ca\"\n}\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.json",
+     3,
+     "SHA1",
+     "use",
+     "setting",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {}
+  },
+  "setting_of_a_checksum": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.json": "{\n  \"hash_algorithm\": \"sha1\",\n  \"hash\": \"0fcf450ef30cfc167775f1c938a20f2f027cf9ca\"\n}\n"
+   },
+   "open": [],
+   "places": [
+    [
+     "a.json",
+     2,
+     "SHA1",
+     null,
+     null,
+     null,
+     "setting hash_algorithm",
+     "use"
+    ]
+   ],
+   "rows": [
+    [
+     "a.json",
+     2,
+     "SHA1",
+     "use",
+     "setting",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "tails": {}
+  },
+  "setting_signature": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 1
+     },
+     "reasons": {
+      "not_established": {
+       "no_operation_seen": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.json": "{\n  \"signature_algorithm\": \"sha1WithRSAEncryption\"\n}\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.json",
+     2,
+     "RSA",
+     "not_established",
+     "no_operation_seen",
+     "RSA named by the algorithm name sha1WithRSAEncryption"
+    ],
+    [
+     "a.json",
+     2,
+     "SHA1",
+     "use",
+     "setting",
+     "SHA1 named by the algorithm name sha1WithRSAEncryption"
+    ]
+   ],
+   "tails": {}
+  },
+  "settings_update": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "argument": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    k.update({\"hash\": \"md5\"})\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "not_established",
+     "argument",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  },
+  "type_in_a_text": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      },
+      "not_established": {
+       "unknown_function": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.rs": "fn f(d: &[u8]) {\n    jose.rsa_sign(d);\n}\nconst T: &str = \"jose: rsa::Key\";\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.rs",
+     2,
+     "RSA",
+     "not_established",
+     "unknown_function",
+     "RSA usage"
+    ],
+    [
+     "a.rs",
+     4,
+     "RSA",
+     "mention",
+     "text",
+     "RSA named by a package, enum or constant"
+    ]
+   ],
+   "tails": {
+    "comment": "// uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "// label: \"TLS 1.2 with RSA\"\n",
+    "list": "const NAMES: [&str; 8] = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"];\n"
+   }
+  },
+  "unknown_object": {
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "argument": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    k.update(b\"md5\")\n"
+   },
+   "open": [],
+   "places": [],
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "not_established",
+     "argument",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "tails": {
+    "comment": "# uses RSA, ECDSA, MD5 and rc4 over TLS\n",
+    "label": "# label: \"TLS 1.2 with RSA\"\n",
+    "list": "NAMES = [\"rc4\", \"md5\", \"sha1\", \"rsa\", \"RSA\", \"ECDSA\", \"crypto\", \"jose\"]\n"
+   }
+  }
+ }
+}
