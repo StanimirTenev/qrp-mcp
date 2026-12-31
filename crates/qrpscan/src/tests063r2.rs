@@ -5,6 +5,16 @@
 mod tests {
     use serde_json::{json, Value};
 
+    /// The answers were written on Linux. Windows sorts paths without regard to case, as Python does there (WindowsPath):
+    /// `a.gemspec` comes before `A.podspec`, so only there the rows are compared without their order.
+    fn in_order(rows: &Value) -> Vec<String> {
+        let mut rows: Vec<String> = rows.as_array().unwrap().iter().map(Value::to_string).collect();
+        if cfg!(windows) {
+            rows.sort();
+        }
+        rows
+    }
+
     #[test]
     fn r2_the_same_versions_and_package_urls_as_python() {
         let fixture: Value = serde_json::from_str(include_str!("../tests/fixtures/versions063r.json")).unwrap();
@@ -25,7 +35,7 @@ mod tests {
             let doc = crate::cbom::build(&scan);
             let libraries: Vec<&Value> = doc["components"].as_array().unwrap().iter().filter(|c| c["type"] == "library").collect();
             for (what, got) in [("rows", scan["evidence"]["dependencies"].clone()), ("libraries", json!(libraries))] {
-                if got != case[what] {
+                if in_order(&got) != in_order(&case[what]) {
                     wrong.push(format!("{name}: {what}\n  got  {got}\n  want {}", case[what]));
                 }
             }

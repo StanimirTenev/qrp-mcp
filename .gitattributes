@@ -1,0 +1,3 @@
+# Byte for byte on every OS: the Rust tests hold these tables to the copies under crates/qrpscan/rules
+# (Windows runners check out with autocrlf).
+src/qrp_mcp/data/*.json -text
