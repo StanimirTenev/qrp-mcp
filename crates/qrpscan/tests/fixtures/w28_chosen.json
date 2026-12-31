@@ -1,0 +1,3326 @@
+{
+ "cases": {
+  "hmac_digest": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    return hmac.digest(b\"abc\", b\"md5\", \"sha384\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-384",
+     null,
+     null,
+     "hmac.digest",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_message": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(k, b\"sha1\", hashlib.sha256)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "SHA1",
+     "mention",
+     "text",
+     "SHA-1 named in a compound name"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_key": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(b\"md5\", b\"x\", \"sha512\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-512",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hashlib_data": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"sha256\", b\"md5\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hashlib_open": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(name, b\"md5\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.py",
+     "line": 6,
+     "symbol": "hashlib.new"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_open": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(b\"md5\", m, name)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     null,
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_by_keyword": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(key=b\"md5\", msg=m, digestmod=\"sha384\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-384",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "pbkdf2_password": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.pbkdf2_hmac(\"sha256\", b\"md5\", b\"sha1\", 1000)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "SHA1",
+     "mention",
+     "text",
+     "SHA-1 named in a compound name"
+    ],
+    [
+     "a.py",
+     6,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "PBKDF2",
+     "SHA-256",
+     null,
+     null,
+     "hashlib.pbkdf2_hmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 2,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 2
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "node_hmac": {
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHmac('sha256', 'md5');\n"
+   },
+   "rows": [
+    [
+     "a.js",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.js",
+     2,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "crypto.createHmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "node_pbkdf2": {
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.pbkdf2Sync('md5', salt, 1000, 32, 'sha512');\n"
+   },
+   "rows": [
+    [
+     "a.js",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.js",
+     2,
+     "PBKDF2",
+     "SHA-512",
+     null,
+     null,
+     "crypto.pbkdf2Sync",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "go_hmac": {
+   "files": {
+    "a.go": "package a\n\nimport (\n\t\"crypto/hmac\"\n\t\"crypto/sha256\"\n\t\"golang.org/x/crypto/pbkdf2\"\n)\n\nfunc f(d []byte) {\n\thmac.New(sha256.New, []byte(\"md5\"))\n}\n"
+   },
+   "rows": [
+    [
+     "a.go",
+     10,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.go",
+     10,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "crypto/hmac.New",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "go_pbkdf2": {
+   "files": {
+    "a.go": "package a\n\nimport (\n\t\"crypto/hmac\"\n\t\"crypto/sha256\"\n\t\"golang.org/x/crypto/pbkdf2\"\n)\n\nfunc f(d []byte) {\n\tpbkdf2.Key([]byte(\"md5\"), d, 4096, 32, sha256.New)\n}\n"
+   },
+   "rows": [
+    [
+     "a.go",
+     10,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.go",
+     10,
+     "PBKDF2",
+     "SHA-256",
+     null,
+     null,
+     "golang.org/x/crypto/pbkdf2.Key",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "java_key": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    new SecretKeySpec(\"md5\".getBytes(), \"HmacSHA256\");\n}}\n"
+   },
+   "rows": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "A.java",
+     5,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "javax.crypto.spec.SecretKeySpec",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "dotnet_hmac": {
+   "files": {
+    "a.cs": "using System.Security.Cryptography;\nclass A { void F(byte[] salt, byte[] d) {\n    IncrementalHash.CreateHMAC(HashAlgorithmName.SHA384, Encoding.UTF8.GetBytes(\"md5\"));\n}}\n"
+   },
+   "rows": [
+    [
+     "a.cs",
+     3,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.cs",
+     3,
+     "HMAC",
+     "SHA-384",
+     null,
+     null,
+     "System.Security.Cryptography.IncrementalHash.CreateHMAC",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "dotnet_pbkdf2": {
+   "files": {
+    "a.cs": "using System.Security.Cryptography;\nclass A { void F(byte[] salt, byte[] d) {\n    new Rfc2898DeriveBytes(\"md5\", salt, 1000, HashAlgorithmName.SHA256);\n}}\n"
+   },
+   "rows": [
+    [
+     "a.cs",
+     3,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.cs",
+     3,
+     "PBKDF2",
+     "SHA-256",
+     null,
+     null,
+     "System.Security.Cryptography.Rfc2898DeriveBytes",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "openssl_hmac": {
+   "files": {
+    "a.c": "#include <openssl/evp.h>\n#include <openssl/hmac.h>\nvoid f(void) {\n    HMAC(EVP_sha384(), \"md5\", strlen(\"md5\"), d, n, out, &len);\n}\n"
+   },
+   "rows": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.c",
+     4,
+     "HMAC",
+     "SHA-384",
+     null,
+     null,
+     "HMAC",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "openssl_pbkdf2": {
+   "files": {
+    "a.c": "#include <openssl/evp.h>\n#include <openssl/hmac.h>\nvoid f(void) {\n    PKCS5_PBKDF2_HMAC(\"md5\", 3, salt, 8, 1000, EVP_sha256(), 32, out);\n}\n"
+   },
+   "rows": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.c",
+     4,
+     "PBKDF2",
+     "SHA-256",
+     null,
+     null,
+     "PKCS5_PBKDF2_HMAC",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "php_hmac": {
+   "files": {
+    "a.php": "<?php\nhash_hmac('sha256', 'md5', $k);\n"
+   },
+   "rows": [
+    [
+     "a.php",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.php",
+     2,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hash_hmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "php_hmac_open": {
+   "files": {
+    "a.php": "<?php\nhash_hmac($a, 'md5', $k);\n"
+   },
+   "rows": [
+    [
+     "a.php",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.php",
+     2,
+     "HMAC",
+     null,
+     null,
+     null,
+     "hash_hmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "ruby_hmac": {
+   "files": {
+    "a.rb": "require 'openssl'\nOpenSSL::HMAC.hexdigest('SHA256', 'md5', d)\n"
+   },
+   "rows": [
+    [
+     "a.rb",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.rb",
+     2,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "OpenSSL::HMAC.hexdigest",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "ruby_kdf": {
+   "files": {
+    "a.rb": "require 'openssl'\nOpenSSL::KDF.pbkdf2_hmac('md5', salt: s, iterations: 1, length: 32, hash: 'SHA256')\n"
+   },
+   "rows": [
+    [
+     "a.rb",
+     2,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.rb",
+     2,
+     "PBKDF2",
+     "SHA-256",
+     null,
+     null,
+     "OpenSSL::KDF.pbkdf2_hmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "rust_hmac": {
+   "files": {
+    "a.rs": "use hmac::{Hmac, Mac};\nuse sha2::Sha256;\nfn f() {\n    let mac = Hmac::<Sha256>::new_from_slice(b\"md5\").unwrap();\n}\n"
+   },
+   "rows": [
+    [
+     "a.rs",
+     4,
+     "MD5",
+     "mention",
+     "text",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.rs",
+     4,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.Hmac.new_from_slice",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_beside": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"sha\" \"384\", m)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_plus": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"sha\" + \"384\", m)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_two_lines": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"sha\"\n                \"384\", m)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_constant": {
+   "files": {
+    "a.py": "import hashlib\nALG = \"sha\" + \"384\"\nh = hashlib.new(ALG)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_js": {
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHash('sha' + '384');\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.js",
+     2,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "crypto.createHash",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_java": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    MessageDigest.getInstance(\"SHA-\" + \"384\");\n}}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_c": {
+   "files": {
+    "a.c": "#include <openssl/evp.h>\n#include <openssl/hmac.h>\nvoid f(void) {\n    EVP_get_digestbyname(\"sha\" \"384\");\n}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.c",
+     4,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "EVP_get_digestbyname",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_php": {
+   "files": {
+    "a.php": "<?php\nhash('sha' . '384', $d);\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.php",
+     2,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "hash",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_ruby": {
+   "files": {
+    "a.rb": "require 'openssl'\nOpenSSL::Digest.new('sha' '384')\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.rb",
+     2,
+     "SHA-384",
+     null,
+     null,
+     null,
+     "OpenSSL::Digest.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_of_a_name": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"sha\" + name, m)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.py",
+     "line": 6,
+     "symbol": "hashlib.new"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_behind": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(name + \"sha\", m)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.py",
+     "line": 6,
+     "symbol": "hashlib.new"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_in_a_constant": {
+   "files": {
+    "a.py": "import hashlib\nPRE = \"sha\"\nh = hashlib.new(PRE + \"384\")\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.py",
+     "line": 3,
+     "symbol": "hashlib.new"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_grown": {
+   "files": {
+    "a.py": "import hashlib\nalg = \"sha\"\nalg += \"384\"\nh = hashlib.new(alg)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     4,
+     "hash",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.py",
+     "line": 4,
+     "symbol": "hashlib.new"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_macro": {
+   "files": {
+    "a.c": "#include <openssl/evp.h>\n#include <openssl/hmac.h>\nvoid f(void) {\n    EVP_get_digestbyname(\"sha\" BITS);\n}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.c",
+     4,
+     "hash",
+     null,
+     null,
+     null,
+     "EVP_get_digestbyname",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.c",
+     "line": 4,
+     "symbol": "EVP_get_digestbyname"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_java": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    MessageDigest.getInstance(\"SHA-\" + bits);\n}}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "hash",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "A.java",
+     "line": 5,
+     "symbol": "java.security.MessageDigest.getInstance"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_of_des": {
+   "files": {
+    "a.php": "<?php\nopenssl_encrypt($d, 'des-' . $mode, $k);\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.php",
+     2,
+     "cipher",
+     null,
+     null,
+     null,
+     "openssl_encrypt",
+     "use"
+    ]
+   ],
+   "open": [
+    {
+     "path": "a.php",
+     "line": 2,
+     "symbol": "openssl_encrypt"
+    }
+   ],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "part_of_an_hmac": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    Mac.getInstance(\"HmacSHA\" + bits);\n}}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "HMAC",
+     null,
+     null,
+     null,
+     "javax.crypto.Mac.getInstance",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha256RSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha256RSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name sha256RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha384RSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha384RSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name sha384RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha512RSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha512RSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name sha512RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_compared": {
+   "files": {
+    "a.cs": "class A { bool F(X509Certificate2 c) {\n    return c.SignatureAlgorithm.FriendlyName == \"sha256RSA\";\n}}\n"
+   },
+   "rows": [
+    [
+     "a.cs",
+     2,
+     "RSA",
+     "mention",
+     "comparison",
+     "RSA named by the algorithm name sha256RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 1,
+      "not_established": 0
+     },
+     "reasons": {
+      "mention": {
+       "comparison": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "md5_stays": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.md5(m)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 usage"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.md5",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "md5_by_name": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hashlib.new(\"md5\", m)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_md5": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(k, m, \"md5\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "MD5",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_md5_twice": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(b\"md5\", m, \"md5\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "MD5",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hmac_md5_by_keyword": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(k, digestmod=\"md5\", msg=m)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "MD5",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "hash_inside_the_data": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    hmac.new(k, hashlib.new(\"md5\", m).digest(), \"sha256\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     6,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ],
+    [
+     "a.py",
+     6,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "own_function": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    digest(b\"abc\", b\"md5\", \"sha384\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     6,
+     "MD5",
+     "not_established",
+     "argument",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 1
+     },
+     "reasons": {
+      "not_established": {
+       "argument": 1
+      }
+     }
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "constant": {
+   "files": {
+    "a.py": "import hmac\nALG = \"sha256\"\nh = hmac.new(b\"k\", b\"m\", ALG)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     3,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "constant_md5": {
+   "files": {
+    "a.py": "import hashlib\nALG = \"md5\"\nh = hashlib.new(ALG)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     2,
+     "MD5",
+     "use",
+     "constant_of_an_operation",
+     "MD5 named as a quoted string"
+    ],
+    [
+     "a.py",
+     3,
+     "MD5",
+     "use",
+     "operation",
+     "MD5 named as a quoted string; read through the constant ALG (line 2)"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     3,
+     "MD5",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "held_in_a_name": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    h = hashlib.sha256\n    hmac.new(k, m, h)\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.py",
+     6,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "hashlib.sha256",
+     "not_established"
+    ],
+    [
+     "a.py",
+     7,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "hmac.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 1
+     },
+     "reasons": {
+      "not_established": {
+       "constant": 1
+      }
+     }
+    }
+   ]
+  },
+  "java_mac": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    Mac.getInstance(\"HmacSHA256\");\n}}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "javax.crypto.Mac.getInstance",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "java_md5": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    MessageDigest.getInstance(\"MD5\");\n}}\n"
+   },
+   "rows": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "places": [
+    [
+     "A.java",
+     5,
+     "MD5",
+     null,
+     null,
+     null,
+     "java.security.MessageDigest.getInstance",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "openssl_md5": {
+   "files": {
+    "a.c": "#include <openssl/evp.h>\n#include <openssl/hmac.h>\nvoid f(void) {\n    HMAC(EVP_md5(), k, 16, d, n, out, &len);\n}\n"
+   },
+   "rows": [
+    [
+     "a.c",
+     4,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 usage"
+    ]
+   ],
+   "places": [
+    [
+     "a.c",
+     4,
+     "HMAC",
+     "MD5",
+     null,
+     null,
+     "HMAC",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "php_md5": {
+   "files": {
+    "a.php": "<?php\nhash_hmac('md5', $d, 'sha256');\n"
+   },
+   "rows": [
+    [
+     "a.php",
+     2,
+     "MD5",
+     "use",
+     "argument_of_an_operation",
+     "MD5 named as a quoted string"
+    ]
+   ],
+   "places": [
+    [
+     "a.php",
+     2,
+     "HMAC",
+     "MD5",
+     null,
+     null,
+     "hash_hmac",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "ruby_new": {
+   "files": {
+    "a.rb": "require 'openssl'\nOpenSSL::HMAC.new(key, 'SHA256')\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.rb",
+     2,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "OpenSSL::HMAC.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "perl_sha": {
+   "files": {
+    "a.pl": "use Digest::SHA;\nmy $h = Digest::SHA->new(256);\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.pl",
+     2,
+     "SHA-256",
+     null,
+     null,
+     null,
+     "Digest.SHA.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "webcrypto": {
+   "files": {
+    "a.js": "crypto.subtle.importKey('raw', key, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.js",
+     1,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "crypto.subtle.importKey",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "two_strings": {
+   "files": {
+    "a.py": "import hashlib\nimport hmac\n\n\ndef f(k, m, name):\n    for a in (\"sha256\", \"sha512\"):\n        pass\n    hashlib.new(\"sha1\", m)\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     8,
+     "SHA1",
+     "use",
+     "argument_of_an_operation",
+     "SHA-1 usage"
+    ]
+   ],
+   "places": [
+    [
+     "a.py",
+     8,
+     "SHA1",
+     null,
+     null,
+     null,
+     "hashlib.new",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "joined_hmac": {
+   "files": {
+    "A.java": "import java.security.MessageDigest;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nclass A { void f(String bits) throws Exception {\n    Mac.getInstance(\"Hmac\" + \"SHA256\");\n}}\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "A.java",
+     5,
+     "HMAC",
+     "SHA-256",
+     null,
+     null,
+     "javax.crypto.Mac.getInstance",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "family_and_open_size": {
+   "files": {
+    "a.php": "<?php\nopenssl_encrypt($d, 'aes-' . $bits . '-gcm', $k);\n"
+   },
+   "rows": [],
+   "places": [
+    [
+     "a.php",
+     2,
+     "AES",
+     null,
+     null,
+     null,
+     "openssl_encrypt",
+     "use"
+    ]
+   ],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "x509_name": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha256WithRSAEncryption\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name sha256WithRSAEncryption"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha1": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha1RSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "SHA1",
+     "use",
+     "option",
+     "SHA1 named by the algorithm name sha1RSA"
+    ],
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name sha1RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_md5": {
+   "files": {
+    "a.py": "sign(data, alg=\"md5RSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "MD5",
+     "use",
+     "option",
+     "MD5 named by the algorithm name md5RSA"
+    ],
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by the algorithm name md5RSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_dsa": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha1DSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "SHA1",
+     "use",
+     "option",
+     "SHA1 named by the algorithm name sha1DSA"
+    ],
+    [
+     "a.py",
+     1,
+     "DSA",
+     "use",
+     "option",
+     "DSA named by the algorithm name sha1DSA"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 2,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha256ECDSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha256ECDSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "ECDSA",
+     "use",
+     "option",
+     "ECDSA usage"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha384ECDSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha384ECDSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "ECDSA",
+     "use",
+     "option",
+     "ECDSA usage"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_sha512ECDSA": {
+   "files": {
+    "a.py": "sign(data, alg=\"sha512ECDSA\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "ECDSA",
+     "use",
+     "option",
+     "ECDSA usage"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "friendly_pss": {
+   "files": {
+    "a.py": "sign(data, alg=\"RSASSA-PSS\")\n"
+   },
+   "rows": [
+    [
+     "a.py",
+     1,
+     "RSA",
+     "use",
+     "option",
+     "RSA named by a library API"
+    ]
+   ],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 1,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  },
+  "logo_is_no_name": {
+   "files": {
+    "a.py": "show(\"sha256RSAlogo\")\n"
+   },
+   "rows": [],
+   "places": [],
+   "open": [],
+   "counts": [
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    },
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "use": 0,
+      "mention": 0,
+      "not_established": 0
+     },
+     "reasons": {}
+    }
+   ]
+  }
+ },
+ "unread": {
+  "files": {
+   "app.py": "import hashlib\nhashlib.md5(b'a')\n",
+   "photo.png": "no picture",
+   "lib/tool.wasm": "x",
+   "data.bin2": "x",
+   "keys/store.jks": "not a store",
+   "keys/broken.pem": "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n",
+   "node_modules/x/i.js": "md5()\n",
+   "bom.json": "{\"bomFormat\": \"CycloneDX\", \"specVersion\": \"1.6\", \"components\": []}\n"
+  },
+  "not_read": [
+   [
+    "CERTIFICATE: not_parsed_as_certificate, line 1",
+    "keys/broken.pem"
+   ],
+   [
+    "claimed_but_not_decoded",
+    "keys/broken.pem"
+   ],
+   [
+    "claimed_but_not_decoded",
+    "keys/store.jks"
+   ],
+   [
+    "excluded directory",
+    "node_modules/x/i.js"
+   ],
+   [
+    "report_document",
+    "bom.json"
+   ],
+   [
+    "type_not_claimed",
+    "data.bin2"
+   ],
+   [
+    "type_not_claimed",
+    "lib/tool.wasm"
+   ],
+   [
+    "type_not_claimed",
+    "photo.png"
+   ]
+  ]
+ }
+}

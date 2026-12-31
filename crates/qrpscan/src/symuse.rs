@@ -409,6 +409,116 @@ fn lexed(text: &str, spec: &Spec) -> (String, String, Vec<(usize, usize)>) {
     (code, said, strings)
 }
 
+/// A pattern of the table's `joined`, of one language or of all.
+fn joined_of(lang: &str, name: &str) -> Option<&'static str> {
+    table()["joined"][lang].get(name).map(st)
+}
+
+/// `_joined`: `said` and the strings, with the literals that stand together (`"sha" "384"`, `"sha" + "384"`) as the one name
+/// they are, in the same length. A literal that is only a part of a name (`"sha" + bits`) says no name: its inside is blanked.
+fn joined(lang: &str, code: &str, said: &str, strings: &[(usize, usize)]) -> (String, Vec<(usize, usize)>) {
+    let Some(op) = joined_of(lang, "op") else { return (said.to_string(), strings.to_vec()) };
+    let literal = rx(st(&table()["joined"]["literal"]));
+    // (start, end, start of the inside, end of the inside)
+    let read = |(a, b): (usize, usize)| literal.fits(&said[a..b]).map(|m| (a, b, a + m[3].unwrap().0, a + m[3].unwrap().1));
+    let is_name = |m: &(usize, usize, usize, usize)| named(&said[m.2..m.3]).is_some();
+    let (mut out, mut spans, mut last, mut n) = (String::with_capacity(said.len()), vec![], 0, 0);
+    while n < strings.len() {
+        let (first, mut end) = strings[n];
+        n += 1;
+        let Some(m) = read((first, end)) else {
+            spans.push((first, end));
+            continue;
+        };
+        let mut parts = vec![m];
+        while n < strings.len() && together(lang, op, code, end, strings[n].0) {
+            let Some(more) = read(strings[n]) else { break };
+            parts.push(more);
+            end = strings[n].1;
+            n += 1;
+        }
+        let whole: String = parts.iter().map(|m| &said[m.2..m.3]).collect();
+        let is_whole = named(&whole).is_some();
+        if !is_whole && !parts.iter().any(is_name) {
+            spans.extend(parts.iter().map(|m| (m.0, m.1)));
+        } else if !is_whole || is_a_part(lang, op, code, first, end) && !is_a_family(&whole, op, code, first) {
+            spans.extend(parts.iter().map(|m| (m.0, m.1)));
+            let family = starts_hmac(&said[parts[0].2..parts[0].3]) && !behind(op, code, first); // "HmacSHA" + bits: an HMAC
+            for (i, m) in parts.iter().enumerate().filter(|(i, m)| family && *i == 0 || is_name(m)) {
+                if family && i == 0 {
+                    out.push_str(&said[last..m.2 + 4]);
+                    out.push_str(&said[m.3..m.1]);
+                    out.push_str(&" ".repeat(m.3 - m.2 - 4));
+                    last = m.1;
+                    continue;
+                }
+                out.push_str(&said[last..m.2]);
+                out.push_str(&"\x01".repeat(m.3 - m.2));
+                last = m.3;
+            }
+        } else if parts.len() > 1 {
+            let text = format!("{}{whole}{}", &said[first..parts[0].2], &said[parts[0].3..parts[0].1]);
+            let lines = said[first..end].bytes().filter(|b| *b == b'\n').count();
+            out.push_str(&said[last..first]);
+            out.push_str(&text);
+            out.push_str(&"\n".repeat(lines));
+            out.push_str(&" ".repeat(end - first - text.len() - lines));
+            spans.push((first, first + text.len()));
+            last = end;
+        } else {
+            spans.push((first, end));
+        }
+    }
+    out.push_str(&said[last..]);
+    (out, spans)
+}
+
+/// Whether two literals are one: `"a" + "b"`, or side by side where the language joins those.
+fn together(lang: &str, op: &str, code: &str, end: usize, start: usize) -> bool {
+    let between = code[end..start].replace("\\\n", " ");
+    if !between.trim_matches(SPACE).is_empty() {
+        return rx(&format!(r"\s*{op}\s*")).is_whole(&between);
+    }
+    match joined_of(lang, "beside") {
+        None => false,
+        Some("any") => true,
+        Some(beside) => !between.contains('\n') || beside == "bracket" && !around(code, end).is_empty(),
+    }
+}
+
+/// What `\s` and `str.strip` take of an ASCII text (without \x1c-\x1f, which `ascii` leaves out).
+const SPACE: [char; 6] = [' ', '\t', '\n', '\x0b', '\x0c', '\r'];
+
+/// `"aes-" + bits + "-gcm"`: AES, whatever follows. Not `"des-"`, which also begins `des-ede3`, and no hash: `"sha-"`.
+fn is_a_family(name: &str, op: &str, code: &str, start: usize) -> bool {
+    name.ends_with(['-', '_', '/'])
+        && named(name).is_some_and(|f| kind(&f.algorithm) == "cipher" && f.algorithm != "DES")
+        && !behind(op, code, start)
+}
+
+/// Whether something is joined in front of what starts here.
+fn behind(op: &str, code: &str, start: usize) -> bool {
+    rx(&format!(r"{op}=?\s*\Z")).has(before(code, start, 40))
+}
+
+fn starts_hmac(name: &str) -> bool {
+    name.get(..4).is_some_and(|x| x.eq_ignore_ascii_case("hmac"))
+}
+
+/// Whether the literal is joined to something that is no literal.
+fn is_a_part(lang: &str, op: &str, code: &str, mut start: usize, mut end: usize) -> bool {
+    while re!(r"(?:\A|[^\w)\]>\s])\s*\(\s*\Z").has(before(code, start, 20)) && re!(r"\s*\)").begins(&code[end..]).is_some() {
+        start = code[..start].rfind('(').unwrap();
+        end += code[end..].find(')').unwrap() + 1;
+    }
+    let left = before(code, start, 40);
+    let right = &code[end..];
+    rx(&format!(r"{op}=?\s*\Z")).has(left)
+        || rx(&format!(r"\s*{op}")).begins(right).is_some()
+        || !matches!(lang, "PHP" | "Perl") && rx(st(&table()["joined"]["then"])).begins(right).is_some()
+        || joined_of(lang, "beside") == Some("any") && (re!(r"\s*[A-Za-z_]\w*").begins(right).is_some() || re!(r"\b[A-Z_][A-Z0-9_]+\s+\Z").has(left))
+}
+
 /// The end of the bracket that opens at `at` (its own closing bracket, or the limit).
 fn call_end(code: &str, at: usize) -> usize {
     let (b, end, mut depth) = (code.as_bytes(), code.len().min(at + 1500), 0i32);
@@ -739,7 +849,7 @@ fn bound_elsewhere(name: &str, code: &str, said: &str) -> bool {
     Rx::new(&format!(r"\b{name}[ \t]*(?:(?::[ \t]*[\w.<>&' ]+)?(?::=|=(?![=>]))|:(?![=:]))[ \t]*")).all(code).iter().any(|m| {
         let rest = &said[m[0].unwrap().1..];
         re!("[\"'`]([^\"'`\\n]*)[\"'`]").begins(rest).is_none_or(|v| named(g(rest, &v, 1)).is_none())
-    })
+    }) || Rx::new(&format!(r"\b{name}[ \t]*(?:\+|\.)=")).has(code) // alg = "sha"; alg += bits
 }
 
 /// The arguments themselves: what stands in the brackets of a nested call is blanked.
@@ -757,13 +867,72 @@ fn flat(raw: &str, code: &str) -> String {
     }).collect()
 }
 
+/// (keyword or "", start, end) of each argument between two places: inside the brackets, or up to where the statement of a
+/// call without brackets ends.
+fn arguments(code: &str, start: usize, end: usize) -> Vec<(&str, usize, usize)> {
+    let (b, mut out, mut depth, mut a) = (code.as_bytes(), vec![], 0, start);
+    for i in start..=end.max(start) {
+        let c = if i < end { b[i] } else { 0 };
+        match c {
+            b'(' | b'[' | b'{' => depth += 1,
+            b')' | b']' | b'}' if depth > 0 => depth -= 1,
+            _ if i >= end || depth == 0 && matches!(c, b',' | b')' | b']' | b'}' | b';') => {
+                let text = &code[a..i];
+                if !text.trim_matches(SPACE).is_empty() {
+                    match re!(r"\s*:?(\w+)\s*(?:=>|=(?![=~])|(?<!\?):(?!:))\s*").begins(text) {
+                        Some(k) => out.push((g(text, &k, 1), a + k[0].unwrap().1, i)),
+                        None => out.push(("", a, i)),
+                    }
+                }
+                a = i + 1;
+                if c != b',' {
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `_chosen`: which arguments of this call choose the algorithm. "" for none; None where the table does not say.
+fn chosen(lang: &str, symbol: &str) -> Option<&'static str> {
+    static ALL: OnceLock<HashMap<&'static str, Vec<(Rx, &'static str)>>> = OnceLock::new();
+    let all = ALL.get_or_init(|| {
+        table()["chosen"].as_object().unwrap().iter().filter_map(|(lang, of)| {
+            Some((lang.as_str(), of.as_object()?.iter().map(|(k, by)| (Rx::new(&k.replace('.', r"\.").replace("(|", "(?:|")), st(by))).collect()))
+        }).collect()
+    });
+    all[lang].iter().find(|(r, _)| r.is_whole(symbol)).map(|(_, by)| *by)
+}
+
+/// (the arguments that choose the algorithm, the others) of the call whose arguments stand between two places.
+fn choosing(lang: &str, symbol: &str, code: &str, start: usize, end: usize) -> (Vec<Span>, Vec<Span>) {
+    let given = arguments(code, start, end);
+    let unsure = joined_of(lang, "spread").and_then(|s| {
+        let r = rx(&format!(r"\s*{s}"));
+        given.iter().position(|x| r.begins(&code[x.1..x.2]).is_some())
+    }).unwrap_or(given.len());
+    let mut by: Vec<usize> = vec![];
+    for one in chosen(lang, symbol).unwrap_or("").split(',') {
+        let (place, word) = one.split_once('|').unwrap_or((one, ""));
+        let n = if place == "-1" { given.len().checked_sub(1) } else { place.parse().ok() };
+        match n.filter(|n| *n < unsure && given[*n].0.is_empty()) {
+            Some(n) => by.push(n),
+            None => by.extend(given.iter().position(|x| !word.is_empty() && x.0 == word)),
+        }
+    }
+    let others = given.iter().enumerate().filter(|(n, _)| !by.contains(n) && *n < unsure).map(|(_, x)| (x.1, x.2)).collect();
+    (by.into_iter().map(|n| (given[n].1, given[n].2)).collect(), others)
+}
+
 fn fits(algorithm: &str, wanted: &str) -> bool {
     let k = kind(algorithm);
     wanted.is_empty() || k == wanted || matches!((k, wanted), ("kdf", "password") | ("password", "kdf"))
 }
 
 /// (the algorithm the arguments name, the identifiers that may hold it).
-fn from_arguments(raw: &str, spec: &Spec, constants: &BTreeMap<String, String>, wanted: &str) -> (Option<Found>, Vec<String>) {
+fn from_arguments(raw: &str, spec: &Spec, constants: &BTreeMap<String, String>, wanted: &str, op: Option<&str>) -> (Option<Found>, Vec<String>) {
     if p("public_key").has(raw) {
         return (None, vec![]); // a public-key name: the other rules' work
     }
@@ -781,8 +950,12 @@ fn from_arguments(raw: &str, spec: &Spec, constants: &BTreeMap<String, String>, 
         }
     }
     said.sort_by_key(|x| x.0);
-    let bare = p("word").strip(raw, " ");
-    let names: Vec<String> = re!(r"[A-Za-z_]\w*").all(&bare).iter().map(|m| g(&bare, m, 0).to_string()).collect();
+    // A name that is joined to something else holds a part of a name.
+    let bare = re!("[\"'`][^\"'`\\n]*[\"'`]").strip(raw, "\"\"");
+    let names: Vec<String> = re!(r"[A-Za-z_]\w*").all(&bare).iter().filter(|m| {
+        let (a, b) = m[0].unwrap();
+        op.is_none_or(|op| !rx(&format!(r"{op}\s*[$&]*\Z")).has(&bare[..a]) && rx(&format!(r"\s*{op}")).begins(&bare[b..]).is_none())
+    }).map(|m| g(&bare, m, 0).to_string()).collect();
     if said.is_empty() {
         said = names.iter().filter_map(|n| constants.get(n)).map(|v| (0, Found { named: Some(v.clone()), ..named(v).unwrap() })).collect();
     }
@@ -1228,10 +1401,9 @@ impl Held<'_> {
         if row.f.digest.is_some() || !matches!(kind(&row.f.algorithm), "mac" | "kdf") || row.how != "call" {
             return None;
         }
-        let bracket = row.at + self.code[row.at..row.stop].find('(')?;
         let mut found = BTreeSet::new();
-        for (_, a, b) in self.arguments(bracket, row.stop) {
-            let (a, b) = self.trim((a, b));
+        for span in &row.by {
+            let (a, b) = self.trim(*span);
             let text = &self.code[a..b];
             if re!(r"[$&]*(?:(?:this|self)\.)?[A-Za-z_][\w$]*").is_whole(text) {
                 found.extend(self.hash(text.trim_start_matches('&'), a, hits).map(Some));
@@ -1243,7 +1415,7 @@ impl Held<'_> {
     fn hash(&self, name: &str, at: usize, hits: &[Row]) -> Option<String> {
         only(self.values(name, at).unwrap_or_default().into_iter().map(|span| {
             let (a, b) = self.trim(span);
-            let text = &self.said[a..b];
+            let text = self.said[a..b].trim_matches(SPACE);
             let value = match p("value").fits(text) {
                 Some(m) => named(g(text, &m, 1)).map(|f| f.digest.unwrap_or(f.algorithm)),
                 None => hits.iter().find(|h| {
@@ -1269,6 +1441,9 @@ struct Row {
     role_basis: String,
     /// The file defines the called name itself.
     own: bool,
+    /// The arguments that choose the algorithm, and the others.
+    by: Vec<Span>,
+    others: Vec<Span>,
     /// A row that waits for a constant of another file: the names that may hold it, the kind it
     /// must be, and its general name ("" = no row where none is found).
     waits: Option<(Vec<String>, &'static str, &'static str)>,
@@ -1488,7 +1663,9 @@ fn defined_here(spec: &Spec, name: &str, from: &HashMap<String, String>, declare
 }
 
 /// The names of the table in a using position.
-fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMap<String, String>) -> Vec<Row> {
+/// `data` collects the arguments that choose nothing.
+fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMap<String, String>, mut data: Option<&mut Vec<Span>>) -> Vec<Row> {
+    let op = joined_of(spec.lang, "op");
     let (from, mut code) = imports(spec.imports, code, said);
     let narrow = matches!(spec.imports, "python" | "go" | "rust");
     if narrow && from.is_empty() {
@@ -1623,6 +1800,14 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         let raw = &said[end..after];
         let flat = if spec.is("line_args") { raw.to_string() } else { flat(raw, &code[end..after]) };
         let mut row = Row { at: start, stop: after, symbol, how: if called { "call" } else { "selected" }, ..Default::default() };
+        if called {
+            let (a, b) = call.map_or((end, after), |n| (end + n, after - 1));
+            (row.by, row.others) = choosing(spec.lang, &row.symbol, code, a, b);
+        }
+        let choice = format!("({})", row.by.iter().map(|(a, b)| &flat[a - end..b - end]).collect::<Vec<_>>().join(","));
+        if let Some(data) = data.as_mut().filter(|_| chosen(spec.lang, &row.symbol).is_some()) {
+            data.extend(&row.others);
+        }
         if by_argument == "@generic" {
             match named(&generic).filter(|f| kind(&f.algorithm) == "cipher") {
                 Some(f) => row.take(f),
@@ -1632,10 +1817,10 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
             row.f.algorithm = flags["empty"].clone(); // what the library takes where nothing is said
         } else if !by_argument.is_empty() {
             let wanted = &by_argument[1..];
-            match from_arguments(&flat, spec, constants, wanted) {
+            match from_arguments(&choice, spec, constants, wanted, op) {
                 (Some(f), _) => row.take(f),
                 (None, names) => {
-                    if p("public_key").has(&flat) {
+                    if p("public_key").has(&choice) {
                         continue;
                     }
                     let general = table()["names"]["general"].get(wanted).map_or("", st);
@@ -1648,7 +1833,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         }
         let k = kind(&row.f.algorithm);
         if matches!(k, "mac" | "kdf") && row.f.digest.is_none() {
-            let got = from_arguments(&flat, spec, constants, "hash").0;
+            let got = from_arguments(&choice, spec, constants, "hash", op).0;
             let d = if generic.is_empty() { None } else { named(&generic) };
             row.f.digest = [d, got].into_iter().flatten().find(|f| kind(&f.algorithm) == "hash").map(|f| f.algorithm);
         }
@@ -1780,7 +1965,7 @@ fn absorb(mut hits: Vec<Row>) -> Vec<Row> {
         if kind(&h.f.algorithm) != "hash" || h.waits.is_some() || computed(h) {
             continue;
         }
-        if let Some(&i) = holders.get(&n) {
+        if let Some(&i) = holders.get(&n).filter(|i| !hits[**i].others.iter().any(|(a, b)| *a <= h.at && h.at < *b)) {
             if hits[i].f.digest.is_none() {
                 hits[i].f.digest = Some(hits[n].f.algorithm.clone());
             }
@@ -1911,8 +2096,9 @@ fn file(path: &str, lang: &'static str, raw: &str) -> (Vec<Row>, BTreeMap<String
         }
         let whole = if lang == "JS" { crate::declared::whole_templates(text.clone(), true) } else { text.clone() };
         let (code, s, strings) = lexed(&whole, spec);
-        given = constants(&code, &s, &strings);
-        rows = if hinted { source(spec, &suffix(path), &code, &s, &given) } else { vec![] };
+        let (pieced, pieces) = joined(lang, &code, &s, &strings);
+        given = constants(&code, &pieced, &pieces);
+        rows = if hinted { source(spec, &suffix(path), &code, &pieced, &given, None) } else { vec![] };
         rows.extend(sql(&s, Some(&strings)));
         rows.extend(ssh_names(&s, &code));
         said = s;
@@ -1930,6 +2116,27 @@ fn file(path: &str, lang: &'static str, raw: &str) -> (Vec<Row>, BTreeMap<String
         }
     }
     (rows, given)
+}
+
+/// `data_strings`: the strings of a program that are the key, the message, the salt or the data of a call of the table's
+/// `chosen`: by themselves, in a list, or in a call that only turns a text into bytes.
+pub fn data_strings(path: &str, raw: &str) -> Vec<(usize, usize)> {
+    let Some(spec) = language(path).and_then(|lang| specs().get(lang)) else { return vec![] };
+    let text = ascii(raw);
+    if spec.rx("skip").is_some_and(|r| r.has(path)) || !spec.rx("hint").unwrap().has(&text) {
+        return vec![];
+    }
+    let (code, said, strings) = lexed(&if spec.lang == "JS" { crate::declared::whole_templates(text, true) } else { text }, spec);
+    let mut data = vec![];
+    source(spec, &suffix(path), &code, &said, &BTreeMap::new(), Some(&mut data));
+    let wraps = rx(st(&table()["chosen"]["wraps"]));
+    let turned = |at: usize| {
+        let name = callee(&code, at);
+        name.is_empty() || wraps.is_whole(&name)
+    };
+    data.into_iter().flat_map(|(a, b)| {
+        strings.iter().filter(move |(s, e)| a <= *s && *e <= b).filter(|(s, _)| around(&code, *s).into_iter().all(|at| at < a || code.as_bytes()[at] != b'(' || turned(at))).copied().collect::<Vec<_>>()
+    }).collect()
 }
 
 /// One place of one algorithm. What two names on the line say differently (`aes128-ctr, aes256-ctr`)

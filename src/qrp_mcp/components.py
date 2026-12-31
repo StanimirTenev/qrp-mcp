@@ -194,6 +194,10 @@ def scan(line: str) -> list[tuple[str, int, str]]:
 # strings too.
 _NAME_STRING = re.compile(r"(?<![A-Za-z0-9_])[\"']([A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*)[\"']")
 _OBJECT_WORDS = {"ENCRYPTION", "WITH", "AGREEMENT"}
+# Windows writes the X.509 names without the joining words: `SignatureAlgorithm.FriendlyName` of .NET and the certificate
+# dialog show the names of CryptFindOIDInfo (Win32, wincrypt.h): "sha256RSA". The SHA-1, MD5 and DSA ones name two
+# families and need no shape, the ECDSA ones and "RSASSA-PSS" are read by the rules of those names.
+_FRIENDLY = re.compile(r"sha(?:256|384|512)RSA")
 _PUBLIC_KEY = {"RSA", "DSA", "DH", "EC", "ECDSA", "ECDH", "X25519", "X448", "Ed25519", "Ed448",
                "EdDSA"}
 _SUITE_PARTS = ("AES", "CBC", "GCM", "CCM", "CAMELLIA", "ARIA", "CHACHA", "POLY1305", "SEED",
@@ -208,7 +212,8 @@ def _names(line: str) -> list[tuple[str, int, str]]:
         if len(parts) < 2:
             continue
         found = families(parts)
-        shaped = bool(_OBJECT_WORDS & set(parts)) or name.startswith("id-") or "PUBLIC" in parts
+        shaped = bool(_OBJECT_WORDS & set(parts)) or name.startswith("id-") or "PUBLIC" in parts \
+            or _FRIENDLY.fullmatch(name) is not None
         public_key = _PUBLIC_KEY & {f for f, _ in found}
         if not found or not shaped and (len(found) == 1 or not public_key):
             continue

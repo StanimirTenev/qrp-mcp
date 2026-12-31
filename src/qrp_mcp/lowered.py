@@ -1,5 +1,9 @@
-"""Three places where a row said `use` and the line shows that this algorithm does nothing there (W26). `scan` asks after
+"""Four places where a row said `use` and the line shows that this algorithm does nothing there (W26, W28). `scan` asks after
 `proven`, and once more for the hash and cipher section. It only lowers; every row stays where it was.
+
+* A name in the key, the message, the salt or the data of a call whose algorithm another argument chooses, or its type:
+  `hmac.digest(b"abc", b"md5", "sha384")`. The table `chosen` of data/symuse.json says which argument that is. The row is
+  text where every word of the family on the line stands in such a string.
 
 * Triple DES beside DES: `DES_ede3_cbc_encrypt(..., (DES_cblock *)iv, DES_ENCRYPT)` (openssl/des.h). The types and the
   flags of that header are named after DES, and the operation is 3DES. The DES row is a mention where every word of DES on
@@ -15,9 +19,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from itertools import accumulate
 from typing import Any
 
-from . import pathname
+from . import pathname, symuse
 from .declared import _LONGEST_LINE
 from .notuse import _CONTROL, _ERRORS, _ITERATES, _LABEL_CODE, _SCRIPT, _WORD, _assigns, _hits, _Places, _split, _words_of
 from .proven import REASON
@@ -40,6 +45,7 @@ _LOOP = frozenset("for foreach let const var val auto final in of as each range 
 _ADDS = frozenset("append push add extend".split())
 _ARGUMENTS = (".arguments", ".args")          # ProcessStartInfo.Arguments, Process.arguments of Foundation, Cmd.Args of Go
 _SAYS = frozenset("throw raise print puts echo die panic warn fail assert if elif elsif unless while case when".split())     # statements without brackets
+_AS_ARGUMENT = frozenset(("argument_of_an_operation", "argument", "option", "key_of_an_operation", "not_settled"))   # said of a name handed to a call
 _DEEP = 4
 _AT_MOST = 200
 _BLANK = " \t\r\n"
@@ -274,15 +280,35 @@ def _of_command(p: _Places, start: int, end: int, family: str) -> tuple[str, str
     return ("not_established", REASON) if "unknown" in said else ("mention", "text")
 
 
+def _is_data(text: str, low: str, data: list[tuple[int, int]], start: int, end: int, family: str) -> bool:
+    """Whether every word of the family on the line stands in a string that is a key, a message or data."""
+    hits = [h for h in _hits(text, low, start, end, family) if h >= 0]
+    return bool(hits) and all(any(a <= h < b for a, b in data) for h in hits)
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lines_of: Callable[[str], list[str] | None]) -> None:
     files: dict[str, _Places] = {}
+    data: dict[str, tuple[str, str, list[int], list[tuple[int, int]]]] = {}
     changed = False
-    for items in evidence.values():
+    for category, items in evidence.items():
         threes: dict[str, set[int]] = {}
         for row in items:
             if isinstance(row, dict) and row.get("algorithm") == "3DES" and row.get("use") == "use" and isinstance(row.get("line"), int):
                 threes.setdefault(row["path"], set()).add(row["line"])
         for row in items:
+            if category == "source_code" and isinstance(row, dict) and row.get("use_reason") in _AS_ARGUMENT and row.get("use") != "mention" \
+                    and "; read through " not in str(row.get("description") or "") and isinstance(row.get("line"), int):
+                path, line = row["path"], row["line"] - 1
+                if path not in data:
+                    lines = lines_of(path) or []
+                    text = symuse._ascii("\n".join(lines))
+                    data[path] = (text, text.lower(), [0, *accumulate(len(x) + 1 for x in lines)], symuse.data_strings(path, text))
+                text, low, starts, spans = data[path]
+                if spans and 0 <= line < len(starts) - 1 and _is_data(text, low, spans, starts[line], starts[line + 1] - 1, str(row.get("algorithm") or "")):
+                    row["use"], row["use_reason"] = "mention", "text"
+                    row.pop("use_shown_by", None)
+                    changed = True
+                    continue
             if not isinstance(row, dict) or row.get("use") != "use" or not isinstance(row.get("line"), int) or "path" not in row:
                 continue
             path, line, family = row["path"], row["line"] - 1, str(row.get("algorithm") or "")

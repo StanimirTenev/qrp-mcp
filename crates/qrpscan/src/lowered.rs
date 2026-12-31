@@ -1,4 +1,5 @@
-//! `lowered.py`: three places where a row said `use` and the line shows that this algorithm does nothing there (W26): DES
+//! `lowered.py`: four places where a row said `use` and the line shows that this algorithm does nothing there (W26, W28): a
+//! name in the key, the message or the data of a call whose algorithm another argument chooses, DES
 //! beside triple DES, an empty structure or a context of libsecp256k1, a command line in a text that nothing runs. It only
 //! lowers. A port function by function; the reasons are written there.
 
@@ -28,6 +29,8 @@ const LOOP: &[&str] = &["as", "auto", "const", "each", "final", "for", "foreach"
 const ADDS: &[&str] = &["add", "append", "extend", "push"];
 /// Statements without brackets that say or ask something.
 const SAYS: &[&str] = &["assert", "case", "die", "echo", "elif", "elsif", "fail", "if", "panic", "print", "puts", "raise", "throw", "unless", "warn", "when", "while"];
+/// What a row says of a name that is handed to a call.
+const AS_ARGUMENT: &[&str] = &["argument", "argument_of_an_operation", "key_of_an_operation", "not_settled", "option"];
 const DEEP: usize = 4;
 const AT_MOST: usize = 200;
 const BLANK: [char; 4] = [' ', '\t', '\r', '\n'];
@@ -339,6 +342,18 @@ fn text_of<'a>(row: &'a Value, key: &str) -> &'a str {
     row[key].as_str().unwrap_or("")
 }
 
+/// Whether the row says of a name that it is handed to a call.
+fn handed_on(category: &str, row: &Value) -> bool {
+    category == "source_code" && is_in(AS_ARGUMENT, text_of(row, "use_reason")) && row["use"] != "mention" && row["line"].is_i64()
+        && !text_of(row, "description").contains("; read through ")
+}
+
+/// Whether every word of the family on the line stands in a string that is a key, a message or data.
+fn is_data(text: &str, low: &str, data: &[(usize, usize)], start: usize, end: usize, family: &str) -> bool {
+    let found: Vec<usize> = hits(text, low, start, end, family).into_iter().filter_map(|h| usize::try_from(h).ok()).collect();
+    !found.is_empty() && found.iter().all(|h| data.iter().any(|(a, b)| a <= h && h < b))
+}
+
 pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path) {
     let mut threes: HashMap<(&str, &str), HashSet<i64>> = HashMap::new();
     let in_use = |row: &Value| row["use"] == "use" && row["line"].is_i64() && row["path"].is_string();
@@ -349,11 +364,11 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
     }
     let mut by_file: HashMap<String, Vec<(&str, usize)>> = HashMap::new();
     for (category, items) in evidence.iter() {
-        for (i, row) in items.as_array().into_iter().flatten().enumerate().filter(|(_, r)| in_use(r)) {
+        for (i, row) in items.as_array().into_iter().flatten().enumerate().filter(|(_, r)| in_use(r) || handed_on(category, r)) {
             let (path, family) = (text_of(row, "path"), text_of(row, "algorithm"));
             let ext = crate::preproc::suffix_lower(path);
             let asked = row["use_reason"] == "command" || matches!(family, "ECDSA" | "Schnorr") || family == "DES" && threes.contains_key(&(category.as_str(), path));
-            if asked && label_code(&ext) && ext != ".json" && !is_in(SCRIPT, &ext) {
+            if handed_on(category, row) || asked && label_code(&ext) && ext != ".json" && !is_in(SCRIPT, &ext) {
                 by_file.entry(path.to_string()).or_default().push((category, i));
             }
         }
@@ -367,9 +382,32 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
         let ext = crate::preproc::suffix_lower(path);
         let tree = crate::bodies::Tree::new(&[], Path::new(""), verb);
         let mut file: Option<Places> = None;
+        // The text, in small letters, where each line begins, and the strings that are data.
+        let mut data: Option<(String, String, Vec<usize>, Vec<(usize, usize)>)> = None;
         for (category, i) in &by_file[path] {
             let row = &evidence[*category][*i];
             let (line, family, command) = (row["line"].as_i64().unwrap() - 1, text_of(row, "algorithm"), row["use_reason"] == "command");
+            if handed_on(category, row) {
+                let (text, low, starts, spans) = data.get_or_insert_with(|| {
+                    let text = crate::symuse::ascii(&lines.join("\n"));
+                    let mut starts = vec![0];
+                    starts.extend(lines.iter().scan(0, |at, x| {
+                        *at += x.chars().count() + 1;
+                        Some(*at)
+                    }));
+                    let spans = crate::symuse::data_strings(path, &text);
+                    (text.clone(), text.to_ascii_lowercase(), starts, spans)
+                });
+                let n = usize::try_from(line).unwrap_or(usize::MAX);
+                if !spans.is_empty() && n < starts.len() - 1 && is_data(text, low, spans, starts[n], starts[n + 1] - 1, family) {
+                    out.push((category.to_string(), *i, "mention", "text"));
+                    continue;
+                }
+            }
+            let asked = command || matches!(family, "ECDSA" | "Schnorr") || family == "DES" && threes.contains_key(&(*category, path.as_str()));
+            if row["use"] != "use" || !asked || !label_code(&ext) || ext == ".json" || is_in(SCRIPT, &ext) {
+                continue;
+            }
             let Some(there) = usize::try_from(line).ok().and_then(|n| lines.get(n)) else { continue };
             if there.chars().count() > LONGEST_LINE || !command && family != "DES" && !there.contains("secp256k1_") {
                 continue;

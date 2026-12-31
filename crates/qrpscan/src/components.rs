@@ -247,7 +247,8 @@ fn names(line: &str) -> Vec<(&'static str, usize, String)> {
         let found = families(&parts);
         let shaped = parts.iter().any(|p| ["ENCRYPTION", "WITH", "AGREEMENT"].contains(&p.as_str()))
             || name.starts_with("id-")
-            || parts.iter().any(|p| p == "PUBLIC");
+            || parts.iter().any(|p| p == "PUBLIC")
+            || ["sha256RSA", "sha384RSA", "sha512RSA"].contains(&name); // the friendly names of Windows and .NET
         let public_key = found.iter().any(|(f, _)| PUBLIC_KEY.contains(f));
         if found.is_empty() || (!shaped && (found.len() == 1 || !public_key)) {
             continue;

@@ -27,6 +27,7 @@ from . import detectors, pathname, standards
 from .declared import whole_templates
 
 Row = dict[str, Any]
+Span = tuple[int, int]
 
 
 @cache
@@ -167,6 +168,84 @@ def _lexed(text: str, spec: dict[str, Any]) -> tuple[str, str, list[tuple[int, i
     code.append(text[last:])
     said.append(text[last:])
     return "".join(code), "".join(said), strings
+
+
+def _joined(lang: str, code: str, said: str, strings: list[tuple[int, int]]) -> tuple[str, list[tuple[int, int]]]:
+    """`said` and the strings, with the literals that stand together (`"sha" "384"`, `"sha" + "384"`) as the one name they
+    are, in the same length. A literal that is only a part of a name (`"sha" + bits`) says no name: its inside is blanked."""
+    t = table()["joined"]
+    spec, literal, out, spans, last = t[lang], _rx(t["literal"]), [], [], 0
+    if "op" not in spec:
+        return said, strings
+    n = 0
+    while n < len(strings):
+        first, end = strings[n]
+        parts = [literal.fullmatch(said, first, end)]
+        while parts[-1] and n + len(parts) < len(strings):
+            a, b = strings[n + len(parts)]
+            more = literal.fullmatch(said, a, b)
+            if not more or not _together(spec, code, end, a):
+                break
+            parts.append(more)
+            end = b
+        n += len(parts)
+        if not parts[0]:
+            spans.append((first, end))
+            continue
+        whole = "".join(m[3] for m in parts)
+        if not any(named(x) for x in (whole, *(m[3] for m in parts))):
+            spans += [m.span() for m in parts]
+        elif not named(whole) or _is_a_part(lang, spec, code, first, end) and not _is_a_family(whole, spec, code, first):
+            spans += [m.span() for m in parts]
+            family = parts[0][3][:4].lower() == "hmac" and not _behind(spec, code, first)       # "HmacSHA" + bits: an HMAC
+            for m in parts:
+                if family and m is parts[0]:
+                    out += [said[last:m.start(3) + 4], m[2], " " * (len(m[3]) - 4)]
+                    last = m.end()
+                elif named(m[3]):
+                    out += [said[last:m.start(3)], "\x01" * len(m[3])]
+                    last = m.end(3)
+        elif len(parts) > 1:
+            text = said[first:parts[0].end(3)] + whole[len(parts[0][3]):] + parts[0][2]
+            lines = said.count("\n", first, end)
+            out += [said[last:first], text, "\n" * lines, " " * (end - first - len(text) - lines)]
+            spans.append((first, first + len(text)))
+            last = end
+        else:
+            spans.append((first, end))
+    return "".join(out) + said[last:], spans
+
+
+def _together(spec: dict[str, str], code: str, end: int, start: int) -> bool:
+    """Whether two literals are one: `"a" + "b"`, or side by side where the language joins those."""
+    between = code[end:start].replace("\\\n", " ")
+    if between.strip():
+        return _rx(rf"\s*{spec['op']}\s*").fullmatch(between) is not None
+    beside = spec.get("beside")
+    return beside == "any" or beside is not None and ("\n" not in between or beside == "bracket" and bool(_around(code, end)))
+
+
+def _is_a_family(name: str, spec: dict[str, str], code: str, start: int) -> bool:
+    """`"aes-" + bits + "-gcm"`: AES, whatever follows. Not `"des-"`, which also begins `des-ede3`, and no hash: `"sha-"`."""
+    said = named(name)
+    return said is not None and name[-1] in "-_/" and kind(said["algorithm"]) == "cipher" and said["algorithm"] != "DES" \
+        and not _behind(spec, code, start)
+
+
+def _behind(spec: dict[str, str], code: str, start: int) -> bool:
+    """Whether something is joined in front of what starts here."""
+    return _rx(rf"{spec['op']}=?\s*\Z").search(code[max(0, start - 40):start]) is not None
+
+
+def _is_a_part(lang: str, spec: dict[str, str], code: str, start: int, end: int) -> bool:
+    """Whether the literal is joined to something that is no literal."""
+    while _rx(r"(?:\A|[^\w)\]>\s])\s*\(\s*\Z").search(code[max(0, start - 20):start]) and _rx(r"\s*\)").match(code, end):
+        start, end = code.rindex("(", 0, start), code.index(")", end) + 1
+    before = code[max(0, start - 40):start]
+    return _rx(rf"{spec['op']}=?\s*\Z").search(before) is not None or _rx(rf"\s*{spec['op']}").match(code, end) is not None \
+        or _rx(table()["joined"]["then"]).match(code, end) is not None and lang not in ("PHP", "Perl") \
+        or spec.get("beside") == "any" and (_rx(r"\s*[A-Za-z_]\w*").match(code, end) is not None
+                                            or _rx(r"\b[A-Z_][A-Z0-9_]+\s+\Z").search(before) is not None)
 
 
 def _call_end(code: str, at: int, limit: int = 1500) -> int:
@@ -406,7 +485,7 @@ def _bound_elsewhere(name: str, code: str, said: str) -> bool:
         value = _rx(r"[\"'`]([^\"'`\n]*)[\"'`]").match(said, m.end())
         if not value or not named(value[1]):
             return True
-    return False
+    return _rx(rf"\b{name}[ \t]*(?:\+|\.)=").search(code) is not None              # alg = "sha"; alg += bits
 
 
 def _flat(raw: str, code: str) -> str:
@@ -421,12 +500,57 @@ def _flat(raw: str, code: str) -> str:
     return "".join(out)
 
 
+def _arguments(code: str, start: int, end: int) -> list[tuple[str, int, int]]:
+    """(keyword or "", start, end) of each argument between two places: inside the brackets, or up to where the
+    statement of a call without brackets ends."""
+    out, depth, a = [], 0, start
+    for i in range(start, end + 1):
+        c = code[i] if i < end else ""
+        if c and c in "([{":
+            depth += 1
+        elif c and c in ")]}" and depth:
+            depth -= 1
+        elif not c or not depth and c in ",)]};":
+            if code[a:i].strip():
+                k = _rx(r"\s*:?(\w+)\s*(?:=>|=(?![=~])|(?<!\?):(?!:))\s*").match(code, a, i)
+                out.append((k[1] if k else "", k.end() if k else a, i))
+            a = i + 1
+            if c != ",":
+                break
+    return out
+
+
+@cache
+def _chosen(lang: str, symbol: str) -> str | None:
+    """Which arguments of this call choose the algorithm: the table's `chosen`. "" for none; None where it does not say."""
+    for key, by in table()["chosen"][lang].items():
+        if _rx(key.replace(".", r"\.").replace("(|", "(?:|")).fullmatch(symbol):
+            return by
+    return None
+
+
+def _choosing(lang: str, symbol: str, code: str, start: int, end: int) -> tuple[list[Span], list[Span]]:
+    """(the arguments that choose the algorithm, the others) of the call whose arguments stand between two places."""
+    given = _arguments(code, start, end)
+    spread = table()["joined"][lang].get("spread")
+    unsure = next((n for n, (_, a, b) in enumerate(given) if spread and _rx(rf"\s*{spread}").match(code, a, b)), len(given))
+    by = []
+    for one in (_chosen(lang, symbol) or "").split(","):
+        place, _, word = one.partition("|")
+        n = len(given) - 1 if place == "-1" else int(place or len(given))
+        if n < unsure and not given[n][0]:
+            by.append(n)
+        else:
+            by += [i for i, g in enumerate(given) if word and g[0] == word][:1]
+    return [given[n][1:] for n in by], [g[1:] for n, g in enumerate(given) if n not in by and n < unsure]
+
+
 def _fits(algorithm: str, wanted: str) -> bool:
     k = kind(algorithm)
     return not wanted or k == wanted or {k, wanted} == {"kdf", "password"}
 
 
-def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], wanted: str
+def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], wanted: str, op: str | None
                     ) -> tuple[dict[str, str] | None, list[str]]:
     """(the algorithm the arguments name, the identifiers that may hold it)."""
     if _p("public_key").search(raw):
@@ -442,7 +566,10 @@ def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], w
             if found:
                 said.append((m.start(), found))
     said.sort(key=lambda x: x[0])
-    names = [m[0] for m in _rx(r"[A-Za-z_]\w*").finditer(_p("word").sub(" ", raw))]
+    # A name that is joined to something else holds a part of a name.
+    bare = _rx(r"[\"'`][^\"'`\n]*[\"'`]").sub('""', raw)
+    names = [m[0] for m in _rx(r"[A-Za-z_]\w*").finditer(bare) if not (op and (
+        _rx(rf"{op}\s*[$&]*\Z").search(bare[:m.start()]) or _rx(rf"\s*{op}").match(bare, m.end())))]
     if not said:
         said = [(0, {**named(constants[n]), "named": constants[n]}) for n in names if n in constants]
     if wanted == "hash":                             # PBKDF2(..., KeyDerivationPrf.HMACSHA256)
@@ -461,9 +588,6 @@ def _from_arguments(raw: str, spec: dict[str, Any], constants: dict[str, str], w
 #
 # The length of a key and the digest of a MAC are often in a name: `k := make([]byte, 32)`,
 # `h = hashlib.sha256`. The patterns are the table's `held`; its `about` is the rule.
-
-Span = tuple[int, int]
-
 
 def _h(name: str) -> re.Pattern[str]:
     return _rx(table()["held"][name])
@@ -768,11 +892,8 @@ class _Held:
         """The digest handed to a MAC or a key derivation by a name."""
         if "digest" in row or kind(row["algorithm"]) not in ("mac", "kdf") or row["how"] != "call":
             return
-        bracket = self.code.find("(", row["at"], row["stop"])
-        if bracket < 0:
-            return
         found = set()
-        for _, a, b in self.arguments(bracket, row["stop"]):
+        for a, b in row.get("by", ()):
             a, b = self.trim(a, b)
             if _rx(r"[$&]*(?:(?:this|self)\.)?[A-Za-z_][\w$]*").fullmatch(self.code, a, b):
                 found.add(self.hash(self.code[a:b].lstrip("&"), a))
@@ -784,7 +905,7 @@ class _Held:
         got = set()
         for a, b in self.values(name, at) or ():
             a, b = self.trim(a, b)
-            text = self.said[a:b]
+            text = self.said[a:b].strip()
             word = _p("value").fullmatch(text)
             f = named(word[1]) if word else None
             value = f and (f.get("digest") or f["algorithm"])
@@ -972,8 +1093,9 @@ def _line_of(text: str, at: int) -> str:
     return text[text.rfind("\n", 0, at) + 1:end if end >= 0 else len(text)]
 
 
-def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, str]) -> list[Row]:
-    """The names of the table in a using position. A row that waits for a constant of another file
+def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, str],
+            data: list[Span] | None = None) -> list[Row]:
+    """The names of the table in a using position. `data` collects the arguments that choose nothing. A row that waits for a constant of another file
     holds `names`; `general` is its name where none is found ("" = no row then)."""
     spec = table()["languages"][lang]
     imports, code = _imports(spec["imports"], code, said)
@@ -987,6 +1109,7 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
     alias = {m[1]: m[2] for m in _rx(r"\btype\s+(\w+)(?:<[^=]*>)?\s*=\s*([^;]+);").finditer(code)
              } if lang == "Rust" else {}
     words = frozenset(table()["places"]["words"].split())
+    op = table()["joined"][lang].get("op")
     only = _rx(spec["only"]) if "only" in spec else None
     # Without a star import a name counts only where its head was imported.
     known = {*imports, *alias} if spec["imports"] in ("python", "go", "rust") and "*" not in imports else None
@@ -1075,6 +1198,11 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
         flat = raw if spec.get("line_args") else _flat(raw, code[end:after])
         row: Row = {"at": start, "stop": after, "symbol": symbol,
                     "how": "call" if called else "selected"}
+        by, others = _choosing(lang, symbol, code, *((call.end(), after - 1) if call else (end, after))) if called else ([], [])
+        row["by"], row["others"] = by, others
+        choice = "(" + ",".join(flat[a - end:b - end] for a, b in by) + ")"
+        if data is not None and _chosen(lang, symbol) is not None:
+            data += others
         if by_argument == "@generic":
             inner = named(generic)
             row.update(inner if inner and kind(inner["algorithm"]) == "cipher"
@@ -1083,11 +1211,11 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             row["algorithm"] = flags["empty"]        # what the library takes where nothing is said
         elif by_argument:
             wanted = by_argument[1:]
-            got, names = _from_arguments(flat, spec, constants, wanted)
+            got, names = _from_arguments(choice, spec, constants, wanted, op)
             if got:
                 row.update(got)
             else:
-                if _p("public_key").search(flat):
+                if _p("public_key").search(choice):
                     continue
                 general = table()["names"]["general"].get(wanted, "")
                 row.update({"names": names, "wanted": wanted, "general": general,
@@ -1096,7 +1224,7 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             row.update(algorithm)
         k = kind(row["algorithm"])
         if k in ("mac", "kdf") and "digest" not in row:
-            got, names = _from_arguments(flat, spec, constants, "hash")
+            got, names = _from_arguments(choice, spec, constants, "hash", op)
             d = named(generic) if generic else None
             for f in (d, got):
                 if f and "digest" not in row and kind(f["algorithm"]) == "hash":
@@ -1204,7 +1332,8 @@ def _absorb(hits: list[Row]) -> list[Row]:
     holders = _holders(hits)
     for n, h in enumerate(hits):
         inside = holders.get(n)
-        if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not _computed(h):
+        if inside and kind(h["algorithm"]) == "hash" and "names" not in h and not _computed(h) \
+                and not any(a <= h["at"] < b for a, b in inside.get("others", ())):     # hmac.new(k, f(md5), sha256)
             inside.setdefault("digest", h["algorithm"])
             continue
         out.append(h)
@@ -1308,8 +1437,9 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
         if lang == "JS":
             text = whole_templates(text, code=True)
         code, said, strings = _lexed(text, spec)
-        constants = _constants(code, said, strings)
-        rows = _source(lang, pathname.suffix(path).lower(), code, said, constants) \
+        whole, pieces = _joined(lang, code, said, strings)
+        constants = _constants(code, whole, pieces)
+        rows = _source(lang, pathname.suffix(path).lower(), code, whole, constants) \
             if hinted else []
         rows += _sql(said, strings) + _ssh_names(said, code)
     line, last = 1, 0
@@ -1320,6 +1450,27 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
         if "role" not in row:
             _role(row, {}, "", "", _line_of(said, row["at"]))
     return rows, constants
+
+
+def data_strings(path: str, raw: str) -> list[Span]:
+    """The strings of a program that are the key, the message, the salt or the data of a call of the table's `chosen`: by
+    themselves, in a list, or in a call that only turns a text into bytes. For the rows of the core, whatever `--symmetric`."""
+    lang = _language(path)
+    if lang not in table()["languages"]:
+        return []
+    spec, text = table()["languages"][lang], _ascii(raw)
+    if "skip" in spec and _rx(spec["skip"]).search(path) or not _rx(spec["hint"]).search(text):
+        return []
+    code, said, strings = _lexed(whole_templates(text, code=True) if lang == "JS" else text, spec)
+    data: list[Span] = []
+    _source(lang, pathname.suffix(path).lower(), code, said, {}, data)
+    wraps, out = _rx(table()["chosen"]["wraps"]), []
+    for a, b in data:
+        for s, e in strings:
+            if a <= s and e <= b and all(at < a or code[at] != "(" or wraps.fullmatch(_callee(code, at) or "str")
+                                         for at in _around(code, s)):
+                out.append((s, e))
+    return out
 
 
 def _one(rows: list[Row]) -> Row:

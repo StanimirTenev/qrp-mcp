@@ -1391,5 +1391,170 @@
   "aeskwp": "kwp",
   "kw": "wrap"
  },
- "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+"
+ "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+",
+ "chosen": {
+  "about": "Which argument of a call chooses the algorithm, from the documentation of each library: a library name as in languages.*.rules -> `2|digestmod` (the third argument, or the keyword), `-1` (the last one), several with a comma, '' (no argument: the type or an object made before says it). The first key that fits decides. The other arguments are the key, the message, the salt, the data: a name in them chooses nothing. `wraps`: the calls that only turn a text into bytes.",
+  "wraps": "(?:bytes?|bytearray|array|str|string|String|from|encode|getBytes|GetBytes|toByteArray|utf8ToBytes|hexToBytes|fromhex|unhexlify|b64decode|hex2bin|base64_decode|pack|Some|Data|Uint8Array|strlen|sizeof)",
+  "Python": {
+   "hashlib.new": "0|name",
+   "hashlib.file_digest": "1",
+   "hashlib.pbkdf2_hmac": "0|hash_name",
+   "hmac.(new|HMAC)": "2|digestmod",
+   "hmac.digest": "2|digest",
+   "cryptography.hazmat.primitives.hmac.HMAC": "1|algorithm",
+   "cryptography.hazmat.primitives.cmac.CMAC": "0|algorithm",
+   "cryptography.hazmat.primitives.kdf.pbkdf2.PBKDF2HMAC": "0|algorithm",
+   "cryptography.hazmat.primitives.kdf.hkdf.(HKDF|HKDFExpand)": "0|algorithm",
+   "(Crypto|Cryptodome).Hash.HMAC.new": "2|digestmod",
+   "(Crypto|Cryptodome).Hash.CMAC.new": "2|ciphermod",
+   "(Crypto|Cryptodome).Protocol.KDF.PBKDF2": "4|prf,5|hmac_hash_module",
+   "(Crypto|Cryptodome).Protocol.KDF.HKDF": "3|hashmod",
+   "passlib.context.CryptContext": "0|schemes"
+  },
+  "Go": {
+   "crypto/hmac.New": "0",
+   "golang.org/x/crypto/pbkdf2.Key": "4",
+   "crypto/pbkdf2.Key": "0",
+   "(golang.org/x/crypto|crypto)/hkdf.(New|Key|Extract|Expand)": "0"
+  },
+  "Java": {
+   "java.security.MessageDigest.getInstance": "0",
+   "javax.crypto.(Mac|Cipher|SecretKeyFactory|KeyGenerator|KDF).getInstance": "0",
+   "javax.crypto.spec.SecretKeySpec": "-1",
+   "org.apache.commons.codec.digest.DigestUtils(.getDigest)?": "0",
+   "org.apache.commons.codec.digest.HmacUtils(.getInitializedMac)?": "0",
+   "org.bouncycastle.crypto.macs.(HMac|CMac|GMac)": "0",
+   "org.bouncycastle.crypto.generators.(HKDFBytesGenerator|PKCS5S2ParametersGenerator)": "0",
+   "org.springframework.security.crypto.password.Pbkdf2PasswordEncoder": "3",
+   "org.springframework.security.crypto.password.MessageDigestPasswordEncoder": "0"
+  },
+  "JS": {
+   "crypto.(createHash|hash|createHmac|createCipheriv|createDecipheriv|createCipher|createDecipher|generateKey|generateKeySync|hkdf|hkdfSync)": "0",
+   "crypto.(pbkdf2|pbkdf2Sync)": "4",
+   "crypto.subtle.(digest|encrypt|decrypt|sign|verify|generateKey)": "0",
+   "crypto.subtle.importKey": "2",
+   "crypto.subtle.(deriveKey|deriveBits)": "0,2",
+   "crypto.subtle.(wrapKey|unwrapKey)": "3,4",
+   "(sha.js|create-hash|create-hmac)": "0",
+   "crypto-js.(PBKDF2|EvpKDF)": "2",
+   "@noble/hashes/[\\w-]+(.js)?.(pbkdf2|pbkdf2Async|hkdf|extract|expand|hmac|hmac.create)": "0"
+  },
+  "C#": {
+   "System.Security.Cryptography.IncrementalHash.(CreateHash|CreateHMAC)": "0|hashAlgorithm",
+   "System.Security.Cryptography.CryptographicOperations.(HashData|HmacData)": "0|hashAlgorithm",
+   "System.Security.Cryptography.HashAlgorithm.Create": "0|hashName",
+   "System.Security.Cryptography.SymmetricAlgorithm.Create": "0|algName",
+   "System.Security.Cryptography.KeyedHashAlgorithm.Create": "0|algName",
+   "System.Security.Cryptography.HMAC.Create": "0|algorithmName",
+   "System.Security.Cryptography.CryptoConfig.CreateFromName": "0|name",
+   "System.Security.Cryptography.HMAC\\w+(.\\w+)?": "",
+   "System.Security.Cryptography.Rfc2898DeriveBytes": "3|hashAlgorithm",
+   "System.Security.Cryptography.Rfc2898DeriveBytes.Pbkdf2": "3|hashAlgorithm,4",
+   "System.Security.Cryptography.HKDF.(DeriveKey|Extract|Expand)": "0|hashAlgorithmName",
+   "Org.BouncyCastle.Crypto.Macs.(HMac|CMac)": "0",
+   "Org.BouncyCastle.Security.DigestUtilities.(GetDigest|CalculateDigest)": "0",
+   "Org.BouncyCastle.Security.CipherUtilities.GetCipher": "0",
+   "Org.BouncyCastle.Security.MacUtilities.GetMac": "0",
+   "Org.BouncyCastle.Crypto.Generators.(Pkcs5S2ParametersGenerator|HkdfBytesGenerator)": "0",
+   "Microsoft.AspNetCore.Cryptography.KeyDerivation.KeyDerivation.Pbkdf2": "2|prf"
+  },
+  "Rust": {
+   "(hmac|cmac|pbkdf2|hkdf).[\\w.]+": "",
+   "openssl.pkcs5.pbkdf2_hmac": "3"
+  },
+  "C": {
+   "EVP_get_(digestbyname|cipherbyname)": "0",
+   "(EVP_MD_fetch|EVP_CIPHER_fetch|EVP_MAC_fetch|EVP_KDF_fetch|EVP_Q_digest)": "1",
+   "EVP_Q_mac": "1,3",
+   "PKCS5_PBKDF2_HMAC": "5",
+   "HMAC": "0",
+   "(HMAC_Init|HMAC_Init_ex|CMAC_Init)": "3",
+   "mbedtls_(gcm|ccm)_setkey": "1",
+   "mbedtls_(md|cipher)_info_from_string": "0",
+   "(mbedtls_md_hmac|mbedtls_cipher_cmac|mbedtls_pkcs5_pbkdf2_hmac_ext|mbedtls_hkdf(_extract|_expand)?)": "0",
+   "CCHmac": "0",
+   "(CCHmacInit|CCCrypt)": "1",
+   "CCKeyDerivationPBKDF": "5",
+   "(wc_HashInit|wc_HmacSetKey)": "1",
+   "wc_Hash": "0",
+   "wc_InitCmac(_ex)?": "3",
+   "(wc_PBKDF2(_ex)?|wc_PBKDF1|wc_PKCS12_PBKDF(_ex)?)": "7",
+   "wc_PBKDF1_ex": "9",
+   "wc_(HKDF|HKDF_Extract|HKDF_Expand)(_ex)?": "0",
+   "QCryptographicHash::hash": "1",
+   "QMessageAuthenticationCode::hash": "2"
+  },
+  "Ruby": {
+   "Digest.(hexdigest|digest)": "0",
+   "OpenSSL::Digest.(new|digest|hexdigest|base64digest)": "0",
+   "OpenSSL::Digest::Digest.new": "0",
+   "OpenSSL::HMAC.new": "1",
+   "OpenSSL::HMAC.(digest|hexdigest|base64digest)": "0",
+   "OpenSSL::Cipher(::Cipher)?.new": "0",
+   "OpenSSL::PKCS5.pbkdf2_hmac": "4",
+   "OpenSSL::KDF.(pbkdf2_hmac|hkdf)": "|hash"
+  },
+  "PHP": {
+   "(hash|hash_init|hash_file|hash_hmac|hash_hmac_file|hash_pbkdf2|hash_hkdf|mhash)": "0|algo",
+   "openssl_digest": "1|digest_algo",
+   "openssl_pbkdf2": "4|digest_algo",
+   "(openssl_encrypt|openssl_decrypt)": "1|cipher_algo",
+   "(openssl_cipher_iv_length|openssl_cipher_key_length)": "0|cipher_algo",
+   "(mcrypt_encrypt|mcrypt_decrypt|mcrypt_module_open)": "0",
+   "password_hash": "1|algo",
+   "crypt": "1|salt",
+   "(phpseclib|phpseclib3).Crypt.Hash": "0"
+  },
+  "Perl": {
+   "Digest.(SHA|SHA.PurePerl|BLAKE2)(|.new)": "0",
+   "Digest.new": "0",
+   "Digest.HMAC(|.new)": "1",
+   "Digest.HMAC.(hmac|hmac_hex)": "2",
+   "Digest.file.(digest_file|digest_file_hex|digest_file_base64)": "1"
+  },
+  "Swift": {}
+ },
+ "joined": {
+  "about": "Literals that stand together are one name: `op` puts them together, `beside` is where two may stand side by side without it ('any' = also on the next line, 'bracket' = on the next line only inside brackets, 'line' = on one line). A literal joined to anything else, or used as `then` says, is a part of a name nobody can read, and never a name by itself. Only the family of a cipher stays (`aes-` and the rest unknown). `spread`: arguments whose number the call does not show.",
+  "literal": "([A-Za-z$@]{0,2})([\\\"'`])([^\\\"'`\\\\\\n]*)\\2",
+  "then": "\\s*\\.\\s*(?:concat|format|join|plus|append|repeat|padEnd|padStart|ljust|rjust)\\b|\\s*(?:%|\\*|<<)[^=]",
+  "Python": {
+   "op": "\\+",
+   "beside": "bracket",
+   "spread": "\\*"
+  },
+  "Go": {
+   "op": "\\+"
+  },
+  "Java": {
+   "op": "\\+"
+  },
+  "JS": {
+   "op": "\\+",
+   "spread": "\\.\\.\\."
+  },
+  "C#": {
+   "op": "\\+"
+  },
+  "Rust": {},
+  "C": {
+   "op": "\\+",
+   "beside": "any"
+  },
+  "Ruby": {
+   "op": "\\+",
+   "beside": "line",
+   "spread": "\\*"
+  },
+  "PHP": {
+   "op": "\\.",
+   "spread": "\\.\\.\\."
+  },
+  "Perl": {
+   "op": "\\."
+  },
+  "Swift": {
+   "op": "\\+"
+  }
+ }
 }

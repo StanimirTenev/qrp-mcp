@@ -111,6 +111,10 @@ def programs(lang: str) -> tuple[str, dict[int, list[str]], list[str]]:
                 use, other = f"$x = new {m}('{arg}');", f"$x = new o{n}('{arg}');"
             else:
                 use, other = f"$x = {name}('{arg}');", f"$x = $o->{name}('{arg}');"
+            place = (symuse._chosen(lang, name) or "").partition(",")[0].partition("|")[0]
+            if place.isdigit():                     # the algorithm stands where the documentation puts it, behind the data
+                before = ("$k, " if lang == "PHP" else "k, ") * int(place)
+                use, other = (u.replace(f"({q}{arg}{q}", f"({before}{q}{arg}{q}") for q in "'\"" for u in (use, other) if q + arg in u)
             body.append((use, algorithm))
             quoted = use.strip().replace('"', "").replace("'", "")
             off += [("# " if lang in ("Python", "Ruby", "Perl") else "// ") + use,
