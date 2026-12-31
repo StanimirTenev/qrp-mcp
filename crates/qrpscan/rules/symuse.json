@@ -1055,6 +1055,7 @@
   }
  },
  "places": {
+  "method": "\\s*(?:\\?\\.|\\.|->)\\s*(\\w+)\\s*\\(",
   "called": "[ \\t]*(?:::)?[ \\t]*(?:<[^()<>]*(?:<[^()<>]*>)?>)?[ \\t]*\\(",
   "not_after": "(?:\\bcase\\b[^\\n:]*|\\binstanceof|\\bis(?:[ \\t]+not)?|\\btypeof|\\bfunc|\\bfunction|\\bdef|\\bfn|\\bclass|\\bextends|\\bimplements|\\bsizeof[ \\t]*\\(|\\bEVP_MD_(?:get_)?(?:size|nid|type|name|block_size)[ \\t]*\\(|\\bnameof[ \\t]*\\(|\\btypeof[ \\t]*\\()[ \\t]*\\(?[ \\t]*&?\\Z",
   "not_before": "\\s*(?:\\(\\s*\\))?\\s*\\.\\s*(?:digest_size|block_size|Size|BlockSize|output_len|Available|HashFunc|name|Name|getDigestSize|getAlgorithmName|class|BYTES|blockLen|outputLen)\\b",
@@ -1126,6 +1127,10 @@
   "languages": {
    "Python": {
     "scope": "indent",
+    "field": [
+     "cryptography\\.hazmat\\.(?:primitives|decrepit)\\.ciphers\\.algorithms\\.\\w+",
+     "cryptography\\.hazmat\\.primitives\\.ciphers\\.(?:base\\.)?Cipher"
+    ],
     "key": {
      "cryptography.hazmat.primitives.ciphers.algorithms.AES": "0|key",
      "cryptography.hazmat.primitives.ciphers.aead.(AESGCM|AESCCM|AESOCB3|AESGCMSIV)": "0|key",
@@ -1394,6 +1399,22 @@
  "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+",
  "chosen": {
   "about": "Which argument of a call chooses the algorithm, from the documentation of each library: a library name as in languages.*.rules -> `2|digestmod` (the third argument, or the keyword), `-1` (the last one), several with a comma, '' (no argument: the type or an object made before says it). The first key that fits decides. The other arguments are the key, the message, the salt, the data: a name in them chooses nothing. `wraps`: the calls that only turn a text into bytes.",
+  "given": {
+   "about": "The methods of a hash, MAC or cipher object whose arguments are only data, from the documentation of each library: the ones of `objects` give the object back, so the next call in the chain is asked too. `open`: algorithms of rules that say no more than the kind, so an argument may still choose.",
+   "open": "CSPRNG|HMAC|CMAC|GMAC|MAC|KDF|PBKDF2|HKDF|block cipher|password hash|hash|cipher",
+   "objects": "update|chain_update|copy|clone|reset|add",
+   "Python": "update|verify|hexverify|encrypt|decrypt|encrypt_and_digest|decrypt_and_verify|authenticate_additional_data",
+   "Go": "Write|Sum",
+   "Java": "update|digest|doFinal|updateAAD",
+   "JS": "update|write|end|finalize|setAAD",
+   "C#": "ComputeHash|ComputeHashAsync|TryComputeHash|TransformBlock|TransformFinalBlock|AppendData|EncryptCbc|DecryptCbc|EncryptEcb|DecryptEcb",
+   "Rust": "update|chain_update|digest|finalize_reset",
+   "C": "addData",
+   "Ruby": "update|digest|hexdigest|base64digest",
+   "PHP": "hash|encrypt|decrypt",
+   "Perl": "add",
+   "Swift": "update"
+  },
   "wraps": "(?:bytes?|bytearray|array|str|string|String|from|encode|getBytes|GetBytes|toByteArray|utf8ToBytes|hexToBytes|fromhex|unhexlify|b64decode|hex2bin|base64_decode|pack|Some|Data|Uint8Array|strlen|sizeof)",
   "Python": {
    "hashlib.new": "0|name",

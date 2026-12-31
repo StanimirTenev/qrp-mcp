@@ -545,6 +545,11 @@ def _choosing(lang: str, symbol: str, code: str, start: int, end: int) -> tuple[
     return [given[n][1:] for n in by], [g[1:] for n, g in enumerate(given) if n not in by and n < unsure]
 
 
+def _open(found: dict[str, str]) -> bool:
+    """Whether a rule says only the kind of the algorithm: an argument of the call may still choose it."""
+    return "digest" not in found and _rx(table()["chosen"]["given"]["open"]).fullmatch(found["algorithm"]) is not None
+
+
 def _fits(algorithm: str, wanted: str) -> bool:
     k = kind(algorithm)
     return not wanted or k == wanted or {k, wanted} == {"kdf", "password"}
@@ -631,10 +636,10 @@ class _Held:
                 else self.braced(scope == "func")
         return self.known
 
-    def indented(self) -> list[tuple[int, int, int]]:
+    def indented(self, opens: str = r"(?m)^([ \t]*)(?:async[ \t]+)?def\b[^(\n]*") -> list[tuple[int, int, int]]:
         code, out = self.code, []
-        for m in _rx(r"(?m)^([ \t]*)(?:async[ \t]+)?def\b[^(\n]*").finditer(code):
-            body = _call_end(code, m.end())
+        for m in _rx(opens).finditer(code):
+            body = _call_end(code, m.end()) if code[m.end():m.end() + 1] == "(" else m.end()
             at, end = code.find("\n", body) + 1, len(code)
             while 0 < at < len(code):
                 stop = code.find("\n", at)
@@ -870,6 +875,9 @@ class _Held:
             size = self.size(*span, row["at"]) if span else None
             if size:
                 said["bits"] = str(size)
+        through = "" if "mode" in row or "mode" in said else self.through(row)
+        if through:
+            said["mode"] = through
         mode = row.get("mode") or said.get("mode")
         if "bits" in said and mode == table()["held"]["halved"]:
             said["bits"] = str(int(said["bits"]) // 2)   # XTS: two keys in one
@@ -877,6 +885,47 @@ class _Held:
             if key not in row and (key != "bits" or value in lengths and mode != "siv") \
                     and (key != "mode" or named("aes" + value)):
                 row[key] = value
+
+    def through(self, row: Row) -> str:
+        """The mode of a cipher that is kept in a field: `self.alg = AES(key)`, `Cipher(self.alg, modes.CBC(iv))` in any method.
+        Only where the class gives the field nothing else, no other place touches it, and every `Cipher` of it has the same mode."""
+        code, of = self.code, self.spec.get("field")
+        if not of or not _rx(of[0]).fullmatch(row["symbol"]):
+            return ""
+        made = _rx(r"(?m)^[ \t]*self\.(\w+)(?:[ \t]*:[ \t]*[\w.]+)?[ \t]*=[ \t]*\Z").search(code[code.rfind("\n", 0, row["at"]) + 1:row["at"]])
+        classes = self.indented(r"(?m)^([ \t]*)class\b[^(:\n]*") if made else []
+        inside = [c for c in classes if c[0] <= row["at"] < c[2]]
+        if not made or not inside:
+            return ""
+        name, home, modes = made[1], inside[-1], set()
+        for at in _word_at(code, name, 0, len(code)):
+            past = at + len(name)
+            here = [c for c in classes if c[0] <= at < c[2]][-1:]
+            if code[at - 1:at] != ".":
+                around = self.around(at)
+                if here == [home] and not (around and around[0][0] > home[0]) and _rx(r"[ \t]*(?::[^=\n]*)?=(?!=)").match(code, past):
+                    return ""                                # `alg = ...` in the body of the class
+                continue
+            own = _rx(r"\bself\.\Z").search(code[max(0, at - 6):at])
+            if here != [home]:
+                if own and here and _rx(rf"(?m)^[ \t]*self\.{name}[ \t]*=(?!=)").search(code, here[0][1], here[0][2]):
+                    continue                                 # another class with a field of that name
+                return ""
+            if not own:
+                return ""
+            if code.rfind("\n", 0, at) == code.rfind("\n", 0, row["at"]) and at < row["at"] \
+                    or _rx(r"\.(?:block_size|key_size|name)\b").match(code, past):
+                continue
+            bracket = _around(code, at)[:1]
+            called = _rx(r"[A-Za-z_][\w.]*\Z").search(code[:bracket[0]]) if bracket and code[bracket[0]] == "(" else None
+            if not called or not _rx(r"\s*(?:algorithm\s*=\s*)?self\.").fullmatch(code[bracket[0] + 1:at]) \
+                    or not any(_rx(of[1]).fullmatch(q) for q in _resolved(self.lang, called[0], self.imports)):
+                return ""
+            m = _rx(table()["languages"][self.lang]["after"]).match(code, past)
+            if not m:
+                return ""
+            modes.add(m[1].lower())
+        return modes.pop() if len(modes) == 1 else ""
 
     def only_in(self, row: Row, calls: list[Row]) -> bool:
         """Whether what this row makes is handed to these calls and to nothing else."""
@@ -887,6 +936,36 @@ class _Held:
             or any(h["at"] < at < h["stop"] for h in calls)
             or _rx(r"\s*\.\s*BlockSize\b").match(self.code, at + len(name))
             for at in _word_at(self.code, name, *inside[1:]))
+
+    def given(self, row: Row) -> list[Span]:
+        """The arguments of the methods that only take data, called on the object this row makes: in the chain behind the
+        call (`createHmac('sha256', k).update('sha1')`), or on the name it is given to and to nothing else."""
+        if row["how"] != "call" or kind(row["algorithm"]) not in ("hash", "mac", "cipher"):
+            return []
+        spec, out, starts = table()["chosen"]["given"], [], [row["past"]]
+        name = _made_as(self.code, row["at"])
+        if name:
+            line = self.code[self.code.rfind("\n", 0, row["at"]) + 1:row["at"]]
+            own = _rx(rf"\b((?:this|self)\s*\.\s*){re.escape(name)}\b").search(line)
+            whole = ("self." if own else "") + name
+            for at in _word_at(self.code, name, row["past"], len(self.code)):
+                before = self.code[max(0, at - 20):at]
+                right = _h("own").search(before) if own else not before.rstrip().endswith((".", "->", "::"))
+                if right and _p("method").match(self.code, at + len(name)) \
+                        and [a for a, _ in self.values(whole, at) or ()] == [self.start(row["at"])]:
+                    starts.append(at + len(name))
+        for at in starts:
+            m = _p("method").match(self.code, at)
+            while m and _rx(f"(?:{spec[self.lang]})").fullmatch(m[1]) or m and _rx(spec["objects"]).fullmatch(m[1]):
+                end = _call_end(self.code, m.end() - 1)
+                if _rx(spec[self.lang]).fullmatch(m[1]):
+                    out += [g[1:] for g in _arguments(self.code, m.end(), end - 1)]
+                m = _p("method").match(self.code, end) if _rx(spec["objects"]).fullmatch(m[1]) else None
+        return out
+
+    def start(self, at: int) -> int:
+        """Where the expression that begins with the call at `at` begins: before `new` and `await`."""
+        return at - len(_rx(r"(?:await\s+)?(?:new\s+)?\\?\Z").search(self.code[max(0, at - 80):at])[0])
 
     def digest(self, row: Row) -> None:
         """The digest handed to a MAC or a key derivation by a name."""
@@ -1196,13 +1275,15 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
                 continue
         raw = said[end:after]
         flat = raw if spec.get("line_args") else _flat(raw, code[end:after])
-        row: Row = {"at": start, "stop": after, "symbol": symbol,
+        row: Row = {"at": start, "stop": after, "past": after if call else end, "symbol": symbol,
                     "how": "call" if called else "selected"}
         by, others = _choosing(lang, symbol, code, *((call.end(), after - 1) if call else (end, after))) if called else ([], [])
         row["by"], row["others"] = by, others
         choice = "(" + ",".join(flat[a - end:b - end] for a, b in by) + ")"
         if data is not None and _chosen(lang, symbol) is not None:
             data += others
+        elif data is not None and called and not by_argument and not _open(algorithm):
+            data += [g[1:] for g in _arguments(code, *((call.end(), after - 1) if call else (end, after)))]    # hashlib.sha256(b"md5")
         if by_argument == "@generic":
             inner = named(generic)
             row.update(inner if inner and kind(inner["algorithm"]) == "cipher"
@@ -1247,6 +1328,9 @@ def _source(lang: str, suffix: str, code: str, said: str, constants: dict[str, s
             row["defined_here"] = True
         hits.append(row)
     held = _Held(lang, code, said, imports, hits)
+    if data is not None:
+        for h in hits:
+            data += held.given(h)
     for h in hits:
         held.describe(h)
     out = _absorb(_ciphers(hits, code, held))
