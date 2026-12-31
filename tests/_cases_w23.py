@@ -38,6 +38,8 @@ CASES: dict[str, tuple[str, str, str, str, list[str]]] = {
     "1/swift_call_twin": ("Q.swift", "import CryptoKit\nstruct P {\n    func f() { let k = P256.Signing.PrivateKey() }\n}\n", "func f", "ECDSA", CALL),
     "2/asn1_encoded": ("a.py", "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'algorithm': {'algorithm': '1.2.840.113549.1.1.1'}, 'publicKey': (rsa_key, len(rsa_key) * 8)})\n", "x509.encode", "RSA", BUILT),
     "2/asn1_twin": ("c.py", "import asn1tools\nx509 = asn1tools.compile_files('x509.asn')\nder = x509.encode('PublicKeyInfo', {'publicKey': rsa.generate_private_key(65537, 2048)})\n", "x509.encode", "RSA", ["not_established", "unknown_function"]),
+    "2/other_encoder_twin": ("d.py", "import tokens\nt = tokens.encode('Header', {'alg': jwt.encode({'a': 1}, key, algorithm='RS256')})\n", "tokens.encode", "RSA", OPT),
+    "2/other_library_twin": ("f.py", "import josekit\nt = josekit.encode('header', {'alg': 'RS256'}, key)\n", "josekit.encode", "RSA", OPT),
     "2/jwt_twin": ("b.py", "import jwt\n\nt = jwt.encode({'a': 1}, key, algorithm='RS256')\n", "jwt.encode", "RSA", OPT),
     "2/frost_package": ("a.rs", "use frost_ed25519 as frost;\n\nfn f() {\n    let p = frost_ed25519::SigningPackage::new(commitments, message);\n}\n", "SigningPackage", "Ed25519", BUILT),
     "3/py_raises": ("test_a.py", _PY + "    with pytest.raises(ValueError):\n        jwt.encode({}, None, algorithm='RS256')\n    assert True\n", "jwt.encode", "RSA", REFUSED),

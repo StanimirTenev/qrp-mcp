@@ -264,6 +264,40 @@
     ]
    ]
   },
+  "2/other_encoder_twin": {
+   "files": {
+    "d.py": "import tokens\nt = tokens.encode('Header', {'alg': jwt.encode({'a': 1}, key, algorithm='RS256')})\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "d.py",
+     2,
+     "RSA",
+     "use",
+     "option",
+     "jwt.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
+  "2/other_library_twin": {
+   "files": {
+    "f.py": "import josekit\nt = josekit.encode('header', {'alg': 'RS256'}, key)\n"
+   },
+   "rows": [
+    [
+     "source_code",
+     "f.py",
+     2,
+     "RSA",
+     "use",
+     "option",
+     "josekit.encode",
+     "RSA named as a JOSE/JWT algorithm"
+    ]
+   ]
+  },
   "3/cs_throws": {
    "files": {
     "ATests.cs": "class ATests {\n  void T() {\n    Assert.Throws<CryptographicException>(() => RSA.Create(1));\n  }\n}\n"

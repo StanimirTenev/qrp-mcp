@@ -979,7 +979,7 @@ fn only_built(p: &Places, a: i64, b: i64) -> bool {
         }
         return p.char(opener) == b'(' && p.callee(opener).is_some_and(|called| is_in(REGISTERS, p.last(called)));
     }
-    if p.ext() != ".py" {
+    if p.ext() != ".py" || !p.f.code.contains("asn1tools") {
         return false;
     }
     // a tuple, a length

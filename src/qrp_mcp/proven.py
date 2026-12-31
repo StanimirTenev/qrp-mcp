@@ -786,7 +786,7 @@ def _only_built(p: _Places, a: int, b: int) -> bool:
         opener = p.f.opener(a)
         called = p.callee(opener) if opener >= 0 and p.bare[opener] == "(" else None
         return called is not None and p.segments(*called)[-1] in _REGISTERS
-    if p.ext != ".py":
+    if p.ext != ".py" or "asn1tools" not in p.f.code:
         return False
     opener = p.f.opener(a)
     while opener >= 0 and (p.bare[opener] != "(" or (called := p.callee(opener)) is None or p.segments(*called)[-1] == "len"):   # a tuple, a length
