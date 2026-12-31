@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import (agreed, handed, headline, inherited, narrowed, notuse, offers, pathname, proven, rust_tests, unnamed,
+from . import (agreed, handed, headline, inherited, lowered, narrowed, notuse, offers, pathname, proven, rust_tests, unnamed,
                tlsservers, unseen)
 
 
@@ -515,6 +515,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     unseen.settle(result["evidence"], result["use_counts"], result.get("files_read") or [], lines_of)
     narrowed.label(result["evidence"], result["use_counts"], lines_of)      # a helper, a table, a stored name: no use
     proven.label(result["evidence"], result["use_counts"], lines_of, where) # W22: a public-key use is one whose operation was seen
+    lowered.label(result["evidence"], result["use_counts"], lines_of)       # W26: 3DES beside DES, an empty structure, a command in a text
     offered &= {str(r.get("algorithm")) for r in result["evidence"].get("source_code") or () if r.get("use") == "use"}
     if offered:
         unseen._count(result["evidence"], result["use_counts"])
@@ -630,6 +631,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
         rust_tests.RustTests(repo_path, files_read or []).mark(result["symmetric"]["places"])
         notuse.label_symmetric(result["symmetric"], labelled, lines_of, functions)
         narrowed.declarations(result["symmetric"], lines_of)
+        lowered.label({"symmetric": result["symmetric"]["places"]}, result["symmetric"]["use_counts"], lines_of)
         notuse.settle_by_symmetric(result)
         coverage_block["claims"]["out_of_scope_by_design"] = {
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [

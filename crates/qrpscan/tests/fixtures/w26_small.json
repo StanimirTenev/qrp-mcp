@@ -1,0 +1,2487 @@
+{
+ "3des_ecb": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ecb3_encrypt(in, out, &k1, &k2, &k3, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation",
+    null,
+    "3DES (triple DES) usage"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "mention",
+    "wrong_family",
+    null,
+    "DES carried by the identifier DES_ecb3_encrypt"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 2,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1,
+      "wrong_family": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "3des_cbc_cast": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ede3_cbc_encrypt(in, out, n, &k1, &k2, &k3, (DES_cblock *)iv, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation",
+    null,
+    "3DES (triple DES) usage"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "mention",
+    "wrong_family",
+    null,
+    "DES named by a C type"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 2,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1,
+      "wrong_family": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "3des_two_keys": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ede2_cbc_encrypt(in, out, n, &k1, &k2, (DES_cblock *)iv, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation",
+    null,
+    "3DES (triple DES) usage"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "mention",
+    "wrong_family",
+    null,
+    "DES named by a C type"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 2,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1,
+      "wrong_family": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "3des_two_lines": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ede3_cbc_encrypt(in, out, n, &k1, &k2, &k3,\n        (DES_cblock *)iv, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation",
+    null,
+    "3DES (triple DES) usage"
+   ],
+   [
+    "a.c",
+    4,
+    "DES",
+    "mention",
+    "wrong_family",
+    null,
+    "DES named by a C type (the call is written over several lines)"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 2,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1,
+      "wrong_family": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_structure": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    var signature = secp256k1_ecdsa_signature()\n    secp256k1_ecdsa_sign(ctx, &signature, h, key, nil, nil)\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "ECDSA usage"
+   ],
+   [
+    "a.swift",
+    4,
+    "ECDSA",
+    "use",
+    "operation",
+    null,
+    "ECDSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "type": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_recoverable": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    var sig = secp256k1_ecdsa_recoverable_signature()\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "ECDSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "type": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_keypair": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    var pair = secp256k1_keypair()\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "secp256k1 (ECDSA) usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "type": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_context": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    let ctx = secp256k1_context_create(UInt32(SECP256K1_CONTEXT_SIGN))!\n    secp256k1_ecdsa_sign(ctx, &sig, h, key, nil, nil)\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "secp256k1 (ECDSA) usage"
+   ],
+   [
+    "a.swift",
+    4,
+    "ECDSA",
+    "use",
+    "operation",
+    null,
+    "ECDSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "type": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_new": {
+  "files": {
+   "a.rs": "fn f() {\n    let mut sig = secp256k1_ecdsa_signature::new();\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    2,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "ECDSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "type": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_go": {
+  "files": {
+   "a.go": "package a\nfunc f() {\n\tmsg := \"no key found, run: ssh-keygen -t ed25519 -C you\"\n\tfmt.Println(msg)\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "mention",
+    "text",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_go_unread": {
+  "files": {
+   "a.go": "package a\nvar hint = \"no key found, run: ssh-keygen -t ed25519 -C you\"\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    2,
+    "Ed25519",
+    "mention",
+    "text",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_returned": {
+  "files": {
+   "a.go": "package a\nfunc f() string {\n\treturn \"no key found, run: ssh-keygen -t ed25519 -C you\"\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "mention",
+    "text",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_js": {
+  "files": {
+   "a.js": "const msg = \"no key found, run: ssh-keygen -t ed25519 -C you\";\nconsole.log(msg);\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "Ed25519",
+    "mention",
+    "text",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_thrown": {
+  "files": {
+   "a.js": "const msg = \"no key: openssl genrsa -out key.pem 2048\";\nif (!key) throw new Error(msg);\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "RSA",
+    "mention",
+    "text",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "command_handed_on": {
+  "files": {
+   "a.js": "const cmd = \"ssh-keygen -t ed25519 -f key\";\nqueue.offer(cmd);\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "Ed25519",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "commands_in_a_table": {
+  "files": {
+   "a.rs": "fn f() {\n    for (openssl, own) in [(\"req -x509 -newkey rsa:2048 -subj /CN=a\", \"own generate\")] {\n        assert_eq!(translate(openssl), own);\n    }\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    2,
+    "RSA",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "finished_hash": {
+  "files": {
+   "a.js": "import md5 from 'md5';\nfunction draw(node, text) {\n  const md5ForLink = md5(text);\n  node.setAttribute(md5Attr, md5ForLink);\n}\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.js",
+    4,
+    "MD5",
+    "mention",
+    "passed_on",
+    null,
+    "MD5 carried by the identifier md5Attr"
+   ]
+  ],
+  "places": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "passed_on": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "finished_hash_style": {
+  "files": {
+   "a.js": "import md5 from 'md5';\nfunction draw(node, text) {\n  const md5ForStyle = md5(text);\n  runDiag(node, md5ForStyle);\n}\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.js",
+    4,
+    "MD5",
+    "mention",
+    "passed_on",
+    null,
+    "MD5 carried by the identifier md5ForStyle"
+   ]
+  ],
+  "places": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "passed_on": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "finished_hash_minified": {
+  "files": {
+   "a.js": "import md5 from 'md5';\n!function(){function go(node){var md5ForLink=md5(text);\nnode.setAttribute(md5Attr,md5ForLink);runDiag(node,md5ForLink)}}();\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    2,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.js",
+    3,
+    "MD5",
+    "mention",
+    "passed_on",
+    null,
+    "MD5 carried by the identifier md5Attr"
+   ]
+  ],
+  "places": [
+   [
+    "a.js",
+    2,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "passed_on": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "finished_hash_c": {
+  "files": {
+   "a.c": "#include <openssl/md5.h>\nvoid f(void) {\n    unsigned char *md5_out = MD5(d, n, NULL);\n    save(md5_out);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "MD5",
+    "mention",
+    "declaration",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.c",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.c",
+    4,
+    "MD5",
+    "mention",
+    "passed_on",
+    null,
+    "MD5 carried by the identifier md5_out"
+   ]
+  ],
+  "places": [
+   [
+    "a.c",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 2,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1,
+      "passed_on": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_same_line": {
+  "files": {
+   "a.php": "<?php openssl_sign($d, $s, $key, OPENSSL_ALGO_SHA256);\n"
+  },
+  "rows": [
+   [
+    "a.php",
+    1,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    null,
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_next_line": {
+  "files": {
+   "a.php": "<?php\nopenssl_sign($d, $s, $key, OPENSSL_ALGO_SHA256);\n"
+  },
+  "rows": [
+   [
+    "a.php",
+    2,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    null,
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_after_html": {
+  "files": {
+   "a.php": "<p>a</p><?php openssl_sign($d, $s, $key, OPENSSL_ALGO_SHA256);\n"
+  },
+  "rows": [
+   [
+    "a.php",
+    1,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    null,
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "des_ecb": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ecb_encrypt(in, out, &k1, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "operation",
+    null,
+    "DES usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "des_cbc_cast": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ncbc_encrypt(in, out, n, &k1, (DES_cblock *)iv, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "operation",
+    null,
+    "DES named by a C type"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "des_and_3des": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ecb3_encrypt(in, out, &k1, &k2, &k3, DES_ENCRYPT); DES_ecb_encrypt(in, out, &k1, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation",
+    null,
+    "3DES (triple DES) usage"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "operation",
+    null,
+    "DES usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "des_two_keys_no_3des_row": {
+  "files": {
+   "a.c": "#include <openssl/des.h>\nvoid f(unsigned char *in, unsigned char *out, unsigned char *iv, long n) {\n    DES_ecb2_encrypt(in, out, &k1, &k2, DES_ENCRYPT);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "DES",
+    "mention",
+    "declaration",
+    null,
+    "DES named by a library header"
+   ],
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "operation",
+    null,
+    "DES named as a component of DES_ecb2_encrypt"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "declaration": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "evp_3des": {
+  "files": {
+   "a.c": "#include <openssl/evp.h>\nvoid f(void) {\n    EVP_EncryptInit_ex(ctx, EVP_des_ede3_cbc(), NULL, key, iv);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "argument_of_an_operation",
+    null,
+    "3DES (triple DES) usage"
+   ]
+  ],
+  "places": [
+   [
+    "a.c",
+    3,
+    "3DES",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "evp_des": {
+  "files": {
+   "a.c": "#include <openssl/evp.h>\nvoid f(void) {\n    EVP_EncryptInit_ex(ctx, EVP_des_cbc(), NULL, key, iv);\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "argument_of_an_operation",
+    null,
+    "DES usage"
+   ]
+  ],
+  "places": [
+   [
+    "a.c",
+    3,
+    "DES",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_c": {
+  "files": {
+   "a.c": "#include <secp256k1.h>\nvoid f(void) {\n    secp256k1_ecdsa_signature sig;\n    secp256k1_pubkey pub;\n}\n"
+  },
+  "rows": [
+   [
+    "a.c",
+    1,
+    "ECDSA",
+    "not_established",
+    "consumer_not_seen",
+    null,
+    "secp256k1 (ECDSA) usage"
+   ],
+   [
+    "a.c",
+    3,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "ECDSA usage"
+   ],
+   [
+    "a.c",
+    4,
+    "ECDSA",
+    "mention",
+    "type",
+    null,
+    "secp256k1 (ECDSA) usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 2,
+     "not_established": 1
+    },
+    "reasons": {
+     "mention": {
+      "type": 2
+     },
+     "not_established": {
+      "consumer_not_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_makes_a_key": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    _ = secp256k1_keypair_create(ctx, &pair, key)\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "use",
+    "operation",
+    null,
+    "secp256k1 (ECDSA) usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "secp_both_on_a_line": {
+  "files": {
+   "a.swift": "import secp256k1\nfunc sign(_ h: [UInt8], _ key: [UInt8]) {\n    var sig = secp256k1_ecdsa_signature(); secp256k1_ecdsa_sign(ctx, &sig, h, key, nil, nil)\n}\n"
+  },
+  "rows": [
+   [
+    "a.swift",
+    3,
+    "ECDSA",
+    "use",
+    "operation",
+    null,
+    "ECDSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_go": {
+  "files": {
+   "a.go": "package a\nfunc f() {\n\tcmd := \"ssh-keygen -t ed25519 -f key\"\n\texec.Command(\"sh\", \"-c\", cmd).Run()\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_go_direct": {
+  "files": {
+   "a.go": "package a\nfunc f() {\n\texec.Command(\"sh\", \"-c\", \"ssh-keygen -t ed25519 -f key\").Run()\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_python": {
+  "files": {
+   "a.py": "import subprocess\ncmd = \"ssh-keygen -t ed25519 -f key\"\nsubprocess.run(cmd, shell=True)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_python_split": {
+  "files": {
+   "a.py": "import shlex, subprocess\ncmd = \"ssh-keygen -t ed25519 -f key\"\nargv = shlex.split(cmd)\nsubprocess.check_call(argv)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_system": {
+  "files": {
+   "a.py": "import os\nos.system(\"ssh-keygen -t ed25519 -f key\")\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_loop": {
+  "files": {
+   "a.py": "import os\ncmds = [\"ssh-keygen -t ed25519 -f key\", \"openssl genrsa -out k 2048\"]\nfor c in cmds:\n    os.system(c)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "RSA",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "RSA usage"
+   ],
+   [
+    "a.py",
+    2,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_js": {
+  "files": {
+   "a.js": "const cmd = \"ssh-keygen -t ed25519 -f key\";\nexecSync(cmd);\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_js_in_a_template": {
+  "files": {
+   "a.js": "const cmd = \"ssh-keygen -t ed25519\";\nexecSync(`${cmd} -f key`);\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_php_sprintf": {
+  "files": {
+   "a.php": "<?php\nfunction f($d) {\n    $command = 'openssl req -x509 -days %s -newkey rsa:2048 -keyout %s';\n    exec(sprintf($command, $d, $k));\n}\n"
+  },
+  "rows": [
+   [
+    "a.php",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl req",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_rust_args": {
+  "files": {
+   "a.rs": "fn f() {\n    let make = \"req -x509 -newkey rsa:2048 -nodes -keyout /dev/null\";\n    let run = Command::new(\"openssl\").args(make.split_whitespace()).output();\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    2,
+    "RSA",
+    "use",
+    "command",
+    "openssl -newkey",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_rust_args_of_a_variable": {
+  "files": {
+   "a.rs": "fn f() {\n    let mut make = Command::new(\"openssl\");\n    make.args(\n        \"req -x509 -newkey rsa:2048 -nodes -days 90\".split(' '),\n    );\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    4,
+    "RSA",
+    "use",
+    "command",
+    "openssl -newkey",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_rust_shell": {
+  "files": {
+   "a.rs": "fn f() {\n    let make = r#\"cd \"$1\"\n    openssl genrsa -out a.key 2048 && openssl rsa -in a.key -out b.key\"#;\n    said(Command::new(\"bash\").args([\"-c\", make, \"bash\"]).arg(&folder));\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl genrsa",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_own_helper": {
+  "files": {
+   "a.go": "package a\nfunc f(key string) {\n\tout, err := exeCmd(\"openssl rsa -noout -modulus -in \" + key)\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl rsa",
+    "RSA named by the OpenSSL command `openssl rsa`"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_shell_script": {
+  "files": {
+   "a.sh": "#!/bin/sh\nssh-keygen -t ed25519 -f key\n"
+  },
+  "rows": [
+   [
+    "a.sh",
+    2,
+    "Ed25519",
+    "use",
+    "command",
+    "ssh-keygen -t",
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "message_formatted": {
+  "files": {
+   "a.go": "package a\nfunc f() {\n\ts := fmt.Sprintf(\"no key found, run: ssh-keygen -t ed25519 -C %s\", you)\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "Ed25519",
+    "mention",
+    "text",
+    null,
+    "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 1,
+     "not_established": 0
+    },
+    "reasons": {
+     "mention": {
+      "text": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "hash_call": {
+  "files": {
+   "a.js": "import md5 from 'md5';\nfunction draw(node, text) {\n  md5(text);\n}\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ]
+  ],
+  "places": [
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "hash_object": {
+  "files": {
+   "a.py": "import hashlib\ndef f(d):\n    md5_out = Writer(hashlib.md5())\n    save(md5_out)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.py",
+    4,
+    "MD5",
+    "use",
+    "object_of_an_operation",
+    null,
+    "MD5 carried by the identifier md5_out"
+   ]
+  ],
+  "places": [
+   [
+    "a.py",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "hash_object_of_data": {
+  "files": {
+   "a.py": "import hashlib\ndef f(d):\n    md5_out = hashlib.md5(d)\n    save(md5_out)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    3,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.py",
+    4,
+    "MD5",
+    "use",
+    "object_of_an_operation",
+    null,
+    "MD5 carried by the identifier md5_out"
+   ]
+  ],
+  "places": [
+   [
+    "a.py",
+    3,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "hash_object_go": {
+  "files": {
+   "a.go": "package a\nimport \"crypto/md5\"\nfunc f() {\n\tmd5Out := md5.New()\n\tio.Copy(md5Out, r)\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    4,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.go",
+    5,
+    "MD5",
+    "use",
+    "object_of_an_operation",
+    null,
+    "MD5 carried by the identifier md5Out"
+   ]
+  ],
+  "places": [
+   [
+    "a.go",
+    4,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "hash_object_js": {
+  "files": {
+   "a.js": "function f(d) {\n  const md5Out = CryptoJS.algo.MD5.create();\n  feed(md5Out);\n}\n"
+  },
+  "rows": [
+   [
+    "a.js",
+    2,
+    "MD5",
+    "use",
+    "operation",
+    null,
+    "MD5 usage"
+   ],
+   [
+    "a.js",
+    3,
+    "MD5",
+    "use",
+    "object_of_an_operation",
+    null,
+    "MD5 carried by the identifier md5Out"
+   ]
+  ],
+  "places": [
+   [
+    "a.js",
+    2,
+    "MD5",
+    "use",
+    "operation"
+   ]
+  ],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 2,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_echo_tag": {
+  "files": {
+   "a.php": "<?= openssl_sign($d, $s, $key, OPENSSL_ALGO_SHA256) ?>\n"
+  },
+  "rows": [
+   [
+    "a.php",
+    1,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    null,
+    "openssl_sign signs with a private key; the algorithm is the key's, not established (a documented call with a key)"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_defined": {
+  "files": {
+   "a.php": "<?php function openssl_sign($d, &$s, $key, $alg) { return false; }\n"
+  },
+  "rows": [],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "php_comment": {
+  "files": {
+   "a.php": "<?php // openssl_sign($d, $s, $key, OPENSSL_ALGO_SHA256);\n"
+  },
+  "rows": [],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "c_prototype": {
+  "files": {
+   "a.c": "int\nEVP_DigestSignFinal(EVP_MD_CTX *ctx, unsigned char *sig, size_t *n);\n"
+  },
+  "rows": [],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ }
+}

@@ -458,6 +458,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
     crate::unseen::settle(&mut evidence, &mut doc["use_counts"], files_read, root);
     crate::narrowed::label(&mut evidence, &mut doc["use_counts"], root); // a helper, a table, a stored name: no use
     crate::proven::label(&mut evidence, &mut doc["use_counts"], root, &whose); // W22: a public-key use is one whose operation was seen
+    crate::lowered::label(&mut evidence, &mut doc["use_counts"], root); // W26: 3DES beside DES, an empty structure, a command in a text
     let used: std::collections::BTreeSet<&str> =
         evidence.get("source_code").and_then(Value::as_array).into_iter().flatten().filter(|r| r["use"] == "use").filter_map(|r| r["algorithm"].as_str()).collect();
     offered.retain(|name| used.contains(name.as_str()));
@@ -561,6 +562,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
         section["places"].as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut).for_each(|row| rust.mark(row));
         crate::notuse::label_symmetric(&mut section, files_read, &r.skipped_files, root);
         crate::narrowed::declarations(&mut section, root);
+        crate::lowered::label_symmetric(&mut section, root);
         doc["symmetric"] = section;
         crate::notuse::settle_by_symmetric(doc);
         if let Some(what) = doc["coverage"]["claims"]["out_of_scope_by_design"]["what"].as_array_mut() {
