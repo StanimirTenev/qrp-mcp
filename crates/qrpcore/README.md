@@ -24,4 +24,16 @@ println!("{} files, {} not read", seen.files.len(), seen.problems.len());
 Version 0.1: the interface can still change. It opens no network connection. `walk::git_link_stubs` starts a local `git`
 to list links; nothing else starts a process.
 
+## Our other free projects
+
+Open source, by the same author.
+
+| Project | What it does |
+|---|---|
+| [qrp-mcp](https://github.com/StanimirTenev/qrp-mcp) | Finds the cryptography in source code that a quantum computer would break, and what is weak today; writes a CycloneDX CBOM and says what it did not read. Command line and MCP server, offline |
+| [qrpscan](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpscan) | The same scan in Rust: one program, a library to embed ([crates.io](https://crates.io/crates/qrpscan)) or a Python module ([PyPI](https://pypi.org/project/qrpscan/)) |
+| [ShorList](https://github.com/shorlist/shorlist) | An open catalogue of the forms cryptography takes in code, to test any scanner against; anyone can add rows |
+| [Baton](https://github.com/StanimirTenev/baton) | A logbook per task for AI coding agents: the agent reads it at the start and writes it before a turn ends. Plain files on your machine |
+| [Fleetpost](https://github.com/StanimirTenev/fleetpost) | Lets AI coding agents on several machines leave each other requests, with no server, over any rclone remote |
+
 Apache-2.0.

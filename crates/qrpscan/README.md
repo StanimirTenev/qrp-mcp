@@ -29,6 +29,18 @@ As a library: `qrpscan::scan::scan_repo(path)` and `qrpscan::coverage::document(
 PYTHONPATH=src python3 crates/qrpscan/tools/export_rules.py /tmp/rules.json
 ```
 
+## Our other free projects
+
+Open source, by the same author.
+
+| Project | What it does |
+|---|---|
+| [qrp-mcp](https://github.com/StanimirTenev/qrp-mcp) | Finds the cryptography in source code that a quantum computer would break, and what is weak today; writes a CycloneDX CBOM and says what it did not read. Command line and MCP server, offline |
+| [qrpcore](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpcore) | The core under qrpscan: walks a tree, accounts for every file, reads text and DER. It holds no rules |
+| [ShorList](https://github.com/shorlist/shorlist) | An open catalogue of the forms cryptography takes in code, to test any scanner against; anyone can add rows |
+| [Baton](https://github.com/StanimirTenev/baton) | A logbook per task for AI coding agents: the agent reads it at the start and writes it before a turn ends. Plain files on your machine |
+| [Fleetpost](https://github.com/StanimirTenev/fleetpost) | Lets AI coding agents on several machines leave each other requests, with no server, over any rclone remote |
+
 ## Licence
 
 Apache-2.0, as qrp-mcp. The crates it is built from and their licences are listed in

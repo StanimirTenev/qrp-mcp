@@ -6,8 +6,14 @@ build-backend = "maturin"
 name = "qrpscan"
 version = "0.63.0"
 description = "The Rust core of qrp-mcp as a Python module: scan_repo(path) -> dict, the scan result qrp-mcp gives for a source tree"
+readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://quantumreadiness.eu/qrp-mcp/"
+Repository = "https://github.com/StanimirTenev/qrp-mcp"
+Changelog = "https://github.com/StanimirTenev/qrp-mcp/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 features = []
