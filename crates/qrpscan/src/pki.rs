@@ -33,8 +33,7 @@ pub struct KeyInfo {
     pub parameter_set: Option<String>,
 }
 
-/// The curve of an EC key: its name where the parameters name one the table knows or spell out one
-/// of the four in `ec::curves()`, and its size.
+/// The curve of an EC key: its name where the parameters name one the table knows or spell one out, and its size.
 struct EcCurve {
     name: Option<&'static str>,
     size: Option<u64>,
@@ -62,27 +61,82 @@ fn ec_curve(p: &Tlv) -> Option<EcCurve> {
     let mut r = Reader::new(p.content);
     r.expect(0x02)?;
     let (field, equation, base) = (r.expect(0x30)?, r.expect(0x30)?, r.expect(0x04)?);
-    r.expect(0x02)?;
+    let order = r.expect(0x02)?;
     let mut f = Reader::new(field.content);
     let kind = oid_of(&f.expect(0x06)?)?;
     let value = f.any()?;
+    let mut e = Reader::new(equation.content);
+    let (a, b) = (e.expect(0x04)?.content, e.expect(0x04)?.content);
+    let name = |field: BigUint| name_of(field, a, b, base.content, order.content);
     if kind == "1.2.840.10045.1.1" && value.tag == 0x02 {
         let prime = BigUint::from_bytes_be(value.content);
-        let mut e = Reader::new(equation.content);
-        let a = BigUint::from_bytes_be(e.expect(0x04)?.content);
-        e.expect(0x04)?;
-        let width = (prime.bits() as usize).div_ceil(8);
-        // The field, a and the base point fix b, and with it the curve.
-        let same = |c: &&ec::Curve| {
-            c.p == prime && c.a == a && base.content.len() == 1 + 2 * width && base.content[0] == 4 && BigUint::from_bytes_be(&base.content[1..1 + width]) == c.gx && BigUint::from_bytes_be(&base.content[1 + width..]) == c.gy
-        };
-        return Some(EcCurve { name: ec::curves().iter().find(same).map(|c| c.name), size: Some(prime.bits()) });
+        return Some(EcCurve { size: Some(prime.bits()), name: name(prime) });
     }
     if value.tag != 0x30 {
         return None;
     }
-    let degree = Reader::new(value.content).expect(0x02)?.content.iter().try_fold(0u64, |n, b| n.checked_mul(256).map(|n| n + *b as u64))?;
-    Some(EcCurve { name: None, size: Some(degree) })
+    let mut parts = Reader::new(value.content);
+    let degree = number(parts.expect(0x02)?.content)?;
+    Some(EcCurve { name: polynomial(&mut parts, degree).and_then(name), size: Some(degree) })
+}
+
+fn number(bytes: &[u8]) -> Option<u64> {
+    bytes.iter().try_fold(0u64, |n, b| n.checked_mul(256).map(|n| n + *b as u64))
+}
+
+/// The reduction polynomial of a binary field (X9.62: a trinomial or a pentanomial), after its degree.
+fn polynomial(parts: &mut Reader, degree: u64) -> Option<BigUint> {
+    parts.any()?;
+    let basis = parts.any()?;
+    let mut powers = vec![];
+    match basis.tag {
+        0x02 => powers.push(number(basis.content)?),
+        0x30 => {
+            let mut r = Reader::new(basis.content);
+            for _ in 0..3 {
+                powers.push(number(r.expect(0x02)?.content)?);
+            }
+        }
+        _ => return None,
+    }
+    if !parts.is_empty() || degree > 1000 || powers.iter().any(|n| *n == 0 || *n >= degree) {
+        return None;
+    }
+    Some(powers.iter().fold((BigUint::one() << degree) + BigUint::one(), |sum, n| sum + (BigUint::one() << *n)))
+}
+
+struct Spelled {
+    name: &'static str,
+    /// The field, a, b and the order.
+    of: [BigUint; 4],
+    /// The base point, compressed, and its y.
+    base: Vec<u8>,
+    y: BigUint,
+}
+
+/// derread.py `_name_of`: the name of a curve by its parameters. All of them must be the curve's own: a curve with another base
+/// point is another one (CVE-2020-0601).
+fn name_of(field: BigUint, a: &[u8], b: &[u8], base: &[u8], order: &[u8]) -> Option<&'static str> {
+    static T: std::sync::OnceLock<Vec<Spelled>> = std::sync::OnceLock::new();
+    let table = T.get_or_init(|| {
+        static JSON: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+        let doc = JSON.get_or_init(|| serde_json::from_str(include_str!("../rules/curves.json")).unwrap());
+        doc["curves"].as_array().unwrap().iter().map(|row| {
+            let hex = |i: usize| BigUint::parse_bytes(row[i].as_str().unwrap().as_bytes(), 16).unwrap();
+            let point = row[4].as_str().unwrap();
+            Spelled {
+                name: row[0].as_str().unwrap(),
+                of: [hex(1), hex(2), hex(3), hex(6)],
+                base: (0..point.len() / 2).map(|i| u8::from_str_radix(&point[2 * i..2 * i + 2], 16).unwrap()).collect(),
+                y: hex(5),
+            }
+        }).collect()
+    });
+    let of = [field, BigUint::from_bytes_be(a), BigUint::from_bytes_be(b), BigUint::from_bytes_be(order)];
+    let c = table.iter().find(|c| c.of == of)?;
+    let width = c.base.len() - 1;
+    let whole = base.len() == 1 + 2 * width && (base[0] == 4 || base[0] == c.base[0] + 4) && base[1..1 + width] == c.base[1..] && BigUint::from_bytes_be(&base[1 + width..]) == c.y;
+    (whole || base == c.base).then_some(c.name)
 }
 
 /// The point where the curve's arithmetic is here (None inside where only its presence is known);
@@ -803,7 +857,11 @@ fn verify_self(cert: &Certificate) -> Option<bool> {
             Some(sigcheck::pkcs1_block(name, &hash, size).is_some_and(|want| em == want))
         }
         EC_PUBLIC_KEY if is_ecdsa_sig => {
-            let c = ec_curve(alg.params.as_ref()?)?.arith()?;
+            let curve = ec_curve(alg.params.as_ref()?)?;
+            if alg.params.as_ref()?.tag == 0x30 && matches!(curve.name, Some("secp192r1" | "secp224r1")) {
+                return None; // `cryptography` loads no certificate key that spells these out
+            }
+            let c = curve.arith()?;
             let q = ec_point_ok(c, key)??;
             let Some(sig) = single(cert.signature, 0x30) else { return Some(false) };
             let mut s = Reader::new(sig.content);

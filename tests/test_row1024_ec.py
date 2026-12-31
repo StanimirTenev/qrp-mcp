@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import cryptography
 import pytest
 
 import _cases_1024 as cases
@@ -14,11 +13,6 @@ def scan(tmp_path_factory):
     return cases.scanned("ec", tmp_path_factory.mktemp("row1024"))
 
 
-# cryptography 51 names a Brainpool curve that a key spells out by its parameters; 50 does not.
-NAMES_BRAINPOOL = int(cryptography.__version__.split(".")[0]) >= 51
-
-
-@pytest.mark.skipif(NAMES_BRAINPOOL, reason="the stored answers are those of cryptography 50")
 def test_the_rust_fixture_holds_todays_answers(scan):
     assert cases.stored("ec") == {"files": cases.files("ec"), **scan}
 
@@ -26,7 +20,7 @@ def test_the_rust_fixture_holds_todays_answers(scan):
 @pytest.mark.parametrize("name,size,curve", [
     ("short_value.pem", 521, "P-521"), ("short_value_p8.pem", 521, "P-521"), ("sect163k1.pem", 163, "sect163k1"),
     ("sect163k1.der", 163, "sect163k1"), ("secp160r1.pem", 160, "secp160r1"), ("secp160r1.der", 160, "secp160r1"),
-    ("explicit_prime256v1.pem", 256, "P-256"), ("explicit_secp256k1.pem", 256, "secp256k1"), ("explicit_brainpoolP256r1.pem", 256, "brainpoolP256r1" if NAMES_BRAINPOOL else None)])
+    ("explicit_prime256v1.pem", 256, "P-256"), ("explicit_secp256k1.pem", 256, "secp256k1"), ("explicit_brainpoolP256r1.pem", 256, "brainpoolP256r1")])
 def test_an_ec_private_key_is_read(scan, name, size, curve):
     key = key_of(scan, name)
     assert (key["key_algorithm"], key["key_size"], key.get("curve"), key["confidence"]) == ("EC", size, curve, "high")

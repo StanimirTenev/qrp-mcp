@@ -5,7 +5,7 @@ reads the same ones (eckey.rs and pki.rs).
 EC keys: the structures of RFC 5915 (ECPrivateKey), RFC 5958 (PKCS#8) and RFC 5480
 (SubjectPublicKeyInfo). `cryptography` 50 refuses a curve its OpenSSL no longer has, a private value
 written without its leading zero octets (RFC 5915 section 3 asks for them; OpenSSL reads both) and
-parameters that spell out a curve other than P-256, P-384 and P-521.
+parameters that spell out a curve other than P-256, P-384 and P-521 (51 reads more of them).
 
 Certificates: `cryptography` refuses a name whose SET is not in DER order, an ECDSA identifier with a
 NULL after it (RFC 5758 3.2: the parameters MUST be absent), a DSA key whose parameters are its
@@ -15,6 +15,9 @@ GeneralizedTime. All are in certificates that OpenSSL reads. Nothing else is men
 
 from __future__ import annotations
 
+import json
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 EC_PUBLIC_KEY = bytes.fromhex("2a8648ce3d0201")
@@ -60,29 +63,54 @@ def _whole(der: bytes, tag: int) -> _Element:
     return element
 
 
+@cache
+def _spelled() -> dict[tuple[int, ...], tuple[str, bytes, int]]:
+    """(field, a, b, order) -> the curve's name, its base point compressed, and that point's y."""
+    rows = json.loads((Path(__file__).parent / "data" / "curves.json").read_text(encoding="utf-8"))["curves"]
+    return {(int(field, 16), int(a, 16), int(b, 16), int(order, 16)): (name, bytes.fromhex(base), int(y, 16))
+            for name, field, a, b, base, y, order in rows}
+
+
+def _name_of(field: int, equation: _Element, base: bytes, order: bytes) -> dict[str, str]:
+    """The name of a curve by its parameters, whatever the installed `cryptography` names (50 and 51 differ, row 1160). All of
+    them must be the curve's own: a curve with another base point is another one (CVE-2020-0601). The seed and the cofactor are
+    left aside: the rest fixes the curve."""
+    a, b = (int.from_bytes(e.body, "big") for e in equation.parts(0x04, 0x04)[:2])
+    name, point, y = _spelled().get((field, a, b, int.from_bytes(order, "big")), ("", b"", 0))
+    width = len(point) - 1
+    whole = base[:1] in (b"\4", b"\6", b"\7") and base[1:] == point[1:] + y.to_bytes(max(width, 0), "big") \
+        and base[:1] in (b"\4", bytes([point[0] + 4]))
+    return {"curve": name} if name and (base == point or whole) else {}
+
+
 def _curve(parameters: _Element) -> dict[str, Any]:
-    """The curve and its size from ECParameters (RFC 3279 2.3.5): a name the table knows, or the
-    size of the field where the curve is spelled out."""
-    from .certificates import CURVE_OIDS, _CURVES, _decode_oid
+    """The curve and its size from ECParameters (RFC 3279 2.3.5): a name the table knows, or the size of the field where the
+    curve is spelled out, with the name of a known curve that has these parameters."""
+    from .certificates import CURVE_OIDS, _decode_oid
     if parameters.tag == 0x06:
         named = CURVE_OIDS.get(_decode_oid(parameters.body))
         return {"size": named[1], "curve": named[0]} if named else {}
     if parameters.tag != 0x30:
         raise ValueError("structure")
-    _, field, equation, base, _ = parameters.parts(0x02, 0x30, 0x30, 0x04, 0x02)[:5]
+    _, field, equation, base, order = parameters.parts(0x02, 0x30, 0x30, 0x04, 0x02)[:5]
     kind, value = field.parts(0x06)[:2]
     if kind.body == bytes.fromhex("2a8648ce3d0101") and value.tag == 0x02:        # prime-field
         prime = int.from_bytes(value.body, "big")
-        size = prime.bit_length()
-        width, a = (size + 7) // 8, int.from_bytes(equation.parts(0x04, 0x04)[0].body, "big")
-        for name, (p, its_a, gx, gy) in _CURVES.items():
-            # The field, a and the base point fix b, and with it the curve.
-            if (prime, a) == (p, its_a) and base.body == (b"\4" + gx.to_bytes(width, "big") + gy.to_bytes(width, "big")):
-                return {"size": size, "curve": name}
-        return {"size": size}
+        return {"size": prime.bit_length(), **_name_of(prime, equation, base.body, order.body)}
     if value.tag != 0x30:
         raise ValueError("structure")
-    return {"size": int.from_bytes(value.parts(0x02)[0].body, "big")}             # its degree
+    degree = int.from_bytes(value.parts(0x02)[0].body, "big")
+    return {"size": degree, **_name_of(_polynomial(value, degree), equation, base.body, order.body)}
+
+
+def _polynomial(field: _Element, degree: int) -> int:
+    """The reduction polynomial of a binary field (X9.62: a trinomial or a pentanomial); 0 for another basis."""
+    parts = field.parts(0x02)
+    middle = parts[2:3] if len(parts) == 3 and parts[2].tag == 0x02 else parts[2].parts(0x02, 0x02, 0x02) if len(parts) == 3 and parts[2].tag == 0x30 else []
+    powers = [int.from_bytes(e.body, "big") for e in middle]
+    if not powers or degree > 1000 or any(not 0 < n < degree for n in powers):
+        return 0
+    return 1 << degree | 1 | sum(1 << n for n in powers)
 
 
 def _point(bits: _Element, size: int | None) -> bytes:
