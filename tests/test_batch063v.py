@@ -316,7 +316,7 @@ def test_1030_a_key_in_a_template_and_a_choice_not_settled(tmp_path):
     [key] = [c for r, c in _by_ref(tmp_path, "key_in_a_template").items()
              if r.startswith("private-key:")]
     assert all(c.startswith("[template] ") for c in _contexts(key).values())
-    [choice] = [c for c in _by_ref(tmp_path, "not_settled").values() if c["name"] == "unknown"]
+    [choice] = [c for c in _by_ref(tmp_path, "not_settled").values() if c["bom-ref"] == "crypto:unknown"]
     assert _list(choice, "occurrence_evidence")[0]["possible_algorithms"] == ["RSA", "EC"]
 
 
