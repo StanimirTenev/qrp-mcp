@@ -26,6 +26,7 @@ from typing import Any
 
 from . import baseline as baseline_mod
 from .classifier import SIZED_FAMILIES, classical_status
+from . import unnamed
 from .detectors import in_test_code
 from .mandates import below_minimum
 
@@ -166,6 +167,10 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
     unknown = result["coverage"]["scope"].get("coverage_pct_not_established")
     short = below_minimum(result["coverage"]["scope"], min_coverage)
     out: dict[str, Any] = {}
+    # W25: which algorithm these places use no file says, so neither value can judge them. The exit code stays a pass's.
+    not_named = [(item, f"{item['path']}:{item.get('line')}") for category in ("source_code", "iac")
+                 for item in result["evidence"].get(category) or ()
+                 if unnamed.is_unnamed(item) and not item.get("in_test_code", in_test_code(item["path"])) and item["path"] not in templates]
     for value in [v for v in VALUES if v in values]:
         why = why_weak if value == "weak" else why_counts_as_new
         places: dict[tuple[str, int, str], dict[str, Any]] = {}
@@ -223,6 +228,8 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
         if len(listed) > SHOWN:
             block["places_not_shown"] = len(listed) - SHOWN
         block["not_counted"] = aside
+        at = sorted({where for item, where in not_named if asked(item)})
+        aside["algorithm_not_named"] = len(at)
         # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0,
         # unless fewer were read than --min-coverage asks for.
         if min_coverage is not None:
@@ -233,6 +240,10 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
             block["gate"] = "not_established"
             block["gate_not_established_because"] = unknown or (
                 f"{unread} file(s) were not read (coverage.not_examined)")
+        if at and not listed and not short:
+            why = block.get("gate_not_established_because")
+            block["gate"] = "not_established"
+            block["gate_not_established_because"] = (f"{why}; and " if why else "") + unnamed.not_judged(at)
         out[value] = block
     result["fail_on"] = out
     return any(b["gate"] == "fail" for b in out.values())

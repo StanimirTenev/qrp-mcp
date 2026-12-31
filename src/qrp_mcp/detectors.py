@@ -24,7 +24,7 @@ _warm.start_regex()
 
 from . import energy, framework_keys, tlspolicy
 from . import (aws_tls, components, config_values, dnssec, filecalls, fortios, ike, indirection, jcachoice, k8ssecret, keycalls, keydetails, keyuse, libcalls,
-               jskeys, linegate, mqsc, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
+               jskeys, linegate, mqsc, noise, oids, oldtls, openpgp, opcua, plist, protover, registry, rubypkey, secsettings, serverxml, snk, statements, suppression, versionrole,
                switches,
                wireguard)
 from . import grammar, handed, narrowed, nesting, notuse, plain, rust_tests
@@ -10403,6 +10403,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         source_findings.extend(jcachoice.calls(found + through, lines, rel_path,
                                                pathname.suffix(path).lower(), in_test_code))
         source_findings.extend(keyuse.calls(found + through, lines, rel_path, pathname.suffix(path).lower(), in_test_code))  # W18
+        source_findings.extend(noise.calls(found + through, lines, rel_path, pathname.suffix(path).lower(), in_test_code))  # W25
         source_keys = scan_embedded_keys(rel_path, lines)
         _embedded_pem(path, rel_path, raw, source_findings, source_keys, material_problems)
         embedded_key_findings.extend(source_keys)

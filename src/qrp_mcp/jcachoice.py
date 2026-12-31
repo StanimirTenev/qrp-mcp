@@ -20,6 +20,8 @@ import re
 from typing import Any
 
 NOT_SETTLED = "public-key algorithm not settled by the file"
+# The rows of a public-key operation whose algorithm no file names (unnamed.py); the second is libcalls' PK_NOT_NAMED.
+UNNAMED = frozenset({NOT_SETTLED, "public-key signature, key family not settled by the file"})
 _EXT = {".java", ".kt", ".kts"}
 _CALL = re.compile(r"\b(KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher)\s*\.\s*getInstance\s*\(")
 _LITERAL = re.compile(r'"([^"\\\n]*)"')

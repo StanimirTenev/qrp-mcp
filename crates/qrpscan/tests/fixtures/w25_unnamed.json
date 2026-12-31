@@ -1,0 +1,1653 @@
+{
+ "signs": {
+  "files": {
+   "S.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(alg);\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "S.java",
+    4,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "Signature.getInstance signs or verifies; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "agrees": {
+  "files": {
+   "A.java": "import javax.crypto.KeyAgreement;\nclass A { Object go(String a) throws Exception { return KeyAgreement.getInstance(a); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at A.java:2"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at A.java:2"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "A.java",
+    2,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "KeyAgreement.getInstance agrees on a key; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "makes_a_key": {
+  "files": {
+   "G.java": "import java.security.KeyPairGenerator;\nclass G { Object go(String a) throws Exception { return KeyPairGenerator.getInstance(a); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), generates a key pair at G.java:2"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), generates a key pair at G.java:2"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "G.java",
+    2,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "KeyPairGenerator.getInstance generates a key pair; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "signs_in_tests_only": {
+  "files": {
+   "src/test/java/S.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(alg);\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at src/test/java/S.java:4; all in test code"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at src/test/java/S.java:4; all in test code"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "src/test/java/S.java",
+    4,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "Signature.getInstance signs or verifies; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "beside_rsa": {
+  "files": {
+   "S.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(alg);\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n",
+   "R.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(\"SHA256withRSA\");\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+    ]
+   },
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only",
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 1,
+      "because": [
+       "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+      ]
+     }
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "R.java",
+    4,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    "RSA usage"
+   ],
+   [
+    "S.java",
+    4,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "Signature.getInstance signs or verifies; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "RSA",
+    true,
+    null,
+    "RSA is broken by a large-scale quantum computer (Shor's algorithm). Whether the RSA key is below the classical minimum is not established: key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied."
+   ],
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "beside_mldsa": {
+  "files": {
+   "S.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(alg);\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n",
+   "M.java": "import java.security.*;\nclass M { Object go() throws Exception { return Signature.getInstance(\"ML-DSA-65\"); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies at S.java:4"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "M.java",
+    2,
+    "ML-DSA",
+    "use",
+    "argument_of_an_operation",
+    "ML-DSA (Dilithium) usage"
+   ],
+   [
+    "S.java",
+    4,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "Signature.getInstance signs or verifies; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "ML-DSA",
+    false,
+    false,
+    "ML-DSA is a post-quantum structured lattice scheme (standardised); quantum-resistant at its standardised parameters. A quantum algorithm for module lattices published by Anthropic on 30.11.2026 does not reach the standardised parameters: CIRG, \"even (say) 2^1000 quantum operations would be far below its cost for the smallest parameter sets (ML-KEM-512 and ML-DSA-44)\"; Anthropic: it does \"lower our long-term confidence in structured lattices\". CIRG recommends choosing \"the highest security level each application can support\" and \"hybrids that combine schemes based on different mathematical foundations\"."
+   ],
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "agrees_beside_rsa": {
+  "files": {
+   "A.java": "import javax.crypto.KeyAgreement;\nclass A { Object go(String a) throws Exception { return KeyAgreement.getInstance(a); } }\n",
+   "R.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(\"SHA256withRSA\");\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at A.java:2"
+    ]
+   },
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at A.java:2"
+     ]
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "A.java",
+    2,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "KeyAgreement.getInstance agrees on a key; the algorithm is not established"
+   ],
+   [
+    "R.java",
+    4,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    "RSA usage"
+   ]
+  ],
+  "findings": [
+   [
+    "RSA",
+    true,
+    null,
+    "RSA is broken by a large-scale quantum computer (Shor's algorithm). Whether the RSA key is below the classical minimum is not established: key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied."
+   ],
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "makes_a_key_beside_mldsa": {
+  "files": {
+   "G.java": "import java.security.KeyPairGenerator;\nclass G { Object go(String a) throws Exception { return KeyPairGenerator.getInstance(a); } }\n",
+   "M.java": "import java.security.*;\nclass M { Object go() throws Exception { return Signature.getInstance(\"ML-DSA-65\"); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), generates a key pair at G.java:2"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), generates a key pair at G.java:2"
+     ]
+    },
+    "undetermined": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), generates a key pair at G.java:2"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "G.java",
+    2,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "KeyPairGenerator.getInstance generates a key pair; the algorithm is not established"
+   ],
+   [
+    "M.java",
+    2,
+    "ML-DSA",
+    "use",
+    "argument_of_an_operation",
+    "ML-DSA (Dilithium) usage"
+   ]
+  ],
+  "findings": [
+   [
+    "ML-DSA",
+    false,
+    false,
+    "ML-DSA is a post-quantum structured lattice scheme (standardised); quantum-resistant at its standardised parameters. A quantum algorithm for module lattices published by Anthropic on 30.11.2026 does not reach the standardised parameters: CIRG, \"even (say) 2^1000 quantum operations would be far below its cost for the smallest parameter sets (ML-KEM-512 and ML-DSA-44)\"; Anthropic: it does \"lower our long-term confidence in structured lattices\". CIRG recommends choosing \"the highest security level each application can support\" and \"hybrids that combine schemes based on different mathematical foundations\"."
+   ],
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "only_a_hash_named": {
+  "files": {
+   "s.rb": "require 'openssl'\ndef go(key, data)\n  key.sign(OpenSSL::Digest::SHA256.new, data)\nend\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "unknown",
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies (only the hash is named) at s.rb:3"
+    ],
+    "places": 1
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs or verifies (only the hash is named) at s.rb:3"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "rsa": {
+  "files": {
+   "R.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(\"SHA256withRSA\");\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "R.java",
+    4,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    "RSA usage"
+   ]
+  ],
+  "findings": [
+   [
+    "RSA",
+    true,
+    null,
+    "RSA is broken by a large-scale quantum computer (Shor's algorithm). Whether the RSA key is below the classical minimum is not established: key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied."
+   ]
+  ]
+ },
+ "mldsa": {
+  "files": {
+   "M.java": "import java.security.*;\nclass M { Object go() throws Exception { return Signature.getInstance(\"ML-DSA-65\"); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_ready",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "M.java",
+    2,
+    "ML-DSA",
+    "use",
+    "argument_of_an_operation",
+    "ML-DSA (Dilithium) usage"
+   ]
+  ],
+  "findings": [
+   [
+    "ML-DSA",
+    false,
+    false,
+    "ML-DSA is a post-quantum structured lattice scheme (standardised); quantum-resistant at its standardised parameters. A quantum algorithm for module lattices published by Anthropic on 30.11.2026 does not reach the standardised parameters: CIRG, \"even (say) 2^1000 quantum operations would be far below its cost for the smallest parameter sets (ML-KEM-512 and ML-DSA-44)\"; Anthropic: it does \"lower our long-term confidence in structured lattices\". CIRG recommends choosing \"the highest security level each application can support\" and \"hybrids that combine schemes based on different mathematical foundations\"."
+   ]
+  ]
+ },
+ "comment": {
+  "files": {
+   "C.java": "class C {\n  // Signature s = Signature.getInstance(algorithm);\n  int x;\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "hash": {
+  "files": {
+   "h.rb": "require 'openssl'\ndef go(data)\n  OpenSSL::Digest::SHA256.new.digest(data)\nend\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "tests_beside_rsa": {
+  "files": {
+   "R.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(\"SHA256withRSA\");\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n",
+   "src/test/java/S.java": "import java.security.*;\nclass S {\n  byte[] go(PrivateKey k, byte[] d, String alg) throws Exception {\n    Signature s = Signature.getInstance(alg);\n    s.initSign(k); s.update(d); return s.sign();\n  }\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "RSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "R.java",
+    4,
+    "RSA",
+    "use",
+    "argument_of_an_operation",
+    "RSA usage"
+   ],
+   [
+    "src/test/java/S.java",
+    4,
+    "public-key algorithm not settled by the file",
+    "use",
+    "operation",
+    "Signature.getInstance signs or verifies; the algorithm is not established"
+   ]
+  ],
+  "findings": [
+   [
+    "RSA",
+    true,
+    null,
+    "RSA is broken by a large-scale quantum computer (Shor's algorithm). Whether the RSA key is below the classical minimum is not established: key size not read on the lines that name it; NIST SP 800-131A Rev. 2 (March 2019), Table 2 (signature generation: len(n) < 2048 disallowed; verification: legacy use down to 1024) and Table 5 (key agreement and transport: len(n) < 2048 disallowed) not applied."
+   ],
+   [
+    "public-key algorithm not settled by the file",
+    null,
+    null,
+    "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established."
+   ]
+  ]
+ },
+ "noise": {
+  "files": {
+   "n.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "n.rs",
+    3,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise_comment": {
+  "files": {
+   "n.rs": "// speaks Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\nfn go() {}\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/snow": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/snow_448": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_IK_448_ChaChaPoly_BLAKE2b\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X448"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "X448",
+    "use",
+    "operation",
+    "X448 is the key agreement of Noise_IK_448_ChaChaPoly_BLAKE2b (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X448",
+    true,
+    false,
+    "X448 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/fallback": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_XXfallback+psk0_25519_AESGCM_SHA256\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_XXfallback+psk0_25519_AESGCM_SHA256 (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/deferred": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_X1X1_25519_AESGCM_SHA3/256\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_X1X1_25519_AESGCM_SHA3/256 (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/constant": {
+  "files": {
+   "a.rs": "const P: &str = \"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\";\nfn go() { let b = snow::Builder::new(P.parse().unwrap()); }\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    1,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/python": {
+  "files": {
+   "a.py": "from noise.connection import NoiseConnection\nn = NoiseConnection.from_name(b'Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s')\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/java": {
+  "files": {
+   "A.java": "class A { Object go() throws Exception { return new HandshakeState(\"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\", HandshakeState.INITIATOR); } }\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "A.java",
+    1,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/c": {
+  "files": {
+   "a.c": "int go(NoiseHandshakeState **s) {\n  return noise_handshakestate_new_by_name(s, \"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\", 1);\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.c",
+    2,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/js": {
+  "files": {
+   "a.js": "const s = createSession('Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s');\n"
+  },
+  "head": {
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "X25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.js",
+    1,
+    "X25519",
+    "use",
+    "operation",
+    "X25519 is the key agreement of Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s (a Noise protocol name handed to a call)"
+   ]
+  ],
+  "findings": [
+   [
+    "X25519",
+    true,
+    false,
+    "X25519 is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/comment": {
+  "files": {
+   "a.rs": "// Builder::new(\"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\")\nfn go() {}\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/message": {
+  "files": {
+   "a.rs": "fn go() { println!(\"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\"); }\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/sentence": {
+  "files": {
+   "a.rs": "fn go() { start(\"we speak Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s here\"); }\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/error": {
+  "files": {
+   "a.py": "raise ValueError('Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s')\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/log": {
+  "files": {
+   "a.js": "logger.info('Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s');\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/compared": {
+  "files": {
+   "a.c": "int is(const char *n) { return strcmp(n, \"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\") == 0; }\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/constant_unused": {
+  "files": {
+   "a.rs": "const P: &str = \"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\";\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/constant_printed": {
+  "files": {
+   "a.rs": "const P: &str = \"Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s\";\nfn go() { println!(\"{}\", P); }\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/default_value": {
+  "files": {
+   "a.py": "def go(name='Noise_NKpsk0_25519_ChaChaPoly_BLAKE2s'):\n    pass\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ },
+ "noise/other_curve": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_NN_secp256k1_ChaChaPoly_SHA256\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at a.rs:3, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.rs:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.rs:3, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "ECDSA",
+    "not_established",
+    "argument",
+    "secp256k1 (ECDSA) usage"
+   ]
+  ],
+  "findings": [
+   [
+    "ECDSA-256",
+    true,
+    false,
+    "ECDSA is broken by a large-scale quantum computer (Shor's algorithm)."
+   ]
+  ]
+ },
+ "noise/a_list": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_NNhfs_25519+Kyber1024_ChaChaPoly_SHA256\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "not_established",
+    "signature": "none_found",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "pqc_pre_standard",
+    "because": [
+     "Kyber is named at a.rs:3, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "Kyber"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "Kyber"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_pre_standard",
+      "places": 1,
+      "because": [
+       "Kyber is named at a.rs:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "Kyber is named at a.rs:3, and no row settles that it is used"
+     ]
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [
+   [
+    "a.rs",
+    3,
+    "Kyber",
+    "not_established",
+    "argument",
+    "Kyber named without an identifier (round-3 Kyber, or an old name for ML-KEM)"
+   ]
+  ],
+  "findings": [
+   [
+    "Kyber",
+    false,
+    false,
+    "Kyber is a post-quantum structured lattice scheme (superseded) with no published standard behind it. Not counted as pqc_ready: an implementation of a pre-standard specification need not match, or interoperate with, the standard. Named as Kyber, not as ML-KEM: round-3 Kyber uses a different Fujisaki-Okamoto variant from FIPS 203 ML-KEM (FIPS 203, Appendix C) and the two do not interoperate. Whether this code was updated to FIPS 203 under the old name is not visible from the name; the standard is ML-KEM."
+   ]
+  ]
+ },
+ "noise/not_the_form": {
+  "files": {
+   "a.rs": "use snow::Builder;\npub fn go() -> Builder {\n    Builder::new(\"Noise_25519_ChaChaPoly_BLAKE2s\".parse().unwrap())\n}\n"
+  },
+  "head": {
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  },
+  "rows": [],
+  "findings": []
+ }
+}

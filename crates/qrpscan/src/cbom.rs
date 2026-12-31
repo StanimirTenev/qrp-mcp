@@ -1859,6 +1859,13 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         } else {
             observed.get(family).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default()
         };
+        let unnamed = finding["raw_value"].as_str().is_some_and(|raw| crate::unnamed::UNNAMED.contains(&raw)); // W25
+        let does: BTreeSet<&str> = if unnamed {
+            let used: BTreeSet<&str> = in_use.iter().filter(|i| why_named(i).is_none()).map(|i| crate::unnamed::kind(i)).collect();
+            if used.is_empty() { in_use.iter().map(|i| crate::unnamed::kind(i)).collect() } else { used }
+        } else {
+            BTreeSet::new()
+        };
         let prim = primitive(family, Some(&in_use));
         let (m4, oid, several_sets) = m4_fields(family, &prim, &family_sizes, &in_use);
         let mut ap = Map::new();
@@ -1869,6 +1876,12 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         for (k, v) in m4 {
             ap.insert(k, v);
         }
+        // What the calls do says the primitive, and not the functions a key of it has.
+        if !does.is_empty() && does.iter().all(|k| crate::unnamed::role(k) == Some("signature")) {
+            ap.insert("primitive".into(), json!("signature"));
+        } else if does.len() == 1 && does.contains("agrees on a key") {
+            ap.insert("primitive".into(), json!("key-agree"));
+        }
         let mut cp = Map::new();
         cp.insert("assetType".into(), json!("algorithm"));
         cp.insert("algorithmProperties".into(), Value::Object(ap));
@@ -1877,8 +1890,11 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         }
         let mut props = vec![
             prop("classification", s(&finding["classification"])),
-            prop("quantum_vulnerable", if truthy(finding.get("quantum_vulnerable")) { "true" } else { "false" }),
+            prop("quantum_vulnerable", if finding["quantum_vulnerable"].is_null() { "not_established" } else if truthy(finding.get("quantum_vulnerable")) { "true" } else { "false" }),
         ];
+        if unnamed {
+            props.push(prop("operations", dumps(&json!(does), false, false)));
+        }
         if family_sizes.len() > 1 {
             props.push(prop("observedKeySizes", family_sizes.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")));
         }
@@ -1928,7 +1944,7 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         let mut c = Map::new();
         c.insert("type".into(), json!("cryptographic-asset"));
         c.insert("bom-ref".into(), json!(ref_("crypto", family)));
-        c.insert("name".into(), json!(family));
+        c.insert("name".into(), json!(if unnamed { crate::unnamed::NAME } else { family }));
         c.insert("cryptoProperties".into(), Value::Object(cp));
         c.insert("properties".into(), json!(props));
         c.insert("_named".into(), json!(named_not_used(&rest, family, &family_of, None)));

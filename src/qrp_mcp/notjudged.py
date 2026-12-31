@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from . import unnamed
 from .classifier import SIZED_FAMILIES
 from .detectors import in_test_code
 from .failon import is_built, is_use
@@ -67,6 +68,11 @@ def block(result: dict[str, Any]) -> dict[str, Any]:
     if sizes:
         out["key_sizes_not_determined"] = {
             "count": len(sizes), "places": [{"path": p, "line": n} for p, n in sizes[:SHOWN]]}
+    templates = {f["path"] for f in (result.get("templates") or {}).get("files") or []}
+    unknown = [p for p in unnamed.places(result) if not p["test"] and p["path"] not in templates]
+    if unknown:                                         # W25
+        out["algorithms_not_named"] = {
+            "count": len(unknown), "places": [{"path": p["path"], "line": p["line"]} for p in unknown[:SHOWN]]}
     return out
 
 
@@ -93,4 +99,8 @@ def said(b: dict[str, Any]) -> str:
         sizes = b["key_sizes_not_determined"]
         places = [f"{p['path']}:{p['line']}" for p in sizes["places"]]
         out.append(f"{sizes['count']} key size(s) not determined ({_some(places)})")
+    if "algorithms_not_named" in b:
+        at = b["algorithms_not_named"]
+        places = [f"{p['path']}:{p['line']}" for p in at["places"]]
+        out.append(f"{at['count']} public-key operation(s) whose algorithm the file does not name ({_some(places)})")
     return "; ".join(out)

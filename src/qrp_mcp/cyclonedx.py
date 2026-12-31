@@ -58,7 +58,7 @@ from .assets import CLASSICAL_GROUPS, GROUP_CONSTANT, TLS_SETTING_NOTE
 from .detectors import (PQ_OPERATION_FAMILIES, PROVIDER_PACKAGES, SOURCE_EXTENSIONS, in_test_code,
                         _package_key)
 from .classifier import known_algorithms
-from . import pathname
+from . import pathname, unnamed
 
 SPEC_VERSION = "1.6"
 
@@ -341,6 +341,10 @@ PROVIDER_VALIDATION = (
     "not claimed: the provider is named from the API in the file, not from the build, "
     "and whether that module is CMVP-validated (FIPS 140-3) has to be checked against "
     "the CMVP list for the version actually deployed")
+
+
+def _vulnerable(finding: dict[str, Any]) -> str:
+    return {True: "true", False: "false"}.get(finding["quantum_vulnerable"], "not_established")
 
 
 def _primitive(family: str, items: list[dict[str, Any]] | None = None) -> str:
@@ -1771,10 +1775,18 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
             # does. Named, not silently dropped.
             "properties": [
                 {"name": f"{NS}classification", "value": finding["classification"]},
-                {"name": f"{NS}quantum_vulnerable",
-                 "value": "true" if finding["quantum_vulnerable"] else "false"},
+                {"name": f"{NS}quantum_vulnerable", "value": _vulnerable(finding)},
             ],
         }
+        # W25: a public-key operation whose algorithm the file does not name.
+        if finding["raw_value"] in unnamed.UNNAMED:
+            does = sorted({unnamed.kind(i) for i in in_use if not _why_named(i)} or {unnamed.kind(i) for i in in_use})
+            component["name"] = unnamed.NAME
+            component["properties"].append({"name": f"{NS}operations", "value": json.dumps(does)})
+            if does and {unnamed.role(k) for k in does} == {"signature"}:
+                component["cryptoProperties"]["algorithmProperties"]["primitive"] = "signature"
+            elif does == ["agrees on a key"]:
+                component["cryptoProperties"]["algorithmProperties"]["primitive"] = "key-agree"
         # More than one size for the same family: all of them, none chosen.
         if len(family_sizes) > 1:
             component["properties"].append({

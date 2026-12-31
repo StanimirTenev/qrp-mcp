@@ -137,6 +137,8 @@ mod tests063k;
 pub mod nesting;
 pub mod keycalls;
 pub mod keyuse;
+pub mod noise;
+pub mod unnamed;
 pub mod keygen;
 pub mod filecalls;
 pub mod k8ssecret;
@@ -186,6 +188,8 @@ mod tests_w20;
 mod tests_w22;
 #[cfg(test)]
 mod tests_w23;
+#[cfg(test)]
+mod tests_w25;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]

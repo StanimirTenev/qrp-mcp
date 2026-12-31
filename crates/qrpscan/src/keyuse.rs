@@ -22,7 +22,7 @@ const WORDS_BEFORE_A_CALL: &[&str] = &[
 /// Languages whose statements end with the line: a word on the line above is no type of what follows.
 const NEW_LINE_ENDS: &[&str] = &[".go", ".py", ".rb", ".rake", ".swift", ".kt", ".kts", ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"];
 
-fn table() -> &'static Value {
+pub(crate) fn table() -> &'static Value {
     static T: OnceLock<Value> = OnceLock::new();
     T.get_or_init(|| serde_json::from_str(TABLE).expect("key_calls.json"))
 }
@@ -113,7 +113,7 @@ fn blanked(text: &str, marks: &str, triple: bool, characters: bool) -> (String, 
     (String::from_utf8(code).unwrap_or_default(), String::from_utf8(words).unwrap_or_default())
 }
 
-fn closer(code: &str, opener: usize) -> usize {
+pub(crate) fn closer(code: &str, opener: usize) -> usize {
     let b = code.as_bytes();
     let mut depth = 0i32;
     for (i, c) in b.iter().enumerate().take(opener + LONGEST).skip(opener) {
@@ -154,7 +154,7 @@ fn arguments(given: &str) -> usize {
 }
 
 /// Whether the name is being defined or declared here, not called.
-fn defines(code: &str, start: usize, closer: usize, ext: &str) -> bool {
+pub(crate) fn defines(code: &str, start: usize, closer: usize, ext: &str) -> bool {
     let b = code.as_bytes();
     let mut after = closer + 1;
     while after < b.len() && b" \t\r\n".contains(&b[after]) {
@@ -319,6 +319,14 @@ fn family(entry: &Value, given: &str, count: usize, code: &str) -> Option<String
     if named.len() == 1 { named.first().map(|f| f.to_string()) } else { None }
 }
 
+/// The file's text in ASCII, one character for each, `blanked` by its language's rules; None for a file of no language here.
+pub(crate) fn blanked_of(ctx: &FileCtx, ext: &str) -> Option<(String, String)> {
+    let language = table()["languages"].as_array().unwrap().iter().find(|l| strs(l, "suffixes").contains(&ext))?;
+    let text: String = ctx.lines.join("\n").chars().map(|c| if c.is_ascii() { c } else { '?' }).collect();
+    let characters = ["C", "Rust", "Java", "C#", "Swift"].contains(&language["name"].as_str().unwrap());
+    Some(blanked(&text, language["comment"].as_str().unwrap(), [".py", ".swift", ".kt", ".kts"].contains(&ext), characters))
+}
+
 /// `calls`: the rows of the documented calls that have none; the rows already made are told where they stand on one.
 pub fn calls(rows: &mut [&mut Finding], ctx: &FileCtx, ext: &str) -> Vec<Finding> {
     let mut out: Vec<Finding> = vec![];
@@ -327,11 +335,7 @@ pub fn calls(rows: &mut [&mut Finding], ctx: &FileCtx, ext: &str) -> Vec<Finding
     if !ctx.lines.iter().any(|l| hints.iter().any(|h| l.contains(h))) || [".d.ts", ".d.mts", ".d.cts"].iter().any(|e| ctx.rel_path.ends_with(e)) {
         return out;
     }
-    let text: String = ctx.lines.join("\n").chars().map(|c| if c.is_ascii() { c } else { '?' }).collect();
-    let name = language["name"].as_str().unwrap();
-    let (code, words) = blanked(
-        &text, language["comment"].as_str().unwrap(), [".py", ".swift", ".kt", ".kts"].contains(&ext), ["C", "Rust", "Java", "C#", "Swift"].contains(&name),
-    );
+    let Some((code, words)) = blanked_of(ctx, ext) else { return out };
     let mut starts = vec![0usize];
     for line in ctx.lines {
         starts.push(starts.last().unwrap() + line.chars().count() + 1);
@@ -397,7 +401,7 @@ pub fn calls(rows: &mut [&mut Finding], ctx: &FileCtx, ext: &str) -> Vec<Finding
     out
 }
 
-fn row(ctx: &FileCtx, line: usize, algorithm: String, description: String, kind: &str) -> Finding {
+pub(crate) fn row(ctx: &FileCtx, line: usize, algorithm: String, description: String, kind: &str) -> Finding {
     Finding {
         path: ctx.rel_path.to_string(),
         line: line + 1,

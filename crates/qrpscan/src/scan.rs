@@ -941,10 +941,12 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         let mut through = crate::indirection::resolve(&f.abs, &ctx, &mut found, root);
         let choices = crate::jcachoice::calls(&found, &through, &ctx, &sfx); // row 1025
         let with_a_key = crate::keyuse::calls(&mut found.iter_mut().chain(through.iter_mut()).collect::<Vec<_>>(), &ctx, &sfx); // W18
+        let noise = crate::noise::calls(found.iter().chain(through.iter()), &ctx, &sfx); // W25
         r.source_findings.extend(found);
         r.source_findings.extend(through);
         r.source_findings.extend(choices);
         r.source_findings.extend(with_a_key);
+        r.source_findings.extend(noise);
         let mut source_keys = certificates::scan_embedded_keys(&rel_path, &lines);
         embedded_pem_keys(r, &rel_path, &raw, in_test, &mut source_keys);
         r.embedded_keys.extend(source_keys);

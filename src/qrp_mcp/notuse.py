@@ -30,7 +30,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
-from . import filecalls, keyuse, pathname, symuse
+from . import filecalls, keyuse, noise, pathname, symuse
 from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
                        _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
@@ -2441,7 +2441,7 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("use", "operation" if row["how"] == "call" else "setting"), []
     if not isinstance(line, int) or not 0 < line <= len(lines):
         return ("not_established", "not_settled"), []
-    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED, _NOBLE_CALLED, keyuse.DOCUMENTED)):              # S4 (0.63.0): proven by its import
+    if any(x in str(row.get("description") or "") for x in (filecalls.CALLED, _NOBLE_CALLED, keyuse.DOCUMENTED, noise.CALLED)):              # S4 (0.63.0): proven by its import
         return ("use", "operation"), []
     ext = pathname.suffix(path).lower()
     if resolved and p is None:

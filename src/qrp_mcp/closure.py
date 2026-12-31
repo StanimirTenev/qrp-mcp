@@ -25,6 +25,8 @@ from collections import Counter, defaultdict
 from typing import Any
 
 from .coverage import _pin_of
+from .jcachoice import UNNAMED
+from .keyuse import _PUBLIC_KEY
 
 # Fields that locate an occurrence rather than identify it. Everything else in an
 # evidence item is identity, so a category added later is compared without being
@@ -376,16 +378,20 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
         pending[(str(entry.get("path") or ""), _family(entry))].append(entry)
     changed, still_closed = [], []
     for cat, item in closed:
-        bucket = pending.get((str(item.get("path") or ""), _family(item)))
+        # W25: a public-key algorithm no longer named where such an operation still stands was not taken out.
+        bucket = pending.get((str(item.get("path") or ""), _family(item))) or (_family(item) in _PUBLIC_KEY and next(
+            (pending[at] for name in sorted(UNNAMED) if pending.get(at := (str(item.get("path") or ""), name))), None))
         if bucket:
             now = bucket.pop(0)
             new.remove(now)
             changed.append({**_brief(cat, item), "now_line": now.get("line"),
                             "now_excerpt": now.get("excerpt"),
-                            "now_evidence_kind": now.get("evidence_kind")})
+                            "now_evidence_kind": now.get("evidence_kind"),
+                            **({"now_algorithm": _family(now)} if _family(now) != _family(item) else {})})
         else:
             still_closed.append(_brief(cat, item))
     closed = still_closed
+    unnamed_now = ", or a public-key operation that no longer names its algorithm" if any("now_algorithm" in c for c in changed) else ""
 
     per_family: dict[str, list[int]] = {}
     count_a = Counter(_family(i) for _, i in _occurrences(before))
@@ -413,7 +419,7 @@ def prove_closure(before: dict[str, Any], after: dict[str, Any]) -> dict[str, An
         },
         "statement": (f"{len(closed)} occurrence(s) closed, "
                       + (f"{len(changed)} changed in place (the family is still in the same "
-                         f"file), " if changed else "")
+                         f"file{unnamed_now}), " if changed else "")
                       + f"{len(removed)} removed with "
                       f"their file, {len(still_open)} still open "
                       f"({moved_lines} of them only moved lines), {len(relocated)} relocated to "

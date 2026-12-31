@@ -43,7 +43,7 @@ import re
 from datetime import date
 from typing import Any
 
-from . import profiles
+from . import profiles, unnamed
 from .classifier import known_algorithms
 
 MANDATES: dict[str, dict[str, Any]] = {
@@ -540,7 +540,7 @@ def apply(result: dict[str, Any], names: list[str], day: date,
         blocks[name] = {
             "document": m["document"], "url": m["url"], "read_on": m["read_on"],
             "as_of": day.isoformat(), "lead_months": lead_months,
-            "in_scope": 0, "not_in_scope": 0, "hndl_exposed": 0, "hndl_not_determined": 0,
+            "in_scope": 0, "not_in_scope": 0, "algorithm_not_named": 0, "hndl_exposed": 0, "hndl_not_determined": 0,
             "within_lead": 0,
             "by_status": {}, "next_deadline": None, "gate": "pass",
             "gate_counts": "deprecated_after" if name == "nist-ir-8547" else "deadline",
@@ -568,11 +568,18 @@ def apply(result: dict[str, Any], names: list[str], day: date,
                 **m["federal_high_value_assets"], "counted_by_gate": False}
             blocks[name]["verify_or_decrypt_only"] = 0
     hybrid_lines = _hybrid_halves(result)
+    not_named: list[str] = []                           # W25: in no scope and out of none
     for category, items in result["evidence"].items():
         for item in items:
             if not isinstance(item, dict) or "path" not in item:
                 continue
             if item.get("evidence_kind") in _NOT_USE:
+                continue
+            if unnamed.is_unnamed(item):
+                for block in blocks.values():
+                    block["algorithm_not_named"] += 1
+                if not item.get("in_test_code"):
+                    not_named.append(f"{item['path']}:{item.get('line')}")
                 continue
             family = _family(category, item)
             # Row 479: a public-key encryption command is not a signing step.
@@ -665,6 +672,10 @@ def apply(result: dict[str, Any], names: list[str], day: date,
         elif unread and block["gate"] == "pass":
             block["gate"] = "not_established"
             block["gate_not_established_because"] = unread
+        if not_named and block["gate"] in ("pass", "not_established"):
+            why = block.get("gate_not_established_because")
+            block["gate"] = "not_established"
+            block["gate_not_established_because"] = (f"{why}; and " if why else "") + unnamed.not_judged(sorted(set(not_named)))
     # Row 527: a pass that cannot see the symmetric clauses of its own document is not a pass;
     # a fail stays a fail, and the exit code of a pass does not change.
     for name, block in blocks.items():

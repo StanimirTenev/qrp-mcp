@@ -15,7 +15,7 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                profiles, randomness, reached, remediation, suppression, symuse)
 from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
                          fingerprint, known_algorithms, summarize)
-from . import (agreed, handed, headline, inherited, narrowed, notuse, offers, pathname, proven, rust_tests,
+from . import (agreed, handed, headline, inherited, narrowed, notuse, offers, pathname, proven, rust_tests, unnamed,
                tlsservers, unseen)
 
 
@@ -635,6 +635,8 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
             **coverage_block["claims"]["out_of_scope_by_design"], "what": [
                 w for w in coverage_block["claims"]["out_of_scope_by_design"]["what"]
                 if not w.startswith(("symmetric ciphers", "hashes and MACs", "key derivation"))]}
+    # W25: the public-key operations whose algorithm no file names; the symmetric section says which hashes are a signature's.
+    unnamed.say(result, _not_established)
     # Stage 3: the ecosystems used and how far the catalogue closes them, the angles that
     # contradict each other, the leads followed or not, and where to look first. Built here, after
     # the fingerprint and on the finished result, for the same reason: they can move nothing.

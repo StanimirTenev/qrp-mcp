@@ -9,6 +9,8 @@ import re
 from dataclasses import dataclass, field, fields
 from typing import Any, Literal, get_args
 
+from .jcachoice import UNNAMED
+
 CONTRACT_VERSION = "cfp-v1"
 
 # ---------------------------------------------------------------------------
@@ -692,7 +694,8 @@ class Finding(_Model):
     pqc_family: str | None = None
     pqc_status: str | None = None
     classification: Classification
-    quantum_vulnerable: bool
+    # None: a public-key operation whose algorithm the file does not name (W25). Never False for that case.
+    quantum_vulnerable: bool | None
     # None: the family has a size table and no size was read, so weak or not is not
     # established (row 391). Never False for that case.
     weak_key: bool | None
@@ -982,6 +985,20 @@ def classify_algorithm(
                 severity="info",
                 reason=f"{label} hash is of acceptable strength.{_DRAFT_NOTES.get(label, '')}",
             )
+
+    if raw_value in UNNAMED:
+        return Finding(
+            source=source,
+            location=location,
+            raw_value=raw_value,
+            algorithm_family="unknown",
+            classification="unknown",
+            quantum_vulnerable=None,
+            weak_key=None,
+            severity="low",
+            reason=("A public-key operation is here and the file does not name its algorithm: whether a "
+                    "quantum computer breaks it is not established."),
+        )
 
     return Finding(
         source=source,

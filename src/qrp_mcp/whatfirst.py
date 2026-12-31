@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import baseline as baseline_mod
-from . import failon
+from . import failon, unnamed
 from .classifier import known_algorithms
 from .detectors import in_test_code
 
@@ -25,7 +25,8 @@ GROUPS = (
     ("certificates", "Certificates", "Classical keys and signatures read from certificates."),
     ("signature", "Signatures", "Classical signatures, and signing steps in build pipelines."),
     ("not_established", "Not established", "Classical public-key uses whose line does not say "
-     "whether the key signs or establishes keys, and what the scan says it could not settle."),
+     "whether the key signs or establishes keys, public-key operations whose algorithm the file "
+     "does not name, and what the scan says it could not settle."),
 )
 _ROLE = {"key_exchange": "key_establishment", "signature": "signature"}
 
@@ -55,7 +56,7 @@ def _group(category: str, item: dict[str, Any], families: failon.Families,
     if category == "ci_pipeline":
         return ("key_establishment" if item.get("operation") == "public_key_encryption"
                 else "signature")
-    if category not in ("source_code", "iac"):
+    if category not in ("source_code", "iac") or item.get("algorithm") in unnamed.UNNAMED:      # the last are listed by place
         return None
     finding = families.of(item)
     if not finding or not finding.get("quantum_vulnerable"):
@@ -178,6 +179,14 @@ def build(result: dict[str, Any]) -> str:
             groups[group].setdefault(place, (category, item))
             if item.get("use") != "not_established":
                 settled.add((group, place))
+    for at in unnamed.places(result):                                   # W25: a public-key operation, and no algorithm
+        if at["test"]:
+            test += 1
+            continue
+        place = (at["path"], at["line"], f"{unnamed.NAME}: {at['kind']}")
+        groups["not_established"][place] = ("unnamed", {"algorithm": unnamed.NAME, **at})
+        if at["use"] == "use":
+            settled.add(("not_established", place))
     lines = ["# What first", "",
              f"qrp-mcp {result['coverage']['instrument']['version'].split()[0]}, a scan of "
              f"{_code(result['target'])}. Replacements follow the "
@@ -200,11 +209,13 @@ def build(result: dict[str, Any]) -> str:
         for role in ("key_establishment", "signature") if said.get(role)) + ".", ""]
     still = result["summary"].get("readiness_open")
     if still:
-        lines += [f"Open: it could read {_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
+        could = "" if still["could_read"] == result["summary"]["pqc_readiness"] else f"it could read {_code(still['could_read'])}. "
+        lines += [f"Open: {could}" + " ".join(f"{s}." for s in map(str, still["because"])), ""]
     for role in ("key_establishment", "signature"):                     # W22: rows without proof that could change a role's answer
         if (still := ((result["summary"].get("by_role") or {}).get(role) or {}).get("readiness_open")):
-            lines += [f"Open for {role.replace('_', ' ')}: {still['places']} place(s) show no operation, and with them it could read "
-                      f"{_code(still['could_read'])}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
+            of = any(str(s).startswith(unnamed.WHY) for s in still["because"])
+            could = "" if still["could_read"] == said.get(role) else f", and with them it could read {_code(still['could_read'])}"
+            lines += [f"Open for {role.replace('_', ' ')}: {still['places']} place(s) {'are not settled' if of else 'show no operation'}{could}. " + " ".join(f"{s}." for s in map(str, still["because"])), ""]
     lines += _beside(result["summary"])
     aside = [f"{test} row(s) in test code"] if test else []
     if (result.get("suppressed") or {}).get("count"):

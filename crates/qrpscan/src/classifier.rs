@@ -61,7 +61,9 @@ impl Finding {
         m.insert("pqc_family".into(), json!(self.pqc_family));
         m.insert("pqc_status".into(), json!(self.pqc_status));
         m.insert("classification".into(), json!(self.classification));
-        m.insert("quantum_vulnerable".into(), json!(self.quantum_vulnerable));
+        // null: a public-key operation whose algorithm the file does not name (W25).
+        let known = !crate::unnamed::UNNAMED.contains(&self.raw_value.as_str());
+        m.insert("quantum_vulnerable".into(), json!(known.then_some(self.quantum_vulnerable)));
         m.insert("weak_key".into(), json!(self.weak_key));
         m.insert("severity".into(), json!(self.severity));
         m.insert("reason".into(), json!(self.reason));
@@ -291,6 +293,12 @@ pub fn classify_algorithm(raw: &str, source: &str, location: &str, key_size: Opt
             let note = t()["draft_notes"].get(label).and_then(Value::as_str).unwrap_or("");
             return Finding::new(source, location, raw, label, "hash", "info", format!("{label} hash is of acceptable strength.{note}"));
         }
+    }
+    if crate::unnamed::UNNAMED.contains(&raw) {
+        let why = "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established.";
+        let mut f = Finding::new(source, location, raw, "unknown", "unknown", "low", why.into());
+        f.weak_key = None;
+        return f;
     }
     Finding::new(source, location, raw, "unknown", "unknown", "low", "Algorithm could not be classified; manual review recommended.".into())
 }

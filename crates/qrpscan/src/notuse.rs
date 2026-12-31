@@ -3203,7 +3203,7 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         return plain(("not_established", "not_settled"));
     };
     // S4, M13 (0.63.0): proven by its import.
-    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/") || d.contains(crate::keyuse::DOCUMENTED)) {
+    if row.get("description").and_then(Value::as_str).is_some_and(|d| d.contains(crate::filecalls::CALLED) || d.contains("(a call into @noble/") || d.contains(crate::keyuse::DOCUMENTED) || d.contains(crate::noise::CALLED)) {
         return plain(("use", "operation"));
     }
     if how.is_some() && p.is_none() {

@@ -567,6 +567,8 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
             what.retain(|w| !["symmetric ciphers", "hashes and MACs", "key derivation"].iter().any(|s| w.as_str().is_some_and(|w| w.starts_with(s))));
         }
     }
+    // W25: the public-key operations whose algorithm no file names; the symmetric section says which hashes are a signature's.
+    crate::unnamed::say(doc);
     // Stage 3: ecosystems, angles, chosen_outside_files.leads, where_to_look (adaptive.annotate).
     crate::adaptive::annotate(doc, root);
     crate::coverage::stamp("7");
