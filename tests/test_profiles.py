@@ -25,7 +25,7 @@ def test_every_profile_names_its_source_and_whom_it_addresses(name):
     block = out["profile"]
     assert block["name"] == name and block["addresses"] and block["hybrid"]
     assert block["source"]["url"].startswith("https://")
-    assert block["source"]["read_on"] == profiles.READ_ON
+    assert block["source"]["read_on"] == ("2026-12-31" if name == "eu-eccg" else profiles.READ_ON)
 
 
 def test_cnsa2_allows_one_parameter_set_and_single_tree_hash_signatures():

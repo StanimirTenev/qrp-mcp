@@ -95,10 +95,10 @@ profile; only `replacement` changes, and the result names the profile in `replac
 | `de-bsi` | BSI · TR-02102-1 (2026-01); Notes on Classic McEliece (29 Sep 2026) | ML-KEM-768/1024 or FrodoKEM-976/1344, **hybrid**; HQC once published; not Classic McEliece | ML-DSA-65/87 hedged, **hybrid**; hash-based alone | lattice schemes recommended only in hybrid form |
 | `fr-anssi` | ANSSI · PG-083 v3.00 (Mar 2026) | ML-KEM-768 (512 conformant), **hybrid** | ML-DSA **hybrid** only; SLH-DSA alone | required for ML-KEM, ML-DSA |
 | `nl-ncsc` | AIVD/CWI/TNO · PQC Migration Handbook, 2nd ed. (Dec 2024) | ML-KEM-1024/768 | ML-DSA-87/65 | recommended |
-| `eu-eccg` | ECCG · Agreed Cryptographic Mechanisms v2.0 (Apr 2025) | ML-KEM-1024/768, combined | ML-DSA-87/65 combined; hash-based alone | lattice not standalone |
+| `eu-eccg` | ECCG · Agreed Cryptographic Mechanisms v3.0 (Dec 2026) | ML-KEM-1024/768 or FrodoKEM-1344/976, **combined** | ML-DSA-87/65 combined; hash-based alone | required for ML-KEM, FrodoKEM; ML-DSA not standalone |
 | `bg` | — · no Bulgarian guidance found | NIST's | NIST's | EU roadmap: end-2026 / 2030 / 2035 |
 
-⚠️ **What a profile is not.** Each is one document read on 2026-09-27, and each says whom that
+⚠️ **What a profile is not.** Each is one document read on 2026-09-27 (`eu-eccg` on 2026-12-31), and each says whom that
 document addresses — CNSA 2.0 is written for US National Security Systems, the ECCG list for EU
 product certification, the NCSC paper for OFFICIAL-tier and enterprise data. Choosing one does
 not make it law for the reader, and the tool makes no legal finding. For the weak algorithms

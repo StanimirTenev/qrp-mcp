@@ -6,7 +6,8 @@ and on dates: the NSA allows ML-KEM-1024 only and forbids SLH-DSA; the BSI and A
 ML-KEM and ML-DSA only in hybrid form; ASD stops approving ML-KEM-768 after 2030. One
 "replace RSA with X" is wrong somewhere, so the reader chooses whose rules apply.
 
-Every string here was checked on 2026-09-27 against the text of the document it cites.
+Every string here was checked on 2026-09-27 against the text of the document it cites, or on the
+profile's own `read_on`.
 Each profile also says whom the document addresses. None of these is law for everyone who
 picks it: CNSA 2.0 is written for US National Security Systems, the ECCG list for EU product
 certification. A profile is the reading of one document, not a legal finding.
@@ -256,17 +257,20 @@ PROFILES: dict[str, dict[str, Any]] = {
     "eu-eccg": {
         "authority": "European Cybersecurity Certification Group, Sub-group on Cryptography",
         "document": "Agreed Cryptographic Mechanisms",
-        "version": "Version 2.0, April 2025",
-        "url": "https://certification.enisa.europa.eu/document/download/a845662b-aee0-484e-9191-"
-               "890c4cfa7aaa_en?filename=ECCG%20Agreed%20Cryptographic%20Mechanisms%20version%202.pdf",
+        "version": "Version 3.0, December 2026",
+        "url": "https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en",
+        "read_on": "2026-12-31",
         "addresses": "EU cybersecurity certification of products",
-        "key_establishment": "ML-KEM-1024 or ML-KEM-768 (the highest possible), combined with a "
-                             "classical mechanism",
+        # Section 5: notes 62 to 64 (key establishment), 52 to 57 (signatures).
+        "key_establishment": "ML-KEM-1024 or ML-KEM-768 (the highest possible), or FrodoKEM-1344 or "
+                             "FrodoKEM-976; combined with a classical mechanism",
         "signatures": "ML-DSA-87 or ML-DSA-65 (the highest possible), combined with a classical "
-                      "mechanism; or SLH-DSA, LMS or XMSS, which may stand alone",
+                      "mechanism; or SLH-DSA (security levels 3 and 5), LMS, HSS or XMSS, which may "
+                      "stand alone",
         "firmware": None,
-        "hybrid": "Lattice schemes 'shouldn't be used in a standalone way'; hash-based ones "
-                  "'may however also be used in a standalone way'.",
+        "hybrid": "ML-KEM and FrodoKEM 'shall be combined with a classical cryptomechanism'; ML-DSA "
+                  "'shouldn't be used in a standalone way'; hash-based signatures 'can be used in a "
+                  "standalone way'.",
     },
     "bg": {
         "authority": "Bulgaria",
@@ -1053,7 +1057,7 @@ def names() -> list[str]:
 def source(profile: str) -> dict[str, str]:
     p = PROFILES[profile]
     return {"standard": f"{p['authority']}: {p['document']}", "what": p["version"],
-            "url": p["url"], "read_on": READ_ON,
+            "url": p["url"], "read_on": p.get("read_on", READ_ON),
             **({"also": p["also_sources"]} if p.get("also_sources") else {})}
 
 
