@@ -273,6 +273,20 @@ def test_both_engines_give_the_same_document(name, command, level, tree, tmp_pat
             == json.dumps(_without_timing_and_engine(docs["python"])))
 
 
+def test_both_engines_name_the_same_files_as_not_read(tmp_path, monkeypatch):
+    """Row 1011: the files that were not read, with their reasons, which `findings_fingerprint` does not hold. Without the
+    wheel each engine is held to one stored list (test_w28.py, tests_w28.rs)."""
+    from _cases_w28 import UNREAD, not_read, write
+    _real_qrpscan()
+    path = str(write(tmp_path / "unread", UNREAD))
+    monkeypatch.delenv("QRP_ENGINE", raising=False)
+    rust = server.scan_repo(path, level="full")
+    monkeypatch.setenv("QRP_ENGINE", "python")
+    python = server.scan_repo(path, level="full")
+    assert [_engine_of(d) == "python" for d in (rust, python)] == [False, True]
+    assert not_read(rust) == not_read(python) != []
+
+
 def test_an_extension_of_another_release_is_named(tree, stub, capsys):
     stub.PORT_OF, stub.__version__ = "qrp-mcp 0.0.1", "0.0.1"
     scan.scan_directory(tree, rust=True)

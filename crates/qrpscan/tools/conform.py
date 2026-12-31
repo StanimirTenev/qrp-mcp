@@ -3,7 +3,8 @@
     python -I conform.py NAME REF.json RUST.json [--detail N]
 
 Coverage: every number of coverage.scope, files_scanned, files_skipped_by_type, the verdict,
-the symlink count and the set of files read, equal or not. Findings: the rows of
+the symlink count, the set of files read, and every file that was not read with its reason
+(which the findings fingerprint does not hold), equal or not. Findings: the rows of
 evidence.source_code + iac + ci_pipeline matched by (path, line, algorithm) as multisets;
 matched / only in Python / only in Rust, by description for the unmatched, and field
 agreement (description, evidence_kind, in_test_code, role) on the matched rows.
@@ -156,6 +157,17 @@ def sections(ref, rust):
     return out, eq
 
 
+def not_read(doc):
+    """Every file, directory and link the document names as not read, with the reason."""
+    c = doc["coverage"]
+    out = [[r["reason"], p] for r in c["not_examined"] for p in r.get("paths") or [f"{r['count']} not named"] * bool(r["count"])]
+    out += [["directory_not_entered", p] for p in c["directories_not_entered"]["paths"]]
+    out += [["symlink", p] for p in c["symlinks_not_followed"]["paths"]]
+    out += [["excluded directory", p] for d in c["scope"]["files_excluded_before_counting"]["directories"]
+            for p in d.get("paths") or [d["directory"]]]
+    return sorted(out, key=json.dumps)
+
+
 def main():
     name, ref_path, rust_path = sys.argv[1:4]
     detail = int(sys.argv[sys.argv.index("--detail") + 1]) if "--detail" in sys.argv else 0
@@ -175,6 +187,7 @@ def main():
                ("symlinks_not_followed", ref["coverage"]["symlinks_not_followed"]["count"],
                 rust["coverage"]["symlinks_not_followed"]["count"]),
                ("files_read (set)", len(ref["files_read"]), len(rust["files_read"])),
+               ("not read (file and reason)", not_read(ref), not_read(rust)),
                ("verdict", ref["verdict"], rust["verdict"])]
     cov_equal = True
     for k, a, b in checks:
