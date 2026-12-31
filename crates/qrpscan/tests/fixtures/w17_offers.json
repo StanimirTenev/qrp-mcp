@@ -821,14 +821,27 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:9"
+    ]
+   },
    "by_role": {
     "key_establishment": {
      "families": [
       "ML-KEM",
       "X25519"
      ],
-     "pqc_readiness": "hybrid_partial"
+     "pqc_readiness": "hybrid_partial",
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 1,
+      "because": [
+       "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:9"
+      ]
+     }
     },
     "signature": {
      "families": [],
@@ -1262,7 +1275,13 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:11"
+    ]
+   },
    "by_role": {
     "key_establishment": {
      "families": [
@@ -1277,6 +1296,13 @@
       ],
       "X25519": [
        "a.c:6"
+      ]
+     },
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 1,
+      "because": [
+       "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:11"
       ]
      }
     },
@@ -2043,8 +2069,10 @@
     "would_read": "hybrid_partial",
     "because": [
      "ML-KEM is named at a.c:2, and no row settles that it is used",
-     "X25519 is named at a.c:2, and no row settles that it is used"
-    ]
+     "X25519 is named at a.c:2, and no row settles that it is used",
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:8"
+    ],
+    "places": 1
    },
    "readiness_open": null,
    "by_role": {
@@ -2068,7 +2096,8 @@
      },
      "because": [
       "ML-KEM is named at a.c:2, and no row settles that it is used",
-      "X25519 is named at a.c:2, and no row settles that it is used"
+      "X25519 is named at a.c:2, and no row settles that it is used",
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), sets the groups TLS agrees on a key with at a.c:8"
      ]
     },
     "signature": {
@@ -2501,7 +2530,13 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:3"
+    ]
+   },
    "by_role": {
     "key_establishment": {
      "families": [],
@@ -2518,7 +2553,8 @@
       ]
      },
      "because": [
-      "openssl_pkey_derive at b.php:3 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+      "openssl_pkey_derive at b.php:3 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)",
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:3"
      ]
     },
     "signature": {
@@ -2597,7 +2633,13 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.c:4"
+    ]
+   },
    "by_role": {
     "key_establishment": {
      "families": [],
@@ -2614,7 +2656,8 @@
       ]
      },
      "because": [
-      "EVP_PKEY_derive at b.c:4 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+      "EVP_PKEY_derive at b.c:4 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)",
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.c:4"
      ]
     },
     "signature": {
@@ -2647,8 +2690,10 @@
    "readiness_not_established": {
     "would_read": "unknown",
     "because": [
-     "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
-    ]
+     "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)",
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:2"
+    ],
+    "places": 1
    },
    "readiness_open": null,
    "by_role": {
@@ -2667,7 +2712,8 @@
       ]
      },
      "because": [
-      "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)"
+      "openssl_pkey_derive at b.php:2 agrees on a key or unwraps one, and the key, not the line, says by which algorithm (by_role.key_establishment.decided_by_the_key)",
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:2"
      ]
     },
     "signature": {
@@ -2976,7 +3022,7 @@
   "summary": {
    "pqc_readiness": "classical_only",
    "readiness_by_role": {
-    "key_establishment": "none_found",
+    "key_establishment": "not_established",
     "signature": "classical_only",
     "roles_differ": true
    },
@@ -2985,7 +3031,10 @@
    "by_role": {
     "key_establishment": {
      "families": [],
-     "pqc_readiness": "none_found"
+     "pqc_readiness": "not_established",
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at tests/b.php:2; all in test code"
+     ]
     },
     "signature": {
      "families": [
@@ -3069,13 +3118,26 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:2"
+    ]
+   },
    "by_role": {
     "key_establishment": {
      "families": [
       "ECDH"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "classical_only",
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 1,
+      "because": [
+       "a public-key operation is here and the file does not name its algorithm: 1 place(s), agrees on a key at b.php:2"
+      ]
+     }
     },
     "signature": {
      "families": [],

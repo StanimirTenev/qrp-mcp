@@ -14875,7 +14875,7 @@
     {
      "type": "cryptographic-asset",
      "bom-ref": "crypto:unknown",
-     "name": "unknown",
+     "name": "public-key operation, algorithm not named",
      "cryptoProperties": {
       "assetType": "algorithm",
       "algorithmProperties": {
@@ -14889,7 +14889,11 @@
       },
       {
        "name": "qrp:quantum_vulnerable",
-       "value": "false"
+       "value": "not_established"
+      },
+      {
+       "name": "qrp:operations",
+       "value": "[\"generates a key pair\"]"
       },
       {
        "name": "qrp:confidence",
