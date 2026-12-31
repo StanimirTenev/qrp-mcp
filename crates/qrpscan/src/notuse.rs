@@ -1937,7 +1937,7 @@ impl<'a> Places<'a> {
     }
 
     /// Where the body of the definition that starts here begins.
-    fn header_end(&self, statement: i64) -> i64 {
+    pub(crate) fn header_end(&self, statement: i64) -> i64 {
         let mut i = statement;
         while i < self.len() {
             match self.char(i) {

@@ -7,7 +7,8 @@
 * libsecp256k1: a structure of its headers without a value (`secp256k1_ecdsa_signature()`), and a context, which holds no
   key (`secp256k1_context_create`). Nothing is signed there; the call that signs has its own row.
 * A command line in a string counts where the string goes to something that runs it, directly or through a variable of the
-  file. In a message it is text; handed to a function that the file does not explain it is not established.
+  file. In a message it is text; handed to a function that the file does not explain, returned, or kept under a name that
+  the file never reads, it is not established: another file may run it.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ _BINDS = frozenset("const var let val".split())
 _LOOP = frozenset("for foreach let const var val auto final in of as each range mut string str".split())
 _ADDS = frozenset("append push add extend".split())
 _ARGUMENTS = (".arguments", ".args")          # ProcessStartInfo.Arguments, Process.arguments of Foundation, Cmd.Args of Go
+_SAYS = frozenset("throw raise print puts echo die panic warn fail assert if elif elsif unless while case when".split())     # statements without brackets
 _DEEP = 4
 _AT_MOST = 200
 _BLANK = " \t\r\n"
@@ -152,6 +154,18 @@ def _bound_to(p: _Places, at: int) -> list[str]:
     return words[-1:]
 
 
+def _given_back(p: _Places, at: int) -> list[str]:
+    """The name of the function that returns what stands here: `def key_cmd():`, `func keyCmd() string {`."""
+    what, start, _ = p.scope(at)
+    if what != "function":
+        return []
+    begin, end = (start, p.header_end(start)) if p.ext == ".py" else (p.statement(p.before(start)), start)
+    for i in range(begin, end):
+        if p.bare[i] == "(" and (word := p.word_before(i)) and word not in ("func", "function", "fn", "def", "fun"):
+            return [word]
+    return []
+
+
 def _sent(p: _Places, at: int, seen: set[str], depth: int) -> str:
     """Where the value that starts at `at` goes: `runs`, `unknown` or `text`."""
     onto: list[str] = []
@@ -174,9 +188,11 @@ def _sent(p: _Places, at: int, seen: set[str], depth: int) -> str:
     equals = _assigns(head)
     if equals >= 0 and head[:equals].rstrip(_BLANK).lower().endswith(_ARGUMENTS):
         return "runs"
-    best = "text"
+    best, names, first = "text", onto + _bound_to(p, at), p.first_word(p.statement(at))
+    if first == "return" or not names and not depth and first.lower() not in _SAYS:
+        best, names = "unknown", names + _given_back(p, at)             # the last value of a function in Rust and Ruby too
     if depth < _DEEP:
-        for name in onto + _bound_to(p, at):
+        for name in names:
             if name not in seen:
                 seen.add(name)
                 said = _of_variable(p, name, seen, depth + 1)
@@ -186,9 +202,16 @@ def _sent(p: _Places, at: int, seen: set[str], depth: int) -> str:
     return best
 
 
+def _is_given(p: _Places, n: int) -> bool:
+    """Whether the name that ends before `n` gets its value here: `cmd = `, `cmd := `, `cmd: str = `, `hint string = `."""
+    while p.char(n) in _WORD - {""} or p.char(n) in tuple(" \t:&<>[]*'?|"):
+        n += 1
+    return p.char(n) == "=" and p.char(n + 1) not in ("=", ">", "~") and p.char(n - 1) not in ("<", ">", "!")
+
+
 def _of_variable(p: _Places, name: str, seen: set[str], depth: int) -> str:
     """What the places of the file that read this variable do with it, in the code and between the marks of a string."""
-    best, count = "text", 0
+    best, count, read = "text", 0, False
     i = p.f.text.find(name)
     while i >= 0 and count < _AT_MOST:
         j = i + len(name)
@@ -197,12 +220,13 @@ def _of_variable(p: _Places, name: str, seen: set[str], depth: int) -> str:
         said = ""
         if string:
             if name[:1] == "$" or p.f.text[i - 1] in "${":
-                said = _of_a_string(p, *string, seen, depth)
+                said, read = _of_a_string(p, *string, seen, depth), True
         elif whole and p.bare[i:j] == name:
             count += 1
             start, end = p.chain(i)
             last, n = p.segments(start, end)[-1], p.after(end)
-            step = p.char(n) == "=" and p.char(n + 1) != "=" or p.bare[n:n + 2] == ":="
+            step = _is_given(p, n)
+            read = read or not step
             if p.char(n) == "(" and end > j and _is_run(p, (start, end)):
                 said = "runs"                                           # cmd.execute()
             elif p.char(n) == "(" and end > j and last in _ITERATES:
@@ -214,7 +238,7 @@ def _of_variable(p: _Places, name: str, seen: set[str], depth: int) -> str:
             return said
         best = said if said == "unknown" else best
         i = p.f.text.find(name, j)
-    return best
+    return best if read else "unknown"
 
 
 def _of_a_string(p: _Places, a: int, b: int, seen: set[str], depth: int) -> str:

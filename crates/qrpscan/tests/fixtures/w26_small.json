@@ -512,8 +512,8 @@
     "a.go",
     2,
     "Ed25519",
-    "mention",
-    "text",
+    "not_established",
+    "no_operation_seen",
     null,
     "Ed25519 usage"
    ]
@@ -524,12 +524,12 @@
     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
     "occurrences": {
      "use": 0,
-     "mention": 1,
-     "not_established": 0
+     "mention": 0,
+     "not_established": 1
     },
     "reasons": {
-     "mention": {
-      "text": 1
+     "not_established": {
+      "no_operation_seen": 1
      }
     }
    },
@@ -553,8 +553,8 @@
     "a.go",
     3,
     "Ed25519",
-    "mention",
-    "text",
+    "not_established",
+    "no_operation_seen",
     null,
     "Ed25519 usage"
    ]
@@ -565,12 +565,176 @@
     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
     "occurrences": {
      "use": 0,
-     "mention": 1,
-     "not_established": 0
+     "mention": 0,
+     "not_established": 1
     },
     "reasons": {
-     "mention": {
-      "text": 1
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "returned_and_unread": {
+  "files": {
+   "a.py": "def key_cmd():\n    return \"openssl genrsa -out key.pem 2048\"\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    2,
+    "RSA",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "constant_of_another_file": {
+  "files": {
+   "a.java": "public class C {\n    public static final String KEY_CMD = \"openssl genrsa -out key.pem 2048\";\n}\n"
+  },
+  "rows": [
+   [
+    "a.java",
+    2,
+    "RSA",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "constant_exported": {
+  "files": {
+   "a.ts": "export const KEY_CMD: string = \"openssl genrsa -out key.pem 2048\";\n"
+  },
+  "rows": [
+   [
+    "a.ts",
+    1,
+    "RSA",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
+     }
+    }
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "last_value_of_a_function": {
+  "files": {
+   "a.rs": "fn key_cmd() -> &'static str {\n    \"openssl genrsa -out key.pem 2048\"\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    2,
+    "RSA",
+    "not_established",
+    "no_operation_seen",
+    null,
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 1
+    },
+    "reasons": {
+     "not_established": {
+      "no_operation_seen": 1
      }
     }
    },
@@ -2188,6 +2352,154 @@
     "command",
     "ssh-keygen -t",
     "Ed25519 usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_returned": {
+  "files": {
+   "a.go": "package a\nfunc keyCmd() string {\n\treturn \"openssl genrsa -out key.pem 2048\"\n}\nfunc f() {\n\texec.Command(\"sh\", \"-c\", keyCmd()).Run()\n}\n"
+  },
+  "rows": [
+   [
+    "a.go",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl genrsa",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_returned_python": {
+  "files": {
+   "a.py": "import subprocess\ndef key_cmd():\n    cmd = \"openssl genrsa -out key.pem 2048\"\n    return cmd\nsubprocess.run(key_cmd(), shell=True)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    3,
+    "RSA",
+    "use",
+    "command",
+    "openssl genrsa",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_returned_rust": {
+  "files": {
+   "a.rs": "fn key_cmd() -> &'static str {\n    \"openssl genrsa -out key.pem 2048\"\n}\nfn f() {\n    Command::new(\"sh\").arg(\"-c\").arg(key_cmd()).status();\n}\n"
+  },
+  "rows": [
+   [
+    "a.rs",
+    2,
+    "RSA",
+    "use",
+    "command",
+    "openssl genrsa",
+    "RSA usage"
+   ]
+  ],
+  "places": [],
+  "counts": [
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 1,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   },
+   {
+    "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+    "occurrences": {
+     "use": 0,
+     "mention": 0,
+     "not_established": 0
+    },
+    "reasons": {}
+   }
+  ]
+ },
+ "run_field": {
+  "files": {
+   "a.py": "import subprocess\nclass M:\n    def __init__(self):\n        self.cmd = \"openssl genrsa -out key.pem 2048\"\n    def go(self):\n        subprocess.check_call(self.cmd, shell=True)\n"
+  },
+  "rows": [
+   [
+    "a.py",
+    4,
+    "RSA",
+    "use",
+    "command",
+    "openssl genrsa",
+    "RSA usage"
    ]
   ],
   "places": [],

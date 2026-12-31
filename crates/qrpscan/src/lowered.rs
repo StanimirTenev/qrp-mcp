@@ -26,6 +26,8 @@ const CARRIES: &[&str] = &["add", "append", "array", "arrayof", "arrays", "aslis
 const BINDS: &[&str] = &["const", "let", "val", "var"];
 const LOOP: &[&str] = &["as", "auto", "const", "each", "final", "for", "foreach", "in", "let", "mut", "of", "range", "str", "string", "val", "var"];
 const ADDS: &[&str] = &["add", "append", "extend", "push"];
+/// Statements without brackets that say or ask something.
+const SAYS: &[&str] = &["assert", "case", "die", "echo", "elif", "elsif", "fail", "if", "panic", "print", "puts", "raise", "throw", "unless", "warn", "when", "while"];
 const DEEP: usize = 4;
 const AT_MOST: usize = 200;
 const BLANK: [char; 4] = [' ', '\t', '\r', '\n'];
@@ -174,6 +176,16 @@ fn bound_to(p: &Places, at: i64) -> Vec<String> {
     split(left).last().map(|w| w.to_string()).into_iter().collect()
 }
 
+/// The name of the function that returns what stands here: `def key_cmd():`, `func keyCmd() string {`.
+fn given_back(p: &Places, at: i64) -> Option<String> {
+    let (what, start, _) = p.scope(at);
+    if what != "function" {
+        return None;
+    }
+    let (begin, end) = if p.ext() == ".py" { (start, p.header_end(start)) } else { (p.statement(p.before(start)), start) };
+    (begin..end).filter(|i| p.char(*i) == b'(').map(|i| p.word_before(i)).find(|w| !matches!(*w, "" | "func" | "function" | "fn" | "def" | "fun")).map(str::to_string)
+}
+
 /// Where the value that starts at `at` goes: `runs`, `unknown` or `text`.
 fn sent(p: &Places, at: i64, seen: &mut HashSet<String>, depth: usize) -> &'static str {
     let (mut at, mut onto) = (at, vec![]);
@@ -207,8 +219,13 @@ fn sent(p: &Places, at: i64, seen: &mut HashSet<String>, depth: usize) -> &'stat
         return "runs";
     }
     let mut best = "text";
+    onto.extend(bound_to(p, at));
+    let first = p.first_word(p.statement(at));
+    if first == "return" || onto.is_empty() && depth == 0 && !is_in(SAYS, &first.to_lowercase()) {
+        best = "unknown"; // the last value of a function in Rust and Ruby too
+        onto.extend(given_back(p, at));
+    }
     if depth < DEEP {
-        onto.extend(bound_to(p, at));
         for name in onto {
             if seen.insert(name.clone()) {
                 match of_variable(p, &name, seen, depth + 1) {
@@ -222,10 +239,18 @@ fn sent(p: &Places, at: i64, seen: &mut HashSet<String>, depth: usize) -> &'stat
     best
 }
 
+/// Whether the name that ends before `n` gets its value here: `cmd = `, `cmd := `, `cmd: str = `, `hint string = `.
+fn is_given(p: &Places, mut n: i64) -> bool {
+    while wordy(p.char(n)) || matches!(p.char(n), b' ' | b'\t' | b':' | b'&' | b'<' | b'>' | b'[' | b']' | b'*' | b'\'' | b'?' | b'|') {
+        n += 1;
+    }
+    p.char(n) == b'=' && !matches!(p.char(n + 1), b'=' | b'>' | b'~') && !matches!(p.char(n - 1), b'<' | b'>' | b'!')
+}
+
 /// What the places of the file that read this variable do with it, in the code and between the marks of a string.
 fn of_variable(p: &Places, name: &str, seen: &mut HashSet<String>, depth: usize) -> &'static str {
     let text = p.f.text.as_bytes();
-    let (mut best, mut count) = ("text", 0);
+    let (mut best, mut count, mut read) = ("text", 0, false);
     for i in memchr::memmem::find_iter(text, name.as_bytes()) {
         if count >= AT_MOST {
             break;
@@ -238,12 +263,14 @@ fn of_variable(p: &Places, name: &str, seen: &mut HashSet<String>, depth: usize)
         if let Some((a, b)) = p.f.string_at(i) {
             if name.starts_with('$') || matches!(text[i - 1], b'$' | b'{') {
                 said = of_a_string(p, a, b, seen, depth);
+                read = true;
             }
         } else if p.cut(i as i64, j as i64) == name {
             count += 1;
             let (start, end) = p.chain(i as i64);
             let (last, n, member) = (p.last((start, end)), p.after(end), end > j as i64);
-            let step = p.char(n) == b'=' && p.char(n + 1) != b'=' || p.cut(n, n + 2) == ":=";
+            let step = is_given(p, n);
+            read |= !step;
             if p.char(n) == b'(' && member && is_run(p, (start, end)) {
                 said = "runs"; // cmd.execute()
             } else if p.char(n) == b'(' && member && is_in(ITERATES, last) {
@@ -259,7 +286,7 @@ fn of_variable(p: &Places, name: &str, seen: &mut HashSet<String>, depth: usize)
             _ => {}
         }
     }
-    best
+    if read { best } else { "unknown" }
 }
 
 fn of_a_string(p: &Places, a: usize, b: usize, seen: &mut HashSet<String>, depth: usize) -> &'static str {
