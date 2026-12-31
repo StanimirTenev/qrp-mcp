@@ -1,0 +1,11 @@
+[package]
+name = "embed-qrpscan"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+qrpscan = "0.63"
+serde_json = "1"

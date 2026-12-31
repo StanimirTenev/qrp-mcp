@@ -10,6 +10,8 @@ import qrpscan
 result = qrpscan.scan_repo("path/to/project")
 ```
 
+`excerpt` in each row is the line as it stands in the file, secrets included: leave it out of what you store or send.
+
 Most people want [qrp-mcp](https://pypi.org/project/qrp-mcp/): `pip install "qrp-mcp[rust]"` installs this module and uses
 it by itself.
 

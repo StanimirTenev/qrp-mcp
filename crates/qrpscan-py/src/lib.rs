@@ -1,4 +1,4 @@
-//! `import qrpscan; qrpscan.scan_repo(path) -> dict`: qrp-mcp 0.61.0's scan result for a
+//! `import qrpscan; qrpscan.scan_repo(path) -> dict`: qrp-mcp's scan result for a
 //! directory (what `qrp_mcp.scan.scan_directory(path)` returns, before any level masks
 //! the lines), computed by qrpscan. The scan runs with the GIL released.
 //!
@@ -40,7 +40,7 @@ fn to_py<'py>(py: Python<'py>, v: &Value) -> PyResult<Bound<'py, PyAny>> {
     })
 }
 
-/// scan_repo(path) -> dict: the scan result of the directory at `path`, as qrp-mcp 0.61.0's
+/// scan_repo(path) -> dict: the scan result of the directory at `path`, as qrp-mcp's
 /// scan_directory(path) gives it (no profile but nist, no config file, no baseline).
 /// With the `symmetric` section (hashes, ciphers, MACs, key derivation); `symmetric=False` leaves it out.
 #[pyfunction]

@@ -41,6 +41,7 @@ that the scan runs nothing from the tree it reads is tested on Linux only.
 | [`uv`](https://docs.astral.sh/uv/) | Nothing: `uvx qrp-mcp ...` fetches and runs it |
 | Python and `pip` | `python -m venv venv`, activate it, then `pip install qrp-mcp`. The command is `qrp-mcp` |
 | A wheel somebody gave you | The same, with `pip install ./qrp_mcp-<version>-py3-none-any.whl`. `pip` still fetches the dependencies unless you have them too (`--no-index --find-links DIR`) |
+| Your own program, in Python, Rust, Go, Node.js, C, C++ or Java | An [example](https://github.com/StanimirTenev/qrp-mcp/tree/main/examples) to copy |
 | `qrpscan` or `qrpscan.exe` | It is the [Rust core](#the-rust-core) as one program: `qrpscan scan DIR --out result.json` and `qrpscan cbom DIR --out cbom.json`. It needs no Python and has only these two commands |
 
 Below, `uvx qrp-mcp` and `qrp-mcp` are the same command.
