@@ -4985,15 +4985,17 @@
    "pqc_readiness": "not_established",
    "readiness_by_role": {
     "key_establishment": "none_found",
-    "signature": "none_found",
+    "signature": "not_established",
     "undetermined": "not_established",
     "roles_differ": true
    },
    "readiness_not_established": {
     "would_read": "classical_only",
     "because": [
-     "RSA is named at a.js:3, and no row settles that it is used"
-    ]
+     "RSA is named at a.js:3, and no row settles that it is used",
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs with a private key at a.js:3"
+    ],
+    "places": 1
    },
    "readiness_open": null,
    "deprecated_protocols": [],
@@ -5011,14 +5013,17 @@
     },
     "signature": {
      "families": [],
-     "pqc_readiness": "none_found",
+     "pqc_readiness": "not_established",
      "readiness_open": {
       "could_read": "classical_only",
       "places": 1,
       "because": [
        "RSA is named at a.js:3, and no row settles that it is used"
       ]
-     }
+     },
+     "because": [
+      "a public-key operation is here and the file does not name its algorithm: 1 place(s), signs with a private key at a.js:3"
+     ]
     },
     "undetermined": {
      "families": [
@@ -5132,10 +5137,10 @@
     "pqc_family": null,
     "pqc_status": null,
     "classification": "unknown",
-    "quantum_vulnerable": false,
-    "weak_key": false,
+    "quantum_vulnerable": null,
+    "weak_key": null,
     "severity": "low",
-    "reason": "Algorithm could not be classified; manual review recommended.",
+    "reason": "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established.",
     "use_counts": {
      "use": 1,
      "mention": 0,
@@ -8033,7 +8038,13 @@
     "roles_differ": true
    },
    "readiness_not_established": null,
-   "readiness_open": null,
+   "readiness_open": {
+    "could_read": "hybrid_partial",
+    "places": 1,
+    "because": [
+     "a public-key operation is here and the file does not name its algorithm: 1 place(s), loads a private key at a.js:3"
+    ]
+   },
    "deprecated_protocols": [],
    "by_role": {
     "key_establishment": {
@@ -8048,7 +8059,14 @@
      "families": [
       "RSA"
      ],
-     "pqc_readiness": "classical_only"
+     "pqc_readiness": "classical_only",
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 1,
+      "because": [
+       "a public-key operation is here and the file does not name its algorithm: 1 place(s), loads a private key at a.js:3"
+      ]
+     }
     },
     "role_not_determined": [
      "RSA"
@@ -8143,10 +8161,10 @@
     "pqc_family": null,
     "pqc_status": null,
     "classification": "unknown",
-    "quantum_vulnerable": false,
-    "weak_key": false,
+    "quantum_vulnerable": null,
+    "weak_key": null,
     "severity": "low",
-    "reason": "Algorithm could not be classified; manual review recommended.",
+    "reason": "A public-key operation is here and the file does not name its algorithm: whether a quantum computer breaks it is not established.",
     "use_counts": {
      "use": 1,
      "mention": 0,
