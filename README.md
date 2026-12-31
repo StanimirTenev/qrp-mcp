@@ -238,11 +238,11 @@ use; the CBOM names it in `qrp:named_not_used`. Where the file does not settle i
 shown does not make a tree ready.
 
 - A public-key row is a `use` where the scan saw the operation (signs, verifies, agrees on a key, makes or loads one,
-  or a setting or key in service); `use_shown_by` names what showed it.
+  or a setting or key in service): `use_reason` is `operation`, or `use_shown_by` names what showed it.
 - A constant (`ALG = "RS256"`) is a mention; the line that takes it is the use, and `used_at` points there.
 - A signing call whose algorithm the file does not name (`Signature.getInstance(algorithm)`) is a row too:
   `public-key algorithm not settled by the file`. The headline says `not_established` for it, not "no signatures".
-- The headline (`pqc_readiness`) rests on uses outside test code. `readiness_open` says what it could read
+- The headline (`pqc_readiness`) rests on uses outside test code, unless only the tests use public-key cryptography. `readiness_open` says what it could read
   instead, where places are not settled.
 
 The label comes from the form of the code and can be wrong:

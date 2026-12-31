@@ -15,7 +15,8 @@ together.
 - **Hashes and ciphers are listed by default, and the CBOM grows.** Library calls for hashes, MACs, ciphers,
   key derivation, password functions and random generators are in the new section `symmetric` and are
   components of the CBOM. A file with one SHA-256 and one AES-GCM call had no component; it has two. No
-  finding, gate or fingerprint changes with them.
+  finding or fingerprint changes with them. A signature of which only the hash is named does count in the readiness
+  and with `--strict`; `--no-symmetric` drops it.
   *To do:* nothing, or `--no-symmetric` (`symmetric: false` in the MCP tools) for the shorter document.
 - **Each row says `use`, `mention` or `not_established`, with `use_reason`** (row 1031), and a mention is no
   occurrence in the CBOM. `if (alg === 'RSA-OAEP')` was one; it is now in `qrp:named_not_used` of its
@@ -33,7 +34,7 @@ together.
   Where `classical_only` stands beside a post-quantum family whose use is open, `readiness_open` names it and says what
   the value could read.
   *To do:* if you act on `classical_only`, treat `not_established` as open: look at the places it names.
-- **Test code no longer decides the headline** where the rest of the tree says something; `test_code_set_aside` says
+- **Test code no longer decides the headline** where the rest of the tree uses public-key or post-quantum cryptography; `test_code_set_aside` says
   what it would have read. A TLS server without a group no longer holds back the answer about SSH: `tls_question_open`
   names it.
 - **A TLS server without a group reads `not_established`, though another has one** (row 1058). Two nginx servers
@@ -63,21 +64,22 @@ together.
 - **On such a finding `quantum_vulnerable` and `weak_key` are `null`**, not `false`. The CBOM component is named
   `public-key operation, algorithm not named`, and `qrp:quantum_vulnerable` is `not_established`.
   *To do:* accept null in whatever reads these two fields.
-- **A public-key row says `use` only where the operation was seen**, and `use_shown_by` names it. A name without one is
-  `not_established` with `no_operation_seen` and stays in every output.
+- **A public-key row says `use` only where the operation was seen**: `use_reason` is `operation`, or `use_shown_by` names
+  what showed it. A name without one is `not_established`, most often with `no_operation_seen`, and stays in every output.
   *To do:* expect fewer occurrences in the CBOM and more in `qrp:not_established`.
 - **A constant is a mention, and the line that takes it is the use.** `ALG = "RS256"` said `use`; now `jwt.encode(..., ALG)`
   does, and the row of the constant points to it with `used_at`.
   *To do:* a gate that stores line numbers will see them move.
 - **A command line in a string is a use only where the file runs it.** In a message it is a mention; returned from a
   function that the file does not run, or kept for another file, it is `not_established`.
-- **A role that only test code names reads `not_established`**, not `classical_only`.
+- **A role that only test code names reads `not_established`**, not `classical_only`, where product code uses public-key
+  or post-quantum cryptography. Where only the tests do, they still decide.
 - **Each role in `summary.by_role` has `readiness_open`** where rows without proof could change its answer, with the number
   of places.
 
 New rows and new names move the findings fingerprint, the baselines and the SARIF fingerprints: some keys and
 dependencies that did not change read as new, and a code scanning service may close their alerts and open them again.
-Compare against a baseline made with 0.63.0. A file in which nothing is used has no `file:` component any more.
+Compare against a baseline made with 0.63.0. A file with nothing but mentions has no `file:` component any more.
 
 - **A gate that passes says what it did not judge**, on one line of stderr and in `not_judged`: files not read,
   folders left out by name, test code that would have failed, key sizes not determined. The exit code stays 0.
@@ -86,8 +88,8 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 - **One CBOM component per variant**: `AES-256-GCM`, `HMAC-SHA-256`, `3DES-CBC`, as `RSA-2048` was. `crypto:3des`
   or `crypto:aes` is gone where every place says more. An algorithm that is only named has `scope: excluded`.
   *To do:* read `qrp:family` if you look for the general name.
-- **A library is a component per installed version**, with its package URL from the lockfile, and says which
-  algorithms the code takes from it (`dependencies.provides`).
+- **A library is a component per installed version**, with its package URL from the lockfile, and names the
+  algorithms it could tie to it (`dependencies.provides`).
 
 ### New commands and options
 - `--strict`, and `--min-coverage` with `--fail-on` alone.
@@ -197,7 +199,8 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   machine, and now takes 22, with the same output.
 - **A list of the CBOM that is cut at 50 says so** in a property before it, `qrp:not_established:not_listed` or
   `qrp:named_not_used:not_listed`; only the count told.
-- A certificate, key, JWK, recorded message or table of numbers that stands as text in the code no longer says `use`.
+- A certificate, public key, JWK, recorded message or table of numbers that stands as text in the code no longer says
+  `use`. A private key in deployed code still does.
 - A function's declaration without a body is a mention on public-key rows.
 - A call that a test expects to be refused is `not_established` (`expected_to_be_refused`); a structure that is only built
   has `only_built`.
@@ -207,7 +210,9 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 - The finished value of a hash that is handed on is no second use of the hash.
 - A PHP call right after `<?php`, on the same line or the next, is no longer missed.
 - The settings of python3-saml, php-saml, MicroProfile JWT, SmallRye JWT, Elasticsearch's JWT realm and Authelia count as
-  proof of use. A private key in a deployed file is in use; keys in tests, examples and templates are not.
+  proof of use. A private key written in a deployed
+  source or settings file is in use; one written in the code of tests or examples is `not_established`. A key file of
+  its own says `use` wherever it lies.
 - A Noise protocol name handed to a call is a key establishment with X25519 or X448.
 - Go 1.24 and later offers X25519MLKEM768 by itself, so `crypto/tls` without `CurvePreferences` no longer makes key
   establishment read `classical_only`.
@@ -219,8 +224,9 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 ### Still open
 Each was run on this version.
 - Not every `use` is one, and not every use is found: calls of a project's own wrappers around a library are often missed.
-- What a TLS library offers by itself is read for Go only. A program on rustls that sets no groups gives no row, though
-  recent versions offer a hybrid one, so the headline can say less than the program does.
+- What a TLS library offers by itself is read for Go only, and only in the answer for key establishment.
+  A program on rustls that sets no groups gives no row, though recent versions offer a hybrid one, so the headline can
+  say less than the program does.
 - The word `"sha1"` as a made-up commit or version in a Ruby test (`previous_version: "sha1"`) says `use`.
 - `not_established` is common in libraries that wrap others behind templates or tables. It means that the file does not
   settle it, not that the algorithm is unused.
