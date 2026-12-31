@@ -23,7 +23,9 @@ WITHOUT = {"SM2", "Oakley-EC2N-3", "Oakley-EC2N-4"}             # no OID of thei
 
 def pem(kind: str, der: bytes) -> str:
     body = base64.b64encode(der).decode()
-    return "\n".join([f"-----BEGIN {_LABEL[kind]}-----", *(body[i:i + 64] for i in range(0, len(body), 64)), f"-----END {_LABEL[kind]}-----", ""])
+    # OpenSSL writes a private key on SM2 as PKCS#8 (version 0), not in the form of RFC 5915 (version 1).
+    label = "PRIVATE KEY" if kind == "private" and der[4:7] == b"\x02\x01\x00" else _LABEL[kind]
+    return "\n".join([f"-----BEGIN {label}-----", *(body[i:i + 64] for i in range(0, len(body), 64)), f"-----END {label}-----", ""])
 
 
 def _changed(der: bytes, old: bytes, new: bytes) -> bytes:
