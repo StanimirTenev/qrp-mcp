@@ -462,6 +462,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "qrpcore"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "memchr",
+ "num-bigint",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
 name = "qrpscan"
 version = "0.63.0"
 dependencies = [
@@ -475,6 +486,7 @@ dependencies = [
  "num-bigint",
  "num-integer",
  "num-traits",
+ "qrpcore",
  "regex",
  "serde_json",
  "sha1",

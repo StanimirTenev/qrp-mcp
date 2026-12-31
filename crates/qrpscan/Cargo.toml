@@ -25,6 +25,8 @@ name = "qrpscan"
 path = "src/main.rs"
 
 [dependencies]
+# The core under the rules, in this repository; its version changes only when the core does.
+qrpcore = { path = "../qrpcore", version = "0.1.0" }
 fancy-regex = "0.21"
 serde_json = { version = "1", features = ["preserve_order"] }
 regex = "1"
