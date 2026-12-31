@@ -565,7 +565,7 @@ const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "h
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
     ("DSA", &["dsa", "dss"]),
-    ("Schnorr", &["schnorr", "secp256k1", "frost_core"]),
+    ("Schnorr", &["schnorr", "secp256k1sha256", "frost_core"]),
     ("ECDSA", &["ecdsa", "es256", "es384", "es512", "nistp", "p256", "p384", "p521", "secp256", "prime256", "ecc", "ec"]),
     ("ECDH", &["ecdh", "ecies", "x9_62", "nistp", "p256", "p384", "p521", "ec"]),
     ("EC", &["ec", "ecc", "ecdsa", "ecdh", "ecies", "nistp", "p256", "p384", "p521", "secp", "prime256", "brainpool", "sect", "elliptic", "es256", "es384", "es512", "1.3.132.0", "1.2.840.10045"]),

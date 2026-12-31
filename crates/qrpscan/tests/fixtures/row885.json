@@ -841,10 +841,11 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -894,10 +895,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -947,10 +949,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1051,10 +1054,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1103,10 +1107,11 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1156,10 +1161,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1209,10 +1215,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1313,10 +1320,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1366,10 +1374,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1419,10 +1428,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1472,10 +1482,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1525,10 +1536,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1578,10 +1590,11 @@
     "key_size": 256,
     "curve": "P-256",
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],
@@ -1736,10 +1749,11 @@
     "key_algorithm": "RSA",
     "key_size": 1024,
     "in_test_code": false,
-    "use": "not_established",
-    "use_reason": "no_operation_seen",
+    "use": "use",
+    "use_reason": "key_material",
     "confidence": "high",
-    "confidence_basis": "key material parsed"
+    "confidence_basis": "key material parsed",
+    "use_shown_by": "private key in a deployed file"
    }
   ],
   "source_code": [],

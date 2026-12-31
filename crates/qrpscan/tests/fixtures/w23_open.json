@@ -564,7 +564,7 @@
      2,
      "Schnorr",
      "not_established",
-     "argument",
+     "operation_beside_the_name",
      null,
      "Schnorr usage (BIP-340 / MuSig2 / FROST)"
     ]
