@@ -4,6 +4,40 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
+## 0.64.0 (unreleased)
+
+Fewer rows that only look like a use, and names that were missed. Python and Rust changed together.
+
+### What you will notice when you upgrade
+
+- **A name somebody chose is no setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow, and the
+  same in Kubernetes, TOML and Gradle files, read as ML-DSA in use and could make a project `pqc_ready`. A value
+  with a word that belongs to no algorithm's name is now `not_established`, or a mention where the key only shows text.
+  Found by Motohiro Suzuki (Quantum Security Verification, QSV).
+  Not claimed: the words are a list. A new standard's name that is not in it reads `not_established` until it is added.
+  *To do:* nothing; if a readiness of `pqc_ready` rested on such a name, it changes.
+- **A line is judged by itself** (row 1163). A comment, a list of names or a label elsewhere in the file no longer
+  decides whether an operation is seen. Names of algorithms in files without other cryptography are now listed.
+  *To do:* a project in which only such a name stands may read `not_established`, where nothing was found before.
+- **The profile `eu-eccg` follows version 3.0 of the EUCC guidelines on cryptography** (December 2026, row 742):
+  ML-KEM and FrodoKEM are to be combined with a classical mechanism, and ML-DSA does not stand alone;
+  SLH-DSA (levels 3 and 5), LMS, HSS and XMSS may.
+
+### Corrected
+
+- The algorithm of HMAC and `hashlib.new` is read from the argument that chooses it, not from the key or the
+  message (row 1161). The MD5 in `hashlib.sha256(b"md5")` is a mention.
+- A joined name such as `"sha" "384"` is no longer SHA-1 (row 1162).
+- `sha256RSA` and the other names Windows and .NET use are read (row 1166).
+- Code that cannot run, and names bound to something else, stay listed as mentions, with the reasons `cannot_run`
+  and `bound_again` (row 1165).
+- The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
+- A key that spells out the parameters of its curve gets the curve's name, the same with every supported version of
+  `cryptography` (row 1160).
+- The hash that names a Git object beside its id in a JSON record is a mention (`recorded_id`), not a setting.
+- The tests now also compare which files each engine names as not read, and the reasons (row 1011; asked by John
+  Bommeraveni Joseph).
+
 ## 0.63.0 (2026-12-31)
 
 More is found, and every row says whether it is a use. Rows from external tests, from a check of our CBOM
