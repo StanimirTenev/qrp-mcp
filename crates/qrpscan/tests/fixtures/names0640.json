@@ -1,0 +1,576 @@
+{
+ "cases": {
+  "classical_name": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "RSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "c.toml": "[owner]\ntype = \"rsa-2048-team\"\n"
+   },
+   "readiness": "not_established"
+  },
+  "data_stays_text": {
+   "evidence": [
+    [
+     [
+      "a.js",
+      2,
+      "MD5",
+      "mention",
+      "text"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 1,
+      "not_established": 0,
+      "use": 0
+     },
+     "reasons": {
+      "mention": {
+       "text": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "a.js": "const crypto = require('crypto');\ncrypto.createHmac('sha256', 'md5');\n"
+   },
+   "readiness": "unknown"
+  },
+  "gradle_group": {
+   "evidence": [
+    [
+     [
+      "build.gradle",
+      1,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "build.gradle": "group = \"org.mldsa.demo\"\n"
+   },
+   "readiness": "not_established"
+  },
+  "jwk_alg": {
+   "evidence": [
+    [
+     [
+      "a.js",
+      4,
+      "RSA",
+      "use",
+      "option"
+     ],
+     [
+      "a.js",
+      7,
+      "RSA",
+      "use",
+      "option"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const k = await crypto.subtle.importKey(\n  \"jwk\",\n  {\n    kty: \"RSA\",\n    n: n,\n    e: \"AQAB\",\n    alg: \"RS256\",\n  },\n  alg, false, [\"verify\"]);\n"
+   },
+   "readiness": "classical_only"
+  },
+  "jwk_kty": {
+   "evidence": [
+    [
+     [
+      "a.js",
+      4,
+      "RSA",
+      "use",
+      "option"
+     ],
+     [
+      "a.js",
+      7,
+      "RSA",
+      "use",
+      "option"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const k = await crypto.subtle.importKey(\n  \"jwk\",\n  {\n    kty: \"RSA\",\n    n: n,\n    e: \"AQAB\",\n    alg: \"RS256\",\n  },\n  alg, false, [\"verify\"]);\n"
+   },
+   "readiness": "classical_only"
+  },
+  "jwk_quoted": {
+   "evidence": [
+    [
+     [
+      "a.js",
+      4,
+      "RSA",
+      "use",
+      "option"
+     ],
+     [
+      "a.js",
+      7,
+      "RSA",
+      "use",
+      "option"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.js": "const k = await crypto.subtle.importKey(\n  \"jwk\",\n  {\n    \"kty\": \"RSA\",\n    n: n,\n    e: \"AQAB\",\n    alg: \"RS256\",\n  },\n  alg, false, [\"verify\"]);\n"
+   },
+   "readiness": "classical_only"
+  },
+  "pod_label": {
+   "evidence": [
+    [
+     [
+      "pod.yaml",
+      5,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "pod.yaml": "apiVersion: v1\nkind: Pod\nmetadata:\n  labels:\n    group: mldsa-team\n"
+   },
+   "readiness": "not_established"
+  },
+  "real_algorithm": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "ML-DSA",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "c.toml": "[tls]\nalgorithm = \"ML-DSA-65\"\n"
+   },
+   "readiness": "pqc_ready"
+  },
+  "real_curve": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "ML-KEM",
+      "use",
+      "setting"
+     ],
+     [
+      "c.toml",
+      2,
+      "X25519",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "c.toml": "[tls]\ncurve = \"X25519MLKEM768\"\n"
+   },
+   "readiness": "hybrid_partial"
+  },
+  "real_group_beside_a_name": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "ML-KEM",
+      "use",
+      "setting"
+     ],
+     [
+      "c.toml",
+      2,
+      "X25519",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 2
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "c.toml": "[tls]\ngroup = \"X25519MLKEM768, my-mlkem-team\"\n"
+   },
+   "readiness": "hybrid_partial"
+  },
+  "real_groups": {
+   "evidence": [
+    [
+     [
+      "c.conf",
+      1,
+      "ML-KEM",
+      "use",
+      "setting"
+     ],
+     [
+      "c.conf",
+      1,
+      "X25519",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 3
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "c.conf": "Groups = X25519MLKEM768:X25519\n"
+   },
+   "readiness": "hybrid_partial"
+  },
+  "real_jwt": {
+   "evidence": [
+    [
+     [
+      "elasticsearch.yml",
+      2,
+      "RSA",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "elasticsearch.yml": "xpack.security.authc.realms.jwt.jwt1:\n  allowed_signature_algorithms: [RS256]\n"
+   },
+   "readiness": "classical_only"
+  },
+  "real_kms": {
+   "evidence": [
+    [
+     [
+      "a.tf",
+      2,
+      "ML-KEM",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "a.tf": "resource \"aws_kms_key\" \"k\" {\n  customer_master_key_spec = \"ML_KEM_768\"\n}\n"
+   },
+   "readiness": "pqc_ready"
+  },
+  "real_type": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "ML-DSA",
+      "use",
+      "setting"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 0,
+      "use": 1
+     },
+     "reasons": {}
+    }
+   ],
+   "files": {
+    "c.toml": "[key]\ntype = \"mldsa65\"\n"
+   },
+   "readiness": "pqc_ready"
+  },
+  "toml_group": {
+   "evidence": [
+    [
+     [
+      "c.toml",
+      2,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    "c.toml": "[owner]\ngroup = \"mldsa-team\"\n"
+   },
+   "readiness": "not_established"
+  },
+  "workflow_curve": {
+   "evidence": [
+    [
+     [
+      ".github/workflows/p.yml",
+      4,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    ".github/workflows/p.yml": "name: checks\non: push\nenv:\n  curve: mldsa-demo\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+   },
+   "readiness": "not_established"
+  },
+  "workflow_group": {
+   "evidence": [
+    [
+     [
+      ".github/workflows/p.yml",
+      4,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    ".github/workflows/p.yml": "name: checks\non: push\nconcurrency:\n  group: demo-mldsa-precheck-v0-1\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+   },
+   "readiness": "not_established"
+  },
+  "workflow_group_ref": {
+   "evidence": [
+    [
+     [
+      ".github/workflows/p.yml",
+      4,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    ".github/workflows/p.yml": "name: checks\non: push\nconcurrency:\n  group: ${{ github.ref }}-mldsa\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+   },
+   "readiness": "not_established"
+  },
+  "workflow_type": {
+   "evidence": [
+    [
+     [
+      ".github/workflows/p.yml",
+      4,
+      "ML-DSA",
+      "not_established",
+      "not_settled"
+     ]
+    ],
+    {
+     "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
+     "occurrences": {
+      "mention": 0,
+      "not_established": 1,
+      "use": 0
+     },
+     "reasons": {
+      "not_established": {
+       "not_settled": 1
+      }
+     }
+    }
+   ],
+   "files": {
+    ".github/workflows/p.yml": "name: checks\non: push\nenv:\n  type: mldsa-precheck\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n"
+   },
+   "readiness": "not_established"
+  }
+ }
+}

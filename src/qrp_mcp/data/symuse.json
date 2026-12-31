@@ -1398,7 +1398,7 @@
  },
  "computes": "hashlib\\..*|.*\\.(?:Sum\\w*|HashData\\w*|digest|hexdigest|hash\\w*|compute|create\\w*|getInstance)|MD5|SHA\\d+",
  "chosen": {
-  "about": "Which argument of a call chooses the algorithm, from the documentation of each library: a library name as in languages.*.rules -> `2|digestmod` (the third argument, or the keyword), `-1` (the last one), several with a comma, '' (no argument: the type or an object made before says it). The first key that fits decides. The other arguments are the key, the message, the salt, the data: a name in them chooses nothing. `wraps`: the calls that only turn a text into bytes.",
+  "about": "Which argument of a call chooses the algorithm, from the documentation of each library: a library name as in languages.*.rules -> `2|digestmod` (the third argument, or the keyword), `-1` (the last one), several with a comma, '' (no argument: the type or an object made before says it). The first key that fits decides. The other arguments are the key, the message, the salt, the data: a name in them chooses nothing. `wraps`: the calls that only turn a text into bytes. `says`: what stands before a value that says what a key is, a member of a JSON Web Key (RFC 7517, 4.1, 4.4; RFC 7518, 6.2.1.1): no data.",
   "given": {
    "about": "The methods of a hash, MAC or cipher object whose arguments are only data, from the documentation of each library: the ones of `objects` give the object back, so the next call in the chain is asked too. `open`: algorithms of rules that say no more than the kind, so an argument may still choose.",
    "open": "CSPRNG|HMAC|CMAC|GMAC|MAC|KDF|PBKDF2|HKDF|block cipher|password hash|hash|cipher",
@@ -1415,6 +1415,7 @@
    "Perl": "add",
    "Swift": "update"
   },
+  "says": "\\b(?:kty|crv|alg)[\"']?[ \\t]*:[ \\t]*\\Z",
   "wraps": "(?:bytes?|bytearray|array|str|string|String|from|encode|getBytes|GetBytes|toByteArray|utf8ToBytes|hexToBytes|fromhex|unhexlify|b64decode|hex2bin|base64_decode|pack|Some|Data|Uint8Array|strlen|sizeof)",
   "Python": {
    "hashlib.new": "0|name",

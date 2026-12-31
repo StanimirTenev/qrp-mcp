@@ -2916,6 +2916,64 @@ pub(crate) fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
     holds.then_some("creates")
 }
 
+/// `_NAME_PARTS` and `_NAME_WORDS`: the words the names of algorithms, groups, curves and cipher suites are made of. A word that holds one of
+/// NAME_PARTS (`nistp384`, `NONEwithRSA`) or is one of NAME_WORDS belongs to such a name; any other is a word of somebody's own.
+const NAME_PARTS: &[&str] = &[
+    "aes", "agreement", "aimer", "algorithm", "anddes", "anon", "arcfour", "aria", "asymmetric", "bike", "bitrc", "blake", "blowfish", "brainpool",
+    "camellia", "cert", "chacha", "cipher", "classic", "cmac", "composite", "compsig", "cose", "crypt", "ctidh", "curve", "default", "descbc",
+    "desede", "deswrap", "dhpublicnumber", "diffie", "digest", "dilithium", "draft", "dsa", "ecdh", "ecdsa", "ecgdsa", "ecies", "eckcdsa", "ecmqv",
+    "ecpublickey", "eddsa", "edwards", "elgamal", "elliptic", "ephem", "esdh", "exchange", "export", "faest", "falcon", "ffdhe", "format", "frodo",
+    "gcmkw", "gcmsiv", "gmac", "gnutls", "gostr", "group", "haetae", "haraka", "hash", "hawk", "hellman", "hmac", "hqc", "hybrid", "jose", "kdf",
+    "keccak", "kem", "kyber", "mayo", "mbedtls", "mceliece", "mgf", "mirath", "mldsa", "mlkem", "montgomery", "mqom", "nist", "ntru", "null",
+    "oaep", "oakley", "openpgp", "padding", "pairing", "pkcs", "policy", "poly", "prehash", "prime", "rainbow", "ripemd", "robust", "rsa", "ryde",
+    "salsa", "schnorr", "sdith", "secp", "sect", "seed", "serpent", "sha", "shake", "sign", "simple", "slhdsa", "smaug", "snova", "sntrup",
+    "sphincs", "ssl", "strength", "symmetric", "tls", "tripledes", "twofish", "verificationkey", "webauthn", "whirlpool", "with", "xmss", "xwing",
+];
+const NAME_WORDS: &[&str] = &[
+    "adh", "adss", "ae", "aead", "ah", "alg", "all", "altbn", "and", "ansi", "arc", "auth", "balanced", "bf", "bls", "bn", "box", "bp", "by",
+    "calg", "cast", "cat", "cbc", "ccm", "cfb", "chinese", "cms", "cng", "cnt", "core", "cross", "csidh", "ctr", "cv", "cvc", "des", "des3", "det",
+    "detached", "dh", "dhe", "dhu", "dhx", "dir", "direct", "dl", "dp", "drbg", "dss", "eax", "ec", "ecb", "ecc", "eccsi", "ecid", "ecp", "ecvrf",
+    "ed", "ede", "edh", "enc", "es", "esb", "esk", "esn", "esp", "etm", "evp", "experimental", "ext", "external", "fast", "fernet", "fips", "fn",
+    "frost", "frp", "fs", "gcm", "gex", "gf", "git", "gost", "gss", "high", "hkdf", "hpke", "hps", "hrss", "hs", "hsm", "hss", "iana", "ibs", "id",
+    "idea", "idm", "ietf", "if", "ii", "iii", "ike", "imit", "info", "ip", "is", "iso", "iv", "kdhe", "ke", "kedh", "kex", "keyx", "kmac", "kt",
+    "kw", "kwp", "legacy", "level", "lm", "lms", "low", "mac", "md", "medium", "mike", "miller", "ml", "modn", "modp", "mt", "mtc", "nid", "no",
+    "none", "nr", "ocb", "ofb", "oqs", "or", "ossl", "ots", "ov", "padded", "pbes", "pc", "pcf", "perk", "pgp", "ph", "pk", "pkc", "plain", "plus",
+    "pnb", "pq", "prf", "ps", "psk", "pss", "pure", "qr", "raw", "rc", "res", "rfc", "ripe", "round", "rs", "rsdp", "rsdpg", "security", "sf",
+    "short", "sidh", "sig", "sike", "siv", "sk", "skc", "slh", "sm", "small", "software", "sp", "spki", "srp", "ssh", "ssk", "stfl", "system",
+    "tiger", "tnb", "triple", "umac", "uov", "wap", "wing", "wrap", "wsg", "xof", "xts",
+];
+
+fn is_own(word: &str) -> bool {
+    word.len() > 1 && !is_in(NAME_WORDS, word) && !NAME_PARTS.iter().any(|part| word.contains(part))
+}
+
+/// `_is_a_name`: whether every word of the family in the value of this line stands inside a name that somebody chose:
+/// `group: demo-mldsa-precheck`, `org.mldsa.demo`, or beside a piece that is put in (`${{ x }}-mldsa`).
+fn is_a_name(low: &str, family: &str) -> bool {
+    let given = [':', '='].iter().filter_map(|sep| low.find(*sep).filter(|at| *at > 0)).min().unwrap_or(0);
+    let found: Vec<usize> = hits(low, low, 0, low.len(), family).into_iter().filter_map(|h| usize::try_from(h).ok()).collect();
+    if found.first().is_none_or(|h| *h < given) {
+        return false; // ppk = insist: the key itself names it
+    }
+    let b = low.as_bytes();
+    let of_item = |c: u8| c.is_ascii_lowercase() || c.is_ascii_digit() || b"_-./@{}$".contains(&c);
+    found.into_iter().all(|hit| {
+        let (mut start, mut end) = (hit, hit);
+        while start > given && of_item(b[start - 1]) {
+            start -= 1;
+        }
+        while end < b.len() && of_item(b[end]) {
+            end += 1;
+        }
+        let item = low[start..end].split('@').next().unwrap_or(""); // hmac-sha1-etm@openssh.com
+        if b.get(end) == Some(&b'(') || hit >= start + item.len() {
+            return false;
+        }
+        ["}-", "}_", "}.", "}/", "-{", "_{", ".{", "/{", "-$", "_$", ".$", "/$"].iter().any(|x| item.contains(x))
+            || item.split(|c: char| !c.is_ascii_lowercase()).any(is_own)
+    })
+}
+
 /// A row of a file that is no source code: a setting, a command, a list of files.
 fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Said {
     let low = line.to_lowercase();
@@ -2994,6 +3052,12 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     }
     if crate::post::truthy(row.get("ike_group")) {
         return ("use", "setting"); // set dhgrp 20: read by the reader of that device's grammar
+    }
+    if is_a_name(low, row.get("algorithm").and_then(Value::as_str).unwrap_or("")) {
+        let at = [':', '='].iter().filter_map(|sep| low.find(*sep).filter(|at| *at > 0)).min().unwrap_or(0);
+        let key = flat(low[..at].trim_matches([' ', '\t', '"', '\'', '-']).rsplit('.').next().unwrap_or(""));
+        let held = key == "name" && low.contains("alias/"); // the alias of a key that is held
+        return if is_in(SHOWN, &key) && !held { ("mention", "text") } else { ("not_established", "not_settled") };
     }
     if matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") || !name.contains('.') {
         // `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.

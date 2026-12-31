@@ -196,6 +196,7 @@ mod tests_w25;
 mod tests_w26;
 mod tests_w28;
 mod tests_w29;
+mod tests_0640;
 #[cfg(test)]
 mod tests063f;
 #[cfg(test)]

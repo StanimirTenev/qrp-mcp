@@ -2241,12 +2241,15 @@ pub fn data_strings(path: &str, raw: &str) -> Vec<(usize, usize)> {
     let mut data = vec![];
     source(spec, &suffix(path), &code, &said, &BTreeMap::new(), Some(&mut data));
     let wraps = rx(st(&table()["chosen"]["wraps"]));
+    let says = rx(st(&table()["chosen"]["says"]));
+    let text = ascii(raw);
+    let member = |a: usize, s: usize| says.has(&text[a.max(s.saturating_sub(40))..s]);
     let turned = |at: usize| {
         let name = callee(&code, at);
         name.is_empty() || wraps.is_whole(&name)
     };
     data.into_iter().flat_map(|(a, b)| {
-        strings.iter().filter(move |(s, e)| a <= *s && *e <= b).filter(|(s, _)| around(&code, *s).into_iter().all(|at| at < a || code.as_bytes()[at] != b'(' || turned(at))).copied().collect::<Vec<_>>()
+        strings.iter().filter(|(s, e)| a <= *s && *e <= b && !member(a, *s)).filter(|(s, _)| around(&code, *s).into_iter().all(|at| at < a || code.as_bytes()[at] != b'(' || turned(at))).copied().collect::<Vec<_>>()
     }).collect()
 }
 

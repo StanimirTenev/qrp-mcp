@@ -2321,6 +2321,53 @@ def _only_file_names(low: str, family: str) -> bool:
     return found
 
 
+# The words the names of algorithms, groups, curves and cipher suites are made of. A word of a value that holds one of _NAME_PARTS
+# (`nistp384`, `NONEwithRSA`) or is one of _NAME_WORDS belongs to such a name; any other is a word of somebody's own (`demo-mldsa-precheck`).
+_NAME_PARTS = tuple(sorted(set("""crypt sign asymmetric symmetric diffie hellman group exchange curve edwards montgomery brainpool secp sect nist prime
+kyber mlkem mldsa slhdsa dilithium falcon sphincs simple robust haraka shake frodo bike mceliece classic ntru sntrup hqc mayo snova hawk faest
+sdith mqom ryde mirath hybrid composite prehash draft ecdsa eddsa ecdh ecies ecmqv ecgdsa eckcdsa hmac cmac gmac poly chacha salsa keccak ripemd
+whirlpool blake camellia aria seed blowfish twofish serpent desede arcfour pkcs oaep padding with schnorr elgamal xmss hash digest policy rsa dsa
+sha aes mgf ssl tls strength webauthn cert anon export null default algorithm gnutls mbedtls openpgp jose cose kdf kem agreement format
+compsig deswrap descbc bitrc esdh dhpublicnumber verificationkey haetae smaug aimer xwing anddes tripledes ephem ffdhe oakley cipher
+gostr ecpublickey elliptic pairing ctidh rainbow gcmsiv gcmkw""".split())))
+_NAME_WORDS = frozenset("""ec ecc ecp ecb cbc ctr gcm ccm cfb ofb xts siv eax ocb wrap ed dh dhe edh dhu des ede bf rc md sm mac kex ml slh fn dss psk srp
+alg sig oqs kw kwp prf modp esn ike esp ah pq fips ext fs res etm sk nr cvc lms hss lm ots mt cng cms no ansi iso ietf rfc gost sike sidh csidh esk
+ssk pk ph ke enc auth low high medium all raw plain det detached none pure plus small fast calg nid evp and or idea cast cross perk uov pss id
+ripe umac tiger des3 bp frp hkdf ossl ssh hsm
+system security wing level padded hps hrss rsdp rsdpg balanced ov is ip ii iii iv pkc skc pc pcf kdhe kedh adh adss keyx sf dp external software cat gf stfl short
+es rs ps hs bls bn altbn arc box core cv frost miller triple git gss gex hpke direct esb ibs legacy pbes aead pgp spki kt eccsi chinese kmac sp
+dl if modn drbg xof wap wsg idm ecid pnb tnb cnt imit mike ecvrf mtc round qr dhx fernet experimental info iana dir ae by""".split())
+_OF_NAME = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_-./@{}$")
+
+
+def _is_a_name(low: str, family: str) -> bool:
+    """Whether every word of the family in the value of this line stands inside a name that somebody chose: `group: demo-mldsa-precheck`,
+    `org.mldsa.demo`. A word beside it that is part of no algorithm's name says so, and so does a piece that is put in (`${{ x }}-mldsa`)."""
+    given = min((x for x in (low.find(":"), low.find("=")) if x > 0), default=0)
+    hits = [h for h in _hits(low, low, 0, len(low), family) if h >= 0]
+    if not hits or hits[0] < given:
+        return False                                                    # ppk = insist: the key itself names it
+    for hit in hits:
+        start = end = hit
+        while start > given and low[start - 1] in _OF_NAME:
+            start -= 1
+        while end < len(low) and low[end] in _OF_NAME:
+            end += 1
+        item = low[start:end].partition("@")[0]                         # hmac-sha1-etm@openssh.com
+        if low[end:end + 1] == "(" or hit >= start + len(item):
+            return False
+        if any(x in item for x in ("}-", "}_", "}.", "}/", "-{", "_{", ".{", "/{", "-$", "_$", ".$", "/$")):
+            continue
+        words = "".join(c if "a" <= c <= "z" else " " for c in item)
+        if not any(_is_own(w) for w in words.split()):
+            return False
+    return True
+
+
+def _is_own(word: str) -> bool:
+    return len(word) > 1 and word not in _NAME_WORDS and not any(part in word for part in _NAME_PARTS)
+
+
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     """A row of a file that is no source code: a setting, a command, a list of files."""
     low, name = line.lower().strip(" \t\r\n"), path.rsplit("/", 1)[-1].lower()
@@ -2369,6 +2416,10 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         return "use", "key_material" if low[0] == "-" else "setting"    # OPC 10000-7: the URI names the policy that is offered
     if row.get("ike_group"):                                            # set dhgrp 20: read by the reader of that device's grammar
         return "use", "setting"
+    if _is_a_name(low, str(row.get("algorithm") or "")):
+        key = _flat(low[:min((x for x in (low.find(":"), low.find("=")) if x > 0), default=0)].strip(" \t\"'-").rsplit(".", 1)[-1])
+        held = key == "name" and "alias/" in low                         # the alias of a key that is held
+        return ("mention", "text") if key in _SHOWN and not held else ("not_established", "not_settled")
     if ext in _DIRECTIVES or "." not in name:
         # `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
         hit = min((h for h in _hits(line, line.lower(), 0, len(line), str(row.get("algorithm") or "")) if h >= 0), default=0)

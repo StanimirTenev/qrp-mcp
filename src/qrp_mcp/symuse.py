@@ -1548,10 +1548,10 @@ def data_strings(path: str, raw: str) -> list[Span]:
     code, said, strings = _lexed(whole_templates(text, code=True) if lang == "JS" else text, spec)
     data: list[Span] = []
     _source(lang, pathname.suffix(path).lower(), code, said, {}, data)
-    wraps, out = _rx(table()["chosen"]["wraps"]), []
+    wraps, says, out = _rx(table()["chosen"]["wraps"]), _rx(table()["chosen"]["says"]), []
     for a, b in data:
         for s, e in strings:
-            if a <= s and e <= b and all(at < a or code[at] != "(" or wraps.fullmatch(_callee(code, at) or "str")
+            if a <= s and e <= b and not says.search(text[max(a, s - 40):s]) and all(at < a or code[at] != "(" or wraps.fullmatch(_callee(code, at) or "str")
                                          for at in _around(code, s)):
                 out.append((s, e))
     return out
