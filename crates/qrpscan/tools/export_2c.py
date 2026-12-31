@@ -158,6 +158,7 @@ json.dump(out, open(sys.argv[1], "w", encoding="utf-8", newline="\n"), indent=1,
 
 # Phase 2c step 6: the remaining top-level keys.
 out["step6"] = {"TEST_PATH_RULE": d.TEST_PATH_RULE, "FINGERPRINT_RULES": list(s.FINGERPRINT_RULES),
+                "COVERAGE_FINGERPRINT_RULES": list(s.COVERAGE_FINGERPRINT_RULES),
                 "TLS_HYBRID_GROUPS": sorted(s._TLS_HYBRID_GROUPS), "LAYERS_GOVERN": s.LAYERS_GOVERN,
                 "OIDS_NOT_KNOWN": __import__("qrp_mcp.oids", fromlist=["x"]).NOT_KNOWN}
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)

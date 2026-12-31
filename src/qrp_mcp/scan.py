@@ -614,6 +614,7 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     _unowned(result)
     result["layer_disagreements"] = _layer_disagreements(result)
     result["findings_fingerprint"] = findings_fingerprint(result)
+    result["coverage_fingerprint"] = coverage_fingerprint(result["coverage"])
     _build_output(result, repo_path)  # row 780; after the fingerprint, which it does not move
     _tls13_off(result)                # row 772; the same
     # What this version was tested against, operation by operation (data/operations); after the
@@ -1471,6 +1472,45 @@ def findings_fingerprint(result: dict[str, Any]) -> dict[str, Any]:
             "meaning": ("the same findings give the same fingerprint on every run and at every "
                         "--level; the sha256 printed for the file is its integrity, which the "
                         "read times change")}
+
+
+COVERAGE_FINGERPRINT_FORMAT = "qrp-mcp coverage fingerprint 1"
+COVERAGE_FINGERPRINT_RULES = (
+    "one entry for each file, directory or link that was not read: [reason, path], as `coverage` lists it; a file read "
+    "in part has [reason, path, label, line], and a pass that gave up is [\"pass_not_finished\", \"\"]",
+    "a directory left out by name lists its first files and then how many more it has: [\"excluded directory\", directory, "
+    "count]; `.git` is not among them, because it differs between two clones of one commit",
+    "the entries sorted, each once; serialised as JSON with separators ',' and ':', UTF-8, no ASCII escaping; SHA-256 of those "
+    "bytes, in hex",
+)
+
+
+def coverage_fingerprint(coverage: dict[str, Any]) -> dict[str, Any]:
+    """The SHA-256 of what was not read, and why (COVERAGE_FINGERPRINT_RULES), which `findings_fingerprint` leaves out."""
+    import hashlib
+    import json
+    entries: list[list[str]] = []
+    for part in coverage["not_examined"]:
+        paths = part.get("paths") or []
+        entries += [[part["reason"], path] for path in paths]
+        if len(paths) < part["count"]:
+            entries.append([part["reason"], "", str(part["count"] - len(paths))])
+    entries += [["directory_not_entered", path] for path in coverage["directories_not_entered"]["paths"]]
+    entries += [["symlink_not_followed", link["path"]] for link in coverage["symlinks_not_followed"]["paths"]]
+    entries += [["examined_without_result", path] for path in coverage["examined_without_result"]["paths"]]
+    entries += [[item["reason"], item["path"], item["label"] or "", str(item["line"] or "")]
+                for item in coverage["examined_partly"]["items"]]
+    for left_out in coverage["scope"]["files_excluded_before_counting"]["directories"]:
+        entries += [["excluded directory", path] for path in left_out["paths"]]
+        if left_out.get("paths_not_listed"):
+            entries.append(["excluded directory", left_out["directory"], str(left_out["paths_not_listed"])])
+    if coverage.get("passes_not_finished"):         # the Rust engine says so; which file is not known
+        entries.append(["pass_not_finished", ""])
+    material = json.dumps(sorted({tuple(e) for e in entries}), separators=(",", ":"), ensure_ascii=False)
+    return {"sha256": hashlib.sha256(material.encode("utf-8", "surrogatepass")).hexdigest(),
+            "format": COVERAGE_FINGERPRINT_FORMAT, "rules": list(COVERAGE_FINGERPRINT_RULES),
+            "meaning": ("two scans with the same value left out the same files for the same reasons; it does not say that "
+                        "they read the same content (`coverage.corpus.content_digest` does)")}
 
 
 def _cited_digests(scan_result: dict[str, Any], key: str = "file_digests") -> dict[str, str]:

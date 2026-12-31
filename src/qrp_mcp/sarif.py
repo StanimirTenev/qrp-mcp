@@ -152,6 +152,8 @@ def build(result: dict[str, Any], keys: dict[int, str]) -> dict[str, Any]:
             **({"fail_on": result["fail_on"]} if result.get("fail_on") else {}),
             **({"findings_fingerprint": result["findings_fingerprint"]}
                if result.get("findings_fingerprint") else {}),
+            **({"coverage_fingerprint": result["coverage_fingerprint"]}
+               if result.get("coverage_fingerprint") else {}),
         },
     }
     return {"$schema": SCHEMA, "version": "2.1.0", "runs": [run]}

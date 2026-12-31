@@ -346,15 +346,16 @@ pub fn document_with(target: &str, r: &mut ScanResult, seconds: f64, symmetric: 
     // Rows 780 and 772 (qrp-mcp 0.60.0): after the fingerprint, which they do not move.
     crate::rows060::build_output(&mut doc, std::path::Path::new(target));
     crate::rows060::tls13_off(&mut doc);
-    in_order(&mut doc, TOP_ORDER);
-    if let Some(ev) = doc.get_mut("evidence") {
-        in_order(ev, EVIDENCE_ORDER);
-    }
     // Row 1036: a search that gave up in a pass over the files already read (read_one says the same
     // of the reading itself). Which file is not known here, so the scan says it as a whole.
     if crate::pyre::take_gave_up() {
         doc["coverage"]["passes_not_finished"] = json!(PASS_GAVE_UP);
         doc["verdict"] = json!(format!("{} {PASS_GAVE_UP}", doc["verdict"].as_str().unwrap_or("")));
+    }
+    doc["coverage_fingerprint"] = crate::step6::coverage_fingerprint(&doc["coverage"]);
+    in_order(&mut doc, TOP_ORDER);
+    if let Some(ev) = doc.get_mut("evidence") {
+        in_order(ev, EVIDENCE_ORDER);
     }
     doc
 }
@@ -367,7 +368,7 @@ const TOP_ORDER: &[&str] = &["target", "verdict", "coverage", "files_scanned", "
     "unreadable_files", "symlinks_not_followed", "claimed_but_not_decoded", "unreadable_directories", "detected_algorithms",
     "algorithm_key_sizes", "algorithm_key_sizes_observed", "findings", "replacement_profile", "summary", "evidence", "use_counts", "hybrid_names",
     "cipher_suites", "oids_not_known", "evidence_file_sha256", "evidence_file_sha256_crlf_as_lf", "suppressed", "dependencies_not_in_table",
-    "chosen_outside_files", "tls_listeners", "tls_client_groups", "trust_stores", "layer_disagreements", "findings_fingerprint",
+    "chosen_outside_files", "tls_listeners", "tls_client_groups", "trust_stores", "layer_disagreements", "findings_fingerprint", "coverage_fingerprint",
     "build_output", "operation_closure", "randomness", "symmetric", "ecosystems", "angles", "where_to_look", "excerpt_level"];
 const EVIDENCE_ORDER: &[&str] = &["source_code", "ci_pipeline", "iac", "embedded_keys", "protocols", "dependencies", "tls_groups", "ssh_kex",
     "ike_proposals", "static_rsa_kex", "library_support", "weak_keys", "fips_provider"];

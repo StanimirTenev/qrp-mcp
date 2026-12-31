@@ -10492,6 +10492,11 @@
    "left out: the read window (start, end, duration), excerpts (they differ by --level), confidence, owners, baseline state, mandate clauses, suppressed rows, coverage, the target's absolute path and the tool's version",
    "both lists sorted; serialised as JSON with sorted keys, separators ',' and ':', UTF-8, no ASCII escaping; SHA-256 of those bytes, in hex"
   ],
+  "COVERAGE_FINGERPRINT_RULES": [
+   "one entry for each file, directory or link that was not read: [reason, path], as `coverage` lists it; a file read in part has [reason, path, label, line], and a pass that gave up is [\"pass_not_finished\", \"\"]",
+   "a directory left out by name lists its first files and then how many more it has: [\"excluded directory\", directory, count]; `.git` is not among them, because it differs between two clones of one commit",
+   "the entries sorted, each once; serialised as JSON with separators ',' and ':', UTF-8, no ASCII escaping; SHA-256 of those bytes, in hex"
+  ],
   "TLS_HYBRID_GROUPS": [
    "MLKEM1024X448",
    "MLKEM512X25519",

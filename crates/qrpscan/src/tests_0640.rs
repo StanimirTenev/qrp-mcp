@@ -24,4 +24,11 @@ mod tests {
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
+
+    #[test]
+    fn the_same_coverage_fingerprint_as_python() {
+        let all: Value = serde_json::from_str(include_str!("../tests/fixtures/w28_chosen.json")).unwrap();
+        let doc = crate::testtree::document_with(&all["unread"]["files"], true);
+        assert_eq!(doc["coverage_fingerprint"]["sha256"], "b6b1656c5bca7ea02a35e60481c4886b2b7f42d4f26bb0b4e562a630d4358743"); // tests/test_coverage_fingerprint.py
+    }
 }

@@ -149,3 +149,44 @@ pub fn fingerprint_block(sha: &str) -> Value {
     json!({"sha256": sha, "format": "qrp-mcp findings fingerprint 1", "rules": s6("FINGERPRINT_RULES"),
         "meaning": "the same findings give the same fingerprint on every run and at every --level; the sha256 printed for the file is its integrity, which the read times change"})
 }
+
+/// `scan.coverage_fingerprint`: the SHA-256 of what was not read, and why.
+pub fn coverage_fingerprint(coverage: &Value) -> Value {
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let text = |v: &Value| match v {
+        Value::String(s) => s.clone(),
+        Value::Null => String::new(),
+        other => other.to_string(),
+    };
+    let mut entries: Vec<Vec<String>> = vec![];
+    for part in list(&coverage["not_examined"]) {
+        let paths = list(&part["paths"]);
+        entries.extend(paths.iter().map(|p| vec![text(&part["reason"]), text(p)]));
+        let count = part["count"].as_u64().unwrap_or(0);
+        if (paths.len() as u64) < count {
+            entries.push(vec![text(&part["reason"]), String::new(), (count - paths.len() as u64).to_string()]);
+        }
+    }
+    for (reason, part) in [
+        ("directory_not_entered", "directories_not_entered"),
+        ("symlink_not_followed", "symlinks_not_followed"),
+        ("examined_without_result", "examined_without_result"),
+    ] {
+        entries.extend(list(&coverage[part]["paths"]).iter().map(|p| vec![reason.to_string(), text(p.get("path").unwrap_or(p))])); // a link is {path, kind, target, reason}
+    }
+    entries.extend(list(&coverage["examined_partly"]["items"]).iter().map(|i| vec![text(&i["reason"]), text(&i["path"]), text(&i["label"]), text(&i["line"])]));
+    for left_out in list(&coverage["scope"]["files_excluded_before_counting"]["directories"]) {
+        entries.extend(list(&left_out["paths"]).iter().map(|p| vec!["excluded directory".to_string(), text(p)]));
+        if let Some(more) = left_out["paths_not_listed"].as_u64().filter(|n| *n > 0) {
+            entries.push(vec!["excluded directory".to_string(), text(&left_out["directory"]), more.to_string()]);
+        }
+    }
+    if !coverage["passes_not_finished"].is_null() {
+        entries.push(vec!["pass_not_finished".to_string(), String::new()]);
+    }
+    entries.sort();
+    entries.dedup();
+    json!({"sha256": crate::pki::sha256_hex(serde_json::to_string(&entries).unwrap().as_bytes()), "format": "qrp-mcp coverage fingerprint 1",
+        "rules": s6("COVERAGE_FINGERPRINT_RULES"),
+        "meaning": "two scans with the same value left out the same files for the same reasons; it does not say that they read the same content (`coverage.corpus.content_digest` does)"})
+}

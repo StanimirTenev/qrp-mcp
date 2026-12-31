@@ -23,6 +23,11 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   ML-KEM and FrodoKEM are to be combined with a classical mechanism, and ML-DSA does not stand alone;
   SLH-DSA (levels 3 and 5), LMS, HSS and XMSS may.
 
+- **New: `coverage_fingerprint`**, beside `findings_fingerprint`, in the scan, the CBOM and SARIF: the SHA-256 of
+  the files that were not read, or not wholly, with the reasons. Two people can see that two scans left out the same
+  files without comparing the lists. It does not say that the files that were read are the same.
+  *To do:* nothing.
+
 ### Corrected
 
 - The algorithm of HMAC and `hashlib.new` is read from the argument that chooses it, not from the key or the

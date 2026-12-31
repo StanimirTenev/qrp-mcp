@@ -2400,6 +2400,10 @@ def build(scan_result: dict[str, Any], subject_type: str | None = None,
              {"name": f"{NS}findings_fingerprint:format",
               "value": scan_result["findings_fingerprint"]["format"]}]
             if scan_result.get("findings_fingerprint") else []) + (
+            # The same for what was not read, and why.
+            [{"name": f"{NS}coverage_fingerprint:sha256", "value": scan_result["coverage_fingerprint"]["sha256"]},
+             {"name": f"{NS}coverage_fingerprint:format", "value": scan_result["coverage_fingerprint"]["format"]}]
+            if scan_result.get("coverage_fingerprint") else []) + (
             # Files read that belong to no ecosystem: no operation of theirs is closed
             # (ecosystems.not_attributed, 24.11.2026). The CBOM is the exit that leaves on its own.
             [{"name": f"{NS}ecosystems:not_attributed:count",

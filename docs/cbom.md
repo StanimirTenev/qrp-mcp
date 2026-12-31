@@ -79,6 +79,10 @@ byte-identical across two runs over one unchanged tree: the timestamp is the tre
 (or `SOURCE_DATE_EPOCH`, or absent when neither exists), and the read window stays in the scan
 result's `coverage.window`, named in the CBOM rather than carried.
 
+From 0.64.0 `qrp:coverage_fingerprint:sha256` stands beside `qrp:findings_fingerprint:sha256`: the SHA-256 of the
+files, directories and links that were not read, or not wholly, with the reasons. Its rules are in the scan result
+(`coverage_fingerprint.rules`).
+
 ## A TLS protocol, its groups and its suites (from 0.46.0)
 
 A TLS version a file pins (`ssl_protocols TLSv1.3`, `MinProtocol`) is linked to the groups and

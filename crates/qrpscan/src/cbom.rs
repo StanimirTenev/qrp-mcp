@@ -2487,6 +2487,10 @@ pub fn build_for(scan: &Value, subject_type: Option<&str>, subject_identifier: O
         properties.push(prop("findings_fingerprint:sha256", py_str(&scan["findings_fingerprint"]["sha256"])));
         properties.push(prop("findings_fingerprint:format", py_str(&scan["findings_fingerprint"]["format"])));
     }
+    if truthy(scan.get("coverage_fingerprint")) {
+        properties.push(prop("coverage_fingerprint:sha256", py_str(&scan["coverage_fingerprint"]["sha256"])));
+        properties.push(prop("coverage_fingerprint:format", py_str(&scan["coverage_fingerprint"]["format"])));
+    }
     if let Some(na) = scan.pointer("/ecosystems/not_attributed").filter(|v| truthy(Some(v))) {
         properties.push(prop("ecosystems:not_attributed:count", py_str(&na["count"])));
         properties.push(prop("ecosystems:not_attributed:paths", dumps(&na["paths"], false, false)));

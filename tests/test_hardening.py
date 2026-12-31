@@ -218,6 +218,7 @@ def test_filesystem_root_name_does_not_break_the_request(monkeypatch):
     monkeypatch.setattr(scan_mod.detectors, "scan_repo", lambda p: empty)
     monkeypatch.setattr(scan_mod.coverage, "build", lambda **kw: {"stub": True})
     monkeypatch.setattr(scan_mod.coverage, "verdict_line", lambda b: "stub")
+    monkeypatch.setattr(scan_mod, "coverage_fingerprint", lambda b: "stub")
     root = Path(Path.cwd().anchor)
     r = scan_mod.scan_directory(str(root))    # used to fail: empty asset name
     assert r["target"] == str(root)
