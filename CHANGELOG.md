@@ -4,7 +4,7 @@ What changed in each version of qrp-mcp, newest first. Each entry says what was 
 was found, and what is not claimed. Changes before 0.33.0 are described where the behaviour
 is, in the [docs](docs/) ("From 0.28.0 ..."); the tag of every version is on GitHub.
 
-## 0.63.0 (unreleased)
+## 0.63.0 (2026-12-31)
 
 More is found, and every row says whether it is a use. Rows from external tests, from a check of our CBOM
 against the PKI Consortium's published profile, and from our own probes. Python and Rust changed
@@ -219,6 +219,9 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
 ### Still open
 Each was run on this version.
 - Not every `use` is one, and not every use is found: calls of a project's own wrappers around a library are often missed.
+- What a TLS library offers by itself is read for Go only. A program on rustls that sets no groups gives no row, though
+  recent versions offer a hybrid one, so the headline can say less than the program does.
+- The word `"sha1"` as a made-up commit or version in a Ruby test (`previous_version: "sha1"`) says `use`.
 - `not_established` is common in libraries that wrap others behind templates or tables. It means that the file does not
   settle it, not that the algorithm is unused.
 - The name of an algorithm in a variable that is then called (PHP `$fn = 'md5'; $fn($x)`) is a mention, and passes the gate.
