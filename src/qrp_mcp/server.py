@@ -167,7 +167,8 @@ def scan_repo(
             description=(
                 "Add the section `symmetric`: hashes, MACs, ciphers, key derivation, password functions and random "
                 "generators, each place proven by its import and its syntax. They change no "
-                "finding, summary or fingerprint. False leaves them out."
+                "finding or fingerprint; a signature of which only the hash is named counts in the "
+                "readiness as an operation without a named algorithm. False leaves them out."
             )
         ),
     ] = True,
@@ -283,7 +284,8 @@ def export_cbom(
             description=(
                 "Include hashes, MACs, ciphers, key derivation, password functions and random "
                 "generators, each place proven by its import and its syntax. They change no "
-                "finding, summary or fingerprint. False leaves them out."
+                "finding or fingerprint; a signature of which only the hash is named counts in the "
+                "readiness as an operation without a named algorithm. False leaves them out."
             )
         ),
     ] = True,
@@ -690,7 +692,8 @@ def scan_to_file(argv: list[str], cbom: bool = False) -> int:
     p.add_argument("--symmetric", action=argparse.BooleanOptionalAction, default=True,
                    help="list hashes, MACs, ciphers, key derivation, password functions and "
                         "random generators, each place proven by its import and its syntax; on "
-                        "unless --no-symmetric. No finding, gate or fingerprint changes with it")
+                        "unless --no-symmetric. No finding or fingerprint changes with it; "
+                        "a signature of which only the hash is named counts in the readiness and with --strict")
     if cbom:
         p.add_argument("--subject-type", choices=subject.TYPES, default=None,
                        help="what the CBOM describes, written to metadata.component as "

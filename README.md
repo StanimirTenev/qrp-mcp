@@ -242,8 +242,9 @@ shown does not make a tree ready. The label comes from the form of the code and 
 - the name of an algorithm in a variable that is then called (`$fn = 'md5'; $fn($x)`) is a mention.
 
 **Hashes and ciphers.** The library calls for hashes, MACs, ciphers, key derivation, password functions
-and random generators are in `symmetric` and in the CBOM. They change no finding, no gate and no
-readiness. `--no-symmetric` leaves them out. A project's own implementation is not recognised as one.
+and random generators are in `symmetric` and in the CBOM. They change no finding. One thing
+counts in the readiness and with `--strict`: a signature of which only the hash is named, since its
+public-key algorithm is not known. `--no-symmetric` leaves them out. A project's own implementation is not recognised as one.
 
 **Limits of single readings.** A TLS setting says what is offered, not what a connection negotiates. A
 line that verifies or decrypts carries `operation`; that is no exemption from a date. Where a key is
