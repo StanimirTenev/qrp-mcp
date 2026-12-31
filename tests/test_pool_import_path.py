@@ -71,4 +71,8 @@ def test_a_scanned_tree_cannot_shadow_a_module_in_the_readers(tmp_path):
 
     assert "error" not in answer and not answer["result"].get("isError"), answer
     assert not planted.exists(), "the scanned tree's multiprocessing/ ran in a reader"
-    assert len(list(readers.iterdir())) >= 2, "no reader process started: the test proves nothing"
+    started = len(list(readers.iterdir()))
+    if sys.version_info < (3, 11):          # no PYTHONSAFEPATH there: the tree is read in one pass, in the server itself
+        assert started == 0, started
+    else:
+        assert started >= 2, "no reader process started: the test proves nothing"
