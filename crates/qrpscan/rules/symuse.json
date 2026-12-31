@@ -356,7 +356,7 @@
     "hashlib.file_digest": "@hash",
     "hashlib.pbkdf2_hmac": "PBKDF2",
     "hashlib.scrypt": "scrypt",
-    "hashlib.{}x": "{}",
+    "hashlib.{}": "{}",
     "hmac.(new|HMAC|digest)": "HMAC",
     "cryptography.hazmat.primitives.hashes.{}": "{}",
     "cryptography.hazmat.primitives.hmac.HMAC": "HMAC | call",
