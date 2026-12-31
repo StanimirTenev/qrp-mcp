@@ -1,4 +1,4 @@
-"""Four places where a row said `use` and the line shows that this algorithm does nothing there (W26, W28). `scan` asks after
+"""Five places where a row said `use` and the line shows that this algorithm does nothing there (W26, W28, W29). `scan` asks after
 `proven`, and once more for the hash and cipher section. It only lowers; every row stays where it was.
 
 * A name in the key, the message, the salt or the data of a call whose algorithm another argument chooses, or its type:
@@ -13,6 +13,8 @@
 * A command line in a string counts where the string goes to something that runs it, directly or through a variable of the
   file. In a message it is text; handed to a function that the file does not explain, returned, or kept under a name that
   the file never reads, it is not established: another file may run it.
+* `"git_blob_algorithm": "git_sha1"` beside `"git_blob_sha": "0fcf450e..."` in a JSON object says how Git computed the id that
+  is recorded there. Git computed it; the line configures nothing. Without the id beside it the row stays as it was.
 """
 
 from __future__ import annotations
@@ -46,6 +48,10 @@ _ADDS = frozenset("append push add extend".split())
 _ARGUMENTS = (".arguments", ".args")          # ProcessStartInfo.Arguments, Process.arguments of Foundation, Cmd.Args of Go
 _SAYS = frozenset("throw raise print puts echo die panic warn fail assert if elif elsif unless while case when".split())     # statements without brackets
 _AS_ARGUMENT = frozenset(("argument_of_an_operation", "argument", "option", "key_of_an_operation", "not_settled"))   # said of a name handed to a call
+_MEMBER = re.compile(r'[ \t]*"([^"\\]*)"[ \t]*:[ \t]*"([^"\\]*)"[ \t]*,?[ \t\r]*')
+_GIT_OBJECT = re.compile(r"(?:\A|[^a-z])git[_. -]?(blob|commit|tree|tag|object)")
+_GIT_HASH = re.compile(r"(?:git[_-]?)?sha-?(1|256)")
+_HEX = re.compile(r"[0-9a-f]+")
 _DEEP = 4
 _AT_MOST = 200
 _BLANK = " \t\r\n"
@@ -286,6 +292,29 @@ def _is_data(text: str, low: str, data: list[tuple[int, int]], start: int, end: 
     return bool(hits) and all(any(a <= h < b for a, b in data) for h in hits)
 
 
+def _is_recorded_id(lines: list[str], line: int) -> bool:
+    """Whether a member of a JSON object names the hash of a Git object whose id is another member of that object."""
+    said = _MEMBER.fullmatch(lines[line].lower())
+    of, by = (_GIT_OBJECT.search(said[1]), _GIT_HASH.fullmatch(said[2])) if said else (None, None)
+    if not of or not by:
+        return False
+    for step in (-1, 1):
+        depth, k = 0, line + step
+        while 0 <= k < len(lines) and abs(k - line) <= 60:
+            low = lines[k].lower()
+            m = _MEMBER.fullmatch(low) if depth == 0 else None
+            if m:
+                there = _GIT_OBJECT.search(m[1])
+                if there and there[1] == of[1] and _HEX.fullmatch(m[2]) and len(m[2]) == (40 if by[1] == "1" else 64):
+                    return True
+            else:
+                depth += (low.count("{") + low.count("[") - low.count("}") - low.count("]")) * step
+                if depth < 0:
+                    break
+            k += step
+    return False
+
+
 def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lines_of: Callable[[str], list[str] | None]) -> None:
     files: dict[str, _Places] = {}
     data: dict[str, tuple[str, str, list[int], list[tuple[int, int]]]] = {}
@@ -312,6 +341,13 @@ def label(evidence: dict[str, list[dict[str, Any]]], counts: dict[str, Any], lin
             if not isinstance(row, dict) or row.get("use") != "use" or not isinstance(row.get("line"), int) or "path" not in row:
                 continue
             path, line, family = row["path"], row["line"] - 1, str(row.get("algorithm") or "")
+            if row.get("use_reason") == "setting" and pathname.suffix(path).lower() == ".json":
+                lines = lines_of(path) or []
+                if 0 <= line < len(lines) and len(lines[line]) <= _LONGEST_LINE and _is_recorded_id(lines, line):
+                    row["use"], row["use_reason"] = "mention", "recorded_id"
+                    row.pop("use_shown_by", None)
+                    changed = True
+                continue
             command = row.get("use_reason") == "command"
             if not (command or family in ("ECDSA", "Schnorr") or family == "DES" and path in threes):
                 continue

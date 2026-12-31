@@ -6,9 +6,11 @@
 use crate::declared::LONGEST_LINE;
 use crate::notuse::{CONTROL, ERRORS, ITERATES, Places, SCRIPT, any_in, assigns, hits, is_in, label_code, split, verb, words_of, wordy};
 use crate::proven::REASON;
+use fancy_regex::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
+use std::sync::OnceLock;
 
 /// Every `typedef struct` of the library's headers.
 const STRUCTURES: &[&str] = &["secp256k1_context", "secp256k1_ecdsa_recoverable_signature", "secp256k1_ecdsa_signature", "secp256k1_keypair",
@@ -354,6 +356,38 @@ fn is_data(text: &str, low: &str, data: &[(usize, usize)], start: usize, end: us
     !found.is_empty() && found.iter().all(|h| data.iter().any(|(a, b)| a <= h && h < b))
 }
 
+/// Whether a member of a JSON object names the hash of a Git object whose id is another member of that object.
+fn is_recorded_id(lines: &[String], line: usize) -> bool {
+    static M: OnceLock<[Regex; 3]> = OnceLock::new();
+    let [pair, git, hash] = M.get_or_init(|| {
+        [r#"\A[ \t]*"([^"\\]*)"[ \t]*:[ \t]*"([^"\\]*)"[ \t]*,?[ \t\r]*\z"#, r"(?:\A|[^a-z])git[_. -]?(blob|commit|tree|tag|object)", r"\A(?:git[_-]?)?sha-?(1|256)\z"]
+            .map(|p| Regex::new(p).unwrap())
+    });
+    let member = |low: &str| pair.captures(low).unwrap().map(|m| (m[1].to_string(), m[2].to_string()));
+    let object = |key: &str| git.captures(key).unwrap().map(|m| m[1].to_string());
+    let Some((key, value)) = member(&lines[line].to_lowercase()) else { return false };
+    let (Some(of), Some(by)) = (object(&key), hash.captures(value.as_str()).unwrap()) else { return false };
+    let size = if &by[1] == "1" { 40 } else { 64 };
+    for step in [-1i64, 1] {
+        let (mut k, mut depth) = (line as i64 + step, 0i64);
+        while k >= 0 && (k as usize) < lines.len() && (k - line as i64).abs() <= 60 {
+            let low = lines[k as usize].to_lowercase();
+            if let Some((key, value)) = member(&low).filter(|_| depth == 0) {
+                if object(&key).as_ref() == Some(&of) && value.len() == size && value.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
+                    return true;
+                }
+            } else {
+                depth += low.chars().map(|c| match c { '{' | '[' => 1, '}' | ']' => -1, _ => 0 }).sum::<i64>() * step;
+                if depth < 0 {
+                    break;
+                }
+            }
+            k += step;
+        }
+    }
+    false
+}
+
 pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path) {
     let mut threes: HashMap<(&str, &str), HashSet<i64>> = HashMap::new();
     let in_use = |row: &Value| row["use"] == "use" && row["line"].is_i64() && row["path"].is_string();
@@ -368,7 +402,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
             let (path, family) = (text_of(row, "path"), text_of(row, "algorithm"));
             let ext = crate::preproc::suffix_lower(path);
             let asked = row["use_reason"] == "command" || matches!(family, "ECDSA" | "Schnorr") || family == "DES" && threes.contains_key(&(category.as_str(), path));
-            if handed_on(category, row) || asked && label_code(&ext) && ext != ".json" && !is_in(SCRIPT, &ext) {
+            if handed_on(category, row) || in_use(row) && row["use_reason"] == "setting" && ext == ".json" || asked && label_code(&ext) && ext != ".json" && !is_in(SCRIPT, &ext) {
                 by_file.entry(path.to_string()).or_default().push((category, i));
             }
         }
@@ -403,6 +437,13 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
                     out.push((category.to_string(), *i, "mention", "text"));
                     continue;
                 }
+            }
+            if in_use(row) && row["use_reason"] == "setting" && ext == ".json" {
+                let n = usize::try_from(line).unwrap_or(usize::MAX);
+                if lines.get(n).is_some_and(|x| x.chars().count() <= LONGEST_LINE) && is_recorded_id(&lines, n) {
+                    out.push((category.to_string(), *i, "mention", "recorded_id"));
+                }
+                continue;
             }
             let asked = command || matches!(family, "ECDSA" | "Schnorr") || family == "DES" && threes.contains_key(&(*category, path.as_str()));
             if row["use"] != "use" || !asked || !label_code(&ext) || ext == ".json" || is_in(SCRIPT, &ext) {
