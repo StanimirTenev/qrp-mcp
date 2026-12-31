@@ -56,6 +56,24 @@ together.
   says what is offered, not what is in use. Each group is also a property
   `pkic:profile:keyExchangeSupported`, by its IANA name.
   *To do:* read the entry of `cipherSuites` under the version's name.
+- **`--strict` fails on a public-key operation whose algorithm the file does not name**, such as
+  `Signature.getInstance(algorithm)`. `--fail-on` and `--mandate` say `not_established` there instead of `pass`.
+  Before, such a line was in the evidence and in no summary.
+  *To do:* a pipeline with `--strict` can turn red; look at the places under **Not established**.
+- **On such a finding `quantum_vulnerable` and `weak_key` are `null`**, not `false`. The CBOM component is named
+  `public-key operation, algorithm not named`, and `qrp:quantum_vulnerable` is `not_established`.
+  *To do:* accept null in whatever reads these two fields.
+- **A public-key row says `use` only where the operation was seen**, and `use_shown_by` names it. A name without one is
+  `not_established` with `no_operation_seen` and stays in every output.
+  *To do:* expect fewer occurrences in the CBOM and more in `qrp:not_established`.
+- **A constant is a mention, and the line that takes it is the use.** `ALG = "RS256"` said `use`; now `jwt.encode(..., ALG)`
+  does, and the row of the constant points to it with `used_at`.
+  *To do:* a gate that stores line numbers will see them move.
+- **A command line in a string is a use only where the file runs it.** In a message it is a mention; returned from a
+  function that the file does not run, or kept for another file, it is `not_established`.
+- **A role that only test code names reads `not_established`**, not `classical_only`.
+- **Each role in `summary.by_role` has `readiness_open`** where rows without proof could change its answer, with the number
+  of places.
 
 New rows and new names move the findings fingerprint, the baselines and the SARIF fingerprints: some keys and
 dependencies that did not change read as new, and a code scanning service may close their alerts and open them again.
@@ -179,9 +197,28 @@ Compare against a baseline made with 0.63.0. A file in which nothing is used has
   machine, and now takes 22, with the same output.
 - **A list of the CBOM that is cut at 50 says so** in a property before it, `qrp:not_established:not_listed` or
   `qrp:named_not_used:not_listed`; only the count told.
+- A certificate, key, JWK, recorded message or table of numbers that stands as text in the code no longer says `use`.
+- A function's declaration without a body is a mention on public-key rows.
+- A call that a test expects to be refused is `not_established` (`expected_to_be_refused`); a structure that is only built
+  has `only_built`.
+- FROST over secp256k1, and a call that names `schnorr`, are Schnorr, not ECDSA.
+- An empty libsecp256k1 structure and `secp256k1_context_create` are no use of ECDSA.
+- The DES row beside a triple DES call (`DES_ede3_cbc_encrypt(..., (DES_cblock *)iv, DES_ENCRYPT)`) is a mention.
+- The finished value of a hash that is handed on is no second use of the hash.
+- A PHP call right after `<?php`, on the same line or the next, is no longer missed.
+- The settings of python3-saml, php-saml, MicroProfile JWT, SmallRye JWT, Elasticsearch's JWT realm and Authelia count as
+  proof of use. A private key in a deployed file is in use; keys in tests, examples and templates are not.
+- A Noise protocol name handed to a call is a key establishment with X25519 or X448.
+- Go 1.24 and later offers X25519MLKEM768 by itself, so `crypto/tls` without `CurvePreferences` no longer makes key
+  establishment read `classical_only`.
+- `prove_closure` no longer reports RSA as closed when the same file now has a public-key operation without a named
+  algorithm; it is `changed`, with `now_algorithm`.
+- A comment behind an nginx directive offers no TLS group.
+- The page counts lists of certificate authorities apart from the program's own weak places.
 
 ### Still open
 Each was run on this version.
+- Not every `use` is one, and not every use is found: calls of a project's own wrappers around a library are often missed.
 - `not_established` is common in libraries that wrap others behind templates or tables. It means that the file does not
   settle it, not that the algorithm is unused.
 - The name of an algorithm in a variable that is then called (PHP `$fn = 'md5'; $fn($x)`) is a mention, and passes the gate.
