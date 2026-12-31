@@ -236,7 +236,7 @@ def build(result: dict[str, Any]) -> str:
         by_key = result["summary"]["by_role"]["key_establishment"].get("decided_by_the_key") if key == "key_establishment" else None
         if by_key:
             lines += [f"{by_key['count']} call(s) agree on a key or unwrap one, and the key says by which algorithm: " + ", ".join(
-                f"{p['call']} at {_code(f'{p['path']}:{p['line']}')}" for p in by_key["places"][:SHOWN])
+                f"{p['call']} at " + _code(f"{p['path']}:{p['line']}") for p in by_key["places"][:SHOWN])
                 + (f" and {by_key['count'] - SHOWN} more" if by_key["count"] > SHOWN else "") + ".", ""]
         unsettled = _unsettled(result) if key == "not_established" else []
         if unsettled:
