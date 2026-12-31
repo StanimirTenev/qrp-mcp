@@ -399,7 +399,7 @@ Open source, from the author of qrp-mcp.
 | Project | What it does |
 |---|---|
 | [qrpscan](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpscan) | The same scan in Rust: one program, a library to embed ([crates.io](https://crates.io/crates/qrpscan)) or a Python module ([PyPI](https://pypi.org/project/qrpscan/)) |
-| [qrpcore](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpcore) | The core under qrpscan: walks a tree, accounts for every file, reads text and DER. It holds no rules |
+| [qrpcore](https://github.com/StanimirTenev/qrp-mcp/tree/main/crates/qrpcore) ([crates.io](https://crates.io/crates/qrpcore)) | The core under qrpscan: walks a tree, accounts for every file, reads text and DER. It holds no rules |
 | [ShorList](https://github.com/shorlist/shorlist) | An open catalogue of the forms cryptography takes in code, to test any scanner against; anyone can add rows |
 
 ## License

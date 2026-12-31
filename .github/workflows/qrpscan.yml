@@ -330,6 +330,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
+      # The core first: qrpscan cannot be published before the version of qrpcore it names is there. Its version changes
+      # only when the core does, so most releases find it already published.
+      - name: cargo publish qrpcore, when its version is new
+        working-directory: crates/qrpcore
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A 'qrp-mcp release' "https://crates.io/api/v1/crates/qrpcore/$v")
+          case "$code" in
+            200) echo "qrpcore $v is there" ;;
+            404) cargo publish --locked ;;
+            *) echo "crates.io answered $code"; exit 1 ;;
+          esac
       - name: cargo publish
         working-directory: crates/qrpscan
         env:
