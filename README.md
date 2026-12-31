@@ -31,8 +31,8 @@ that the scan runs nothing from the tree it reads is tested on Linux only.
 **Listed in:** [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=eu.quantumreadiness/qrp-mcp) · [Claude plugin directory](https://claude.com/plugins/qrp) · [PKI Consortium CBOM tooling registry](https://pkic.github.io/cbom/tooling#qrp-mcp) · [CycloneDX Tool Center](https://cyclonedx.org/tool-center) · [Glama](https://glama.ai/mcp/servers/StanimirTenev/qrp-mcp) · [awesome-pqc](https://github.com/AppliedPQC/awesome-pqc) · [awesome-mcp-servers (TensorBlock)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/security.md) · [Santander PQCTools](https://github.com/Santandersecurityresearch/PQCTools/blob/main/CADI.md)  
 **Install from:** [PyPI](https://pypi.org/project/qrp-mcp/) · Rust core on [crates.io](https://crates.io/crates/qrpscan)
 
-![qrp-mcp 0.52.0 scanning certbot at 56ee049: the verdict, the families by role, and the files it did not read](docs/media/scan-certbot.gif)
-*22 s, the real output of `uvx qrp-mcp@0.52.0 scan` on certbot at `56ee049`, read back with `jq` and drawn frame by frame from that recording; the 5 s scan is shortened.*
+![qrp-mcp 0.63.0 scanning certbot at 56ee049: the verdict, how many places are a use, the signature families, and the files it did not read](https://raw.githubusercontent.com/StanimirTenev/qrp-mcp/main/docs/media/scan-certbot.gif)
+*The real output of `qrp-mcp scan` 0.63.0 on certbot at `56ee049`, read back with `jq` and drawn frame by frame from that recording; the 13 s scan is shortened, Python's library warnings are off.*
 
 ## Install
 
@@ -124,9 +124,8 @@ that only got a `qrp:ignore` comment is suppressed, not closed.
 `--mandate NAME` gives each quantum-vulnerable place the dated clause of one document: `cnsa-2.0`,
 `nist-ir-8547`, `eu-pqc-roadmap`, `uk-ncsc`, `ca-cccs`, `au-ism`, `nl-rqs`, `se-ncsc`, `jp-gov`,
 `sg-csa-cii`, `in-dst`, `de-bsi`. The run exits 1 when a deadline has passed. `--lead-months N`
-moves that forward: exit 1 when a deadline falls within N months. `--min-coverage PERCENT` fails
-the run when fewer files were read. Both work only together with `--mandate`; without it
-`--lead-months` does nothing.
+moves that forward: exit 1 when a deadline falls within N months; it needs `--mandate`.
+`--min-coverage PERCENT` fails the run when fewer files were read; it needs `--mandate` or `--fail-on`.
 
 `il-boi`, `ch-finma`, `hk-hkma` and `sg-mas` are duties of a sector with no date for code: the
 result quotes them and the gate never counts them. What the gate cannot judge is said beside it:
@@ -153,8 +152,8 @@ uvx qrp-mcp scan . --write-baseline .qrp-baseline.json --out result.json
 A baseline that cannot be read or was made with another scope is an error (exit 2).
 
 A pass is a statement about what the scan saw. One line on stderr, and `not_judged` in the result, say
-what it did not judge: files not read, folders left out by name, test code, key sizes not determined.
-`--strict` fails on those. These pass, exit 0:
+what it did not judge: files not read, folders left out by name, test code, key sizes not determined, a
+public-key operation whose algorithm the file does not name. `--strict` fails on those. These pass, exit 0:
 
 - Suppressed rows, test code, and templates by their ending: `.sample`, `.example`, `.dist`,
   `.template`, `.tmpl`. A `.j2` file, or a file in a folder called `templates`, is read as what it
@@ -213,7 +212,7 @@ The full list of rules, file types and limits is in
 | Energy and OT protocols | DLMS/COSEM, OCPP, ISO 15118, IEEE 2030.5, Modbus/TCP Security, IEC 62351 and IEC 61850, by the security profile that is set. Where a profile's algorithms are only in a paid standard (IEC 62351), the row says so and lists none. DNP3 Secure Authentication is not recognised |
 | Firmware signing | U-Boot FIT sources and device trees, board `defconfig` files, MCUboot |
 | Windows | Registry exports, .NET and IIS configuration, MSBuild, WiX, certreq, strong-name keys |
-| Certificates and keys | PEM, DER, PKCS#8, PKCS#12, Java keystores, SSH and OpenPGP keys, JWKS, DNSSEC keys and zones, keys inside source, `.env` files and Kubernetes TLS Secrets (the certificate; the key in `tls.key` is not read). What needs a password is named as locked |
+| Certificates and keys | PEM, DER, PKCS#8, PKCS#12, Java keystores, SSH and OpenPGP keys, JWKS, DNSSEC keys and zones, keys inside source, `.env` files and Kubernetes Secrets (certificates and private keys in their base64 values). What needs a password is named as locked |
 | Manifests and lockfiles | The dependencies that bring cryptography in, by ecosystem |
 | Not read, on purpose | Documentation (`.txt`, `.md`, `.rst`, `.pod`), binaries and images: counted and named |
 
@@ -236,8 +235,19 @@ not claim, or a link not followed; the four add up to `files_present`. Three lim
 import, a type, a comment, a ban (`!MD5`, `OPENSSL_NO_RC4`) or a line left out of the build is not a
 use; the CBOM names it in `qrp:named_not_used`. Where the file does not settle it, the row says
 `not_established`, and the CBOM keeps the place apart in `qrp:not_established`. A post-quantum name that is only declared, listed or
-shown does not make a tree ready. The label comes from the form of the code and can be wrong:
+shown does not make a tree ready.
 
+- A public-key row is a `use` where the scan saw the operation (signs, verifies, agrees on a key, makes or loads one,
+  or a setting or key in service); `use_shown_by` names what showed it.
+- A constant (`ALG = "RS256"`) is a mention; the line that takes it is the use, and `used_at` points there.
+- A signing call whose algorithm the file does not name (`Signature.getInstance(algorithm)`) is a row too:
+  `public-key algorithm not settled by the file`. The headline says `not_established` for it, not "no signatures".
+- The headline (`pqc_readiness`) rests on uses outside test code. `readiness_open` says what it could read
+  instead, where places are not settled.
+
+The label comes from the form of the code and can be wrong:
+
+- a call of the project's own wrapper around a library is often missed; the line inside the wrapper is often the row;
 - a function whose body the scan cannot follow is `not_established`, though it may well be a use;
 - the name of an algorithm in a variable that is then called (`$fn = 'md5'; $fn($x)`) is a mention.
 
