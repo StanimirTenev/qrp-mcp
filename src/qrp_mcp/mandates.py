@@ -568,7 +568,10 @@ def apply(result: dict[str, Any], names: list[str], day: date,
                 **m["federal_high_value_assets"], "counted_by_gate": False}
             blocks[name]["verify_or_decrypt_only"] = 0
     hybrid_lines = _hybrid_halves(result)
-    not_named: list[str] = []                           # W25: in no scope and out of none
+    hashes = unnamed.hash_only(result)                  # W25: in no scope and out of none
+    not_named = [f"{p['path']}:{p['line']}" for p in hashes if not p["test"]]
+    for block in blocks.values():
+        block["algorithm_not_named"] = len(hashes)
     for category, items in result["evidence"].items():
         for item in items:
             if not isinstance(item, dict) or "path" not in item:

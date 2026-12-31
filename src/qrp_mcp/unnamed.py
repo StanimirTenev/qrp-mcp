@@ -46,6 +46,9 @@ def role(does: str) -> str | None:
     return "key_establishment" if any(w in does for w in ("agree", "Diffie-Hellman", "encrypts", "decrypts")) else None
 
 
+HASH_ONLY = "signs or verifies (only the hash is named)"
+
+
 def is_unnamed(row: dict[str, Any]) -> bool:
     """Whether the row is such an operation, in use or not settled."""
     return (row.get("algorithm") in UNNAMED and row.get("use") != "mention" and row.get("evidence_kind") not in _NOT_USE
@@ -77,8 +80,13 @@ def places(result: dict[str, Any], suppressed: bool = False) -> list[dict[str, A
                 and row["algorithm"] not in {h["algorithm"] for h in hashes}}
         for row in hashes:
             if (str(row.get("path")), row.get("line")) not in near:
-                add(row, "signs or verifies (only the hash is named)", "signature")
+                add(row, HASH_ONLY, "signature")
     return [out[at] for at in sorted(out)]
+
+
+def hash_only(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """The places among them that have no row of their own: a signature of which only the hash is named."""
+    return [p for p in places(result) if p["kind"] == HASH_ONLY]
 
 
 def because(at: list[dict[str, Any]]) -> str:

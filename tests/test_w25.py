@@ -128,6 +128,25 @@ def test_the_gates_of_a_named_algorithm_stay(tmp_path):
     assert "algorithms_not_named" not in notjudged.block(result)
 
 
+@pytest.mark.parametrize("line, gate, count", [
+    ("return builder.sign(key, hashes.SHA256())", "not_established", 1),
+    ("return builder.digest(key, hashes.SHA256())", "pass", 0),                        # no signature
+    ("return key.sign(builder, ec.ECDSA(hashes.SHA256()))", "pass", 0)])               # the algorithm is named
+def test_the_gates_and_a_signature_with_only_its_hash_named(tmp_path, line, gate, count):
+    from datetime import date
+    root = cases.write(tmp_path, {"a.py": "from cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric "
+                                          f"import ec\n\n\ndef f(builder, key):\n    {line}\n"})
+    result = scan_directory(str(root), symmetric=True)
+    assert failon.apply(result, ["weak"]) is False
+    weak = result["fail_on"]["weak"]
+    assert (weak["gate"], weak["not_counted"]["algorithm_not_named"]) == (gate, count)
+    assert ("a.py:6" in weak.get("gate_not_established_because", "")) is bool(count)
+    mandates.apply(result, ["nist-ir-8547"], date(2026, 12, 31))
+    assert result["mandates"]["nist-ir-8547"]["algorithm_not_named"] == count
+    assert ("a.py:6" in result["mandates"]["nist-ir-8547"].get("gate_not_established_because", "")) is bool(count)
+    assert ("algorithms_not_named" in notjudged.block(result)) is bool(count)
+
+
 def test_a_name_taken_out_of_the_call_is_not_closed(tmp_path, monkeypatch):
     monkeypatch.setattr(closure, "closure_comparability", lambda a, b: {"verdict": "comparable"})
     before = cases.scan(cases.write(tmp_path / "a", {"S.java": cases.RSA_SIGNS}))

@@ -123,6 +123,7 @@ Both read the finished result, exit 1 and name the places on stderr (five) and i
 - Nothing found over files that were not read is `gate: not_established`; exit 0. So is nothing found beside a public-key
   operation whose algorithm the file does not name: no gate can judge it, `not_counted.algorithm_not_named` counts the
   places and `gate_not_established_because` names them. A mandate says the same, with `algorithm_not_named` beside `in_scope`.
+  A signature of which only the hash is named counts here too, except for `--fail-on new`: a baseline does not hold it.
 
 ## What a pass did not judge, and `--strict` (0.63.0)
 

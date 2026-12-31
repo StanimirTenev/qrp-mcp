@@ -228,7 +228,10 @@ def apply(result: dict[str, Any], values: list[str], min_coverage: float | None 
         if len(listed) > SHOWN:
             block["places_not_shown"] = len(listed) - SHOWN
         block["not_counted"] = aside
-        at = sorted({where for item, where in not_named if asked(item)})
+        at = {where for item, where in not_named if asked(item)}
+        if value == "weak":                             # a baseline does not hold these, so `new` cannot ask for them
+            at |= {f"{p['path']}:{p['line']}" for p in unnamed.hash_only(result) if not p["test"] and p["path"] not in templates}
+        at = sorted(at)
         aside["algorithm_not_named"] = len(at)
         # As the mandate gate (row 204): a pass over files nobody read is not a pass; exit 0,
         # unless fewer were read than --min-coverage asks for.
