@@ -1135,9 +1135,6 @@ nor the exit code.
   a DER private key (PKCS#8 or traditional, unencrypted) is read as that key.
 - **Compiled copies** (row 780): rows under the `outDir` of a tsconfig*.json that sets `rootDir`
   carry `in_build_output` (CBOM: `[build output]`); `build_output` names the directories.
-- **PostgreSQL** (row 1173): `ssl_groups` (18) and `ssl_ecdh_curve` (before 18) are group settings as nginx's is.
-- **NTPsec** (row 1172): `tlsecdhcurves` of an `nts` line is a group setting, in `ntp.conf` and the files it includes. Without it
-  no group is named: the default is the TLS library's.
 - **Postfix** (row 773): `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` are group settings
   (postconf(5)); main.cf and master.cf are the ecosystem Postfix.
 - **TLS 1.3 off** (row 772): a protocol row whose line strikes TLS 1.3 out, or sets the versions
@@ -1257,6 +1254,12 @@ Four forms found by the prior-art probe for the paper "Available is not ready" (
   place, no more than a fifth of them a word of cryptography. The table decides, not the file's name.
   `ciphers = ["RC4", "DES"]`, a long list of algorithms, `case "RC4":` and `"ECDHE-RSA-RC4-SHA"` stay. Unquoted codes
   (CSV) and codes joined without a separator (`DEKZG`) are not looked at.
+
+### Readings added in 0.64.0: rows 1172, 1173
+
+- **PostgreSQL** (row 1173): `ssl_groups` (18) and `ssl_ecdh_curve` (before 18) are group settings as nginx's is.
+- **NTPsec** (row 1172): `tlsecdhcurves` of an `nts` line is a group setting, in `ntp.conf` and the files it includes. Without it
+  no group is named: the default is the TLS library's.
 
 ## Calls over several lines, and keys followed in a file (rows 1016, 1018)
 
