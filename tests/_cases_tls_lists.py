@@ -31,8 +31,25 @@ POSTGRESQL = {
     "nginx_comment": ("nginx.conf", "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519 # prime256v1\n    ;\n}\n", {"X25519": 3}, {}),
     "another_name": ("app.ini", "my_ssl_groups = admin,x25519\nssl_groups_enabled = p256\nssl_groups = admin,users\n", {}, {}),
 }
-CASES = dict(POSTGRESQL)
-NO_SETTING = ("another_name",)
+NTP = "ntp.conf"
+NTPSEC = {
+    "nts_p256": (NTP, "nts enable\nnts tlsecdhcurves P-256\n", {"P-256": 2}, {2: {"use"}}),
+    "nts_prime": (NTP, "nts tlsecdhcurves X25519:prime256v1\n", {"X25519": 1, "prime256v1": 1}, {1: {"use"}}),
+    "nts_mlkem": (NTP, "nts tlsecdhcurves MLKEM768\n", {}, {1: {"use"}}),
+    "nts_hybrid": (NTP, "nts tlsecdhcurves X25519MLKEM768\n", {}, {1: {"use"}}),
+    "nts_three": (NTP, "nts enable\nnts key /etc/ntp/key.pem\nnts mintls TLS1.3\nnts tlsecdhcurves X25519MLKEM768:X25519:P-256\nserver time.example.org nts\n",
+                  {"X25519": 4, "P-256": 4}, {4: {"use"}}),
+    "nts_one_line": (NTP, "nts enable mintls TLS1.3 tlsecdhcurves X25519:secp384r1 tlsciphersuites TLS_AES_256_GCM_SHA384 cert /etc/p-256/x25519.pem\n",
+                     {"X25519": 1, "secp384r1": 1}, {1: {"use"}}),
+    "nts_quoted": (NTP, 'nts tlsecdhcurves "X25519:secp384r1"\n', {"X25519": 1, "secp384r1": 1}, {1: {"use"}}),
+    "nts_commented": (NTP, "#nts tlsecdhcurves P-256\nnts tlsecdhcurves X25519 # prime256v1\nnts enable # tlsecdhcurves P-384\n", {"X25519": 2}, {}),
+    "nts_included": ("tls.conf", "nts tlsecdhcurves X25519:P-256\n", {"X25519": 1, "P-256": 1}, {1: {"use"}}),
+    "ntp_classic": (NTP, "driftfile /var/lib/ntp/drift\nserver 0.pool.ntp.org iburst\nrestrict default kod nomodify\nkeys /etc/ntp/keys\n", {}, {1: set()}),
+    "nts_no_list": (NTP, "nts enable\nserver time.example.org nts\n", {}, {1: set(), 2: set()}),
+    "nts_prose": ("README.md", "Set `nts tlsecdhcurves P-256` in ntp.conf.\n", {}, {1: set()}),
+}
+CASES = {**POSTGRESQL, **NTPSEC}
+NO_SETTING = ("another_name", "ntp_classic", "nts_no_list", "nts_prose")
 
 
 def read(path: str, text: str) -> dict:

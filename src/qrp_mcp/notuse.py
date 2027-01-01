@@ -476,7 +476,7 @@ _CODE_WITHOUT_LEXER = frozenset({".groovy", ".gradle", ".sol", ".vy", ".move", "
 _NAMED_LISTS = frozenset("curves groups sigalgs ciphers macs kexalgorithms integrity authentication".split())
 _LOADS_FILE = ("tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile",
                "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers",
-               "ssl_ecdh_curve", "ssl_groups", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command")
+               "ssl_ecdh_curve", "ssl_groups", "tlsecdhcurves", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command")
 _SCRIPT = frozenset({".sh", ".bash", ".zsh", ".ps1", ".psm1", ".bat", ".cmd", ".ksh", ".fish"})
 
 # The spellings of a family, lower case. A spelling of four letters or fewer must begin or end a word

@@ -3017,6 +3017,18 @@
    "pattern": "^\\s*(?:bind|server|default-server)\\s",
    "flags": ""
   },
+  "nts_line": {
+   "pattern": "^\\s*nts\\s[^#]*",
+   "flags": ""
+  },
+  "nts_curves": {
+   "pattern": "(?<=\\s)tlsecdhcurves(?=\\s)",
+   "flags": ""
+  },
+  "nts_value": {
+   "pattern": "\\s+(?:\"[^\"]*\"|[^\\s#]+)",
+   "flags": ""
+  },
   "haproxy_curves": {
    "pattern": "(?<=\\s)curves(?=\\s)",
    "flags": ""

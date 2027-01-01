@@ -612,5 +612,434 @@
    "readiness": "classical_only",
    "termination": false
   }
+ },
+ "nts_p256": {
+  "files": {
+   "ntp.conf": "nts enable\nnts tlsecdhcurves P-256\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     2,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "ECDH",
+     null,
+     "P-256",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nts_prime": {
+  "files": {
+   "ntp.conf": "nts tlsecdhcurves X25519:prime256v1\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "prime256v1",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nts_mlkem": {
+  "files": {
+   "ntp.conf": "nts tlsecdhcurves MLKEM768\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "ML-KEM",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "pqc_ready",
+   "termination": true
+  }
+ },
+ "nts_hybrid": {
+  "files": {
+   "ntp.conf": "nts tlsecdhcurves X25519MLKEM768\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ML-KEM",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "hybrid_partial",
+   "termination": true
+  }
+ },
+ "nts_three": {
+  "files": {
+   "ntp.conf": "nts enable\nnts key /etc/ntp/key.pem\nnts mintls TLS1.3\nnts tlsecdhcurves X25519MLKEM768:X25519:P-256\nserver time.example.org nts\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     4,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     4,
+     "ML-KEM",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     4,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     4,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     4,
+     "ECDH",
+     null,
+     "P-256",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "hybrid_partial",
+   "termination": true
+  }
+ },
+ "nts_one_line": {
+  "files": {
+   "ntp.conf": "nts enable mintls TLS1.3 tlsecdhcurves X25519:secp384r1 tlsciphersuites TLS_AES_256_GCM_SHA384 cert /etc/p-256/x25519.pem\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-384",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "secp384r1",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nts_quoted": {
+  "files": {
+   "ntp.conf": "nts tlsecdhcurves \"X25519:secp384r1\"\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-384",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "secp384r1",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nts_commented": {
+  "files": {
+   "ntp.conf": "#nts tlsecdhcurves P-256\nnts tlsecdhcurves X25519 # prime256v1\nnts enable # tlsecdhcurves P-384\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     2,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     2,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nts_included": {
+  "files": {
+   "tls.conf": "nts tlsecdhcurves X25519:P-256\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "P-256",
+     "tlsecdhcurves",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "ntp_classic": {
+  "files": {
+   "ntp.conf": "driftfile /var/lib/ntp/drift\nserver 0.pool.ntp.org iburst\nrestrict default kod nomodify\nkeys /etc/ntp/keys\n"
+  },
+  "said": {
+   "rows": [],
+   "readiness": "unknown",
+   "termination": false
+  }
+ },
+ "nts_no_list": {
+  "files": {
+   "ntp.conf": "nts enable\nserver time.example.org nts\n"
+  },
+  "said": {
+   "rows": [],
+   "readiness": "unknown",
+   "termination": false
+  }
+ },
+ "nts_prose": {
+  "files": {
+   "README.md": "Set `nts tlsecdhcurves P-256` in ntp.conf.\n"
+  },
+  "said": {
+   "rows": [],
+   "readiness": "unknown",
+   "termination": false
+  }
  }
 }

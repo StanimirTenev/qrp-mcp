@@ -323,6 +323,9 @@ struct K {
     tls_group_setting: Regex,
     haproxy_line: Regex,
     haproxy_curves: Regex,
+    nts_line: Regex,
+    nts_curves: Regex,
+    nts_value: Regex,
     ssh_kex_setting: Regex,
 }
 
@@ -338,6 +341,9 @@ fn kp() -> &'static K {
             tls_group_setting: c("tls_group_setting"),
             haproxy_line: c("haproxy_line"),
             haproxy_curves: c("haproxy_curves"),
+            nts_line: c("nts_line"),
+            nts_curves: c("nts_curves"),
+            nts_value: c("nts_value"),
             ssh_kex_setting: c("ssh_kex_setting"),
         }
     })
@@ -425,6 +431,9 @@ pub fn group_setting(line: &str) -> Option<(usize, usize, String)> {
     let p = kp();
     let m = p.tls_group_setting.find(line).ok().flatten().or_else(|| {
         if at_start(&p.haproxy_line, line) { p.haproxy_curves.find(line).ok().flatten() } else { None }
+    }).or_else(|| {
+        let nts = p.nts_line.find(line).ok().flatten()?;
+        p.nts_curves.find(nts.as_str()).ok().flatten()
     })?;
     Some((m.start(), m.end(), m.as_str().to_string()))
 }
@@ -441,8 +450,12 @@ fn group_row(group: &str, family: &str, setting: &str, description: String) -> M
 }
 
 /// nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
-/// PostgreSQL ends it at the `#` (row 1173): `ssl_groups`, before 18 `ssl_ecdh_curve`.
+/// PostgreSQL ends it at the `#` (row 1173): `ssl_groups`, before 18 `ssl_ecdh_curve`. NTPsec ends it with the word (row 1172).
 fn before_its_comment<'a>(line: &'a str, at: usize, setting: &str) -> &'a str {
+    if setting == "tlsecdhcurves" {
+        let value = kp().nts_value.find_from_pos(line, at).ok().flatten().filter(|m| m.start() == at);
+        return &line[..value.map_or(at, |m| m.end())];
+    }
     if ["ssl_ecdh_curve", "ssl_groups"].contains(&setting.to_lowercase().as_str()) {
         let b = line.as_bytes();
         if let Some(i) = (at..b.len().saturating_sub(1)).find(|&i| matches!(b[i], b' ' | b'\t' | b'\'' | b'"') && b[i + 1] == b'#') {

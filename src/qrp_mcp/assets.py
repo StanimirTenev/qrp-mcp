@@ -2240,6 +2240,11 @@ _TLS_GROUP_SETTING = re.compile(
 # in nearly every cipher suite, and every cipher line would become a group setting.
 _HAPROXY_LINE = re.compile(r"^\s*(?:bind|server|default-server)\s")
 _HAPROXY_CURVES = re.compile(r"(?<=\s)curves(?=\s)")
+# NTPsec's `nts [enable|disable] ... [tlsecdhcurves name] ...`, options of one line in any order, in ntp.conf or a file it
+# includes (docs.ntpsec.org/latest/ntp_conf.html, read 01.01.2027; row 1172).
+_NTS_LINE = re.compile(r"^\s*nts\s[^#]*")
+_NTS_CURVES = re.compile(r"(?<=\s)tlsecdhcurves(?=\s)")
+_NTS_VALUE = re.compile(r"\s+(?:\"[^\"]*\"|[^\s#]+)")
 
 
 def _group_setting(line: str) -> re.Match | None:
@@ -2251,6 +2256,8 @@ def _group_setting(line: str) -> re.Match | None:
     setting = _TLS_GROUP_SETTING.search(line)
     if setting is None and _HAPROXY_LINE.match(line):
         setting = _HAPROXY_CURVES.search(line)
+    if setting is None and (nts := _NTS_LINE.match(line)):
+        setting = _NTS_CURVES.search(line, 0, nts.end())
     return setting
 
 _COMMENT_START = ("#", ";", "//", "--", "/*", "*")
@@ -2493,8 +2500,11 @@ _HASH_COMMENT = ("ssl_ecdh_curve", "ssl_groups")
 
 def _before_its_comment(line: str, setting: re.Match) -> str:
     """nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
-    PostgreSQL ends it at the `#` (row 1173)."""
+    PostgreSQL ends it at the `#` (row 1173), and NTPsec with the word: another option may follow (row 1172)."""
     at = setting.end()
+    if setting.group(0) == "tlsecdhcurves":
+        value = _NTS_VALUE.match(line, at)
+        return line[:value.end()] if value else line[:at]
     if setting.group(0).lower() in _HASH_COMMENT and (comment := re.compile(r"[ \t'\"]#").search(line, at)):
         return line[:comment.start() + 1]
     end = line.find(";", at)

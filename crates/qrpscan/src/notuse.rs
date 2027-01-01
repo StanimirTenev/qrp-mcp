@@ -561,7 +561,7 @@ fn documented(ext: &str) -> &'static [&'static str] {
 
 /// The words that lists stand under in files of directives (nginx, Apache, HAProxy, OpenVPN, sshd).
 const NAMED_LISTS: &[&str] = &["authentication", "ciphers", "curves", "groups", "integrity", "kexalgorithms", "macs", "sigalgs"];
-const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_groups", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
+const LOADS_FILE: &[&str] = &["tune.ssl.default-dh-param", "hostcertificate", "hostkey", "identityfile", "ssl_certificate", "sslcertificate", "keyfile", "certfile", "tls_cert", "tls_key", "privatekey", "private_key", "kexalgorithms", "pubkeyaccepted", "ciphers", "ssl_ciphers", "ssl_ecdh_curve", "ssl_groups", "tlsecdhcurves", "ssl_protocols", "hostkeyalgorithms", "ciphersuites", "ssl.keystore", "macs", "casignaturealgorithms", "kexalgorithm", "ssl_conf_command"];
 const SPELLED: &[(&str, &[&str])] = &[
     ("RSA", &["rsa", "rs256", "rs384", "rs512", "ps256", "ps384", "ps512", "pkcs1", "pkcs_1", "pss", "oaep", "publicencrypt", "privatedecrypt", "privateencrypt", "publicdecrypt", "1.2.840.113549.1.1"]),
     ("DSA", &["dsa", "dss"]),
