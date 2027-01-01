@@ -841,7 +841,7 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | OpenSC/OpenSC | CI | branch master | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | OpenSSH | CI | not stated | `sign` 1 | `apiname`, `encrypt`, `external`, `keysize`, `symhash`, `usectx` |
 | OpenSSH | SSH | not stated | `ssh` 69 | `keyfile`, `keysize`, `pqc` |
-| OpenSSL | C | 3.0, branch master, commit 4ec9ca5 | `apiname` 40, `ciphers` 270, `keysize` 43, `protover` 48, `rng_source` 4 | `external`, `keyfile`, `pqc`, `sign`, `tlsgroups`, `usectx` |
+| OpenSSL | C | 3.0, branch master, commit 4ec9ca5 | `apiname` 40, `ciphers` 270, `keysize` 46, `protover` 48, `rng_source` 4 | `external`, `keyfile`, `pqc`, `sign`, `tlsgroups`, `usectx` |
 | OpenSSL | CI | 3.0, 3.5 | `sign` 2, `symhash` 27 | `apiname`, `encrypt`, `external`, `keysize`, `usectx` |
 | OpenSSL | PKI | 3.0 | `keyfile` 5 | `keysize`, `pqc` |
 | OpenSSL | nginx | 3.5 | `tlsgroups` 8 | `ciphers`, `external`, `keysize`, `pqc`, `tlsend`, `usectx` |
@@ -904,7 +904,7 @@ The table is generated from the catalogue of closed operations (`src/qrp_mcp/dat
 | wolfSSL | C | commit bdd6231, not stated | `apiname` 33, `keysize` 5, `pqc` 52, `protover` 20 | `ciphers`, `external`, `keyfile`, `sign`, `tlsgroups`, `usectx` |
 | yahoo/coname | Go | branch master | `vrf` 2 | `apiname`, `external`, `pqc`, `sign` |
 
-190 rows, 2754 spellings. 166 more come from standards (RFC, IANA, PKCS#11, YAML) and 15 have no documentation source.
+190 rows, 2757 spellings. 166 more come from standards (RFC, IANA, PKCS#11, YAML) and 15 have no documentation source.
 
 <!-- library-table: end -->
 

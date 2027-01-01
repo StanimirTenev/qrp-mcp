@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import nist_status
+
 READ_ON = "2026-09-27"
 
 PROFILES: dict[str, dict[str, Any]] = {
@@ -316,26 +318,39 @@ PROFILES: dict[str, dict[str, Any]] = {
 # IFC (RSA) k = 2048 and FFC L = 2048 give 112 bits, k = 3072 / L = 3072 give 128; ECC f =
 # 224-255 gives 112, f = 256-383 gives 128; k = 1024 and f = 160-223 give at most 80.
 # X25519 (f = 255) and X448 (f = 448) are named by their curve: 128 and 224 bits (RFC 7748).
+#
+# Row 1171: on 30.12.2026 NIST published the page "Transition Timelines", which says "The statuses
+# and dates on this page supersede the transition guidelines in SP 800-131A and NIST IR 8547." The
+# mandate keeps its name, which stands in pipelines; its dates are NIST's data file of that page
+# (nist_status.py), and the dates above are in `superseded`, so that a reader sees why the answer
+# changed. What the page does not replace -- hybrids, "harvest now, decrypt later", the federal
+# dates -- is still IR 8547's and is cited so.
+_IR_8547 = "NIST IR 8547 (final, October 2026)"
 NIST_IR_8547: dict[str, Any] = {
     "name": "nist-ir-8547",
-    "document": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards "
-                "(final, October 2026)",
-    "url": "https://doi.org/10.6028/NIST.IR.8547",
-    "read_on": "2026-10-28",
-    "deprecated_after": "2030-12-31",
-    "disallowed_after": "2035-12-31",
-    "tables": {
-        "signature": "section 4.1.1, Table 2: Quantum-vulnerable digital signature algorithms",
-        "key_establishment": "section 4.1.2, Table 4: Quantum-vulnerable key-establishment "
-                             "schemes",
+    "document": f"{nist_status.PAGE}, which supersedes the dates of {_IR_8547}",
+    "url": nist_status.TABLE["url"],
+    "read_on": nist_status.TABLE["read_on"],
+    "documents": nist_status.TABLE["files"],
+    "superseded": {
+        "document": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards "
+                    "(final, October 2026), section 4.1.1, Table 2, and section 4.1.2, Table 4",
+        "url": "https://doi.org/10.6028/NIST.IR.8547",
+        "read_on": "2026-10-28",
+        "deprecated_after": "2030-12-31",
+        "disallowed_after": "2035-12-31",
+        "superseded_on": nist_status.PAGE_DAY,
+        "superseded_by": nist_status.TABLE["supersedes"],
+        "counted_by_gate": False,
     },
-    "hndl": "section 4.1.2, below Table 4: to mitigate 'harvest now, decrypt later' attacks on "
+    "hndl": f"{_IR_8547}, section 4.1.2, below Table 4: to mitigate 'harvest now, decrypt later' attacks on "
             "network communications, application-specific guidance may require or recommend "
             "migration of key establishment before the classical schemes are generally "
             "disallowed",
-    "composite": "section 3.2.1, Hybrid Key-Establishment Techniques: the generic composite "
+    "composite": f"{_IR_8547}, section 3.2.1, Hybrid Key-Establishment Techniques: the generic composite "
                  "key-establishment technique of SP 800-56C is allowed even if one input is "
-                 "derived from a disallowed algorithm",
+                 "derived from a disallowed algorithm. The page of 30.12.2026 keeps it: "
+                 + nist_status.COMPOSITE,
     # Row 493. Section 4 (final text, read 2026-11-15, lines 734-737; also 251-254, 843-846,
     # 944-946): "federal agencies must transition high value assets and high impact systems
     # (i.e., systems for which at least one FIPS 199 security objective is assigned a
@@ -353,6 +368,9 @@ NIST_IR_8547: dict[str, Any] = {
                   "restating EO 14412 and OMB M-26-15: post-quantum cryptography for key "
                   "establishment by December 31, 2030, and for digital signatures by "
                   "December 31, 2031",
+        "on_the_page": "NIST's Transition Timelines does not mention high value assets, high "
+                       "impact systems or these two dates; it names EO 14412 only as calling for "
+                       "urgent migration, and its own dates are earlier for curves below 384 bits",
     },
 }
 
@@ -1000,7 +1018,7 @@ SECTOR_DUTIES: dict[str, dict[str, Any]] = {
 # recomputed with sha256sum on the copies on 17.11.2026 and equal to the register's prefixes).
 # PDFs only: an HTML page changes its bytes with no change to its text. Not recorded, so not
 # here: uk-ncsc (a page), au-ism (the copy of 27.09, its address not recorded), sg-csa-cii (a
-# page), cnsa-2.0 and nist-ir-8547 (not re-read), ch-finma (the guidance PDF's address was not
+# page), cnsa-2.0 (not re-read), ch-finma (the guidance PDF's address was not
 # recorded), hk-hkma (the circular's address was not recorded).
 _READ = "2026-11-17"
 DOCUMENT_HASHES: dict[str, list[dict[str, str]]] = {

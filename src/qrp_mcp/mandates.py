@@ -9,8 +9,10 @@ its reading of the document is on `as_of` (`read_on_age_days`) and `stale` past
 STALE_AFTER_DAYS; it does not move the gate.
 
 Built on the profiles: CNSA 2.0 is the `us-cnsa2` profile's document set, and its dated
-clauses live beside its replacements in `profiles.PROFILES["us-cnsa2"]["mandate"]`; NIST IR
-8547 is `profiles.NIST_IR_8547`. The sources, quoted, are in the comments there.
+clauses live beside its replacements in `profiles.PROFILES["us-cnsa2"]["mandate"]`;
+`nist-ir-8547` is `profiles.NIST_IR_8547`, and its dates are `nist_status` (row 1171: NIST's page of
+30.12.2026 supersedes the dates of IR 8547; the mandate keeps its name). The sources, quoted, are
+in the comments there.
 
 Each quantum-vulnerable occurrence in `evidence` gets `mandates.<name>`: the clause, its
 source with section, the deadline, a status as of a date, and months until it. Every such
@@ -27,8 +29,8 @@ and it is not HNDL-exposed. A classical group offered on its own in the same lis
 
 The gate: `lead_months` given, the run fails when any occurrence's deadline falls within that
 many months of the date; a deadline already passed fails without it. For NIST IR 8547 the date
-the gate counts is the deprecation (2030), from 0.41.0; it counted the disallowance (2035)
-while `next_deadline` said 2030 (row 160). The block says which (`gate_counts`,
+the gate counts is the deprecation, from 0.41.0; it counted the disallowance while
+`next_deadline` gave the deprecation (row 160). The block says which (`gate_counts`,
 `next_gate_deadline`). A gate that would pass while files went unread reads `not_established`
 with the count (row 204); the exit code is that of a pass, unless `--min-coverage` is given and
 the files read fall below it: then the gate fails, with the reason (`gate_failed_because`). An occurrence the owner
@@ -39,11 +41,12 @@ not uses and get no clause; nor do identifier rows, which never move the headlin
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date
 from typing import Any
 
-from . import profiles, unnamed
+from . import nist_status, profiles, unnamed
 from .classifier import known_algorithms
 
 MANDATES: dict[str, dict[str, Any]] = {
@@ -175,53 +178,75 @@ def _below_112(row: str, item: dict[str, Any], day: date) -> dict[str, Any]:
         "disallowed_after": SP_800_131A_DATE, "deadline": SP_800_131A_DATE,
         "status": "disallowed",
         "date_precision": "month", "date_as_written": "March 2019",
-        "note": ("already disallowed when SP 800-131A Rev. 2 was published (March 2019); "
-                 "IR 8547's tables start at 112 bits. Verifying a signature made with such a "
-                 "key is legacy use there (Table 2)")}
+        "note": ("already disallowed when SP 800-131A Rev. 2 was published (March 2019), and "
+                 f"disallowed in {nist_status.PAGE}. Verifying a signature made with such a "
+                 "key is legacy use in both")}
     out["months_until"] = _months_until(day, date.fromisoformat(SP_800_131A_DATE))
     return out
 
 
-def _nist(item: dict[str, Any], family: str, role: str, day: date) -> dict[str, Any] | None:
+def _nist(category: str, item: dict[str, Any], family: str, role: str, day: date) -> dict[str, Any]:
+    """Row 1171: NIST's status by algorithm, parameter and use (nist_status.look_up)."""
     m = MANDATES["nist-ir-8547"]
     row = _nist_row(family, role)
     strength = _strength(family, item)
-    # A verify-only line is legacy use in SP 800-131A Rev. 2 Table 2, not disallowed: it keeps
-    # IR 8547's dates and the legacy-use sentence below.
-    if strength == "below 112 bits" and item.get("operation") != "verify":
+    bits = nist_status.security_strength(item, family) if strength == "not determined" else None
+    if bits:
+        strength = "below 112 bits" if bits < 112 else "112 bits" if bits < 128 else "128 bits or more"
+    if strength == "below 112 bits" and item.get("operation") not in ("verify", "decrypt"):
         return _below_112(row or f"{family} [FIPS186-4]", item, day)
-    if row is None:
-        return None
-    table = m["tables"]["key_establishment" if role == "key_establishment" else "signature"]
-    if role == "undetermined":
-        table = f"{m['tables']['signature']}, or {m['tables']['key_establishment']}"
-    out: dict[str, Any] = {"clause": f"{row} at {strength} of security strength",
-                           "source": f"{m['document']}, {table}", "strength": strength}
-    # The final text deprecates every row after 2030, whatever its strength (row 168).
-    out["deprecated_after"] = m["deprecated_after"]
-    out["disallowed_after"] = out["deadline"] = m["disallowed_after"]
-    if strength == "below 112 bits":
-        out["note"] = ("below the tables' lowest row (112 bits); the 112-bit row's dates are "
-                       "the latest that can apply")
-    passed_dis = day > date.fromisoformat(m["disallowed_after"])
-    passed_dep = day > date.fromisoformat(m["deprecated_after"])
-    out["status"] = "disallowed" if passed_dis else "deprecated" if passed_dep else "due"
-    out["months_until"] = _months_until(day, date.fromisoformat(out["deadline"]))
+    found = nist_status.look_up(category, item, family, role)
+    dates, latest = found.get("dates"), found["latest"]
+    label = f"{row} at {strength} of security strength; " if row else ""
+    out: dict[str, Any] = {}
+    if found.get("no_entry"):
+        out["clause"] = (f"{found['name']}: {nist_status.PAGE} has no entry for it"
+                         + ("; dated by the general rule that reaches it" if dates else
+                            "; what it says of every quantum-vulnerable public-key algorithm is the "
+                            "latest that can apply"))
+        out["source"] = nist_status.PAGE
+        out["rules"] = found["rules"]
+    else:
+        out["clause"] = (f"{label}{found['name']}, {found['use']}: "
+                         + (nist_status.words(dates) if dates else
+                            "which of NIST's dates applies is not established"))
+        out["source"] = f"{nist_status.PAGE}, record {found['record']}, citing {found['source']}"
+    out["strength"] = strength
+    if dates:
+        out.update(dates)
+        out["deadline"] = nist_status.last(dates)
+        out["status"] = "no_entry" if found.get("no_entry") else nist_status.status(dates, day)
+        out["months_until"] = _months_until(day, date.fromisoformat(out["deadline"]))
+    else:
+        out["status"] = "no_entry" if found.get("no_entry") else "not_established"
+        if "possible" in found:
+            out["possible"] = found["possible"]
+        out["at_the_latest"] = {**latest, "deadline": nist_status.last(latest)}
+    if nist_status.PAGE_DAY in json.dumps([dates, found.get("possible"), found.get("by_use")]):
+        out["date_as_written"] = nist_status.AS_WRITTEN
+    if nist_status.RULES["others_disallowed"]["after"] in latest.values():
+        out["planned"] = nist_status.RULES["others_disallowed"]["quote"]
+    notes = [found["note"]] if "note" in found else []
+    if "by_use" in found:
+        out["by_use"] = found["by_use"]
+        notes.insert(0, "the line does not show the use: the stricter date is taken, and by_use has each")
+    if notes:
+        out["note"] = "; ".join(notes)
+    if "agencies" in found:
+        out["agencies"] = found["agencies"]
     # Row 493: the federal date by role, said as a condition; not a deadline the gate counts.
     fed = m["federal_high_value_assets"]
     by_role = {"key_establishment": fed["key_establishment"], "signature": fed["signature"]}
     out["federal_high_value_assets"] = {
         **({"pqc_by": by_role[role]} if role in by_role else {"pqc_by_role": by_role}),
         "applies": fed["applies"], "source": fed["source"]}
-    # Row 480: a line that only verifies or decrypts is said, not exempted. IR 8547 section
-    # 4.1 (final.txt:778-780) defines legacy use; Tables 2 and 4 give these schemes none.
+    # Row 480: a line that only verifies or decrypts is said, not exempted.
     if item.get("operation") in ("verify", "decrypt"):
         out["operation"] = item["operation"]
         out["legacy_use"] = (
-            f"{item['operation']} only on this line: section 4.1 calls processing already "
-            f"protected information (to decrypt ciphertext or verify a signature) legacy use; "
-            f"whether what it processes is old is not established, and Tables 2 and 4 give "
-            f"these schemes no legacy-use status, so the dates above stand")
+            f"{item['operation']} only on this line. NIST on legacy use: "
+            f"{nist_status.TABLE['status_terms']['legacy-use']} Whether what this line processes was "
+            f"protected in time is not established, so the gate counts it like any other")
     return out
 
 
@@ -229,7 +254,7 @@ def _composite(halves: set[str]) -> dict[str, Any]:
     m = MANDATES["nist-ir-8547"]
     return {"clause": f"classical half of a composite (hybrid) key establishment with "
                       f"{', '.join(sorted(halves))} on this line",
-            "source": f"{m['document']}, {m['composite']}",
+            "source": m["composite"],
             "status": "composite_allowed"}
 
 
@@ -407,8 +432,8 @@ DOCUMENT_LIMITS = (
     "that a deadline moved: re-read the document. An unchanged hash, like `stale: false`, says "
     "the copy is the one read, not that it is still in force: a later letter or guidance can "
     "supersede it, or the same text be read anew, and neither is seen here (row 529). Only PDFs "
-    "are recorded (an HTML page changes its bytes without a change to its text); a site that "
-    "blocks scripts can serve an error page, which reads as changed.")
+    "and NIST's data file are recorded (an HTML page changes its bytes without a change to its text); "
+    "a site that blocks scripts can serve an error page, which reads as changed.")
 
 
 # Row 527: four of the documents date symmetric or hash algorithms, which the gate does
@@ -456,8 +481,9 @@ SYMMETRIC: dict[str, dict[str, Any]] = {
                       "2030.",
              "source": "ITSP.40.111 v5, section 9.1 (HMAC)"}]},
     "nist-ir-8547": {
-        "dates": "the symmetric standards at the 112-bit security level, in 2030; AES-128 and "
-                 "SHA-256 are not dated",
+        "dates": "the symmetric standards at the 112-bit security level: SHA-1 outside signatures, "
+                 "SHA-224 and SHA3-224 deprecated now and disallowed after 2030, as NIST's Transition "
+                 "Timelines keep it; AES-128 and SHA-256 are not dated",
         "document_says": [
             {"quote": "NIST has a few symmetric cryptography standards at the 112-bit security "
                       "level, which will be disallowed in 2030.",
@@ -493,7 +519,8 @@ def check_documents(name: str, files: list[str]) -> dict[str, Any]:
     out: list[dict[str, Any]] = []
     for n, doc in enumerate(docs):
         row = {**doc, "sha256_at_read": doc["sha256"],
-               "how": f"curl -sSL -o doc{n + 1}.pdf '{doc['url']}'"}
+               "how": f"curl -sSL -o doc{n + 1}.{'json' if doc['url'].endswith('.json') else 'pdf'} "
+                      f"'{doc['url']}'"}
         del row["sha256"]
         if doc["sha256"] in matched:
             row.update(file=matched[doc["sha256"]], sha256_now=doc["sha256"],
@@ -567,6 +594,8 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             blocks[name]["federal_high_value_assets"] = {
                 **m["federal_high_value_assets"], "counted_by_gate": False}
             blocks[name]["verify_or_decrypt_only"] = 0
+            blocks[name]["superseded"] = m["superseded"]
+            blocks[name]["dates_not_established"] = []
     hybrid_lines = _hybrid_halves(result)
     hashes = unnamed.hash_only(result)                  # W25: in no scope and out of none
     not_named = [f"{p['path']}:{p['line']}" for p in hashes if not p["test"]]
@@ -631,7 +660,7 @@ def apply(result: dict[str, Any], names: list[str], day: date,
                           # ML-DSA key, or one not read) is not dated by these documents.
                           else (_dated(name, item, family or "", role, day) if in_vulnerable
                                 else None) if dated
-                          else None if signing else _nist(item, family or "", role, day))
+                          else None if signing else _nist(category, item, family or "", role, day))
                 if clause is None:
                     blocks[name]["not_in_scope"] += 1
                     continue
@@ -647,8 +676,11 @@ def apply(result: dict[str, Any], names: list[str], day: date,
                 elif role == "undetermined":
                     block["hndl_not_determined"] += 1
                 # A family the document does not name has no date (`not_in_document`).
-                if "deadline" in clause and _count_date(block, clause, item, day, horizon):
+                if (("deadline" in clause or "at_the_latest" in clause)
+                        and _count_date(block, clause, item, day, horizon)):
                     failed = True
+                if "at_the_latest" in clause:
+                    block["dates_not_established"].append(f"{item['path']}:{item.get('line')}")
             if said:
                 item["mandates"] = said
                 # RSA and EC whose line shows no role may be either: said, not guessed.
@@ -679,6 +711,19 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             why = block.get("gate_not_established_because")
             block["gate"] = "not_established"
             block["gate_not_established_because"] = (f"{why}; and " if why else "") + unnamed.not_judged(sorted(set(not_named)))
+    # Row 1171: nor is a pass over places whose size, curve, group or padding is not read.
+    for block in blocks.values():
+        places = block.get("dates_not_established")
+        if places is None:
+            continue
+        block["dates_not_established"] = places = sorted(set(places))
+        if places and block["gate"] in ("pass", "not_established"):
+            why = block.get("gate_not_established_because")
+            block["gate"] = "not_established"
+            block["gate_not_established_because"] = (f"{why}; and " if why else "") + (
+                f"which of the document's dates applies is not established for {len(places)} "
+                f"place(s) (dates_not_established): " + ", ".join(places[:5])
+                + (", ..." if len(places) > 5 else ""))
     # Row 527: a pass that cannot see the symmetric clauses of its own document is not a pass;
     # a fail stays a fail, and the exit code of a pass does not change.
     for name, block in blocks.items():
@@ -715,7 +760,10 @@ def _count_date(block: dict[str, Any], clause: dict[str, Any], item: dict[str, A
                 horizon: date) -> bool:
     """Count a clause's date on its block; True when it trips the gate."""
     # Row 160: the gate counts the date the headline gives, the deprecation for
-    # NIST IR 8547 (2030), not the disallowance five years later.
+    # nist-ir-8547, not the disallowance years later.
+    # Row 1171: where the line does not show which of the dates applies, the latest is certain and
+    # counts here; until it comes the place is listed, and the gate does not read as a pass.
+    clause = clause.get("at_the_latest") or clause
     gate_date = clause.get("deprecated_after") or clause["deadline"]
     if block["next_gate_deadline"] is None or gate_date < block["next_gate_deadline"]:
         block["next_gate_deadline"] = gate_date

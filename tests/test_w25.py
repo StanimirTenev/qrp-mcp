@@ -143,7 +143,9 @@ def test_the_gates_and_a_signature_with_only_its_hash_named(tmp_path, line, gate
     assert ("a.py:6" in weak.get("gate_not_established_because", "")) is bool(count)
     mandates.apply(result, ["nist-ir-8547"], date(2026, 12, 31))
     assert result["mandates"]["nist-ir-8547"]["algorithm_not_named"] == count
-    assert ("a.py:6" in result["mandates"]["nist-ir-8547"].get("gate_not_established_because", "")) is bool(count)
+    # Row 1171: the curve of the ECDSA key is not shown either, another reason with the same place.
+    unnamed = result["mandates"]["nist-ir-8547"].get("gate_not_established_because", "").split("which of the document")[0]
+    assert ("a.py:6" in unnamed) is bool(count)
     assert ("algorithms_not_named" in notjudged.block(result)) is bool(count)
 
 

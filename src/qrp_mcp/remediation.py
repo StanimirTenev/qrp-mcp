@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import profiles
+from . import nist_status, profiles
 from .classifier import _PQC_SCHEMES, _PUBLIC_KEY_FAMILIES
 
 SOURCES = {
@@ -23,11 +23,13 @@ SOURCES = {
     "FIPS 204": ("ML-DSA, final, 13 August 2024", "https://csrc.nist.gov/pubs/fips/204/final"),
     "FIPS 205": ("SLH-DSA, final, 13 August 2024", "https://csrc.nist.gov/pubs/fips/205/final"),
     "SP 800-208": ("LMS/HSS and XMSS/XMSS^MT, final", "https://csrc.nist.gov/pubs/sp/800/208/final"),
-    "NIST IR 8547": ("Transition to PQC Standards, final, October 2026: every "
-                     "quantum-vulnerable signature and key-establishment scheme deprecated "
-                     "after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids "
-                     "accommodated as a temporary measure (Sec. 3.2)",
+    "NIST IR 8547": ("Transition to PQC Standards, final, October 2026: hybrids "
+                     "accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated "
+                     "after 2030, disallowed after 2035) are superseded by NIST's Transition "
+                     f"Timelines of {nist_status.PAGE_DAY}",
                      "https://doi.org/10.6028/NIST.IR.8547"),
+    # Row 1171. The sentence is written from the table of NIST's data file, not by hand.
+    "NIST Transition Timelines": (nist_status.summary(), nist_status.TABLE["url"]),
     "SP 800-131A r2": ("Transitioning the Use of Cryptographic Algorithms and Key Lengths, "
                        "final: RSA len(n) < 2048 disallowed for signature generation; three-key "
                        "TDEA encryption disallowed after 2023; SHA-1 disallowed for signature "
@@ -40,9 +42,10 @@ SOURCES = {
 }
 
 _KEM = {"use": "ML-KEM (ML-KEM-768 or ML-KEM-1024)", "for": "key establishment",
-        "standards": ["FIPS 203", "NIST IR 8547"]}
+        "standards": ["FIPS 203", "NIST IR 8547", "NIST Transition Timelines"]}
 _SIG = {"use": "ML-DSA (ML-DSA-65 or ML-DSA-87), or SLH-DSA where a hash-based scheme is wanted",
-        "for": "signatures", "standards": ["FIPS 204", "FIPS 205", "NIST IR 8547"]}
+        "for": "signatures", "standards": ["FIPS 204", "FIPS 205", "NIST IR 8547",
+                                            "NIST Transition Timelines"]}
 _SIG_FIRMWARE = {"use": "LMS/HSS or XMSS", "for": "firmware and code signing with a bounded "
                  "number of signatures (stateful: the signer must never reuse a state -- and "
                  "restoring the key from a backup, or copying it to a second module, reuses one; "

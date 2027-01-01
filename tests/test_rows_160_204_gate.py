@@ -7,7 +7,10 @@ date the block's headline gives.
 
 204: RS256 in the one source file read, a `.jar` and a `.so` not read (type_not_claimed), and
 the gate said `pass`. A pass over files not read now reads `not_established`, with the count;
-the exit code stays that of a pass (0)."""
+the exit code stays that of a pass (0).
+
+Row 1171: NIST's Transition Timelines of 30.12.2026 supersedes IR 8547's 2030 and 2035; an RS256
+line does not show the size of its key, so the latest date that can apply (2028) counts."""
 
 from __future__ import annotations
 
@@ -41,10 +44,10 @@ def _run(tmp_path: Path, tree: Path, *args: str):
     return r.returncode, json.loads(out.read_text())["mandates"]["nist-ir-8547"]
 
 
-def test_gate_counts_2030_with_a_60_month_lead(tmp_path):
+def test_gate_counts_the_deprecation_with_a_60_month_lead(tmp_path):
     code, block = _run(tmp_path, _tree(tmp_path, binaries=False), "--lead-months", "60")
     assert block["gate_counts"] == "deprecated_after"
-    assert block["next_gate_deadline"] == block["next_deadline"] == "2030-12-31"
+    assert block["next_gate_deadline"] == block["next_deadline"] == "2028-12-31"
     assert block["gate"] == "fail" and code == 1
 
 
@@ -57,9 +60,12 @@ def test_files_not_read_make_a_pass_not_established(tmp_path):
 
 def test_every_file_read_still_passes(tmp_path):
     code, block = _run(tmp_path, _tree(tmp_path, binaries=False), "--lead-months", "12")
-    # Row 527: every file read, and still not a pass -- for the symmetric clauses only.
+    # Row 527: every file read, and still not a pass -- for the symmetric clauses, and (row 1171)
+    # the size of the RS256 key.
     assert block["gate"] == "not_established" and code == 0
-    assert block["gate_not_established_because"] == block["symmetric"]["because"]
+    size, symmetric = block["gate_not_established_because"].split("; and ", 1)
+    assert size.endswith("1 place(s) (dates_not_established): src/tokens.py:3")
+    assert symmetric == block["symmetric"]["because"]
 
 
 def test_a_failing_gate_stays_failed_with_files_not_read(tmp_path):

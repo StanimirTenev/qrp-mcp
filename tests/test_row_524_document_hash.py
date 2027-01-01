@@ -40,7 +40,7 @@ def test_recorded_documents_carry_a_full_hash_and_their_address():
     recorded = {n: m.get("documents") or [] for n, m in mandates.MANDATES.items()}
     assert {n for n, d in recorded.items() if d} == {
         "eu-pqc-roadmap", "ca-cccs", "nl-rqs", "se-ncsc", "jp-gov", "in-dst", "de-bsi",
-        "il-boi", "sg-mas"}
+        "il-boi", "sg-mas", "nist-ir-8547"}  # row 1171: NIST's data file
     for docs in recorded.values():
         for d in docs:
             assert len(d["sha256"]) == 64 and set(d["sha256"]) <= HEX

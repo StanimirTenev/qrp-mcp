@@ -58,27 +58,55 @@ one place. The CHANGELOG entry named beside each item is the full text.
   bytes changed, not that a deadline moved. From 0.55.0 (row 529) the block and `mandate-check`
   also say the converse: an unchanged hash, like `stale: false`, says the copy is the one read,
   not that it is still in force. A later letter or guidance that supersedes it, or a new reading
-  of the same text, is not seen. Only PDFs are recorded: an HTML page changes its bytes without
-  a change to its text.
-- `--mandate nist-ir-8547` follows the final NIST IR 8547; the gate counts the deprecation date
-  (2030), named in `gate_counts` and `next_gate_deadline` beside `next_deadline` (0.38.0, 0.41.0).
+  of the same text, is not seen. Only PDFs, and from 0.64.0 the data file of NIST's page, are
+  recorded: an HTML page changes its bytes without a change to its text.
+- `--mandate nist-ir-8547` follows NIST's page
+  [Transition Timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) of 30 December
+  2026, which supersedes the dates of IR 8547 and SP 800-131A (0.64.0, row 1171). The name stays; the
+  old dates (2030, 2035) stand in `superseded`. The dates are copied from NIST's data file by
+  `tools/nist_transitions.py` and depend on the algorithm, the curve or size, and the use:
+
+  | For signing and new keys | Deprecated | Disallowed |
+  | --- | --- | --- |
+  | P-224, P-256, Ed25519, K-/B-233 and -283 | now | after 2027-12-31 |
+  | K-/B-409 and -571 | now | after 2032-12-31 (planned) |
+  | RSA from 2048 bits, P-384, P-521, Ed448, DH in the groups of RFC 3526 and RFC 7919 from 2048 bits | after 2028-12-31 | after 2032-12-31 (planned) |
+  | DSA; RSA key transport with PKCS #1 v1.5; DH with FIPS 186-type parameters (IKE groups 23 and 24) | | now |
+  | RSA and DH below 2048 bits, curves below 224 bits, IKE group 22 | | since March 2019 (SP 800-131A Rev. 2) |
+
+  Verifying a signature and recomputing an old key become `legacy_use` where the table says
+  disallowed. NIST gives no day for what is in force already: the clause carries the day of the
+  page's last update and says so in `date_as_written`.
+- The gate counts the deprecation date (the first day a use is no longer acceptable), named in
+  `gate_counts` and `next_gate_deadline` beside `next_deadline`. So P-256, Ed25519 and DSA fail it
+  today, verifying included: whether what a line verifies was signed in time is not known to the scan.
+- Where the line does not show the use, the stricter date is taken and `by_use` has each. Where it
+  does not show the size, the curve, the group or the padding, the clause is `not_established` with
+  every `possible` date and no deadline. The latest of them is certain and counts
+  (`at_the_latest`). Until then the gate reads `not_established`, the place is in
+  `dates_not_established`, the exit code is that of a pass, and `--strict` fails.
+- What NIST's file does not name (X25519, X448, secp256k1, brainpool, pairing) is `no_entry`, with the
+  general rule that reaches it quoted in `rules`, and the gate counts that rule's date. For X25519 and
+  X448 it is the file's record for key agreement not conforming to SP 800-56A. That these curves fall
+  under it is our reading: NIST's file lists the curves of SP 800-56A without them.
 - `--mandate nist-ir-8547` also says, in `federal_high_value_assets` on each clause and on the
   block, the federal dates by role from section 4 of the final text (EO 14412, OMB M-26-15 as
   IR 8547 states them): key establishment by 2030-12-31, digital signatures by 2031-12-31, for
   federal high value assets and high impact systems (FIPS 199 high) only. A clause whose role
   was not read gives both (`pqc_by_role`). It is a condition the scan cannot check, so the gate,
-  `deadline` and `next_deadline` do not count it (`counted_by_gate: false`) (0.47.0).
+  `deadline` and `next_deadline` do not count it (`counted_by_gate: false`) (0.47.0). The page of
+  30.12.2026 does not mention these systems or dates (`on_the_page`).
 - A line that only verifies or decrypts (`operation`, see
   [the role of a line](closure-and-profiles.md)) gets `legacy_use` in its `nist-ir-8547` clause,
-  and the block counts such lines in `verify_or_decrypt_only`. IR 8547 section 4.1 calls
-  processing already protected information "legacy use", but Tables 2 and 4 give these schemes
-  no legacy-use status, so the dates stand and the line trips the gate like any other (0.47.0).
+  and the block counts such lines in `verify_or_decrypt_only`. The line trips the gate like any
+  other (0.47.0).
 - A gate over files that were not read is not a pass: `gate` reads `not_established` and
   `gate_not_established_because` gives the count; the exit code of that case stays 0 (0.41.0).
 - Nor is a gate whose document dates symmetric or hash algorithms, which the gate does not judge
   (0.49.0, row 527): `cnsa-2.0` (AES-256, SHA-384/512, already required), `au-ism` (AES-128/192,
   SHA-224/256, HMAC-SHA256 not approved beyond 2030), `ca-cccs` (SHA-224, SHA3-224 and HMAC keys
-  under 128 bits by the end of 2030) and `nist-ir-8547` (the 112-bit standards, 2030). Their block
+  under 128 bits by the end of 2030) and `nist-ir-8547` (SHA-1 and the 112-bit standards, 2030, which
+  the page of 30.12.2026 keeps). Their block
   carries `symmetric` -- `status: not_established`, `evaluated: false`, what the document dates
   and its words (`document_says`) -- and a gate that would pass reads `not_established` with that
   reason; a fail stays a fail and the exit code is unchanged. The other documents date public-key

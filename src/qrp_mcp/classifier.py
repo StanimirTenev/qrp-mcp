@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field, fields
 from typing import Any, Literal, get_args
 
+from . import nist_status
 from .jcachoice import UNNAMED
 
 CONTRACT_VERSION = "cfp-v1"
@@ -317,17 +318,18 @@ _HASH_TOKENS: list[tuple[str, str]] = [
     ("SHA3", "SHA-3"),
 ]
 
-# What NIST SP 800-131A Rev. 3 proposes for these, said as a draft: the initial public draft
-# of October 2024 (nvlpubs NIST.SP.800-131Ar3.ipd, read 23.10.2026; CSRC had no final
-# revision that day). ZA-OPRAVYANE row 104.
-_R3_IPD = "NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final)"
+# What NIST says of these (row 104). Until 0.64.0 the initial public draft of SP 800-131A Rev. 3
+# (October 2024), said as a draft; now NIST's Transition Timelines (row 1171), from its data file.
 _DRAFT_NOTES: dict[str, str] = {
-    "SHA-224": f" {_R3_IPD} proposes 224-bit hashes as deprecated through 2030 and "
-               f"disallowed thereafter.",
-    "SHA3-224": f" {_R3_IPD} proposes 224-bit hashes as deprecated through 2030 and "
-                f"disallowed thereafter.",
-    "AES-ECB": f" ECB encrypts equal blocks to equal ciphertext; {_R3_IPD} proposes "
-               f"disallowing ECB for encrypting secret data (legacy decryption allowed).",
+    "SHA-224": f" {nist_status.PAGE}: SHA-224 for signing and applying protection is "
+               f"{nist_status.status_of('sha-224', 'sign')}; for verifying, "
+               f"{nist_status.status_of('sha-224', 'verify')}.",
+    "SHA3-224": f" {nist_status.PAGE}: SHA3-224 for signing and applying protection is "
+                f"{nist_status.status_of('sha3-224', 'sign')}; for verifying, "
+                f"{nist_status.status_of('sha3-224', 'verify')}.",
+    "AES-ECB": f" ECB encrypts equal blocks to equal ciphertext; {nist_status.PAGE}: ECB for "
+               f"encryption is {nist_status.status_of('ecb', 'encrypt', block_cipher='AES')}; for "
+               f"decryption, {nist_status.status_of('ecb', 'decrypt', block_cipher='AES')}.",
 }
 
 _SEVERITY_RANK: dict[str, int] = {

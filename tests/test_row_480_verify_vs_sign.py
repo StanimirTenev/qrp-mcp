@@ -9,8 +9,11 @@ The call a line makes on the key (`.sign(`, `.verify(`, `.encrypt(`, `.decrypt(`
 (`qrp:operation`). Under `--mandate nist-ir-8547` a verify-only or decrypt-only line says that
 IR 8547 calls such processing of already protected information "legacy use" (section 4.1),
 and is counted apart in the block. Not claimed: that the signature it checks is old; nor any
-exemption -- Tables 2 and 4 give these schemes no legacy-use status, so the dates and the
-gate stand.
+exemption: the gate stands.
+
+Row 1171: NIST's Transition Timelines of 30.12.2026 supersedes IR 8547's 2030 and 2035 and does
+give verifying and decrypting the status "legacy use" where signing is disallowed. So such a line says `legacy_use_after` where a signing line says `disallowed_after`; the
+days and the gate are the same.
 """
 
 import json
@@ -98,9 +101,12 @@ def test_verify_and_sign_differ_in_the_scan_json_and_the_mandate(tree, tmp_path)
     assert v["operation"] == "verify" and "legacy use" in v["legacy_use"]
     assert "not established" in v["legacy_use"]
     assert "legacy_use" not in s
-    # No exemption: the dates are the same for both.
-    for key in ("deprecated_after", "disallowed_after", "deadline", "status"):
+    # No exemption: the days are the same for both (neither line shows the size of its key).
+    assert v["status"] == s["status"] == "not_established"
+    v, s = v["at_the_latest"], s["at_the_latest"]
+    for key in ("deprecated_after", "deadline"):
         assert v[key] == s[key], key
+    assert v["legacy_use_after"] == s["disallowed_after"]
     d = decrypt[0]
     assert d["operation"] == "decrypt" and d["hndl_exposed"] is True
     assert "legacy use" in d["mandates"]["nist-ir-8547"]["legacy_use"]
@@ -161,7 +167,7 @@ def test_ecdsa_eddsa_and_dsa_verify_too(tmp_path):
     assert got[(5, "DSA")] == "verify"
     assert got[(6, "Ed25519")] == "sign"
     mandates.apply(r, ["nist-ir-8547"], date.fromisoformat(AS_OF))
-    assert r["mandates"]["nist-ir-8547"]["verify_or_decrypt_only"] == 2  # DSA is in no table
+    assert r["mandates"]["nist-ir-8547"]["verify_or_decrypt_only"] == 2  # the DSA line is an identifier row
     props = {(c["name"], p["name"]): p["value"] for c in cyclonedx.build(scan_directory(t))[
         "components"] for p in c.get("properties", [])}
     assert "verify" in json.loads(props[("ECDSA", "qrp:operation")])

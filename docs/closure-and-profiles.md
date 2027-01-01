@@ -71,10 +71,12 @@ applied, nothing leaves the machine, no model is asked.
 | RC4, DES, 3DES | AES (AES-GCM for RC4's place) | RFC 7465, FIPS 46-3 (withdrawn), SP 800-131A Rev. 2 |
 | a post-quantum scheme that is not a NIST standard | a standardised one | FIPS 203/204/205 |
 
-Transition dates come from the final NIST IR 8547 (October 2026): every quantum-vulnerable
-signature and key-establishment scheme deprecated after 2030 and disallowed after 2035, whatever
-its strength. Until 0.38.0 they came from the November 2024 draft, which spared the 128-bit rows
-(RSA-3072, P-256, Ed25519) the 2030 date. Hybrids are named as NIST names them — accommodated, and
+Transition dates come from NIST's page Transition Timelines of 30 December 2026, which supersedes the
+dates of IR 8547 and SP 800-131A: P-224, P-256 and Ed25519 are deprecated now and disallowed after 2027;
+RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH are deprecated after 2028 and disallowed
+after 2032 (planned); DSA signatures are disallowed. Each replacement says so in its sources, and
+`--mandate nist-ir-8547` gives the date of each line ([gate](gate-and-suppression.md)). Until 0.64.0
+the dates were IR 8547's: 2030 and 2035 for all. Hybrids are named as NIST names them — accommodated, and
 temporary. The CBOM is not changed: CycloneDX has no standard field for a recommendation, and
 this project does not add a private one.
 

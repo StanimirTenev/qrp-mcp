@@ -68,6 +68,9 @@ def block(result: dict[str, Any]) -> dict[str, Any]:
     if sizes:
         out["key_sizes_not_determined"] = {
             "count": len(sizes), "places": [{"path": p, "line": n} for p, n in sizes[:SHOWN]]}
+    dates = ((result.get("mandates") or {}).get("nist-ir-8547") or {}).get("dates_not_established")
+    if dates:                                           # row 1171
+        out["mandate_dates_not_established"] = {"count": len(dates), "places": dates[:SHOWN]}
     templates = {f["path"] for f in (result.get("templates") or {}).get("files") or []}
     unknown = [p for p in unnamed.places(result) if not p["test"] and p["path"] not in templates]
     if unknown:                                         # W25
@@ -99,6 +102,10 @@ def said(b: dict[str, Any]) -> str:
         sizes = b["key_sizes_not_determined"]
         places = [f"{p['path']}:{p['line']}" for p in sizes["places"]]
         out.append(f"{sizes['count']} key size(s) not determined ({_some(places)})")
+    if "mandate_dates_not_established" in b:
+        dates = b["mandate_dates_not_established"]
+        out.append(f"{dates['count']} place(s) where which of NIST's dates applies is not established "
+                   f"({_some(dates['places'])})")
     if "algorithms_not_named" in b:
         at = b["algorithms_not_named"]
         places = [f"{p['path']}:{p['line']}" for p in at["places"]]

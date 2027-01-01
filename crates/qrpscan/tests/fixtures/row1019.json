@@ -2669,8 +2669,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 2,
@@ -2739,8 +2744,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -2800,8 +2810,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3010,8 +3025,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -3193,8 +3213,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -3263,8 +3288,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3415,8 +3445,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3554,8 +3589,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3692,8 +3732,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3831,8 +3876,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -3972,8 +4022,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4108,8 +4163,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4223,8 +4283,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -4273,8 +4338,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4443,8 +4513,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4464,8 +4539,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4614,8 +4694,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4736,8 +4821,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -4880,8 +4970,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -4925,8 +5020,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 0,
@@ -4948,8 +5048,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 0,
@@ -5013,8 +5118,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -5191,8 +5301,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -5212,8 +5327,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -5391,8 +5511,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -5441,8 +5566,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -5605,8 +5735,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -5755,8 +5890,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -5805,8 +5945,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -5968,8 +6113,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -6018,8 +6168,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -6150,8 +6305,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -6310,8 +6470,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 0,
@@ -6333,8 +6498,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -6518,8 +6688,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 0,
@@ -6541,8 +6716,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -6684,8 +6864,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -6841,8 +7026,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -6911,8 +7101,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -7064,8 +7259,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -7177,8 +7377,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -7303,8 +7508,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -7450,8 +7660,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -7500,8 +7715,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -7650,8 +7870,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -7767,8 +7992,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -7790,8 +8020,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ],
        "lines_with_this_role": 1,
@@ -7855,8 +8090,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       }
@@ -7905,8 +8145,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -8079,8 +8324,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -8215,8 +8465,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -8236,8 +8491,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },
@@ -8437,8 +8697,13 @@
         },
         {
          "standard": "NIST IR 8547",
-         "what": "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+         "what": "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
          "url": "https://doi.org/10.6028/NIST.IR.8547"
+        },
+        {
+         "standard": "NIST Transition Timelines",
+         "what": "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+         "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
         }
        ]
       },

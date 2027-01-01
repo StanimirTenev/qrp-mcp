@@ -10,6 +10,9 @@ and firmware signing and traditional networking equipment exclusively CNSA 2.0 b
 browsers/servers and cloud services, operating systems, niche equipment by 2033; custom
 applications and legacy equipment updated or replaced by 2033.
 
+Row 1171: from NIST's Transition Timelines (30.12.2026), which supersedes IR 8547's dates, each
+algorithm, curve and size has its own.
+
 `--lead-months N` makes the run exit 1 when a deadline falls within N months; a deadline
 already passed exits 1 without it. Suppressed rows are listed and do not trip it.
 """
@@ -63,16 +66,16 @@ def _row(r, path, line, alg, kind="source_code"):
 def test_nist_ir_8547_by_security_strength(tree):
     r = _annotated(tree, "nist-ir-8547")
     rsa2048 = _row(r, "app.py", 2, "RSA")["mandates"]["nist-ir-8547"]
-    assert rsa2048["deprecated_after"] == "2030-12-31"
-    assert rsa2048["disallowed_after"] == rsa2048["deadline"] == "2035-12-31"
+    assert rsa2048["deprecated_after"] == "2028-12-31"  # row 1171: NIST's page of 30.12.2026
+    assert rsa2048["disallowed_after"] == rsa2048["deadline"] == "2032-12-31"
     assert rsa2048["strength"] == "112 bits"
     assert rsa2048["status"] == "due"
-    assert "Table" in rsa2048["source"] and "8547" in rsa2048["source"]
+    assert "Table" in rsa2048["source"] and "Transition Timelines" in rsa2048["source"]
     rsa3072 = _row(r, "app.py", 3, "RSA")["mandates"]["nist-ir-8547"]
     assert rsa3072["strength"] == "128 bits or more"
-    assert rsa3072["deprecated_after"] == "2030-12-31" and rsa3072["deadline"] == "2035-12-31"
+    assert rsa3072["deprecated_after"] == "2028-12-31" and rsa3072["deadline"] == "2032-12-31"
     ed = _row(r, "app.py", 6, "Ed25519")["mandates"]["nist-ir-8547"]
-    assert ed["deadline"] == "2035-12-31" and "EdDSA" in ed["clause"]
+    assert ed["deadline"] == "2027-12-31" and "EdDSA" in ed["clause"]
 
 
 def test_strength_from_the_line_and_dates_for_every_strength(tree):
@@ -80,10 +83,10 @@ def test_strength_from_the_line_and_dates_for_every_strength(tree):
     # X25519 is named by its curve (row 171).
     x = _row(r, "app.py", 5, "X25519")["mandates"]["nist-ir-8547"]
     assert x["strength"] == "128 bits or more" and "conditional" not in x
-    assert x["deprecated_after"] == "2030-12-31"
-    # A NIST curve named on the line gives the strength; the dates no longer depend on it.
+    assert x["deadline"] == "2026-12-30" and x["status"] == "no_entry"  # row 1171
+    # A NIST curve named on the line gives the strength and, from row 1171, the dates.
     ecdh = _row(r, "app.py", 4, "ECDH")["mandates"]["nist-ir-8547"]
-    assert ecdh["strength"] == "128 bits or more" and ecdh["deprecated_after"] == "2030-12-31"
+    assert ecdh["strength"] == "128 bits or more" and ecdh["deprecated_after"] == "2028-12-31"
 
 
 def test_cnsa_clause_follows_the_system_class(tree):
@@ -119,7 +122,7 @@ def test_summary_block(tree):
     assert m["as_of"] == "2026-10-25" and m["next_deadline"] == "2030-12-31"
     assert m["document"].startswith("NSA") and m["url"]
     assert m["new_products"]["from"] == "2027-01-01"
-    assert r["mandates"]["nist-ir-8547"]["next_deadline"] == "2030-12-31"
+    assert r["mandates"]["nist-ir-8547"]["next_deadline"] == "2026-12-30"
 
 
 def test_status_after_the_dates(tree):

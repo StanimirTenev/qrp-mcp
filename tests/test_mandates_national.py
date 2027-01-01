@@ -293,11 +293,11 @@ def test_config_file_accepts_a_new_mandate(tree, tmp_path):
 
 
 def test_staleness_on_the_mandates_that_were_there(tree):
-    # NIST IR 8547 was read on 2026-10-28: on 2027-06-01 that is 216 days.
-    r = _annotated(tree, "nist-ir-8547", day=date(2027, 6, 1))
+    # NIST's page was read on 2027-01-01 (row 1171): on 2027-07-01 that is 181 days.
+    r = _annotated(tree, "nist-ir-8547", day=date(2027, 7, 1))
     b = r["mandates"]["nist-ir-8547"]
-    assert b["read_on_age_days"] == 216 and b["stale"] is True
-    r = _annotated(tree, "nist-ir-8547", day=date(2026, 11, 17))
+    assert b["read_on_age_days"] == 181 and b["stale"] is True
+    r = _annotated(tree, "nist-ir-8547", day=date(2027, 6, 30))
     assert r["mandates"]["nist-ir-8547"]["stale"] is False
 
 

@@ -736,8 +736,8 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"Crypto(?:dome)?\.Hash\s+import\s+[^\n#]*\bSHA1?\b|Crypto(?:dome)?\.Hash\.SHA1?\b|\bSHA1\.new\b",
         re.IGNORECASE,
     )),
-    # SHA-224, SHA3-224 and AES in ECB mode, which NIST SP 800-131A Rev. 3's initial public
-    # draft proposes to retire (ZA-OPRAVYANE row 104): none was seen at all. The calls are
+    # SHA-224, SHA3-224 and AES in ECB mode, which NIST retires (row 104; by its page Transition
+    # Timelines from row 1171, by a draft of SP 800-131A Rev. 3 before): none was seen at all. The calls are
     # the libraries' own (pyca hashes.SHA224/SHA3_224 and modes.ECB, hashlib, JCA names,
     # Node createHash, OpenSSL EVP_sha224/EVP_sha3_224/EVP_aes_*_ecb, Go sha256.Sum224,
     # PyCryptodome AES.MODE_ECB). ECB only next to AES: `modes.ECB()` under TripleDES is 3DES.
@@ -1878,6 +1878,10 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # The RFC 7919 groups as a word of their own: `groups=ffdhe6144` in an mbedtls test.
     ("DH", "DH named by an RFC 7919 FFDHE group", re.compile(
         r"(?<![A-Za-z0-9_])ffdhe(?:2048|3072|4096|6144|8192)(?![A-Za-z0-9])", re.IGNORECASE)),
+    # Row 1171: RFC 5114's groups by the names OpenSSL's providers and `-pkeyopt group:` take
+    # (EVP_PKEY-DH(7): "dh_1024_160", "dh_2048_224", "dh_2048_256").
+    ("DH", "DH named by an RFC 5114 group", re.compile(
+        r"(?<![A-Za-z0-9_])dh_(?:1024_160|2048_224|2048_256)(?![A-Za-z0-9_])", re.IGNORECASE)),
     # ---- Release 3e (qrp-pokazateli kragg-3 DEV-2 corpus, 25.10.2026): Python, Go, Java and
     # JavaScript kinds a substring matcher found and these rules did not. Each is a vocabulary
     # from the specification or API that defines it, not the lines the corpus held:
@@ -2895,7 +2899,7 @@ _MODP_GROUP = re.compile(r"(?<![A-Za-z])modp(\d{3,5})(?![0-9])", re.IGNORECASE)
 # (RFC 7919), NID_modp_1536 (RFC 3526), Mbed TLS MBEDTLS_DHM_RFC3526_MODP_2048_P_BIN and
 # MBEDTLS_DHM_RFC7919_FFDHE2048_P_BIN. Several on one line: the smallest, as for modp above.
 _DH_NAMED_GROUP = re.compile(
-    r"\bDH_get_(1024|2048)_(?:160|224|256)\b|(?<![A-Za-z0-9])ffdhe(2048|3072|4096|6144|8192)(?![0-9])|"
+    r"(?:\bDH_get|(?<![A-Za-z0-9_])dh)_(1024|2048)_(?:160|224|256)\b|(?<![A-Za-z0-9])ffdhe(2048|3072|4096|6144|8192)(?![0-9])|"
     r"(?<![A-Za-z0-9])modp_(1536|2048|3072|4096|6144|8192)\b|_MODP_(1536|2048|3072|4096|6144|8192)_",
     re.IGNORECASE)
 

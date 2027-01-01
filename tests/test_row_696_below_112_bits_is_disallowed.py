@@ -13,8 +13,10 @@ Table 4, DH and MQV "< 112 bits ... Disallowed" (finite field len(p) < 2048, ell
 len(n) < 224); Table 5, RSA key agreement and key transport "len(n) < 2048 Disallowed".
 
 So a row below 112 bits is `disallowed` now, citing SP 800-131A Rev. 2, and the gate counts
-it whatever the lead. A DSA key at 112 bits or more is still not dated here: IR 8547 does not
-list DSA, and whether FIPS 186-5's withdrawal of DSA enters this mandate is not decided.
+it whatever the lead.
+
+Row 1171: NIST's Transition Timelines of 30.12.2026 supersedes IR 8547's 2030 and 2035, and
+disallows DSA signatures at every size. 2048 bits keep their own row, with its new dates.
 """
 from datetime import date
 
@@ -59,12 +61,12 @@ def test_the_gate_fails_on_it_with_no_lead(tmp_path):
     assert rows and r["mandates"]["nist-ir-8547"]["gate"] == "fail"
 
 
-def test_2048_bits_keeps_the_ir_8547_dates(tmp_path):
+def test_2048_bits_keeps_its_own_dates(tmp_path):
     _r, rows = _row(tmp_path, "keys.c", "#include <openssl/rsa.h>\nRSA *k(void) {\n"
                     "    return RSA_generate_key(2048, RSA_F4, NULL, NULL);\n}\n", "RSA")
     (e,) = rows
     c = e["mandates"]["nist-ir-8547"]
-    assert c["status"] == "due" and c["deadline"] == "2035-12-31" and "112 bits" in c["clause"]
+    assert c["status"] == "due" and c["deadline"] == "2032-12-31" and "112 bits" in c["clause"]
 
 
 def test_verifying_with_a_1024_bit_key_is_legacy_use_not_disallowed(tmp_path):

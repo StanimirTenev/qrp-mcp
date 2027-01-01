@@ -14,6 +14,10 @@ its own and keeps its dates: each group in the list is dated, not the line.
 
 Row 160: `next_deadline` said 2030-12-31 while the gate counted 2035-12-31 and passed. The block
 now names the date the gate counts beside the earliest date.
+
+Row 1171: NIST's Transition Timelines of 30.12.2026 supersedes IR 8547's 2030 and 2035 with a date per
+algorithm, curve and size (tests/test_nist_status.py compares them with NIST's file). The dates
+below are the new ones; what rows 168, 171, 170, 177 and 160 asked for stands.
 """
 
 from datetime import date
@@ -47,17 +51,19 @@ def _rows(r, path, line, family):
             and (e.get("algorithm") or e.get("family")) == family]
 
 
-def test_every_vulnerable_key_is_deprecated_after_2030(tmp_path):
+def test_every_vulnerable_key_has_a_deprecation_date(tmp_path):
     r, _ = _scan(tmp_path, {"keys.py": KEYS})
-    for line, family in ((2, "RSA"), (3, "RSA"), (4, "EC"), (5, "Ed25519")):
+    large, small = ("2028-12-31", "2032-12-31"), ("2026-12-30", "2027-12-31")
+    for line, family, dates in ((2, "RSA", large), (3, "RSA", large), (4, "EC", small),
+                                (5, "Ed25519", small)):
         clause = _rows(r, "keys.py", line, family)[0]["mandates"]["nist-ir-8547"]
-        assert clause["deprecated_after"] == "2030-12-31", (line, family, clause)
-        assert clause["disallowed_after"] == "2035-12-31"
+        assert (clause["deprecated_after"], clause["disallowed_after"]) == dates, (line, clause)
         assert "conditional" not in clause
     block = r["mandates"]["nist-ir-8547"]
     assert "ipd" not in block["document"] and "Draft" not in block["document"]
     assert "October 2026" in block["document"]
-    assert block["url"] == "https://doi.org/10.6028/NIST.IR.8547"
+    assert block["url"] == "https://csrc.nist.gov/projects/crypto-transitions/timelines"
+    assert block["superseded"]["url"] == "https://doi.org/10.6028/NIST.IR.8547"
 
 
 def test_x25519_strength_from_its_name(tmp_path):
@@ -88,7 +94,8 @@ def test_fallback_group_beside_the_hybrid_keeps_its_dates(tmp_path):
              if e["path"] == "nginx.conf" and e["line"] == 3 and e.get("offered") == "alone"]
     assert alone, "the standalone X25519 must stay a row of its own"
     clause = alone[0]["mandates"]["nist-ir-8547"]
-    assert clause["deadline"] == "2035-12-31" and clause["status"] == "due"
+    # NIST's file has no entry for X25519; dated by its record for schemes outside SP 800-56A.
+    assert clause["deadline"] == "2026-12-30" and clause["status"] == "no_entry"
     assert alone[0]["hndl_exposed"] is True
     assert r["mandates"]["nist-ir-8547"]["hndl_exposed"] >= 1
 
@@ -97,15 +104,15 @@ def test_block_names_the_date_the_gate_counts(tmp_path):
     # Row 160, from 0.41.0: the gate counts the deprecation, the date next_deadline gives.
     r, failed = _scan(tmp_path, {"keys.py": KEYS}, lead=60, day=date(2026, 10, 28))
     block = r["mandates"]["nist-ir-8547"]
-    assert block["next_deadline"] == "2030-12-31"
+    assert block["next_deadline"] == "2026-12-30"
     assert block["gate_counts"] == "deprecated_after"
-    assert block["next_gate_deadline"] == "2030-12-31"
+    assert block["next_gate_deadline"] == "2026-12-30"
     assert block["gate"] == "fail" and failed
 
 
 # Row 527: below the lead the gate reads not_established (symmetric clauses not read).
-@pytest.mark.parametrize("lead, gate", [(50, "not_established"), (51, "fail")])
+@pytest.mark.parametrize("lead, gate", [(1, "not_established"), (2, "fail")])
 def test_gate_counts_the_deprecation(tmp_path, lead, gate):
-    # 2026-10-30 + 50 months = 2030-12-30 (before 2030-12-31); + 51 months passes it.
+    # 2026-10-30 + 1 month is before P-256's 2026-12-30; + 2 months reaches it.
     r, failed = _scan(tmp_path, {"keys.py": KEYS}, lead=lead)
     assert r["mandates"]["nist-ir-8547"]["gate"] == gate and failed == (gate == "fail")

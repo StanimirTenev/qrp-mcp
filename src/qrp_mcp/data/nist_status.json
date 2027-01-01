@@ -1,0 +1,3081 @@
+{
+ "document": "NIST, Cryptographic Algorithm Transitions, Transition Timelines",
+ "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
+ "read_on": "2027-01-01",
+ "last_updated": "2026-12-30",
+ "supersedes": "The statuses and dates on this page supersede the transition guidelines in SP 800-131A and NIST IR 8547.",
+ "rules": {
+  "small_curves_deprecated": {
+   "quote": "Now: elliptic-curve cryptography on curves smaller than 384 bits, including P-256 and Ed25519, is deprecated. NIST recommends migrating off these curves now. Finite-field Diffie-Hellman and MQV with FIPS 186-type parameters are disallowed."
+  },
+  "small_curves_disallowed": {
+   "after": "2027-12-31",
+   "quote": "After December 31, 2027: those elliptic curves are disallowed. The only exception is legacy use: verifying signatures and recomputing keys for information that is already protected."
+  },
+  "others_deprecated": {
+   "after": "2028-12-31",
+   "quote": "After December 31, 2028: other quantum-vulnerable public-key algorithms, such as RSA and elliptic-curve cryptography on P-384 and larger curves, are deprecated."
+  },
+  "others_disallowed": {
+   "after": "2032-12-31",
+   "quote": "After December 31, 2032: quantum-vulnerable public-key algorithms are planned to be generally disallowed."
+  }
+ },
+ "files": [
+  {
+   "url": "https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.json",
+   "sha256": "fbe5b0f99e0afc65e5965b9a430cb20ff9899881eabc8b1f479bfec95f0b23a5",
+   "read_on": "2027-01-01"
+  }
+ ],
+ "page_sha256": "40b7a3ee5f8aa4dbbb46aa468bace6eed94039625dc697e03d481eb566622593",
+ "status_terms": {
+  "acceptable": "The indicated algorithms, schemes, parameter choices, and/or key types, lengths, or strengths (as specified in a FIPS or SP) are approved for use in the stated manner.",
+  "deprecated": "May still be used in the specified manner but may present some level of security risk. Relying parties must carefully assess this risk.",
+  "legacy-use": "Disallowed for applying new protection, such as encrypting data, generating signatures or establishing new keys. Still allowed for processing information that is already protected, such as decrypting data, verifying signatures or recomputing keys, if that protection was applied while the algorithm was acceptable or deprecated.",
+  "disallowed": "No longer allowed for the stated purpose."
+ },
+ "curves": {
+  "P-192": {
+   "names": [
+    "secp192r1",
+    "prime192v1"
+   ],
+   "security_strength": 80
+  },
+  "P-224": {
+   "names": [
+    "secp224r1"
+   ],
+   "security_strength": 112
+  },
+  "P-256": {
+   "names": [
+    "secp256r1",
+    "prime256v1",
+    "nistp256"
+   ],
+   "security_strength": 128
+  },
+  "P-384": {
+   "names": [
+    "secp384r1",
+    "nistp384"
+   ],
+   "security_strength": 192
+  },
+  "P-521": {
+   "names": [
+    "secp521r1",
+    "nistp521"
+   ],
+   "security_strength": 256
+  },
+  "K-163": {
+   "names": [
+    "sect163k1"
+   ],
+   "security_strength": 80
+  },
+  "K-233": {
+   "names": [
+    "sect233k1"
+   ],
+   "security_strength": 112
+  },
+  "K-283": {
+   "names": [
+    "sect283k1"
+   ],
+   "security_strength": 128
+  },
+  "K-409": {
+   "names": [
+    "sect409k1"
+   ],
+   "security_strength": 192
+  },
+  "K-571": {
+   "names": [
+    "sect571k1"
+   ],
+   "security_strength": 256
+  },
+  "B-163": {
+   "names": [
+    "sect163r2"
+   ],
+   "security_strength": 80
+  },
+  "B-233": {
+   "names": [
+    "sect233r1"
+   ],
+   "security_strength": 112
+  },
+  "B-283": {
+   "names": [
+    "sect283r1"
+   ],
+   "security_strength": 128
+  },
+  "B-409": {
+   "names": [
+    "sect409r1"
+   ],
+   "security_strength": 192
+  },
+  "B-571": {
+   "names": [
+    "sect571r1"
+   ],
+   "security_strength": 256
+  },
+  "edwards25519": {
+   "names": [
+    "Ed25519"
+   ],
+   "security_strength": 128
+  },
+  "edwards448": {
+   "names": [
+    "Ed448"
+   ],
+   "security_strength": 224
+  }
+ },
+ "records": {
+  "sha-1": {
+   "name": "SHA-1",
+   "function": "hash",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-1 — Digital signature generation — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-1 — Digital signature verification — Legacy use"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "apply"
+     ],
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-1 — Applying cryptographic protection for non-digital-signature applications — Deprecated through December 31, 2030; Disallowed beginning January 1, 2031"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "process"
+     ],
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-1 — Processing already-protected information for non-digital-signature applications — Acceptable through December 31, 2030; Legacy use beginning January 1, 2031"
+      }
+     ]
+    }
+   ]
+  },
+  "sha-224": {
+   "name": "SHA-224",
+   "function": "hash",
+   "status": [
+    {
+     "uses": [
+      "sign",
+      "apply"
+     ],
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-224, SHA-512/224, SHA3-224 — Applying cryptographic protection — Deprecated through December 31, 2030; Disallowed beginning January 1, 2031"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify",
+      "process"
+     ],
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-224, SHA-512/224, SHA3-224 — Processing already-protected information — Acceptable through December 31, 2030; Legacy use beginning January 1, 2031"
+      }
+     ]
+    }
+   ]
+  },
+  "sha3-224": {
+   "name": "SHA3-224",
+   "function": "hash",
+   "status": [
+    {
+     "uses": [
+      "sign",
+      "apply"
+     ],
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-224, SHA-512/224, SHA3-224 — Applying cryptographic protection — Deprecated through December 31, 2030; Disallowed beginning January 1, 2031"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify",
+      "process"
+     ],
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2030-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2031-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "12",
+       "table": "Table 13",
+       "printed_page": "37",
+       "quote": "SHA-224, SHA-512/224, SHA3-224 — Processing already-protected information — Acceptable through December 31, 2030; Legacy use beginning January 1, 2031"
+      }
+     ]
+    }
+   ]
+  },
+  "ffdh": {
+   "name": "Finite-field DH",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "safe-prime"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — Approved safe prime groups providing ≥ 112 bits of security strength; (2048-bit groups and larger) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These finite field groups are deprecated after December 31, 2028."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "The use of finite field DH and MQV is disallowed after December 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV safe-prime groups (specified in 800-56A) providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "safe-prime"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — Approved safe prime groups providing ≥ 112 bits of security strength; (2048-bit groups and larger) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV safe-prime groups (specified in 800-56A) providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "22",
+       "quote": "All such schemes are disallowed for initiating new key-agreement transactions after December 31, 2032, as part of the transition to quantum-resistant key establishment described in Sec. 2.1."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "FIPS 186-type"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — FIPS 186-type parameters — Disallowed"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "For FIPS 186-type domain parameters with (len(p), len(q)) = (2048, 224) or (2048, 256) (provided as parameter sets FB and FC in SP 800-56A ...), use is disallowed. However, recomputation of previously established keying material is permitted for legacy use when the applicable domain parameters were acceptable or deprecated at the time of the original transaction."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV using FIPS 186-type parameters — Disallowed."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "FIPS 186-type"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "For FIPS 186-type domain parameters with (len(p), len(q)) = (2048, 224) or (2048, 256) (provided as parameter sets FB and FC in SP 800-56A ...), use is disallowed. However, recomputation of previously established keying material is permitted for legacy use when the applicable domain parameters were acceptable or deprecated at the time of the original transaction."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — security strength <112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — security strength <112 — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "ffmqv": {
+   "name": "Finite-field MQV",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "safe-prime"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — Approved safe prime groups providing ≥ 112 bits of security strength; (2048-bit groups and larger) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These finite field groups are deprecated after December 31, 2028."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "The use of finite field DH and MQV is disallowed after December 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV safe-prime groups (specified in 800-56A) providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "safe-prime"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — Approved safe prime groups providing ≥ 112 bits of security strength; (2048-bit groups and larger) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV safe-prime groups (specified in 800-56A) providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "22",
+       "quote": "All such schemes are disallowed for initiating new key-agreement transactions after December 31, 2032, as part of the transition to quantum-resistant key establishment described in Sec. 2.1."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "FIPS 186-type"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — FIPS 186-type parameters — Disallowed"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "For FIPS 186-type domain parameters with (len(p), len(q)) = (2048, 224) or (2048, 256) (provided as parameter sets FB and FC in SP 800-56A ...), use is disallowed. However, recomputation of previously established keying material is permitted for legacy use when the applicable domain parameters were acceptable or deprecated at the time of the original transaction."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Finite-field DH and MQV using FIPS 186-type parameters — Disallowed."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "gte": 2048
+      },
+      "domain_parameters": [
+       "FIPS 186-type"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "For FIPS 186-type domain parameters with (len(p), len(q)) = (2048, 224) or (2048, 256) (provided as parameter sets FB and FC in SP 800-56A ...), use is disallowed. However, recomputation of previously established keying material is permitted for legacy use when the applicable domain parameters were acceptable or deprecated at the time of the original transaction."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "p_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — security strength <112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "p_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Finite field DH and MQV — security strength <112 — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "ffc-ka-nonconforming": {
+   "name": "Finite-field DH and MQV not conforming to SP 800-56A",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Non-conformance to SP 800-56A — Any — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only if the scheme was allowed by the FIPS 140 Implementation Guide at the time of the original transaction."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Non-conformance to SP 800-56A — Any — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "ecdh": {
+   "name": "ECDH",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders shorter than 224 bits — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders shorter than 224 bits — Legacy use for recomputation"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "The use of the following elliptic curves is deprecated and becomes disallowed after December 31, 2027, when executing DH and MQV key-agreement schemes: ... Elliptic curves with subgroup orders shorter than 384 bits (e.g., P-224 and P-256)."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "22",
+       "quote": "All such schemes are disallowed for initiating new key-agreement transactions after December 31, 2032, as part of the transition to quantum-resistant key establishment described in Sec. 2.1."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "SP 800-186 ... has deprecated the following elliptic curves (specified therein): K-233, B-233, K-283, B-283, K-409, B-409, K-571, B-571."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These curves are permitted only for legacy use after December 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "SP 800-186 ... has deprecated the following elliptic curves (specified therein): K-233, B-233, K-283, B-283, K-409, B-409, K-571, B-571."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These curves are permitted only for legacy use after December 31, 2032."
+      }
+     ]
+    }
+   ]
+  },
+  "ecmqv": {
+   "name": "ECMQV",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders shorter than 224 bits — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material from a transaction whose domain parameters or curve were acceptable or deprecated at the time. Use of recomputed keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders shorter than 224 bits — Legacy use for recomputation"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "The use of the following elliptic curves is deprecated and becomes disallowed after December 31, 2027, when executing DH and MQV key-agreement schemes: ... Elliptic curves with subgroup orders shorter than 384 bits (e.g., P-224 and P-256)."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Elliptic-curve DH and MQV — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement (Sec. 7): Elliptic-curve DH and MQV using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "22",
+       "quote": "All such schemes are disallowed for initiating new key-agreement transactions after December 31, 2032, as part of the transition to quantum-resistant key establishment described in Sec. 2.1."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "SP 800-186 ... has deprecated the following elliptic curves (specified therein): K-233, B-233, K-283, B-283, K-409, B-409, K-571, B-571."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These curves are permitted only for legacy use after December 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "SP 800-186 ... has deprecated the following elliptic curves (specified therein): K-233, B-233, K-283, B-283, K-409, B-409, K-571, B-571."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "printed_page": "23",
+       "quote": "These curves are permitted only for legacy use after December 31, 2032."
+      }
+     ]
+    }
+   ]
+  },
+  "ecc-ka-nonconforming": {
+   "name": "Elliptic-curve DH and MQV not conforming to SP 800-56A",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Non-conformance to SP 800-56A — Any — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only if the scheme was allowed by the FIPS 140 Implementation Guide at the time of the original transaction."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "7",
+       "table": "Table 6",
+       "printed_page": "22",
+       "quote": "Non-conformance to SP 800-56A — Any — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "rsa-kas": {
+   "name": "KAS1 and KAS2",
+   "function": "key-agreement",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement and key transport (Sec. 8): RSA using 112 bits of security or more — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "printed_page": "25",
+       "quote": "After December 31, 2032, the initiation of an RSA key-establishment transaction using these values of len(n) is disallowed; recomputation of previously established keying material remains permitted for legacy use."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength < 112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material produced during a previous RSA key-establishment transaction when len(n) = 1024 was acceptable or deprecated. Use of that keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength < 112 — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "rsa-oaep": {
+   "name": "KTS-OAEP",
+   "function": "key-transport",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After initiation is disallowed, the scheme can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "9",
+       "quote": "Key agreement and key transport (Sec. 8): RSA using 112 bits of security or more — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "printed_page": "25",
+       "quote": "After December 31, 2032, the initiation of an RSA key-establishment transaction using these values of len(n) is disallowed; recomputation of previously established keying material remains permitted for legacy use."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength < 112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only to recompute keying material produced during a previous RSA key-establishment transaction when len(n) = 1024 was acceptable or deprecated. Use of that keying material is considered risky."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Key-agreement and key-transport schemes specified in SP 800-56B — security strength < 112 — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "rsa-ke-nonconforming": {
+   "name": "RSA key establishment not conforming to SP 800-56B",
+   "function": "key-transport",
+   "status": [
+    {
+     "uses": [
+      "ke-initiate"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Non-conformance to SP 800-56B — Any — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "ke-recompute"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only if the scheme was allowed by the FIPS 140 Implementation Guidance at the time of the original transaction."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "8",
+       "table": "Table 7",
+       "printed_page": "25",
+       "quote": "Non-conformance to SP 800-56B — Any — Legacy use for recomputation"
+      }
+     ]
+    }
+   ]
+  },
+  "dsa": {
+   "name": "DSA",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "DSA generation — All security strengths — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "DSA verification — All security strengths — Legacy use"
+      }
+     ]
+    }
+   ]
+  },
+  "ecdsa": {
+   "name": "ECDSA",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders shorter than 224 bits — Disallowed"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "printed_page": "15",
+       "quote": "ECDSA signature generation using curves with subgroup orders shorter than 224 bits is disallowed."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "P-192",
+       "K-163",
+       "B-163"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only for curves with 160 ≤ len(n) < 224.",
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders shorter than 224 bits — Legacy use"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "Curves in SP 800-186, or other curves that meet FIPS 140 IG Annex C.A (Use of non-Approved Elliptic Curves). Such a curve takes the status for its security strength.",
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "printed_page": "15",
+       "quote": "ECDSA and EdDSA signature generation using curves with subgroup orders shorter than 384 bits (e.g., P-224, P-256, and Edwards25519) is deprecated and becomes disallowed after December 31, 2027."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): ECDSA and EdDSA using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256, Edwards25519) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "P-224",
+       "P-256"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated through Dec. 31, 2027; Legacy use after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "printed_page": "7",
+       "quote": "Specify the elliptic curve (EC) algorithms that use curves with subgroup orders shorter than 384 bits, including P-224, P-256, and Edwards25519, as deprecated and become disallowed after December 31, 2027. Note all binary and Koblitz curves are already deprecated."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "K-233",
+       "B-233",
+       "K-283",
+       "B-283"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "printed_page": "7",
+       "quote": "Specify the elliptic curve (EC) algorithms that use curves with subgroup orders shorter than 384 bits, including P-224, P-256, and Edwards25519, as deprecated and become disallowed after December 31, 2027. Note all binary and Koblitz curves are already deprecated."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated through Dec. 31, 2027; Legacy use after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Curves in SP 800-186, or other curves that meet FIPS 140 IG Annex C.A (Use of non-Approved Elliptic Curves). Such a curve takes the status for its security strength.",
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): ECDSA and EdDSA using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "P-384",
+       "P-521"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated Jan. 1, 2029–Dec. 31, 2032; Legacy use after Dec. 31, 2032"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "printed_page": "15",
+       "quote": "ECDSA and EdDSA signature generation using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) is deprecated after December 31, 2028, except that binary and Koblitz curves are already deprecated. All such curves become disallowed after December 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "K-409",
+       "K-571",
+       "B-409",
+       "B-571"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "printed_page": "15",
+       "quote": "ECDSA and EdDSA signature generation using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) is deprecated after December 31, 2028, except that binary and Koblitz curves are already deprecated. All such curves become disallowed after December 31, 2032."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated Jan. 1, 2029–Dec. 31, 2032; Legacy use after Dec. 31, 2032"
+      }
+     ]
+    }
+   ]
+  },
+  "eddsa": {
+   "name": "EdDSA",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "edwards25519"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated; Disallowed after Dec. 31, 2027"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "printed_page": "15",
+       "quote": "ECDSA and EdDSA signature generation using curves with subgroup orders shorter than 384 bits (e.g., P-224, P-256, and Edwards25519) is deprecated and becomes disallowed after December 31, 2027."
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): ECDSA and EdDSA using curves with subgroup order shorter than 384 bits (e.g., P-224, P-256, Edwards25519) — Deprecated. Disallowed after Dec. 31, 2027."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "edwards25519"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "deprecated",
+       "until": "2027-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2028-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders from 224 bits to 383 bits long (e.g., P-224, P-256, and Edwards25519) — Deprecated through Dec. 31, 2027; Legacy use after Dec. 31, 2027"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "curve": [
+       "edwards448"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA generation — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): ECDSA and EdDSA using curves with subgroup order 384 bits or longer (e.g., P-384, P-521, Edwards448; binary and Koblitz curves are already deprecated) — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "curve": [
+       "edwards448"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "ECDSA and EdDSA verification — Using curves with subgroup orders of 384 bits or longer (e.g., P-384, P-521, and Edwards448) — Acceptable through Dec. 31, 2028; Deprecated Jan. 1, 2029–Dec. 31, 2032; Legacy use after Dec. 31, 2032"
+      }
+     ]
+    }
+   ]
+  },
+  "rsassa-pkcs1-v1_5": {
+   "name": "RSASSA-PKCS1-v1_5",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Signatures shall be generated using private keys and a modulus of at least 2048 bits.",
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA generation (PKCS #1 v1.5 and PSS) — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): RSA providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA verification (PKCS #1 v1.5 and PSS) — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated Jan. 1, 2029–Dec. 31, 2032; Legacy use after Dec. 31, 2032"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA generation (PKCS #1 v1.5 and PSS) — security strength < 112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only when 1024 ≤ len(n) and len(n) is a multiple of 256.",
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA verification (PKCS #1 v1.5 and PSS) — security strength < 112 — Legacy use"
+      }
+     ]
+    }
+   ]
+  },
+  "rsassa-pss": {
+   "name": "RSASSA-PSS",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "disallowed",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Signatures shall be generated using private keys and a modulus of at least 2048 bits.",
+      "After signature generation is disallowed, the algorithm can still be one component of a dual signature, as long as at least one other component algorithm is approved for signature generation."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA generation (PKCS #1 v1.5 and PSS) — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated after Dec. 31, 2028; Disallowed after Dec. 31, 2032"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "2.2",
+       "table": "Table 1",
+       "printed_page": "8",
+       "quote": "Digital signatures (Sec. 4): RSA providing at least 112 bits of security strength — Acceptable through Dec. 31, 2028. Deprecated after Dec. 31, 2028. Disallowed after Dec. 31, 2032."
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "gte": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "acceptable",
+       "until": "2028-12-31"
+      },
+      {
+       "status": "deprecated",
+       "from": "2029-01-01",
+       "until": "2032-12-31"
+      },
+      {
+       "status": "legacy-use",
+       "from": "2033-01-01"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA verification (PKCS #1 v1.5 and PSS) — security strength ≥ 112 — Acceptable through Dec. 31, 2028; Deprecated Jan. 1, 2029–Dec. 31, 2032; Legacy use after Dec. 31, 2032"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "sign"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA generation (PKCS #1 v1.5 and PSS) — security strength < 112 — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "parameters": {
+      "modulus_bits": {
+       "lt": 2048
+      }
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only when 1024 ≤ len(n) and len(n) is a multiple of 256.",
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA verification (PKCS #1 v1.5 and PSS) — security strength < 112 — Legacy use"
+      }
+     ]
+    }
+   ]
+  },
+  "rsa-x9-31": {
+   "name": "RSA (ANS X9.31)",
+   "function": "digital-signature",
+   "status": [
+    {
+     "uses": [
+      "sign"
+     ],
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA generation (ANS X9.31) — All security strengths — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "verify"
+     ],
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Only for signatures generated when the algorithm, curves or domain parameters, and keys were acceptable or deprecated."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "4",
+       "table": "Table 4",
+       "printed_page": "18",
+       "quote": "RSA verification (ANS X9.31) — All security strengths — Legacy use"
+      }
+     ]
+    }
+   ]
+  },
+  "ecb": {
+   "name": "ECB",
+   "function": "block-cipher-mode",
+   "status": [
+    {
+     "uses": [
+      "encrypt"
+     ],
+     "parameters": {
+      "block_cipher": [
+       "AES"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.2",
+       "table": "Table 3",
+       "printed_page": "12",
+       "quote": "ECB — Disallowed for AES data encryption"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "decrypt"
+     ],
+     "parameters": {
+      "block_cipher": [
+       "AES"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.2",
+       "table": "Table 3",
+       "printed_page": "12",
+       "quote": "ECB — Legacy use for AES data decryption"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "other-use"
+     ],
+     "parameters": {
+      "block_cipher": [
+       "AES"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "acceptable"
+      }
+     ],
+     "conditions": [
+      "Only for uses explicitly permitted by other NIST standards or guidance."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.2",
+       "table": "Table 3",
+       "printed_page": "12",
+       "quote": "ECB — Acceptable for other AES uses explicitly permitted by NIST standards or guidance"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "encrypt"
+     ],
+     "parameters": {
+      "block_cipher": [
+       "TDEA"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "disallowed"
+      }
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.1",
+       "table": "Table 2",
+       "printed_page": "11",
+       "quote": "TDEA — Encryption — Disallowed"
+      }
+     ]
+    },
+    {
+     "uses": [
+      "decrypt"
+     ],
+     "parameters": {
+      "block_cipher": [
+       "TDEA"
+      ]
+     },
+     "timeline": [
+      {
+       "status": "legacy-use"
+      }
+     ],
+     "conditions": [
+      "Data that was previously protected using TDEA should be re-protected using approved algorithms (e.g., AES or Ascon-AEAD128), as appropriate."
+     ],
+     "sources": [
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.1",
+       "table": "Table 2",
+       "printed_page": "11",
+       "quote": "TDEA — Decryption — Legacy use (a)"
+      },
+      {
+       "document": "NIST SP 800-131A Rev. 3",
+       "section": "3.2",
+       "table": "Table 3",
+       "printed_page": "12",
+       "quote": "ECB — Legacy use for TDEA decryption"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

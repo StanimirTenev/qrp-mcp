@@ -4153,6 +4153,16 @@
    ]
   },
   {
+   "algorithm": "DH",
+   "description": "DH named by an RFC 5114 group",
+   "pattern": "(?<![A-Za-z0-9_])dh_(?:1024_160|2048_224|2048_256)(?![A-Za-z0-9_])",
+   "flags": "i",
+   "bytes": false,
+   "literals": [
+    "dh_"
+   ]
+  },
+  {
    "algorithm": "RSA",
    "description": "RSA named by an XML-DSig/XML-Enc URI, a key spec or a library constant (release 3e)",
    "pattern": "(?i:(?:xmldsig(?:11|-more)?|xmlenc(?:11)?)#(?:[a-z0-9]+-)?rsa(?![a-z])|xmldsig#RSAKeyValue)|\\bSIG_RSA_\\w+|\\bSignatureMethod\\.(?:SHA\\d+_)?RSA\\w*|\\bTransformRsa\\w*|\\bxmlsec\\.Transform\\.RSA_\\w+|\\bcrypto\\.TYPE_RSA\\b|[\\\"'](?i:rsa)(?:1024|2048|3072|4096|8192)[\\\"']|[\\\"']RSA_(?:SIGN_(?:PSS|PKCS1|RAW_PKCS1)|DECRYPT_OAEP)_(?:2048|3072|4096)\\w*[\\\"']|\\bEncryptionAlgorithmSpec\\.RSAES_OAEP_SHA_(?:1|256)\\b|[\\\"']RSAES_OAEP_SHA_(?:1|256)[\\\"']|\\bSigningAlgorithmSpec\\.RSASSA_(?:PSS|PKCS1_V1_5)_SHA_(?:256|384|512)\\b|[\\\"']RSASSA_(?:PSS|PKCS1_V1_5)_SHA_(?:256|384|512)[\\\"']|\\bCryptoKeyVersionAlgorithm\\.RSA_(?:SIGN_(?:PSS|PKCS1|RAW_PKCS1)|DECRYPT_OAEP)_(?:2048|3072|4096)\\w*|(?i:\\b(?:key_?algo|algo)[\\\"']?\\s*[:=]\\s*[\\\"']rsa[\\\"'])|\\bAlg(?:RS|PS)(?:1|256|384|512)\\b|(?i:^\\s*algo\\s*:\\s*rsa\\s*(?:#.*)?$)",

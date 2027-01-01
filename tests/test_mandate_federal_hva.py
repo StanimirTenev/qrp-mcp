@@ -8,6 +8,9 @@ federal high value assets and high impact systems "must adopt post-quantum crypt
 establishment by December 31, 2030, and for digital signatures by December 31, 2031": a date by
 role that was not in the result. It applies only to such systems, which a scan cannot see, so
 it is said as a condition and the gate does not count it.
+
+Row 1171: NIST's Transition Timelines of 30.12.2026 supersedes IR 8547's 2030 and 2035; the
+page does not mention high value assets, so the federal dates stand and the general ones moved.
 """
 
 import copy
@@ -54,9 +57,11 @@ def test_federal_date_by_role_through_the_cli(tmp_path):
         assert fed["pqc_by"] == by
         assert "only if" in fed["applies"] and "high impact" in fed["applies"]
         assert "OMB M-26-15" in fed["source"] and "section 4" in fed["source"]
-        # The general dates are unchanged.
-        assert clause["deprecated_after"] == "2030-12-31"
-        assert clause["disallowed_after"] == clause["deadline"] == "2035-12-31"
+    # The general dates are NIST's own: P-256, and RSA whose size line 4 does not show.
+    assert (kex["deprecated_after"], kex["disallowed_after"]) == ("2026-12-30", "2027-12-31")
+    assert "deadline" not in sign
+    assert sign["at_the_latest"]["deprecated_after"] == "2028-12-31"
+    assert sign["at_the_latest"]["disallowed_after"] == "2032-12-31"
     block = r["mandates"]["nist-ir-8547"]["federal_high_value_assets"]
     assert block["key_establishment"] == "2030-12-31"
     assert block["signature"] == "2031-12-31"
@@ -82,15 +87,15 @@ def test_role_not_determined_gives_both_dates(tmp_path):
 def test_the_gate_does_not_count_the_federal_dates(tmp_path):
     t = _tree(tmp_path)
     day = date.fromisoformat(AS_OF)
-    for lead in (0, 49, 50, 200):
+    for lead in (0, 1, 2, 200):
         r = scan_directory(t)
         failed = mandates.apply(r, ["nist-ir-8547"], day, lead_months=lead)
         block = copy.deepcopy(r["mandates"]["nist-ir-8547"])
         block.pop("federal_high_value_assets")
-        assert block["next_gate_deadline"] == "2030-12-31"
-        assert block["next_deadline"] == "2030-12-31"
-        # 2030-12-31 is 49 months from 2026-11-15: the gate trips on the deprecation only.
-        assert failed is (lead >= 50), (lead, block["within_lead"])
+        assert block["next_gate_deadline"] == "2026-12-30"
+        assert block["next_deadline"] == "2026-12-30"
+        # 2026-12-30 is within 2 months of 2026-11-15: the gate trips on the deprecation only.
+        assert failed is (lead >= 2), (lead, block["within_lead"])
 
 
 def test_in_sarif_and_not_on_a_composite(tmp_path):

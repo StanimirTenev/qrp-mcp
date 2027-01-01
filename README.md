@@ -137,6 +137,9 @@ result quotes them and the gate never counts them. What the gate cannot judge is
   assets) is stated and not counted.
 - `cnsa-2.0`, `au-ism`, `ca-cccs` and `nist-ir-8547` also date AES or SHA sizes. The gate does not
   judge those: where it would pass, it says `not_established`, with the exit code of a pass.
+- `nist-ir-8547` gives the dates of NIST's page Transition Timelines (30 December 2026), which supersede
+  IR 8547's 2030 and 2035: P-256, Ed25519 and DSA fail the gate today. Where a line does not show the
+  size or the curve, the gate says `not_established` and names the line; `--strict` fails on it.
 - Each block says how old its reading of the document is, and says so on stderr past 180 days. An
   unchanged hash says the copy is the one that was read, not that it is still in force.
 

@@ -6844,6 +6844,156 @@ int make(void)
 expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "EC", key_size = 521, line = 6, curve = "P-521"}}]}
 
 [[ecosystems.spellings]]
+id = "evp-set-group-name-dh-1024-160"
+spelling = "EVP_PKEY_CTX_set_group_name(ctx, \"dh_1024_160\")"
+source = "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0/doc/man7/EVP_PKEY-DH.pod"
+quote = "\"modp_1536\", \"dh_1024_160\", \"dh_2048_224\", \"dh_2048_256\"."
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, "dh_1024_160");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 1024, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *kctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(kctx);
+    EVP_PKEY_CTX_set_group_name(kctx, "dh_1024_160");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 1024, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    static const char *group = "dh_1024_160";
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, group);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 1024, line = 5}}]}
+
+[[ecosystems.spellings]]
+id = "evp-set-group-name-dh-2048-224"
+spelling = "EVP_PKEY_CTX_set_group_name(ctx, \"dh_2048_224\")"
+source = "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0/doc/man7/EVP_PKEY-DH.pod"
+quote = "\"modp_1536\", \"dh_1024_160\", \"dh_2048_224\", \"dh_2048_256\"."
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, "dh_2048_224");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *kctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(kctx);
+    EVP_PKEY_CTX_set_group_name(kctx, "dh_2048_224");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    static const char *group = "dh_2048_224";
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, group);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 5}}]}
+
+[[ecosystems.spellings]]
+id = "evp-set-group-name-dh-2048-256"
+spelling = "EVP_PKEY_CTX_set_group_name(ctx, \"dh_2048_256\")"
+source = "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0/doc/man7/EVP_PKEY-DH.pod"
+quote = "\"modp_1536\", \"dh_1024_160\", \"dh_2048_224\", \"dh_2048_256\"."
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, "dh_2048_256");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    EVP_PKEY_CTX *kctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(kctx);
+    EVP_PKEY_CTX_set_group_name(kctx, "dh_2048_256");
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 7}}]}
+
+[[ecosystems.spellings.variants]]
+file = "keys.c"
+snippet = '''
+#include <openssl/evp.h>
+
+int make(void)
+{
+    static const char *group = "dh_2048_256";
+    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "DHX", NULL);
+    EVP_PKEY_keygen_init(ctx);
+    EVP_PKEY_CTX_set_group_name(ctx, group);
+    return 0;
+}
+'''
+expect = {rows = [{at = "evidence.source_code", match = {path = "keys.c", algorithm = "DH", key_size = 2048, line = 5}}]}
+
+[[ecosystems.spellings]]
 id = "evp-rsa-gen"
 spelling = "EVP_RSA_gen(1024)"
 source = "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0/doc/man7/EVP_PKEY-RSA.pod"

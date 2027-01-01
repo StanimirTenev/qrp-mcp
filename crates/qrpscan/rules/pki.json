@@ -2465,9 +2465,9 @@
    ]
   ],
   "draft_notes": {
-   "SHA-224": " NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes 224-bit hashes as deprecated through 2030 and disallowed thereafter.",
-   "SHA3-224": " NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes 224-bit hashes as deprecated through 2030 and disallowed thereafter.",
-   "AES-ECB": " ECB encrypts equal blocks to equal ciphertext; NIST SP 800-131A Rev. 3, initial public draft (October 2024; not final) proposes disallowing ECB for encrypting secret data (legacy decryption allowed)."
+   "SHA-224": " NIST, Cryptographic Algorithm Transitions, Transition Timelines (last updated 2026-12-30): SHA-224 for signing and applying protection is deprecated already, disallowed after 2030-12-31; for verifying, legacy use after 2030-12-31.",
+   "SHA3-224": " NIST, Cryptographic Algorithm Transitions, Transition Timelines (last updated 2026-12-30): SHA3-224 for signing and applying protection is deprecated already, disallowed after 2030-12-31; for verifying, legacy use after 2030-12-31.",
+   "AES-ECB": " ECB encrypts equal blocks to equal ciphertext; NIST, Cryptographic Algorithm Transitions, Transition Timelines (last updated 2026-12-30): ECB for encryption is disallowed already; for decryption, legacy use already."
   },
   "wordlike_suffix": {
    "FALCON": "[-_]?(512|1024)",
@@ -2759,7 +2759,7 @@
    "flags": "i"
   },
   "dh_named_group": {
-   "pattern": "\\bDH_get_(1024|2048)_(?:160|224|256)\\b|(?<![A-Za-z0-9])ffdhe(2048|3072|4096|6144|8192)(?![0-9])|(?<![A-Za-z0-9])modp_(1536|2048|3072|4096|6144|8192)\\b|_MODP_(1536|2048|3072|4096|6144|8192)_",
+   "pattern": "(?:\\bDH_get|(?<![A-Za-z0-9_])dh)_(1024|2048)_(?:160|224|256)\\b|(?<![A-Za-z0-9])ffdhe(2048|3072|4096|6144|8192)(?![0-9])|(?<![A-Za-z0-9])modp_(1536|2048|3072|4096|6144|8192)\\b|_MODP_(1536|2048|3072|4096|6144|8192)_",
    "flags": "i"
   },
   "cryptgenkey_hex": {
@@ -4151,7 +4151,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      }
     ],
@@ -4164,7 +4165,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      }
     ],
@@ -4177,7 +4179,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      }
     ],
@@ -4190,7 +4193,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      }
     ],
@@ -4203,7 +4207,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      }
     ],
@@ -4217,7 +4222,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4238,7 +4244,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4259,7 +4266,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4280,7 +4288,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4301,7 +4310,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4322,7 +4332,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4343,7 +4354,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4373,7 +4385,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4382,7 +4395,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4402,7 +4416,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4411,7 +4426,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4431,7 +4447,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4440,7 +4457,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4460,7 +4478,8 @@
       "for": "key establishment",
       "standards": [
        "FIPS 203",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4469,7 +4488,8 @@
       "standards": [
        "FIPS 204",
        "FIPS 205",
-       "NIST IR 8547"
+       "NIST IR 8547",
+       "NIST Transition Timelines"
       ]
      },
      {
@@ -4578,7 +4598,7 @@
     "https://csrc.nist.gov/pubs/sp/800/208/final"
    ],
    "NIST IR 8547": [
-    "Transition to PQC Standards, final, October 2026: every quantum-vulnerable signature and key-establishment scheme deprecated after 2030 and disallowed after 2035 (Tables 2 and 4); hybrids accommodated as a temporary measure (Sec. 3.2)",
+    "Transition to PQC Standards, final, October 2026: hybrids accommodated as a temporary measure (Sec. 3.2). Its dates (deprecated after 2030, disallowed after 2035) are superseded by NIST's Transition Timelines of 2026-12-30",
     "https://doi.org/10.6028/NIST.IR.8547"
    ],
    "SP 800-131A r2": [
@@ -4596,6 +4616,10 @@
    "FIPS 46-3": [
     "Data Encryption Standard, withdrawn 19 May 2005",
     "https://csrc.nist.gov/pubs/fips/46-3/final"
+   ],
+   "NIST Transition Timelines": [
+    "Status of each algorithm by parameter and use, last updated 2026-12-30; it supersedes the dates of NIST IR 8547 and SP 800-131A. P-224, P-256 and Ed25519: deprecated already, disallowed after 2027-12-31. RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH from 2048 bits: deprecated after 2028-12-31, disallowed after 2032-12-31 (planned). DSA signatures, RSAES-PKCS1-v1_5 key transport and DH with FIPS 186-type parameters: disallowed already. Verifying and recomputing old keys is legacy use where the algorithm is disallowed. No entry for X25519, X448, secp256k1, brainpool or pairing",
+    "https://csrc.nist.gov/projects/crypto-transitions/timelines"
    ]
   }
  },

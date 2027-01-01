@@ -10,6 +10,27 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 
 ### What you will notice when you upgrade
 
+- **NIST's dates changed, and `--mandate nist-ir-8547` with them** (row 1171). On 30 December 2026 NIST published
+  [Transition Timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines), which supersedes the dates of
+  IR 8547 (2030 and 2035 for everything) and SP 800-131A. The dates now depend on the algorithm, the curve or size
+  and the use, and are copied from NIST's data file by a script. The mandate keeps its name; the old dates are in
+  `superseded`.
+  - **The gate fails today, without `--lead-months`, on what passed before:** P-224, P-256 and Ed25519 (deprecated now,
+    disallowed after 2027), binary curves, DSA, RSA key transport with PKCS #1 v1.5 (the `AES128-SHA256` kind of TLS
+    suite) and DH with IKE groups 23 and 24. Lines that only verify count too.
+  - RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH: deprecated after 2028, disallowed after 2032 (planned).
+  - X25519, X448, secp256k1, brainpool and pairing have no entry at NIST. The clause says `no_entry`, quotes the general
+    rule that reaches them, and the gate fails on them today. That reading is ours.
+  - Where the line does not show the size, curve, group or padding, no date is invented: `not_established` with every
+    `possible` date, and the place in `dates_not_established`. The exit code stays 0; `--strict` makes it 1.
+  - Hybrids such as X25519MLKEM768 stay allowed.
+
+  *To do:* run the gate once before you upgrade a pipeline that uses this mandate. Where it turns red on P-256 or
+  Ed25519, plan the change for 2027; to record the lines you accept meanwhile, use the suppressions in
+  [gate and suppression](docs/gate-and-suppression.md). Add `--strict` if an unread size must not pass.
+- **The replacements cite the new dates** (row 1171), without a mandate too: a new source `NIST Transition Timelines`
+  beside IR 8547. SHA-224, SHA3-224 and AES-ECB quote the page instead of the 2024 draft of SP 800-131A Rev. 3.
+  *To do:* nothing, unless you compare the text of replacements.
 - **A name somebody chose is no setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow, and the
   same in Kubernetes, TOML and Gradle files, read as ML-DSA in use and could make a project `pqc_ready`. A value
   with a word that belongs to no algorithm's name is now `not_established`, or a mention where the key only shows text.
@@ -30,6 +51,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 
 ### Corrected
 
+- OpenSSL's names `dh_1024_160`, `dh_2048_224` and `dh_2048_256` (IKE groups 22, 23, 24) are read where a group is set by
+  name, in C and on the command line (row 1171).
 - The algorithm of HMAC and `hashlib.new` is read from the argument that chooses it, not from the key or the
   message (row 1161). The MD5 in `hashlib.sha256(b"md5")` is a mention.
 - A joined name such as `"sha" "384"` is no longer SHA-1 (row 1162).
