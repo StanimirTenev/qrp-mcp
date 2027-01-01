@@ -60,6 +60,8 @@ def groups(lines: list[str], ext: str) -> list[tuple[int, int]]:
     """(first, last), 0-based, of each statement written over several lines."""
     if ext not in _PARENS:
         return []
+    from . import detectors
+    lines = detectors._opened(lines, ext)    # rows 1136, 1137
     out: list[tuple[int, int]] = []
     depth = [0] * len(lines)
     empty = [False] * len(lines)

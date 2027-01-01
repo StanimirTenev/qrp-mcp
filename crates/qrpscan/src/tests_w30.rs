@@ -1,0 +1,32 @@
+//! W30, rows 1136 and 1137: code behind a closed block comment, and an assignment through a pointer, against Python's
+//! answers (`python tests/_cases_w30.py fixture` writes the file).
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Map, Value, json};
+
+    #[test]
+    fn every_form_reads_as_in_python() {
+        let cases: Map<String, Value> = serde_json::from_str(include_str!("../tests/fixtures/w30_opened.json")).unwrap();
+        assert!(cases.len() > 500);
+        let mut wrong = vec![];
+        for (name, case) in &cases {
+            let doc = crate::testtree::document_with(&case["files"], true);
+            let mut got = vec![];
+            for (section, rows) in doc["evidence"].as_object().unwrap() {
+                for r in rows.as_array().unwrap() {
+                    let named = ["algorithm", "group", "version", "suites"].iter().map(|k| &r[*k]).find(|v| !v.is_null()).unwrap_or(&Value::Null);
+                    got.push(json!([section, r["line"], named, r["evidence_kind"], r["use"], r["use_reason"], r["curve"], r["key_size"], r["description"], r["excerpt"]]));
+                }
+            }
+            for r in doc["symmetric"]["places"].as_array().unwrap() {
+                got.push(json!(["symmetric", r["line"], r["algorithm"], r["digest"], r["use"], r["symbol"], null, null, null, null]));
+            }
+            got.push(json!(["summary", null, doc["summary"]["pqc_readiness"], null, null, null, null, null, null, null]));
+            if json!(got) != case["said"] {
+                wrong.push(format!("{name}:\n  rust   {}\n  python {}", json!(got), case["said"]));
+            }
+        }
+        assert!(wrong.is_empty(), "{} of {}\n{}", wrong.len(), cases.len(), wrong.join("\n"));
+    }
+}

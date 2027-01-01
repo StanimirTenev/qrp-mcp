@@ -995,7 +995,6 @@ pub fn content_digest_crlf_as_lf(parts: &[String], digests: &[(String, String, S
 /// item at such a place marked with the setting note.
 pub fn tls_termination(evidence: &mut Map<String, Value>) -> Value {
     let t = &crate::certificates::pki_tables()["tls_termination"];
-    let comment_start: Vec<&str> = t["comment_start"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
     let note = t["setting_note"].clone();
     let mut places: std::collections::BTreeSet<(String, i64, &'static str)> = std::collections::BTreeSet::new();
     let mut marks: Vec<(String, usize)> = vec![];
@@ -1006,7 +1005,7 @@ pub fn tls_termination(evidence: &mut Map<String, Value>) -> Value {
                 continue;
             }
             let excerpt = a.get("excerpt").and_then(Value::as_str).unwrap_or("");
-            if a.get("protocol").and_then(Value::as_str) == Some("tls") && !comment_start.iter().any(|c| crate::text::py_lstrip(excerpt).starts_with(c)) {
+            if a.get("protocol").and_then(Value::as_str) == Some("tls") && !crate::detect::excerpt_is_comment(&place(a).0, excerpt) {
                 let basis = if a.get("basis").and_then(Value::as_str) == Some("configured_listener") { "configured_listener" } else { "configured_protocol" };
                 let (p, n) = place(a);
                 places.insert((p, n, basis));

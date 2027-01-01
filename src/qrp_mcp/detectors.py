@@ -3846,6 +3846,110 @@ def _lines_in_prose(lines: list[str], ext: str) -> set[int]:
     return out
 
 
+# Rows 1136, 1137: a line that starts with `/*` or `*` is not always a comment.
+_POINTER_EXT = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".m", ".mm", ".cs", ".go", ".rs"}
+_SHELL_EXT = {".sh", ".bash", ".zsh"}
+_NESTED_COMMENT_EXT = {".rs", ".swift", ".kt", ".kts", ".scala", ".sc", ".dart"}
+# An assignment through a pointer: `*out =`, `**out =`, `*(out) =`, `*out, _ =`, `*flags |=`. No space after
+# the star: ` * name = value` is how a line of a block comment looks.
+_THROUGH_A_POINTER = re.compile(
+    r"""\s*\*+(?:[A-Za-z_]|\(\s*[*A-Za-z_(])(?:[^=;"'!<>]|[!<>]+[^=!<>;"'])*(?:<<|>>)?=(?:[^=]|$)""")
+# The default branch of a shell `case`, `*) command ;;`, and that of any absolute path, `/*)`.
+_SHELL_CASE = re.compile(r"\s*(/?\*+)\)")
+_COMMENT_MARKERS = ("#", ";", "//", "--", "/*", "*")
+_IN_QUOTES = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+
+
+def _opened(lines: list[str], ext: str) -> list[str]:
+    """The lines as the rules that look at a line's first characters may read them: a block comment that closes
+    before code on its line is blanked (on the lines above too, where it opens there), and so is the star of an
+    assignment through a pointer, or of a shell's `*)`. `lines` itself where there is none. Every other comment
+    stays as written."""
+    if ext in _SHELL_EXT:
+        cases = [(i, m) for i, line in enumerate(lines) if "*)" in line and (m := _SHELL_CASE.match(line))]
+        if not cases:
+            return lines
+        out = list(lines)
+        for i, m in cases:
+            out[i] = " " * m.end(1) + lines[i][m.end(1):]
+        return out
+    if ext not in _SLASH_COMMENT_EXT:
+        return lines
+    changed: list[str] | None = None
+    inside, deep, opens = False, 0, (0, 0)
+    pointers, nests = ext in _POINTER_EXT, ext in _NESTED_COMMENT_EXT
+    for i, line in enumerate(lines):
+        if not inside and "/*" not in line:
+            if nests and deep and "*/" in line:
+                deep = max(0, deep - line.count("*/"))
+            elif not deep and pointers and "=" in line and line.lstrip()[:1] == "*" and _THROUGH_A_POINTER.match(line):
+                changed = changed or list(lines)
+                changed[i] = _without_stars(line)
+            continue
+        if inside and "*/" not in line and not (nests and "/*" in line):
+            continue
+        was = inside
+        spans, inside = _comment_spans(line, ext, inside)
+        code = _code_only(line, spans)
+        if nests:
+            deep += sum(line.count("/*", s, e) for s, e in spans if not line.startswith("//", s)) \
+                - sum(1 for s, _ in spans[1 if was else 0:] if line.startswith("/*", s))
+        at = 0
+        for start, end in spans:
+            if line[at:start].strip():
+                break
+            at = end
+        rest = line[at:]
+        if not deep and code.strip() and (at or pointers) and "*/" not in _IN_QUOTES.sub("", code):
+            new = " " * at + rest
+            if pointers and _THROUGH_A_POINTER.match(new):
+                new = _without_stars(new)
+            if new != line:
+                changed = changed or list(lines)
+                if was and at:
+                    first, pos = opens
+                    changed[first] = changed[first][:pos] + " " * (len(changed[first]) - pos)
+                    for k in range(first + 1, i):
+                        changed[k] = ""
+                changed[i] = new
+        if nests and deep:
+            deep = max(0, deep - code.count("*/"))
+        if inside and not (was and len(spans) == 1 and spans[0] == (0, len(line))):
+            opens = (i, spans[-1][0])
+    return lines if changed is None else changed
+
+
+def _excerpt_is_comment(path: str, excerpt: str) -> bool:
+    """Whether a row's line opens with a comment marker and is one (rows 1136, 1137). Of a line whose comment
+    opened above it, `*/ code` and ` * why */ code`, the part behind is code."""
+    end = excerpt.find("*/") if excerpt.startswith("*") else -1
+    if end >= 0 and "/*" not in excerpt[:end]:
+        excerpt = "/*" + excerpt
+    return _opened([excerpt], pathname.suffix(path).lower())[0].lstrip().startswith(_COMMENT_MARKERS)
+
+
+def _with_opened(read: Any, line: str, opened: str) -> list[Any]:
+    """What `read` finds on the line as written, and then what it finds only on the line as opened."""
+    found = read(line)
+    return found if opened is line else found + [x for x in read(opened) if x not in found]
+
+
+def _without_stars(line: str) -> str:
+    at = len(line) - len(line.lstrip())
+    end = at + len(line[at:]) - len(line[at:].lstrip("*"))
+    return line[:at] + " " * (end - at) + line[end:]
+
+
+def _own_excerpts(rows: list[dict[str, Any]], opened: list[str], lines: list[str]) -> list[dict[str, Any]]:
+    """The rows read from `opened`, with the line as the file has it."""
+    if opened is not lines:
+        for row in rows:
+            n = row.get("line")
+            if isinstance(n, int) and 0 < n <= len(lines) and row.get("excerpt") == opened[n - 1].strip()[:200]:
+                row["excerpt"] = lines[n - 1].strip()[:200]
+    return rows
+
+
 def _in_spans(position: int, spans: list[tuple[int, int]]) -> bool:
     return any(start <= position < end for start, end in spans)
 
@@ -4959,6 +5063,7 @@ def scan_source_file(path: Path, rel_path: str,
     read, patterns, allowed = (None, None, None) if hot is None else hot[:3]
     # Lines read for the denial block they may open, by no rule (linegate.Hot.state).
     state_only = getattr(hot, "state", frozenset())
+    opened = _opened(lines, ext)        # rows 1136, 1137
     inside_block = False
     inside_doc = ""
     inside_raw = False  # a Go raw string (`...`) still open (release 3d)
@@ -5049,7 +5154,7 @@ def scan_source_file(path: Path, rel_path: str,
                 doc_spans, inside_doc = _docstring_spans(line, inside_doc)
                 spans = spans + doc_spans
             code = _code_only(line, spans)
-            kind = _evidence_kind(line, was_inside, code)
+            kind = _evidence_kind(opened[index], was_inside and opened[index] is line, code)
             if kind == "declaration" and _LEGACY_LIST.match(code):
                 kind = "identifier"
             if (kind == "call" and ext == ".go" and _GO_SIGNATURE.match(code)
@@ -5306,7 +5411,7 @@ def scan_source_file(path: Path, rel_path: str,
         # reached tls_groups and never became a finding, because the X448 rule is
         # case-sensitive to keep Bitcoin's `x448` service flag out (ZA-OPRAVYANE row 83).
         # Not a second family where the line already named the curve (prime256v1 is EC).
-        for group in scan_tls_groups(line):
+        for group in scan_tls_groups(opened[index]):
             matched = True
             family = group["family"]
             if family in seen_on_line or (family == "ECDH" and "EC" in seen_on_line):
@@ -5374,7 +5479,7 @@ def scan_source_file(path: Path, rel_path: str,
         # families (it was dropped); the uses on the line are taken first, so
         # `!aRSA:ECDHE-RSA-AES128-GCM-SHA256` keeps its RSA use.
         suites = [(family, pos, _struck_out(line, pos) or _is_banned_here(line, pos, in_denial))
-                  for family, pos in scan_cipher_suites(line)]
+                  for family, pos in _with_opened(scan_cipher_suites, line, opened[index])]
         for family, pos, struck in sorted(suites, key=lambda suite: suite[2]):
             matched = True
             if family in seen_on_line or _in_blob(pos, blobs):
@@ -5392,7 +5497,7 @@ def scan_source_file(path: Path, rel_path: str,
             })
         # A suite whose OpenSSL name carries no key-exchange word is RSA key exchange
         # (AES256-SHA is TLS_RSA_WITH_AES_256_CBC_SHA); see assets.STATIC_RSA_SUITES.
-        for suite, pos in static_rsa_positions(line):
+        for suite, pos in _with_opened(static_rsa_positions, line, opened[index]):
             matched = True
             if "RSA" in seen_on_line or _in_blob(pos, blobs) or _in_spans(pos, spans):
                 continue
@@ -5531,7 +5636,7 @@ def scan_source_file(path: Path, rel_path: str,
     _kconfig_help_text(findings, lines, rel_path)  # batch 0.59.0 K1
     _name_not_a_use_rules(findings, lines, denial_lines)
     _contract_function_names(findings, lines, ext)
-    findings = _sodium_signatures(findings, lines, rel_path)
+    findings = _sodium_signatures(findings, opened, rel_path)
     findings = _nist_sign_api(findings, lines)
     _kyber_names_in_ml_kem_code(findings, lines, rel_path)
     findings = _capi_provider_type_alone(findings, lines)
@@ -5545,10 +5650,10 @@ def scan_source_file(path: Path, rel_path: str,
                 f["evidence_kind"] = "declaration"
     findings = _sage_elliptic_curve(findings, lines, ext)
     findings = _own_ec_names(findings)
-    findings = _pq_operations(findings, lines, rel_path)
-    findings = _vrf_calls(findings, lines, rel_path)
-    findings = libcalls.calls(findings, lines, rel_path, ext, in_test_code)
-    findings = filecalls.calls(findings, lines, rel_path, ext, in_test_code)  # S4 (0.63.0)
+    findings = _pq_operations(findings, opened, rel_path)
+    findings = _vrf_calls(findings, opened, rel_path)
+    findings = libcalls.calls(findings, opened, rel_path, ext, in_test_code)
+    findings = filecalls.calls(findings, opened, rel_path, ext, in_test_code)  # S4 (0.63.0)
     findings = plain.templates(findings, lines, rel_path, ext, in_test_code)  # W14
     findings = _pairing_curve_or_signature(findings)  # row 1044
     findings = rubypkey.digests(findings, lines, rel_path, ext, in_test_code)  # row 1056
@@ -5586,7 +5691,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _python_key_generation(findings, lines, rel_path)  # keysize/Py
     findings = _gpg_key_generation(findings, lines, rel_path)  # keysize/CI, row 557
     findings = _tool_key_generation(findings, lines, rel_path)  # row 675
-    findings = _jose_unverified(findings, lines, rel_path)  # row 594
+    findings = _jose_unverified(findings, opened, rel_path)  # row 594
     findings = _schannel_min_key_length(findings, lines, rel_path)
     _wrapped_key(findings, lines)
     _attach_providers(findings, lines)
@@ -5595,6 +5700,7 @@ def scan_source_file(path: Path, rel_path: str,
     findings = _drop_ecdh_named_only_by_the_setting(findings)
     findings = _drop_signatures_covered_by_a_call(_drop_imports_covered_by_a_call(findings),
                                                   signature_lines)
+    findings = _own_excerpts(findings, opened, lines)
     if len(lines) > 1:
         findings = _split_call_names(path, rel_path, lines, findings, cipher_exclusions)
         if statements_too:  # row 1016
@@ -10122,28 +10228,30 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     if pathname.suffix(path).lower() not in SOURCE_EXTENSIONS and nesting.json_too_deep("\n".join(lines)):
         undecoded.append(rel_path)      # S5: its lines are read, its structure is not
     terraform = pathname.suffix(path).lower() in (".tf", ".tfvars")
+    opened = _opened(lines, pathname.suffix(path).lower())      # rows 1136, 1137
     if b"alias/" in raw or (terraform and b"aws_kms_key" in raw):
         kms_refs.extend(kms_references(rel_path, lines, terraform))
     if any(b in raw for b in _RUNTIME_BYTES):
-        runtime_choices_found.extend(runtime_choices(rel_path, lines))
+        runtime_choices_found.extend(_own_excerpts(runtime_choices(rel_path, opened), opened, lines))
     if any(b in raw for b in _REMOTE_SIGN_BYTES):
         taken = {(p["path"], p["line"]) for p in runtime_choices_found}
-        runtime_choices_found.extend(p for p in remote_signing(rel_path, lines)
+        runtime_choices_found.extend(p for p in _own_excerpts(remote_signing(rel_path, opened), opened, lines)
                                      if (p["path"], p["line"]) not in taken)
     if GO_SETTING_BYTES.search(raw):
         # external/Go: GODEBUG and GOFIPS140 settings (go_settings).
-        runtime_choices_found.extend(go_settings(rel_path, lines))
+        runtime_choices_found.extend(_own_excerpts(go_settings(rel_path, opened), opened, lines))
     if TIMESTAMP_BYTES.search(raw):
         taken = {(p["path"], p["line"]) for p in runtime_choices_found}
-        runtime_choices_found.extend(p for p in remote_timestamps(rel_path, lines)
+        runtime_choices_found.extend(p for p in _own_excerpts(remote_timestamps(rel_path, opened), opened, lines)
                                      if (p["path"], p["line"]) not in taken)
     if CERTIFICATE_REFERENCE_BYTES.search(raw):  # row 443
         taken = {(p["path"], p["line"]) for p in runtime_choices_found}
-        runtime_choices_found.extend(p for p in certificate_references(rel_path, lines)
+        runtime_choices_found.extend(p for p in _own_excerpts(certificate_references(rel_path, opened), opened, lines)
                                      if (p["path"], p["line"]) not in taken)
     if b"qrp:ignore" in raw:
         found, lines = suppression.read_markers(rel_path, lines)
         markers.extend(found)
+        opened = _opened(lines, pathname.suffix(path).lower())
 
     hot = hot_lines(lines, pathname.suffix(path).lower())
     code: _File | None = None
@@ -10154,7 +10262,8 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
     for number, text_line in (enumerate(lines, 1) if hot is None else
                               ((i + 1, lines[i]) for i in sorted(hot.lines))):
         hop = upstream_hop(text_line)  # row 159
-        if number in prose:
+        written, text_line = text_line, opened[number - 1]
+        if number in prose and text_line is written:
             # Only the rules that read what a line names, not what it sets.
             hybrid_names.extend((rel_path, number, n) for n in scan_hybrid_names(text_line))
             for oid, arc in oids.not_known(text_line):
@@ -10165,14 +10274,14 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         named = scan_protocols(text_line)
         if any(asset["protocol"] == "tls" for asset in named) and versionrole.reads(pathname.suffix(path).lower()):
             # Row 1074: a comparison, a label, a table of names or a log sets no version.
-            code = code or _File("\n".join(lines), pathname.suffix(path).lower())
+            code = code or _File("\n".join(opened), pathname.suffix(path).lower())
             named = versionrole.rows(code, number, text_line, named)
         for asset in named + scan_security_level(text_line):
             if hop:
                 asset.update(hop)
             asset["path"] = rel_path
             asset["line"] = number
-            asset["excerpt"] = text_line.strip()[:200]
+            asset["excerpt"] = written.strip()[:200]
             protocol_findings.append(asset)
         for group in scan_tls_groups(text_line):
             group["path"] = rel_path
@@ -10180,7 +10289,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
             group["in_test_code"] = in_test_code(rel_path)
             tls_group_findings.append(group)
         hybrid_places.extend((rel_path, number, g) for g in scan_hybrid_groups(text_line))
-        hybrid_names.extend((rel_path, number, n) for n in scan_hybrid_names(text_line))
+        hybrid_names.extend((rel_path, number, n) for n in scan_hybrid_names(written))
         for item in scan_static_rsa_kex(text_line):
             item["path"] = rel_path
             item["line"] = number
@@ -10191,7 +10300,7 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
         if suites:
             cipher_suite_findings.append({"path": rel_path, "line": number, "suites": suites,
                                           "in_test_code": in_test_code(rel_path), **(hop or {})})
-        for oid, arc in oids.not_known(text_line):
+        for oid, arc in oids.not_known(written):
             oids_not_known.append({"path": rel_path, "line": number, "oid": oid, "arc": arc,
                                    "statement": oids.NOT_KNOWN,
                                    "in_test_code": in_test_code(rel_path)})
@@ -10204,18 +10313,18 @@ def _read_as(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: s
             kex.update(path=rel_path, line=number, in_test_code=in_test_code(rel_path))
             ike_proposal_findings.append(kex)
         for asset in _policy_assets(text_line):
-            asset.update(path=rel_path, line=number, excerpt=text_line.strip()[:200])
+            asset.update(path=rel_path, line=number, excerpt=written.strip()[:200])
             protocol_findings.append(asset)
         places, static = switches.scan(text_line)
         for asset in places:
-            asset.update(path=rel_path, line=number, excerpt=text_line.strip()[:200])
+            asset.update(path=rel_path, line=number, excerpt=written.strip()[:200])
             protocol_findings.append(asset)
         for item in static:
             item.update(path=rel_path, line=number, in_test_code=in_test_code(rel_path))
             static_rsa_findings.append(item)
         if not text_line.lstrip().startswith(_NOT_A_SETTING):
             for asset in dnssec.unnamed_records(text_line):
-                asset.update(path=rel_path, line=number, excerpt=text_line.strip()[:200])
+                asset.update(path=rel_path, line=number, excerpt=written.strip()[:200])
                 protocol_findings.append(asset)
     # One suite or curve per line under its key, in a YAML list (rows 339, 343).
     if pathname.suffix(path).lower() in (".yaml", ".yml"):
@@ -10558,12 +10667,17 @@ def _policies_and_profiles(path: Path, rel_path: str, raw: bytes, lines: list[st
     existing row without a size takes the floor's."""
     protocols: list[dict[str, Any]] = []
     sources: list[dict[str, Any]] = []
+    opened = _opened(lines, pathname.suffix(path).lower())      # rows 1136, 1137
     if any(b in raw for b in tlspolicy.BYTES):
-        found, rsa = tlspolicy.scan(lines)
+        found, rsa = tlspolicy.scan(opened)
+        _own_excerpts(found, opened, lines)
+        _own_excerpts(rsa, opened, lines)
         protocols += found
         sources += rsa
     if any(b in raw for b in energy.BYTES):
-        found, keys = energy.scan(rel_path, raw, lines)
+        found, keys = energy.scan(rel_path, raw, opened)
+        _own_excerpts(found, opened, lines)
+        _own_excerpts(keys, opened, lines)
         protocols += found
         sources += keys
     if energy.is_scl(pathname.suffix(path).lower(), raw[:4096]):

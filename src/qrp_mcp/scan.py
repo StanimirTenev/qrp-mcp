@@ -2289,7 +2289,7 @@ def _ssh_side(path: str) -> str | None:
 def _order_on_line(path: str, excerpt: str) -> dict[str, Any] | None:
     """Where the first ML-KEM entry stands in an SSH KexAlgorithms or TLS group list on this
     line, or None where the line holds no such list."""
-    if excerpt.lstrip().startswith(assets._COMMENT_START):
+    if detectors._excerpt_is_comment(path, excerpt):
         return None
     ssh = assets._SSH_KEX_SETTING.search(excerpt)
     if ssh:
@@ -2357,7 +2357,7 @@ _GO_MLKEM_ALONE = re.compile(
 
 
 def _standalone_on_line(path: str, excerpt: str) -> str | None:
-    if excerpt.lstrip().startswith(assets._COMMENT_START):
+    if detectors._excerpt_is_comment(path, excerpt):
         return None
     if path.endswith(".go"):
         m = _GO_MLKEM_ALONE.search(excerpt)

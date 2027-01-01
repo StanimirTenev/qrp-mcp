@@ -2866,6 +2866,7 @@ def tls_termination(scan_result: dict[str, Any]) -> dict[str, Any] | None:
 
     Every evidence item at one of those places -- and every classical group offered
     alone, which sits on such a line -- gets `tls_termination: TLS_SETTING_NOTE`."""
+    from . import detectors
     places: set[tuple[str, int, str]] = set()
     marked: list[dict[str, Any]] = []
     for asset in scan_result.get("protocol_findings") or []:
@@ -2874,7 +2875,7 @@ def tls_termination(scan_result: dict[str, Any]) -> dict[str, Any] | None:
         if asset.get("basis") == "configured_verification":
             continue
         if (asset.get("protocol") == "tls"
-                and not asset.get("excerpt", "").lstrip().startswith(_COMMENT_START)):
+                and not detectors._excerpt_is_comment(asset["path"], asset.get("excerpt", ""))):
             places.add((asset["path"], asset["line"],
                         "configured_listener" if asset.get("basis") == "configured_listener"
                         else "configured_protocol"))

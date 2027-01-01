@@ -48,6 +48,12 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   ML-KEM and FrodoKEM are to be combined with a classical mechanism, and ML-DSA does not stand alone;
   SLH-DSA (levels 3 and 5), LMS, HSS and XMSS may.
 
+- **Code behind a closed comment, and an assignment through a pointer, are code** (rows 1136, 1137). In languages with
+  `/* */`, `/* why */ k = RSA_new();`, a line on which a longer comment closes before code, and `*out = RSA_new();` were
+  read as comments: the use was missing from the inventory. So was the command of a shell's default branch,
+  `*) openssl genrsa 2048 ;;`. The same words in a comment stay a mention.
+  Not claimed: a pointer assignment written with a space after the star (`* out = ...`) still reads as a comment line.
+  *To do:* expect new uses in C, C++, C#, Go and Rust; a gate on new findings may report them once.
 - **New: `coverage_fingerprint`**, beside `findings_fingerprint`, in the scan, the CBOM and SARIF: the SHA-256 of
   the files that were not read, or not wholly, with the reasons. Two people can see that two scans left out the same
   files without comparing the lists. It does not say that the files that were read are the same.

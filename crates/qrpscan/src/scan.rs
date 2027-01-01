@@ -669,7 +669,12 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         r.kms_refs.extend(crate::libsupport::kms_references(&rel_path, &lines, terraform));
     }
     let _t0 = std::time::Instant::now();
-    r.runtime_choices.extend(crate::outside::places(&rel_path, &raw, &lines, c.in_test_code(&rel_path)));
+    {
+        let opened = crate::detect::opened(&lines, &sfx); // rows 1136, 1137
+        let mut places = crate::outside::places(&rel_path, &raw, &opened, c.in_test_code(&rel_path));
+        crate::detect::own_excerpts(&mut places, &opened, &lines);
+        r.runtime_choices.extend(places);
+    }
     crate::detect::tick_extra(0, _t0);
     // suppression.read_markers: the markers are kept and blanked out of the lines read below.
     if memchr::memmem::find(&raw, b"qrp:ignore").is_some() {
@@ -681,8 +686,12 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     let in_test = c.in_test_code(&rel_path);
     let ctx = detect::FileCtx { rel_path: &rel_path, ext: &sfx, in_test_code: in_test, lines: &lines, raw: &raw };
     // qrp-mcp 0.61.0 (`_lines_in_prose`): lines in a docstring or a block comment set nothing.
-    let prose = crate::detect::lines_in_prose(&lines, &sfx);
-    for mut a in crate::assets::line_assets(&rel_path, &sfx, &lines, &prose) {
+    let mut prose = crate::detect::lines_in_prose(&lines, &sfx);
+    let opened = crate::detect::opened(&lines, &sfx);
+    prose.retain(|n| opened[n - 1] == lines[n - 1]);
+    let mut set = crate::assets::line_assets(&rel_path, &sfx, &opened, &prose);
+    crate::detect::own_excerpts(&mut set, &opened, &lines);
+    for mut a in set {
         a.insert("in_test_code".into(), Value::Bool(in_test));
         r.protocols.push(a);
     }
@@ -712,15 +721,15 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
     for (i, line) in lines.iter().enumerate() {
         let in_prose = prose.contains(&(i + 1));
         if !in_prose {
-            for g in crate::assets::scan_hybrid_groups(line) {
+            for g in crate::assets::scan_hybrid_groups(&opened[i]) {
                 r.hybrid_places.push((rel_path.clone(), i + 1, g));
             }
         }
         for name in crate::tlsnames::scan_hybrid_names(line) {
             r.hybrid_names.push(crate::tlsnames::hybrid_row(&rel_path, i + 1, &name));
         }
-        if !in_prose && !["#", ";", "//", "--", "/*", "*", "<!--"].iter().any(|p| line.trim_start().starts_with(p)) {
-            for mut asset in crate::configrows::dnssec_unnamed_records(line) {
+        if !in_prose && !["#", ";", "//", "--", "/*", "*", "<!--"].iter().any(|p| opened[i].trim_start().starts_with(p)) {
+            for mut asset in crate::configrows::dnssec_unnamed_records(&opened[i]) {
                 asset.insert("path".into(), json!(rel_path));
                 asset.insert("line".into(), json!(i + 1));
                 asset.insert("excerpt".into(), json!(crate::text::take_chars(crate::text::py_strip(line), 200)));
@@ -730,7 +739,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         for (oid, arc) in crate::step6::oids_not_known(line) {
             r.oids_not_known.push(serde_json::json!({"path": rel_path, "line": i + 1, "oid": oid, "arc": arc, "statement": crate::tlsnames::t2c()["step6"]["OIDS_NOT_KNOWN"], "in_test_code": in_test}));
         }
-        let suites = if in_prose { vec![] } else { crate::tlsnames::scan_suite_names(line) };
+        let suites = if in_prose { vec![] } else { crate::tlsnames::scan_suite_names(&opened[i]) };
         if !suites.is_empty() {
             let mut row = serde_json::json!({"path": rel_path, "line": i + 1, "suites": suites, "in_test_code": in_test});
             for (k, v) in crate::listeners::upstream_hop(line).iter().flatten() {
@@ -772,7 +781,7 @@ fn read_as(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, of: Option<&st
         }
         r.protocols.extend(assets);
     }
-    let [st, tg, sk, ik] = crate::assets::line_kex(&rel_path, &lines, in_test, &prose);
+    let [st, tg, sk, ik] = crate::assets::line_kex(&rel_path, &opened, in_test, &prose);
     r.static_rsa.extend(st);
     r.tls_groups.extend(tg);
     r.ssh_kex.extend(sk);
@@ -1191,19 +1200,22 @@ fn policies_and_profiles(r: &mut ScanResult, sfx: &str, rel_path: &str, raw: &[u
     let has = |n: &[u8]| memchr::memmem::find(raw, n).is_some();
     let mut protocols: Vec<Map<String, Value>> = vec![];
     let mut sources: Vec<Map<String, Value>> = vec![];
+    let opened = crate::detect::opened(lines, sfx); // rows 1136, 1137
     if crate::tlspolicy::BYTES.iter().any(|b| has(b)) {
-        let (found, rsa) = crate::tlspolicy::scan(lines);
+        let (found, rsa) = crate::tlspolicy::scan(&opened);
         protocols.extend(found);
         sources.extend(rsa);
     }
     if crate::energy::BYTES.iter().any(|b| has(b)) {
-        let (found, keys) = crate::energy::scan(rel_path, raw, lines);
+        let (found, keys) = crate::energy::scan(rel_path, raw, &opened);
         protocols.extend(found);
         sources.extend(keys);
     }
     if crate::energy::is_scl(sfx, &raw[..raw.len().min(4096)]) {
         protocols.extend(crate::energy::scan_scl(lines));
     }
+    crate::detect::own_excerpts(&mut protocols, &opened, lines);
+    crate::detect::own_excerpts(&mut sources, &opened, lines);
     if protocols.is_empty() && sources.is_empty() {
         return;
     }

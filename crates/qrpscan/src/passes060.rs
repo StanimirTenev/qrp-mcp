@@ -408,7 +408,7 @@ pub fn standalone_on_line(path: &str, excerpt: &str) -> Option<String> {
     static PURE: OnceLock<Regex> = OnceLock::new();
     static VALUE: OnceLock<Regex> = OnceLock::new();
     static SPLIT: OnceLock<regex::Regex> = OnceLock::new();
-    if crate::assets::starts_comment(excerpt) {
+    if crate::detect::excerpt_is_comment(path, excerpt) {
         return None;
     }
     if path.ends_with(".go") {
@@ -469,7 +469,7 @@ pub fn order_on_line(path: &str, excerpt: &str) -> Option<Value> {
     static VALUE: OnceLock<Regex> = OnceLock::new();
     static TOKEN: OnceLock<Regex> = OnceLock::new();
     static SPLIT: OnceLock<regex::Regex> = OnceLock::new();
-    if crate::assets::starts_comment(excerpt) {
+    if crate::detect::excerpt_is_comment(path, excerpt) {
         return None;
     }
     let ssh = rx(&SSH, r#"\bKexAlgorithms\b\s*(?:=\s*|\s+)([^\s"']+)"#, "i");

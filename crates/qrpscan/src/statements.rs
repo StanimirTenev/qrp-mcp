@@ -58,6 +58,7 @@ pub fn groups(lines: &[String], ext: &str) -> Vec<(usize, usize)> {
     if !PARENS.contains(&ext) {
         return out;
     }
+    let lines = &*crate::detect::opened(lines, ext); // rows 1136, 1137
     let quotes = re!(r#""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`"#);
     let go_block = re!(r"^\s*(?:import|const|var|type)\s*\(");
     // A function's definition or prototype: its parameters are names, and no call.

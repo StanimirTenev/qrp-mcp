@@ -338,6 +338,133 @@ pub(crate) fn lines_in_prose(lines: &[String], ext: &str) -> HashSet<usize> {
     out
 }
 
+const POINTER_EXT: &[&str] = &[".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".m", ".mm", ".cs", ".go", ".rs"];
+const NESTED_COMMENT_EXT: &[&str] = &[".rs", ".swift", ".kt", ".kts", ".scala", ".sc", ".dart"];
+
+fn through_a_pointer(line: &str) -> bool {
+    static RX: OnceLock<regex::Regex> = OnceLock::new();
+    RX.get_or_init(|| regex::Regex::new(r#"^\s*\*+(?:[A-Za-z_]|\(\s*[*A-Za-z_(])(?:[^=;"'!<>]|[!<>]+[^=!<>;"'])*(?:<<|>>)?=(?:[^=]|$)"#).unwrap()).is_match(line)
+}
+
+fn without_stars(line: &str) -> String {
+    let at = line.len() - crate::text::py_lstrip(line).len();
+    let end = line.len() - line[at..].trim_start_matches('*').len();
+    format!("{}{}{}", &line[..at], " ".repeat(end - at), &line[end..])
+}
+
+/// `_opened` (rows 1136, 1137): the lines as the rules that look at a line's first characters may read them: a block
+/// comment that closes before code on its line is blanked, and so is the star of an assignment through a pointer.
+pub(crate) fn opened<'a>(lines: &'a [String], ext: &str) -> std::borrow::Cow<'a, [String]> {
+    static QUOTED: OnceLock<regex::Regex> = OnceLock::new();
+    // The default branch of a shell `case`, `*) command ;;`, and that of any absolute path, `/*)`.
+    static SHELL_CASE: OnceLock<regex::Regex> = OnceLock::new();
+    let mut out = std::borrow::Cow::Borrowed(lines);
+    if [".sh", ".bash", ".zsh"].contains(&ext) {
+        for (i, line) in lines.iter().enumerate().filter(|(_, l)| l.contains("*)")) {
+            if let Some(m) = SHELL_CASE.get_or_init(|| regex::Regex::new(r"^\s*(/?\*+)\)").unwrap()).captures(line) {
+                let end = m.get(1).unwrap().end();
+                out.to_mut()[i] = " ".repeat(end) + &line[end..];
+            }
+        }
+        return out;
+    }
+    if !SLASH.contains(&ext) {
+        return out;
+    }
+    let (pointers, nests) = (POINTER_EXT.contains(&ext), NESTED_COMMENT_EXT.contains(&ext));
+    let (mut inside, mut deep, mut opens) = (false, 0usize, (0usize, 0usize));
+    for (i, line) in lines.iter().enumerate() {
+        if !inside && !line.contains("/*") {
+            if nests && deep > 0 && line.contains("*/") {
+                deep = deep.saturating_sub(line.matches("*/").count());
+            } else if deep == 0 && pointers && line.contains('=') && crate::text::py_lstrip(line).starts_with('*') && through_a_pointer(line) {
+                out.to_mut()[i] = without_stars(line);
+            }
+            continue;
+        }
+        if inside && !line.contains("*/") && !(nests && line.contains("/*")) {
+            continue;
+        }
+        let was = inside;
+        let (spans, now) = comment_spans(line, ext, inside);
+        inside = now;
+        let code = code_only(line, &spans);
+        if nests {
+            deep += spans.iter().filter(|s| !line[s.0..].starts_with("//")).map(|&(s, e)| line[s..e].matches("/*").count()).sum::<usize>();
+            deep -= spans.iter().skip(was as usize).filter(|s| line[s.0..].starts_with("/*")).count();
+        }
+        let mut at = 0;
+        for &(start, end) in &spans {
+            if !py_strip(&line[at..start]).is_empty() {
+                break;
+            }
+            at = end;
+        }
+        let quoted = QUOTED.get_or_init(|| regex::Regex::new(r#""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'"#).unwrap());
+        if deep == 0 && !py_strip(&code).is_empty() && (at > 0 || pointers) && !quoted.replace_all(&code, "").contains("*/") {
+            let mut new = " ".repeat(at) + &line[at..];
+            if pointers && through_a_pointer(&new) {
+                new = without_stars(&new);
+            }
+            if new != *line {
+                let own = out.to_mut();
+                if was && at > 0 {
+                    let (first, pos) = opens;
+                    own[first] = format!("{}{}", &own[first][..pos], " ".repeat(own[first].len() - pos));
+                    for l in &mut own[first + 1..i] {
+                        l.clear();
+                    }
+                }
+                own[i] = new;
+            }
+        }
+        if nests && deep > 0 {
+            deep = deep.saturating_sub(code.matches("*/").count());
+        }
+        if inside && !(was && spans.len() == 1 && spans[0] == (0, line.len())) {
+            opens = (i, spans[spans.len() - 1].0);
+        }
+    }
+    out
+}
+
+/// `_excerpt_is_comment`: whether a row's line opens with a comment marker and is one. Of a line whose comment
+/// opened above it, `*/ code` and ` * why */ code`, the part behind is code.
+pub(crate) fn excerpt_is_comment(path: &str, excerpt: &str) -> bool {
+    let closes = excerpt.starts_with('*') && excerpt.find("*/").is_some_and(|end| !excerpt[..end].contains("/*"));
+    let one = [if closes { format!("/*{excerpt}") } else { excerpt.to_string() }];
+    crate::assets::starts_comment(&opened(&one, &crate::preproc::suffix_lower(path))[0])
+}
+
+/// `_with_opened`: what `read` finds on the line as written, and then what it finds only on the line as opened.
+fn with_opened<T: PartialEq>(read: impl Fn(&str) -> Vec<T>, line: &str, opened: &str) -> Vec<T> {
+    let mut found = read(line);
+    if line != opened {
+        for x in read(opened) {
+            if !found.contains(&x) {
+                found.push(x);
+            }
+        }
+    }
+    found
+}
+
+/// `_own_excerpts`: the line as the file has it, for a row read from the opened lines; None where it stands.
+fn own_excerpt(line: usize, excerpt: &str, opened: &[String], lines: &[String]) -> Option<String> {
+    let of = |l: &[String]| take_chars(py_strip(&l[line - 1]), 200);
+    (0 < line && line <= lines.len() && lines[line - 1] != opened[line - 1] && excerpt == of(opened)).then(|| of(lines))
+}
+
+/// `_own_excerpts` for rows that are maps.
+pub(crate) fn own_excerpts(rows: &mut [Map<String, Value>], opened: &[String], lines: &[String]) {
+    for r in rows {
+        let line = r.get("line").and_then(Value::as_u64).unwrap_or(0) as usize;
+        if let Some(own) = r.get("excerpt").and_then(Value::as_str).and_then(|e| own_excerpt(line, e, opened, lines)) {
+            r.insert("excerpt".into(), json!(own));
+        }
+    }
+}
+
 /// `_docstring_spans`; `inside` is "", a delimiter, or "v" + a delimiter (a value's string).
 pub(crate) fn docstring_spans(line: &str, inside: &str) -> (Spans, String) {
     if inside.is_empty() && !line.contains("\"\"\"") && !line.contains("'''") {
@@ -762,6 +889,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     // Row 985 (qrp-mcp 0.60.0): the YAML lines whose value is prose.
     let yaml_prose = if ext == ".yaml" || ext == ".yml" { crate::rows060::yaml_prose(ctx.lines) } else { Default::default() };
     let source_file = crate::claim::claim().source_ext.contains(ext);
+    let opened = opened(ctx.lines, ext); // rows 1136, 1137
     for (index, line) in ctx.lines.iter().enumerate() {
         let line_no = index + 1;
         let before: Open = (inside_block, inside_doc.clone(), inside_raw);
@@ -792,7 +920,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             spans.extend(doc);
         }
         let code = code_only(line, &spans);
-        let mut kind = evidence_kind(line, was_inside, &code);
+        let mut kind = evidence_kind(&opened[index], was_inside && opened[index] == *line, &code);
         if kind == "declaration" && e.legacy_list.is_match(&code) {
             kind = "identifier";
         }
@@ -1026,7 +1154,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         }
         // A classical group offered in a TLS group setting is a use of its family, as
         // evidence.tls_groups says; not a second family where the line named the curve.
-        for group in crate::assets::scan_tls_groups(line) {
+        for group in crate::assets::scan_tls_groups(&opened[index]) {
             matched = true;
             let family = intern(group["family"].as_str().unwrap_or(""));
             if seen.contains(family) || (family == "ECDH" && seen.contains("EC")) {
@@ -1072,7 +1200,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         }
         // Row 961 (qrp-mcp 0.59.1): an entry struck out with `!` or `-` bans its families; the
         // uses on the line are taken first (a stable sort), so `!aRSA:ECDHE-RSA-...` keeps its RSA use.
-        let mut suites: Vec<(&'static str, usize, bool)> = crate::suites::scan_cipher_suites(line)
+        let mut suites: Vec<(&'static str, usize, bool)> = with_opened(crate::suites::scan_cipher_suites, line, &opened[index])
             .into_iter()
             .map(|(family, pos)| (family, pos, struck_out(line, pos) || crate::ban::is_banned_here(line, pos, in_denial, None)))
             .collect();
@@ -1091,7 +1219,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         }
         // A suite whose OpenSSL name carries no key-exchange word is RSA key exchange
         // (AES256-SHA is TLS_RSA_WITH_AES_256_CBC_SHA).
-        for (suite, pos) in crate::assets::static_rsa_positions(line) {
+        for (suite, pos) in with_opened(crate::assets::static_rsa_positions, line, &opened[index]) {
             matched = true;
             if seen.contains("RSA") || in_spans(pos, &blobs) || in_spans(pos, &spans) {
                 continue;
@@ -1274,14 +1402,15 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     }
     use crate::srcpasses as sp;
     sp::contract_function_names(&mut findings, ctx.lines, ext); // row 580
-    let findings = sp::sodium_signatures(findings, ctx);
+    let open_ctx = &FileCtx { rel_path: ctx.rel_path, ext: ctx.ext, in_test_code: ctx.in_test_code, lines: &opened, raw: ctx.raw };
+    let findings = sp::sodium_signatures(findings, open_ctx);
     // qrp-mcp 0.60.0: rows 982, 987, 983, 980, 985/778, 781, 782, 984, in detectors' order.
     let findings = crate::rows060::file_passes(findings, ctx.lines, ctx.rel_path, ext);
-    let findings = crate::passes060::pq_operations(findings, ctx); // row 494
-    let findings = sp::vrf_calls(findings, ctx); // row 535
+    let findings = crate::passes060::pq_operations(findings, open_ctx); // row 494
+    let findings = sp::vrf_calls(findings, open_ctx); // row 535
     let t0 = std::time::Instant::now();
-    let findings = crate::libcalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code);
-    let findings = crate::filecalls::calls(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // S4 (0.63.0)
+    let findings = crate::libcalls::calls(findings, &opened, ctx.rel_path, ext, ctx.in_test_code);
+    let findings = crate::filecalls::calls(findings, &opened, ctx.rel_path, ext, ctx.in_test_code); // S4 (0.63.0)
     let findings = crate::plain::templates(findings, ctx.lines, ctx.rel_path, ext, ctx.in_test_code); // W14
     tick(4, t0);
     let findings = crate::rows063b::pairing_curve_or_signature(findings); // row 1044
@@ -1323,7 +1452,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let findings = sp::gpg_key_generation(findings, ctx); // row 557
     let findings = sp::tool_key_generation(findings, ctx); // row 675
     let _t0 = std::time::Instant::now();
-    let findings = crate::jose::jose_unverified(findings, ctx);
+    let findings = crate::jose::jose_unverified(findings, open_ctx);
     tick_extra(2, _t0);
     let mut findings = sp::schannel_min_key_length(findings, ctx);
     crate::passes060::wrapped_key(&mut findings, ctx.lines); // row 495
@@ -1332,6 +1461,12 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     crate::passes060::mark_non_security_use(&mut findings, ctx.lines);
     let findings = crate::passes060::drop_ecdh_named_only_by_the_setting(findings);
     let findings = crate::passes060::drop_signatures_covered_by_a_call(drop_imports_covered_by_a_call(findings), &signature_lines);
+    let mut findings = findings;
+    for f in &mut findings {
+        if let Some(own) = own_excerpt(f.line, &f.excerpt, &opened, ctx.lines) {
+            f.excerpt = own;
+        }
+    }
     let findings = if ctx.lines.len() > 1 { split_call_names(ctx, findings, cipher_exclusions) } else { findings };
     findings
 }
