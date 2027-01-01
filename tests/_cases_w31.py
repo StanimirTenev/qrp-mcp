@@ -371,6 +371,15 @@ def documents() -> dict[str, tuple[str, str]]:
             **{f"handed/{k}": v for k, v in HANDED.items()}}
 
 
+# A line of over a megabyte: what stands before it, what is repeated, how often, what stands behind it.
+LINE = ('const c=require("crypto");x="', "/* a */ b; ", 110_000, '";c.createHash("md5");\n')
+
+
+def line(tmp: Path) -> list[Any]:
+    result = scan(write(tmp, {"a.js": LINE[0] + LINE[1] * LINE[2] + LINE[3]}))
+    return [result["verdict"], result["coverage_fingerprint"], result["coverage"].get("passes_not_finished")]
+
+
 def read(ext: str, text: str) -> list[Any]:
     return [ext, text, [[s.start, s.end, s.kind, s.special] for s in literals.spans(text, ext)], literals.quiet(text.split("\n"), ext),
             literals.plain(text, ext), literals.without_comments(text, ext),
@@ -382,5 +391,6 @@ if __name__ == "__main__" and sys.argv[1:] == ["fixture"]:
     with tempfile.TemporaryDirectory() as d:
         docs = answers(Path(d), documents())
         long = scan(write(Path(d) / "long", LONG))["coverage_fingerprint"]
+        one_line = line(Path(d) / "line")
     texts = sorted({("." + path.rsplit(".", 1)[1], text) for path, text in documents().values()}) + ODD
-    FIXTURE.write_text(json.dumps({"documents": docs, "long": {"files": LONG, "fingerprint": long}, "literals": [read(*t) for t in texts]}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    FIXTURE.write_text(json.dumps({"documents": docs, "long": {"files": LONG, "fingerprint": long}, "line": {"made_of": LINE, "said": one_line}, "literals": [read(*t) for t in texts]}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

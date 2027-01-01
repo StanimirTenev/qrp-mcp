@@ -418,7 +418,8 @@ fn joined_of(lang: &str, name: &str) -> Option<&'static str> {
 /// they are, in the same length. A literal that is only a part of a name (`"sha" + bits`) says no name: its inside is blanked.
 fn joined(lang: &str, code: &str, said: &str, strings: &[(usize, usize)]) -> (String, Vec<(usize, usize)>) {
     let Some(op) = joined_of(lang, "op") else { return (said.to_string(), strings.to_vec()) };
-    let literal = rx(st(&table()["joined"]["literal"]));
+    // Possessive: the class holds no quote, so nothing is given back, and a string of a megabyte takes no stack.
+    let literal = rx(&st(&table()["joined"]["literal"]).replace("]*)", "]*+)"));
     // (start, end, start of the inside, end of the inside)
     let read = |(a, b): (usize, usize)| literal.fits(&said[a..b]).map(|m| (a, b, a + m[3].unwrap().0, a + m[3].unwrap().1));
     let is_name = |m: &(usize, usize, usize, usize)| named(&said[m.2..m.3]).is_some();

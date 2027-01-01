@@ -13,6 +13,15 @@ mod tests {
     }
 
     #[test]
+    fn a_line_of_a_megabyte() {
+        let all: Value = serde_json::from_str(include_str!("../tests/fixtures/w31.json")).unwrap();
+        let of = &all["line"]["made_of"];
+        let text = format!("{}{}{}", of[0].as_str().unwrap(), of[1].as_str().unwrap().repeat(of[2].as_u64().unwrap() as usize), of[3].as_str().unwrap());
+        let doc = crate::testtree::document_with(&json!({"a.js": text}), true);
+        assert_eq!(json!([doc["verdict"], doc["coverage_fingerprint"], doc["coverage"]["passes_not_finished"]]), all["line"]["said"]);
+    }
+
+    #[test]
     fn one_table_of_official_names() {
         let ours = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/qrp_mcp/data/official_names.json");
         assert_eq!(std::fs::read_to_string(ours).unwrap().replace("\r\n", "\n"), include_str!("../rules/official_names.json").replace("\r\n", "\n"));

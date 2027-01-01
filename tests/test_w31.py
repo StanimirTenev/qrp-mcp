@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from _cases_w28 import scan, write
-from _cases_w31 import BOUND, FIXTURE, HANDED, JUMPS, LANGUAGE, LITERAL, LONG, NAMED, ODD, REPORT, SETTINGS, STAYS, TAIL, answers, documents, literal_cases, read
+from _cases_w31 import BOUND, FIXTURE, HANDED, JUMPS, LANGUAGE, LITERAL, LONG, NAMED, ODD, REPORT, SETTINGS, STAYS, TAIL, answers, documents, line, literal_cases, read
 
 from qrp_mcp import failon, literals, mandates, nist_status, notuse, symuse, unrun
 from qrp_mcp.scan import scan_directory
@@ -172,6 +172,12 @@ def _counted(monkeypatch, owner, name):
     calls, real = [], getattr(owner, name)
     monkeypatch.setattr(owner, name, lambda *a, **k: calls.append(1) or real(*a, **k))
     return calls
+
+
+def test_a_line_of_a_megabyte(tmp_path):
+    """Finding 11: the Rust engine's search for a literal ran out of stack there, and its document said so."""
+    said = line(tmp_path)
+    assert said[2] is None and json.loads(FIXTURE.read_text(encoding="utf-8"))["line"]["said"] == json.loads(json.dumps(said))
 
 
 def test_many_calls_on_one_name_are_read_once(monkeypatch, tmp_path):
