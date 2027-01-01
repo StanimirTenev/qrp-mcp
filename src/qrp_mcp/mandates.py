@@ -27,7 +27,7 @@ comes from a disallowed algorithm (rows 170, 177). Its clause says so (`composit
 and it is not HNDL-exposed. A classical group offered on its own in the same list
 (`X25519MLKEM768:X25519`) is its own `tls_groups` row and keeps its dates, and the clause of the
 half repeats them in `also_offered_alone`. Another curve beside the hybrid is the half of none
-(row 1180) and is dated like any other.
+(row 1180) and is dated like any other. A hybrid that is only mentioned on the line has no halves.
 
 The gate: `lead_months` given, the run fails when any occurrence's deadline falls within that
 many months of the date; a deadline already passed fails without it. For NIST IR 8547 the date
@@ -48,8 +48,9 @@ import re
 from datetime import date
 from typing import Any
 
-from . import nist_status, profiles, unnamed
+from . import nist_status, pathname, profiles, unnamed
 from .classifier import known_algorithms
+from .detectors import _comment_spans
 
 MANDATES: dict[str, dict[str, Any]] = {
     "cnsa-2.0": profiles.PROFILES["us-cnsa2"]["mandate"],
@@ -265,6 +266,23 @@ def _lines(items: list[dict[str, Any]]) -> dict[tuple[Any, Any], list[dict[str, 
     out: dict[tuple[Any, Any], list[dict[str, Any]]] = {}
     for item in items:
         out.setdefault((item.get("path"), item.get("line")), []).append(item)
+    return out
+
+
+def _only_mentioned(hybrids: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[bool]:
+    """For each hybrid named on a line whether it is only mentioned there, in a comment or in a message
+    (`X25519PrivateKey.generate()  # X25519MLKEM768 later`): then it is combined with nothing. `rows`: the line's."""
+    used: dict[str, bool] = {}
+    for row in rows:
+        name = str(row.get("algorithm"))
+        used[name] = used.get(name, False) or not (row.get("use") == "mention" or row.get("evidence_kind") in _NOT_USE)
+    out = []
+    for hybrid in hybrids:
+        line = next((str(r["excerpt"]) for r in rows if r.get("excerpt")), "").lower()
+        said, code = str(hybrid.get("name")).lower(), line
+        for start, end in _comment_spans(line, pathname.suffix(str(hybrid.get("path"))).lower(), False)[0]:
+            code = code[:start] + " " * (end - start) + code[end:]
+        out.append(said in line and said not in code or any(not used.get(str(name), True) for name, _ in hybrid.get("halves") or []))
     return out
 
 
@@ -639,6 +657,8 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             blocks[name]["superseded"] = m["superseded"]
             blocks[name]["dates_not_established"] = []
     hybrid_lines = _lines(result.get("hybrid_names") or [])
+    beside = _lines([i for i in result["evidence"].get("source_code") or [] if (i.get("path"), i.get("line")) in hybrid_lines])
+    in_use = {at: [h for h, no in zip(hybrids, _only_mentioned(hybrids, beside.get(at, []))) if not no] for at, hybrids in hybrid_lines.items()}
     alone_lines = _lines([i for c in _OFFERED_ALONE for i in result["evidence"].get(c) or []])
     composites: list[tuple[dict[str, Any], str]] = []
     hashes = unnamed.hash_only(result)                  # W25: in no scope and out of none
@@ -687,7 +707,8 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             # The classical half of a hybrid named on this very line (source rows only: a
             # group offered alone is a tls_groups row and is dated as itself).
             at = (item.get("path"), item.get("line"))
-            others = (_half_of(item, family or "", hybrid_lines[at], alone_lines.get(at, []))
+            # A half that is a mention itself is the hybrid's, wherever it is named.
+            others = (_half_of(item, family or "", (hybrid_lines if item.get("use") == "mention" else in_use)[at], alone_lines.get(at, []))
                       if category == "source_code" and at in hybrid_lines else set())
             composite = bool(others)
             said: dict[str, Any] = {}

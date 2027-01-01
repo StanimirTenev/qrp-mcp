@@ -17,6 +17,8 @@ from qrp_mcp.scan import scan_directory  # noqa: E402
 
 P256, P384, CX = "2027-12-31", "2032-12-31", "2026-12-30"
 NGINX = "server {{\n  listen 443 ssl;\n  ssl_ecdh_curve {};\n}}\n"
+_PY = "import logging\nfrom cryptography.hazmat.primitives.asymmetric import ec\nfrom cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey\n"
+_GO = 'package a\n\nimport ("crypto/ecdh"; "crypto/rand")\n\nfunc f() {\n'
 LISTS = {
     "four": ("nginx.conf", NGINX.format("X25519MLKEM768:X25519:prime256v1:secp384r1"),
              {("X25519", None): "half+", ("EC", "P-256"): P256, ("EC", "P-384"): P384, ("ECDH", "P-256"): P256, ("ECDH", "P-384"): P384},
@@ -44,6 +46,14 @@ LISTS = {
               {("X25519", None): "half+"}, {"x25519": CX}),
     "ike_dh": ("swanctl.conf", "connections { a {\n  proposals = aes256gcm16-prfsha384-modp3072-ke1_mlkem768, aes256gcm16-prfsha384-modp3072\n} }\n",
                {("DH", None): "half+"}, {"modp3072": P384}),
+    # W32, finding 7: a hybrid in a comment or a message on the line is combined with nothing.
+    "comment": ("a.py", _PY + "k = X25519PrivateKey.generate()  # replace with X25519MLKEM768\n", {("X25519", None): CX}, {}),
+    "comment_ec": ("a.py", _PY + "k = ec.generate_private_key(ec.SECP256R1())  # SecP256r1MLKEM768 later\n", {("EC", "P-256"): P256}, {}),
+    "comment_go": ("a.go", _GO + "\tk, _ := ecdh.P256().GenerateKey(rand.Reader) // TODO SecP256r1MLKEM768\n}\n", {("EC", "P-256"): P256, ("ECDH", "P-256"): P256}, {}),
+    "message": ("a.py", _PY + "k = X25519PrivateKey.generate(); logging.info('no X25519MLKEM768 yet')\n", {("X25519", None): CX}, {}),
+    "comment_nginx": ("nginx.conf", "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519; # X25519MLKEM768 later\n}\n", {("X25519", None): CX}, {"X25519": CX}),
+    "comment_beside": ("nginx.conf", "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519MLKEM768:X25519:P-256; # not SecP256r1MLKEM768\n}\n",
+                       {("X25519", None): "half+", ("ECDH", "P-256"): P256}, {"X25519": CX, "P-256": P256}),
 }
 
 
@@ -66,10 +76,10 @@ def _said(clause):
 def test_only_the_curve_of_the_hybrid_is_its_half(read):
     evidence, rows, _ = read
     got = {(i["algorithm"], i.get("curve")): _said(i["mandates"]["nist-ir-8547"])
-           for i in evidence["source_code"] if i["algorithm"] in ("X25519", "EC", "ECDH", "DH")}
+           for i in evidence["source_code"] if i["algorithm"] in ("X25519", "EC", "ECDH", "DH") and "mandates" in i}
     assert {k: got.get(k) for k in rows} == rows
     dated = {(i["algorithm"], i.get("curve")): "deadline" in i["mandates"]["eu-pqc-roadmap"]
-             for i in evidence["source_code"] if i["algorithm"] in ("X25519", "EC", "ECDH", "DH")}
+             for i in evidence["source_code"] if i["algorithm"] in ("X25519", "EC", "ECDH", "DH") and "mandates" in i}
     assert {k: dated[k] for k in rows} == {k: not v.startswith("half") for k, v in rows.items()}
 
 
