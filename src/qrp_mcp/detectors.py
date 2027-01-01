@@ -6524,14 +6524,13 @@ def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
             item = {"path": rel_path, "line": line_no, "algorithm": family,
                     "description": f"{family} {operation} call",
                     "excerpt": line.strip()[:200],
-                    "evidence_kind": "call",
+                    "evidence_kind": "call" if uses else basis["evidence_kind"],
                     "in_test_code": in_test_code(rel_path), "operation": operation,
                     "family_named_at": f"{rel_path}:{basis['line']}"}
-            if not uses and sodium and _SODIUM_SIGN_CALL.search(code):
-                item["evidence_kind"] = basis["evidence_kind"]          # libsodium's Ed25519: _sodium_signatures
+            if not uses:
                 item["not_a_use_rule"] = basis.get("not_a_use_rule", basis["evidence_kind"])
-            elif not uses:
-                item["family_named_by"] = basis["evidence_kind"]
+                if not (sodium and _SODIUM_SIGN_CALL.search(code)):     # libsodium's Ed25519: _sodium_signatures
+                    item["family_named_by"] = basis["evidence_kind"]
             # The set the naming lines give, read as _tag_parameter_sets reads a line.
             rule = _PARAMETER_SETS.get(family)
             sets = {rule[1](m) for f in rows for m in rule[0].finditer(f.get("excerpt") or "")

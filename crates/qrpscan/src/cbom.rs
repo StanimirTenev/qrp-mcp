@@ -411,7 +411,8 @@ fn why_named(item: &Value) -> Option<&str> {
     let kind = if truthy(item.get("banned")) { Some("ban") } else { of("evidence_kind") };
     let usage = of("use");
     let no_use = matches!(kind, Some("comment" | "ban"));
-    if usage == Some("mention") || usage.is_none() && no_use {
+    // A call that runs, of a family only a comment names, is no sighting of the family either: it stands there with its operation.
+    if usage == Some("mention") || (usage.is_none() || of("family_named_by").is_some()) && no_use {
         return match kind {
             Some("comment") => of("not_a_use_rule").filter(|r| !r.is_empty()).or(kind),
             Some("ban") => kind,

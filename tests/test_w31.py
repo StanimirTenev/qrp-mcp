@@ -76,7 +76,7 @@ def test_a_call_whose_family_stands_elsewhere(name, stored):
     """The coordinator's case: `crypto_kem_keypair(pk, sk)` was a mention where only a comment names ML-KEM-768."""
     asked = 0
     for n, line in enumerate(NAMED[name][1].split("\n"), 1):
-        rows = {r[4] for r in stored[f"named/{name}"]["said"] if r[1] == n and r[3] != "comment"}
+        rows = {r[4] for r in stored[f"named/{name}"]["said"] if r[1] == n and r[3:5] != ["comment", "mention"]}
         want = {"CALL": {"not_established"}, "USE": {"use"}, "SAID": {"mention"}, "NOTHING": set()}
         for word, uses in want.items():
             if word in line.split():

@@ -3308,11 +3308,11 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         let (said, _) = by_place(p, path, ext, lines, row, false);
         return plain((if said.0 == "use" { "not_established" } else { "mention" }, "ban"));
     }
-    if kind == Some("comment") {
-        return plain(("mention", "text"));
-    }
     if row.contains_key("family_named_by") {
         return plain(("not_established", "not_settled")); // a call that runs, of a family only a comment or a name says
+    }
+    if kind == Some("comment") {
+        return plain(("mention", "text"));
     }
     if crate::post::truthy(row.get("certificate")) {
         return plain(("use", "key_material"));

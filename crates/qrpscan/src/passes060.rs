@@ -146,12 +146,14 @@ pub fn pq_operations(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> 
             extra.insert("operation".into(), json!(operation));
             extra.insert("family_named_at".into(), json!(format!("{}:{}", ctx.rel_path, basis.line)));
             let mut kind = "call".to_string();
-            if uses.is_empty() && sodium && hit(&o.sodium_call, &code) {
-                kind = basis.evidence_kind.clone(); // libsodium's Ed25519: `_sodium_signatures`
+            if uses.is_empty() {
+                kind = basis.evidence_kind.clone();
                 let rule = str_field(basis, "not_a_use_rule").map(str::to_string).unwrap_or_else(|| kind.clone());
                 extra.insert("not_a_use_rule".into(), json!(rule));
-            } else if uses.is_empty() {
-                extra.insert("family_named_by".into(), json!(basis.evidence_kind)); // the call runs; its family is not proven
+                // The call runs; its family is not proven. libsodium's Ed25519 is not this: `_sodium_signatures`.
+                if !(sodium && hit(&o.sodium_call, &code)) {
+                    extra.insert("family_named_by".into(), json!(kind));
+                }
             }
             let mut sets: Vec<String> = vec![];
             for &i in &rows {

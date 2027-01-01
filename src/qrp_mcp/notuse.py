@@ -2531,10 +2531,10 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         # A denial word near the line closed the row; the line itself may still operate.
         said, _ = _by_place(p, path, lines, {**row, "evidence_kind": None})
         return ("not_established" if said[0] == "use" else "mention", "ban"), []
-    if kind == "comment":
-        return ("mention", "text"), []
     if row.get("family_named_by"):                                      # a call that runs, of a family only a comment or a name says
         return ("not_established", "not_settled"), []
+    if kind == "comment":
+        return ("mention", "text"), []
     if row.get("certificate"):
         return ("use", "key_material"), []
     if kind == "import":

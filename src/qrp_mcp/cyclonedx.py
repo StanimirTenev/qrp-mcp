@@ -780,7 +780,8 @@ def _why_named(item: dict[str, Any]) -> str | None:
     whose use is not established is for `_set_apart`. Without the field (a scan written
     before 0.63.0) the kind of evidence does."""
     kind, use = "ban" if item.get("banned") else item.get("evidence_kind"), item.get("use")
-    if use == "mention" or use is None and kind in _NOT_A_USE:
+    # A call that runs, of a family only a comment names, is no sighting of the family either: it stands there with its operation.
+    if use == "mention" or (use is None or item.get("family_named_by")) and kind in _NOT_A_USE:
         return item.get("not_a_use_rule") if kind == "comment" and item.get("not_a_use_rule") \
             else kind if kind in _NOT_A_USE else "mention"
     if item.get("build_state") == "off":
