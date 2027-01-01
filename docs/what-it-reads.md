@@ -283,14 +283,15 @@ errs toward counting it rather than reading `pqc_ready` (second re-review of 0.5
 
 **The readiness is of what is used** (0.63.0). `use_counts` of each finding says how many of its rows are a use, a
 mention and not established. A family with at least one use decides, as before: a key or a certificate in the tree, a
-TLS group, an SSH or IKE list and a protocol setting are always one. A family that is only mentioned (`if alg ==
+TLS group, an SSH or IKE list and a protocol setting are always one, but for a row of a C table of groups (0.64.0). A family that is only mentioned (`if alg ==
 "RSA"`) decides nothing and is in no part of `by_role`. A family whose use no row settles does not make the tree
 `classical_only` or `hybrid_partial`: beside something in use it adds nothing, and alone, or beside a reassuring
 value, the readiness is `not_established`, `would_read` says what it would make of the tree, `because` names the family
 with one place, and the part of `by_role` lists it under `use_not_established`. Where something in use has decided the
 value and a post-quantum family is open beside it, the value stays and `readiness_open` says what it could read and names
 the family with one place (`{"could_read": "hybrid_partial", "because": [...]}`); it is null otherwise. A mention, a
-classical family or a hash in doubt never sets it. The CBOM has it as `qrp:summary:readiness_open`, the Markdown page in
+classical family or a hash in doubt never sets it. From 0.64.0 it also says, beside any value, that a key
+encapsulation or a signature scheme runs (`crypto_kem_keypair(pk, sk)`) whose family only a comment names. The CBOM has it as `qrp:summary:readiness_open`, the Markdown page in
 its first paragraph. A hash or a cipher in doubt is no doubt
 here, because the question is of public-key and post-quantum algorithms. A list of defaults is a setting: an SSH algorithm
 list or a TLS group list kept in the code is followed, through names, functions and files, to the option or the call that

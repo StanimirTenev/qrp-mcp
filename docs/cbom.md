@@ -193,7 +193,8 @@ AWS lists them for Application Load Balancers only.
   does not count (named but not used, or read only from identifiers), with `location`, `line` and
   the `rule` that closed it: `removal list` (OpenSSH `-ssh-rsa`, `Groups = DEFAULT:-X448`, a
   `Disable-Tls*` cmdlet, from 0.47.0 an Mbed TLS `#define MBEDTLS_REMOVE_3DES_CIPHERSUITES`), `ban list` (`!` entries, a denial list or block, `java.security`
-  disabled algorithms), `switch off` (`USE_ML_KEM_768 = False`), `comment`, `identifier`. The scan
+  disabled algorithms), `switch off` (`USE_ML_KEM_768 = False`), `comment`, `identifier`, and from 0.64.0
+  `call_of_unproven_family` (`crypto_kem_keypair(pk, sk)` where only a comment names the family). The scan
   result has it as `named_but_not_used_lines`; `named_but_not_used` stays the list of families. A
   cipher-list exclusion such as `!RC4` made no row before and makes none now, so it is not listed.
 - `qrp:oids_not_known` (row 477) — an OID one component under `1.3.6.1.5.5.7.6` or

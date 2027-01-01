@@ -39,15 +39,15 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - **The replacements cite the new dates** (row 1171), without a mandate too: a new source `NIST Transition Timelines`
   beside IR 8547. SHA-224, SHA3-224 and AES-ECB quote the page instead of the 2024 draft of SP 800-131A Rev. 3.
   *To do:* nothing, unless you compare the text of replacements.
-- **A name with a word of somebody's own is no setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow,
+- **Fewer names of somebody's own read as a setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow,
   and the same in Kubernetes, TOML and Gradle files, read as ML-DSA in use and could make a project `pqc_ready`. A value
   with a word that belongs to no algorithm's name is now `not_established`, or a mention where the key only shows text.
   Found by Motohiro Suzuki (Quantum Security Verification, QSV).
   In a GitHub workflow the key decides: `concurrency` and its `group`, and the `name` of the workflow or a job, are never
   a cryptographic setting, whatever they say. The constants of AWS, Google Cloud, Azure, Android, PKCS #11, TPM, DNSSEC, SSH
   and W3C are the algorithm's names (`ECC_SECG_P256K1`, `CKM_RSA_PKCS`); they are in `data/official_names.json` with their sources.
-  Not claimed: elsewhere a name made only of algorithms' words (`group: mldsa-fast` in another file) still reads as a
-  setting, and a new standard's name that is in no list reads `not_established` until it is added.
+  Not claimed: elsewhere a name made only of algorithms' words (`group: mldsa-fast` in another file), or one whose last part
+  behind a dot is an algorithm's (`group = "org.demo.mldsa44"`), still reads as a setting, and a new standard's name that is in no list reads `not_established` until it is added.
   *To do:* nothing; if a readiness of `pqc_ready` rested on such a name, it changes.
 - **A line is judged by itself** (row 1163). A comment, a list of names or a label elsewhere in the file no longer
   decides whether an operation is seen. Names of algorithms in files without other cryptography are now listed, and a few
@@ -62,9 +62,11 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   read as comments: the use was missing from the inventory. So was the command of a shell's default branch,
   `*) openssl genrsa 2048 ;;`. The same words in a comment stay a mention.
   What a string or a regular expression holds opens no comment: behind `` `/api/*` `` in Go or `/\/*$/` in JavaScript the
-  code of the file read as a comment, in part in 0.63.0 too. The literals of Go, JavaScript, TypeScript, Java, Kotlin, Scala,
-  C, C++, C#, Rust, Swift, PHP, Dart, Groovy and F# are read as their languages define them; where `/` may be a division or
-  a regular expression, no comment is opened.
+  code of the file read as a comment, in part in 0.63.0 too. In Go, JavaScript, TypeScript, Java, Kotlin, Scala, C, C++, C#,
+  Rust, Swift, PHP, Dart, Groovy and F# the strings, regular expressions and comments are now told apart over the whole file.
+  Where that reading fails, the file is read as it stands, and `examined_partly` names it with the reason `literals_not_read`.
+  Not claimed: that every form of these languages is known. A `/` that may be a division or a regular expression is read as
+  the one that hides less, and can be read wrongly.
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
   without the name of the setting.
   Not claimed: a pointer assignment with a space after the star (`* out = ...`) or a quoted string before the `=`
@@ -79,15 +81,19 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 
 ### Corrected
 
-- With `--mandate`, only the curve in a hybrid's own name is its classical half (row 1180). In
+- With `--mandate`, a curve beside a hybrid in the same list is not its classical half, only the one in the hybrid's own name is
+  (row 1180). In
   `X25519MLKEM768:X25519:prime256v1:secp384r1` the ECDH findings of P-256 and P-384 were `composite_allowed`, without a date.
   The same held for SSH (`mlkem768x25519-sha256` beside `ecdh-sha2-nistp256`) and for a strongSwan proposal beside a hybrid one.
   Where the half is offered alone too, its clause has the dates of that group in `also_offered_alone`. And every row of
   `tls_groups` and `ssh_kex` has a clause: `prime256v1` and `secp384r1` in OpenVPN, Postfix, HAProxy and Traefik had none.
+  And a hybrid that stands only in a comment or a message on the line excuses nothing:
+  `X25519PrivateKey.generate()  # replace with X25519MLKEM768` was `composite_allowed`, and has its date.
   *To do:* the gate may fail today on a P-256 that was not dated before. It was offered before, too.
 - PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups`, and the new name was not read as a list of TLS groups (row 1173). It is
-  now: each group, which one is offered alone (`tls_groups`) and the note where TLS ends. `P-256` there is a use. `tls_groups` stops
-  at a ` #` comment, under both names and in nginx: `ssl_ecdh_curve = 'X25519'  # not prime256v1` offered P-256 too.
+  now: each group, which one is offered alone (`tls_groups`) and the note where TLS ends. `P-256` there is a use.
+  A curve behind a ` #` on the line of a group setting is a mention, without a date, under both names and in nginx, HAProxy and
+  OpenVPN: `ssl_ecdh_curve = 'X25519'  # not prime256v1` offered P-256 too.
   Not read: `ALTER SYSTEM SET` in a `.sql` file, a type the scanner does not claim (`type_not_claimed` in the coverage).
 - NTPsec's `nts tlsecdhcurves X25519MLKEM768:X25519:P-256` is read as a list of TLS groups (row 1172), alone or among other options of
   the line. X25519 and ML-KEM were `not_established`, and P-256 was not found. An `ntp.conf` without the option says nothing of groups.
@@ -100,12 +106,12 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   message (row 1161). The MD5 in `hashlib.sha256(b"md5")` is a mention.
 - A joined name such as `"sha" "384"` is no longer SHA-1 (row 1162).
 - `sha256RSA` and the other names Windows and .NET use are read (row 1166).
-- Code that certainly cannot run stays listed as a mention, with the reason `cannot_run` (row 1165): the body of
-  `if False:`, and what stands behind `return`, `raise`, `throw`, `break` or `continue` in the same block. Where the scanner is
-  not sure, it is a use. Behind a jump Python, JavaScript, TypeScript, C, C++, C#, Java, Rust and PHP are read, up to
-  the first statement that may be reached from elsewhere or is not understood: a label, a `case`, a line of the preprocessor, a
-  local function, PHP's `endif;`. In Go, Kotlin, Swift and Scala only `if false {` is read, and in Ruby, the shells and
-  Objective-C nothing: there such code stays a use.
+- Some code that cannot run stays listed as a mention, with the reason `cannot_run` (row 1165): the body of `if False:`,
+  `if (false) {` and `while (false) {`, and in Python, C#, Rust and PHP also what stands behind `return`, `raise`, `throw`, `break` or
+  `continue` in the same block, up to the first statement that may be reached from elsewhere or is not understood.
+  In JavaScript, TypeScript, Java, C, C++, Go, Kotlin, Swift and Scala code behind a jump stays a use, and in Ruby, the shells and
+  Objective-C all of it does. So does everything in a file that is a template, has markup of JSX, or has a quote or a bracket
+  without its other. Not claimed: that all dead code is found.
 - In Python a name that is given another function before the call is a mention, `bound_again` (row 1165). A parameter with the name
   of an imported function is `not_established`; a name given anew behind the function that calls it, from an
   attribute, a parameter or a call, or in a file with `from x import *`, settles nothing and stays a use.
@@ -117,8 +123,11 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - A call of the NIST API (`crypto_kem_keypair(pk, sk)`, `crypto_sign_open`, `OQS_KEM_keypair`, as PQClean, pqm4 and SUPERCOP
   have it) was a mention where only a comment of the file names its family. The call runs, so it is now `not_established`,
   and `family_named_by` says what named the family. The same call commented out, over several lines too, has no row.
-  In the CBOM it stands under `qrp:named_not_used` with its operation, and the readiness stays `unknown`, as before: the
-  family itself is not proven.
+  In the CBOM it stands under `qrp:named_not_used` with its operation, and in `named_but_not_used_lines` with a rule of its own,
+  `call_of_unproven_family`. The readiness stays `unknown`, as before, since the family itself is not proven;
+  `readiness_open` says that the call runs, and what the tree could read with it.
+- A row of a C table about groups or versions, `{NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},`, offers nothing: in `tls_groups`
+  and `protocols` it is `not_established`. A list that is handed to `SSL_CTX_set1_groups` and the like stays a use.
 - A certificate in a raw or verbatim string (`R"(...)"`, `@"..."`, `r#"..."#`) is a use where the string is handed to what loads it.
 - The scripts of a web page that stands in a string or heredoc of PHP, C, C++ or C# are read as code, and the rest of the page is not.
 - The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
