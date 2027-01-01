@@ -667,7 +667,8 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
             blank(o, a + 1, z - 1, |b, i| b"\"'`/*\\#()[]{};".contains(&b[i]));
         } else if whole {
             blank(o, a + 1, z - 1, quote);
-            if q != b'<' && b[a..].starts_with(&[q; 3]) && z - a > 5 && !lang_of(ext).is_some_and(|l| verbatim(b, a, l)) {
+            let triple = b[a..].starts_with(&[q; 3]) && text[a..z].trim_end_matches('#').as_bytes().ends_with(&[q; 3]);
+            if q != b'<' && triple && z - a > 5 && !lang_of(ext).is_some_and(|l| verbatim(b, a, l)) {
                 if ext == ".cs" {
                     o[a..a + 3].copy_from_slice(b" @\"");
                     o[z - 3..z].copy_from_slice(b"  \"");
@@ -737,7 +738,7 @@ fn tokens_of(text: &str, ext: &str, pattern: &impl Fn(&str, usize, usize) -> Vec
                     if b[..start - hashes].ends_with(b"r") {
                         start -= hashes + 1; // `#"` of a macro is no raw string
                     }
-                } else {
+                } else if ext == ".swift" && b[start] == b'"' {
                     end = start + text[start..end].rfind('"').unwrap() + 1;
                 }
             }
@@ -819,6 +820,7 @@ mod tests {
                 wrong.push(format!("{n} {ext} {text:?}\n  rust   {got}\n  python {}", case[2]));
             }
         }
+        assert!(!qrpcore::pyre::take_literals_gave_up(), "the reader failed on one of them");
         assert!(wrong.is_empty(), "{} of {}\n{}", wrong.len(), all.as_array().unwrap().len(), wrong[..wrong.len().min(5)].join("\n"));
     }
 

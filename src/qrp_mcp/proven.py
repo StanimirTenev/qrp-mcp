@@ -863,7 +863,7 @@ def shown(p: _Places | None, path: str, ext: str, lines: list[str], line: int, r
         if _key_file(ext, lines):
             return "key file"
         spots = _spots(p, *p.f.span(line), row, family, "") if p is not None else []
-        return next((said[0] for a, b in spots if (said := _taken(p, a, b)) and p.f.line_of(said[1]) == line), "") if p is not None else ""
+        return next((said[0] for a, b in spots if (said := _taken(p, a, b)) and p.f.line_of(said[1]) == p.f.line_of(a)), "") if p is not None else ""
     if reason == "command":
         return _dotnet(ext, lines[line], family) or _of_command(p, path, ext, lines, line, family)
     if reason == "setting" and (p is None or ext == ".json"):

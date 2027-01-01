@@ -7,7 +7,7 @@ import random
 
 import pytest
 from _cases_w28 import scan, write
-from _cases_w32 import CURVES, FAILED, FAILS, FIXTURE, JUMPS, TABLES, UNPROVEN, answers, document, failing, read, scanned
+from _cases_w32 import CURVES, FAILED, FAILS, FIXTURE, JUMPS, LOADED, TABLES, UNPROVEN, answers, document, failing, read, scanned
 
 from qrp_mcp import literals, scan as _scan, unrun  # noqa: F401 -- scan first: its modules import each other
 
@@ -62,6 +62,12 @@ def test_a_call_of_an_unproven_family_is_said(name, trees):
     assert {(r["line"], r["rule"]) for r in said["lines"]} == {(1, "comment")} | {(n, "call_of_unproven_family") for n, line in enumerate(text, 1) if "crypto_" in line}
 
 
+@pytest.mark.parametrize("name", LOADED)
+def test_a_certificate_in_the_call_that_loads_it_is_a_use(name, trees):
+    rows = trees[f"loaded/{name}"]["said"]["evidence"]["source_code"]
+    assert [(r["line"], r["algorithm"], r["use"], r["use_reason"]) for r in rows] == [(LOADED[name][2], "RSA", "use", "key_material")]
+
+
 def test_a_reader_that_fails_costs_the_file_its_literals_only(tmp_path, monkeypatch):
     monkeypatch.setattr(literals, "_read", failing(literals._read))
     result = scan(write(tmp_path, FAILED))
@@ -76,7 +82,7 @@ def test_a_reader_that_fails_costs_the_file_its_literals_only(tmp_path, monkeypa
     assert fine["coverage_fingerprint"] != result["coverage_fingerprint"]
 
 
-PARTS = ["#", '"', "'", "`", "r#\"", "#\"", "\"#", "\\", "/", "/*", "*/", "//", "\n", "{", "}", "(", ")", "${", "{$", "@\"", "$@\"", "\"\"\"", "<<<A\n", "\nA;", "<?php ", "?>", "!", "a", " ",
+PARTS = ["#", "'''", "#'''a\n", '"', "'", "`", "r#\"", "#\"", "\"#", "\\", "/", "/*", "*/", "//", "\n", "{", "}", "(", ")", "${", "{$", "@\"", "$@\"", "\"\"\"", "<<<A\n", "\nA;", "<?php ", "?>", "!", "a", " ",
          "return ", "if (false) {", ";", "md5(x)", "é", "\r\n", "=>", ":", "</p>", "<script>"]
 
 

@@ -14,7 +14,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 from _cases_w28 import scan, write  # noqa: E402
-from _cases_w31 import _C_OPEN, _CS_OPEN, _JS_OPEN, _PHP_OPEN, _PY_OPEN, _RS_OPEN, answers, read  # noqa: E402
+from _cases_w31 import _C_OPEN, _PEM, _CS_OPEN, _JS_OPEN, _PHP_OPEN, _PY_OPEN, _RS_OPEN, answers, read  # noqa: E402
 
 FIXTURE = HERE.parent / "crates" / "qrpscan" / "tests" / "fixtures" / "w32.json"
 Texts = dict[str, tuple[str, str]]
@@ -205,6 +205,7 @@ LITERALS: Texts = {
         "regex_of_braces": "  a = b.replace(/\\{f(x)\\/*/, '');\n  createHash('md5'); // RUNS\n  /* a */\n",
     }),
     **_in("b.groovy", _GROOVY, "}\n", {
+        "hash_quote": "  m(#'''a\n/*''')\n  byte[] h = MessageDigest.getInstance('MD5').digest(d) // RUNS\n",
         "closure": "  a.sum { it } / g(MessageDigest.getInstance('MD5')) / 2 // RUNS\n",
         "slashy": "  def s = /{'\"/; MessageDigest.getInstance('MD5') // RUNS\n",
     }),
@@ -213,6 +214,8 @@ LITERALS: Texts = {
     "rs_hash_quote_lines": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { let r = Md5::digest(x); // RUNS\n  m!(##"a\n  b"); Md5::digest(x); } // RUNS\n'),
     "rs_hash_quote_first": ("a.rs", '#"a\\"b"\nuse md5::{Md5, Digest};\nfn f() { Md5::digest(x); } // RUNS\n'),
     "rs_raw": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { let s = br##"a"#/*"##; let t = cr#"\"/*"#; Md5::digest(x); } // RUNS\n'),
+    "rs_raw_quotes": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { let s = r#""""\u0436"#; Md5::digest(x); } // RUNS\nfn g() { let s = r##"""/*"""##; Md5::digest(x); } // RUNS\n'),
+    "swift_hash_name": ("a.swift", 'import CryptoKit\nfunc f(d: Data) {\n  #`x`\n  let h = Insecure.MD5.hash(data: d) // RUNS\n}\n'),
     **_in("b.cs", _CS_OPEN, "  return d;\n  }\n}\n", {
         "verbatim_quote": '    Start(@"""C:\\x"" /y");\n    MD5.HashData(d); // RUNS\n    Start(@"""C:\\z"" /y");\n',
         "verbatim_two": '    Start(@"""""C:\\x"" /y");\n    MD5.HashData(d); // RUNS\n    Start(@"""""C:\\z"" /y");\n',
@@ -280,6 +283,19 @@ UNPROVEN: dict[str, tuple[dict[str, str], str, tuple[str, int, list[str]] | None
     "comment_alone": ({"a.c": "/* Kyber */\nvoid f(void) {\n  g(pk, sk);\n}\n"}, "unknown", None),
 }
 
+# A certificate written into the call that loads it, its BEGIN on a line of its own: {name: (file, text, line of the BEGIN)}.
+LOADED: dict[str, tuple[str, str, int]] = {n: (path, f"{head}\n{_PEM}\n{tail}", head.count("\n") + 2) for n, path, head, tail in (
+    ("cs_verbatim", "a.cs", 'class C { void F() {\n  var c = X509Certificate2.CreateFromPem(@"', '");\n} }\n'),
+    ("cs_verbatim_arrow", "a.cs", 'class C {\n  static X509Certificate2 F() => X509Certificate2.CreateFromPem(@"', '");\n}\n'),
+    ("cs_raw", "a.cs", 'class C { void F() {\n  var c = X509Certificate2.CreateFromPem("""', '""");\n} }\n'),
+    ("rs", "a.rs", 'fn f() {\n  let c = X509::from_pem(b"', '");\n}\n'),
+    ("rs_raw", "a.rs", 'fn f() {\n  let c = X509::from_pem(r#"', '"#);\n}\n'),
+    ("cc_raw", "a.cc", 'void f() {\n  auto c = CertFromPEM(R"(', ')");\n}\n'),
+    ("go", "a.go", "package a\nfunc f() {\n  c, _ := pem.Decode([]byte(`", "`))\n}\n"),
+    ("php", "a.php", '<?php\n$c = openssl_x509_read("', '");\n'),
+    ("py", "a.py", 'from cryptography import x509\nc = x509.load_pem_x509_certificate(b"""', '""")\n'),
+)}
+
 # Finding 5: no input is known to do it, so this text is made to: the reader fails on a file that holds it.
 FAILS = "THE READER FAILS HERE"
 FAILED = {"a.go": 'package a\n\nimport "crypto/md5"\n\n// ' + FAILS + "\nfunc f(d []byte) {\n\tmd5.Sum(d)\n}\n",
@@ -296,7 +312,7 @@ def failing(was: Callable[..., Any]) -> Callable[..., Any]:
 
 def trees() -> dict[str, dict[str, str]]:
     return {**{f"curve/{n}": {c[0]: c[1]} for n, c in CURVES.items()}, **{f"table/{n}": {c[0]: c[1]} for n, c in TABLES.items()},
-            **{f"unproven/{n}": c[0] for n, c in UNPROVEN.items()}}
+            **{f"unproven/{n}": c[0] for n, c in UNPROVEN.items()}, **{f"loaded/{n}": {c[0]: c[1]} for n, c in LOADED.items()}}
 
 
 def document(result: dict[str, Any]) -> dict[str, Any]:

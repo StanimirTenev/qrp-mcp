@@ -1056,7 +1056,7 @@ fn shown(p: Option<&Places>, (path, ext): (&str, &str), lines: &[String], line: 
         ("key_material", _) if key_file(ext, lines) => "key file".into(),
         ("key_material", Some(p)) => {
             let (start, end) = p.f.span(line);
-            spots(p, start, end, row, "").iter().filter_map(|s| taken(p, s.0, 0, "")).find(|said| p.f.line_of(said.1 as usize) == line).map_or(String::new(), |said| said.0)
+            spots(p, start, end, row, "").iter().filter_map(|s| taken(p, s.0, 0, "").filter(|said| p.f.line_of(said.1 as usize) == p.f.line_of(s.0 as usize))).next().map_or(String::new(), |said| said.0)
         }
         ("command", _) if matches!(ext, ".ps1" | ".psm1") && calls_dotnet(&lines[line], family) == Some("command") => "a call of .NET".into(),
         ("command", _) => of_command(p, path, lines, line, family),

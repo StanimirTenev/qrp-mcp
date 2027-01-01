@@ -523,7 +523,7 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
             if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, end - start - 1):
                 continue                                                # a reader of strings reads it
             part = _QUOTE.sub(" ", part[1:-1])
-            if quote != "<" and text.startswith(quote * 3, start) and end - start > 5 and not _verbatim(text, start, _LANG[ext]):
+            if quote != "<" and text.startswith(quote * 3, start) and end - start > 5 and text[start:end].rstrip("#").endswith(quote * 3) and not _verbatim(text, start, _LANG[ext]):
                 part = ' @"' + part[2:-2] + '  "' if ext == ".cs" else quote * 3 + part[2:-2] + quote * 3
             else:
                 part = '"' + part + '"'
@@ -560,7 +560,7 @@ def _tokens(text: str, ext: str, pattern: re.Pattern[str]) -> Iterator[tuple[int
                     while i and text[i - 1] == "#":
                         i -= 1
                     start = i - 1 if i and text[i - 1] == "r" else start            # `#"` of a macro is no raw string
-                else:
+                elif ext == ".swift" and text[start] == '"':
                     end = text.rindex('"', start, end) + 1
             for m in pattern.finditer(text, at, start):
                 yield m.span()
