@@ -28,6 +28,8 @@ POSTGRESQL = {
     "pg_command": ("run.sh", "exec postgres -c ssl=on -c ssl_groups='X25519:prime256v1'\n", {"X25519": 1, "prime256v1": 1}, {1: {"use"}}),
     "pg_old_name": (PG, "ssl_ecdh_curve = 'prime256v1'\n", {"prime256v1": 1}, {1: {"use"}}),
     "pg_old_name_comment": (PG, "ssl_ecdh_curve = 'X25519'   # not prime256v1\n", {"X25519": 1}, {}),
+    "ruby_value": ("a.rb", 'conf = "ssl_ecdh_curve #{first}:prime256v1;"\n', {"prime256v1": 1}, {}),
+    "ruby_value_quoted": (PG, "ssl_groups = '#{first}:prime256v1'\n", {"prime256v1": 1}, {}),
     "nginx_comment": ("nginx.conf", "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519 # prime256v1\n    ;\n}\n", {"X25519": 3}, {}),
     "another_name": ("app.ini", "my_ssl_groups = admin,x25519\nssl_groups_enabled = p256\nssl_groups = admin,users\n", {}, {}),
 }

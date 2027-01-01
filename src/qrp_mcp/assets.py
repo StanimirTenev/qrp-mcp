@@ -2495,6 +2495,7 @@ def _group_constants(line: str) -> list[dict[str, Any]]:
 
 
 # PostgreSQL's setting by its two names, the first also nginx's: `#` begins a comment there, as the files of both document it.
+# `#{` is Ruby's interpolation.
 _HASH_COMMENT = ("ssl_ecdh_curve", "ssl_groups")
 
 
@@ -2505,7 +2506,7 @@ def _before_its_comment(line: str, setting: re.Match) -> str:
     if setting.group(0) == "tlsecdhcurves":
         value = _NTS_VALUE.match(line, at)
         return line[:value.end()] if value else line[:at]
-    if setting.group(0).lower() in _HASH_COMMENT and (comment := re.compile(r"[ \t'\"]#").search(line, at)):
+    if setting.group(0).lower() in _HASH_COMMENT and (comment := re.compile(r"[ \t'\"]#(?!\{)").search(line, at)):
         return line[:comment.start() + 1]
     end = line.find(";", at)
     return line[:end] if end >= 0 and line[end + 1:].lstrip(" \t").startswith("#") else line

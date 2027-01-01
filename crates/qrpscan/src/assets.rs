@@ -458,7 +458,7 @@ fn before_its_comment<'a>(line: &'a str, at: usize, setting: &str) -> &'a str {
     }
     if ["ssl_ecdh_curve", "ssl_groups"].contains(&setting.to_lowercase().as_str()) {
         let b = line.as_bytes();
-        if let Some(i) = (at..b.len().saturating_sub(1)).find(|&i| matches!(b[i], b' ' | b'\t' | b'\'' | b'"') && b[i + 1] == b'#') {
+        if let Some(i) = (at..b.len().saturating_sub(1)).find(|&i| matches!(b[i], b' ' | b'\t' | b'\'' | b'"') && b[i + 1] == b'#' && b.get(i + 2) != Some(&b'{')) {
             return &line[..i + 1];
         }
     }
