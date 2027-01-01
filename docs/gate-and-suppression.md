@@ -31,7 +31,9 @@ one place. The CHANGELOG entry named beside each item is the full text.
   federal dates of `nist-ir-8547` are. Organisational dates (a plan, an inventory) are in the
   block's `milestones`. Where the document's date is for the classical scheme used alone, the
   classical half of a hybrid on the same line is `composite_allowed` with no date; where the
-  document does not say, `composite_not_addressed`, with no date either. Where a line shows no
+  document does not say, `composite_not_addressed`, with no date either. Only the curve in the
+  hybrid's own name is its half (from 0.64.0); where the same group is offered alone beside it, the
+  clause repeats its dates in `also_offered_alone`. Where a line shows no
   role and the document dates the roles differently (`de-bsi`), both dates are given and the
   earlier is the deadline, with a `note`. "By 2030" is read as the end of 2030. None of these is
   law for everyone who picks it: each block says whom the document addresses (`addresses`).

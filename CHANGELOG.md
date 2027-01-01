@@ -79,6 +79,12 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 
 ### Corrected
 
+- With `--mandate`, only the curve in a hybrid's own name is its classical half (row 1180). In
+  `X25519MLKEM768:X25519:prime256v1:secp384r1` the ECDH findings of P-256 and P-384 were `composite_allowed`, without a date.
+  The same held for SSH (`mlkem768x25519-sha256` beside `ecdh-sha2-nistp256`) and for a strongSwan proposal beside a hybrid one.
+  Where the half is offered alone too, its clause has the dates of that group in `also_offered_alone`. And every row of
+  `tls_groups` and `ssh_kex` has a clause: `prime256v1` and `secp384r1` in OpenVPN, Postfix, HAProxy and Traefik had none.
+  *To do:* the gate may fail today on a P-256 that was not dated before. It was offered before, too.
 - OpenSSL's names `dh_1024_160`, `dh_2048_224` and `dh_2048_256` (IKE groups 22, 23, 24) are read where a group is set by
   name, in C and on the command line (row 1171). Handed over in a parameter list (`OSSL_PARAM_construct_utf8_string`) the
   name is only a mention, as `ffdhe2048` is; the mandate counts both.

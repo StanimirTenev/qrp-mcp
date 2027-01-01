@@ -25,7 +25,9 @@ The classical half of a hybrid group (`X25519MLKEM768`) on the line that names t
 not dated as a bare X25519: IR 8547 section 3.2.1 allows the composite even when one input
 comes from a disallowed algorithm (rows 170, 177). Its clause says so (`composite_allowed`)
 and it is not HNDL-exposed. A classical group offered on its own in the same list
-(`X25519MLKEM768:X25519`) is its own `tls_groups` row and keeps its dates.
+(`X25519MLKEM768:X25519`) is its own `tls_groups` row and keeps its dates, and the clause of the
+half repeats them in `also_offered_alone`. Another curve beside the hybrid is the half of none
+(row 1180) and is dated like any other.
 
 The gate: `lead_months` given, the run fails when any occurrence's deadline falls within that
 many months of the date; a deadline already passed fails without it. For NIST IR 8547 the date
@@ -63,6 +65,7 @@ STALE_AFTER_DAYS = 180
 
 # Evidence categories that are key establishment by what they are.
 _KEY_ESTABLISHMENT = {"tls_groups", "ssh_kex", "static_rsa_kex", "ike_proposals"}
+_OFFERED_ALONE = ("tls_groups", "ssh_kex", "ike_proposals")     # every row a classical group or key exchange of its own
 _NOT_USE = {"comment", "ban", "named_but_not_used", "identifier"}
 _NETWORKING = re.compile(r"ipsec|swanctl|strongswan|libreswan|openswan|racoon|openvpn|"
                          r"wireguard|vpn", re.IGNORECASE)
@@ -258,21 +261,60 @@ def _composite(halves: set[str]) -> dict[str, Any]:
             "status": "composite_allowed"}
 
 
-def _hybrid_halves(result: dict[str, Any]) -> dict[tuple[str, int], set[str]]:
-    """(path, line) -> the families a hybrid named on that line is made of, with ECDH for an
-    elliptic-curve half: the generic family a group setting's line is also read as."""
-    out: dict[tuple[str, int], set[str]] = {}
-    for h in result.get("hybrid_names") or []:
-        listed = {str(name) for name, _ in h.get("halves") or []}
-        halves = set(listed)
-        if halves & _EC_AGREEMENT:
-            halves.add("ECDH")
-        # Row 692: a strongSwan `ecpNNN` half is ECDH in the hybrid, and the line's own row is
-        # the generic EC its keyword is read as. Only where the hybrid itself lists an ECDH
-        # half: an X25519 hybrid does not make another curve on its line its half.
-        if "ECDH" in listed:
-            halves.add("EC")
-        out.setdefault((h.get("path"), h.get("line")), set()).update(halves)
+def _lines(items: list[dict[str, Any]]) -> dict[tuple[Any, Any], list[dict[str, Any]]]:
+    out: dict[tuple[Any, Any], list[dict[str, Any]]] = {}
+    for item in items:
+        out.setdefault((item.get("path"), item.get("line")), []).append(item)
+    return out
+
+
+def _parameters(item: dict[str, Any], family: str) -> set[str]:
+    """The curves or the size the row shows, as a hybrid's half writes them; empty where it shows none."""
+    if family in ("EC", "ECDH", "ECDSA"):
+        return set(nist_status.curves({**item, "excerpt": ""}, family))
+    size = item.get("key_size")
+    return {str(size)} if family in ("DH", "RSA") and isinstance(size, int) else set()
+
+
+def _half_of(item: dict[str, Any], family: str, hybrids: list[dict[str, Any]],
+             alone: list[dict[str, Any]]) -> set[str]:
+    """Row 1180: what the row's algorithm is combined with in the hybrids named on its line; empty where it is
+    the half of none. Another curve (or DH group) beside the hybrid is no half of it, whatever its family.
+
+    A setting's line is also read as the generic ECDH, and an elliptic half as EC (row 692: only where the
+    hybrid itself lists ECDH; an X25519 hybrid does not make another curve on its line its half)."""
+    shown = _parameters(item, family)
+    partners: set[str] = set()
+    for hybrid in hybrids:
+        halves = [(str(name), param) for name, param in hybrid.get("halves") or []]
+        for name, param in halves:
+            generic = family == "ECDH" and name in ("X25519", "X448") and not shown
+            if not (generic or family == name or family == "EC" and name == "ECDH"):
+                continue
+            if shown and param and param not in shown:
+                continue
+            if not shown and family in ("EC", "ECDH"):          # the row does not say which curve: any other on the line is one it may be
+                text = re.sub(re.escape(str(hybrid.get("name"))), " ", str(item.get("excerpt") or ""), flags=re.IGNORECASE)
+                others = set(nist_status.curves({"excerpt": text}, family)).union(
+                    *(nist_status.curves(a, "ECDH") for a in alone if a.get("family") == "ECDH"))
+                if others - {param}:
+                    continue
+            partners.update(n for n, _ in halves if n != name)
+    return partners
+
+
+def _offered_alone(item: dict[str, Any], family: str, alone: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
+    """Row 1180: the same group offered on its own beside the hybrid, with the dates its own row has."""
+    shown, out = _parameters(item, family), []
+    for row in alone:
+        theirs = str(row.get("family"))
+        if theirs != family and not (theirs == "ECDH" and family == "EC"):
+            continue
+        its = {str(nist_status.dh_group(row)[1])} if theirs == "DH" else set(nist_status.curves(row, theirs))
+        own = (row.get("mandates") or {}).get(name)
+        if own and not (shown and shown.isdisjoint(its)):
+            out.append({"group": row.get("group"), **{k: own[k] for k in (
+                "status", "deprecated_after", "disallowed_after", "deadline", "at_the_latest") if k in own}})
     return out
 
 
@@ -596,7 +638,9 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             blocks[name]["verify_or_decrypt_only"] = 0
             blocks[name]["superseded"] = m["superseded"]
             blocks[name]["dates_not_established"] = []
-    hybrid_lines = _hybrid_halves(result)
+    hybrid_lines = _lines(result.get("hybrid_names") or [])
+    alone_lines = _lines([i for c in _OFFERED_ALONE for i in result["evidence"].get(c) or []])
+    composites: list[tuple[dict[str, Any], str]] = []
     hashes = unnamed.hash_only(result)                  # W25: in no scope and out of none
     not_named = [f"{p['path']}:{p['line']}" for p in hashes if not p["test"]]
     for block in blocks.values():
@@ -618,9 +662,10 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             signing = (category == "ci_pipeline"
                        and item.get("operation") != "public_key_encryption")
             # Row 522: every IKE proposal row is a classical key exchange by construction (ECDH,
-            # DH, X25519, X448), whether or not another row made its family a finding.
+            # DH, X25519, X448), whether or not another row made its family a finding. So is a group of a
+            # TLS or SSH list (row 1180): `secp384r1` alone is a tls_groups row of ECDH beside a finding of EC.
             in_vulnerable = family is not None and (
-                family in vulnerable or raw.get(family) in vulnerable or category == "ike_proposals"
+                family in vulnerable or raw.get(family) in vulnerable or category in _OFFERED_ALONE
                 or any(r.startswith(f"{family}-") and v in vulnerable for r, v in raw.items()))
             if not (in_vulnerable or signing):
                 for name, block in blocks.items():
@@ -641,13 +686,14 @@ def apply(result: dict[str, Any], names: list[str], day: date,
             role = "signature" if signing else _role(category, item, family or "", kinds)
             # The classical half of a hybrid named on this very line (source rows only: a
             # group offered alone is a tls_groups row and is dated as itself).
-            halves = hybrid_lines.get((item.get("path"), item.get("line")), set())
-            composite = category == "source_code" and family in halves
+            at = (item.get("path"), item.get("line"))
+            others = (_half_of(item, family or "", hybrid_lines[at], alone_lines.get(at, []))
+                      if category == "source_code" and at in hybrid_lines else set())
+            composite = bool(others)
             said: dict[str, Any] = {}
             for name in names:
                 dated = name in profiles.DATED_MANDATES
                 if composite and (name == "nist-ir-8547" or dated):
-                    others = halves - {family, "ECDH"} or halves
                     clause = _composite_dated(name, others) if dated else _composite(others)
                     said[name] = clause
                     blocks[name]["in_scope"] += 1
@@ -683,10 +729,17 @@ def apply(result: dict[str, Any], names: list[str], day: date,
                     block["dates_not_established"].append(f"{item['path']}:{item.get('line')}")
             if said:
                 item["mandates"] = said
+                if composite and at in alone_lines:
+                    composites.append((item, family or ""))
                 # RSA and EC whose line shows no role may be either: said, not guessed.
                 item["hndl_exposed"] = (False if composite else
                                         True if role == "key_establishment" else
                                         "not determined" if role == "undetermined" else False)
+    for item, family in composites:
+        for name, clause in item["mandates"].items():
+            own = _offered_alone(item, family, alone_lines[item["path"], item["line"]], name)
+            if own and clause["status"] in ("composite_allowed", "composite_not_addressed"):
+                clause["also_offered_alone"] = own
     # Row 204: a pass over files the scan did not read is a pass over the files it read. Said
     # in the gate's word; the exit code is the same as for a pass.
     unread = _unread(result)
