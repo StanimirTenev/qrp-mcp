@@ -103,6 +103,10 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - A call of the NIST API (`crypto_kem_keypair(pk, sk)`, `crypto_sign_open`, `OQS_KEM_keypair`, as PQClean, pqm4 and SUPERCOP
   have it) was a mention where only a comment of the file names its family. The call runs, so it is now `not_established`,
   and `family_named_by` says what named the family. The same call commented out, over several lines too, has no row.
+  In the CBOM it stands under `qrp:named_not_used` with its operation, and the readiness stays `unknown`, as before: the
+  family itself is not proven.
+- A certificate in a raw or verbatim string (`R"(...)"`, `@"..."`, `r#"..."#`) is a use where the string is handed to what loads it.
+- The scripts of a web page that stands in a string or heredoc of PHP, C, C++ or C# are read as code, and the rest of the page is not.
 - The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
 - A key that spells out the parameters of its curve gets the curve's name, the same with every supported version of
   `cryptography` (row 1160).

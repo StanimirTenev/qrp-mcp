@@ -77,8 +77,6 @@ struct Walk<'a> {
     lost: std::cell::Cell<(usize, usize)>,
     /// The end of a run of quotes that opens no literal.
     quotes: usize,
-    /// The end of the last heredoc that is a page.
-    page: usize,
 }
 
 fn find(b: &[u8], what: &[u8], at: usize) -> Option<usize> {
@@ -112,6 +110,23 @@ impl Walk<'_> {
 
     fn line_end(&self, at: usize) -> usize {
         memchr::memchr(b'\n', &self.b[at..]).map_or(self.b.len(), |x| at + x)
+    }
+
+    /// Over a literal of several lines whose text ends at `stop`. The text of a page is a literal; its scripts run in the browser
+    /// and are code.
+    fn page(&mut self, mut at: usize, end: usize, stop: usize) -> usize {
+        let (text, heredoc) = (&self.b[..stop], self.b[at] == b'<');
+        let mut script = find(text, b"<script", at);
+        while let Some(code) = script.and_then(|x| find(text, b">", x)) {
+            let shut = find(text, b"</script", code);
+            if shut.is_none() && !heredoc {
+                break;
+            }
+            self.put(at, code + 1, b's', true);
+            let Some(shut) = shut else { return stop }; // the next heredoc may go on with the script
+            (at, script) = (shut, find(text, b"<script", shut));
+        }
+        self.put(at, end, b's', true)
     }
 
     fn comment(&mut self, at: usize) -> usize {
@@ -309,6 +324,9 @@ impl Walk<'_> {
         let (b, lang, c) = (self.b, self.lang, self.b[at]);
         if c == b'"' || matches!(lang, Dart | Groovy | Py) {
             if let Some(end) = self.raw(at) {
+                if matches!(lang, Php | C | Cs) && b[at..end].contains(&b'\n') {
+                    return self.page(at, end, end - 1);
+                }
                 return self.put(at, end, b's', true);
             }
         }
@@ -326,6 +344,9 @@ impl Walk<'_> {
             end = self.over(at, c, false, b"", 0);
         }
         if let Some(end) = end {
+            if lang == Php && b[at..end].contains(&b'\n') {
+                return self.page(at, end, end - 1);
+            }
             return self.put(at, end, b's', b[at..end].contains(&b'\n') || b[at + 1..end - 1].contains(&b'"'));
         }
         let end = self.line_end(at);
@@ -393,7 +414,7 @@ impl Walk<'_> {
     fn heredoc(&mut self, at: usize) -> usize {
         let b = self.b;
         let mut i = at + 3;
-        if at < self.page || !self.has(at, b"<<<") {
+        if !self.has(at, b"<<<") {
             return at + 1;
         }
         while matches!(self.at(i), b' ' | b'\t') {
@@ -412,7 +433,6 @@ impl Walk<'_> {
         i += quote.is_some() as usize;
         i += (self.at(i) == b'\r') as usize;
         let label = [b"<<<", name].concat();
-        let opened = i + 1;
         if self.at(i) != b'\n' || self.unclosed.contains_key(&label) {
             return at + 1;
         }
@@ -422,11 +442,7 @@ impl Walk<'_> {
                 j += 1;
             }
             if self.has(j, name) && !word(self.at(j + name.len())) {
-                if find(&b[at..j], b"<script", 0).is_some() {
-                    self.page = j;
-                    return opened; // a page: its code runs in the browser
-                }
-                return self.put(at, j + name.len(), b's', true);
+                return self.page(at, j + name.len(), j);
             }
             match memchr::memchr(b'\n', b.get(j..).unwrap_or(b"")) {
                 Some(x) => i = j + x,
@@ -475,7 +491,7 @@ fn stops(lang: Lang, c: u8) -> bool {
 
 fn read(text: &str, lang: Lang, templates_to: usize) -> (Vec<Span>, Option<usize>) {
     let b = text.as_bytes();
-    let mut w = Walk { b, lang, out: vec![], unclosed: HashMap::new(), nests: matches!(lang, Rs | Swift | Kt | Scala | Dart), failed: (usize::MAX, 0), lost: Default::default(), quotes: 0, page: 0 };
+    let mut w = Walk { b, lang, out: vec![], unclosed: HashMap::new(), nests: matches!(lang, Rs | Swift | Kt | Scala | Dart), failed: (usize::MAX, 0), lost: Default::default(), quotes: 0 };
     let (mut rounds, mut head, mut braces, mut opened): (Vec<bool>, bool, Vec<usize>, Vec<usize>) = (vec![], false, vec![], vec![]);
     let (mut html, mut i) = (lang == Php, 0);
     while i < b.len() {
@@ -592,7 +608,7 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
             continue;
         }
         let q = b[a];
-        if s.kind != b'r' && whole && (matches!(q, b'`' | b'}') || q != b'<' && !(1..z - a - 1).any(|i| quote(&b[a..z], i))) {
+        if s.kind != b'r' && whole && (matches!(q, b'`' | b'}') || q != b'<' && b[z - 1] != b'>' && !(1..z - a - 1).any(|i| quote(&b[a..z], i))) {
             continue;
         }
         let o = out.get_or_insert_with(|| b.to_vec());
@@ -628,6 +644,8 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
             blank(o, a + 1, z - 1, hazard);
             if matches!(q, b'"' | b'\'') {
                 o[z - 1] = q; // `r#"a"#` is "a  " here
+            } else if q == b'<' {
+                o[z - 1] = b' ';
             }
         }
     }
@@ -695,7 +713,7 @@ pub(crate) fn views(text: &str, ext: &str) -> (String, String) {
     let mut code = text.as_bytes().to_vec();
     for s in spans(text, ext) {
         let first = if s.kind == b'c' { s.start } else { s.start + 1 };
-        let last = if matches!(s.kind, b'c' | b'u') { s.end } else { s.end - 1 };
+        let last = if matches!(s.kind, b'c' | b'u') || text.as_bytes()[s.start] == b'<' { s.end } else { s.end - 1 };
         blank(&mut code, first, last, |b, i| b[i] != b'\n');
     }
     (String::from_utf8(code).unwrap(), without_comments(text, ext))

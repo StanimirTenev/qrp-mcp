@@ -35,6 +35,7 @@ _HEADS = frozenset(("if", "while", "for", "with"))
 _HEREDOC = re.compile(r"<<<[ \t]*([\"']?)([A-Za-z_][A-Za-z0-9_]*)\1\r?\n")
 _NAME_ENDS = re.compile(r"[`\n]")
 _DEEPEST = 200                  # templates inside templates
+_PAGES = ("php", "c", "cs")     # whose literals with a page in them were read as code before there was this reader
 _FAILS = 50                     # on one line: so many `/` that open no expression end the looking for one there, and so many `${` for code
 _CODE = 1000                    # characters of code inside a string
 _HAZARDS = re.compile(r"[\"'`\\#]|/(?=[/*])|\*(?=/)")
@@ -63,7 +64,6 @@ class _Walk:
         self.unclosed: dict[str, int] = {}                              # a closer -> from where on there is none
         self.nests = lang in _NESTS
         self.failed = (-1, 0)                                           # the end of a line, and how many expressions ran into it
-        self.page = 0                                                   # the end of the last heredoc that is a page
         self.quotes = 0                                                 # the end of a run of quotes that opens no literal
         self.lost = (-1, 0)                                             # the same for code inside a string that does not close
 
@@ -78,6 +78,21 @@ class _Walk:
     def put(self, start: int, end: int, kind: str, special: bool) -> int:
         self.out.append(Span(start, end, kind, special))
         return end
+
+    def page(self, at: int, end: int, stop: int) -> int:
+        """Over a literal of several lines whose text ends at `stop`. The text of a page is a literal; its scripts run in the
+        browser and are code."""
+        text, whole = self.text, at
+        start = text.find("<script", at, stop)
+        while start >= 0 and (code := text.find(">", start, stop)) >= 0:
+            shut = text.find("</script", code, stop)
+            if shut < 0 and text[whole] != "<":
+                break
+            self.put(at, code + 1, "s", True)
+            if shut < 0:                                                # a heredoc: the next one may go on with the script
+                return stop
+            at, start = shut, text.find("<script", shut, stop)
+        return self.put(at, end, "s", True)
 
     def comment(self, at: int) -> int:
         """Over the comment that opens at `at`."""
@@ -210,6 +225,8 @@ class _Walk:
         """Over the string or the character at `at`, or past a quote that opens none."""
         text, lang, c = self.text, self.lang, self.text[at]
         end = self.raw(at) if c == '"' or lang in ("dart", "groovy", "py") else -1
+        if end >= 0 and lang in _PAGES and "\n" in text[at:end]:
+            return self.page(at, end, end - 1)
         if end >= 0:
             return self.put(at, end, "s", True)
         if c == "'" and lang in _CHARACTER:
@@ -222,6 +239,8 @@ class _Walk:
         if end < 0 and over:
             self.unclosed['"' + c] = at
             end = self.over(at, c, False, "")
+        if end >= 0 and lang == "php" and "\n" in text[at:end]:
+            return self.page(at, end, end - 1)
         if end >= 0:
             return self.put(at, end, "s", "\n" in text[at:end] or '"' in text[at + 1:end - 1])
         end = text.find("\n", at)
@@ -275,7 +294,7 @@ class _Walk:
 
 def _heredoc(w: _Walk, at: int) -> int:
     m = _HEREDOC.match(w.text, at)
-    if not m or at < w.page or "<<<" + m[2] in w.unclosed:
+    if not m or "<<<" + m[2] in w.unclosed:
         return at + 1
     i = m.end() - 1                                                     # at the end of a line
     while i >= 0:
@@ -283,10 +302,7 @@ def _heredoc(w: _Walk, at: int) -> int:
         while w.text[j:j + 1] in (" ", "\t") and w.text[j:j + 1]:
             j += 1
         if w.text.startswith(m[2], j) and not _word(w.text[j + len(m[2]):j + len(m[2]) + 1] or " "):
-            if "<script" in w.text[at:j]:                               # a page: its code runs in the browser
-                w.page = j
-                return m.end()
-            return w.put(at, j + len(m[2]), "s", True)
+            return w.page(at, j + len(m[2]), j)
         i = w.text.find("\n", j)
     w.unclosed["<<<" + m[2]] = at
     return at + 1
@@ -432,7 +448,7 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
         if kind == "r":
             part = "/" + _IN_EXPRESSION.sub(" ", part[1:-1]) + "/"
         elif whole:
-            if quote in "`}" or quote != "<" and not _QUOTE.search(part, 1, end - start - 1):
+            if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, end - start - 1):
                 continue                                                # a reader of strings reads it
             part = _QUOTE.sub(" ", part[1:-1])
             if quote != "<" and text.startswith(quote * 3, start) and end - start > 5:
@@ -447,7 +463,7 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
         elif kind == "u":
             part = quote + _HAZARDS.sub(" ", part[1:])
         else:                                                           # `r#"a"#` is "a  " here
-            part = quote + _HAZARDS.sub(" ", part[1:-1]) + (quote if quote in "\"'" else part[-1])
+            part = quote + _HAZARDS.sub(" ", part[1:-1]) + (quote if quote in "\"'" else " " if quote == "<" else part[-1])
         out += [text[at:start], part]
         at = end
     return "".join([*out, text[at:]]) if at else text
@@ -491,7 +507,7 @@ def views(text: str, ext: str) -> tuple[str, str]:
     """The text without its comments and without what its literals hold, and without its comments alone."""
     out, at = [], 0
     for start, end, kind, _ in spans(text, ext):
-        last = end if kind in "cu" else end - 1
+        last = end if kind in "cu" or text[start] == "<" else end - 1
         first = start if kind == "c" else start + 1
         out += [text[at:first], _INK.sub(" ", text[first:last])]
         at = last

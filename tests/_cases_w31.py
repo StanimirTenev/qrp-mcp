@@ -333,7 +333,6 @@ func f() {
 	k, _ := rsa.GenerateKey(rand.Reader, 1024)
 	sig, _ := rsa.SignPKCS1v15(rand.Reader, k, h, d)
 	run(a /* n */, b)
-    "page": ("a.php", "<?php\n$p .= <<<EOF\n<script>\n/*\nit's\n*/\nx = md5(rot13(y));\n</script>\nEOF;\n", {7: "MD5"}),
 }
 """, {8: "RSA", 9: "RSA"}),
     "js": ("a.js", """const { ethers } = require("ethers");
@@ -342,6 +341,13 @@ const w = ethers.Wallet.createRandom();
 const s = await w.signMessage("x");
 /* istanbul ignore next */ run();
 """, {3: "ECDSA", 4: "ECDSA"}),
+    "page": ("a.php", "<?php\n$p .= <<<EOF\n<script>\n/*\nit's\n*/\nx = md5(rot13(y));\n</script>\nEOF;\n", {7: "MD5"}),
+    "page_quote": ("a.php", "<?php\n$p .= <<<EOF\n<p>it's here</p>\n<script>\nx = md5(rot13(y));\n</script>\n<p>don't</p>\nEOF;\n$z = sha1($a);\n", {5: "MD5", 9: "SHA1"}),
+    "page_hash": ("a.php", "<?php\n$p .= <<<EOF\n<p>it's # here</p>\n<script>\nx = 'a'; y = md5('b' + y);\n</script>\nEOF;\n$z = sha1('a');\n", {5: "MD5", 8: "SHA1"}),
+    "page_comment": ("a.php", "<?php\n$p .= <<<EOF\n<p>a /* b</p>\n<script src='a.js'></script>\n<script>\nx = md5(y);\n</script>\nEOF;\n$z = sha1($a);\n", {6: "MD5", 9: "SHA1"}),
+    "page_string": ("a.php", "<?php\n$p = '<html><script>\nforge.pki.rsa.generateKeyPair(1024);\nx = md5(y);\n</script></html>';\n$z = sha1($a);\n", {3: "RSA", 4: "MD5", 6: "SHA1"}),
+    "page_cpp": ("a.cc", 'const char p[] = R"(<html><script>\nforge.pki.rsa.generateKeyPair(1024);\nx = md5(y);\n</script></html>)";\n', {2: "RSA", 3: "MD5"}),
+    "page_cs": ("a.cs", 'class A { string p = @"<html><script>\nforge.pki.rsa.generateKeyPair(1024);\nx = md5(y);\n</script></html>"; }\n', {3: "MD5"}),
     "js_probe": ("a.js", """const crypto = require('crypto');
 const u = url.replace(/\\/*$/, "");
 const h = crypto.createHash('md5').update(u).digest('hex');
