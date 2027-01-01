@@ -364,7 +364,7 @@ def _loads(p: _Places, at: int) -> bool:
     opener = p.f.opener(at)
     while opener >= 0 and p.bare[opener] == "(":
         words = [_words_of(s) for s in p.segments(*called)] if (called := p.callee(opener)) else [[]]
-        if set(words[-1]) & _LOADS or words[-1][:1] == ["openssl"] or {"create", "key"} <= set(words[-1]) or words[-1][-2:] in (["from", "pem"], ["from", "der"]) or words[-1] == ["new"] and any(w in ("certificate", "rsa", "ec", "key") for s in words[:-1] for w in s):
+        if set(words[-1]) & _LOADS or words[-1][:1] == ["openssl"] or {"mem", "buf"} <= set(words[-1]) or {"create", "key"} <= set(words[-1]) or words[-1][-2:] in (["from", "pem"], ["from", "der"]) or words[-1] == ["new"] and any(w in ("certificate", "rsa", "ec", "key") for s in words[:-1] for w in s):
             return True
         opener = p.f.opener(opener)
     return False

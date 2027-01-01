@@ -1158,6 +1158,9 @@ impl<'a> Places<'a> {
         let start = self.statement(if opened > 0 { opened } else { at.max(0) });
         let first = self.first_word(start);
         let head = self.cut(start, opener);
+        if cpp(self.ext()) && wordy(c) && split(head).iter().rev().take(2).any(|w| *w == "namespace") {
+            return "scope"; // BSSL_NAMESPACE_BEGIN, and below it `namespace {`
+        }
         if is_in(TYPE_WORD, first) || first == "template" {
             let an_enum = split(head).contains(&"enum");
             if head.contains('=') && !an_enum {

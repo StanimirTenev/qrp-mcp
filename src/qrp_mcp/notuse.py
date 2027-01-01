@@ -836,6 +836,8 @@ class _Places:
         opened = self.f.opener(at) if c == ")" else -1                  # switch (type) {: from its start, not from inside
         start = self.statement(opened if opened > 0 else at if at > 0 else 0)
         first = self.first_word(start)
+        if self.ext in _CPP and c in _WORD and "namespace" in _split(self.bare[start:opener])[-2:]:
+            return "scope"                                              # BSSL_NAMESPACE_BEGIN, and below it `namespace {`
         if first in _TYPE_WORD or first == "template":
             head = _split(self.bare[start:opener])
             if "=" in self.bare[start:opener] and "enum" not in head:

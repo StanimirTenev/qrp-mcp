@@ -333,6 +333,7 @@ func f() {
 	k, _ := rsa.GenerateKey(rand.Reader, 1024)
 	sig, _ := rsa.SignPKCS1v15(rand.Reader, k, h, d)
 	run(a /* n */, b)
+    "page": ("a.php", "<?php\n$p .= <<<EOF\n<script>\n/*\nit's\n*/\nx = md5(rot13(y));\n</script>\nEOF;\n", {7: "MD5"}),
 }
 """, {8: "RSA", 9: "RSA"}),
     "js": ("a.js", """const { ethers } = require("ethers");
@@ -370,6 +371,11 @@ HANDED = {name: ("a.php", f"<?php\n$pem = {text};\n{call}\n") for name, text, ca
     ("public", f'"{_PEM}"', "$key = openssl_pkey_get_public($pem);"), ("old_name", f"'{_PEM}'", "$key = openssl_get_publickey($pem);"),
     ("verify", f'"{_PEM}"', "$ok = openssl_verify($data, $sig, $pem);"), ("x509", f'"{_PEM}"', "$cert = openssl_x509_read($pem);"),
     ("one_line", '"' + _PEM.replace("\n", "\\n") + '"', "$key = openssl_pkey_get_public($pem);"))}
+HANDED |= {name: (path, text) for name, path, text in (
+    ("cpp_namespace", "a.cc", f'#include <openssl/x509.h>\nNS_BEGIN\nnamespace {{\nstatic const char PEM[] = R"(\n{_PEM}\n)";\nauto c = CertFromPEM(PEM);\n'),
+    ("cpp_bio", "a.cc", f'#include <openssl/x509.h>\nstatic const char PEM[] = R"({_PEM})";\nBIO *b = BIO_new_mem_buf(PEM, -1);\n'),
+    ("cs_verbatim", "a.cs", f'class A {{\n  const string PEM = @"\n{_PEM}";\n  object c = X509Certificate2.CreateFromPem(PEM); }}\n'),
+    ("rust_raw", "a.rs", f'const PEM: &str = r#"{_PEM}"#;\nfn f() {{ X509::from_pem(PEM).unwrap(); }}\n'))}
 
 
 def documents() -> dict[str, tuple[str, str]]:

@@ -422,7 +422,7 @@ fn loads(p: &Places, at: i64) -> bool {
     while opener >= 0 && p.char(opener) == b'(' {
         let words: Vec<Vec<String>> = p.callee(opener).map(|c| p.segments(c.0, c.1).into_iter().map(words_of).collect()).unwrap_or_default();
         if let Some((last, owner)) = words.split_last()
-            && (last.first().is_some_and(|w| w == "openssl") || last.iter().any(|w| LOADS.contains(&w.as_str())) || ["create", "key"].iter().all(|w| last.iter().any(|x| x == w)) || last.ends_with(&["from".into(), "pem".into()]) || last.ends_with(&["from".into(), "der".into()]) || *last == ["new"] && owner.iter().flatten().any(|w| matches!(w.as_str(), "certificate" | "rsa" | "ec" | "key")))
+            && (last.first().is_some_and(|w| w == "openssl") || ["mem", "buf"].iter().all(|w| last.iter().any(|x| x == w)) || last.iter().any(|w| LOADS.contains(&w.as_str())) || ["create", "key"].iter().all(|w| last.iter().any(|x| x == w)) || last.ends_with(&["from".into(), "pem".into()]) || last.ends_with(&["from".into(), "der".into()]) || *last == ["new"] && owner.iter().flatten().any(|w| matches!(w.as_str(), "certificate" | "rsa" | "ec" | "key")))
         {
             return true;
         }

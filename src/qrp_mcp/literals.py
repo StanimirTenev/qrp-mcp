@@ -63,6 +63,7 @@ class _Walk:
         self.unclosed: dict[str, int] = {}                              # a closer -> from where on there is none
         self.nests = lang in _NESTS
         self.failed = (-1, 0)                                           # the end of a line, and how many expressions ran into it
+        self.page = 0                                                   # the end of the last heredoc that is a page
         self.quotes = 0                                                 # the end of a run of quotes that opens no literal
         self.lost = (-1, 0)                                             # the same for code inside a string that does not close
 
@@ -274,7 +275,7 @@ class _Walk:
 
 def _heredoc(w: _Walk, at: int) -> int:
     m = _HEREDOC.match(w.text, at)
-    if not m or "<<<" + m[2] in w.unclosed:
+    if not m or at < w.page or "<<<" + m[2] in w.unclosed:
         return at + 1
     i = m.end() - 1                                                     # at the end of a line
     while i >= 0:
@@ -282,6 +283,9 @@ def _heredoc(w: _Walk, at: int) -> int:
         while w.text[j:j + 1] in (" ", "\t") and w.text[j:j + 1]:
             j += 1
         if w.text.startswith(m[2], j) and not _word(w.text[j + len(m[2]):j + len(m[2]) + 1] or " "):
+            if "<script" in w.text[at:j]:                               # a page: its code runs in the browser
+                w.page = j
+                return m.end()
             return w.put(at, j + len(m[2]), "s", True)
         i = w.text.find("\n", j)
     w.unclosed["<<<" + m[2]] = at

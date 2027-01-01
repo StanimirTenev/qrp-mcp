@@ -77,6 +77,8 @@ struct Walk<'a> {
     lost: std::cell::Cell<(usize, usize)>,
     /// The end of a run of quotes that opens no literal.
     quotes: usize,
+    /// The end of the last heredoc that is a page.
+    page: usize,
 }
 
 fn find(b: &[u8], what: &[u8], at: usize) -> Option<usize> {
@@ -391,7 +393,7 @@ impl Walk<'_> {
     fn heredoc(&mut self, at: usize) -> usize {
         let b = self.b;
         let mut i = at + 3;
-        if !self.has(at, b"<<<") {
+        if at < self.page || !self.has(at, b"<<<") {
             return at + 1;
         }
         while matches!(self.at(i), b' ' | b'\t') {
@@ -410,6 +412,7 @@ impl Walk<'_> {
         i += quote.is_some() as usize;
         i += (self.at(i) == b'\r') as usize;
         let label = [b"<<<", name].concat();
+        let opened = i + 1;
         if self.at(i) != b'\n' || self.unclosed.contains_key(&label) {
             return at + 1;
         }
@@ -419,6 +422,10 @@ impl Walk<'_> {
                 j += 1;
             }
             if self.has(j, name) && !word(self.at(j + name.len())) {
+                if find(&b[at..j], b"<script", 0).is_some() {
+                    self.page = j;
+                    return opened; // a page: its code runs in the browser
+                }
                 return self.put(at, j + name.len(), b's', true);
             }
             match memchr::memchr(b'\n', b.get(j..).unwrap_or(b"")) {
@@ -468,7 +475,7 @@ fn stops(lang: Lang, c: u8) -> bool {
 
 fn read(text: &str, lang: Lang, templates_to: usize) -> (Vec<Span>, Option<usize>) {
     let b = text.as_bytes();
-    let mut w = Walk { b, lang, out: vec![], unclosed: HashMap::new(), nests: matches!(lang, Rs | Swift | Kt | Scala | Dart), failed: (usize::MAX, 0), lost: Default::default(), quotes: 0 };
+    let mut w = Walk { b, lang, out: vec![], unclosed: HashMap::new(), nests: matches!(lang, Rs | Swift | Kt | Scala | Dart), failed: (usize::MAX, 0), lost: Default::default(), quotes: 0, page: 0 };
     let (mut rounds, mut head, mut braces, mut opened): (Vec<bool>, bool, Vec<usize>, Vec<usize>) = (vec![], false, vec![], vec![]);
     let (mut html, mut i) = (lang == Php, 0);
     while i < b.len() {
