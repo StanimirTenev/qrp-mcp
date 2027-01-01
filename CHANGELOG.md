@@ -52,6 +52,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   `/* */`, `/* why */ k = RSA_new();`, a line on which a longer comment closes before code, and `*out = RSA_new();` were
   read as comments: the use was missing from the inventory. So was the command of a shell's default branch,
   `*) openssl genrsa 2048 ;;`. The same words in a comment stay a mention.
+  A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
+  without the name of the setting.
   Not claimed: a pointer assignment written with a space after the star (`* out = ...`) still reads as a comment line.
   *To do:* expect new uses in C, C++, C#, Go and Rust; a gate on new findings may report them once.
 - **New: `coverage_fingerprint`**, beside `findings_fingerprint`, in the scan, the CBOM and SARIF: the SHA-256 of

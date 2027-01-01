@@ -113,6 +113,6 @@ def test_a_test_only_name_does_not_make_its_family_test_only(tmp_path):
     (tmp_path / "tests" / "testdata" / "k.pub").write_text(_composite_fixture())
     result = scan_directory(tmp_path)
     assert {f["raw_value"]: f.get("in_test_code") for f in result["findings"]} == {
-        "ML-DSA": None, "ML-DSA-44-Ed25519": None}
+        "ML-DSA": None, "ML-DSA-44-Ed25519": None, "Ed25519": True}  # its classical half: row 1138
     assert result["summary"]["pqc_ready_count"] == 2
     assert result["summary"]["by_role"]["signature"]["pqc_readiness"] == "pqc_ready"
