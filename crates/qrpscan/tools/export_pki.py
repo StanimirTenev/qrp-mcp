@@ -119,6 +119,7 @@ out["kex"] = {
     "classical_groups": A.CLASSICAL_GROUPS, "group_token": _rx(A._GROUP_TOKEN),
     "group_constant": _rx(A.GROUP_CONSTANT), "constant_definition": _rx(A._CONSTANT_DEFINITION),
     "tls_group_setting": _rx(A._TLS_GROUP_SETTING), "haproxy_line": _rx(A._HAPROXY_LINE),
+    "nts_line": _rx(A._NTS_LINE), "nts_curves": _rx(A._NTS_CURVES), "nts_value": _rx(A._NTS_VALUE),
     "haproxy_curves": _rx(A._HAPROXY_CURVES), "classical_ssh_kex": A.CLASSICAL_SSH_KEX,
     "ssh_kex_setting": _rx(A._SSH_KEX_SETTING),
 }
