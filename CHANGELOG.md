@@ -28,6 +28,10 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   *To do:* run the gate once before you upgrade a pipeline that uses this mandate. Where it turns red on P-256 or
   Ed25519, plan the change for 2027; to record the lines you accept meanwhile, use the suppressions in
   [gate and suppression](docs/gate-and-suppression.md). Add `--strict` if an unread size must not pass.
+  If you read the JSON: a `nist-ir-8547` clause may now have no `deadline`, `deprecated_after` or `disallowed_after`
+  (then `at_the_latest` or `possible` is there), a line that only verifies has `legacy_use_after` instead of
+  `disallowed_after`, and `status` has three new values, `no_entry`, `not_established` and `legacy_use`. The block's
+  `document` and `url` are NIST's page. DSA and pairing, which had no clause, have one.
 - **The replacements cite the new dates** (row 1171), without a mandate too: a new source `NIST Transition Timelines`
   beside IR 8547. SHA-224, SHA3-224 and AES-ECB quote the page instead of the 2024 draft of SP 800-131A Rev. 3.
   *To do:* nothing, unless you compare the text of replacements.
