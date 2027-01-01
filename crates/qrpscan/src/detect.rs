@@ -1429,6 +1429,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
         findings
     };
     let findings = sp::schnorr_not_ecdsa(findings, ctx.lines, ctx.rel_path);
+    let findings = if ext == ".go" { sp::secp256k1_agreement_in_go(findings, ctx.lines) } else { findings }; // row 1114
     let mut findings = if NODE_EXT.contains(&ext) { sp::node_ec_keys(findings, ctx.lines) } else { findings };
     sp::pyspx_alias(&mut findings, ctx.lines);
     let findings = if ext == ".sol" { sp::solidity_signatures(sp::evm_precompiles(findings, ctx), ctx) } else { findings };

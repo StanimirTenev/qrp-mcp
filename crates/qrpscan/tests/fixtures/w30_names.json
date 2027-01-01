@@ -1,0 +1,1371 @@
+{
+ "encrypt": {
+  "files": {
+   "t.cpp": "#include <secp256k1_mpt.h>\nint r = secp256k1_elgamal_encrypt(ctx, &c1, &c2, &pk, amount, blinding);\n"
+  },
+  "rows": [
+   {
+    "path": "t.cpp",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "#include <secp256k1_mpt.h>",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "mention",
+    "use_reason": "declaration",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "t.cpp",
+    "line": 2,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "int r = secp256k1_elgamal_encrypt(ctx, &c1, &c2, &pk, amount, blinding);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ElGamal is named at t.cpp:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.cpp:2, and no row settles that it is used"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.cpp:2, and no row settles that it is used"
+      ]
+     }
+    },
+    "undetermined": {
+     "families": [
+      "ElGamal"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ElGamal"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.cpp:2, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ElGamal is named at t.cpp:2, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ElGamal"
+    ]
+   }
+  }
+ },
+ "keypair": {
+  "files": {
+   "t.c": "void f(void) { secp256k1_elgamal_generate_keypair(c, sk, pk); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "void f(void) { secp256k1_elgamal_generate_keypair(c, sk, pk); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ElGamal is named at t.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "undetermined": {
+     "families": [
+      "ElGamal"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ElGamal"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ElGamal is named at t.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ElGamal"
+    ]
+   }
+  }
+ },
+ "decrypt": {
+  "files": {
+   "t.c": "void g(void) { secp256k1_elgamal_decrypt(c, &m, &c1, &c2, sk, 0, 9); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "void g(void) { secp256k1_elgamal_decrypt(c, &m, &c1, &c2, sk, 0, 9); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ElGamal is named at t.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "undetermined": {
+     "families": [
+      "ElGamal"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ElGamal"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ElGamal is named at t.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ElGamal"
+    ]
+   }
+  }
+ },
+ "add": {
+  "files": {
+   "t.h": "int secp256k1_elgamal_add(const secp256k1_context *c, secp256k1_pubkey *o);\n"
+  },
+  "rows": [
+   {
+    "path": "t.h",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "int secp256k1_elgamal_add(const secp256k1_context *c, secp256k1_pubkey *o);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "mention",
+    "use_reason": "declaration",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "binding": {
+  "files": {
+   "t.rs": "fn f() { unsafe { secp256k1_elgamal_subtract(c, a, b, d, e, x, y); } }\n"
+  },
+  "rows": [
+   {
+    "path": "t.rs",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal over secp256k1 usage",
+    "excerpt": "fn f() { unsafe { secp256k1_elgamal_subtract(c, a, b, d, e, x, y); } }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ElGamal is named at t.rs:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.rs:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found",
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.rs:1, and no row settles that it is used"
+      ]
+     }
+    },
+    "undetermined": {
+     "families": [
+      "ElGamal"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ElGamal"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ElGamal is named at t.rs:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ElGamal is named at t.rs:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": [
+     "ElGamal"
+    ]
+   }
+  }
+ },
+ "point_pair": {
+  "files": {
+   "t.cpp": "struct EcPair { int c1; int c2; };\nEcPair makeEcPair(int a, int b);\n"
+  },
+  "rows": [],
+  "summary": {
+   "total_findings": 0,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "issuer_key": {
+  "files": {
+   "t.cpp": "bool f(I const& i) { return i.hasIssuerElGamalKey(); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.cpp",
+    "line": 1,
+    "algorithm": "ElGamal",
+    "description": "ElGamal named by a package or within a longer name",
+    "excerpt": "bool f(I const& i) { return i.hasIssuerElGamalKey(); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "build_state": "active",
+    "use": "mention",
+    "use_reason": "accessor",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "go_openpgp": {
+  "files": {
+   "t.go": "package a\n\nimport \"golang.org/x/crypto/openpgp/elgamal\"\n\nvar e = elgamal.Encrypt(r, p, m)\n"
+  },
+  "rows": [
+   {
+    "path": "t.go",
+    "line": 5,
+    "algorithm": "ElGamal",
+    "description": "ElGamal named by a package or within a longer name",
+    "excerpt": "var e = elgamal.Encrypt(r, p, m)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [
+      "ElGamal"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": [
+     "ElGamal"
+    ]
+   }
+  }
+ },
+ "point_times_scalar": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n\t\"github.com/ethereum/go-ethereum/crypto\"\n)\n\nfunc f(pub *ecdsa.PublicKey, key *ecdsa.PrivateKey) {\n\tx, _ := crypto.S256().ScalarMult(pub.X, pub.Y, key.D.Bytes())\n}\n"
+  },
+  "rows": [
+   {
+    "path": "a.go",
+    "line": 4,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "\"crypto/ecdsa\"",
+    "evidence_kind": "import",
+    "in_test_code": false,
+    "key_size": "undetermined",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
+    "confidence": "low",
+    "confidence_basis": "import: the module is named, not used"
+   },
+   {
+    "path": "a.go",
+    "line": 9,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "x, _ := crypto.S256().ScalarMult(pub.X, pub.Y, key.D.Bytes())",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "role": "undetermined",
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 2,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "undetermined": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.go:4, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.go:4, and no row settles that it is used"
+     ]
+    },
+    "undetermined": {
+     "families": [
+      "EC"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": [
+     "EC"
+    ]
+   }
+  }
+ },
+ "base_times_scalar": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n\t\"github.com/ethereum/go-ethereum/crypto\"\n)\n\nfunc f(pub *ecdsa.PublicKey, key *ecdsa.PrivateKey) {\n\tx, y := crypto.S256().ScalarBaseMult(d)\n}\n"
+  },
+  "rows": [
+   {
+    "path": "a.go",
+    "line": 4,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "\"crypto/ecdsa\"",
+    "evidence_kind": "import",
+    "in_test_code": false,
+    "key_size": "undetermined",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
+    "confidence": "low",
+    "confidence_basis": "import: the module is named, not used"
+   },
+   {
+    "path": "a.go",
+    "line": 9,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "x, y := crypto.S256().ScalarBaseMult(d)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "role": "undetermined",
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 2,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "undetermined": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.go:4, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.go:4, and no row settles that it is used"
+     ]
+    },
+    "undetermined": {
+     "families": [
+      "EC"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": [
+     "EC"
+    ]
+   }
+  }
+ },
+ "p256_times_scalar": {
+  "files": {
+   "a.go": "package a\n\nimport \"crypto/elliptic\"\n\nvar x, _ = elliptic.P256().ScalarMult(a, b, d)\n"
+  },
+  "rows": [
+   {
+    "path": "a.go",
+    "line": 5,
+    "algorithm": "EC",
+    "description": "Elliptic curve usage",
+    "excerpt": "var x, _ = elliptic.P256().ScalarMult(a, b, d)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "P-256",
+    "key_size": 256,
+    "role": "undetermined",
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "undetermined": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "undetermined": {
+     "families": [
+      "EC"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": [
+     "EC"
+    ]
+   }
+  }
+ },
+ "shared_secret": {
+  "files": {
+   "a.go": "package a\n\nimport \"github.com/btcsuite/btcd/btcec/v2\"\n\nvar s = btcec.GenerateSharedSecret(k, p)\n"
+  },
+  "rows": [
+   {
+    "path": "a.go",
+    "line": 3,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "import \"github.com/btcsuite/btcd/btcec/v2\"",
+    "evidence_kind": "import",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "consumer_not_seen",
+    "confidence": "low",
+    "confidence_basis": "import: the module is named, not used"
+   },
+   {
+    "path": "a.go",
+    "line": 5,
+    "algorithm": "ECDH",
+    "description": "ECDH usage (a call into btcec, which this file imports)",
+    "excerpt": "var s = btcec.GenerateSharedSecret(k, p)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 2,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "classical_only",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [
+      "ECDH"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at a.go:3, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.go:3, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "signs_on_s256": {
+  "files": {
+   "a.go": "package a\n\nimport (\n\t\"crypto/ecdsa\"\n\t\"github.com/ethereum/go-ethereum/crypto\"\n)\n\nfunc f(pub *ecdsa.PublicKey, key *ecdsa.PrivateKey) {\n\ts, _ := crypto.Sign(h, key)\n\tk, _ := ecdsa.GenerateKey(crypto.S256(), rand.Reader)\n}\n"
+  },
+  "rows": [
+   {
+    "path": "a.go",
+    "line": 9,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage (a call into go-ethereum's crypto, which this file imports)",
+    "excerpt": "s, _ := crypto.Sign(h, key)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "operation": "sign",
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.go",
+    "line": 10,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "k, _ := ecdsa.GenerateKey(crypto.S256(), rand.Reader)",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "sign": {
+  "files": {
+   "t.c": "#include <secp256k1.h>\nint f(void) { return secp256k1_ecdsa_sign(c, &s, m, k, 0, 0); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "#include <secp256k1.h>",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "mention",
+    "use_reason": "declaration",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "t.c",
+    "line": 2,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "int f(void) { return secp256k1_ecdsa_sign(c, &s, m, k, 0, 0); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at t.c:2, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at t.c:2, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at t.c:2, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "key": {
+  "files": {
+   "t.c": "int f(void) { return secp256k1_ec_pubkey_create(c, &p, k); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "int f(void) { return secp256k1_ec_pubkey_create(c, &p, k); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at t.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at t.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at t.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "both_on_a_line": {
+  "files": {
+   "t.c": "int f(void) { return secp256k1_ecdsa_verify(c, s, m, p) && secp256k1_elgamal_add(c, o); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA usage",
+    "excerpt": "int f(void) { return secp256k1_ecdsa_verify(c, s, m, p) && secp256k1_elgamal_add(c, o); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "ECDSA is named at t.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "ECDSA is named at t.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at t.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "schnorr": {
+  "files": {
+   "t.c": "int f(void) { return secp256k1_schnorrsig_sign32(c, s, m, k, 0); }\n"
+  },
+  "rows": [
+   {
+    "path": "t.c",
+    "line": 1,
+    "algorithm": "Schnorr",
+    "description": "Schnorr usage (BIP-340 / MuSig2 / FROST)",
+    "excerpt": "int f(void) { return secp256k1_schnorrsig_sign32(c, s, m, k, 0); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "classical_only",
+    "because": [
+     "Schnorr is named at t.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Schnorr"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "Schnorr"
+     ],
+     "readiness_open": {
+      "could_read": "classical_only",
+      "places": 1,
+      "because": [
+       "Schnorr is named at t.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "Schnorr is named at t.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "ecpair": {
+  "files": {
+   "a.js": "const { ECPairFactory } = require('ecpair');\nconst ECPair = ECPairFactory(ecc);\nconst k = ECPair.makeRandom();\n"
+  },
+  "rows": [
+   {
+    "path": "a.js",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "const { ECPairFactory } = require('ecpair');",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "not_settled",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.js",
+    "line": 2,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "const ECPair = ECPairFactory(ecc);",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "creates",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.js",
+    "line": 3,
+    "algorithm": "ECDSA",
+    "description": "secp256k1 (ECDSA) usage",
+    "excerpt": "const k = ECPair.makeRandom();",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "secp256k1",
+    "key_size": 256,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "operation",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  }
+ }
+}

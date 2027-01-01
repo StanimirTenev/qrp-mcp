@@ -938,7 +938,7 @@
   {
    "algorithm": "ECDSA",
    "description": "secp256k1 (ECDSA) usage",
-   "pattern": "(?<!createECDH\\(.)secp256k1|\\bbtcec\\b|bitcoinjs-lib|\\bECPair\\b|\\becrecover\\s*\\(|ECDSA\\.recover|\\beth_(?:keys|account)\\b|(?<![A-Za-z0-9])(?:eth_sign\\w*|personal_sign)(?![A-Za-z0-9])|signTypedData",
+   "pattern": "(?<!createECDH\\(.)secp256k1|\\bbtcec\\b|bitcoinjs-lib|\\b(?-i:ECPair|ecpair)\\b|\\becrecover\\s*\\(|ECDSA\\.recover|\\beth_(?:keys|account)\\b|(?<![A-Za-z0-9])(?:eth_sign\\w*|personal_sign)(?![A-Za-z0-9])|signTypedData",
    "flags": "i",
    "bytes": false,
    "literals": [
@@ -2333,7 +2333,7 @@
   },
   {
    "algorithm": "ElGamal",
-   "description": "ElGamal named by Go's openpgp packages",
+   "description": "ElGamal named by a package or within a longer name",
    "pattern": "\\belgamal\\.\\w+|\\w+ElGamal\\w*",
    "flags": "",
    "bytes": false,

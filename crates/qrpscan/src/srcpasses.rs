@@ -301,9 +301,21 @@ pub fn schnorr_not_ecdsa(findings: Vec<Finding>, lines: &[String], rel_path: &st
     let low = rel_path.to_lowercase();
     let c_file = [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"].iter().any(|e| low.ends_with(e));
     let mut schnorr_lines: HashSet<usize> = findings.iter().filter(|f| f.algorithm == "Schnorr").map(|f| f.line).collect();
+    let elgamal = re!(r#"(?<![A-Za-z0-9])secp256k1_elgamal_\w|[<"]secp256k1_mpt\.h[>"]"#); // row 1106
+    let mut elgamal_lines: HashSet<usize> = findings.iter().filter(|f| f.algorithm == "ElGamal").map(|f| f.line).collect();
     let mut out = vec![];
     for mut f in findings {
         let line = line_of(&f, lines).to_string();
+        if f.algorithm == "ECDSA" && hit(elgamal, &line) && !hit(ecdsa_word, &line) {
+            if elgamal_lines.insert(f.line) {
+                f.algorithm = "ElGamal".into();
+                f.description = "ElGamal over secp256k1 usage".into();
+                f.extra.insert("curve".into(), json!("secp256k1"));
+                f.extra.shift_remove("key_size");
+                out.push(f);
+            }
+            continue;
+        }
         let named = !schnorr_lines.contains(&f.line) && hit(named_re, &line);
         if f.algorithm == "ECDSA" && (named || hit(frost_re, &line) || (c_file && hit(secp_c, &line))) && !hit(ecdsa_word, &line) {
             if !schnorr_lines.contains(&f.line) {
@@ -325,6 +337,34 @@ pub fn schnorr_not_ecdsa(findings: Vec<Finding>, lines: &[String], rel_path: &st
                 out.push(f);
             }
             continue;
+        }
+        out.push(f);
+    }
+    out
+}
+
+/// `_secp256k1_agreement_in_go` (row 1114): a multiplication of a point and an ECDH over secp256k1 are no signature.
+pub fn secp256k1_agreement_in_go(findings: Vec<Finding>, lines: &[String]) -> Vec<Finding> {
+    let mult = re!(r"\bS256\(\)\s*\.\s*Scalar(?:Base)?Mult\(");
+    let shared = re!(r"\.\s*GenerateSharedSecret\(");
+    let ecdsa_word = re!(r"ecdsa|ecrecover", "i");
+    let held = |family: &str| findings.iter().filter(|f| f.algorithm == family).map(|f| f.line).collect::<HashSet<usize>>();
+    let (ecdh, ec) = (held("ECDH"), held("EC"));
+    let mut out = vec![];
+    for mut f in findings {
+        let line = line_of(&f, lines);
+        if f.algorithm == "ECDSA" && !hit(ecdsa_word, line) {
+            if ecdh.contains(&f.line) && hit(shared, line) {
+                continue;
+            }
+            if hit(mult, line) {
+                if ec.contains(&f.line) {
+                    continue;
+                }
+                f.algorithm = "EC".into();
+                f.description = "Elliptic curve usage".into();
+                f.extra.insert("curve".into(), json!("secp256k1"));
+            }
         }
         out.push(f);
     }

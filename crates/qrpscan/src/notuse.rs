@@ -2010,6 +2010,8 @@ pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str
     // FROST's ciphersuite: the curve's name is the scheme's here
     if family == "Schnorr" && low.get(start..end).is_some_and(|part| part.contains("secp256k1sha256") || part.contains("frost_core::")) {
         spellings.push("secp256k1");
+    } else if family == "ElGamal" {
+        spellings.push("secp256k1_mpt.h"); // mpt-crypto's header (row 1106)
     }
     let (t, mut out) = (text.as_bytes(), BTreeSet::new());
     for spelled in spellings {

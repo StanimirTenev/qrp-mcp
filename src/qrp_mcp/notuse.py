@@ -1479,6 +1479,8 @@ def _hits(text: str, low: str, start: int, end: int, family: str) -> list[int]:
     spellings = _SPELLED.get(family, (family.lower(), family.lower().replace("-", ""), family.lower().replace("-", "_")))
     if family == "Schnorr" and any(low.find(x, start, end) >= 0 for x in ("secp256k1sha256", "frost_core::")):
         spellings += ("secp256k1",)                                     # FROST's ciphersuite: the curve's name is the scheme's here
+    elif family == "ElGamal":
+        spellings += ("secp256k1_mpt.h",)                               # mpt-crypto's header (row 1106)
     for spelled in spellings:
         at = low.find(spelled, start, end)
         while at >= 0:

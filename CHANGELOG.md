@@ -75,6 +75,11 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - An SSH key file of a composite type (`ssh-mldsa87-p384`, `ssh-mldsa44-ed25519`) has both halves in the CBOM, ML-DSA with
   its parameter set; it had `ML-DSA` alone (row 1138). `ssh-mldsa44` and `ssh-mldsa65` keys name their set.
   *To do:* a tree whose only key is such a composite reads `hybrid_partial`, as `authorized_keys` with the same key did.
+- `secp256k1_elgamal_encrypt` and its neighbours are ElGamal over secp256k1, not ECDSA (row 1106), and a struct named
+  `EcPair` is no cryptography (row 1107). In Go, `S256().ScalarMult(...)` is the curve, as `elliptic.P256()` is, and
+  `GenerateSharedSecret` of btcec and dcrec is ECDH alone; both were ECDSA in use (row 1114).
+  Not claimed: that such a multiplication is a key agreement; the line does not show it.
+- ElGamal in a longer name is no longer said to come from Go's openpgp packages (row 1108).
 - The hash that names a Git object beside its id in a JSON record is a mention (`recorded_id`), not a setting.
 - The tests now also compare which files each engine names as not read, and the reasons (row 1011; asked by John
   Bommeraveni Joseph).

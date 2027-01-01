@@ -984,7 +984,7 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     # Row 461: Ethereum's eth_keys (`keys.PrivateKey(...).sign_msg(...)`) and eth_account,
     # both secp256k1 only, gave nothing; the import names them.
     ("ECDSA", SECP256K1_RULE, re.compile(
-        r"(?<!createECDH\(.)secp256k1|\bbtcec\b|bitcoinjs-lib|\bECPair\b|"
+        r"(?<!createECDH\(.)secp256k1|\bbtcec\b|bitcoinjs-lib|\b(?-i:ECPair|ecpair)\b|"
         # Not `ethers` or `web3` as bare words (row 598: Juice Shop's routes, component names and
         # i18n strings say "web3"; ethers' unit helpers sign nothing): their calls are read in
         # libcalls.py, in a file that imports them.
@@ -1348,7 +1348,7 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
         r"\bMQVBasicAgreement\b")),
     ("X25519", "XDH named by a Bouncy Castle agreement (X25519, or X448)", re.compile(
         r"\bXDH(?:Basic|Unified)Agreement\b|(?<![A-Za-z])XDHwith\w+")),
-    ("ElGamal", "ElGamal named by Go's openpgp packages", re.compile(
+    ("ElGamal", "ElGamal named by a package or within a longer name", re.compile(
         r"\belgamal\.\w+|\w+ElGamal\w*")),
     # Libgcrypt names a key by its algorithm in an S-expression: "(genkey (rsa (nbits
     # 4:2048)))", "(public-key (rsa (n n-mpi ) (e e-mpi )))", "(private-key (dsa ...",
@@ -5664,6 +5664,8 @@ def scan_source_file(path: Path, rel_path: str,
         findings = jskeys.read(findings, lines, rel_path, in_test_code,  # row 1015
                                lambda text: scan_source_file(path, rel_path, [text], cipher_exclusions))
     findings = _schnorr_not_ecdsa(findings, lines, rel_path)
+    if ext == ".go":
+        findings = _secp256k1_agreement_in_go(findings, lines)  # row 1114
     if ext in _NODE_EXT:
         findings = _node_ec_keys(findings, lines)
     _pyspx_alias(findings, lines)
@@ -6027,6 +6029,8 @@ _SCHNORR_FROST = re.compile(
 _SCHNORR_NAMED = re.compile(r"\b(?:Secp256K1Sha256(?:TR)?\b|frost_core::)")
 _C_EXT = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"})
 _ECDSA_WORD = re.compile(r"ecdsa|ecrecover", re.IGNORECASE)
+# Row 1106: mpt-crypto's `secp256k1_elgamal_encrypt`, `_add`, `_subtract`: encryption, and no signature.
+_ELGAMAL_SECP = re.compile(r"(?<![A-Za-z0-9])secp256k1_elgamal_\w|[<\"]secp256k1_mpt\.h[>\"]")
 
 
 def _schnorr_not_ecdsa(findings: list[dict[str, Any]], lines: list[str],
@@ -6035,9 +6039,18 @@ def _schnorr_not_ecdsa(findings: list[dict[str, Any]], lines: list[str],
         return findings
     out = []
     schnorr_lines = {f["line"] for f in findings if f["algorithm"] == "Schnorr"}
+    elgamal_lines = {f["line"] for f in findings if f["algorithm"] == "ElGamal"}
     for f in findings:
         n = f.get("line", 0)
         line = lines[n - 1] if 0 < n <= len(lines) else ""
+        if f["algorithm"] == "ECDSA" and _ELGAMAL_SECP.search(line) and not _ECDSA_WORD.search(line):
+            # Row 1106: the size goes with the signature's table, which is not ElGamal's.
+            if n not in elgamal_lines:
+                f = {**f, "algorithm": "ElGamal", "description": "ElGamal over secp256k1 usage", "curve": "secp256k1"}
+                f.pop("key_size", None)
+                elgamal_lines.add(n)
+                out.append(f)
+            continue
         named = n not in schnorr_lines and bool(_SCHNORR_NAMED.search(line))
         if (f["algorithm"] == "ECDSA"
                 and (named or _SCHNORR_FROST.search(line)
@@ -6056,6 +6069,29 @@ def _schnorr_not_ecdsa(findings: list[dict[str, Any]], lines: list[str],
                 schnorr_lines.add(n)
                 out.append(f)
             continue
+        out.append(f)
+    return out
+
+
+# Row 1114: the curve's name made a multiplication of a point (`crypto.S256().ScalarMult(...)`) and btcec's and dcrec's
+# ECDH (`secp256k1.GenerateSharedSecret(...)`) a signature. The first says the curve alone, as `elliptic.P256()` does.
+_GO_K1_MULT = re.compile(r"\bS256\(\)\s*\.\s*Scalar(?:Base)?Mult\(")
+_GO_K1_SHARED = re.compile(r"\.\s*GenerateSharedSecret\(")
+
+
+def _secp256k1_agreement_in_go(findings: list[dict[str, Any]], lines: list[str]) -> list[dict[str, Any]]:
+    out = []
+    held = {(f["line"], f["algorithm"]) for f in findings}
+    for f in findings:
+        n = f["line"]
+        line = lines[n - 1] if 0 < n <= len(lines) else ""
+        if f["algorithm"] == "ECDSA" and not _ECDSA_WORD.search(line):
+            if (n, "ECDH") in held and _GO_K1_SHARED.search(line):
+                continue
+            if _GO_K1_MULT.search(line):
+                if (n, "EC") in held:
+                    continue
+                f = {**f, "algorithm": "EC", "description": "Elliptic curve usage", "curve": "secp256k1"}
         out.append(f)
     return out
 

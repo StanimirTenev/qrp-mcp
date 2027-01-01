@@ -43,4 +43,15 @@ mod tests {
             assert_eq!(json!(refs), case["components"], "{name}");
         }
     }
+
+    /// Rows 1106, 1107 (`python tests/_cases_w30n.py fixture`).
+    #[test]
+    fn the_names_as_in_python() {
+        let cases: Map<String, Value> = serde_json::from_str(include_str!("../tests/fixtures/w30_names.json")).unwrap();
+        for (name, case) in &cases {
+            let doc = crate::testtree::document_with(&case["files"], true);
+            assert_eq!(doc["evidence"]["source_code"].to_string(), case["rows"].to_string(), "{name}");
+            assert_eq!(doc["summary"].to_string(), case["summary"].to_string(), "{name}");
+        }
+    }
 }
