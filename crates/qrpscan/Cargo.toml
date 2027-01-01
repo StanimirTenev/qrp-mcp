@@ -1,6 +1,6 @@
 [package]
 name = "qrpscan"
-version = "0.63.0"
+version = "0.64.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Open-source CBOM scanner for source code, as an embeddable Rust engine: finds RSA, ECDSA, DH and other cryptography, every finding with its file and line. Writes a CycloneDX CBOM and a post-quantum readiness summary. Offline."

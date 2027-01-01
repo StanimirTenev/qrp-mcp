@@ -184,7 +184,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: StanimirTenev/qrp-mcp@v0.63.0
+      - uses: StanimirTenev/qrp-mcp@v0.64.0
         id: qrp
         with:
           path: "."               # default; SARIF locations are relative to it
