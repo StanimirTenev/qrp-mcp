@@ -33,7 +33,7 @@ from .assets import is_lockfile
 from .assets import ANDROID_NSC_MARKER, android_pins
 from .assets import _HAPROXY_CIPHERS, _HAPROXY_CURVES, _NTS_CURVES, _TLS_CIPHER_SETTING, _TLS_GROUP_SETTING
 from .assets import _DEPRECATED_TLS, _FOLDS_TO_ASCII, _TLS_VERSION, _tls_version_name, GROUP_CONSTANT
-from .assets import (_COMMENT_START, _cipher_setting, _group_setting, image_pins, is_manifest,
+from .assets import (_COMMENT_START, _before_its_comment, _cipher_setting, _group_setting, image_pins, is_manifest,
                      os_packages,
                      dockerfile_pins, library_support, names_none_of, pinned_versions,
                      scan_encrypted_at_rest, scan_hybrid_groups, scan_manifest, scan_openssl_fips, scan_openssl_cnf_keys,
@@ -45,7 +45,7 @@ from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_priv
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
 from .declared import JS as _JS, _C_LIKE, _File
-from .literals import quiet as _told, without_comments
+from .literals import quiet as _told, take_gave_up as literals_gave_up, without_comments
 
 SOURCE_EXTENSIONS = {
     ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".sh",
@@ -4656,7 +4656,7 @@ def _name_not_a_use_rules(findings: list[dict[str, Any]], lines: list[str],
         kind = f.get("evidence_kind")
         if kind in ("comment", "identifier"):
             if f.get("not_a_use_rule") not in (FILE_NAME_IN_A_STRING, DETECTION_RULE,
-                                               OWN_PACKAGE_NAME):
+                                               OWN_PACKAGE_NAME, FAMILY_NOT_PROVEN):
                 f["not_a_use_rule"] = kind
         elif kind == "ban" and 0 < f.get("line", 0) <= len(lines):
             f["not_a_use_rule"] = _ban_rule(lines[f["line"] - 1], f["line"] in denial_lines)
@@ -6434,6 +6434,8 @@ _MANIFEST_NAME = re.compile(r'^\s*"name"\s*:\s*"([^"]+)"')
 _SELF_LINK = re.compile(r'^\s*"([^"]+)"\s*:\s*"(?:\.|\./|file:\.?/?|link:\.?/?|workspace:\*?)"\s*,?\s*$')
 _OWN_URL_KEYS = re.compile(r'^\s*"(?:url|homepage|bugs|repository)"\s*:')
 OWN_PACKAGE_NAME = "own_package_name"
+# `crypto_kem_keypair(pk, sk)` under `/* Kyber */`: the line is a call and not the comment that names its family.
+FAMILY_NOT_PROVEN = "call_of_unproven_family"
 
 
 def _own_package_name(findings: list[dict[str, Any]], lines: list[str], name: str) -> None:
@@ -6531,6 +6533,7 @@ def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
                 item["not_a_use_rule"] = basis.get("not_a_use_rule", basis["evidence_kind"])
                 if not (sodium and _SODIUM_SIGN_CALL.search(code)):     # libsodium's Ed25519: _sodium_signatures
                     item["family_named_by"] = basis["evidence_kind"]
+                    item["not_a_use_rule"] = FAMILY_NOT_PROVEN
             # The set the naming lines give, read as _tag_parameter_sets reads a line.
             rule = _PARAMETER_SETS.get(family)
             sets = {rule[1](m) for f in rows for m in rule[0].finditer(f.get("excerpt") or "")
@@ -9842,6 +9845,12 @@ def _curves_named(excerpt: str) -> list[str]:
     return list(dict.fromkeys(name for _, name in sorted(found)))
 
 
+def _curves_set(excerpt: str) -> str:
+    """The excerpt as its curves are read: of a TLS group setting, without the comment behind its value."""
+    setting = _group_setting(excerpt)
+    return _before_its_comment(excerpt, setting) if setting else excerpt
+
+
 def _split_named_values(items: list[dict[str, Any]]) -> None:
     """Row 794 (12.12.2026): a line naming several curves, or several parameter sets of one
     family, is one row per curve or set -- `ACCEPTED_CURVES = {"secp384r1": ec.SECP384R1,
@@ -9857,6 +9866,9 @@ def _split_named_values(items: list[dict[str, Any]]) -> None:
         field = None
         if family in ("EC", "ECDSA", "ECDH"):
             values, field = _curves_named(excerpt), "curve"
+            said = _curves_named(_curves_set(excerpt))
+            if not said and values:             # the setting's comment alone names them
+                values = []
         elif family in _PARAMETER_SETS:
             rule = _PARAMETER_SETS[family]
             values = list(dict.fromkeys(rule[1](m) for m in rule[0].finditer(excerpt)))
@@ -9869,6 +9881,8 @@ def _split_named_values(items: list[dict[str, Any]]) -> None:
             row = dict(item)
             row[field] = value
             if field == "curve":
+                if value not in said:
+                    row["evidence_kind"] = "comment"
                 row.pop("key_size", None)
                 if value in _CURVE_SIZE:
                     row["key_size"] = _CURVE_SIZE[value]
@@ -9884,6 +9898,8 @@ def _tag_curves(items: list[dict[str, Any]]) -> None:
             continue
         if not item.get("curve"):
             excerpt = item.get("excerpt") or ""
+            if item.get("evidence_kind") != "comment":
+                excerpt = _curves_set(excerpt)
             found = {f"P-{next(g for g in m.groups() if g)}"
                      for m in _NIST_CURVE.finditer(excerpt)}
             found |= {_CURVE_OF_OID[m.group(1)] for m in _NIST_CURVE_OID.finditer(excerpt)}
@@ -10061,8 +10077,12 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
     """One file of the walk. An error while it is read costs that file, never the others (S5): it
     is named as not decoded, with nothing of what it gave before the error."""
     part = _new_reading()
+    literals_gave_up()
     try:
         _read_whole(part, path, repo_path, resolved_exclude, config_excludes)
+        if literals_gave_up():
+            part["material_problems"].append({"path": display_path(_relative_posix(path, repo_path)), "line": 1, "label": "strings and comments",
+                                              "reason": "literals_not_read"})
     except Exception as exc:  # noqa: BLE001 -- whatever it is, the scan goes on
         part = _failed_reading(path, repo_path, exc)
     _join_reading(r, part)

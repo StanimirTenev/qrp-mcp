@@ -2,6 +2,22 @@
 //! answers (`python tests/_cases_w31.py fixture` writes the file).
 
 #[cfg(test)]
+pub(crate) fn said(doc: &serde_json::Value) -> serde_json::Value {
+    use serde_json::json;
+    let mut got = vec![];
+    for (section, rows) in doc["evidence"].as_object().unwrap() {
+        for r in rows.as_array().unwrap() {
+            got.push(json!([section, r["line"], r["algorithm"], r["evidence_kind"], r["use"], r["use_reason"], r["key_size"]]));
+        }
+    }
+    for r in doc["symmetric"]["places"].as_array().unwrap() {
+        got.push(json!(["symmetric", r["line"], r["algorithm"], r["digest"], r["use"], r["use_reason"], r["symbol"]]));
+    }
+    got.push(json!(["summary", null, doc["summary"]["pqc_readiness"], null, null, null, null]));
+    json!(got)
+}
+
+#[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
 
@@ -35,18 +51,9 @@ mod tests {
         let mut wrong = vec![];
         for (name, case) in cases {
             let doc = crate::testtree::document_with(&case["files"], true);
-            let mut got = vec![];
-            for (section, rows) in doc["evidence"].as_object().unwrap() {
-                for r in rows.as_array().unwrap() {
-                    got.push(json!([section, r["line"], r["algorithm"], r["evidence_kind"], r["use"], r["use_reason"], r["key_size"]]));
-                }
-            }
-            for r in doc["symmetric"]["places"].as_array().unwrap() {
-                got.push(json!(["symmetric", r["line"], r["algorithm"], r["digest"], r["use"], r["use_reason"], r["symbol"]]));
-            }
-            got.push(json!(["summary", null, doc["summary"]["pqc_readiness"], null, null, null, null]));
-            if json!(got) != case["said"] {
-                wrong.push(format!("{name}:\n  rust   {}\n  python {}", json!(got), case["said"]));
+            let got = super::said(&doc);
+            if got != case["said"] {
+                wrong.push(format!("{name}:\n  rust   {}\n  python {}", got, case["said"]));
             }
         }
         assert!(wrong.is_empty(), "{} of {}\n{}", wrong.len(), cases.len(), wrong.join("\n"));

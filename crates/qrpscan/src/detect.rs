@@ -1401,7 +1401,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             "comment" | "identifier" => {
                 // qrp-mcp 0.60.0: a rule set by its own pass (rows 978, 985/778, 781) stays.
                 let own = f.extra.get("not_a_use_rule").and_then(Value::as_str).is_some_and(|r| {
-                    [crate::rows060::FILE_NAME_IN_A_STRING, crate::rows060::DETECTION_RULE, crate::rows060::OWN_PACKAGE_NAME].contains(&r)
+                    [crate::rows060::FILE_NAME_IN_A_STRING, crate::rows060::DETECTION_RULE, crate::rows060::OWN_PACKAGE_NAME, crate::rows060::FAMILY_NOT_PROVEN].contains(&r)
                 });
                 if !own {
                     let k = f.evidence_kind.clone();

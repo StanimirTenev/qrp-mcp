@@ -296,6 +296,7 @@ pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
 /// The document, and with `symmetric` the section of the --symmetric module (symuse.rs) in it.
 pub fn document_with(target: &str, r: &mut ScanResult, seconds: f64, symmetric: bool) -> Value {
     crate::pyre::take_gave_up();
+    crate::pyre::take_literals_gave_up();
     crate::srcpasses::join_properties(r);
     crate::libsupport::link_kms_keys(&mut r.hybrid_names, &r.kms_refs);
     r.library_support = crate::libsupport::library_support(&r.pinned_images, &r.hybrid_places, &r.files_read);
@@ -349,9 +350,10 @@ pub fn document_with(target: &str, r: &mut ScanResult, seconds: f64, symmetric: 
     crate::rows060::tls13_off(&mut doc);
     // Row 1036: a search that gave up in a pass over the files already read (read_one says the same
     // of the reading itself). Which file is not known here, so the scan says it as a whole.
-    if crate::pyre::take_gave_up() {
-        doc["coverage"]["passes_not_finished"] = json!(PASS_GAVE_UP);
-        doc["verdict"] = json!(format!("{} {PASS_GAVE_UP}", doc["verdict"].as_str().unwrap_or("")));
+    let said: Vec<&str> = [(crate::pyre::take_gave_up(), PASS_GAVE_UP), (crate::pyre::take_literals_gave_up(), crate::literals::GAVE_UP)].into_iter().filter(|x| x.0).map(|x| x.1).collect();
+    if !said.is_empty() {
+        doc["coverage"]["passes_not_finished"] = json!(said.join(" "));
+        doc["verdict"] = json!(format!("{} {}", doc["verdict"].as_str().unwrap_or(""), said.join(" ")));
     }
     doc["coverage_fingerprint"] = crate::step6::coverage_fingerprint(&doc["coverage"]);
     in_order(&mut doc, TOP_ORDER);
@@ -473,7 +475,7 @@ fn tail(doc: &mut Value, root: &std::path::Path, r: &ScanResult, headline: &crat
     // The headline is of what is used; before the suppression, so it is of the code as it is.
     let places = crate::post::places_by_use(&evidence, &family_of);
     crate::post::count_uses(&mut doc["findings"], &evidence, &places);
-    doc["summary"] = crate::post::summary(headline, set_aside, r, &doc["coverage"], &places, &crate::post::places_by_use(&crate::headline::rest(&evidence), &family_of));
+    doc["summary"] = crate::post::summary(headline, set_aside, r, &evidence, &doc["coverage"], &places, &crate::post::places_by_use(&crate::headline::rest(&evidence), &family_of));
     t::annotate(&mut evidence);
     let held = t::apply_suppression(&mut evidence, markers, &family_of);
     doc["coverage"]["suppressed"] = t::suppression_coverage(&held);
@@ -605,6 +607,7 @@ fn unparsed_reason(r: &str) -> &'static str {
         "setting_not_decoded" => "a recognised security setting (`label`) whose value this tool does not decode into an algorithm, and no other row on its line",
         "grammar_not_parsed" => "a device configuration recognised by its form (FortiOS, Cisco IOS, Junos), read by the words it names and by some of its settings; each entry says in `read` which, and in `not_read` what is not parsed, such as which proposal a tunnel uses",
         "line_not_searched_whole" => "a line so long that a rule's search gave up on it: what that rule would have found in the file may be missing",
+        "literals_not_read" => "its strings and comments could not be told from its code; it was read as it stands, so a comment in it may be taken for code",
         _ => "",
     }
 }

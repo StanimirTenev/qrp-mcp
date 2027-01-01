@@ -12,7 +12,9 @@ use std::sync::OnceLock;
 
 type Span = (usize, usize);
 
-const SEMICOLONS: &[&str] = &[".java", ".cs", ".php", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"];
+/// Where what stands behind a jump is read.
+const SEMICOLONS: &[&str] = &[".cs", ".php", ".rs"];
+const C: &[&str] = &[".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 const MOST: usize = 20000;
 
 macro_rules! rule {
@@ -23,15 +25,19 @@ macro_rules! rule {
         }
     };
 }
+// A template of another program, a merge not finished, a script of a page in a literal: lines of more than one program.
+rule!(two_programs, r"(?m)\{%|<%|\{\{#|<script|^<{7} ");
 rule!(never_py, r"\A(?:if|elif|while)(?:[ \t]*\([ \t]*(?:False|0)[ \t]*\)|[ \t]+(?:False|0))[ \t]*:");
 rule!(jump_py, r"\A(?:return|raise|break|continue)(?![A-Za-z0-9_])");
 rule!(never, r"(?<![A-Za-z0-9_.$#])(if|while)(?:[ \t]*\([ \t]*(?:false|0)[ \t]*\)|[ \t]+false)[ \t\r\n]*\{");
 rule!(jump, r"(?<![A-Za-z0-9_.$])(?:return|throw|break|continue)(?![A-Za-z0-9_$])");
 rule!(reached_rx, r"(?m)(?<![A-Za-z0-9_$.])(?:case|default|function|fn|class|struct|impl|interface|enum|mod|trait|union|record|namespace|template)(?![A-Za-z0-9_$])|^[ \t]*#");
 rule!(label_rx, r"(?m)(?:^|[;{}])[ \t]*([A-Za-z_$][A-Za-z0-9_$]*)[ \t\r\n]*:(?!:)");
-rule!(reached_rust, r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])");
+rule!(reached_rust, r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])|[A-Za-z0-9_][ \t]*![ \t\r\n]*[(\[{]");
 rule!(reached_php, r"(?i)(?<![A-Za-z0-9_$>])(?:case|default|function|class|interface|trait|enum|else|elseif|endif|endwhile|endfor|endforeach|endswitch|enddeclare)(?![A-Za-z0-9_$])|\?>");
 rule!(page, r"\?>[ \t\r\n]*[^ \t\r\n]");
+// A macro of C alone: `CASE_ALL;`
+rule!(may_hide, r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|\r?$)");
 rule!(directive, r"(?m)^[ \t]*#(?:\\\r?\n|[^\n])*");
 rule!(name_rx, r"[A-Za-z_][A-Za-z0-9_]*");
 rule!(whole_name, r"\A[A-Za-z_][A-Za-z0-9_]*\z");
@@ -126,8 +132,7 @@ fn never_python(f: &File, all: &[Statement]) -> Vec<Span> {
 
 const HEADS: &[&str] = &["if", "while", "for", "foreach", "switch", "catch", "using", "lock", "fixed", "synchronized", "match", "with", "elseif"];
 const BARE_HEADS: &[&str] = &["else", "do", "try", "finally", "unsafe", "checked", "unchecked", "loop"];
-const CARRIES_ON: &[&str] = &["instanceof", "in", "of", "as", "is", "and", "or", "xor", "satisfies"];
-const DECLARES: &[&str] = &["let", "const", "var"]; // `let x: T = f();`
+const CARRIES_ON: &[&str] = &["instanceof", "in", "as", "is", "and", "or", "xor"];
 const VALUE: &[&str] = &["=", ",", "(", ":", "?", "|", "&", "return", "throw"]; // a `{` behind it begins a value
 
 fn wordy(c: u8) -> bool {
@@ -138,8 +143,9 @@ fn wordy(c: u8) -> bool {
 struct Blocks<'a> {
     bare: &'a str,
     b: &'a [u8],
-    js: bool,
-    may_stay_open: bool,
+    rust: bool,
+    /// A literal read wrongly leaves a bracket without its other.
+    paired: bool,
     places: Vec<usize>,
     around: Vec<Option<usize>>,
     closers: HashMap<usize, usize>,
@@ -149,14 +155,16 @@ struct Blocks<'a> {
 impl<'a> Blocks<'a> {
     fn new(bare: &'a str, ext: &str) -> Blocks<'a> {
         let b = bare.as_bytes();
-        let js = crate::declared::JS.contains(&ext);
         let places: Vec<usize> = (0..b.len()).filter(|i| matches!(b[*i], b'(' | b')' | b'[' | b']' | b'{' | b'}')).collect();
-        let (mut around, mut closers, mut stack) = (vec![], HashMap::new(), vec![]);
+        let (mut around, mut closers, mut stack, mut paired): (_, _, Vec<usize>, _) = (vec![], HashMap::new(), vec![], true);
         for &i in &places {
             if matches!(b[i], b'(' | b'[' | b'{') {
                 stack.push(i);
-            } else if let Some(o) = stack.pop() {
+            } else if let Some(o) = stack.pop().filter(|o| matches!((b[*o], b[i]), (b'(', b')') | (b'[', b']') | (b'{', b'}'))) {
                 closers.insert(o, i);
+            } else {
+                paired = false;
+                break;
             }
             around.push(stack.last().copied());
         }
@@ -170,7 +178,7 @@ impl<'a> Blocks<'a> {
             reached.extend(rx.find_iter(bare).filter_map(Result::ok).map(|m| m.start()));
         }
         reached.sort_unstable();
-        Blocks { bare, b, js, may_stay_open: js || ext == ".rs", places, around, closers, reached }
+        Blocks { bare, b, rust: ext == ".rs", paired: paired && stack.is_empty(), places, around, closers, reached }
     }
 
     /// Where the block around this place closes.
@@ -191,28 +199,18 @@ impl<'a> Blocks<'a> {
 
     /// Behind the statement that begins at `start`, where it is one of those this reads.
     fn statement(&self, start: usize, end: usize) -> Option<usize> {
-        let (b, mut i, mut asked, mut line) = (self.b, start, 0usize, false);
+        let (b, mut i, mut asked) = (self.b, start, 0usize);
         let (mut before, mut callee, mut first, mut second) = ("", "", "", "");
         let word_at = |i: usize| &self.bare[i..i + b[i..].iter().take_while(|c| wordy(**c)).count()];
-        let wordlike = |s: &str| s.bytes().next().is_some_and(wordy);
         while i < end {
             let c = b[i];
             if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
-                line |= c == b'\n';
                 i += 1;
                 continue;
             }
             let word = word_at(i);
-            if self.js
-                && line
-                && (matches!(before, ")" | "]" | "}" | "\"") || wordlike(before))
-                && (!word.is_empty() && !CARRIES_ON.contains(&word) || c == b'"' || c == b'{' && before != ")")
-            {
-                return Some(i);
-            }
             if !word.is_empty() {
-                let upper = wordlike(before) && before.bytes().any(|c| c.is_ascii_uppercase()) && !before.bytes().any(|c| c.is_ascii_lowercase());
-                if before == ")" && !callee.is_empty() && !HEADS.contains(&callee) && !CARRIES_ON.contains(&word) || line && upper {
+                if before == ")" && !callee.is_empty() && !HEADS.contains(&callee) && !CARRIES_ON.contains(&word) {
                     return None;
                 }
                 if before.is_empty() {
@@ -227,50 +225,54 @@ impl<'a> Blocks<'a> {
                     if before.is_empty() || before == first && BARE_HEADS.contains(&first) || HEADS.contains(&first) || first == "else" && second == "if" {
                         return Some(close + 1);
                     }
-                    if !VALUE.contains(&before) && !(self.js && before == "=>") {
+                    if !VALUE.contains(&before) {
                         return None;
                     }
                 }
-                callee = if c == b'(' && wordlike(before) { before } else { "" };
+                callee = if c == b'(' && before.bytes().next().is_some_and(wordy) { before } else { "" };
                 (i, before) = (close + 1, &self.bare[close..close + 1]);
             } else if c == b';' {
                 return Some(i + 1);
             } else if matches!(c, b')' | b']' | b'}') {
                 return None;
             } else if c == b'"' {
-                let shut = if i < end { memchr::memchr(b'"', &b[i + 1..end]).map_or(i, |x| i + 1 + x) } else { i };
+                let shut = memchr::memchr(b'"', &b[i + 1..end]).map_or(i, |x| i + 1 + x);
                 (i, before) = (shut + 1, "\"");
             } else if b[i..].starts_with(b"=>") {
-                if !self.js {
-                    return None;
-                }
-                (i, before) = (i + 2, "=>");
+                return None;
             } else if b[i..].starts_with(b"::") {
                 (i, before) = (i + 2, "::");
             } else {
                 if c == b'?' {
                     asked += 1;
                 } else if c == b':' {
-                    if asked == 0 && !DECLARES.contains(&first) {
-                        return None;
+                    if asked == 0 && first != "let" {
+                        return None; // `let x: T = f();`
                     }
                     asked = asked.saturating_sub(1);
                 }
-                (i, before) = (i + 1, &self.bare[i..i + 1]);
+                (i, before) = (i + 1, self.bare.get(i..i + 1).unwrap_or("?"));
             }
-            line = false;
         }
-        self.may_stay_open.then_some(end)
+        self.rust.then_some(end) // its last statement needs no `;`
     }
+}
+
+/// Whether the brackets and lines of this file may be something else than they look.
+fn uncertain(text: &str, ext: &str) -> bool {
+    is(two_programs(), text)
+        || crate::declared::JS.contains(&ext) && (text.contains("</") || text.contains("/>")) // the text of JSX
+        || ext == ".inc" && text.contains("<?")
+        || crate::literals::knows(ext) && !crate::literals::certain(text, ext)
 }
 
 /// Where a file cannot run. Behind a jump only what is understood is said to be dead.
 fn never_braces(f: &File, ext: &str) -> Vec<Span> {
     let mut bare = crate::literals::bare(&f.text, ext);
-    if ext == ".php" && is(page(), &bare) || ext == ".inc" && f.text.contains("<?") {
+    if ext == ".php" && is(page(), &bare) {
         return vec![]; // a page of HTML between the code: its quotes and braces are text
     }
-    if [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc", ".cs"].contains(&ext) {
+    if C.contains(&ext) || ext == ".cs" {
         let mut b = bare.clone().into_bytes();
         for m in directive().find_iter(&bare).filter_map(Result::ok) {
             for c in b[m.start() + 1..m.end()].iter_mut().filter(|c| **c != b'\n') {
@@ -281,12 +283,15 @@ fn never_braces(f: &File, ext: &str) -> Vec<Span> {
         bare = String::from_utf8(b).unwrap();
     }
     let (b, mut out) = (Blocks::new(&bare, ext), vec![]);
+    if !b.paired {
+        return out;
+    }
     let behind = |at: usize| bare[..at].bytes().rev().find(|c| !matches!(c, b' ' | b'\t' | b'\r' | b'\n'));
     for c in never().captures_iter(bare.as_str()).filter_map(Result::ok) {
         let m = c.get(0).unwrap();
         let brace = m.end() - 1;
         if let Some(&close) = b.closers.get(&brace) {
-            if !(c.get(1).unwrap().as_str() == "while" && behind(m.start()) == Some(b'}')) && b.until(brace + 1, close) == close {
+            if !(c.get(1).unwrap().as_str() == "while" && behind(m.start()) == Some(b'}')) && b.until(brace + 1, close) == close && !(C.contains(&ext) && hides(&bare, brace + 1, close)) {
                 out.push((brace + 1, close));
             }
         }
@@ -309,6 +314,12 @@ fn never_braces(f: &File, ext: &str) -> Vec<Span> {
         }
     }
     together(out)
+}
+
+/// Whether a macro that stands alone in the body may hide a label or a brace.
+fn hides(bare: &str, start: usize, end: usize) -> bool {
+    let wordy_before = bare[..start].bytes().next_back().is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_');
+    !wordy_before && is(may_hide(), &bare[start..end])
 }
 
 fn together(mut spans: Vec<Span>) -> Vec<Span> {
@@ -487,11 +498,12 @@ impl<'a> Reader<'a> {
     fn new(text: &str, ext: &'a str) -> Reader<'a> {
         let f = File::new(text, ext);
         let low = f.text.to_ascii_lowercase();
+        let doubt = uncertain(&f.text, ext);
         let (dead, names) = if ext == ".py" {
             let all = statements(&f);
-            (together(never_python(&f, &all)), Some(Names::new(&f, all)))
+            (if doubt || !Blocks::new(&f.bare, ext).paired { vec![] } else { together(never_python(&f, &all)) }, Some(Names::new(&f, all)))
         } else {
-            (never_braces(&f, ext), None)
+            (if doubt { vec![] } else { never_braces(&f, ext) }, None)
         };
         Reader { f, low, dead, names }
     }

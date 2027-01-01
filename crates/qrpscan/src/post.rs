@@ -235,6 +235,11 @@ pub(crate) fn curves_named(excerpt: &str) -> Vec<String> {
     out
 }
 
+/// `_curves_set`: the excerpt as its curves are read: of a TLS group setting, without the comment behind its value.
+fn curves_set(excerpt: &str) -> &str {
+    crate::assets::group_setting(excerpt).map_or(excerpt, |(_, end, text)| crate::assets::before_its_comment(excerpt, end, &text))
+}
+
 /// `_split_named_values` (row 794, qrp-mcp b67277e): a line naming several curves, or several
 /// parameter sets of one family, is one row per curve or set; a row whose curve or set is
 /// already one the line does not name is left as it is. RSA sizes are not split.
@@ -242,8 +247,10 @@ fn split_named_values(items: &mut Vec<Finding>) {
     let p = tp();
     let mut out = Vec::with_capacity(items.len());
     for item in items.drain(..) {
+        let mut said: Vec<String> = vec![];
         let (values, field): (Vec<String>, &str) = if matches!(item.algorithm.as_str(), "EC" | "ECDSA" | "ECDH") {
-            (curves_named(&item.excerpt), "curve")
+            said = curves_named(curves_set(&item.excerpt));
+            (if said.is_empty() { vec![] } else { curves_named(&item.excerpt) }, "curve") // the setting's comment alone names them
         } else if let Some((_, re)) = p.sets.iter().find(|(k, _)| *k == item.algorithm) {
             let mut v: Vec<String> = vec![];
             for g in groups(re, &item.excerpt) {
@@ -265,6 +272,9 @@ fn split_named_values(items: &mut Vec<Finding>) {
             let mut row = item.clone();
             row.extra.insert(field.into(), json!(value));
             if field == "curve" {
+                if !said.contains(&value) {
+                    row.evidence_kind = "comment".into();
+                }
                 row.extra.shift_remove("key_size");
                 if let Some(size) = tags()["curve_size"].get(&value) {
                     row.extra.insert("key_size".into(), size.clone());
@@ -434,20 +444,21 @@ fn tag_rows(rows: &mut [Finding]) {
         }
         let ex = f.excerpt.clone();
         if !truthy(f.extra.get("curve")) {
-            let mut found: BTreeSet<String> = groups(&p.nist, &ex)
+            let ex = if f.evidence_kind == "comment" { ex.as_str() } else { curves_set(&ex) };
+            let mut found: BTreeSet<String> = groups(&p.nist, ex)
                 .into_iter()
                 .map(|g| format!("P-{}", g.iter().skip(1).flatten().next().cloned().unwrap_or_default()))
                 .collect();
-            for g in groups(&p.nist_oid, &ex) {
+            for g in groups(&p.nist_oid, ex) {
                 found.insert(t["curve_of_oid"][g[1].as_deref().unwrap()].as_str().unwrap().to_string());
             }
-            if p.secp256k1.is_match(&ex).unwrap_or(false)
-                || (f.description == t["secp256k1_rule"].as_str().unwrap() && p.secp256k1_only.is_match(&ex).unwrap_or(false))
+            if p.secp256k1.is_match(ex).unwrap_or(false)
+                || (f.description == t["secp256k1_rule"].as_str().unwrap() && p.secp256k1_only.is_match(ex).unwrap_or(false))
             {
                 found.insert("secp256k1".into());
             }
             if found.is_empty() {
-                found = groups(&p.brainpool, &ex)
+                found = groups(&p.brainpool, ex)
                     .into_iter()
                     .map(|g| format!("brainpoolP{}{}1", g[1].as_deref().unwrap(), g[2].as_deref().unwrap().to_lowercase()))
                     .collect();
@@ -1297,6 +1308,26 @@ fn settled(findings: &[&CFinding], doubt: &BTreeSet<String>, set_aside: &BTreeSe
     (said, changed)
 }
 
+/// `_calls_of_no_proven_family`: `crypto_kem_keypair(pk, sk)` under `/* Kyber */` runs outside test code, and no code names its
+/// family: what the tree could read with it, how many such calls and where.
+fn calls_of_no_proven_family(evidence: &Map<String, Value>, counted: &[&CFinding], set_aside: &BTreeSet<String>, protected: &BTreeSet<String>) -> Option<(String, usize, Vec<String>)> {
+    let mut at: BTreeMap<(&str, &str), Vec<String>> = BTreeMap::new();
+    for item in ["source_code", "iac"].iter().filter_map(|c| evidence.get(*c)).flat_map(|v| v.as_array().into_iter().flatten()) {
+        if let Some(by) = item["family_named_by"].as_str().filter(|_| item["use"] != "mention" && !truthy(item.get("in_test_code"))) {
+            at.entry((item["algorithm"].as_str().unwrap(), by)).or_default().push(format!("{}:{}", item["path"].as_str().unwrap(), item["line"]));
+        }
+    }
+    let found: BTreeMap<&str, CFinding> = at.iter().map(|((name, _), at)| (*name, crate::classifier::classify_algorithm(name, "repo_source", &at[0], None))).collect();
+    let because = at.iter().map(|((name, by), at)| {
+        let what = if crate::classifier::kind_of(&found[name].algorithm_family).as_deref() == Some("key_exchange") { "a key encapsulation" } else { "a signature scheme" };
+        let more = if at.len() > 1 { format!(" and {} more", at.len() - 1) } else { String::new() };
+        format!("{what} runs at {}{more}, and only {} gives its family, {name}", at[0], if *by == "comment" { "a comment" } else { "a name" })
+    });
+    let because: Vec<String> = because.collect();
+    let all: Vec<&CFinding> = counted.iter().copied().chain(found.values()).collect();
+    (!at.is_empty()).then(|| (summarize(&all, set_aside, Some(protected)).pqc_readiness, at.values().map(Vec::len).sum(), because))
+}
+
 fn doubted(family: &str, places: &PlacesByUse) -> String {
     let at = &places[family]["not_established"];
     let more = if at.len() > 1 { format!(" and {} more", at.len() - 1) } else { String::new() };
@@ -1304,7 +1335,8 @@ fn doubted(family: &str, places: &PlacesByUse) -> String {
 }
 
 /// `_summary`
-pub fn summary(h: &Headline, mut set_aside: BTreeSet<String>, r: &ScanResult, block: &Value, everywhere: &PlacesByUse, rest: &PlacesByUse) -> Value {
+#[allow(clippy::too_many_arguments)]
+pub fn summary(h: &Headline, mut set_aside: BTreeSet<String>, r: &ScanResult, evidence: &Map<String, Value>, block: &Value, everywhere: &PlacesByUse, rest: &PlacesByUse) -> Value {
     let (by_name, by_name_only, verified_later, notes, protected) = (&h.by_name, &h.by_name_only, &h.verified_later, &h.notes, &h.protected);
     // Batch 0.59.0 K26a (rows 799, 783, 627, 446, 765): the summary and by_role are counted from
     // the findings the result lists; a post-quantum family named only by identifiers is set aside
@@ -1461,12 +1493,17 @@ pub fn summary(h: &Headline, mut set_aside: BTreeSet<String>, r: &ScanResult, bl
             }
         }
     }
-    let open = if DECIDED.contains(&readiness.as_str()) { open(&counted, &doubt, &set_aside, protected, places, &readiness) } else { Value::Null };
+    let mut open = if DECIDED.contains(&readiness.as_str()) { open(&counted, &doubt, &set_aside, protected, places, &readiness) } else { Value::Null };
     if let Some(whole) = would_read {
         let mut because = not_established["because"].as_array().cloned().unwrap_or_default();
         because.extend(doubt.iter().map(|family| json!(doubted(family, places))));
         not_established = json!({"would_read": whole, "because": because});
         readiness = "not_established".into();
+    }
+    if let Some((could, n, more)) = calls_of_no_proven_family(evidence, &counted, &set_aside, protected) {
+        let mut because = open["because"].as_array().cloned().unwrap_or_default();
+        because.extend(more.into_iter().map(Value::from));
+        open = json!({"could_read": could, "places": open["places"].as_u64().unwrap_or(0) as usize + n, "because": because});
     }
     for part in by_role.as_object_mut().unwrap().values_mut().filter_map(Value::as_object_mut) {
         if part.shift_remove("in_doubt").is_some() {

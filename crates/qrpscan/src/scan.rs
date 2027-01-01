@@ -478,6 +478,7 @@ fn guarded(r: &mut ScanResult, f: &walk::WalkedFile, read: impl FnOnce(&mut Scan
     let mut part = ScanResult::default();
     if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| read(&mut part))).is_err() {
         crate::pyre::take_gave_up();
+        crate::pyre::take_literals_gave_up();
         eprintln!("qrpscan: {} could not be decoded (panic); the scan goes on", f.rel);
         part = failed_reading(f);
     }
@@ -518,6 +519,9 @@ fn read_whole(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
         let lines = std::fs::read(&f.abs).map(|raw| splitlines(&decode_text(&raw))).unwrap_or_default();
         let (at, len) = lines.iter().map(|l| l.chars().count()).enumerate().max_by_key(|(i, n)| (*n, std::cmp::Reverse(*i))).unwrap_or((0, 0));
         r.material_problems.push(json!({"path": f.rel, "line": at + 1, "label": format!("a line of {len} characters"), "reason": "line_not_searched_whole"}));
+    }
+    if crate::pyre::take_literals_gave_up() {
+        r.material_problems.push(json!({"path": f.rel, "line": 1, "label": "strings and comments", "reason": "literals_not_read"}));
     }
 }
 

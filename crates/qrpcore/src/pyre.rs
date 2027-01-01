@@ -17,6 +17,16 @@ const BACKTRACK_LIMIT: usize = 1_000_000_000;
 
 thread_local! {
     static GAVE_UP: Cell<bool> = const { Cell::new(false) };
+    static LITERALS: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The same for the reader of a file's literals (qrpscan's literals.rs), which fails on its own.
+pub fn take_literals_gave_up() -> bool {
+    LITERALS.with(|c| c.replace(false))
+}
+
+pub fn mark_literals_gave_up() {
+    LITERALS.with(|c| c.set(true));
 }
 
 /// Whether a search on this thread gave up since the last call.
@@ -28,9 +38,9 @@ fn mark_gave_up() {
     GAVE_UP.with(|c| c.set(true));
 }
 
-/// The mark of the threads one thread starts, handed back to it: `run` in each, `join` after.
+/// The marks of the threads one thread starts, handed back to it: `run` in each, `join` after.
 #[derive(Default)]
-pub struct Carry(std::sync::atomic::AtomicBool);
+pub struct Carry(std::sync::atomic::AtomicBool, std::sync::atomic::AtomicBool);
 
 impl Carry {
     pub fn run<T>(&self, f: impl FnOnce() -> T) -> T {
@@ -38,11 +48,17 @@ impl Carry {
         if take_gave_up() {
             self.0.store(true, std::sync::atomic::Ordering::Relaxed);
         }
+        if take_literals_gave_up() {
+            self.1.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         out
     }
     pub fn join(self) {
         if self.0.into_inner() {
             mark_gave_up();
+        }
+        if self.1.into_inner() {
+            mark_literals_gave_up();
         }
     }
 }

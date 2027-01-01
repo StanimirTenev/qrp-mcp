@@ -199,6 +199,7 @@ mod tests_w28;
 mod tests_w29;
 mod tests_w30;
 mod tests_w31;
+mod tests_w32;
 mod tests_tls_lists;
 mod tests_0640;
 #[cfg(test)]

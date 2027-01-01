@@ -13,9 +13,9 @@ from . import (__version__, adaptive, assets, aws_tls, baseline as baseline_mod,
                confidence, config, coverage, declared, detectors, dnssec, engine, ike, opcua, operations,
                preproc,
                profiles, randomness, reached, remediation, suppression, symuse)
-from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status,
+from .classifier import (_OID_FAMILIES, SIZED_FAMILIES, FingerprintRequest, classical_status, classify_algorithm,
                          fingerprint, known_algorithms, summarize)
-from . import (agreed, handed, headline, inherited, lowered, narrowed, notuse, offers, pathname, proven, rust_tests, unnamed, unrun,
+from . import (agreed, handed, headline, inherited, literals, lowered, narrowed, notuse, offers, pathname, proven, rust_tests, unnamed, unrun,
                tlsservers, unseen)
 
 
@@ -646,6 +646,10 @@ def scan_directory(path: str | Path, exclude: Path | list[Path] | None = None,
     # contradict each other, the leads followed or not, and where to look first. Built here, after
     # the fingerprint and on the finished result, for the same reason: they can move nothing.
     adaptive.annotate(result, repo_path)
+    if literals.take_gave_up():
+        result["coverage"]["passes_not_finished"] = literals.GAVE_UP
+        result["verdict"] += " " + literals.GAVE_UP
+        result["coverage_fingerprint"] = coverage_fingerprint(result["coverage"])
     return result
 
 
@@ -1506,7 +1510,7 @@ def coverage_fingerprint(coverage: dict[str, Any]) -> dict[str, Any]:
         entries += [["excluded directory", path] for path in left_out["paths"]]
         if left_out.get("paths_not_listed"):
             entries.append(["excluded directory", left_out["directory"], str(left_out["paths_not_listed"]), left_out["paths_not_listed_sha256"]])
-    if coverage.get("passes_not_finished"):         # the Rust engine says so; which file is not known
+    if coverage.get("passes_not_finished"):         # which file is not known
         entries.append(["pass_not_finished", ""])
     material = json.dumps(sorted({tuple(e) for e in entries}), separators=(",", ":"), ensure_ascii=False)
     return {"sha256": hashlib.sha256(material.encode("utf-8", "surrogatepass")).hexdigest(),
@@ -1697,6 +1701,10 @@ def _summary(scan_result: dict[str, Any], findings: list[Any], places: dict[str,
             "would_read": would_read,
             "because": [*said, *(_doubted(family, places) for family in sorted(doubt))]}
         summary.pqc_readiness = "not_established"
+    if (unproven := _calls_of_no_proven_family(scan_result, counted, set_aside, protected)):
+        before = summary.readiness_open or {}
+        summary.readiness_open = {"could_read": unproven["could_read"], "places": before.get("places", 0) + unproven["places"],
+                                  "because": [*before.get("because", []), *unproven["because"]]}
     for part in summary.by_role.values():
         if isinstance(part, dict) and part.pop("in_doubt", False):
             part["because"] = [*part.get("because", []),
@@ -1791,6 +1799,27 @@ def _open(findings: list[Any], doubt: set[str], set_aside: set[str], protected: 
     return None if could == said else {
         "could_read": could, "places": sum(len(places[family]["not_established"]) for family in post_quantum),
         "because": [_doubted(family, places) for family in sorted(post_quantum)]}
+
+
+def _calls_of_no_proven_family(scan_result: dict[str, Any], counted: list[Any], set_aside: set[str],
+                               protected: set[str]) -> dict[str, Any] | None:
+    """`crypto_kem_keypair(pk, sk)` under `/* Kyber */`: a key encapsulation runs outside test code, and no code names its
+    family. The family is counted nowhere; `readiness_open` says that the call is there and what the tree could read with it."""
+    at: dict[tuple[str, str], list[str]] = {}
+    for item in scan_result["source_code_findings"] + scan_result["iac_findings"]:
+        if item.get("family_named_by") and item.get("use") != "mention" and not item.get("in_test_code"):
+            at.setdefault((item["algorithm"], item["family_named_by"]), []).append(f"{item['path']}:{item['line']}")
+    if not at:
+        return None
+    kinds = {a["family"]: a["kind"] for a in known_algorithms()}
+    found = {name: classify_algorithm(name, "unknown", source="repo_source", location=where[0]) for (name, _), where in sorted(at.items())}
+    because = []
+    for (name, by), where in sorted(at.items()):
+        what = "a key encapsulation" if kinds.get(found[name].algorithm_family) == "key_exchange" else "a signature scheme"
+        more = f" and {len(where) - 1} more" if len(where) > 1 else ""
+        because.append(f"{what} runs at {where[0]}{more}, and only {'a comment' if by == 'comment' else 'a name'} gives its family, {name}")
+    return {"could_read": summarize([*counted, *found.values()], set_aside, protected).pqc_readiness,
+            "places": sum(map(len, at.values())), "because": because}
 
 
 def _doubted(family: str, places: dict[str, dict[str, list[str]]]) -> str:

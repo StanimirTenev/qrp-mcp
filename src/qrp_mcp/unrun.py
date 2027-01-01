@@ -2,9 +2,10 @@
 after `lowered`, and once more for the hash and cipher section. It only lowers; every row stays where it was.
 
 * `cannot_run`: the body of `if False:` and `while False:` (and of 0), and what stands behind `return`, `raise`, `throw`, `break` or
-  `continue` in the same block. Behind a jump Python is read, JavaScript and TypeScript, C, C++, C#, Java, Rust and PHP (no page with
-  HTML between its code), and only as far as the statements are understood (`_Blocks`). In Go, Kotlin, Swift and Scala only
-  `if false {` and `while false {` are; Ruby and the shells are not read.
+  `continue` in the same block. Behind a jump only Python, C#, Rust and PHP are read, and only as far as the statements are understood
+  (`_Blocks`). In the others only `if (false) {` and `while (false) {` are: in JavaScript a line may or may not end a statement, in C
+  a macro may hide a label or a brace, and a Java compiler refuses such code. Ruby and the shells are not read.
+  Nothing is said of a file whose brackets do not pair, or that is a template or a page (`_uncertain`).
 * `bound_again` (Python): a call of a name that is not the library's any more: one that is given another function before the call
   (`md5 = my_function`). A value that names the family, comes from an import, a parameter or an attribute (`self.impl`) or is made by
   a call settles nothing, and neither does a binding under a condition, one that stands behind the function with the call (the call
@@ -25,34 +26,35 @@ from .notuse import _LABEL_CODE, _hits
 from .symuse import _call_end
 from .unseen import _count
 
-_SEMICOLONS = frozenset({".java", ".cs", ".php", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"}) | JS
+_SEMICOLONS = frozenset({".cs", ".php", ".rs"})                         # where what stands behind a jump is read
+# A template of another program, a merge not finished, a script of a page in a literal: lines of more than one program.
+_TWO_PROGRAMS = re.compile(r"(?m)\{%|<%|\{\{#|<script|^<{7} ")
 _NEVER_PY = re.compile(r"(?:if|elif|while)(?:[ \t]*\([ \t]*(?:False|0)[ \t]*\)|[ \t]+(?:False|0))[ \t]*:")
 _JUMP_PY = re.compile(r"(?:return|raise|break|continue)(?![A-Za-z0-9_])")
 _NEVER = re.compile(r"(?<![A-Za-z0-9_.$#])(if|while)(?:[ \t]*\([ \t]*(?:false|0)[ \t]*\)|[ \t]+false)[ \t\r\n]*\{")
 _JUMP = re.compile(r"(?<![A-Za-z0-9_.$])(?:return|throw|break|continue)(?![A-Za-z0-9_$])")
 # What can be reached from elsewhere, or is lifted out of its block: a `case`, a label, a line of the preprocessor, a function or
 # a type; Rust's items; the words PHP closes a block with that has no braces. By the languages' references:
-# C 6.8.1 and 6.8.6, C++ [stmt.label], C# 13.5 and 13.6.4 (local functions), Java 14.7 and 14.11, ECMAScript 14.13 and 8.2 (hoisting),
-# Rust Reference "Items", PHP manual "Alternative syntax for control structures", "goto" and "Functions".
+# C 6.8.1, C++ [stmt.label], C# 13.5 and 13.6.4 (local functions), ECMAScript 14.13 and 8.2 (hoisting), Rust Reference "Items"
+# (a macro may make one), PHP manual "Alternative syntax for control structures", "goto" and "Functions".
 _REACHED = re.compile(r"(?m)(?<![A-Za-z0-9_$.])(?:case|default|function|fn|class|struct|impl|interface|enum|mod|trait|union|record|namespace"
                       r"|template)(?![A-Za-z0-9_$])|^[ \t]*#")
 _LABEL = re.compile(r"(?m)(?:^|[;{}])[ \t]*([A-Za-z_$][A-Za-z0-9_$]*)[ \t\r\n]*:(?!:)")
 _REACHED_IN = {
-    ".rs": re.compile(r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])"),
+    ".rs": re.compile(r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])|[A-Za-z0-9_][ \t]*![ \t\r\n]*[(\[{]"),
     ".php": re.compile(r"(?i)(?<![A-Za-z0-9_$>])(?:case|default|function|class|interface|trait|enum|else|elseif|endif|endwhile|endfor|endforeach|endswitch"
                        r"|enddeclare)(?![A-Za-z0-9_$])|\?>"),
 }
 _PAGE = re.compile(r"\?>[ \t\r\n]*[^ \t\r\n]")
-_PREPROCESSED = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc", ".cs"})
+_C = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
+_MAY_HIDE = re.compile(r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|\r?$)")     # a macro of C alone: `CASE_ALL;`
 _DIRECTIVE = re.compile(r"(?m)^[ \t]*#(?:\\\r?\n|[^\n])*")
 _INK = re.compile(r"[^\n]")
 _BRACKET = re.compile(r"[()\[\]{}]")
 _WORD = re.compile(r"[A-Za-z0-9_$]+")
 _HEADS = frozenset("if while for foreach switch catch using lock fixed synchronized match with elseif".split())
 _BARE_HEADS = frozenset("else do try finally unsafe checked unchecked loop".split())
-_CARRIES_ON = frozenset("instanceof in of as is and or xor satisfies".split())
-_DECLARES = frozenset("let const var".split())                          # `let x: T = f();`
-_OPERAND = frozenset((")", "]", "}", '"'))
+_CARRIES_ON = frozenset("instanceof in as is and or xor".split())
 _VALUE = frozenset(("=", ",", "(", ":", "?", "|", "&", "return", "throw"))     # a `{` behind it begins a value
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
@@ -125,18 +127,22 @@ class _Blocks:
     """The brackets of a file in a language with braces, and the places in it that may be reached from elsewhere."""
 
     def __init__(self, bare: str, ext: str):
-        self.bare, self.js = bare, ext in JS
-        self.may_stay_open = self.js or ext == ".rs"                    # a block's last statement needs no `;`
+        self.bare, self.rust = bare, ext == ".rs"
         self.places = [m.start() for m in _BRACKET.finditer(bare)]
         self.around: list[int] = []                                     # behind each of them, the bracket open there, or -1
         self.closers: dict[int, int] = {}
+        self.paired = True                                              # a literal read wrongly leaves a bracket without its other
         stack: list[int] = []
         for i in self.places:
             if bare[i] in "([{":
                 stack.append(i)
-            elif stack:
+            elif stack and bare[stack[-1]] + bare[i] in ("()", "[]", "{}"):
                 self.closers[stack.pop()] = i
+            else:
+                self.paired = False
+                return
             self.around.append(stack[-1] if stack else -1)
+        self.paired = not stack
         self.reached = sorted([m.start(1) for m in _LABEL.finditer(bare)]
                               + [m.start() for p in (_REACHED, _REACHED_IN.get(ext)) if p for m in p.finditer(bare)])
 
@@ -157,24 +163,20 @@ class _Blocks:
         return at
 
     def statement(self, start: int, end: int) -> int:
-        """Behind the statement that begins at `start`, or -1 where it is none of those this reads: what ends in `;` (in
-        JavaScript with its line too), and a block, alone or of `if`, `for`, `try` and the like. A name with parameters and a
-        body is a function that may be called from above, and a macro alone may hide a label: both are -1."""
-        bare, i, asked, line = self.bare, start, 0, False               # `line`: a line has ended since `before`
+        """Behind the statement that begins at `start`, or -1 where it is none of those this reads: what ends in `;`, and a
+        block, alone or of `if`, `for`, `try` and the like. A name with parameters and a body is a function that may be called
+        from above: -1."""
+        bare, i, asked = self.bare, start, 0
         before = callee = first = second = ""                           # `before`: the word or the sign in front; `callee`: of its `)`
         while i < end:
             c = bare[i]
             if c in " \t\r\n":
-                line = line or c == "\n"
                 i += 1
                 continue
             m = _WORD.match(bare, i)
-            if self.js and line and before and (before in _OPERAND or _WORD.match(before)) \
-                    and (m and m[0] not in _CARRIES_ON or c == '"' or c == "{" and before != ")"):
-                return i
             if m:
                 word = m[0]
-                if before == ")" and callee and callee not in _HEADS and word not in _CARRIES_ON or line and before.isupper() and _WORD.match(before):
+                if before == ")" and callee and callee not in _HEADS and word not in _CARRIES_ON:
                     return -1
                 if not before:
                     first = word
@@ -188,7 +190,7 @@ class _Blocks:
                 if c == "{":
                     if not before or before == first and first in _BARE_HEADS or first in _HEADS or first == "else" and second == "if":
                         return close + 1
-                    if before not in _VALUE and not (self.js and before == "=>"):
+                    if before not in _VALUE:
                         return -1
                 callee = before if c == "(" and _WORD.match(before) else ""
                 i, before = close + 1, bare[close]
@@ -200,38 +202,44 @@ class _Blocks:
                 shut = bare.find('"', i + 1, end)
                 i, before = (shut if shut >= 0 else i) + 1, c
             elif bare.startswith("=>", i):
-                if not self.js:
-                    return -1
-                i, before = i + 2, "=>"
+                return -1
             elif bare.startswith("::", i):
                 i, before = i + 2, "::"
             else:
                 if c == "?":
                     asked += 1
                 elif c == ":":
-                    if not asked and first not in _DECLARES:
+                    if not asked and first != "let":                    # `let x: T = f();`
                         return -1
                     asked = max(0, asked - 1)
                 i, before = i + 1, c
-            line = False
-        return end if self.may_stay_open else -1
+        return end if self.rust else -1                                 # its last statement needs no `;`
+
+
+def _uncertain(text: str, ext: str) -> bool:
+    """Whether the brackets and lines of this file may be something else than they look."""
+    return bool(_TWO_PROGRAMS.search(text) or ext in JS and ("</" in text or "/>" in text)          # the text of JSX
+                or ext == ".inc" and "<?" in text or literals.knows(ext) and not literals.certain(text, ext))
 
 
 def _never_braces(f: _File, ext: str) -> list[tuple[int, int]]:
     """Where a file cannot run. Behind a jump only what is understood is said to be dead: from the first statement `_Blocks`
     does not read, or that may be reached from elsewhere, everything is code again."""
     bare = literals.bare(f.text, ext)
-    if ext == ".php" and _PAGE.search(bare) or ext == ".inc" and "<?" in f.text:
+    if ext == ".php" and _PAGE.search(bare):
         return []                                                       # a page of HTML between the code: its quotes and braces are text
-    if ext in _PREPROCESSED:
+    if ext in _C or ext == ".cs":
         bare = _DIRECTIVE.sub(lambda m: "#" + _INK.sub(" ", m[0][1:]), bare)
     b, out = _Blocks(bare, ext), []
+    if not b.paired:
+        return []
     for m in _NEVER.finditer(bare):
         brace, i = m.end() - 1, m.start() - 1
         while i >= 0 and bare[i] in " \t\r\n":
             i -= 1
         close = b.closers.get(brace)
-        if close is not None and not (m[1] == "while" and i >= 0 and bare[i] == "}") and b.until(brace + 1, close) == close:
+        if close is not None and not (m[1] == "while" and i >= 0 and bare[i] == "}") and b.until(brace + 1, close) == close \
+                and not (ext in _C and _MAY_HIDE.search(bare, brace + 1, close)):
             out.append((brace + 1, close))
     dead_to = -1
     for m in _JUMP.finditer(bare) if ext in _SEMICOLONS else ():
@@ -405,12 +413,13 @@ class _Reader:
     def __init__(self, text: str, ext: str):
         self.f = f = _File(text, ext)
         self.low, self.names = f.text.lower(), None
+        uncertain = _uncertain(f.text, ext)
         if ext == ".py":
             all_ = _statements(f)
-            self.dead = _together(_never_python(f, all_))
+            self.dead = _together(_never_python(f, all_)) if not uncertain and _Blocks(f.bare, ext).paired else []
             self.names = _Names(f, all_)
         else:
-            self.dead = _never_braces(f, ext)
+            self.dead = _never_braces(f, ext) if not uncertain else []
 
     def _is_dead(self, at: int) -> bool:
         n = bisect.bisect_right(self.dead, (at, len(self.f.text) + 1)) - 1

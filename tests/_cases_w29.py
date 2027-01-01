@@ -69,9 +69,9 @@ FAULTS: dict[str, Case] = {
     "dead_after_raise": ("a.py", _PY + "raise ValueError(k)\n    hashlib.md5(m)\n", 7, [_DEAD], [("MD5", None)]),
     "dead_after_continue": ("a.py", _PY + "for x in k:\n        continue\n        hashlib.md5(m)\n", 8, [_DEAD], [("MD5", None)]),
     "dead_js_if": ("a.js", _JS + "if (false) {\n  crypto.createHash('md5');\n}\n", 3, [_DEAD], [("MD5", None)]),
-    "dead_js_return": ("a.js", _JS + "function f(d) {\n  return d;\n  crypto.createHash('md5');\n}\n", 4, [_DEAD], [("MD5", None)]),
+    "dead_js_return": ("a.js", _JS + "function f(d) {\n  return d;\n  crypto.createHash('md5');\n}\n", 4, [_MD5_USE], [("MD5", None)]),       # W32: what stands behind a jump is not read in these two
     "dead_java": ("A.java", _JAVA + 'if (false) {\n    MessageDigest.getInstance("MD5");\n    }\n}}\n', 5, [_DEAD], [("MD5", None)]),
-    "dead_c": ("a.c", _C + "return;\n    MD5(d, n, out);\n}\n", 4, [_DEAD], [("MD5", None)]),
+    "dead_c": ("a.c", _C + "return;\n    MD5(d, n, out);\n}\n", 4, [_RUN], [("MD5", None)]),
     "dead_go_if": ("a.go", _GO.replace("sha256", "md5") + "if false {\n\t\tmd5.Sum(d)\n\t}\n}\n", 7, [_DEAD], [("MD5", None)]),
     "dead_rust": ("a.rs", "use md5;\nfn f(d: &[u8]) {\n    return;\n    md5::compute(d);\n}\n", 4, [_DEAD], [("MD5", None)]),
     "bound_function": ("a.py", "from hashlib import md5\n\nmd5 = my_function\nmd5(b'a')\n", 4, [_BOUND], [("MD5", None)]),

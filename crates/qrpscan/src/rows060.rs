@@ -18,6 +18,8 @@ use std::sync::OnceLock;
 pub const FILE_NAME_IN_A_STRING: &str = "file_name_in_a_string";
 pub const DETECTION_RULE: &str = "detection_rule";
 pub const OWN_PACKAGE_NAME: &str = "own_package_name";
+/// `crypto_kem_keypair(pk, sk)` under `/* Kyber */`: the line is a call and not the comment that names its family.
+pub const FAMILY_NOT_PROVEN: &str = "call_of_unproven_family";
 
 fn rx(cell: &'static OnceLock<Regex>, pattern: &str, flags: &str) -> &'static Regex {
     cell.get_or_init(|| pyre::compile(pattern, flags).unwrap())

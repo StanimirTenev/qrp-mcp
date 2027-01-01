@@ -191,6 +191,6 @@ def test_many_calls_on_one_name_are_read_once(monkeypatch, tmp_path):
 def test_many_jumps_in_one_block_are_read_once(monkeypatch):
     """Finding 9: 3,000 lines `; return a` in one block took 17 seconds."""
     calls = _counted(monkeypatch, unrun._Blocks, "statement")
-    text = "function f(a) {\n c();\n" + "; return a\n" * 3000 + "}\n"
-    dead = unrun._never_braces(unrun._File(text, ".js"), ".js")
+    text = "int F(int a) {\n c();\n" + "return a;\n" * 3000 + "}\n"
+    dead = unrun._never_braces(unrun._File(text, ".cs"), ".cs")
     assert len(dead) == 1 and len(calls) < 9100

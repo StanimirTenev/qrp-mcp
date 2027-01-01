@@ -155,13 +155,26 @@ impl Walk<'_> {
         self.put(at, end, b'c', false)
     }
 
-    fn over(&self, at: usize, quote: u8, lines: bool, inside: &[u8], deep: usize) -> Option<usize> {
+    /// What opens code in the string whose quote is at `at`. Scala has it only behind a prefix, `s"${x}"`.
+    fn inside(&self, at: usize) -> &'static [&'static [u8]] {
+        if self.b[at] != b'"' || self.lang == Scala && !(at > 0 && word(self.b[at - 1])) {
+            return &[];
+        }
+        match self.lang {
+            Kt | Scala | Groovy | Dart => &[b"${"],
+            Swift => &[b"\\("],
+            Php => &[b"{$", b"${"],
+            _ => &[],
+        }
+    }
+
+    fn over(&self, at: usize, quote: u8, lines: bool, inside: &[&[u8]], deep: usize) -> Option<usize> {
         let (b, mut i) = (self.b, at + 1);
         while i < b.len() {
             let c = b[i];
             let (eol, lost) = self.lost.get();
-            if !inside.is_empty() && deep < 3 && self.has(i, inside) && !(i < eol && lost >= FAILS) {
-                let end = self.code(i + 2, if inside[1] == b'(' { b')' } else { b'}' }, deep);
+            if deep < 3 && inside.iter().any(|x| self.has(i, x)) && !(i < eol && lost >= FAILS) {
+                let end = self.code(i + 2, if b[i + 1] == b'(' { b')' } else { b'}' }, deep);
                 if end.is_none() {
                     let (eol, lost) = self.lost.get();
                     self.lost.set(if i >= eol { (self.line_end(i), 1) } else { (eol, lost + 1) });
@@ -201,8 +214,8 @@ impl Walk<'_> {
                 depth -= 1;
             } else if c == open {
                 depth += 1;
-            } else if c == b'"' {
-                let end = self.over(i, b'"', false, inside_of(self.lang), deep + 1)?;
+            } else if c == b'"' || c == b'\'' && self.lang == Php {
+                let end = self.over(i, c, false, self.inside(i), deep + 1)?;
                 left -= self.chars(i, end);
                 i = end;
                 continue;
@@ -252,7 +265,7 @@ impl Walk<'_> {
                 let end = self.find(&closer, at + three.len())?;
                 return (three.len() == 3 || !b[at..end].contains(&b'\n')).then_some(end + closer.len());
             }
-            Cs | Fs if (before(1) == b'@' || lang == Cs && before(2) == b'@' && before(1) == b'$') && !self.has(at, b"\"\"\"") => {
+            Cs | Fs if verbatim(b, at, lang) => {
                 let mut i = at + 1;
                 loop {
                     i = self.find(b"\"", i)?;
@@ -338,10 +351,13 @@ impl Walk<'_> {
         }
         let key = [b'"', c];
         let over = matches!(lang, Rs | Php) && !self.unclosed.contains_key(&key[..]);
-        let mut end = self.over(at, c, over, if c == b'"' { inside_of(lang) } else { b"" }, 0);
+        let mut end = self.over(at, c, over, self.inside(at), 0);
         if end.is_none() && over {
             self.unclosed.insert(key.to_vec(), at);
-            end = self.over(at, c, false, b"", 0);
+            end = self.over(at, c, false, &[], 0);
+        }
+        if c == b'`' && end.is_none() {
+            return at + 1;
         }
         if let Some(end) = end {
             if lang == Php && b[at..end].contains(&b'\n') {
@@ -371,6 +387,7 @@ impl Walk<'_> {
     fn expression(&mut self, at: usize, head: bool) -> Option<usize> {
         let b = self.b;
         let (before, literal) = self.back(at);
+        let mut doubt = false;
         if let Some(i) = before {
             let c = b[i];
             if literal
@@ -388,6 +405,7 @@ impl Walk<'_> {
                     return None;
                 }
             }
+            doubt = c == b'}' || c == b'!' && i > 0 && (word(b[i - 1]) || matches!(b[i - 1], b')' | b']'));
         }
         if at < self.failed.0 && self.failed.1 >= FAILS {
             return None;
@@ -398,7 +416,11 @@ impl Walk<'_> {
                 b'\\' => i += self.char_len(i + 1),
                 b'[' => inside = true,
                 b']' => inside = false,
-                b'/' if !inside => return Some(i + 1),
+                b'/' if !inside => {
+                    let body = &b[at + 1..i];
+                    let quoted = || body.iter().any(|c| matches!(c, b'"' | b'\'' | b'`')) || body.windows(2).any(|w| matches!(w, b"//" | b"/*"));
+                    return (!holds_a_call(body, !doubt) && (!doubt || quoted())).then_some(i + 1);
+                }
                 _ => {}
             }
             i += 1;
@@ -469,19 +491,30 @@ impl Walk<'_> {
     }
 }
 
-fn inside_of(lang: Lang) -> &'static [u8] {
-    match lang {
-        Kt | Scala | Groovy | Dart => b"${",
-        Swift => b"\\(",
-        _ => b"",
+/// `@"..."` of C# and F#, whatever stands behind its first quote.
+fn verbatim(b: &[u8], at: usize, lang: Lang) -> bool {
+    matches!(lang, Cs | Fs) && b[..at].ends_with(b"@") || lang == Cs && b[..at].ends_with(b"@$")
+}
+
+/// Whether `f(` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open.
+fn holds_a_call(body: &[u8], in_braces: bool) -> bool {
+    let mut open = false;
+    for (i, c) in body.iter().enumerate() {
+        match c {
+            b'{' => open |= i == 0 || body[i - 1] != b'\\',
+            b'}' => open = false,
+            b'(' if i > 0 && word(body[i - 1]) && (open || !in_braces) => return true,
+            _ => {}
+        }
     }
+    false
 }
 
 fn stops(lang: Lang, c: u8) -> bool {
     match c {
         b'"' | b'\'' => true,
         b'/' => lang != Py,
-        b'`' => matches!(lang, Js | Go | Kt | Scala | Swift),
+        b'`' => matches!(lang, Js | Go | Kt | Scala | Swift | Php),
         b'(' | b')' | b'{' | b'}' => lang == Js,
         b'#' => matches!(lang, Php | Py),
         b'<' | b'?' => lang == Php,
@@ -490,6 +523,8 @@ fn stops(lang: Lang, c: u8) -> bool {
 }
 
 fn read(text: &str, lang: Lang, templates_to: usize) -> (Vec<Span>, Option<usize>) {
+    #[cfg(test)]
+    assert!(!text.contains("THE READER FAILS HERE"));
     let b = text.as_bytes();
     let mut w = Walk { b, lang, out: vec![], unclosed: HashMap::new(), nests: matches!(lang, Rs | Swift | Kt | Scala | Dart), failed: (usize::MAX, 0), lost: Default::default(), quotes: 0 };
     let (mut rounds, mut head, mut braces, mut opened): (Vec<bool>, bool, Vec<usize>, Vec<usize>) = (vec![], false, vec![], vec![]);
@@ -519,6 +554,7 @@ fn read(text: &str, lang: Lang, templates_to: usize) -> (Vec<Span>, Option<usize
                 }
             }
             b'`' if lang == Go => i = w.find(b"`", i + 1).map_or(i + 1, |end| w.put(i, end + 1, b's', true)),
+            b'`' if lang == Php => i = w.string(i), // a command of the shell
             b'`' => i = memchr::memchr2(b'`', b'\n', &b[i + 1..]).map(|x| i + 1 + x).filter(|x| b[*x] == b'`').map_or(i + 1, |end| w.put(i, end + 1, b's', true)),
             b'"' | b'\'' => i = w.string(i),
             b'/' => i = if matches!(lang, Js | Groovy) { w.expression(i, head) } else { None }.map_or(i + 1, |end| w.put(i, end, b'r', true)),
@@ -563,6 +599,21 @@ fn read(text: &str, lang: Lang, templates_to: usize) -> (Vec<Span>, Option<usize
         }
     }
     (w.out, opened.first().copied())
+}
+
+pub(crate) const GAVE_UP: &str = "A pass over the files already read could not tell the strings and comments of a file from its code, and read it as it stands.";
+
+/// What `read` gives, or where it fails `instead`: no input stops a scan. It is marked, and the document says so.
+fn never_stops<T>(read: impl FnOnce() -> T, instead: impl FnOnce() -> T) -> T {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(read)).unwrap_or_else(|_| {
+        crate::pyre::mark_literals_gave_up();
+        instead()
+    })
+}
+
+/// Whether every quote of the file closes.
+pub(crate) fn certain(text: &str, ext: &str) -> bool {
+    never_stops(|| spans(text, ext).iter().all(|s| s.kind != b'u'), || false)
 }
 
 /// The comments, strings and regular expressions of a file, in order.
@@ -616,7 +667,7 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
             blank(o, a + 1, z - 1, |b, i| b"\"'`/*\\#()[]{};".contains(&b[i]));
         } else if whole {
             blank(o, a + 1, z - 1, quote);
-            if q != b'<' && b[a..].starts_with(&[q; 3]) && z - a > 5 {
+            if q != b'<' && b[a..].starts_with(&[q; 3]) && z - a > 5 && !lang_of(ext).is_some_and(|l| verbatim(b, a, l)) {
                 if ext == ".cs" {
                     o[a..a + 3].copy_from_slice(b" @\"");
                     o[z - 3..z].copy_from_slice(b"  \"");
@@ -657,7 +708,7 @@ pub(crate) fn quiet<'a>(lines: &'a [String], ext: &str) -> Cow<'a, [String]> {
     if lang_of(ext).is_none() {
         return Cow::Borrowed(lines);
     }
-    blanked(&lines.join("\n"), ext, false).map_or(Cow::Borrowed(lines), |s| Cow::Owned(s.split('\n').map(String::from).collect()))
+    never_stops(|| blanked(&lines.join("\n"), ext, false), || None).map_or(Cow::Borrowed(lines), |s| Cow::Owned(s.split('\n').map(String::from).collect()))
 }
 
 /// The same for a reader of the whole text that knows "...", '...' and `...`, over lines too.
@@ -665,12 +716,16 @@ pub(crate) fn plain(text: String, ext: &str) -> String {
     if matches!(lang_of(ext), None | Some(Py)) {
         return text;
     }
-    blanked(&text, ext, true).unwrap_or(text)
+    never_stops(|| blanked(&text, ext, true), || None).unwrap_or(text)
 }
 
 /// Where the strings and comments stand that `pattern` finds, and the literals over several lines or with no escapes, which it
 /// does not know.
 pub(crate) fn tokens(text: &str, ext: &str, pattern: impl Fn(&str, usize, usize) -> Vec<(usize, usize)>) -> Vec<(usize, usize)> {
+    never_stops(|| tokens_of(text, ext, &pattern), || pattern(text, 0, text.len()))
+}
+
+fn tokens_of(text: &str, ext: &str, pattern: &impl Fn(&str, usize, usize) -> Vec<(usize, usize)>) -> Vec<(usize, usize)> {
     let (mut out, mut at) = (vec![], 0);
     if !js(ext) && ext != ".go" && ext != ".py" {
         let b = text.as_bytes();
@@ -678,7 +733,10 @@ pub(crate) fn tokens(text: &str, ext: &str, pattern: impl Fn(&str, usize, usize)
             let (mut start, mut end) = (s.start, s.end);
             if start > 0 && b[start - 1] == b'#' {
                 if ext == ".rs" {
-                    start = text[..start].rfind('r').unwrap();
+                    let hashes = b[..start].iter().rev().take_while(|c| **c == b'#').count();
+                    if b[..start - hashes].ends_with(b"r") {
+                        start -= hashes + 1; // `#"` of a macro is no raw string
+                    }
                 } else {
                     end = start + text[start..end].rfind('"').unwrap() + 1;
                 }
@@ -693,6 +751,10 @@ pub(crate) fn tokens(text: &str, ext: &str, pattern: impl Fn(&str, usize, usize)
 }
 
 pub(crate) fn without_comments(text: &str, ext: &str) -> String {
+    never_stops(|| without_comments_of(text, ext), || text.to_string())
+}
+
+fn without_comments_of(text: &str, ext: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut at = 0;
     for s in spans(text, ext).into_iter().filter(|s| s.kind == b'c') {
@@ -710,6 +772,10 @@ pub(crate) fn knows(ext: &str) -> bool {
 
 /// `views`: the text, which is ASCII, without its comments and without what its literals hold, and without its comments alone.
 pub(crate) fn views(text: &str, ext: &str) -> (String, String) {
+    never_stops(|| views_of(text, ext), || (text.to_string(), text.to_string()))
+}
+
+fn views_of(text: &str, ext: &str) -> (String, String) {
     let mut code = text.as_bytes().to_vec();
     for s in spans(text, ext) {
         let first = if s.kind == b'c' { s.start } else { s.start + 1 };
@@ -721,6 +787,10 @@ pub(crate) fn views(text: &str, ext: &str) -> (String, String) {
 
 /// The text, which is ASCII, with its comments and the contents of its literals blanked.
 pub(crate) fn bare(text: &str, ext: &str) -> String {
+    never_stops(|| bare_of(text, ext), || text.to_string())
+}
+
+fn bare_of(text: &str, ext: &str) -> String {
     let mut out = text.as_bytes().to_vec();
     for s in spans(text, ext).into_iter().filter(|s| s.kind != b'u') {
         blank(&mut out, s.start, s.end, |b, i| b[i] != b'\n');
@@ -755,6 +825,8 @@ mod tests {
     #[test]
     fn the_same_spans_as_python() {
         let all: Value = serde_json::from_str(include_str!("../tests/fixtures/w31.json")).unwrap();
+        compare(&all["literals"]);
+        let all: Value = serde_json::from_str(include_str!("../tests/fixtures/w32.json")).unwrap();
         compare(&all["literals"]);
         if let Ok(path) = std::env::var("LITERALS") {
             compare(&serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap());

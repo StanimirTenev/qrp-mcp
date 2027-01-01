@@ -1920,13 +1920,12 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 2,
+      "mention": 1,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
      "reasons": {
       "mention": {
-       "cannot_run": 1,
        "declaration": 1
       }
      }
@@ -1934,15 +1933,11 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -1958,7 +1953,7 @@
      null,
      null,
      "MD5",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -1974,8 +1969,8 @@
      "a.c",
      4,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],
@@ -2295,28 +2290,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -2332,7 +2319,7 @@
      null,
      null,
      "crypto.createHash",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -2340,8 +2327,8 @@
      "a.js",
      4,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "argument_of_an_operation",
      "MD5 usage"
     ]
    ],

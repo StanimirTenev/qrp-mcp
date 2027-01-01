@@ -5,18 +5,22 @@ regular expression, or in a C++, Rust, C#, Kotlin, Java or PHP string of several
 and every use behind it was read as its text (0.64.0, finding 1 of its review). `quiet` gives the same lines with those
 characters blanked inside the literals, so that walk finds the comments of the language and no others.
 
-Regular expression or division: a `/` begins an expression where a value is expected, after the `)` of `if`, `while`, `for`
-and `with`, and after a `}`, if it closes on its line. What is left in doubt is read as an expression: that hides a comment,
-never code. A template or a raw string that does not close is none.
+Regular expression or division: a `/` begins an expression where a value is expected and after the `)` of `if`, `while`, `for`
+and `with`, if it closes on its line and no `{ f(` stands in it, which is code between two slashes of JSX. After a `}` and after
+`a!` both may be: an expression only where a quote or a `/*` stands in it and no call. A template or a raw string that does not
+close is none.
+
+No input stops a scan: where the reader itself fails, the file is read as it stands, and the document says so (`gave_up`).
 
 The twin is crates/qrpscan/src/literals.rs, function by function."""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
-from functools import lru_cache
-from typing import NamedTuple
+import threading
+from collections.abc import Callable, Iterator
+from functools import lru_cache, wraps
+from typing import Any, NamedTuple
 
 _JS = frozenset({".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"})
 _LANG = {**dict.fromkeys(_JS, "js"), ".go": "go", ".rs": "rs", ".cs": "cs", ".java": "java", ".kt": "kt", ".kts": "kt", ".scala": "scala",
@@ -26,8 +30,9 @@ _NESTS = frozenset({"rs", "swift", "kt", "scala", "dart"})              # a bloc
 _TRIPLE = frozenset({"cs", "java", "kt", "scala", "swift", "dart", "groovy", "fs", "py"})
 _CHARACTER = frozenset({"c", "go", "rs", "cs", "java", "kt", "scala", "swift", "fs"})     # '...' holds one character
 _OVER_LINES = frozenset({"rs", "php"})                                  # a plain string may run over lines
-_INSIDE = {"kt": "${", "scala": "${", "groovy": "${", "dart": "${", "swift": "\\("}       # code in a string
-_STOP = {lang: re.compile("[\"'" + ("#" if lang == "py" else "/") + ("`" if lang in ("js", "go", "kt", "scala", "swift") else "") + ("(){}" if lang == "js" else "")
+# Code in a string, each of two characters. Scala has it only behind a prefix, `s"${x}"`.
+_INSIDE: dict[str, tuple[str, ...]] = {"kt": ("${",), "scala": ("${",), "groovy": ("${",), "dart": ("${",), "swift": ("\\(",), "php": ("{$", "${")}
+_STOP = {lang: re.compile("[\"'" + ("#" if lang == "py" else "/") + ("`" if lang in ("js", "go", "kt", "scala", "swift", "php") else "") + ("(){}" if lang == "js" else "")
                           + ("#<?" if lang == "php" else "") + "]") for lang in set(_LANG.values())}
 _CHAR = re.compile(r"'(?:\\[^\n][^'\n]{0,9}|[^'\\\n])'")
 _BEFORE_A_VALUE = frozenset("return typeof case in of delete void throw new instanceof else do yield await".split())
@@ -43,6 +48,7 @@ _MARKERS = re.compile(r"[\"'`/*\\#;]")
 _MARK = re.compile(r"/[/*]")
 _IN_EXPRESSION = re.compile(r"[\"'`/*\\#()\[\]{};]")
 _QUOTE = re.compile(r"[\"'`\\]")
+_QUOTES = re.compile(r"[\"'`]")
 _INK = re.compile(r"[^\n]")
 
 
@@ -55,6 +61,26 @@ class Span(NamedTuple):
 
 def _word(c: str) -> bool:
     return c.isalnum() or c in "_$" or c > "\x7f"
+
+
+def _verbatim(text: str, at: int, lang: str) -> bool:
+    """`@"..."` of C# and F#, whatever stands behind its first quote."""
+    return lang in ("cs", "fs") and (text[at - 1:at] == "@" or lang == "cs" and text[at - 2:at] == "@$")
+
+
+def _holds_a_call(body: str, in_braces: bool) -> bool:
+    """Whether `f(` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open."""
+    at, open_ = body.find("("), False
+    if at < 0 or in_braces and "{" not in body:
+        return False
+    for i, c in enumerate(body):
+        if c == "{":
+            open_ = open_ or body[i - 1:i] != "\\"
+        elif c == "}":
+            open_ = False
+        elif c == "(" and i and _word(body[i - 1]) and (open_ or not in_braces):
+            return True
+    return False
 
 
 class _Walk:
@@ -119,19 +145,25 @@ class _Walk:
         end = self.find("*/", at + 2)
         return self.put(at, len(text) if end < 0 else end + 2, "c", False)
 
-    def over(self, at: int, quote: str, lines: bool, inside: str, deep: int = 0) -> int:
+    def inside(self, at: int) -> tuple[str, ...]:
+        """What opens code in the string whose quote is at `at`."""
+        if self.text[at] != '"' or self.lang == "scala" and not (at and _word(self.text[at - 1])):
+            return ()
+        return _INSIDE.get(self.lang, ())
+
+    def over(self, at: int, quote: str, lines: bool, inside: tuple[str, ...], deep: int = 0) -> int:
         """The end of the string whose quote is at `at`; -1 where it does not close on its line (or at all, with `lines`)."""
         text, i, n = self.text, at + 1, len(self.text)
         while i < n:
             c = text[i]
             if inside and deep < 3 and text.startswith(inside, i) and not (i < self.lost[0] and self.lost[1] >= _FAILS):
-                end = self.code(i + len(inside), ")" if inside[-1] == "(" else "}", deep)
+                end = self.code(i + 2, ")" if text[i + 1] == "(" else "}", deep)
                 if end < 0 and i >= self.lost[0]:
                     eol = text.find("\n", i)
                     self.lost = (n if eol < 0 else eol), 0
                 if end < 0:
                     self.lost = self.lost[0], self.lost[1] + 1
-                i = end if end >= 0 else i + len(inside)
+                i = end if end >= 0 else i + 2
             elif c == "\\":
                 i += 3 if text[i + 1:i + 3] == "\r\n" else 2
             elif c == quote:
@@ -153,8 +185,8 @@ class _Walk:
                 depth -= 1
             elif c == open_:
                 depth += 1
-            elif c == '"':
-                end = self.over(i, '"', False, _INSIDE.get(self.lang, ""), deep + 1)
+            elif c == '"' or c == "'" and self.lang == "php":
+                end = self.over(i, c, False, self.inside(i), deep + 1)
                 if end < 0:
                     return -1
                 i = end
@@ -189,7 +221,7 @@ class _Walk:
             closer = three + "#" * (at - i)
             end = self.find(closer, at + len(three))
             return -1 if end < 0 or three == '"' and "\n" in text[at:end] else end + len(closer)
-        if lang in ("cs", "fs") and at and (text[at - 1] == "@" or lang == "cs" and text[at - 2:at] == "@$") and not text.startswith('"""', at):
+        if at and _verbatim(text, at, lang):
             i = at + 1
             while True:
                 i = self.find('"', i)
@@ -235,10 +267,12 @@ class _Walk:
                 return at + 1
             return self.put(at, m.end(), "s", False)
         over = lang in _OVER_LINES and '"' + c not in self.unclosed
-        end = self.over(at, c, over, _INSIDE.get(lang, "") if c == '"' else "")
+        end = self.over(at, c, over, self.inside(at))
         if end < 0 and over:
             self.unclosed['"' + c] = at
-            end = self.over(at, c, False, "")
+            end = self.over(at, c, False, ())
+        if c == "`" and end < 0:
+            return at + 1
         if end >= 0 and lang == "php" and "\n" in text[at:end]:
             return self.page(at, end, end - 1)
         if end >= 0:
@@ -261,7 +295,7 @@ class _Walk:
     def expression(self, at: int, head: bool) -> int:
         """The end of the regular expression that opens at `at`, or -1 for a division. `head`: the `)` before it closes the
         condition of a statement."""
-        text = self.text
+        text, doubt = self.text, False
         i, literal = self.back(at)
         if i >= 0:
             c = text[i]
@@ -274,6 +308,7 @@ class _Walk:
                     start -= 1
                 if text[start:i + 1] not in _BEFORE_A_VALUE or start and text[start - 1] == ".":
                     return -1
+            doubt = c == "}" or c == "!" and i > 0 and (_word(text[i - 1]) or text[i - 1] in ")]")
         if at < self.failed[0] and self.failed[1] >= _FAILS:
             return -1
         i, inside, n = at + 1, False, len(text)
@@ -286,6 +321,9 @@ class _Walk:
             elif c == "]":
                 inside = False
             elif c == "/" and not inside:
+                body = text[at + 1:i]
+                if _holds_a_call(body, not doubt) or doubt and not (_QUOTES.search(body) or _MARK.search(body)):
+                    return -1
                 return i + 1
             i += 1
         self.failed = (i, self.failed[1] + 1 if i == self.failed[0] else 1)
@@ -345,6 +383,8 @@ def _read(text: str, lang: str, templates_to: int) -> tuple[list[Span], int]:
             elif lang == "go":
                 end = w.find("`", i + 1)
                 i = w.put(i, end + 1, "s", True) if end >= 0 else i + 1
+            elif lang == "php":                                         # a command of the shell
+                i = w.string(i)
             else:                                                       # a name in backticks
                 m = _NAME_ENDS.search(text, i + 1)
                 i = w.put(i, m.end(), "s", True) if m and m[0] == "`" else i + 1
@@ -410,6 +450,30 @@ def _template(w: _Walk, start: int, at: int) -> tuple[int, bool]:
     return -1, False
 
 
+_FAILED = threading.local()
+GAVE_UP = "A pass over the files already read could not tell the strings and comments of a file from its code, and read it as it stands."
+
+
+def take_gave_up() -> bool:
+    """Whether the reader failed on a file since this was last asked."""
+    gave, _FAILED.gave_up = getattr(_FAILED, "gave_up", False), False
+    return gave
+
+
+def _never_stops(instead: Callable[..., Any]) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """What a function of this module gives where it fails: `instead` of its arguments."""
+    def wrap(read: Callable[..., Any]) -> Callable[..., Any]:
+        @wraps(read)
+        def guarded(*args: Any) -> Any:
+            try:
+                return read(*args)
+            except Exception:                                           # whatever it is, it costs this file its literals only
+                _FAILED.gave_up = True
+                return instead(*args)
+        return guarded
+    return wrap
+
+
 @lru_cache(maxsize=16)
 def spans(text: str, ext: str) -> tuple[Span, ...]:
     """The comments, strings and regular expressions of a file, in order. Of a template each part between its code is one."""
@@ -422,6 +486,13 @@ def spans(text: str, ext: str) -> tuple[Span, ...]:
     return tuple(out)
 
 
+@_never_stops(lambda text, ext: False)
+def certain(text: str, ext: str) -> bool:
+    """Whether every quote of the file closes."""
+    return all(s.kind != "u" for s in spans(text, ext))
+
+
+@_never_stops(lambda lines, ext: lines)
 def quiet(lines: list[str], ext: str) -> list[str]:
     """The lines with what could open a comment or a string blanked inside the literals; `lines` itself where that changes
     nothing. Of a literal that runs on into the next line only `/*` is: what stands behind it on the line is its own text."""
@@ -432,6 +503,7 @@ def quiet(lines: list[str], ext: str) -> list[str]:
     return lines if out is text else out.split("\n")
 
 
+@_never_stops(lambda text, ext: text)
 def plain(text: str, ext: str) -> str:
     """The same for a reader of the whole text that knows "...", '...' and `...`, over lines too: a literal it would end too
     early or too late (`@"C:\\"`, `r#"a"b"#`, a heredoc) is one of these, and a regular expression holds no quote or bracket."""
@@ -451,7 +523,7 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
             if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, end - start - 1):
                 continue                                                # a reader of strings reads it
             part = _QUOTE.sub(" ", part[1:-1])
-            if quote != "<" and text.startswith(quote * 3, start) and end - start > 5:
+            if quote != "<" and text.startswith(quote * 3, start) and end - start > 5 and not _verbatim(text, start, _LANG[ext]):
                 part = ' @"' + part[2:-2] + '  "' if ext == ".cs" else quote * 3 + part[2:-2] + quote * 3
             else:
                 part = '"' + part + '"'
@@ -469,9 +541,14 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
     return "".join([*out, text[at:]]) if at else text
 
 
-def tokens(text: str, ext: str, pattern: re.Pattern[str]) -> Iterator[tuple[int, int]]:
+@_never_stops(lambda text, ext, pattern: [m.span() for m in pattern.finditer(text)])
+def tokens(text: str, ext: str, pattern: re.Pattern[str]) -> list[tuple[int, int]]:
     """Where the strings and comments stand that `pattern` finds, and the literals over several lines or with no escapes, which
     it does not know: a string each. Of JavaScript, whose templates it knows, only what it finds: `plain` comes before it."""
+    return list(_tokens(text, ext, pattern))
+
+
+def _tokens(text: str, ext: str, pattern: re.Pattern[str]) -> Iterator[tuple[int, int]]:
     at = 0
     if ext not in _JS and ext not in (".go", ".py"):
         for start, end, kind, special in spans(text, ext):
@@ -479,7 +556,10 @@ def tokens(text: str, ext: str, pattern: re.Pattern[str]) -> Iterator[tuple[int,
                 continue
             if text[start - 1:start] == "#":                            # r#"..."# begins at its r, #"..."# of Swift at its quote
                 if ext == ".rs":
-                    start = text.rindex("r", 0, start)
+                    i = start
+                    while i and text[i - 1] == "#":
+                        i -= 1
+                    start = i - 1 if i and text[i - 1] == "r" else start            # `#"` of a macro is no raw string
                 else:
                     end = text.rindex('"', start, end) + 1
             for m in pattern.finditer(text, at, start):
@@ -490,6 +570,7 @@ def tokens(text: str, ext: str, pattern: re.Pattern[str]) -> Iterator[tuple[int,
         yield m.span()
 
 
+@_never_stops(lambda text, ext: text)
 def without_comments(text: str, ext: str) -> str:
     out, at = [], 0
     for start, end, kind, _ in spans(text, ext):
@@ -503,6 +584,7 @@ def knows(ext: str) -> bool:
     return ext in _LANG
 
 
+@_never_stops(lambda text, ext: (text, text))
 def views(text: str, ext: str) -> tuple[str, str]:
     """The text without its comments and without what its literals hold, and without its comments alone."""
     out, at = [], 0
@@ -514,6 +596,7 @@ def views(text: str, ext: str) -> tuple[str, str]:
     return "".join([*out, text[at:]]), without_comments(text, ext)
 
 
+@_never_stops(lambda text, ext: text)
 @lru_cache(maxsize=4)
 def bare(text: str, ext: str) -> str:
     """The text with its comments and the contents of its literals blanked."""

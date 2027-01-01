@@ -2497,6 +2497,7 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
     return "not_established", "not_settled"
 
 
+_TLS_CONSTANT = re.compile(r"(?<![A-Za-z0-9_])D?TLS1[A-Z0-9_]*_VERSION(?![A-Za-z0-9_])")
 _RANK = {"use": 0, "not_established": 1, "mention": 2}
 # What a category of evidence is, where it is no line of code.
 _CATEGORY = {"embedded_keys": ("use", "key_material"), "weak_keys": ("use", "key_material"), "tls_groups": ("use", "setting"),
@@ -2925,9 +2926,9 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
     tree = tree or functions_of(files_read, lines_of)
     waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]] = []
     for path, items in by_file.items():
-        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and (r["how"] != "call" or r.get("defined_here"))
-                                      for c, r in items) else None
         ext = pathname.suffix(path).lower()
+        lines = lines_of(path) if any(c in ("source_code", "iac", "ci_pipeline") or c == "symmetric" and (r["how"] != "call" or r.get("defined_here"))
+                                      or c == "protocols" and ext in _C for c, r in items) else None
         p = None
         if lines is not None and ext in _LABEL_CODE:
             p = _Places("\n".join(lines), ext, path, tree)
@@ -2935,7 +2936,9 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
         for category, row in items:
             if category in _CATEGORY:
                 said, names = (("mention", "ban") if row.get("banned") or row.get("evidence_kind") == "ban" else
-                               ("mention", "text") if row.get("evidence_kind") == "comment" else _CATEGORY[category]), []
+                               ("mention", "text") if row.get("evidence_kind") == "comment" else
+                               ("not_established", "table") if category in ("tls_groups", "protocols") and ext in _C and p is not None and _in_a_record(p, row)
+                               else _CATEGORY[category]), []
             else:
                 said, names = _decide(p, path, lines or [], row)
                 said = _by_its_rule(said, row, lines or [], ext)
@@ -2960,6 +2963,15 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
                 part[row["use_reason"]] = part.get(row["use_reason"], 0) + 1
     return {"meaning": USE_MEANING, "occurrences": totals,
             "reasons": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
+
+
+def _in_a_record(p: _Places, row: dict[str, Any]) -> bool:
+    """Whether the group or the TLS version stands in a row of a C table, `{NID_X25519, SSL_GROUP_X25519, "X25519"},`: what is
+    known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row."""
+    start, end = p.f.span(row["line"] - 1)
+    at = p.bare.find(row["group"], start, end) if row.get("group") else next((m.start() for m in _TLS_CONSTANT.finditer(p.bare, start, end)), -1)
+    opener = p.f.opener(at) if at >= 0 else -1
+    return opener >= 0 and p.bare[opener] == "{" and p.char(p.before(opener)) in ("{", ",") and p.f.opener(opener) >= 0
 
 
 def functions_of(files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> Tree:

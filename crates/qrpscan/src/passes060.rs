@@ -153,6 +153,7 @@ pub fn pq_operations(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> 
                 // The call runs; its family is not proven. libsodium's Ed25519 is not this: `_sodium_signatures`.
                 if !(sodium && hit(&o.sodium_call, &code)) {
                     extra.insert("family_named_by".into(), json!(kind));
+                    extra.insert("not_a_use_rule".into(), json!(crate::rows060::FAMILY_NOT_PROVEN));
                 }
             }
             let mut sets: Vec<String> = vec![];

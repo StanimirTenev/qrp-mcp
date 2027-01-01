@@ -3855,6 +3855,20 @@ fn chosen_in_a_list(lines: &[String], at: usize) -> bool {
     false
 }
 
+/// `_in_a_record`: whether the group or the TLS version stands in a row of a C table, `{NID_X25519, SSL_GROUP_X25519, "X25519"},`:
+/// what is known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row.
+fn in_a_record(p: &Places, row: &Map<String, Value>) -> bool {
+    static VERSION: OnceLock<regex::Regex> = OnceLock::new();
+    let (start, end) = p.f.span(row["line"].as_u64().unwrap() as usize - 1);
+    let line = &p.f.bare[start..end];
+    let at = match row.get("group").and_then(Value::as_str) {
+        Some(group) => line.find(group),
+        None => VERSION.get_or_init(|| regex::Regex::new(r"\bD?TLS1[A-Z0-9_]*_VERSION\b").unwrap()).find(line).map(|m| m.start()),
+    };
+    let opener = at.map_or(-1, |at| p.opener((start + at) as i64));
+    opener >= 0 && p.char(opener) == b'{' && matches!(p.char(p.before(opener)), b'{' | b',') && p.opener(opener) >= 0
+}
+
 /// Set `use` and `use_reason` on every located row, and give the counts.
 /// `files_skipped` gives the component files (.vue and the like) that may read a constant.
 pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_skipped: &[String], root: &Path) -> Value {
@@ -3880,7 +3894,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     let answers: Vec<Vec<Answer>> = crate::text::par_map(&paths, |path| {
         let items = &by_file[index[path]].1;
         let ext = suffix_lower(path);
-        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "symmetric" && (evidence_ref[c][*i]["how"] != "call" || crate::post::truthy(evidence_ref[c][*i].get("defined_here")))).then(|| read(path)).flatten();
+        let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "protocols" && cpp(&ext) || c == "symmetric" && (evidence_ref[c][*i]["how"] != "call" || crate::post::truthy(evidence_ref[c][*i].get("defined_here")))).then(|| read(path)).flatten();
         let p = lines.as_ref().filter(|_| label_code(&ext)).map(|l| Places::new(&l.join("\n"), &ext, path, &tree));
         let mut known = HashMap::new();
         items.iter().map(|(cat, i)| {
@@ -3889,6 +3903,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
             let (said, names) = match category(cat) {
                 Some(_) if crate::post::truthy(row.get("banned")) || kind == Some("ban") => (("mention", "ban"), vec![]),
                 Some(_) if kind == Some("comment") => (("mention", "text"), vec![]),
+                Some(_) if matches!(cat.as_str(), "tls_groups" | "protocols") && cpp(&ext) && p.as_ref().is_some_and(|p| in_a_record(p, row)) => (("not_established", "table"), vec![]),
                 Some(said) => (said, vec![]),
                 None => {
                     let (said, names) = decide(p.as_ref(), path, &ext, lines.as_deref().unwrap_or(&[]), row);
