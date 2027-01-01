@@ -1513,7 +1513,7 @@ ALGORITHM_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("SLH-DSA", "SLH-DSA named by a hash-then-sign name", re.compile(
         r"(?<=[Ww][Ii][Tt][Hh])(?:SLH-?DSA|SPHINCS)|\bHashSLHDSASigner\b")),
     ("ECDSA", "ECDSA half of an ML-DSA composite", re.compile(
-        r"(?i:MLDsa\d+WithECDsa)|(?<![A-Za-z0-9])ssh-mldsa\d+-(?:nist)?p(?:256|384|521)(?![0-9])")),
+        r"(?i:MLDsa\d+WithECDsa)|(?i:mldsa\d+[-_](?:nist)?p(?:256|384|521))(?![0-9])")),
     ("Ed25519", "Ed25519 half of an ML-DSA composite", re.compile(r"(?i:MLDsa\d+WithEd25519)")),
     ("Ed448", "Ed448 half of an ML-DSA composite", re.compile(r"(?i:MLDsa\d+WithEd448)")),
     ("RSA", "RSA half of an ML-DSA composite", re.compile(r"(?i:MLDsa\d+WithRSA)")),

@@ -39,6 +39,13 @@ CASES: dict[str, tuple[dict[str, str], list[str]]] = {
     # One row per family and file, as before: the second key of a file adds none.
     "two_sets": ({"id.pub": _public("ssh-mldsa44") + _public("ssh-mldsa65")}, ["crypto:ml-dsa-44"]),
     "two_composites": ({"id.pub": _public("ssh-mldsa87-p384") * 2}, P384),
+    # Row 1139: the same key by the names OpenSSH's own code, its command line and its key files give it.
+    "constant": ({"a.c": "int f(int t) {\n\tswitch (t) {\n\tcase KEY_MLDSA87_P384:\n\t\treturn 1;\n\t}\n\treturn 0;\n}\n"}, P384),
+    "function": ({"a.c": "int g(void) { return sshkey_mldsa87_p384_verify(k, s, n); }\n"}, P384),
+    "command": ({"make.sh": "ssh-keygen -t mldsa87-p384 -N '' -f id_b\n"}, P384),
+    "host_key": ({"sshd_config": "HostKey /etc/ssh/ssh_host_mldsa87_p384_key\n"}, P384),
+    "command_44": ({"make.sh": "ssh-keygen -t mldsa44-ed25519 -N '' -f id_a\n"}, ED),
+    "no_curve": ({"a.c": "int g(void) { return mldsa87_p3840(k) + mldsa87_pk(k); }\n"}, ["crypto:ml-dsa-87"]),
     # Twins: no composite, and nothing added to them.
     "pub_ed25519": ({"id.pub": _public("ssh-ed25519")}, ["crypto:ed25519"]),
     "pub_p384": ({"id.pub": _public("ecdsa-sha2-nistp384")}, ["crypto:ecdsa-p-384"]),

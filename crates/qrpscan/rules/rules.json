@@ -2959,11 +2959,11 @@
   {
    "algorithm": "ECDSA",
    "description": "ECDSA half of an ML-DSA composite",
-   "pattern": "(?i:MLDsa\\d+WithECDsa)|(?<![A-Za-z0-9])ssh-mldsa\\d+-(?:nist)?p(?:256|384|521)(?![0-9])",
+   "pattern": "(?i:MLDsa\\d+WithECDsa)|(?i:mldsa\\d+[-_](?:nist)?p(?:256|384|521))(?![0-9])",
    "flags": "",
    "bytes": false,
    "literals": [
-    "ssh-mldsa",
+    "mldsa",
     "withecdsa"
    ]
   },

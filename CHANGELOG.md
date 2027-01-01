@@ -80,6 +80,9 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   `GenerateSharedSecret` of btcec and dcrec is ECDH alone; both were ECDSA in use (row 1114).
   Not claimed: that such a multiplication is a key agreement; the line does not show it.
 - ElGamal in a longer name is no longer said to come from Go's openpgp packages (row 1108).
+- `mldsa87-p384` and `mldsa87_p384` name ECDSA P-384 beside ML-DSA-87, in `ssh-keygen -t`, in a `HostKey` path and in C
+  (row 1139). The classical half was missing.
+  *To do:* where only ML-DSA-87 was listed for such a key, the readiness may change to `hybrid_partial`.
 - The hash that names a Git object beside its id in a JSON record is a mention (`recorded_id`), not a setting.
 - The tests now also compare which files each engine names as not read, and the reasons (row 1011; asked by John
   Bommeraveni Joseph).

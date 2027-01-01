@@ -943,6 +943,471 @@
    }
   }
  },
+ "constant": {
+  "files": {
+   "a.c": "int f(int t) {\n\tswitch (t) {\n\tcase KEY_MLDSA87_P384:\n\t\treturn 1;\n\t}\n\treturn 0;\n}\n"
+  },
+  "rows": [
+   {
+    "path": "a.c",
+    "line": 3,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "case KEY_MLDSA87_P384:",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-384",
+    "key_size": 384,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "mention",
+    "use_reason": "comparison",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   },
+   {
+    "path": "a.c",
+    "line": 3,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "case KEY_MLDSA87_P384:",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "parameter_set": "87",
+    "build_state": "active",
+    "use": "mention",
+    "use_reason": "comparison",
+    "confidence": "medium",
+    "confidence_basis": "declaration in code"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "unknown",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "none_found",
+    "roles_differ": false
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "function": {
+  "files": {
+   "a.c": "int g(void) { return sshkey_mldsa87_p384_verify(k, s, n); }\n"
+  },
+  "rows": [
+   {
+    "path": "a.c",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "int g(void) { return sshkey_mldsa87_p384_verify(k, s, n); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "curve": "P-384",
+    "key_size": 384,
+    "build_state": "active",
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   },
+   {
+    "path": "a.c",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "int g(void) { return sshkey_mldsa87_p384_verify(k, s, n); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "87",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ECDSA is named at a.c:1, and no row settles that it is used",
+     "ML-DSA is named at a.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 2,
+      "because": [
+       "ECDSA is named at a.c:1, and no row settles that it is used",
+       "ML-DSA is named at a.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at a.c:1, and no row settles that it is used",
+      "ML-DSA is named at a.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "command": {
+  "files": {
+   "make.sh": "ssh-keygen -t mldsa87-p384 -N '' -f id_b\n"
+  },
+  "rows": [
+   {
+    "path": "make.sh",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "ssh-keygen -t mldsa87-p384 -N '' -f id_b",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "curve": "P-384",
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "command",
+    "use_shown_by": "ssh-keygen -t",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "make.sh",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "ssh-keygen -t mldsa87-p384 -N '' -f id_b",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "87",
+    "use": "use",
+    "use_reason": "command",
+    "use_shown_by": "ssh-keygen -t",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "host_key": {
+  "files": {
+   "sshd_config": "HostKey /etc/ssh/ssh_host_mldsa87_p384_key\n"
+  },
+  "rows": [
+   {
+    "path": "sshd_config",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "HostKey /etc/ssh/ssh_host_mldsa87_p384_key",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "curve": "P-384",
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "setting",
+    "use_shown_by": "directive",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "sshd_config",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "HostKey /etc/ssh/ssh_host_mldsa87_p384_key",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "87",
+    "use": "use",
+    "use_reason": "setting",
+    "use_shown_by": "directive",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "command_44": {
+  "files": {
+   "make.sh": "ssh-keygen -t mldsa44-ed25519 -N '' -f id_a\n"
+  },
+  "rows": [
+   {
+    "path": "make.sh",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 usage",
+    "excerpt": "ssh-keygen -t mldsa44-ed25519 -N '' -f id_a",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "command",
+    "use_shown_by": "ssh-keygen -t",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "make.sh",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "ssh-keygen -t mldsa44-ed25519 -N '' -f id_a",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "44",
+    "use": "use",
+    "use_reason": "command",
+    "use_shown_by": "ssh-keygen -t",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "components": [
+   "crypto:ed25519",
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "no_curve": {
+  "files": {
+   "a.c": "int g(void) { return mldsa87_p3840(k) + mldsa87_pk(k); }\n"
+  },
+  "rows": [
+   {
+    "path": "a.c",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "int g(void) { return mldsa87_p3840(k) + mldsa87_pk(k); }",
+    "evidence_kind": "call",
+    "in_test_code": false,
+    "parameter_set": "87",
+    "build_state": "active",
+    "use": "not_established",
+    "use_reason": "unknown_function",
+    "confidence": "high",
+    "confidence_basis": "call"
+   }
+  ],
+  "components": [
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "pqc_ready",
+    "because": [
+     "ML-DSA is named at a.c:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ML-DSA"
+     ],
+     "readiness_open": {
+      "could_read": "pqc_ready",
+      "places": 1,
+      "because": [
+       "ML-DSA is named at a.c:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ML-DSA is named at a.c:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
  "pub_ed25519": {
   "files": {
    "id.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
