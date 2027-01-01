@@ -44,8 +44,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   with a word that belongs to no algorithm's name is now `not_established`, or a mention where the key only shows text.
   Found by Motohiro Suzuki (Quantum Security Verification, QSV).
   In a GitHub workflow the key decides: `concurrency` and its `group`, and the `name` of the workflow or a job, are never
-  a cryptographic setting, whatever they say. The constants of AWS, Google Cloud, Azure, Android, PKCS #11, TPM, DNSSEC, SSH
-  and W3C are the algorithm's names (`ECC_SECG_P256K1`, `CKM_RSA_PKCS`); they are in `data/official_names.json` with their sources.
+  a cryptographic setting, whatever they say. The constants of AWS, Google Cloud, Azure, Android, PKCS #11, TPM, DNSSEC, SSH,
+  W3C, Arm's PSA Crypto API and YubiKey's PIV tool are the algorithm's names (`ECC_SECG_P256K1`, `CKM_RSA_PKCS`); they are in `data/official_names.json` with their sources.
   Not claimed: elsewhere a name made only of algorithms' words (`group: mldsa-fast` in another file), or one whose last part
   behind a dot is an algorithm's (`group = "org.demo.mldsa44"`), still reads as a setting, and a new standard's name that is in no list reads `not_established` until it is added.
   *To do:* nothing; if a readiness of `pqc_ready` rested on such a name, it changes.
@@ -64,7 +64,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   What a string or a regular expression holds opens no comment: behind `` `/api/*` `` in Go or `/\/*$/` in JavaScript the
   code of the file read as a comment, in part in 0.63.0 too. In Go, JavaScript, TypeScript, Java, Kotlin, Scala, C, C++, C#,
   Rust, Swift, PHP, Dart, Groovy and F# the strings, regular expressions and comments are now told apart over the whole file.
-  Where that reading fails, the file is read as it stands, and `examined_partly` names it with the reason `literals_not_read`.
+  Where that reading fails, the scan goes on with the file as it stands and says so: `examined_partly` names the file with the
+  reason `literals_not_read`, or, where a later pass met it, `passes_not_finished` and the verdict say it without the name.
   Not claimed: that every form of these languages is known. A `/` that may be a division or a regular expression is read as
   the one that hides less, and can be read wrongly.
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
@@ -128,7 +129,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   `readiness_open` says that the call runs, and what the tree could read with it.
 - A row of a C table about groups or versions, `{NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},`, offers nothing: in `tls_groups`
   and `protocols` it is `not_established`. A list that is handed to `SSL_CTX_set1_groups` and the like stays a use.
-- A certificate in a raw or verbatim string (`R"(...)"`, `@"..."`, `r#"..."#`) is a use where the string is handed to what loads it.
+- A certificate in a raw or verbatim string (`R"(...)"`, `@"..."`, `r#"..."#`) is a use where the string is handed to what loads it,
+  by name or written into the call. Not read: one written into JavaScript's `new X509Certificate(...)` stays `not_established`.
 - The scripts of a web page that stands in a string or heredoc of PHP, C, C++ or C# are read as code, and the rest of the page is not.
 - The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
 - A key that spells out the parameters of its curve gets the curve's name, the same with every supported version of

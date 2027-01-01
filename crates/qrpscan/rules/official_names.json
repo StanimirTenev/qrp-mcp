@@ -1,5 +1,5 @@
 {
- "about": "The constants of key specs, algorithms, mechanisms and cryptosuites as their owners' documentation writes them. In a setting such a value is the algorithm's name, not a name somebody chose (notuse.py, `_is_a_name`). Read on 2027-01-01.",
+ "about": "The constants of key specs, algorithms, mechanisms and cryptosuites as their owners' documentation writes them. In a setting such a value is the algorithm's name, not a name somebody chose (notuse.py, `_is_a_name`). Read on 2027-01-01, Arm and Yubico on 2027-01-02.",
  "sources": [
   {
    "what": "AWS KMS: key specs, signing, encryption and wrapping algorithms",
@@ -50,6 +50,16 @@
    "what": "W3C: Data Integrity ECDSA, EdDSA and BBS cryptosuites, and the CCG registry of linked data cryptosuites",
    "source": "https://www.w3.org/TR/vc-di-ecdsa/, https://www.w3.org/TR/vc-di-eddsa/, https://www.w3.org/TR/vc-di-bbs/, https://w3c-ccg.github.io/ld-cryptosuite-registry/",
    "names": ["BbsBlsSignature2020", "BbsBlsSignatureProof2020", "Bls12381G1Key2020", "Bls12381G2Key2020", "EcdsaSecp256k1RecoveryMethod2020", "EcdsaSecp256k1RecoverySignature2020", "EcdsaSecp256k1Signature2019", "EcdsaSecp256k1VerificationKey2019", "Ed25519Signature2018", "Ed25519Signature2020", "Ed25519VerificationKey2018", "Ed25519VerificationKey2020", "GpgSignature2020", "GpgVerificationKey2020", "JcsEd25519Key2020", "JcsEd25519Signature2020", "JsonWebSignature2020", "JwsVerificationKey2020", "RsaSignature2018", "RsaVerificationKey2018", "bbs-2023", "ecdsa-jcs-2019", "ecdsa-rdfc-2019", "ecdsa-sd-2023", "eddsa-jcs-2022", "eddsa-rdfc-2022"]
+  },
+  {
+   "what": "Arm, PSA Certified Crypto API 1.2: algorithms and key types",
+   "source": "https://arm-software.github.io/psa-api/crypto/1.2/ (appendix/encodings.html, api/keys/types.html, api/ops/sign.html)",
+   "names": ["PSA_ALG_AEAD_WITH_AT_LEAST_THIS_LENGTH_TAG", "PSA_ALG_AEAD_WITH_SHORTENED_TAG", "PSA_ALG_AES_MMO_ZIGBEE", "PSA_ALG_AT_LEAST_THIS_LENGTH_MAC", "PSA_ALG_CBC_MAC", "PSA_ALG_CBC_NO_PADDING", "PSA_ALG_CBC_PKCS7", "PSA_ALG_CCM", "PSA_ALG_CCM_STAR_ANY_TAG", "PSA_ALG_CCM_STAR_NO_TAG", "PSA_ALG_CFB", "PSA_ALG_CHACHA20_POLY1305", "PSA_ALG_CMAC", "PSA_ALG_CTR", "PSA_ALG_DETERMINISTIC_ECDSA", "PSA_ALG_ECB_NO_PADDING", "PSA_ALG_ECDH", "PSA_ALG_ECDSA", "PSA_ALG_ECDSA_ANY", "PSA_ALG_ED25519PH", "PSA_ALG_ED448PH", "PSA_ALG_FFDH", "PSA_ALG_GCM", "PSA_ALG_HKDF", "PSA_ALG_HKDF_EXPAND", "PSA_ALG_HKDF_EXTRACT", "PSA_ALG_HMAC", "PSA_ALG_KEY_AGREEMENT", "PSA_ALG_MD2", "PSA_ALG_MD4", "PSA_ALG_MD5", "PSA_ALG_OFB", "PSA_ALG_PBKDF2_AES_CMAC_PRF_128", "PSA_ALG_PBKDF2_HMAC", "PSA_ALG_PURE_EDDSA", "PSA_ALG_RIPEMD160", "PSA_ALG_RSA_OAEP", "PSA_ALG_RSA_PKCS1V15_CRYPT", "PSA_ALG_RSA_PKCS1V15_SIGN", "PSA_ALG_RSA_PKCS1V15_SIGN_RAW", "PSA_ALG_RSA_PSS", "PSA_ALG_RSA_PSS_ANY_SALT", "PSA_ALG_SHA3_224", "PSA_ALG_SHA3_256", "PSA_ALG_SHA3_384", "PSA_ALG_SHA3_512", "PSA_ALG_SHAKE256_512", "PSA_ALG_SHA_1", "PSA_ALG_SHA_224", "PSA_ALG_SHA_256", "PSA_ALG_SHA_384", "PSA_ALG_SHA_512", "PSA_ALG_SHA_512_224", "PSA_ALG_SHA_512_256", "PSA_ALG_SM3", "PSA_ALG_SP800_108_COUNTER_CMAC", "PSA_ALG_SP800_108_COUNTER_HMAC", "PSA_ALG_STREAM_CIPHER", "PSA_ALG_TLS12_ECJPAKE_TO_PMS", "PSA_ALG_TLS12_PRF", "PSA_ALG_TLS12_PSK_TO_MS", "PSA_ALG_TRUNCATED_MAC", "PSA_ALG_XCHACHA20_POLY1305", "PSA_ALG_XTS", "PSA_KEY_TYPE_AES", "PSA_KEY_TYPE_ARC4", "PSA_KEY_TYPE_ARIA", "PSA_KEY_TYPE_CAMELLIA", "PSA_KEY_TYPE_CHACHA20", "PSA_KEY_TYPE_DES", "PSA_KEY_TYPE_DH_KEY_PAIR", "PSA_KEY_TYPE_DH_PUBLIC_KEY", "PSA_KEY_TYPE_ECC_KEY_PAIR", "PSA_KEY_TYPE_ECC_PUBLIC_KEY", "PSA_KEY_TYPE_HMAC", "PSA_KEY_TYPE_RSA_KEY_PAIR", "PSA_KEY_TYPE_RSA_PUBLIC_KEY", "PSA_KEY_TYPE_SM4", "PSA_KEY_TYPE_XCHACHA20"]
+  },
+  {
+   "what": "Yubico, yubico-piv-tool: YKPIV_ALGO_*",
+   "source": "https://github.com/Yubico/yubico-piv-tool/blob/master/lib/ykpiv.h",
+   "names": ["YKPIV_ALGO_3DES", "YKPIV_ALGO_AES128", "YKPIV_ALGO_AES192", "YKPIV_ALGO_AES256", "YKPIV_ALGO_ECCP256", "YKPIV_ALGO_ECCP384", "YKPIV_ALGO_ED25519", "YKPIV_ALGO_RSA1024", "YKPIV_ALGO_RSA2048", "YKPIV_ALGO_RSA3072", "YKPIV_ALGO_RSA4096", "YKPIV_ALGO_X25519"]
   }
  ]
 }

@@ -255,8 +255,8 @@ CURVES: dict[str, tuple[str, str, set[tuple[str, str, str | None, str]]]] = {
 # Finding 13: a table of what is known of the groups is not a list that is offered. By line: the `use` of the group or the TLS version.
 _SETS = "void f(SSL_CTX *c) {\n  SSL_CTX_set1_group%s;\n}\n"
 TABLES: dict[str, tuple[str, str, str, dict[int, str]]] = {
-    "boringssl": ("ssl_key_share.cc", 'constexpr NamedGroup kNamedGroups[] = {\n    {NID_secp384r1, SSL_GROUP_SECP384R1, "P-384", "secp384r1"},\n    {NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},\n};\n'
-                  "int g(SSL *s) { return X25519_keypair(a, b); }\n", "tls_groups", {2: "not_established", 3: "not_established"}),
+    "boringssl": ("ssl_key_share.cc", 'constexpr NamedGroup kNamedGroups[] = {\n    {NID_X9_62_prime256v1, SSL_GROUP_SECP256R1, "P-256", "prime256v1"},\n    {NID_secp384r1, SSL_GROUP_SECP384R1, "P-384", "secp384r1"},\n    {NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},\n};\n'
+                  "static_assert(std::size(kNamedGroups) == kNumNamedGroups);\nint g(SSL *s) { return X25519_keypair(a, b); }\n", "tls_groups", {2: "not_established", 3: "not_established", 4: "not_established"}),
     "openssl": ("capabilities.c", "static const TLS_GROUP_CONSTANTS group_list[] = {\n    /* 0 */ { OSSL_TLS_GROUP_ID_secp160k1, 80, TLS1_VERSION, TLS1_2_VERSION, -1 },\n    { OSSL_TLS_GROUP_ID_x25519, 128, TLS1_VERSION, 0, -1 },\n};\n",
                 "protocols", {2: "not_established", 3: "not_established"}),
     "version_alone": ("v.c", "static const struct v t[] = {\n  { 1, TLS1_2_VERSION, 0 },\n};\n", "protocols", {2: "not_established"}),

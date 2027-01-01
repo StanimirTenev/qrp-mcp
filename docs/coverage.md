@@ -136,6 +136,8 @@ beside a package manifest)`. The other names still exclude wherever they are.
 - `examined_partly.items[]` with the reason `grammar_not_parsed` (FortiOS, Cisco IOS, Junos) carry
   `read` and `not_read`: which settings of that grammar the scan reads, and what it does not
   parse, such as which proposal a tunnel uses.
+- From 0.64.0 the reason `literals_not_read` names a file whose strings and comments could not be told from its code. It was
+  read as it stands. Where a later pass met it, `coverage.passes_not_finished` and the verdict say so, without the file.
 - The verdict names both: "This scan opened every one of the N files it was given; K of them
   were read only in part or gave nothing it could decode, each named with a reason". The CBOM
   (in the flattened coverage block) and SARIF carry `read_in_part` and `read_in_full_pct`.
