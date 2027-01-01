@@ -1,0 +1,1114 @@
+{
+ "pub_87": {
+  "files": {
+   "id.pub": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 in an SSH key of type ssh-mldsa87-p384",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "pub_44": {
+  "files": {
+   "id.pub": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-44-Ed25519",
+    "description": "ML-DSA-44-Ed25519 in an SSH key of type ssh-mldsa44-ed25519",
+    "excerpt": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "44",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ed25519",
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "cert_87": {
+  "files": {
+   "id-cert.pub": "ssh-mldsa87-p384-cert AAAAFXNzaC1tbGRzYTg3LXAzODQtY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id-cert.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 in an SSH certificate of type ssh-mldsa87-p384",
+    "excerpt": "ssh-mldsa87-p384-cert AAAAFXNzaC1tbGRzYTg3LXAzODQtY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id-cert.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa87-p384-cert AAAAFXNzaC1tbGRzYTg3LXAzODQtY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "cert_44": {
+  "files": {
+   "id-cert.pub": "ssh-mldsa44-ed25519-cert AAAAGHNzaC1tbGRzYTQ0LWVkMjU1MTktY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id-cert.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-44-Ed25519",
+    "description": "ML-DSA-44-Ed25519 in an SSH certificate of type ssh-mldsa44-ed25519",
+    "excerpt": "ssh-mldsa44-ed25519-cert AAAAGHNzaC1tbGRzYTQ0LWVkMjU1MTktY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "44",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id-cert.pub",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa44-ed25519-cert AAAAGHNzaC1tbGRzYTQ0LWVkMjU1MTktY2VydHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg= u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ed25519",
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "private_87": {
+  "files": {
+   "id_mldsa": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAeQAAABBzc2gtbW\nxkc2E4Ny1wMzg0AAAAYQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ\nEBAQEBAQEAAAAQAAAAAAAAAAAAAAAAAAAAAA==\n-----END OPENSSH PRIVATE KEY-----\n"
+  },
+  "rows": [
+   {
+    "path": "id_mldsa",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 key in an openssh private key block (key type from its openssh-key-v1 header)",
+    "excerpt": "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "evidence_kind": "declaration",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id_mldsa",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 3,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "private_44": {
+  "files": {
+   "id_mldsa": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAfAAAABNzc2gtbW\nxkc2E0NC1lZDI1NTE5AAAAYQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ\nEBAQEBAQEBAQEAAAAQAAAAAAAAAAAAAAAAAAAAAA==\n-----END OPENSSH PRIVATE KEY-----\n"
+  },
+  "rows": [
+   {
+    "path": "id_mldsa",
+    "line": 1,
+    "algorithm": "ML-DSA-44-Ed25519",
+    "description": "ML-DSA-44-Ed25519 key in an openssh private key block (key type from its openssh-key-v1 header)",
+    "excerpt": "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "evidence_kind": "declaration",
+    "parameter_set": "44",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id_mldsa",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 half of an ML-DSA composite",
+    "excerpt": "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ed25519",
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 3,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 1,
+   "highest_severity": "critical",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "rfc4716_87": {
+  "files": {
+   "id.pub": "---- BEGIN SSH2 PUBLIC KEY ----\nComment: \"a\"\nAAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4\n---- END SSH2 PUBLIC KEY ----\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 in an RFC 4716 SSH2 public key block of type ssh-mldsa87-p384",
+    "excerpt": "---- BEGIN SSH2 PUBLIC KEY ----",
+    "evidence_kind": "declaration",
+    "key_material": "public key",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "not_established",
+    "use_reason": "not_settled",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "---- BEGIN SSH2 PUBLIC KEY ----",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "not_established",
+    "use_reason": "not_settled",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "not_established",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "not_established",
+    "roles_differ": true
+   },
+   "readiness_not_established": {
+    "would_read": "hybrid_partial",
+    "because": [
+     "ECDSA is named at id.pub:1, and no row settles that it is used",
+     "ML-DSA is named at id.pub:1, and no row settles that it is used"
+    ]
+   },
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "not_established",
+     "use_not_established": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "readiness_open": {
+      "could_read": "hybrid_partial",
+      "places": 2,
+      "because": [
+       "ECDSA is named at id.pub:1, and no row settles that it is used",
+       "ML-DSA is named at id.pub:1, and no row settles that it is used"
+      ]
+     },
+     "because": [
+      "ECDSA is named at id.pub:1, and no row settles that it is used",
+      "ML-DSA is named at id.pub:1, and no row settles that it is used"
+     ]
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "pub_44_alone": {
+  "files": {
+   "id.pub": "ssh-mldsa44 AAAAC3NzaC1tbGRzYTQ0eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA in an SSH key of type ssh-mldsa44",
+    "excerpt": "ssh-mldsa44 AAAAC3NzaC1tbGRzYTQ0eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "44",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_ready",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "pub_65_alone": {
+  "files": {
+   "id.pub": "ssh-mldsa65@openssh.com AAAAF3NzaC1tbGRzYTY1QG9wZW5zc2guY29teHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA in an SSH key of type ssh-mldsa65@openssh.com",
+    "excerpt": "ssh-mldsa65@openssh.com AAAAF3NzaC1tbGRzYTY1QG9wZW5zc2guY29teHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "65",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ml-dsa-65"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_ready",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "both_keys": {
+  "files": {
+   "a.pub": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n",
+   "b.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
+  },
+  "rows": [
+   {
+    "path": "a.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 in an SSH key of type ssh-mldsa87-p384",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "a.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "b.pub",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 in an SSH key of type ssh-ed25519",
+    "excerpt": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ed25519",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 3,
+   "quantum_vulnerable_count": 2,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "authorized_keys": {
+  "files": {
+   "authorized_keys": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "authorized_keys",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   },
+   {
+    "path": "authorized_keys",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA (Dilithium) usage",
+    "excerpt": "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTl4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "reference",
+    "in_test_code": false,
+    "parameter_set": "44",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "medium",
+    "confidence_basis": "reference in code"
+   }
+  ],
+  "components": [
+   "crypto:ed25519",
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "two_sets": {
+  "files": {
+   "id.pub": "ssh-mldsa44 AAAAC3NzaC1tbGRzYTQ0eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\nssh-mldsa65 AAAAC3NzaC1tbGRzYTY1eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA",
+    "description": "ML-DSA in an SSH key of type ssh-mldsa44",
+    "excerpt": "ssh-mldsa44 AAAAC3NzaC1tbGRzYTQ0eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "44",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ml-dsa-44"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_ready",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_ready",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA"
+     ],
+     "pqc_readiness": "pqc_ready"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "two_composites": {
+  "files": {
+   "id.pub": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\nssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-87-ECDSA-P384",
+    "description": "ML-DSA-87-ECDSA-P384 in an SSH key of type ssh-mldsa87-p384",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "parameter_set": "87",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   },
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA half of an ML-DSA composite",
+    "excerpt": "ssh-mldsa87-p384 AAAAEHNzaC1tbGRzYTg3LXAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "curve": "P-384",
+    "in_test_code": false,
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384",
+   "crypto:ml-dsa-87"
+  ],
+  "summary": {
+   "total_findings": 2,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 1,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "hybrid_partial",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "hybrid_partial",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA",
+      "ML-DSA"
+     ],
+     "pqc_readiness": "hybrid_partial"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "pub_ed25519": {
+  "files": {
+   "id.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "Ed25519",
+    "description": "Ed25519 in an SSH key of type ssh-ed25519",
+    "excerpt": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA== u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ed25519"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "Ed25519"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "pub_p384": {
+  "files": {
+   "id.pub": "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ECDSA",
+    "description": "ECDSA in an SSH key of type ecdsa-sha2-nistp384",
+    "excerpt": "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODR4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "curve": "P-384",
+    "key_size": 384,
+    "key_size_status": "meets_minimum_length",
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ecdsa-p-384"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 1,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 0,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "high",
+   "pqc_readiness": "classical_only",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "classical_only",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ECDSA"
+     ],
+     "pqc_readiness": "classical_only"
+    },
+    "role_not_determined": []
+   }
+  }
+ },
+ "experimental": {
+  "files": {
+   "id.pub": "ssh-mldsa44-ed25519@openssh.com AAAAH3NzaC1tbGRzYTQ0LWVkMjU1MTlAb3BlbnNzaC5jb214eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h\n"
+  },
+  "rows": [
+   {
+    "path": "id.pub",
+    "line": 1,
+    "algorithm": "ML-DSA-44-Ed25519 experimental",
+    "description": "ML-DSA-44-Ed25519 experimental in an SSH key of type ssh-mldsa44-ed25519@openssh.com",
+    "excerpt": "ssh-mldsa44-ed25519@openssh.com AAAAH3NzaC1tbGRzYTQ0LWVkMjU1MTlAb3BlbnNzaC5jb214eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4 u@h",
+    "evidence_kind": "declaration",
+    "in_test_code": false,
+    "use": "use",
+    "use_reason": "key_material",
+    "use_shown_by": "key file",
+    "confidence": "high",
+    "confidence_basis": "configuration value"
+   }
+  ],
+  "components": [
+   "crypto:ml-dsa-44-ed25519-experimental"
+  ],
+  "summary": {
+   "total_findings": 1,
+   "quantum_vulnerable_count": 0,
+   "pqc_ready_count": 0,
+   "pqc_pre_standard_count": 1,
+   "broken_pqc_count": 0,
+   "weak_count": 0,
+   "highest_severity": "info",
+   "pqc_readiness": "pqc_pre_standard",
+   "readiness_by_role": {
+    "key_establishment": "none_found",
+    "signature": "pqc_pre_standard",
+    "roles_differ": true
+   },
+   "readiness_not_established": null,
+   "readiness_open": null,
+   "deprecated_protocols": [],
+   "by_role": {
+    "key_establishment": {
+     "families": [],
+     "pqc_readiness": "none_found"
+    },
+    "signature": {
+     "families": [
+      "ML-DSA-44-Ed25519 experimental"
+     ],
+     "pqc_readiness": "pqc_pre_standard"
+    },
+    "role_not_determined": []
+   }
+  }
+ }
+}

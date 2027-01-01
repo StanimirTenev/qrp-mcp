@@ -1127,6 +1127,26 @@ impl Recorder<'_> {
         self.rows.push(row(self.rel_path, line, algorithm, description, excerpt, kind));
         true
     }
+    /// `ssh_halves` (row 1138): the parameter set a composite SSH key's type names, and its classical half as a row.
+    fn ssh_halves(&mut self, named: &str, line: usize, excerpt: &str) {
+        let (set, classical, curve) = match named {
+            "ML-DSA-87-ECDSA-P384" => ("87", "ECDSA", Some("P-384")),
+            "ML-DSA-44-Ed25519" => ("44", "Ed25519", None),
+            _ => return,
+        };
+        if !self.last_is_at(named, line) {
+            return;
+        }
+        self.rows.last_mut().unwrap().insert("parameter_set".into(), json!(set));
+        if self.record(classical, format!("{classical} half of an ML-DSA composite"), line, excerpt, "declaration") {
+            if let Some(curve) = curve {
+                self.rows.last_mut().unwrap().insert("curve".into(), json!(curve));
+            }
+        }
+    }
+    fn last_is_at(&self, algorithm: &str, line: usize) -> bool {
+        self.last_is(algorithm) && self.rows.last().is_some_and(|r| r["line"] == json!(line))
+    }
     fn last_is(&self, algorithm: &str) -> bool {
         self.rows.last().is_some_and(|r| r["algorithm"] == json!(algorithm))
     }
@@ -1207,6 +1227,7 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
                             }
                         }
                     }
+                    rec.ssh_halves(family, line_no, &format!("-----BEGIN {label}-----"));
                 }
             }
         }
@@ -1262,6 +1283,7 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
                     last.insert("key_size".into(), s.clone());
                 }
             }
+            rec.ssh_halves(family, line_no, "---- BEGIN SSH2 PUBLIC KEY ----");
         }
     }
 
@@ -1297,6 +1319,10 @@ pub fn scan_certificate_file(rel_path: &str, raw: &[u8]) -> (Vec<Row>, Vec<Row>)
         }
         if let Some(named) = ssh_key_type(&head) {
             rec.record(named, format!("{named} in an SSH {} of type {head}", if certified { "certificate" } else { "key" }), line_no, line, "declaration");
+            if named == "ML-DSA" && rec.last_is_at(named, line_no) {
+                rec.rows.last_mut().unwrap().insert("parameter_set".into(), json!(head["ssh-mldsa".len()..][..2]));
+            }
+            rec.ssh_halves(named, line_no, line);
             let parts: Vec<&str> = line.split(is_py_space).filter(|s| !s.is_empty()).collect();
             let field = parts.get(1).copied().unwrap_or("");
             if named == "RSA" && !certified && rec.last_is("RSA") {

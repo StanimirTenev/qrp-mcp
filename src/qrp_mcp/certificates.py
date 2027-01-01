@@ -1164,6 +1164,10 @@ def vboot_private_key(raw: bytes) -> dict[str, Any] | None:
     return fields if "key_algorithm" in fields else None
 
 
+# Row 1138: a composite SSH key's ML-DSA parameter set, and its classical half.
+_SSH_COMPOSITES: dict[str, tuple[str, str, dict[str, str]]] = {
+    "ML-DSA-87-ECDSA-P384": ("87", "ECDSA", {"curve": "P-384"}), "ML-DSA-44-Ed25519": ("44", "Ed25519", {})}
+
 # Row 469 (QCI CBOM-Benchmark 2.6.6): an OpenSSH private key gave "Embedded private key
 # material" with no family. The openssh-key-v1 format (OpenSSH PROTOCOL.key) keeps the public
 # key in the clear, ahead of the encrypted part: "openssh-key-v1\0", string ciphername, string
@@ -1686,6 +1690,16 @@ def scan_certificate_file(path: Path, rel_path: str,
             "evidence_kind": kind,
         })
 
+    def ssh_halves(named: str, line: int, excerpt: str) -> None:
+        """Row 1138: the parameter set an SSH key's type names, and a composite key's classical half as a
+        row of its own, as `authorized_keys` has it: the inventory held `ML-DSA` and no second half."""
+        if named not in _SSH_COMPOSITES or (algorithms[-1]["algorithm"], algorithms[-1]["line"]) != (named, line):
+            return
+        algorithms[-1]["parameter_set"], classical, fields = _SSH_COMPOSITES[named]
+        record(classical, f"{classical} half of an ML-DSA composite", line, excerpt)
+        if algorithms[-1]["algorithm"] == classical:
+            algorithms[-1].update(fields)
+
     if raw is None:
         # No snapshot supplied: this is a direct call, so read once here. The
         # scan path always supplies one.
@@ -1750,6 +1764,7 @@ def scan_certificate_file(path: Path, rel_path: str,
                 if algorithms and algorithms[-1]["algorithm"] == family:
                     algorithms[-1].update({k: fields[k] for k in ("key_size", "curve")
                                            if k in fields})
+                ssh_halves(family, line_no, f"-----BEGIN {label}-----")
         try:
             blobs.append(base64.b64decode(_bare_body(match.group(2)), validate=False))
         except (ValueError, TypeError):
@@ -1788,6 +1803,7 @@ def scan_certificate_file(path: Path, rel_path: str,
                 algorithms[-1]["key_material"] = "public key"
                 if "key_size" in fields:
                     algorithms[-1]["key_size"] = fields["key_size"]
+            ssh_halves(family, line_no, "---- BEGIN SSH2 PUBLIC KEY ----")
 
     # A .der or .p12 is the same content without the armour -- unless it was parsed.
     if not blobs and not found_blocks and not material["certificates"] and not material["pkcs12_key"] \
@@ -1828,6 +1844,9 @@ def scan_certificate_file(path: Path, rel_path: str,
         if named:
             record(named, f"{named} in an SSH {'certificate' if certified else 'key'} "
                    f"of type {head}", line_no, line)
+            if named == "ML-DSA" and algorithms and (algorithms[-1]["algorithm"], algorithms[-1]["line"]) == (named, line_no):
+                algorithms[-1]["parameter_set"] = head[len("ssh-mldsa"):][:2]
+            ssh_halves(named, line_no, line)
             # The key field is RFC 4253 Sec. 6.6's encoding, the modulus in it: an RSA key's
             # size is on the line (closure keysize/PKI). A certificate's blob starts otherwise.
             field = line.split()[1] if len(line.split()) > 1 else ""

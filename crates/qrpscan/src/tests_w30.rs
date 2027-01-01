@@ -29,4 +29,18 @@ mod tests {
         }
         assert!(wrong.is_empty(), "{} of {}\n{}", wrong.len(), cases.len(), wrong.join("\n"));
     }
+
+    /// Row 1138: the SSH keys whose type names an ML-DSA set or a composite (`python tests/_cases_w30k.py fixture`).
+    #[test]
+    fn the_ssh_keys_as_in_python() {
+        let cases: Map<String, Value> = serde_json::from_str(include_str!("../tests/fixtures/w30_ssh_keys.json")).unwrap();
+        for (name, case) in &cases {
+            let doc = crate::testtree::document_with(&case["files"], true);
+            assert_eq!(doc["evidence"]["source_code"].to_string(), case["rows"].to_string(), "{name}");
+            assert_eq!(doc["summary"].to_string(), case["summary"].to_string(), "{name}");
+            let bom = crate::cbom::build(&doc);
+            let refs: Vec<&str> = bom["components"].as_array().unwrap().iter().filter_map(|c| c["bom-ref"].as_str()).filter(|r| r.starts_with("crypto:")).collect();
+            assert_eq!(json!(refs), case["components"], "{name}");
+        }
+    }
 }

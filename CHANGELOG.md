@@ -72,6 +72,9 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
 - A key that spells out the parameters of its curve gets the curve's name, the same with every supported version of
   `cryptography` (row 1160).
+- An SSH key file of a composite type (`ssh-mldsa87-p384`, `ssh-mldsa44-ed25519`) has both halves in the CBOM, ML-DSA with
+  its parameter set; it had `ML-DSA` alone (row 1138). `ssh-mldsa44` and `ssh-mldsa65` keys name their set.
+  *To do:* a tree whose only key is such a composite reads `hybrid_partial`, as `authorized_keys` with the same key did.
 - The hash that names a Git object beside its id in a JSON record is a mention (`recorded_id`), not a setting.
 - The tests now also compare which files each engine names as not read, and the reasons (row 1011; asked by John
   Bommeraveni Joseph).
