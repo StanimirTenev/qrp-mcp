@@ -148,8 +148,8 @@ _PQC_CATEGORY = {
        for h in ("SHA2", "SHAKE") for n in (128, 192, 256) for v in "sf"},
 }
 # ...and 0 -- "none of the categories are met", the schema's own words -- for the classical
-# public-key families Shor's algorithm breaks (NIST IR 8547 ipd lists RSA, ECDSA, EdDSA,
-# DH, ECDH and DSA as quantum-vulnerable; the rest are the same integer-factorisation and
+# public-key families Shor's algorithm breaks (NIST IR 8547, Tables 2 and 4, lists RSA, ECDSA, EdDSA,
+# DH and ECDH as quantum-vulnerable; the rest are the same integer-factorisation and
 # discrete-log problems).
 _SHOR_BROKEN = {
     "RSA", "DSA", "DH", "EC", "ECDSA", "ECDH", "EdDSA", "Ed25519", "Ed448", "X25519", "X448",

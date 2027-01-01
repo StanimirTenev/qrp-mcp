@@ -24,7 +24,7 @@ from datetime import date
 
 import pytest
 
-from qrp_mcp import mandates
+from qrp_mcp import mandates, profiles, server
 from qrp_mcp.scan import scan_directory
 
 AS_OF = date(2026, 10, 30)
@@ -116,3 +116,11 @@ def test_gate_counts_the_deprecation(tmp_path, lead, gate):
     # 2026-10-30 + 1 month is before P-256's 2026-12-30; + 2 months reaches it.
     r, failed = _scan(tmp_path, {"keys.py": KEYS}, lead=lead)
     assert r["mandates"]["nist-ir-8547"]["gate"] == gate and failed == (gate == "fail")
+
+
+def test_the_cbom_cites_the_document_the_mandate_cites(tmp_path):
+    """Row 1177: `qrp:standard` still named the initial public draft."""
+    (tmp_path / "nginx.conf").write_text("server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519MLKEM768:X25519:P-256;\n}\n")
+    cited = [p["value"] for c in server.export_cbom(str(tmp_path))["components"] for p in c.get("properties", []) if p["name"] == "qrp:standard"]
+    vulnerable = [v for v in cited if "8547" in v]
+    assert len(vulnerable) >= 2 and all(profiles._IR_8547 in v for v in vulnerable)

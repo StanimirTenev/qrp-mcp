@@ -2859,7 +2859,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -2900,7 +2900,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -2941,7 +2941,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -2982,7 +2982,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -3021,7 +3021,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -3060,7 +3060,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -3098,7 +3098,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\"}"
       }
      ]
     },
@@ -3400,7 +3400,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3440,7 +3440,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3480,7 +3480,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3520,7 +3520,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3560,7 +3560,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3599,7 +3599,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -3969,7 +3969,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },
@@ -4009,7 +4009,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     }
@@ -5020,7 +5020,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -5059,7 +5059,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5480, 2.1.2 (id-ecDH)\"}"
       }
      ]
     },
@@ -5097,7 +5097,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\"}"
       }
      ]
     },
@@ -5138,7 +5138,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 5758, 3.2\"}"
       }
      ]
     },
@@ -5179,7 +5179,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-186 (Curve25519 and Edwards25519: 128; Curve448 and Edwards448: 224)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8410, 3\"}"
+       "value": "{\"classicalSecurityLevel\": \"NIST SP 800-186 (Curve25519 and Edwards25519: 128; Curve448 and Edwards448: 224)\", \"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8410, 3\"}"
       }
      ]
     },
@@ -6181,7 +6181,7 @@
       },
       {
        "name": "qrp:standard",
-       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
+       "value": "{\"nistQuantumSecurityLevel\": \"NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories\", \"oid\": \"RFC 8017, Appendices A.2 and B.1\"}"
       }
      ]
     },

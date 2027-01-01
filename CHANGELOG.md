@@ -91,6 +91,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   Not read: `ALTER SYSTEM SET` in a `.sql` file, which the scanner does not open.
 - NTPsec's `nts tlsecdhcurves X25519MLKEM768:X25519:P-256` is read as a list of TLS groups (row 1172), alone or among other options of
   the line. X25519 and ML-KEM were `not_established`, and P-256 was not found. An `ntp.conf` without the option says nothing of groups.
+- `qrp:standard` in the CBOM cites NIST IR 8547 as published in October 2026, as the mandate does; it named the initial public draft
+  (row 1177). The category it explains, 0, is the same.
 - OpenSSL's names `dh_1024_160`, `dh_2048_224` and `dh_2048_256` (IKE groups 22, 23, 24) are read where a group is set by
   name, in C and on the command line (row 1171). Handed over in a parameter list (`OSSL_PARAM_construct_utf8_string`) the
   name is only a mention, as `ffdhe2048` is; the mandate counts both.

@@ -17,7 +17,7 @@
   "rfc8410": "RFC 8410, 3",
   "t2e": "NIST SP 800-57 Part 1 Rev. 5, Table 2 (by the size of the group or of the curve's order)",
   "sp186": "NIST SP 800-186 (Curve25519 and Edwards25519: 128; Curve448 and Edwards448: 224)",
-  "ir8547": "NIST IR 8547 (initial public draft): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories",
+  "ir8547": "NIST IR 8547 (final, October 2026): quantum-vulnerable; the CycloneDX schema writes 0 for none of the categories",
   "t2": "NIST SP 800-57 Part 1 Rev. 5, Table 2 (maximum strength; a mode has the strength of its cipher)",
   "t3c": "NIST SP 800-57 Part 1 Rev. 5, Table 3 (collision resistance)",
   "t3k": "NIST SP 800-57 Part 1 Rev. 5, Table 3 (HMAC, KMAC, key derivation: a maximum, for a key at least as strong)",
