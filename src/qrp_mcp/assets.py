@@ -2244,7 +2244,7 @@ _HAPROXY_CURVES = re.compile(r"(?<=\s)curves(?=\s)")
 # includes (docs.ntpsec.org/latest/ntp_conf.html, read 01.01.2027; row 1172).
 _NTS_LINE = re.compile(r"^\s*nts\s[^#]*")
 _NTS_CURVES = re.compile(r"(?<=\s)tlsecdhcurves(?=\s)")
-_NTS_VALUE = re.compile(r"\s+(?:\"[^\"]*\"|[^\s#]+)")
+_NTS_VALUE = re.compile(r'\s+(?:"[^"]*"|[^\s#]+)')
 
 
 def _group_setting(line: str) -> re.Match | None:
