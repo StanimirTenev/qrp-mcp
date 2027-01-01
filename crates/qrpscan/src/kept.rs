@@ -379,7 +379,11 @@ pub(crate) fn moved(p: &Places, row: &Value, line: usize) -> Option<(usize, Stri
         let mut given = vec![];
         let opener = p.opener(a);
         let member = if opener >= 0 && p.char(opener) == b'{' { flat(&p.key(opener, a)) } else { String::new() };
-        return if p.goes(a, b, Some(&mut given), 0).0 == "use" { None } else { taken(p, given, p.scope(a), line, |p, x| loads(p, x) && same_member(p, x, &member)) };
+        let said = p.goes(a, b, Some(&mut given), 0);
+        if said == ("mention", "constant") && given.is_empty() && let Some((name, ..)) = p.f.declares(p.f.line_of(a as usize)) {
+            given.push((name.to_string(), false)); // kCommonNamePEM, KEY_USAGE: words that hold no algorithm, but here a key
+        }
+        return if said.0 == "use" { None } else { taken(p, given, p.scope(a), line, |p, x| loads(p, x) && same_member(p, x, &member)) };
     }
     if text_of(row, "use_reason") != "constant_of_an_operation" {
         return None;

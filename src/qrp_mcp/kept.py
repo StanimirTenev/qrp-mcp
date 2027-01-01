@@ -331,7 +331,10 @@ def moved(p: _Places, row: dict[str, Any], line: int) -> tuple[int, str] | None:
         given: list[tuple[str, int]] = []
         opener = p.f.opener(at[0]) if at else -1
         member = _flat(p.key(opener, at[0])) if at and opener >= 0 and p.bare[opener] == "{" else ""
-        return _taken(p, given, p.scope(at[0]), line, lambda p, x: _loads(p, x) and _same_member(p, x, member)) if at and p.goes(*at, given)[0] != "use" else None
+        said = p.goes(*at, given) if at else ("use", "")
+        if said == ("mention", "constant") and not given and at and (named := p.f.declares(p.f.line_of(at[0]))):
+            given = [(named[0], 0)]                                     # kCommonNamePEM, KEY_USAGE: words that hold no algorithm, but here a key
+        return _taken(p, given, p.scope(at[0]), line, lambda p, x: _loads(p, x) and _same_member(p, x, member)) if at and said[0] != "use" else None
     if row.get("use_reason") != "constant_of_an_operation":
         return None
     scope = p.scope(end - 1)

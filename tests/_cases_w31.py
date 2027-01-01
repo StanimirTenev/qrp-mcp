@@ -373,6 +373,7 @@ HANDED = {name: ("a.php", f"<?php\n$pem = {text};\n{call}\n") for name, text, ca
     ("one_line", '"' + _PEM.replace("\n", "\\n") + '"', "$key = openssl_pkey_get_public($pem);"))}
 HANDED |= {name: (path, text) for name, path, text in (
     ("cpp_namespace", "a.cc", f'#include <openssl/x509.h>\nNS_BEGIN\nnamespace {{\nstatic const char PEM[] = R"(\n{_PEM}\n)";\nauto c = CertFromPEM(PEM);\n'),
+    ("cpp_name", "a.cc", f'#include <openssl/x509.h>\nstatic const char kCommonName[] = R"(\n{_PEM}\n)";\nauto c = CertFromPEM(kCommonName);\n'),
     ("cpp_bio", "a.cc", f'#include <openssl/x509.h>\nstatic const char PEM[] = R"({_PEM})";\nBIO *b = BIO_new_mem_buf(PEM, -1);\n'),
     ("cs_verbatim", "a.cs", f'class A {{\n  const string PEM = @"\n{_PEM}";\n  object c = X509Certificate2.CreateFromPem(PEM); }}\n'),
     ("rust_raw", "a.rs", f'const PEM: &str = r#"{_PEM}"#;\nfn f() {{ X509::from_pem(PEM).unwrap(); }}\n'))}
