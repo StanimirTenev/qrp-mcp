@@ -50,6 +50,7 @@ _SAYS = frozenset("throw raise print puts echo die panic warn fail assert if eli
 _AS_ARGUMENT = frozenset(("argument_of_an_operation", "argument", "option", "key_of_an_operation", "not_settled"))   # said of a name handed to a call
 _MEMBER = re.compile(r'[ \t]*"([^"\\]*)"[ \t]*:[ \t]*"([^"\\]*)"[ \t]*,?[ \t\r]*')
 _GIT_OBJECT = re.compile(r"(?:\A|[^a-z])git[_. -]?(blob|commit|tree|tag|object)")
+_OF_ITS_ID = re.compile(r"(?:[_. -]?(?:object|id|hash))*[_. -]?(?:algorithm|algo|hash|type|format)")       # not `git_commit_signature_hash`
 _GIT_HASH = re.compile(r"(?:git[_-]?)?sha-?(1|256)")
 _HEX = re.compile(r"[0-9a-f]+")
 _DEEP = 4
@@ -296,7 +297,7 @@ def _is_recorded_id(lines: list[str], line: int) -> bool:
     """Whether a member of a JSON object names the hash of a Git object whose id is another member of that object."""
     said = _MEMBER.fullmatch(lines[line].lower())
     of, by = (_GIT_OBJECT.search(said[1]), _GIT_HASH.fullmatch(said[2])) if said else (None, None)
-    if not of or not by:
+    if not of or not by or not _OF_ITS_ID.fullmatch(said[1], of.end()):
         return False
     for step in (-1, 1):
         depth, k = 0, line + step

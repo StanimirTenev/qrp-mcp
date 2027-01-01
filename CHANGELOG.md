@@ -95,6 +95,7 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - In Python a name that is given another function before the call is a mention, `bound_again` (row 1165). A parameter with the name
   of an imported function is `not_established`; a name given anew behind the function that calls it, from an
   attribute, a parameter or a call, or in a file with `from x import *`, settles nothing and stays a use.
+- `"git_commit_signature_hash": "sha1"` beside a `git_commit` names the hash of a signature, not of the object, and is a use again.
 - The Rust engine ran out of stack on a literal of about a megabyte on one line, and its document then said that a pass had not
   finished. Both engines give the same document there again.
 - PHP: `openssl_pkey_get_public`, `openssl_pkey_get_private` and their older names read a key, and the line that hands a certificate

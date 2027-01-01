@@ -358,15 +358,20 @@ fn is_data(text: &str, low: &str, data: &[(usize, usize)], start: usize, end: us
 
 /// Whether a member of a JSON object names the hash of a Git object whose id is another member of that object.
 fn is_recorded_id(lines: &[String], line: usize) -> bool {
-    static M: OnceLock<[Regex; 3]> = OnceLock::new();
-    let [pair, git, hash] = M.get_or_init(|| {
-        [r#"\A[ \t]*"([^"\\]*)"[ \t]*:[ \t]*"([^"\\]*)"[ \t]*,?[ \t\r]*\z"#, r"(?:\A|[^a-z])git[_. -]?(blob|commit|tree|tag|object)", r"\A(?:git[_-]?)?sha-?(1|256)\z"]
+    static M: OnceLock<[Regex; 4]> = OnceLock::new();
+    let [pair, git, hash, its_id] = M.get_or_init(|| {
+        [r#"\A[ \t]*"([^"\\]*)"[ \t]*:[ \t]*"([^"\\]*)"[ \t]*,?[ \t\r]*\z"#, r"(?:\A|[^a-z])git[_. -]?(blob|commit|tree|tag|object)", r"\A(?:git[_-]?)?sha-?(1|256)\z",
+            r"\A(?:[_. -]?(?:object|id|hash))*[_. -]?(?:algorithm|algo|hash|type|format)\z"] // not `git_commit_signature_hash`
             .map(|p| Regex::new(p).unwrap())
     });
     let member = |low: &str| pair.captures(low).unwrap().map(|m| (m[1].to_string(), m[2].to_string()));
     let object = |key: &str| git.captures(key).unwrap().map(|m| m[1].to_string());
     let Some((key, value)) = member(&lines[line].to_lowercase()) else { return false };
     let (Some(of), Some(by)) = (object(&key), hash.captures(value.as_str()).unwrap()) else { return false };
+    let after = git.find(&key).unwrap().unwrap().end();
+    if !its_id.is_match(&key[after..]).unwrap() {
+        return false;
+    }
     let size = if &by[1] == "1" { 40 } else { 64 };
     for step in [-1i64, 1] {
         let (mut k, mut depth) = (line as i64 + step, 0i64);

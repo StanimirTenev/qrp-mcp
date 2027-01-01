@@ -310,6 +310,15 @@ SETTINGS: dict[str, tuple[str, str, int, str, str]] = {
     "matrix_group": (_FLOW, _ON + "jobs:\n  a:\n    strategy:\n      matrix:\n        group: [mlkem768, x25519]\n" + _STEPS, 7, "ML-KEM", "use"),
     "a_job_named_concurrency": (_FLOW, _ON + "jobs:\n  concurrency:\n    env:\n      SIG_ALG: mldsa65\n" + _STEPS, 6, "ML-DSA", "use"),
     "a_command_in_a_step": (_FLOW, _ON + "jobs:\n  a:\n    steps:\n      - name: key\n        run: |\n          openssl genrsa 2048\n", 8, "RSA", "use"),
+    # Finding 10: the hash of the object whose id stands beside it is recorded; the hash of its signature is used.
+    "id_signature": ("r.json", '{\n  "git_commit_signature_hash": "sha1",\n  "git_commit": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca"\n}\n', 2, "SHA1", "use"),
+    "id_signature_after": ("r.json", '{\n  "git_commit": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca",\n  "git_commit_signature_hash": "sha1"\n}\n', 3, "SHA1", "use"),
+    "id_signing": ("r.json", '{\n  "git_tag_signing_algorithm": "sha1",\n  "git_tag": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca"\n}\n', 2, "SHA1", "use"),
+    "id_hmac": ("r.json", '{\n  "git_blob_hmac_algorithm": "sha1",\n  "git_blob": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca"\n}\n', 2, "SHA1", "use"),
+    "id_hash": ("r.json", '{\n  "git_commit_id_algorithm": "sha1",\n  "git_commit": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca"\n}\n', 2, "SHA1", "mention"),
+    "id_algorithm": ("r.json", '{\n  "git_commit": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca",\n  "git_commit_hash_algorithm": "sha1"\n}\n', 3, "SHA1", "mention"),
+    "id_object_type": ("r.json", '{\n  "git-tree-hash-algorithm": "sha1",\n  "git-tree": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca"\n}\n', 2, "SHA1", "mention"),
+    "id_format": ("r.json", '{\n  "git_object": "0fcf450ef30cfc167775f1c938a20f2f027cf9ca",\n  "git_object_algorithm": "sha1"\n}\n', 3, "SHA1", "mention"),
 }
 
 # The inputs of the review, as it gives them: (file, text, the lines of its uses)
