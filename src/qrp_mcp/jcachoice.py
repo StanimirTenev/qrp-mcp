@@ -19,6 +19,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .literals import without_comments
+
 NOT_SETTLED = "public-key algorithm not settled by the file"
 # The rows of a public-key operation whose algorithm no file names (unnamed.py); the second is libcalls' PK_NOT_NAMED.
 UNNAMED = frozenset({NOT_SETTLED, "public-key signature, key family not settled by the file"})
@@ -31,33 +33,6 @@ _OUTSIDE = re.compile(r"\bgetenv\b|\bgetProperty\b")
 _WITH = re.compile(r"^[A-Za-z0-9-]+with[A-Za-z0-9-]+(?:andMGF1)?$|^[A-Za-z0-9_-]+/[A-Za-z0-9_]+/[A-Za-z0-9_-]+$", re.IGNORECASE)
 _DOES = {"KeyPairGenerator": "generates a key pair", "KeyFactory": "reads a key", "KeyAgreement": "agrees on a key",
          "Signature": "signs or verifies", "Cipher": "encrypts or decrypts"}
-
-
-def _without_comments(text: str) -> str:
-    """The text with comments blanked, strings and line ends kept."""
-    out, i, n = [], 0, len(text)
-    while i < n:
-        c = text[i]
-        if c in "\"'":
-            j = i + 1
-            while j < n and text[j] != c and text[j] != "\n":
-                j += 2 if text[j] == "\\" else 1
-            out.append(text[i:j + 1])
-            i = j + 1
-        elif text.startswith("//", i):
-            j = text.find("\n", i)
-            j = n if j < 0 else j
-            out.append(" " * (j - i))
-            i = j
-        elif text.startswith("/*", i):
-            j = text.find("*/", i + 2)
-            j = n if j < 0 else j + 2
-            out.append("".join("\n" if ch == "\n" else " " for ch in text[i:j]))
-            i = j
-        else:
-            out.append(c)
-            i += 1
-    return "".join(out)
 
 
 def _expression(text: str, start: int, ends: str) -> str:
@@ -125,7 +100,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     from .detectors import _JCA_NAME_FAMILY
     if ext not in _EXT or not any("getInstance" in line for line in lines):
         return []
-    text = _without_comments("\n".join(lines))
+    text = without_comments("\n".join(lines), ext)
     ends = ";" if ext == ".java" else ";\n"
     held = {f["line"] for f in findings if f.get("evidence_kind") != "comment"}
     out = []

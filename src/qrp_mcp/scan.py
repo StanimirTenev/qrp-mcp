@@ -1478,8 +1478,10 @@ COVERAGE_FINGERPRINT_FORMAT = "qrp-mcp coverage fingerprint 1"
 COVERAGE_FINGERPRINT_RULES = (
     "one entry for each file, directory or link that was not read: [reason, path], as `coverage` lists it; a file read "
     "in part has [reason, path, label, line], and a pass that gave up is [\"pass_not_finished\", \"\"]",
-    "a directory left out by name lists its first files and then how many more it has: [\"excluded directory\", directory, "
-    "count]; `.git` is not among them, because it differs between two clones of one commit",
+    "a directory left out by name lists its first files, and then how many more it has and the SHA-256 of their sorted paths as a "
+    "JSON list: [\"excluded directory\", directory, count, sha256]; `.git` is not among them, because it differs between two "
+    "clones of one commit",
+    "a link that was not followed is entered by its own path; where it points is in `coverage.symlinks_not_followed`, not here",
     "the entries sorted, each once; serialised as JSON with separators ',' and ':', UTF-8, no ASCII escaping; SHA-256 of those "
     "bytes, in hex",
 )
@@ -1503,7 +1505,7 @@ def coverage_fingerprint(coverage: dict[str, Any]) -> dict[str, Any]:
     for left_out in coverage["scope"]["files_excluded_before_counting"]["directories"]:
         entries += [["excluded directory", path] for path in left_out["paths"]]
         if left_out.get("paths_not_listed"):
-            entries.append(["excluded directory", left_out["directory"], str(left_out["paths_not_listed"])])
+            entries.append(["excluded directory", left_out["directory"], str(left_out["paths_not_listed"]), left_out["paths_not_listed_sha256"]])
     if coverage.get("passes_not_finished"):         # the Rust engine says so; which file is not known
         entries.append(["pass_not_finished", ""])
     material = json.dumps(sorted({tuple(e) for e in entries}), separators=(",", ":"), ensure_ascii=False)

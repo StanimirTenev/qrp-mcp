@@ -281,6 +281,7 @@ fn excluded_directories(by_path: &[(String, Vec<String>)], listed: usize) -> Vec
             let mut e = json!({"directory": root, "files": files.len(), "paths": files.iter().take(listed).collect::<Vec<_>>()});
             if files.len() > listed {
                 e["paths_not_listed"] = json!(files.len() - listed);
+                e["paths_not_listed_sha256"] = json!(crate::pki::sha256_hex(serde_json::to_string(&files[listed..]).unwrap().as_bytes()));
             }
             e
         })

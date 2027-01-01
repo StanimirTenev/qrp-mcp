@@ -15,9 +15,9 @@ def stored(tmp_path_factory):
 
 
 ALL = {**POINTER, **BLOCK}
-# Comments that were read as code before W30 and still are: a comment without stars inside it, a nested comment in Rust (the
+# Comments that were read as code before W30 and still are: a comment without stars inside it (not `crypto_kem_keypair`, W31), a nested comment in Rust (the
 # passes over calls do not count the levels), and a comment whose opener a stray quote hides.
-AS_BEFORE = {("c_kem", "no_stars"), ("go_unsigned", "no_stars"), ("js_rsa", "quote_hides_the_opener"), ("php_sha1", "quote_hides_the_opener"),
+AS_BEFORE = {("go_unsigned", "no_stars"), ("js_rsa", "quote_hides_the_opener"), ("php_sha1", "quote_hides_the_opener"),
              *((name, form) for name in ("rust_rsa", "rust_sha1") for form in ("nested_line", "nested_lines", "nested_deeper"))}
 
 

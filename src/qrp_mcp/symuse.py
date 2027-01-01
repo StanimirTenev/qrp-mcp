@@ -25,6 +25,7 @@ from typing import Any
 
 from . import detectors, pathname, standards
 from .declared import whole_templates
+from .literals import plain
 
 Row = dict[str, Any]
 Span = tuple[int, int]
@@ -627,6 +628,7 @@ class _Held:
         self.lang, self.code, self.said, self.imports, self.hits = lang, code, said, imports, hits
         self.spec = table()["held"]["languages"][lang]
         self.known: list[tuple[int, int, int]] | None = None
+        self.read: dict[tuple[str, int, int, bool], list[Span] | None] = {}
 
     # The functions: (start of the head, start of the body, end).
     def functions(self) -> list[tuple[int, int, int]]:
@@ -698,6 +700,12 @@ class _Held:
         return self.assigned(name, 0, len(self.code), True) or None
 
     def assigned(self, name: str, start: int, end: int, own: bool) -> list[Span] | None:
+        asked = name, start, end, own
+        if asked not in self.read:
+            self.read[asked] = self._assigned(*asked)                   # 3,000 calls on one name ask the same
+        return self.read[asked]
+
+    def _assigned(self, name: str, start: int, end: int, own: bool) -> list[Span] | None:
         code, out = self.code, []
         for at in _word_at(code, name, start, end):
             left, after = code[code.rfind("\n", 0, at) + 1:at], at + len(name)
@@ -1518,6 +1526,7 @@ def _file(path: str, lang: str, raw: str) -> tuple[list[Row], dict[str, str]]:
         if not hinted and not _sql_possible(text) \
                 and not any(named(m[1]) for m in _p("value").finditer(text)):
             return [], constants                     # no word of the table: nothing to read
+        text = plain(text, pathname.suffix(path).lower())
         if lang == "JS":
             text = whole_templates(text, code=True)
         code, said, strings = _lexed(text, spec)
@@ -1545,6 +1554,7 @@ def data_strings(path: str, raw: str) -> list[Span]:
     spec, text = table()["languages"][lang], _ascii(raw)
     if "skip" in spec and _rx(spec["skip"]).search(path) or not _rx(spec["hint"]).search(text):
         return []
+    text = plain(text, pathname.suffix(path).lower())
     code, said, strings = _lexed(whole_templates(text, code=True) if lang == "JS" else text, spec)
     data: list[Span] = []
     _source(lang, pathname.suffix(path).lower(), code, said, {}, data)

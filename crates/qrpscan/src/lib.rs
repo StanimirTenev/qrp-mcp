@@ -145,6 +145,7 @@ pub mod keygen;
 pub mod filecalls;
 pub mod k8ssecret;
 pub mod libcalls;
+mod literals;
 mod libpaths;
 pub mod libsupport;
 pub mod listeners;
@@ -197,6 +198,7 @@ mod tests_w26;
 mod tests_w28;
 mod tests_w29;
 mod tests_w30;
+mod tests_w31;
 mod tests_0640;
 #[cfg(test)]
 mod tests063f;

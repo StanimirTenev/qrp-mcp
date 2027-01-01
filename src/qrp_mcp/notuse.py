@@ -25,6 +25,7 @@ blanked: what else the line says keeps it (`help="RSA or EC", default="RSA"`). A
 from __future__ import annotations
 
 import bisect
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -546,6 +547,8 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     if flat.endswith(("getdigestbyname", "getcipherbyname", "getdiffiehellman", "fingerprintlegacymd5")) \
             or last in ("X25519", "X448") and ext in _CPP:          # BoringSSL's X25519(shared, private, peer)
         return "use"                                                # EVP_get_digestbyname("sha1"): the hash an operation is given
+    if flat in ("opensslpkeygetpublic", "opensslpkeygetprivate", "opensslgetpublickey", "opensslgetprivatekey"):
+        return "use"                                                # PHP: reads the key out of its PEM, no field of an object
     if flat in ("rsaencode", "rsadecode"):
         return "use"                                                # m^e mod n under another word: its body says it
     if words[0] == "log" and len(words) > 1 and words[1] not in ("in", "on"):
@@ -2337,9 +2340,24 @@ alg sig oqs kw kwp prf modp esn ike esp ah pq fips ext fs res etm sk nr cvc lms 
 ssk pk ph ke enc auth low high medium all raw plain det detached none pure plus small fast calg nid evp and or idea cast cross perk uov pss id
 ripe umac tiger des3 bp frp hkdf ossl ssh hsm
 system security wing level padded hps hrss rsdp rsdpg balanced ov is ip ii iii iv pkc skc pc pcf kdhe kedh adh adss keyx sf dp external software cat gf stfl short
-es rs ps hs bls bn altbn arc box core cv frost miller triple git gss gex hpke direct esb ibs legacy pbes aead pgp spki kt eccsi chinese kmac sp
+es rs ps hs bls bn altbn arc box core cv frost miller triple git gss gex hpke direct esb ibs legacy pbes aead pgp spki kt eccsi chinese kmac sp secg ckm ckk ckd ckg tpm tcg nsec
 dl if modn drbg xof wap wsg idm ecid pnb tnb cnt imit mike ecvrf mtc round qr dhx fernet experimental info iana dir ae by""".split())
 _OF_NAME = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_-./@{}$")
+
+
+@lru_cache(maxsize=1)
+def _official() -> tuple[frozenset[str], tuple[str, ...]]:
+    """The constants of data/official_names.json in small letters, and the beginnings of those whose rest is open (`gss-group1-sha1-*`)."""
+    table = json.loads((Path(__file__).parent / "data" / "official_names.json").read_text(encoding="utf-8"))
+    names = [n.lower() for s in table["sources"] for n in s["names"]]
+    return frozenset(n for n in names if not n.endswith("*")), tuple(n[:-1] for n in names if n.endswith("*"))
+
+
+def _is_official(item: str) -> bool:
+    """Whether the value is the constant of a standard or a vendor, with or without what it is a member of: `kms.KeySpec.ECC_SECG_P256K1`."""
+    names, begun = _official()
+    last = item.rsplit("/", 1)[-1].rsplit(".", 1)[-1]
+    return last in names or last.startswith(begun)
 
 
 def _is_a_name(low: str, family: str) -> bool:
@@ -2356,7 +2374,7 @@ def _is_a_name(low: str, family: str) -> bool:
         while end < len(low) and low[end] in _OF_NAME:
             end += 1
         item = low[start:end].partition("@")[0]                         # hmac-sha1-etm@openssh.com
-        if low[end:end + 1] == "(" or hit >= start + len(item):
+        if low[end:end + 1] == "(" or hit >= start + len(item) or _is_official(item):
             return False
         if any(x in item for x in ("}-", "}_", "}.", "}/", "-{", "_{", ".{", "/{", "-$", "_$", ".$", "/$")):
             continue
@@ -2368,6 +2386,37 @@ def _is_a_name(low: str, family: str) -> bool:
 
 def _is_own(word: str) -> bool:
     return len(word) > 1 and word not in _NAME_WORDS and not any(part in word for part in _NAME_PARTS)
+
+
+_WORKFLOW = re.compile(r"(?:^|/)\.(?:github|gitea|forgejo)/workflows/[^/]+\.ya?ml$")
+_KEY = re.compile(r"[ \t]*(?:\{[ \t]*)?[\"']?([A-Za-z0-9_-]+)[\"']?[ \t]*:(?:[ \t]|$)")
+
+
+def _workflow_label(path: str, lines: list[str], at: int) -> _Said | None:
+    """What a line of a GitHub workflow says that only labels it: `concurrency` and its `group` take any text (GitHub Docs, "Workflow
+    syntax", `concurrency` and `jobs.<job_id>.concurrency`), and so does the `name` of the workflow or a job. By the key, not the words."""
+    if not _WORKFLOW.search(path):
+        return None
+    keys: list[str] = []
+    column = None
+    for n in range(at, -1, -1):
+        line = lines[n]
+        bare = line.lstrip(" \t")
+        if not bare or bare[0] == "#":
+            continue
+        here = len(line) - len(bare)
+        if column is None or here < column:
+            m = _KEY.match(line)
+            if m is None and column is not None:
+                return None                                             # a step: `- name: x`
+            keys.insert(0, m[1] if m else "")
+            column = here
+            if here == 0:
+                break
+    inner = keys[2:] if keys[0] == "jobs" else keys
+    if inner[:1] == ["concurrency"]:
+        return "not_established", "not_settled"
+    return ("mention", "text") if inner == ["name"] else None
 
 
 def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
@@ -2482,6 +2531,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         return ("not_established" if said[0] == "use" else "mention", "ban"), []
     if kind == "comment":
         return ("mention", "text"), []
+    if row.get("family_named_by"):                                      # a call that runs, of a family only a comment or a name says
+        return ("not_established", "not_settled"), []
     if row.get("certificate"):
         return ("use", "key_material"), []
     if kind == "import":
@@ -2504,6 +2555,8 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
     if ext in _DOCUMENTED and any(call in lines[line - 1].lower() for call in _DOCUMENTED[ext]):
         return ("use", "operation"), []
     if p is None:
+        if label := _workflow_label(path, lines, line - 1):
+            return label, []
         return _of_setting(path, ext, lines[line - 1], row), []
     f = p.f
     start, end = f.span(line - 1)

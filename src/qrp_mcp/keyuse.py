@@ -19,6 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from . import literals
 from .jcachoice import NOT_SETTLED
 
 TABLE = json.loads((Path(__file__).with_name("data") / "key_calls.json").read_text(encoding="utf-8"))
@@ -77,6 +78,14 @@ def blanked(text: str, marks: str, triple: bool, characters: bool) -> tuple[str,
         blank(words, i, end)
         i = end
     return "".join(code), "".join(words)
+
+
+def texts(lines: list[str], ext: str, language: dict[str, Any]) -> tuple[str, str]:
+    """`blanked` of a file, in ASCII; where `literals.py` knows the language, its literals are the ones read there."""
+    text = re.sub(r"[^\x00-\x7f]", "?", "\n".join(lines))
+    if ext != ".py" and literals.knows(ext):
+        return literals.views(text, ext)
+    return blanked(text, language["comment"], ext in (".py", ".swift", ".kt", ".kts"), language["name"] in ("C", "Rust", "Java", "C#", "Swift"))
 
 
 def _closer(code: str, opener: int) -> int:
@@ -223,8 +232,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     if language is None or not any(h in line for line in lines for h in language["hints"]) or rel_path.endswith((".d.ts", ".d.mts", ".d.cts")):
         return []
     # One ASCII character for each character: the Rust twin counts bytes.
-    code, words = blanked(re.sub(r"[^\x00-\x7f]", "?", "\n".join(lines)), language["comment"], ext in (".py", ".swift", ".kt", ".kts"),
-                          language["name"] in ("C", "Rust", "Java", "C#", "Swift"))
+    code, words = texts(lines, ext, language)
     starts = [0]
     for line in lines:
         starts.append(starts[-1] + len(line) + 1)

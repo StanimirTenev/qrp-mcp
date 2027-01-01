@@ -247,7 +247,7 @@ impl<'a> File<'a> {
     pub(crate) fn new(text: &str, suffix: &'a str) -> File<'a> {
         let mut text: String = text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect();
         if JS.contains(&suffix) {
-            text = whole_templates(text, false);
+            text = whole_templates(crate::literals::plain(text, suffix), false);
         }
         let r = rx();
         let tokens = match suffix {
@@ -261,14 +261,17 @@ impl<'a> File<'a> {
             _ => None,
         };
         let (mut strings, mut code, mut bare, mut at) = (vec![], String::with_capacity(text.len()), String::with_capacity(text.len()), 0);
-        for m in tokens.into_iter().flat_map(|t| t.find_iter(&text)) {
-            let token = m.as_str();
-            let between = &text[at..m.start()];
+        let places = tokens.map_or(vec![], |t| {
+            crate::literals::tokens(&text, suffix, |x, a, z| t.find_iter(&x[a..z]).map(|m| (a + m.start(), a + m.end())).collect())
+        });
+        for (start, end) in places {
+            let token = &text[start..end];
+            let between = &text[at..start];
             let blanked = blank(token);
             code.push_str(between);
             bare.push_str(between);
-            if matches!(token.as_bytes()[0], b'"' | b'\'' | b'`' | b'r') {
-                strings.push((m.start(), m.end()));
+            if matches!(token.as_bytes()[0], b'"' | b'\'' | b'`' | b'r' | b'<') {
+                strings.push((start, end));
                 code.push_str(token);
                 bare.push_str(&token[..1]);
                 bare.push_str(&blanked[1..blanked.len() - 1]);
@@ -277,7 +280,7 @@ impl<'a> File<'a> {
                 code.push_str(&blanked);
                 bare.push_str(&blanked);
             }
-            at = m.end();
+            at = end;
         }
         code.push_str(&text[at..]);
         bare.push_str(&text[at..]);

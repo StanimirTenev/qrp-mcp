@@ -17,7 +17,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .literals import quiet
+
 # Languages whose statements run on inside parentheses; and those that run on at a dot.
+
 _PARENS = frozenset((".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".h", ".hpp", ".hh", ".cc",
                      ".cxx", ".ps1", ".psm1", ".sol", ".rs", ".vy", ".circom", ".kt", ".mjs", ".cjs", ".mts",
                      ".cts", ".tsx", ".jsx", ".swift", ".scala", ".vb", ".kts"))
@@ -48,12 +51,16 @@ _COMPARED = re.compile(r"[=!]=")
 _NAMED_ARGUMENT = re.compile(r"\s*[\"']?\w+[\"']?\s*(?:=>|=(?!=)|:(?!:))\s*[\"']")
 
 
-def shown(line: str, ext: str) -> str:
-    """The line without its comment."""
+def shown(line: str, ext: str, told: str | None = None) -> str:
+    """The line without its comment. `told`: the line as `literals.quiet` gives it with the others of its file."""
     if ext == ".vb" or not ("#" in line if ext in _HASH else "/" in line):
         return line
-    return (_HASHES if ext in _HASH else _SLASHES).sub(
-        lambda m: "" if m.group(0)[0] in "#/" else m.group(0), line)
+    told = quiet([line], ext)[0] if told is None else told
+    out, at = "", 0
+    for m in (_HASHES if ext in _HASH else _SLASHES).finditer(told):
+        if m.group(0)[0] in "#/":
+            out, at = out + line[at:m.start()], m.end()
+    return out + line[at:]
 
 
 def groups(lines: list[str], ext: str) -> list[tuple[int, int]]:
@@ -62,13 +69,14 @@ def groups(lines: list[str], ext: str) -> list[tuple[int, int]]:
         return []
     from . import detectors
     lines = detectors._opened(lines, ext)    # rows 1136, 1137
+    told = quiet(lines, ext)                 # what a literal holds opens no comment and no parenthesis
     out: list[tuple[int, int]] = []
     depth = [0] * len(lines)
     empty = [False] * len(lines)
     joins = [False] * len(lines)             # this line goes on from the one above at a dot
     for i, line in enumerate(lines):
         if ("(" in line or ")" in line) and not (ext == ".go" and _GO_BLOCK.match(line)):
-            bare = shown(line, ext)
+            bare = shown(told[i], ext, told[i])
             if '"' in bare or "'" in bare or "`" in bare:
                 bare = _QUOTES.sub("", bare)
             depth[i] = bare.count("(") - bare.count(")")

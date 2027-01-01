@@ -36,6 +36,11 @@ fn continues(line: &str) -> bool {
 
 /// The line without its comment.
 pub fn shown(line: &str, ext: &str) -> String {
+    shown_as(line, ext, None)
+}
+
+/// The same. `told`: the line as `literals::quiet` gives it with the others of its file.
+fn shown_as(line: &str, ext: &str, told: Option<&str>) -> String {
     let hash = HASH.contains(&ext);
     if ext == ".vb" || !line.contains(if hash { '#' } else { '/' }) {
         return line.to_string();
@@ -45,11 +50,14 @@ pub fn shown(line: &str, ext: &str) -> String {
     } else {
         re!(r#""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|//.*|/\*.*?(?:\*/|$)"#)
     };
-    r.replace_all(line, |m: &fancy_regex::Captures<'_, str>| {
-        let s = m.get(0).unwrap().as_str();
-        if s.starts_with(['#', '/']) { String::new() } else { s.to_string() }
-    })
-    .into_owned()
+    let one = [line.to_string()];
+    let alone = if told.is_none() { crate::literals::quiet(&one, ext) } else { one[..].into() };
+    let (mut out, mut at) = (String::with_capacity(line.len()), 0);
+    for m in r.find_iter(told.unwrap_or(&alone[0])).filter_map(Result::ok).filter(|m| m.as_str().starts_with(['#', '/'])) {
+        out.push_str(&line[at..m.start()]);
+        at = m.end();
+    }
+    out + &line[at..]
 }
 
 /// (first, last), 0-based, of each statement written over several lines.
@@ -59,6 +67,7 @@ pub fn groups(lines: &[String], ext: &str) -> Vec<(usize, usize)> {
         return out;
     }
     let lines = &*crate::detect::opened(lines, ext); // rows 1136, 1137
+    let told = crate::literals::quiet(lines, ext); // what a literal holds opens no comment and no parenthesis
     let quotes = re!(r#""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`"#);
     let go_block = re!(r"^\s*(?:import|const|var|type)\s*\(");
     // A function's definition or prototype: its parameters are names, and no call.
@@ -68,7 +77,7 @@ pub fn groups(lines: &[String], ext: &str) -> Vec<(usize, usize)> {
     let (mut depth, mut empty, mut joins) = (vec![0i64; n], vec![false; n], vec![false; n]);
     for (i, line) in lines.iter().enumerate() {
         if line.contains(['(', ')']) && !(ext == ".go" && go_block.is_match(line).unwrap_or(false)) {
-            let code = shown(line, ext);
+            let code = shown_as(&told[i], ext, Some(&told[i]));
             let bare = if code.contains(['"', '\'', '`']) { quotes.replace_all(&code, "") } else { code.as_str().into() };
             depth[i] = bare.matches('(').count() as i64 - bare.matches(')').count() as i64;
         }

@@ -32,6 +32,7 @@ from typing import Any
 
 from . import detectors
 from . import pathname
+from .literals import quiet
 
 MEANING = (
     "the random number generators the code calls, one row per generator API on a line, each in one "
@@ -51,6 +52,7 @@ _SUFFIXES = {
     "NET": (".cs", ".vb"),
     "PHP": (".php",),
 }
+_LITERALS_OF = {"Go": ".go", "Java": ".java", "JS": ".js", "C": ".cpp", "NET": ".cs", "PHP": ".php"}
 _ECOSYSTEM = {s: eco for eco, suffixes in _SUFFIXES.items() for s in suffixes}
 # A file is read line by line only if it holds one of these (or, for Go and Python, an alias the
 # file imports a generator under).
@@ -160,8 +162,9 @@ def _code_lines(text: str, eco: str):
     slash_comment = eco != "Py"
     in_block = False
     open_text = ""
-    for number, line in enumerate(text.splitlines(), 1):
-        held: str | None = line
+    lines = text.splitlines()
+    for number, (line, told) in enumerate(zip(lines, lines if eco == "Py" else quiet(lines, _LITERALS_OF[eco])), 1):
+        held: str | None = told
         if eco == "Py" and (open_text or '"""' in line or "'''" in line):
             held, open_text = _without_long_texts(line, open_text)
             if held is None:

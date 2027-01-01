@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import registry
+from .literals import quiet
 
 CALLED = " called through "        # what notuse.py knows a proven call by
 _RECEIVER = r"\$\w+(?:\s*->\s*\{\s*[\"']?\w+[\"']?\s*\})?"
@@ -53,7 +54,7 @@ def _code_lines(lines: list[str], lang: dict[str, Any]) -> list[tuple[str, list[
     """Each line's code; documentation (POD, what follows __END__) and block comments are empty."""
     out: list[tuple[str, list[tuple[int, int]]]] = []
     perl, inside = lang["comment"] == "#", False
-    for line in lines:
+    for line in lines if perl else quiet(lines, ".swift"):
         if perl:
             if line.startswith(("__END__", "__DATA__")):
                 break

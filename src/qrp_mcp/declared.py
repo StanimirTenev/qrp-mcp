@@ -30,7 +30,7 @@ import bisect
 import re
 from pathlib import Path
 from typing import Any
-from . import pathname
+from . import literals, pathname
 
 DISPLAY_KEYS = frozenset({
     "label", "title", "caption", "description", "tooltip", "placeholder", "help", "helptext",
@@ -243,15 +243,14 @@ class _File:
         kind = _TOKENS_OF.get(suffix) or ("c" if suffix in _C_LIKE else None)
         self.kind = kind
         if kind == "js":
-            self.text = whole_templates(self.text)
+            self.text = whole_templates(literals.plain(self.text, suffix))
         self.strings: list[tuple[int, int]] = []    # with their quotes
         code, bare, at = [], [], 0                  # comments blanked; strings blanked too
-        for m in _TOKENS[kind].finditer(self.text) if kind else ():
-            start, end = m.span()
-            token = m.group(0)
+        for start, end in literals.tokens(self.text, suffix, _TOKENS[kind]) if kind else ():
+            token = self.text[start:end]
             between = self.text[at:start]
             blank = _blank(token)
-            if token[0] in "\"'`r":
+            if token[0] in "\"'`r<":
                 self.strings.append((start, end))
                 code += [between, token]
                 bare += [between, token[0], blank[1:-1], token[-1]]

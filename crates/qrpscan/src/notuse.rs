@@ -726,6 +726,9 @@ pub(crate) fn verb(segments: &[&str], ext: &str) -> &'static str {
     {
         return "use"; // EVP_get_digestbyname("sha1"): the hash an operation is given
     }
+    if matches!(fl, "opensslpkeygetpublic" | "opensslpkeygetprivate" | "opensslgetpublickey" | "opensslgetprivatekey") {
+        return "use"; // PHP: reads the key out of its PEM, no field of an object
+    }
     if matches!(fl, "rsaencode" | "rsadecode") {
         return "use"; // m^e mod n under another word: its body says it
     }
@@ -2932,21 +2935,38 @@ const NAME_PARTS: &[&str] = &[
     "sphincs", "ssl", "strength", "symmetric", "tls", "tripledes", "twofish", "verificationkey", "webauthn", "whirlpool", "with", "xmss", "xwing",
 ];
 const NAME_WORDS: &[&str] = &[
-    "adh", "adss", "ae", "aead", "ah", "alg", "all", "altbn", "and", "ansi", "arc", "auth", "balanced", "bf", "bls", "bn", "box", "bp", "by",
-    "calg", "cast", "cat", "cbc", "ccm", "cfb", "chinese", "cms", "cng", "cnt", "core", "cross", "csidh", "ctr", "cv", "cvc", "des", "des3", "det",
-    "detached", "dh", "dhe", "dhu", "dhx", "dir", "direct", "dl", "dp", "drbg", "dss", "eax", "ec", "ecb", "ecc", "eccsi", "ecid", "ecp", "ecvrf",
-    "ed", "ede", "edh", "enc", "es", "esb", "esk", "esn", "esp", "etm", "evp", "experimental", "ext", "external", "fast", "fernet", "fips", "fn",
-    "frost", "frp", "fs", "gcm", "gex", "gf", "git", "gost", "gss", "high", "hkdf", "hpke", "hps", "hrss", "hs", "hsm", "hss", "iana", "ibs", "id",
-    "idea", "idm", "ietf", "if", "ii", "iii", "ike", "imit", "info", "ip", "is", "iso", "iv", "kdhe", "ke", "kedh", "kex", "keyx", "kmac", "kt",
-    "kw", "kwp", "legacy", "level", "lm", "lms", "low", "mac", "md", "medium", "mike", "miller", "ml", "modn", "modp", "mt", "mtc", "nid", "no",
-    "none", "nr", "ocb", "ofb", "oqs", "or", "ossl", "ots", "ov", "padded", "pbes", "pc", "pcf", "perk", "pgp", "ph", "pk", "pkc", "plain", "plus",
-    "pnb", "pq", "prf", "ps", "psk", "pss", "pure", "qr", "raw", "rc", "res", "rfc", "ripe", "round", "rs", "rsdp", "rsdpg", "security", "sf",
-    "short", "sidh", "sig", "sike", "siv", "sk", "skc", "slh", "sm", "small", "software", "sp", "spki", "srp", "ssh", "ssk", "stfl", "system",
-    "tiger", "tnb", "triple", "umac", "uov", "wap", "wing", "wrap", "wsg", "xof", "xts",
+    "adh", "adss", "ae", "aead", "ah", "alg", "all", "altbn", "and", "ansi", "arc", "auth", "balanced", "bf", "bls", "bn", "box", "bp", "by", "calg",
+    "cast", "cat", "cbc", "ccm", "cfb", "chinese", "ckd", "ckg", "ckk", "ckm", "cms", "cng", "cnt", "core", "cross", "csidh", "ctr", "cv", "cvc",
+    "des", "des3", "det", "detached", "dh", "dhe", "dhu", "dhx", "dir", "direct", "dl", "dp", "drbg", "dss", "eax", "ec", "ecb", "ecc", "eccsi",
+    "ecid", "ecp", "ecvrf", "ed", "ede", "edh", "enc", "es", "esb", "esk", "esn", "esp", "etm", "evp", "experimental", "ext", "external", "fast",
+    "fernet", "fips", "fn", "frost", "frp", "fs", "gcm", "gex", "gf", "git", "gost", "gss", "high", "hkdf", "hpke", "hps", "hrss", "hs", "hsm",
+    "hss", "iana", "ibs", "id", "idea", "idm", "ietf", "if", "ii", "iii", "ike", "imit", "info", "ip", "is", "iso", "iv", "kdhe", "ke", "kedh",
+    "kex", "keyx", "kmac", "kt", "kw", "kwp", "legacy", "level", "lm", "lms", "low", "mac", "md", "medium", "mike", "miller", "ml", "modn", "modp",
+    "mt", "mtc", "nid", "no", "none", "nr", "nsec", "ocb", "ofb", "oqs", "or", "ossl", "ots", "ov", "padded", "pbes", "pc", "pcf", "perk", "pgp",
+    "ph", "pk", "pkc", "plain", "plus", "pnb", "pq", "prf", "ps", "psk", "pss", "pure", "qr", "raw", "rc", "res", "rfc", "ripe", "round", "rs",
+    "rsdp", "rsdpg", "secg", "security", "sf", "short", "sidh", "sig", "sike", "siv", "sk", "skc", "slh", "sm", "small", "software", "sp", "spki",
+    "srp", "ssh", "ssk", "stfl", "system", "tcg", "tiger", "tnb", "tpm", "triple", "umac", "uov", "wap", "wing", "wrap", "wsg", "xof", "xts",
 ];
 
 fn is_own(word: &str) -> bool {
     word.len() > 1 && !is_in(NAME_WORDS, word) && !NAME_PARTS.iter().any(|part| word.contains(part))
+}
+
+/// The same bytes as qrp-mcp's data/official_names.json.
+const OFFICIAL: &str = include_str!("../rules/official_names.json");
+
+/// `_is_official`: whether the value is the constant of a standard or a vendor, with or without what it is a member of:
+/// `kms.KeySpec.ECC_SECG_P256K1`, `gss-group1-sha1-toWM5Slw5Ew8Mqkay`.
+fn is_official(item: &str) -> bool {
+    static NAMES: std::sync::OnceLock<(std::collections::HashSet<String>, Vec<String>)> = std::sync::OnceLock::new();
+    let (names, begun) = NAMES.get_or_init(|| {
+        let table: Value = serde_json::from_str(OFFICIAL).expect("official_names.json");
+        let all = table["sources"].as_array().unwrap().iter().flat_map(|s| s["names"].as_array().unwrap()).map(|n| n.as_str().unwrap().to_lowercase());
+        let (open, whole): (Vec<String>, Vec<String>) = all.partition(|n| n.ends_with('*'));
+        (whole.into_iter().collect(), open.into_iter().map(|n| n.trim_end_matches('*').to_string()).collect())
+    });
+    let last = item.rsplit('/').next().unwrap_or("").rsplit('.').next().unwrap_or("");
+    names.contains(last) || begun.iter().any(|b| last.starts_with(b.as_str()))
 }
 
 /// `_is_a_name`: whether every word of the family in the value of this line stands inside a name that somebody chose:
@@ -2968,12 +2988,55 @@ fn is_a_name(low: &str, family: &str) -> bool {
             end += 1;
         }
         let item = low[start..end].split('@').next().unwrap_or(""); // hmac-sha1-etm@openssh.com
-        if b.get(end) == Some(&b'(') || hit >= start + item.len() {
+        if b.get(end) == Some(&b'(') || hit >= start + item.len() || is_official(item) {
             return false;
         }
         ["}-", "}_", "}.", "}/", "-{", "_{", ".{", "/{", "-$", "_$", ".$", "/$"].iter().any(|x| item.contains(x))
             || item.split(|c: char| !c.is_ascii_lowercase()).any(is_own)
     })
+}
+
+/// `_workflow_label`: what a line of a GitHub workflow says that only labels it: `concurrency` and its `group` take any text, and so
+/// does the `name` of the workflow or a job. By the key, not the words.
+fn workflow_label(path: &str, lines: &[String], at: usize) -> Option<Said> {
+    let (dir, file) = path.rsplit_once('/')?;
+    let home = dir.strip_suffix("/workflows")?.rsplit('/').next()?;
+    if !matches!(home, ".github" | ".gitea" | ".forgejo") || !file.strip_suffix(".yml").or(file.strip_suffix(".yaml")).is_some_and(|f| !f.is_empty()) {
+        return None;
+    }
+    let (mut keys, mut column): (Vec<&str>, Option<usize>) = (vec![], None);
+    for line in lines[..=at].iter().rev() {
+        let bare = line.trim_start_matches([' ', '\t']);
+        if bare.is_empty() || bare.starts_with('#') {
+            continue;
+        }
+        let here = line.len() - bare.len();
+        if column.is_none_or(|c| here < c) {
+            let key = key_of(bare);
+            if key.is_none() && column.is_some() {
+                return None; // a step: `- name: x`
+            }
+            keys.insert(0, key.unwrap_or(""));
+            column = Some(here);
+            if here == 0 {
+                break;
+            }
+        }
+    }
+    let inner = if keys.first() == Some(&"jobs") { keys.get(2..).unwrap_or(&[]) } else { &keys[..] };
+    if inner.first() == Some(&"concurrency") {
+        return Some(("not_established", "not_settled"));
+    }
+    (inner == ["name"]).then_some(("mention", "text"))
+}
+
+/// `_KEY`: the key a line of YAML begins with.
+fn key_of(bare: &str) -> Option<&str> {
+    let bare = bare.strip_prefix('{').map_or(bare, |b| b.trim_start_matches([' ', '\t']));
+    let bare = bare.strip_prefix(['"', '\'']).unwrap_or(bare);
+    let end = bare.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-')).filter(|e| *e > 0)?;
+    let rest = bare[end..].strip_prefix(['"', '\'']).unwrap_or(&bare[end..]).trim_start_matches([' ', '\t']).strip_prefix(':')?;
+    (rest.is_empty() || rest.starts_with([' ', '\t'])).then_some(&bare[..end])
 }
 
 /// A row of a file that is no source code: a setting, a command, a list of files.
@@ -3245,6 +3308,9 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if kind == Some("comment") {
         return plain(("mention", "text"));
     }
+    if row.contains_key("family_named_by") {
+        return plain(("not_established", "not_settled")); // a call that runs, of a family only a comment or a name says
+    }
     if crate::post::truthy(row.get("certificate")) {
         return plain(("use", "key_material"));
     }
@@ -3280,7 +3346,7 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
     if !documented(ext).is_empty() && documented(ext).iter().any(|call| lines[line - 1].to_lowercase().contains(call)) {
         return plain(("use", "operation"));
     }
-    let Some(p) = p else { return plain(of_setting(path, ext, &lines[line - 1], row)) };
+    let Some(p) = p else { return plain(workflow_label(path, lines, line - 1).unwrap_or_else(|| of_setting(path, ext, &lines[line - 1], row))) };
     let (start, end) = p.f.span(line - 1);
     let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
     if family.is_empty() || end - start > LONGEST_LINE {

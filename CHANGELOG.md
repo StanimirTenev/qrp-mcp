@@ -19,10 +19,14 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
     disallowed after 2027), binary curves, DSA, RSA key transport with PKCS #1 v1.5 (the `AES128-SHA256` kind of TLS
     suite) and DH with IKE groups 23 and 24. Lines that only verify count too.
   - RSA from 2048 bits, P-384, P-521, Ed448 and safe-prime DH: deprecated after 2028, disallowed after 2032 (planned).
-  - X25519, X448, secp256k1, brainpool and pairing have no entry at NIST. The clause says `no_entry`, quotes the general
-    rule that reaches them, and the gate fails on them today. That reading is ours.
+  - X25519, X448, secp256k1, brainpool and pairing have no entry at NIST. The clause says `no_entry` and quotes the general
+    rule that reaches them. The gate fails today on X25519, X448, secp256k1, pairing, brainpool below 384 bits and every
+    brainpool key agreement; a brainpool signature from 384 bits has the dates of its strength. That reading is ours.
+  - ES256, ES384 and ES512 name their curve (RFC 7518, 3.4: P-256, P-384, P-521), and ES256K is secp256k1 (RFC 8812).
+    Not claimed: the curve of the same names in COSE, where RFC 9053 leaves it open; a line that says COSE or WebAuthn stays without one.
   - Where the line does not show the size, curve, group or padding, no date is invented: `not_established` with every
-    `possible` date, and the place in `dates_not_established`. The exit code stays 0; `--strict` makes it 1.
+    `possible` date, and the place in `dates_not_established`. The exit code stays 0; `--strict` makes it 1. Once the last
+    possible date has passed the gate fails on such a line, and its `status` still says `not_established`.
   - Hybrids such as X25519MLKEM768 stay allowed.
 
   *To do:* run the gate once before you upgrade a pipeline that uses this mandate. Where it turns red on P-256 or
@@ -35,14 +39,19 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - **The replacements cite the new dates** (row 1171), without a mandate too: a new source `NIST Transition Timelines`
   beside IR 8547. SHA-224, SHA3-224 and AES-ECB quote the page instead of the 2024 draft of SP 800-131A Rev. 3.
   *To do:* nothing, unless you compare the text of replacements.
-- **A name somebody chose is no setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow, and the
-  same in Kubernetes, TOML and Gradle files, read as ML-DSA in use and could make a project `pqc_ready`. A value
+- **A name with a word of somebody's own is no setting** (row 1169). `group: demo-mldsa-precheck` in a GitHub workflow,
+  and the same in Kubernetes, TOML and Gradle files, read as ML-DSA in use and could make a project `pqc_ready`. A value
   with a word that belongs to no algorithm's name is now `not_established`, or a mention where the key only shows text.
   Found by Motohiro Suzuki (Quantum Security Verification, QSV).
-  Not claimed: the words are a list. A new standard's name that is not in it reads `not_established` until it is added.
+  In a GitHub workflow the key decides: `concurrency` and its `group`, and the `name` of the workflow or a job, are never
+  a cryptographic setting, whatever they say. The constants of AWS, Google Cloud, Azure, Android, PKCS #11, TPM, DNSSEC, SSH
+  and W3C are the algorithm's names (`ECC_SECG_P256K1`, `CKM_RSA_PKCS`); they are in `data/official_names.json` with their sources.
+  Not claimed: elsewhere a name made only of algorithms' words (`group: mldsa-fast` in another file) still reads as a
+  setting, and a new standard's name that is in no list reads `not_established` until it is added.
   *To do:* nothing; if a readiness of `pqc_ready` rested on such a name, it changes.
 - **A line is judged by itself** (row 1163). A comment, a list of names or a label elsewhere in the file no longer
-  decides whether an operation is seen. Names of algorithms in files without other cryptography are now listed.
+  decides whether an operation is seen. Names of algorithms in files without other cryptography are now listed, and a few
+  of them as a use that is none: `dsa.load_dsa(samdb)` in Samba is a directory service.
   *To do:* a project in which only such a name stands may read `not_established`, where nothing was found before.
 - **The profile `eu-eccg` follows version 3.0 of the EUCC guidelines on cryptography** (December 2026, row 742):
   ML-KEM and FrodoKEM are to be combined with a classical mechanism, and ML-DSA does not stand alone;
@@ -52,25 +61,43 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   `/* */`, `/* why */ k = RSA_new();`, a line on which a longer comment closes before code, and `*out = RSA_new();` were
   read as comments: the use was missing from the inventory. So was the command of a shell's default branch,
   `*) openssl genrsa 2048 ;;`. The same words in a comment stay a mention.
+  What a string or a regular expression holds opens no comment: behind `` `/api/*` `` in Go or `/\/*$/` in JavaScript the
+  code of the file read as a comment, in part in 0.63.0 too. The literals of Go, JavaScript, TypeScript, Java, Kotlin, Scala,
+  C, C++, C#, Rust, Swift, PHP, Dart, Groovy and F# are read as their languages define them; where `/` may be a division or
+  a regular expression, no comment is opened.
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
   without the name of the setting.
-  Not claimed: a pointer assignment written with a space after the star (`* out = ...`) still reads as a comment line.
+  Not claimed: a pointer assignment with a space after the star (`* out = ...`) or a quoted string before the `=`
+  (`*map["rsa"] = RSA_new();`) still reads as a comment line.
   *To do:* expect new uses in C, C++, C#, Go and Rust; a gate on new findings may report them once.
 - **New: `coverage_fingerprint`**, beside `findings_fingerprint`, in the scan, the CBOM and SARIF: the SHA-256 of
   the files that were not read, or not wholly, with the reasons. Two people can see that two scans left out the same
-  files without comparing the lists. It does not say that the files that were read are the same.
+  files without comparing the lists. Every file of a folder left out by name counts, also behind the 50 that are listed
+  (`paths_not_listed_sha256`). A link counts by its path, not by where it points, and `.git` does not count. It does not say
+  that the files that were read are the same.
   *To do:* nothing.
 
 ### Corrected
 
 - OpenSSL's names `dh_1024_160`, `dh_2048_224` and `dh_2048_256` (IKE groups 22, 23, 24) are read where a group is set by
-  name, in C and on the command line (row 1171).
+  name, in C and on the command line (row 1171). Handed over in a parameter list (`OSSL_PARAM_construct_utf8_string`) the
+  name is only a mention, as `ffdhe2048` is; the mandate counts both.
 - The algorithm of HMAC and `hashlib.new` is read from the argument that chooses it, not from the key or the
   message (row 1161). The MD5 in `hashlib.sha256(b"md5")` is a mention.
 - A joined name such as `"sha" "384"` is no longer SHA-1 (row 1162).
 - `sha256RSA` and the other names Windows and .NET use are read (row 1166).
-- Code that cannot run, and names bound to something else, stay listed as mentions, with the reasons `cannot_run`
-  and `bound_again` (row 1165).
+- Code that certainly cannot run stays listed as a mention, with the reason `cannot_run` (row 1165): the body of
+  `if False:`, and what stands behind `return`, `raise`, `throw`, `break` or `continue` in the same block. Where the scanner is
+  not sure, it is a use. Behind a jump Python, JavaScript, TypeScript, C, C++, C#, Java, Rust and PHP are read, up to
+  the first statement that may be reached from elsewhere or is not understood: a label, a `case`, a line of the preprocessor, a
+  local function, PHP's `endif;`. In Go, Kotlin, Swift and Scala only `if false {` is read, and in Ruby, the shells and
+  Objective-C nothing: there such code stays a use.
+- In Python a name that is given another function before the call is a mention, `bound_again` (row 1165). A parameter with the name
+  of an imported function is `not_established`; a name given anew behind the function that calls it, from an
+  attribute, a parameter or a call, or in a file with `from x import *`, settles nothing and stays a use.
+- A call of the NIST API (`crypto_kem_keypair(pk, sk)`, `crypto_sign_open`, `OQS_KEM_keypair`, as PQClean, pqm4 and SUPERCOP
+  have it) was a mention where only a comment of the file names its family. The call runs, so it is now `not_established`,
+  and `family_named_by` says what named the family. The same call commented out, over several lines too, has no row.
 - The mode of a cipher is followed through a field that is assigned once: `self.alg = AES(key)` (row 1164).
 - A key that spells out the parameters of its curve gets the curve's name, the same with every supported version of
   `cryptography` (row 1160).

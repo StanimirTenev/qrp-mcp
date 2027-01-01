@@ -326,6 +326,9 @@ fn family(entry: &Value, given: &str, count: usize, code: &str) -> Option<String
 pub(crate) fn blanked_of(ctx: &FileCtx, ext: &str) -> Option<(String, String)> {
     let language = table()["languages"].as_array().unwrap().iter().find(|l| strs(l, "suffixes").contains(&ext))?;
     let text: String = ctx.lines.join("\n").chars().map(|c| if c.is_ascii() { c } else { '?' }).collect();
+    if ext != ".py" && crate::literals::knows(ext) {
+        return Some(crate::literals::views(&text, ext));
+    }
     let characters = ["C", "Rust", "Java", "C#", "Swift"].contains(&language["name"].as_str().unwrap());
     Some(blanked(&text, language["comment"].as_str().unwrap(), [".py", ".swift", ".kt", ".kts"].contains(&ext), characters))
 }

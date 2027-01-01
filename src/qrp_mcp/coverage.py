@@ -24,6 +24,8 @@ and not-looked-at.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -964,6 +966,8 @@ def _excluded_directories(by_path: dict[str, list[str]]) -> list[dict[str, Any]]
                                  "paths": files[:EXCLUDED_PATHS_LISTED]}
         if len(files) > EXCLUDED_PATHS_LISTED:
             entry["paths_not_listed"] = len(files) - EXCLUDED_PATHS_LISTED
+            rest = json.dumps(files[EXCLUDED_PATHS_LISTED:], separators=(",", ":"), ensure_ascii=False)
+            entry["paths_not_listed_sha256"] = hashlib.sha256(rest.encode("utf-8", "surrogatepass")).hexdigest()
         out.append(entry)
     return out
 

@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from collections import defaultdict
 
+import pytest
 from _cases_w28 import UNREAD, write
 from qrp_mcp import cyclonedx, sarif
 from qrp_mcp.scan import coverage_fingerprint, scan_directory
@@ -50,6 +51,15 @@ def test_a_long_folder_counts_the_files_it_does_not_list(tmp_path):
     root = write(tmp_path / "t", {"a.py": "x = 1\n", **{f"node_modules/{n:03}.js": "" for n in range(60)}})
     before = _of(root)
     write(root, {"node_modules/999.js": ""})
+    assert _of(root) != before
+
+
+@pytest.mark.parametrize("folder", ["node_modules", "vendor", "lib/node_modules"])
+def test_a_file_behind_the_listed_ones_counts_by_its_name(folder, tmp_path):
+    """0.64.0, second review, finding 7: 60 files left out, and one of the ten that are not listed has another name."""
+    root = write(tmp_path / "t", {"a.py": "x = 1\n", **{f"{folder}/{n:03}.js": "" for n in range(60)}})
+    before = _of(root)
+    (root / folder / "055.js").rename(root / folder / "055a.js")
     assert _of(root) != before
 
 

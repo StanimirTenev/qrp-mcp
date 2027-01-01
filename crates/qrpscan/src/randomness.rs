@@ -232,15 +232,26 @@ fn code_lines(text: &str, eco: &str) -> Vec<(usize, String, String)> {
     let mut in_block = false;
     let mut open_text = None;
     let mut out = vec![];
-    for (i, line) in crate::text::splitlines(text).into_iter().enumerate() {
+    let lines = crate::text::splitlines(text);
+    let ext = match eco {
+        "Go" => ".go",
+        "Java" => ".java",
+        "JS" => ".js",
+        "C" => ".cpp",
+        "NET" => ".cs",
+        "PHP" => ".php",
+        _ => "",
+    };
+    let told = crate::literals::quiet(&lines, ext);
+    for (i, line) in lines.iter().enumerate() {
         let mut held = None;
         if eco == "Py" && (open_text.is_some() || line.contains("\"\"\"") || line.contains("'''")) {
-            (held, open_text) = without_long_texts(&line, open_text);
+            (held, open_text) = without_long_texts(line, open_text);
             if held.is_none() {
                 continue;
             }
         }
-        let held = held.as_deref().unwrap_or(&line);
+        let held = held.as_deref().unwrap_or(&told[i]);
         let mut code = if held.contains('\\') { blank_by_hand(held) } else { blank_strings(held) };
         if slash_comment {
             if in_block {
@@ -261,7 +272,7 @@ fn code_lines(text: &str, eco: &str) -> Vec<(usize, String, String)> {
             }
         }
         if !py_strip(&code).is_empty() {
-            out.push((i + 1, line, code));
+            out.push((i + 1, line.clone(), code));
         }
     }
     out

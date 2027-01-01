@@ -10494,7 +10494,8 @@
   ],
   "COVERAGE_FINGERPRINT_RULES": [
    "one entry for each file, directory or link that was not read: [reason, path], as `coverage` lists it; a file read in part has [reason, path, label, line], and a pass that gave up is [\"pass_not_finished\", \"\"]",
-   "a directory left out by name lists its first files and then how many more it has: [\"excluded directory\", directory, count]; `.git` is not among them, because it differs between two clones of one commit",
+   "a directory left out by name lists its first files, and then how many more it has and the SHA-256 of their sorted paths as a JSON list: [\"excluded directory\", directory, count, sha256]; `.git` is not among them, because it differs between two clones of one commit",
+   "a link that was not followed is entered by its own path; where it points is in `coverage.symlinks_not_followed`, not here",
    "the entries sorted, each once; serialised as JSON with separators ',' and ':', UTF-8, no ASCII escaping; SHA-256 of those bytes, in hex"
   ],
   "TLS_HYBRID_GROUPS": [

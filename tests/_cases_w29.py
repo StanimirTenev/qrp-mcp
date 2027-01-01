@@ -76,7 +76,7 @@ FAULTS: dict[str, Case] = {
     "dead_rust": ("a.rs", "use md5;\nfn f(d: &[u8]) {\n    return;\n    md5::compute(d);\n}\n", 4, [_DEAD], [("MD5", None)]),
     "bound_function": ("a.py", "from hashlib import md5\n\nmd5 = my_function\nmd5(b'a')\n", 4, [_BOUND], [("MD5", None)]),
     "bound_lambda": ("a.py", "from hashlib import md5\n\nmd5 = lambda d: d\nmd5(b'a')\n", 4, [_BOUND], [("MD5", None)]),
-    "bound_parameter": ("a.py", "from hashlib import md5\n\n\ndef f(md5, d):\n    return md5(d)\n", 5, [_BOUND], [("MD5", None)]),
+    "bound_parameter": ("a.py", "from hashlib import md5\n\n\ndef f(md5, d):\n    return md5(d)\n", 5, [("MD5", N, "unknown_function")], [("MD5", None)]),
     "bound_in_function": ("a.py", "from hashlib import md5\n\n\ndef f(d):\n    md5 = my_function\n    return md5(d)\n", 6, [_BOUND], [("MD5", None)]),
     "bound_module": ("a.py", "import hashlib\n\nhashlib = my_module\nhashlib.md5(b'a')\n", 4, [_BOUND], [("MD5", None)]),
     # The setting that names how Git computed the id beside it (cloudflare/circl's blob in a report of an interoperability corpus)

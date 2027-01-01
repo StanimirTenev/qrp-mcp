@@ -319,10 +319,11 @@ pub(crate) fn lines_in_prose(lines: &[String], ext: &str) -> HashSet<usize> {
         return out;
     }
     let (mut inside_block, mut inside_doc) = (false, String::new());
+    let told = if slash { crate::literals::quiet(lines, ext) } else { lines.into() };
     for (i, line) in lines.iter().enumerate() {
         let mut spans: Spans = vec![];
-        if slash && (inside_block || line.contains("/*")) {
-            let (found, still) = comment_spans(line, ext, inside_block);
+        if slash && (inside_block || told[i].contains("/*")) {
+            let (found, still) = comment_spans(&told[i], ext, inside_block);
             spans.extend(found);
             inside_block = still;
         }
@@ -368,30 +369,42 @@ pub(crate) fn opened<'a>(lines: &'a [String], ext: &str) -> std::borrow::Cow<'a,
         }
         return out;
     }
+    let told = crate::literals::quiet(lines, ext);
+    if let std::borrow::Cow::Owned(told) = &told {
+        // a literal of several lines that closes here and began with a marker: `#"""; f()`
+        for (i, (line, of)) in lines.iter().zip(told).enumerate().filter(|(_, (a, b))| a != b) {
+            let (was, code) = (crate::text::py_lstrip(line), crate::text::py_lstrip(of));
+            let same = was.chars().next() == of.chars().nth(line[..line.len() - was.len()].chars().count());
+            if !code.is_empty() && !same && ["#", ";", "//", "--", "/*", "*"].iter().any(|m| was.starts_with(m)) && !was.starts_with("-----END ") {
+                out.to_mut()[i] = " ".repeat(of[..of.len() - code.len()].chars().count() - 1) + "0" + code;
+            }
+        }
+    }
     if !SLASH.contains(&ext) {
         return out;
     }
     let (pointers, nests) = (POINTER_EXT.contains(&ext), NESTED_COMMENT_EXT.contains(&ext));
     let (mut inside, mut deep, mut opens) = (false, 0usize, (0usize, 0usize));
     for (i, line) in lines.iter().enumerate() {
-        if !inside && !line.contains("/*") {
-            if nests && deep > 0 && line.contains("*/") {
-                deep = deep.saturating_sub(line.matches("*/").count());
+        let told = told[i].as_str();
+        if !inside && !told.contains("/*") {
+            if nests && deep > 0 && told.contains("*/") {
+                deep = deep.saturating_sub(told.matches("*/").count());
             } else if deep == 0 && pointers && line.contains('=') && crate::text::py_lstrip(line).starts_with('*') && through_a_pointer(line) {
                 out.to_mut()[i] = without_stars(line);
             }
             continue;
         }
-        if inside && !line.contains("*/") && !(nests && line.contains("/*")) {
+        if inside && !told.contains("*/") && !(nests && told.contains("/*")) {
             continue;
         }
         let was = inside;
-        let (spans, now) = comment_spans(line, ext, inside);
+        let (spans, now) = comment_spans(told, ext, inside);
         inside = now;
-        let code = code_only(line, &spans);
+        let code = code_only(told, &spans);
         if nests {
-            deep += spans.iter().filter(|s| !line[s.0..].starts_with("//")).map(|&(s, e)| line[s..e].matches("/*").count()).sum::<usize>();
-            deep -= spans.iter().skip(was as usize).filter(|s| line[s.0..].starts_with("/*")).count();
+            deep += spans.iter().filter(|s| !told[s.0..].starts_with("//")).map(|&(s, e)| told[s..e].matches("/*").count()).sum::<usize>();
+            deep -= spans.iter().skip(was as usize).filter(|s| told[s.0..].starts_with("/*")).count();
         }
         let mut at = 0;
         for &(start, end) in &spans {
@@ -890,11 +903,13 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
     let yaml_prose = if ext == ".yaml" || ext == ".yml" { crate::rows060::yaml_prose(ctx.lines) } else { Default::default() };
     let source_file = crate::claim::claim().source_ext.contains(ext);
     let opened = opened(ctx.lines, ext); // rows 1136, 1137
+    let told = crate::literals::quiet(ctx.lines, ext); // the comments are looked for here: what a literal holds opens none
+    let was_told = known.map(|(lines, _)| crate::literals::quiet(lines, ext));
     for (index, line) in ctx.lines.iter().enumerate() {
         let line_no = index + 1;
         let before: Open = (inside_block, inside_doc.clone(), inside_raw);
         if let Some((lines, was)) = known {
-            if let Some(q) = was[index].as_ref().filter(|q| q.before == before && lines[index] == *line) {
+            if let Some(q) = was[index].as_ref().filter(|q| q.before == before && lines[index] == *line && was_told.as_ref().unwrap()[index] == told[index]) {
                 (inside_block, inside_doc, inside_raw) = q.after.clone();
                 if q.signature {
                     signature_lines.insert(line_no);
@@ -912,7 +927,7 @@ fn scan_lines(ctx: &FileCtx, cipher_exclusions: bool, mut quiet: Option<&mut Vec
             raw = r;
             inside_raw = now;
         }
-        let (mut spans, now_inside) = comment_spans(line, ext, inside_block);
+        let (mut spans, now_inside) = comment_spans(&told[index], ext, inside_block);
         inside_block = now_inside;
         if docstring {
             let (doc, d) = docstring_spans(line, &inside_doc);

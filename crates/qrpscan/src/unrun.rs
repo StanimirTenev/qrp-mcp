@@ -27,13 +27,20 @@ rule!(never_py, r"\A(?:if|elif|while)(?:[ \t]*\([ \t]*(?:False|0)[ \t]*\)|[ \t]+
 rule!(jump_py, r"\A(?:return|raise|break|continue)(?![A-Za-z0-9_])");
 rule!(never, r"(?<![A-Za-z0-9_.$#])(if|while)(?:[ \t]*\([ \t]*(?:false|0)[ \t]*\)|[ \t]+false)[ \t\r\n]*\{");
 rule!(jump, r"(?<![A-Za-z0-9_.$])(?:return|throw|break|continue)(?![A-Za-z0-9_$])");
-rule!(reached, r"(?m)(?<![A-Za-z0-9_$.])(?:case|default|function|fn|class|struct|impl|interface|enum|mod)(?![A-Za-z0-9_$])|^[ \t]*#|(?:^|[;{}])[ \t]*[A-Za-z_][A-Za-z0-9_]*[ \t]*:(?!:)");
+rule!(reached_rx, r"(?m)(?<![A-Za-z0-9_$.])(?:case|default|function|fn|class|struct|impl|interface|enum|mod|trait|union|record|namespace|template)(?![A-Za-z0-9_$])|^[ \t]*#");
+rule!(label_rx, r"(?m)(?:^|[;{}])[ \t]*([A-Za-z_$][A-Za-z0-9_$]*)[ \t\r\n]*:(?!:)");
+rule!(reached_rust, r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])");
+rule!(reached_php, r"(?i)(?<![A-Za-z0-9_$>])(?:case|default|function|class|interface|trait|enum|else|elseif|endif|endwhile|endfor|endforeach|endswitch|enddeclare)(?![A-Za-z0-9_$])|\?>");
+rule!(page, r"\?>[ \t\r\n]*[^ \t\r\n]");
+rule!(directive, r"(?m)^[ \t]*#(?:\\\r?\n|[^\n])*");
 rule!(name_rx, r"[A-Za-z_][A-Za-z0-9_]*");
+rule!(whole_name, r"\A[A-Za-z_][A-Za-z0-9_]*\z");
 rule!(dotted, r"\A[A-Za-z_][A-Za-z0-9_.]*\z");
 rule!(def, r"\A(?:async[ \t]+)?def[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(");
 rule!(class, r"\Aclass(?![A-Za-z0-9_])");
 rule!(gives, r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*(?::[^=()\n]*)?=(?!=)[ \t]*");
 rule!(gives_here, r"\A([A-Za-z_][A-Za-z0-9_]*)[ \t]*(?::[^=()\n]*)?=(?!=)[ \t]*");
+rule!(elsewhere, r"\A(?:global|nonlocal)(?![A-Za-z0-9_])");
 rule!(walrus, r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*:=");
 rule!(imports, r"\A(?:from|import)(?![A-Za-z0-9_])");
 rule!(binds, r"\A(?:for|with|global|nonlocal|except|del|async)(?![A-Za-z0-9_])");
@@ -117,74 +124,203 @@ fn never_python(f: &File, all: &[Statement]) -> Vec<Span> {
     out
 }
 
-fn never_braces(f: &File, ext: &str) -> Vec<Span> {
-    let (bare, b, mut out) = (f.bare.as_str(), f.bare.as_bytes(), vec![]);
-    let places = &f.brackets().0;
-    let opens = |i: usize| matches!(b[i], b'(' | b'[' | b'{');
-    let mut closers: HashMap<usize, usize> = HashMap::new();
-    let mut stack = vec![];
-    for &i in places {
-        if opens(i) {
-            stack.push(i);
-        } else if let Some(o) = stack.pop() {
-            closers.insert(o, i);
+const HEADS: &[&str] = &["if", "while", "for", "foreach", "switch", "catch", "using", "lock", "fixed", "synchronized", "match", "with", "elseif"];
+const BARE_HEADS: &[&str] = &["else", "do", "try", "finally", "unsafe", "checked", "unchecked", "loop"];
+const CARRIES_ON: &[&str] = &["instanceof", "in", "of", "as", "is", "and", "or", "xor", "satisfies"];
+const DECLARES: &[&str] = &["let", "const", "var"]; // `let x: T = f();`
+const VALUE: &[&str] = &["=", ",", "(", ":", "?", "|", "&", "return", "throw"]; // a `{` behind it begins a value
+
+fn wordy(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$')
+}
+
+/// The brackets of a file in a language with braces, and the places in it that may be reached from elsewhere.
+struct Blocks<'a> {
+    bare: &'a str,
+    b: &'a [u8],
+    js: bool,
+    may_stay_open: bool,
+    places: Vec<usize>,
+    around: Vec<Option<usize>>,
+    closers: HashMap<usize, usize>,
+    reached: Vec<usize>,
+}
+
+impl<'a> Blocks<'a> {
+    fn new(bare: &'a str, ext: &str) -> Blocks<'a> {
+        let b = bare.as_bytes();
+        let js = crate::declared::JS.contains(&ext);
+        let places: Vec<usize> = (0..b.len()).filter(|i| matches!(b[*i], b'(' | b')' | b'[' | b']' | b'{' | b'}')).collect();
+        let (mut around, mut closers, mut stack) = (vec![], HashMap::new(), vec![]);
+        for &i in &places {
+            if matches!(b[i], b'(' | b'[' | b'{') {
+                stack.push(i);
+            } else if let Some(o) = stack.pop() {
+                closers.insert(o, i);
+            }
+            around.push(stack.last().copied());
         }
+        let mut reached: Vec<usize> = label_rx().captures_iter(bare).filter_map(Result::ok).map(|c| c.get(1).unwrap().start()).collect();
+        let more = match ext {
+            ".rs" => Some(reached_rust()),
+            ".php" => Some(reached_php()),
+            _ => None,
+        };
+        for rx in std::iter::once(reached_rx()).chain(more) {
+            reached.extend(rx.find_iter(bare).filter_map(Result::ok).map(|m| m.start()));
+        }
+        reached.sort_unstable();
+        Blocks { bare, b, js, may_stay_open: js || ext == ".rs", places, around, closers, reached }
     }
-    for c in never().captures_iter(bare).filter_map(Result::ok) {
+
+    /// Where the block around this place closes.
+    fn block(&self, at: usize) -> Option<usize> {
+        let n = self.places.partition_point(|p| *p < at).checked_sub(1)?;
+        let opener = self.around[n].filter(|o| self.b[*o] == b'{')?;
+        self.closers.get(&opener).copied()
+    }
+
+    /// The first place from `start` on that may be reached from elsewhere, or `end`.
+    fn until(&self, start: usize, end: usize) -> usize {
+        self.reached.get(self.reached.partition_point(|p| *p < start)).map_or(end, |r| end.min(*r))
+    }
+
+    fn next(&self, at: usize) -> usize {
+        at + self.b[at..].iter().take_while(|c| matches!(c, b' ' | b'\t' | b'\r' | b'\n')).count()
+    }
+
+    /// Behind the statement that begins at `start`, where it is one of those this reads.
+    fn statement(&self, start: usize, end: usize) -> Option<usize> {
+        let (b, mut i, mut asked, mut line) = (self.b, start, 0usize, false);
+        let (mut before, mut callee, mut first, mut second) = ("", "", "", "");
+        let word_at = |i: usize| &self.bare[i..i + b[i..].iter().take_while(|c| wordy(**c)).count()];
+        let wordlike = |s: &str| s.bytes().next().is_some_and(wordy);
+        while i < end {
+            let c = b[i];
+            if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
+                line |= c == b'\n';
+                i += 1;
+                continue;
+            }
+            let word = word_at(i);
+            if self.js
+                && line
+                && (matches!(before, ")" | "]" | "}" | "\"") || wordlike(before))
+                && (!word.is_empty() && !CARRIES_ON.contains(&word) || c == b'"' || c == b'{' && before != ")")
+            {
+                return Some(i);
+            }
+            if !word.is_empty() {
+                let upper = wordlike(before) && before.bytes().any(|c| c.is_ascii_uppercase()) && !before.bytes().any(|c| c.is_ascii_lowercase());
+                if before == ")" && !callee.is_empty() && !HEADS.contains(&callee) && !CARRIES_ON.contains(&word) || line && upper {
+                    return None;
+                }
+                if before.is_empty() {
+                    first = word;
+                } else if before == first && second.is_empty() {
+                    second = word;
+                }
+                (i, before) = (i + word.len(), word);
+            } else if matches!(c, b'(' | b'[' | b'{') {
+                let close = self.closers.get(&i).copied().filter(|x| *x < end)?;
+                if c == b'{' {
+                    if before.is_empty() || before == first && BARE_HEADS.contains(&first) || HEADS.contains(&first) || first == "else" && second == "if" {
+                        return Some(close + 1);
+                    }
+                    if !VALUE.contains(&before) && !(self.js && before == "=>") {
+                        return None;
+                    }
+                }
+                callee = if c == b'(' && wordlike(before) { before } else { "" };
+                (i, before) = (close + 1, &self.bare[close..close + 1]);
+            } else if c == b';' {
+                return Some(i + 1);
+            } else if matches!(c, b')' | b']' | b'}') {
+                return None;
+            } else if c == b'"' {
+                let shut = if i < end { memchr::memchr(b'"', &b[i + 1..end]).map_or(i, |x| i + 1 + x) } else { i };
+                (i, before) = (shut + 1, "\"");
+            } else if b[i..].starts_with(b"=>") {
+                if !self.js {
+                    return None;
+                }
+                (i, before) = (i + 2, "=>");
+            } else if b[i..].starts_with(b"::") {
+                (i, before) = (i + 2, "::");
+            } else {
+                if c == b'?' {
+                    asked += 1;
+                } else if c == b':' {
+                    if asked == 0 && !DECLARES.contains(&first) {
+                        return None;
+                    }
+                    asked = asked.saturating_sub(1);
+                }
+                (i, before) = (i + 1, &self.bare[i..i + 1]);
+            }
+            line = false;
+        }
+        self.may_stay_open.then_some(end)
+    }
+}
+
+/// Where a file cannot run. Behind a jump only what is understood is said to be dead.
+fn never_braces(f: &File, ext: &str) -> Vec<Span> {
+    let mut bare = crate::literals::bare(&f.text, ext);
+    if ext == ".php" && is(page(), &bare) || ext == ".inc" && f.text.contains("<?") {
+        return vec![]; // a page of HTML between the code: its quotes and braces are text
+    }
+    if [".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc", ".cs"].contains(&ext) {
+        let mut b = bare.clone().into_bytes();
+        for m in directive().find_iter(&bare).filter_map(Result::ok) {
+            for c in b[m.start() + 1..m.end()].iter_mut().filter(|c| **c != b'\n') {
+                *c = b' ';
+            }
+            b[m.start()] = b'#';
+        }
+        bare = String::from_utf8(b).unwrap();
+    }
+    let (b, mut out) = (Blocks::new(&bare, ext), vec![]);
+    let behind = |at: usize| bare[..at].bytes().rev().find(|c| !matches!(c, b' ' | b'\t' | b'\r' | b'\n'));
+    for c in never().captures_iter(bare.as_str()).filter_map(Result::ok) {
         let m = c.get(0).unwrap();
         let brace = m.end() - 1;
-        let behind = &c[1] == "while" && bare[..m.start()].trim_end_matches(BLANK).ends_with('}');
-        if let Some(&close) = closers.get(&brace).filter(|_| !behind) {
-            if !reaches(bare, brace + 1, close) {
+        if let Some(&close) = b.closers.get(&brace) {
+            if !(c.get(1).unwrap().as_str() == "while" && behind(m.start()) == Some(b'}')) && b.until(brace + 1, close) == close {
                 out.push((brace + 1, close));
             }
         }
     }
-    if !SEMICOLONS.contains(&ext) {
-        return out;
-    }
-    for m in jump().find_iter(bare).filter_map(Result::ok) {
-        if !bare[..m.start()].trim_end_matches(BLANK).ends_with([';', '{', '}']) {
+    let mut dead_to = 0;
+    for m in jump().find_iter(&bare).filter_map(Result::ok).filter(|_| SEMICOLONS.contains(&ext)) {
+        if m.start() < dead_to || !matches!(behind(m.start()), Some(b';' | b'{' | b'}')) || matches!(b.b.get(b.next(m.end())), Some(b'=' | b':' | b'.' | b',')) {
             continue;
         }
-        let (mut n, mut depth, mut end, mut i) = (places.partition_point(|p| *p < m.end()), 0i64, None, m.end());
-        while i < b.len() {
-            // to the `;` that ends the statement
-            let stop = places.get(n).copied().unwrap_or(b.len());
-            if depth == 0 {
-                end = memchr::memchr(b';', &b[i..stop]).map(|x| i + x);
-            }
-            if end.is_some() || stop == b.len() {
-                break;
-            }
-            depth += if opens(stop) { 1 } else { -1 };
-            if depth < 0 {
-                break;
-            }
-            (i, n) = (stop + 1, n + 1);
+        let Some(close) = b.block(m.start()) else { continue };
+        let Some(end) = b.statement(m.start(), close) else { continue };
+        let (stop, mut i) = (b.until(end, close), b.next(end));
+        while i < stop {
+            let Some(next) = b.statement(i, stop) else { break };
+            i = b.next(next);
         }
-        let Some(end) = end else { continue };
-        depth = 0;
-        while n < places.len() && depth >= 0 {
-            // to the brace that closes the block
-            depth += if opens(places[n]) { 1 } else { -1 };
-            n += 1;
-        }
-        if depth >= 0 || b[places[n - 1]] != b'}' {
-            continue;
-        }
-        let part = &bare[end + 1..places[n - 1]];
-        let stop = reached().find(part).ok().flatten().map_or(places[n - 1], |r| end + 1 + r.start());
-        if !bare[end + 1..stop].trim_matches(BLANK).is_empty() {
-            out.push((end + 1, stop));
+        dead_to = i.min(stop);
+        if b.next(end) < dead_to {
+            out.push((end, dead_to));
         }
     }
-    out.sort_unstable();
-    out
+    together(out)
 }
 
-fn reaches(bare: &str, start: usize, end: usize) -> bool {
-    is(reached(), &bare[start..end])
+fn together(mut spans: Vec<Span>) -> Vec<Span> {
+    spans.sort_unstable();
+    let mut out: Vec<Span> = vec![];
+    for (start, end) in spans {
+        match out.last_mut() {
+            Some(last) if start <= last.1 => last.1 = last.1.max(end),
+            _ => out.push((start, end)),
+        }
+    }
+    out
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -199,17 +335,25 @@ enum Kind {
 struct Names {
     all: Vec<Statement>,
     imported: HashSet<String>,
+    /// Named by a `global` or `nonlocal`: bound from elsewhere too.
+    moved: HashSet<String>,
+    /// `from x import *`
+    stars: bool,
+    /// The names in the heads of the file's functions.
+    heads: HashSet<String>,
     bound: HashMap<(Option<usize>, String), Vec<(usize, Kind)>>,
 }
 
 impl Names {
     fn new(f: &File, all: Vec<Statement>) -> Names {
-        let mut names = Names { all: vec![], imported: HashSet::new(), bound: HashMap::new() };
+        let mut names = Names { all: vec![], imported: HashSet::new(), moved: HashSet::new(), stars: false, heads: HashSet::new(), bound: HashMap::new() };
         for (n, s) in all.iter().enumerate() {
             let text = &f.bare[s.start..s.end];
             let mut bind = |name: &str, kind| names.bound.entry((s.owner, name.to_string())).or_default().push((n, kind));
             if let Some((_, _, name)) = first(def(), text) {
                 bind(name, Kind::Def);
+                let at = s.start + text.find('(').unwrap();
+                names.heads.extend(names_in(&f.bare[at..crate::symuse::call_end(&f.bare, at)]).into_iter().map(String::from));
             } else if let Some((_, end, name)) = first(gives_here(), text) {
                 bind(name, Kind::Value);
                 for c in gives().captures_iter(&text[end..]).filter_map(Result::ok) {
@@ -220,8 +364,12 @@ impl Names {
                     bind(name, Kind::Import);
                 }
                 names.imported.extend(names_in(text).into_iter().map(String::from));
+                names.stars |= text.contains('*');
             } else {
                 // a, b = ...; for a in ...: not followed
+                if is(elsewhere(), text) {
+                    names.moved.extend(names_in(text).into_iter().map(String::from));
+                }
                 let head = if is(binds(), text) || is(class(), text) { text.split(':').next().unwrap() } else { text.split_once('=').map_or("", |x| x.0) };
                 if !head.is_empty() && (!head.contains('(') || head.starts_with('(') || is(binds(), text)) {
                     for name in names_in(head) {
@@ -237,29 +385,29 @@ impl Names {
         names
     }
 
-    /// Whether `name`, read at `at`, is certainly another function than the library's. `called`: the call is of the name itself,
-    /// not of a member.
-    fn another(&self, r: &Reader, name: &str, at: usize, family: &str, called: bool) -> bool {
-        let Some(here) = self.all.partition_point(|s| s.start <= at).checked_sub(1) else { return false };
+    /// `bound_again` where `name`, read at `at`, is certainly another function than the library's, `open` where it is a
+    /// parameter. `called`: the call is of the name itself, not of a member.
+    fn another(&self, r: &Reader, name: &str, at: usize, family: &str, called: bool) -> Option<&'static str> {
+        let here = self.all.partition_point(|s| s.start <= at).checked_sub(1)?;
         let bare = r.f.bare.as_str();
         let (begins, mut owner) = (self.all[here].start, self.all[here].owner);
         if is(def(), &bare[begins..]) && bare[begins..].find('(').is_some_and(|i| crate::symuse::call_end(bare, begins + i) <= at) {
             owner = Some(here); // def f(sha1, d): return sha1(d)
         }
-        let mut later = false;
+        let mut before = here; // a binding counts only in front of the function the call is in
         loop {
             let function = owner.is_some_and(|o| is(def(), &bare[self.all[o].start..]));
             if owner.is_none() || function {
                 let found = self.bound.get(&(owner, name.to_string()));
                 if let Some(given) = owner.filter(|_| function).and_then(|o| self.parameter(bare, o, name)) {
-                    return called && found.is_none() && !r.names_family(given.0, given.1, family) && !self.takes(&bare[given.0..given.1]);
+                    return (called && found.is_none() && !r.names_family(given.0, given.1, family) && !self.takes(&bare[given.0..given.1])).then_some("open");
                 }
                 if let Some(found) = found {
-                    return self.given(r, found, here, owner, family, later);
+                    return self.given(r, found, before, owner, family).then_some("bound_again");
                 }
             }
-            let Some(o) = owner else { return false };
-            (later, owner) = (later || function, self.all[o].owner);
+            let o = owner?;
+            (before, owner) = (o, self.all[o].owner);
         }
     }
 
@@ -294,31 +442,28 @@ impl Names {
         names_in(text).into_iter().any(|w| self.imported.contains(w))
     }
 
-    /// Whether the last binding before the call gives the name another function. Where the call runs later than its scope
-    /// (`later`), a binding behind it counts too.
-    fn given(&self, r: &Reader, found: &[(usize, Kind)], here: usize, owner: Option<usize>, family: &str, later: bool) -> bool {
-        let seen: Vec<_> = found.iter().filter(|x| later || x.0 < here).collect();
+    /// Whether the last binding of a name in this scope gives it another function, and stands in front of the call.
+    fn given(&self, r: &Reader, found: &[(usize, Kind)], before: usize, owner: Option<usize>, family: &str) -> bool {
         let column = owner.map_or(Some(0), |o| self.all.get(o + 1).map(|s| s.column));
-        let Some(last) = seen.iter().filter(|x| x.1 == Kind::Value && Some(self.all[x.0].column) == column).map(|x| x.0).max() else { return false };
-        if seen.iter().any(|x| x.0 > last) {
+        let Some(last) = found.iter().filter(|x| x.1 == Kind::Value && x.0 < before && Some(self.all[x.0].column) == column).map(|x| x.0).max() else { return false };
+        if self.stars || found.iter().any(|x| x.0 > last) {
             return false;
         }
         let s = &self.all[last];
-        let start = s.start + first(gives_here(), &r.f.bare[s.start..s.end]).unwrap().1;
+        let (_, end, name) = first(gives_here(), &r.f.bare[s.start..s.end]).unwrap();
+        let start = s.start + end;
         let value = r.f.bare[start..s.end].trim_matches(BLANK);
-        if r.names_family(start, s.end, family) {
+        if self.moved.contains(name) || r.names_family(start, s.end, family) {
             return false;
         }
         if value.starts_with("lambda") {
-            return !self.has_import(value);
+            return !value.contains('(') && !self.has_import(value);
         }
-        if !is(dotted(), value) || matches!(value, "None" | "True" | "False") {
+        if !is(whole_name(), value) || matches!(value, "None" | "True" | "False") || [&self.imported, &self.moved, &self.heads].iter().any(|x| x.contains(value)) {
             return false;
         }
-        let head = value.split('.').next().unwrap();
         // a function of the file that does not name the family
-        !self.imported.contains(head)
-            && self.bound.iter().filter(|((_, name), _)| name == head).flat_map(|x| x.1).all(|&(n, kind)| kind == Kind::Def && !r.names_family(self.all[n].start, self.ends(n), family))
+        self.bound.iter().filter(|((_, name), _)| name == value).flat_map(|x| x.1).all(|&(n, kind)| kind == Kind::Def && !r.names_family(self.all[n].start, self.ends(n), family))
     }
 
     fn ends(&self, n: usize) -> usize {
@@ -344,7 +489,7 @@ impl<'a> Reader<'a> {
         let low = f.text.to_ascii_lowercase();
         let (dead, names) = if ext == ".py" {
             let all = statements(&f);
-            (never_python(&f, &all), Some(Names::new(&f, all)))
+            (together(never_python(&f, &all)), Some(Names::new(&f, all)))
         } else {
             (never_braces(&f, ext), None)
         };
@@ -361,26 +506,27 @@ impl<'a> Reader<'a> {
         }
         let (start, end) = self.f.span(line);
         let found: Vec<usize> = hits(&self.f.text, &self.low, start, end, family).into_iter().map(|h| if h >= 0 { h } else { -1 - h } as usize).collect();
-        let dead = |h: usize| self.dead.iter().any(|(a, b)| *a <= h && h < *b);
+        let dead = |h: usize| self.dead.partition_point(|x| x.0 <= h).checked_sub(1).is_some_and(|n| h < self.dead[n].1);
         let text = &self.f.bare[start..end];
         if !self.dead.is_empty() && if found.is_empty() { dead(end - text.trim_start_matches([' ', '\t', '\r', '\x0c']).len()) } else { found.iter().all(|h| dead(*h)) } {
             return Some("cannot_run");
         }
         let names = self.names.as_ref().filter(|_| !found.is_empty())?;
-        found.iter().all(|h| self.is_another(names, *h, family)).then_some("bound_again")
+        let said: Option<Vec<&str>> = found.iter().map(|h| self.is_another(names, *h, family)).collect();
+        said.map(|x| if x.contains(&"open") { "open" } else { "bound_again" })
     }
 
-    fn is_another(&self, names: &Names, at: usize, family: &str) -> bool {
+    fn is_another(&self, names: &Names, at: usize, family: &str) -> Option<&'static str> {
         let b = self.f.bare.as_bytes();
         let part = |c: u8| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.');
         let start = at - b[..at].iter().rev().take_while(|c| part(**c)).count();
         let end = at + b[at..].iter().take_while(|c| part(**c)).count();
         let name = &self.f.bare[start..end];
         if !is(dotted(), name) || b.get(end) != Some(&b'(') || self.f.bare[..start].ends_with("def ") {
-            return false;
+            return None;
         }
         let (head, member) = name.split_once('.').map_or((name, false), |x| (x.0, true));
-        (!member || names.imported.contains(head)) && names.another(self, head, start, family, !member)
+        if member && !names.imported.contains(head) { None } else { names.another(self, head, start, family, !member) }
     }
 }
 
@@ -413,7 +559,8 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
             .filter_map(|(category, i)| {
                 let row = &evidence[*category][*i];
                 let line = usize::try_from(row["line"].as_i64().unwrap() - 1).ok()?;
-                Some((category.to_string(), *i, reader.says(line, row["algorithm"].as_str().unwrap_or(""))?))
+                let said = reader.says(line, row["algorithm"].as_str().unwrap_or("")).filter(|s| *s != "open" || row["use"] == "use")?;
+                Some((category.to_string(), *i, said))
             })
             .collect::<Vec<_>>()
     });
@@ -423,7 +570,8 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
     }
     for (category, i, reason) in answers {
         let row = evidence[&category][i].as_object_mut().unwrap();
-        row.insert("use".into(), json!("mention"));
+        let (said, reason) = if reason == "open" { ("not_established", "unknown_function") } else { ("mention", reason) };
+        row.insert("use".into(), json!(said));
         row.insert("use_reason".into(), json!(reason));
         row.shift_remove("use_shown_by");
     }

@@ -58,6 +58,11 @@ _CURVE_NAME = re.compile(
     r"sect(?P<bin>\d{3})(?P<kind>[kr])[12]|(?<![a-z0-9])(?P<kb>[KB]-\d{3})(?!\d)|"
     r"(?:secp|prime|nistp|nist[_ -]?p-?|(?<![a-z])ecp_?|curve_?p-?|(?<![a-z0-9])p[-_]?)"
     r"(?P<p>160|192|224|256|384|521)(?!\d|k1|bp)", re.IGNORECASE)
+# RFC 7518, 3.4: ES256 is ECDSA using P-256 and SHA-256, ES384 P-384, ES512 P-521; RFC 8812, 3.2: ES256K is secp256k1.
+_JWS = re.compile(r"(?:(?<![A-Za-z0-9])[Ee][Ss]|(?<=[a-z])ES)(?:(?P<k>256[Kk])|(?P<n>256|384|512))(?![0-9A-Za-z])")
+_JWS_CURVE = {"256": "P-256", "384": "P-384", "512": "P-521"}
+# In COSE the same names do not say the curve (RFC 9053, 2.1).
+_COSE = re.compile(r"cose|webauthn|fido", re.IGNORECASE)
 _EDWARDS_NAME = re.compile(r"ed[-_]?(25519|448)(?!\d)", re.IGNORECASE)
 
 # RFC 5114's groups: (p, q) of 1024/160, 2048/224 and 2048/256 bits, IKE groups 22, 23 and 24.
@@ -190,6 +195,8 @@ def curves(item: dict[str, Any], family: str) -> list[str]:
             out.append(f"P-{g['p']}")
         else:
             out.append(_canonical(m.group(0)))
+    if not out and family == "ECDSA" and not _COSE.search(f"{text} {item.get('description') or ''}"):
+        out = ["secp256k1" if m["k"] else _JWS_CURVE[m["n"]] for m in _JWS.finditer(text)]
     size = item.get("key_size")
     if not out and family in ("EC", "ECDSA", "ECDH") and isinstance(size, int):
         out = [f"P-{size}" if f"P-{size}" in TABLE["curves"] else f"a {size}-bit curve"]

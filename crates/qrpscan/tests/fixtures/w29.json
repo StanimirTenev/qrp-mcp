@@ -394,26 +394,26 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
-      "not_established": 0,
+      "mention": 0,
+      "not_established": 1,
       "use": 0
      },
      "reasons": {
-      "mention": {
-       "bound_again": 1
+      "not_established": {
+       "unknown_function": 1
       }
      }
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
-      "not_established": 0,
+      "mention": 0,
+      "not_established": 1,
       "use": 0
      },
      "reasons": {
-      "mention": {
-       "bound_again": 1
+      "not_established": {
+       "unknown_function": 1
       }
      }
     }
@@ -431,7 +431,7 @@
      null,
      null,
      "hashlib.md5",
-     "mention"
+     "not_established"
     ]
    ],
    "rows": [
@@ -439,8 +439,8 @@
      "a.py",
      5,
      "MD5",
-     "mention",
-     "bound_again",
+     "not_established",
+     "unknown_function",
      "MD5 usage"
     ]
    ],

@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .keyuse import _BY_SUFFIX, _WORD, _closer, _defines, blanked
+from .keyuse import _BY_SUFFIX, _WORD, _closer, _defines, texts
 
 CALLED = " (a Noise protocol name handed to a call)"            # what notuse.py knows such a row by
 _DH = {"25519": "X25519", "448": "X448"}
@@ -122,8 +122,7 @@ def calls(findings: list[dict[str, Any]], lines: list[str], rel_path: str, ext: 
     language = _BY_SUFFIX.get(ext)
     if language is None or not any("Noise_" in line for line in lines):
         return []
-    code, words = blanked(re.sub(r"[^\x00-\x7f]", "?", "\n".join(lines)), language["comment"], ext in (".py", ".swift", ".kt", ".kts"),
-                          language["name"] in ("C", "Rust", "Java", "C#", "Swift"))
+    code, words = texts(lines, ext, language)
     held = {(f["line"], f["algorithm"]) for f in findings if f.get("evidence_kind") not in _NOT_ROWS}
     out: list[dict[str, Any]] = []
     at = words.find("Noise_")

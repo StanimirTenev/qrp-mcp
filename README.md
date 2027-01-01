@@ -102,7 +102,7 @@ times, so it differs on every run. `findings sha256` is the fingerprint of the f
 same on every run and at every level that finds the same. Its rules are in the output
 (`findings_fingerprint`). It says the result repeats, not that it is complete. `coverage_fingerprint`, in the
 scan, the CBOM and SARIF, is the same for what was not read and why: two scans with the same value left out
-the same files.
+the same files, by their paths (`.git` is not counted).
 
 ### The commands
 

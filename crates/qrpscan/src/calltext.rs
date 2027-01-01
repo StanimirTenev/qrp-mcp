@@ -20,14 +20,16 @@ pub fn views(text: &str, js: bool) -> (String, String) {
     } else {
         C.get_or_init(|| crate::pyre::compile(r#""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|//[^\n]*|/\*[\s\S]*?\*/"#, "").unwrap())
     };
+    let ext = if js { ".js" } else { ".cpp" };
+    let text = &if js { crate::literals::plain(text.to_string(), ext) } else { text.to_string() };
     let (mut code, mut bare, mut at) = (String::with_capacity(text.len()), String::with_capacity(text.len()), 0);
-    for m in rx.find_iter(text).filter_map(Result::ok) {
-        let found = m.as_str();
+    for (start, end) in crate::literals::tokens(text, ext, |x, a, z| rx.find_iter(&x[a..z]).filter_map(Result::ok).map(|m| (a + m.start(), a + m.end())).collect()) {
+        let found = &text[start..end];
         let empty = blank(found);
         for out in [&mut code, &mut bare] {
-            out.push_str(&text[at..m.start()]);
+            out.push_str(&text[at..start]);
         }
-        at = m.end();
+        at = end;
         if found.starts_with('/') {
             code.push_str(&empty);
             bare.push_str(&empty);

@@ -46,40 +46,6 @@ fn hit(r: &Regex, s: &str) -> bool {
     r.is_match(s).unwrap_or(false)
 }
 
-/// `_without_comments`: comments blanked, strings and line ends kept.
-fn without_comments(text: &str) -> String {
-    let t: Vec<char> = text.chars().collect();
-    let n = t.len();
-    let mut out = String::with_capacity(text.len());
-    let mut i = 0;
-    while i < n {
-        let c = t[i];
-        if c == '"' || c == '\'' {
-            let mut j = i + 1;
-            while j < n && t[j] != c && t[j] != '\n' {
-                j += if t[j] == '\\' { 2 } else { 1 };
-            }
-            out.extend(&t[i..n.min(j + 1)]);
-            i = j + 1;
-        } else if c == '/' && t.get(i + 1) == Some(&'/') {
-            while i < n && t[i] != '\n' {
-                out.push(' ');
-                i += 1;
-            }
-        } else if c == '/' && t.get(i + 1) == Some(&'*') {
-            let end = (i + 2..n.saturating_sub(1)).find(|&k| t[k] == '*' && t[k + 1] == '/').map_or(n, |k| k + 2);
-            for &ch in &t[i..end] {
-                out.push(if ch == '\n' { '\n' } else { ' ' });
-            }
-            i = end;
-        } else {
-            out.push(c);
-            i += 1;
-        }
-    }
-    out
-}
-
 /// `_expression`: from the byte `start` to the first of `ends` outside brackets and strings.
 fn expression(text: &str, start: usize, ends: &str) -> String {
     let t: Vec<char> = text[start..].chars().take(4000).collect();
@@ -168,7 +134,7 @@ pub fn calls(found: &[Finding], through: &[Finding], ctx: &FileCtx, ext: &str) -
     if ![".java", ".kt", ".kts"].contains(&ext) || !ctx.lines.iter().any(|l| l.contains("getInstance")) {
         return out;
     }
-    let text = without_comments(&ctx.lines.join("\n"));
+    let text = crate::literals::without_comments(&ctx.lines.join("\n"), ext);
     let ends = if ext == ".java" { ";" } else { ";\n" };
     let mut held: BTreeSet<usize> = found.iter().chain(through).filter(|f| f.evidence_kind != "comment").map(|f| f.line).collect();
     for c in p().call.captures_iter(text.as_str()).filter_map(Result::ok) {

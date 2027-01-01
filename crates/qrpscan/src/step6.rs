@@ -178,7 +178,7 @@ pub fn coverage_fingerprint(coverage: &Value) -> Value {
     for left_out in list(&coverage["scope"]["files_excluded_before_counting"]["directories"]) {
         entries.extend(list(&left_out["paths"]).iter().map(|p| vec!["excluded directory".to_string(), text(p)]));
         if let Some(more) = left_out["paths_not_listed"].as_u64().filter(|n| *n > 0) {
-            entries.push(vec!["excluded directory".to_string(), text(&left_out["directory"]), more.to_string()]);
+            entries.push(vec!["excluded directory".to_string(), text(&left_out["directory"]), more.to_string(), text(&left_out["paths_not_listed_sha256"])]);
         }
     }
     if !coverage["passes_not_finished"].is_null() {

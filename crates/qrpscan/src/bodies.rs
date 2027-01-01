@@ -684,7 +684,8 @@ impl Tree {
     fn read(&self, path: &str) -> String {
         let Ok(raw) = std::fs::read(self.root.join(path)) else { return String::new() };
         let text = crate::text::splitlines(&crate::text::decode_text(&raw)).join("\n");
-        if text.is_ascii() { text } else { text.chars().map(|c| if c.is_ascii() { c } else { '\x01' }).collect() }
+        let text = if text.is_ascii() { text } else { text.chars().map(|c| if c.is_ascii() { c } else { '\x01' }).collect() };
+        crate::literals::plain(text, &format!(".{}", last_of(path, '.').to_lowercase()))
     }
 
     fn text(&self, path: &str) -> Arc<String> {

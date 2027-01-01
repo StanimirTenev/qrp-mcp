@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from . import literals
+
 _C = re.compile(r'"(?:\\.|[^"\\\n])*"|' r"'(?:\\.|[^'\\\n])*'|//[^\n]*|/\*[\s\S]*?\*/")
 _JS = re.compile(r'"(?:\\.|[^"\\\n])*"|' r"'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|//[^\n]*|/\*[\s\S]*?\*/")
 _INK = re.compile(r"[^\n]")
@@ -16,10 +18,12 @@ _LONGEST = 4000
 
 def views(text: str, js: bool = False) -> tuple[str, str]:
     code, bare, at = [], [], 0
-    for m in (_JS if js else _C).finditer(text):
-        found, empty = m.group(0), _INK.sub(" ", m.group(0))
-        between = text[at:m.start()]
-        at = m.end()
+    ext = ".js" if js else ".cpp"
+    text = literals.plain(text, ext) if js else text
+    for start, end in literals.tokens(text, ext, _JS if js else _C):
+        found, empty = text[start:end], _INK.sub(" ", text[start:end])
+        between = text[at:start]
+        at = end
         comment = found[0] == "/"
         code += [between, empty if comment else found]
         bare += [between, empty if comment else found[0] + empty[1:-1] + found[-1]]

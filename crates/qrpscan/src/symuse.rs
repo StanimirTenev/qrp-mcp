@@ -1056,6 +1056,7 @@ struct Held<'a> {
     said: &'a str,
     imports: &'a HashMap<String, String>,
     known: std::cell::OnceCell<Vec<Function>>,
+    read: std::cell::RefCell<HashMap<(String, usize, usize, bool), Option<Vec<Span>>>>,
 }
 
 impl Held<'_> {
@@ -1151,6 +1152,16 @@ impl Held<'_> {
     }
 
     fn assigned(&self, name: &str, start: usize, end: usize, own: bool) -> Option<Vec<Span>> {
+        let asked = (name.to_string(), start, end, own);
+        if let Some(got) = self.read.borrow().get(&asked) {
+            return got.clone(); // 3,000 calls on one name ask the same
+        }
+        let got = self.assigned_in(name, start, end, own);
+        self.read.borrow_mut().insert(asked, got.clone());
+        got
+    }
+
+    fn assigned_in(&self, name: &str, start: usize, end: usize, own: bool) -> Option<Vec<Span>> {
         let (code, mut out) = (self.code, vec![]);
         for at in word_at(code, name, start, end) {
             let left = &code[code[..at].rfind('\n').map_or(0, |i| i + 1)..at];
@@ -1966,7 +1977,7 @@ fn source(spec: &Spec, suffix: &str, code: &str, said: &str, constants: &BTreeMa
         row.own = called && defined_here(spec, &name, &from, &declared);
         hits.push(row);
     }
-    let held = Held { spec, t: &table()["held"]["languages"][spec.lang], code, said, imports: &from, known: Default::default() };
+    let held = Held { spec, t: &table()["held"]["languages"][spec.lang], code, said, imports: &from, known: Default::default(), read: Default::default() };
     if let Some(data) = data {
         data.extend(hits.iter().flat_map(|h| held.given(h)));
     }
@@ -2205,7 +2216,8 @@ fn file(path: &str, lang: &'static str, raw: &str) -> (Vec<Row>, BTreeMap<String
         if !hinted && !sql_possible(&text) && !p("value").all(&text).iter().any(|m| named(g(&text, m, 1)).is_some()) {
             return (vec![], given); // no word of the table: nothing to read
         }
-        let whole = if lang == "JS" { crate::declared::whole_templates(text.clone(), true) } else { text.clone() };
+        let read = crate::literals::plain(text.clone(), &suffix(path).to_lowercase());
+        let whole = if lang == "JS" { crate::declared::whole_templates(read, true) } else { read };
         let (code, s, strings) = lexed(&whole, spec);
         let (pieced, pieces) = joined(lang, &code, &s, &strings);
         given = constants(&code, &pieced, &pieces);
@@ -2237,6 +2249,7 @@ pub fn data_strings(path: &str, raw: &str) -> Vec<(usize, usize)> {
     if spec.rx("skip").is_some_and(|r| r.has(path)) || !spec.rx("hint").unwrap().has(&text) {
         return vec![];
     }
+    let text = crate::literals::plain(text, &suffix(path).to_lowercase());
     let (code, said, strings) = lexed(&if spec.lang == "JS" { crate::declared::whole_templates(text, true) } else { text }, spec);
     let mut data = vec![];
     source(spec, &suffix(path), &code, &said, &BTreeMap::new(), Some(&mut data));

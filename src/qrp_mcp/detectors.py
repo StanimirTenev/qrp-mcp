@@ -45,6 +45,7 @@ from .certificates import (BASE64_PEM_MARK, byte_array_public_keys, c_array_priv
                            unparsed_material, SMALL_SCALAR_BOUND)
 from . import pathname
 from .declared import JS as _JS, _C_LIKE, _File
+from .literals import quiet as _told, without_comments
 
 SOURCE_EXTENSIONS = {
     ".py", ".go", ".js", ".ts", ".java", ".rb", ".rake", ".php", ".c", ".cpp", ".cs", ".sh",
@@ -3833,10 +3834,11 @@ def _lines_in_prose(lines: list[str], ext: str) -> set[int]:
     if not (doc or slash):
         return out
     inside_block, inside_doc = False, ""
+    told = _told(lines, ext) if slash else lines
     for number, line in enumerate(lines, 1):
         spans: list[tuple[int, int]] = []
-        if slash and (inside_block or "/*" in line):
-            found, inside_block = _comment_spans(line, ext, inside_block)
+        if slash and (inside_block or "/*" in told[number - 1]):
+            found, inside_block = _comment_spans(told[number - 1], ext, inside_block)
             spans += found
         if doc and (inside_doc or '"""' in line or "'''" in line):
             found, inside_doc = _docstring_spans(line, inside_doc)
@@ -3873,27 +3875,36 @@ def _opened(lines: list[str], ext: str) -> list[str]:
         for i, m in cases:
             out[i] = " " * m.end(1) + lines[i][m.end(1):]
         return out
-    if ext not in _SLASH_COMMENT_EXT:
-        return lines
+    told = _told(lines, ext)
     changed: list[str] | None = None
+    if told is not lines:               # a literal of several lines that closes here and began with a marker: `#"""; f()`
+        for i, (line, of) in enumerate(zip(lines, told)):
+            code = of.lstrip()
+            at = len(line) - len(line.lstrip())
+            if line != of and code and line[at:at + 1] != of[at:at + 1] and line.startswith(_COMMENT_MARKERS, at) \
+                    and not line.startswith("-----END ", at):           # the end of a PEM block is read as it stands
+                changed = changed or list(lines)
+                changed[i] = " " * (len(of) - len(code) - 1) + "0" + code       # the literal is a value: `0; f()`
+    if ext not in _SLASH_COMMENT_EXT:
+        return changed or lines
     inside, deep, opens = False, 0, (0, 0)
     pointers, nests = ext in _POINTER_EXT, ext in _NESTED_COMMENT_EXT
-    for i, line in enumerate(lines):
-        if not inside and "/*" not in line:
-            if nests and deep and "*/" in line:
-                deep = max(0, deep - line.count("*/"))
+    for i, (line, told) in enumerate(zip(lines, told)):
+        if not inside and "/*" not in told:
+            if nests and deep and "*/" in told:
+                deep = max(0, deep - told.count("*/"))
             elif not deep and pointers and "=" in line and line.lstrip()[:1] == "*" and _THROUGH_A_POINTER.match(line):
                 changed = changed or list(lines)
                 changed[i] = _without_stars(line)
             continue
-        if inside and "*/" not in line and not (nests and "/*" in line):
+        if inside and "*/" not in told and not (nests and "/*" in told):
             continue
         was = inside
-        spans, inside = _comment_spans(line, ext, inside)
-        code = _code_only(line, spans)
+        spans, inside = _comment_spans(told, ext, inside)
+        code = _code_only(told, spans)
         if nests:
-            deep += sum(line.count("/*", s, e) for s, e in spans if not line.startswith("//", s)) \
-                - sum(1 for s, _ in spans[1 if was else 0:] if line.startswith("/*", s))
+            deep += sum(told.count("/*", s, e) for s, e in spans if not told.startswith("//", s)) \
+                - sum(1 for s, _ in spans[1 if was else 0:] if told.startswith("/*", s))
         at = 0
         for start, end in spans:
             if line[at:start].strip():
@@ -5064,6 +5075,7 @@ def scan_source_file(path: Path, rel_path: str,
     # Lines read for the denial block they may open, by no rule (linegate.Hot.state).
     state_only = getattr(hot, "state", frozenset())
     opened = _opened(lines, ext)        # rows 1136, 1137
+    told = _told(lines, ext)   # the comments are looked for here: what a literal holds opens none
     inside_block = False
     inside_doc = ""
     inside_raw = False  # a Go raw string (`...`) still open (release 3d)
@@ -5107,7 +5119,7 @@ def scan_source_file(path: Path, rel_path: str,
                 # test -- and no rule.
                 if ext == ".go" and (inside_raw or "`" in line):
                     inside_raw = _go_raw_spans(line, inside_raw, inside_block)[1]
-                spans, inside_block = _comment_spans(line, ext, inside_block)
+                spans, inside_block = _comment_spans(told[index], ext, inside_block)
                 if ext in _DOCSTRING_EXT:
                     doc_spans, inside_doc = _docstring_spans(line, inside_doc)
                     spans = spans + doc_spans
@@ -5127,8 +5139,8 @@ def scan_source_file(path: Path, rel_path: str,
             # block ending.
             if ext == ".go" and (inside_raw or "`" in line):
                 inside_raw = _go_raw_spans(line, inside_raw, inside_block)[1]
-            if "/*" in line or "*/" in line:
-                inside_block = _comment_spans(line, ext, inside_block)[1]
+            if "/*" in told[index] or "*/" in told[index]:
+                inside_block = _comment_spans(told[index], ext, inside_block)[1]
             if ext in _DOCSTRING_EXT and ('"""' in line or "'''" in line):
                 inside_doc = _docstring_spans(line, inside_doc)[1]
             if (denial_block_indent is not None and line.strip()
@@ -5137,7 +5149,7 @@ def scan_source_file(path: Path, rel_path: str,
             if line_no - 1 in rejection_tests:
                 denial_block_indent, denial_block_calls = len(line) - len(line.lstrip()), True
             continue
-        before = (line, inside_block, inside_doc, inside_raw)
+        before = (line, told[index], inside_block, inside_doc, inside_raw)
         held = quiet.get(index) if not statements_too else None
         if held and held[0] == before:
             _, (inside_block, inside_doc, inside_raw), code, kind, signature = held
@@ -5149,7 +5161,7 @@ def scan_source_file(path: Path, rel_path: str,
             raw: list[tuple[int, int]] = []
             if ext == ".go" and (inside_raw or "`" in line):
                 raw, inside_raw = _go_raw_spans(line, inside_raw, inside_block)
-            spans, inside_block = _comment_spans(line, ext, inside_block)
+            spans, inside_block = _comment_spans(told[index], ext, inside_block)
             if ext in _DOCSTRING_EXT:
                 doc_spans, inside_doc = _docstring_spans(line, inside_doc)
                 spans = spans + doc_spans
@@ -6476,11 +6488,13 @@ def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
     if names_none_of(text, _PQ_OPERATION_WORDS) or not _PQ_OPERATION_ANY.search(text):
         return findings
     added: list[dict[str, Any]] = []
+    sodium = _SODIUM_HEADER.search(text)
+    shown = without_comments(text, pathname.suffix(rel_path).lower()).split("\n")
     for index, line in enumerate(lines):
         stripped = line.lstrip()
-        if not _PQ_OPERATION_ANY.search(line) or stripped.startswith(("//", "/*", "*", "#")):
+        if not _PQ_OPERATION_ANY.search(shown[index]) or stripped.startswith(("//", "/*", "*", "#")):
             continue
-        code = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), line).split("//")[0]
+        code = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), shown[index]).split("//")[0]
         for pattern, schemes in _PQ_OPERATION_CALLS:
             match = pattern.search(code)
             if not match:
@@ -6503,18 +6517,21 @@ def _pq_operations(findings: list[dict[str, Any]], lines: list[str],
             if len(named) != 1:
                 break
             family, rows = next(iter(named.items()))
-            # The row is as strong as what names its family: a family the file names only in
-            # a comment (or an identifier) stays not used, as it was before the call was read.
+            # The call runs, whatever names its family. Where only a comment (or an identifier) does,
+            # the family is not proven: `family_named_by`, which notuse.py reads as not established.
             uses = [f for f in rows if f.get("evidence_kind") not in ("comment", "identifier")]
             basis = uses[0] if uses else rows[0]
             item = {"path": rel_path, "line": line_no, "algorithm": family,
                     "description": f"{family} {operation} call",
                     "excerpt": line.strip()[:200],
-                    "evidence_kind": "call" if uses else basis["evidence_kind"],
+                    "evidence_kind": "call",
                     "in_test_code": in_test_code(rel_path), "operation": operation,
                     "family_named_at": f"{rel_path}:{basis['line']}"}
-            if not uses:
+            if not uses and sodium and _SODIUM_SIGN_CALL.search(code):
+                item["evidence_kind"] = basis["evidence_kind"]          # libsodium's Ed25519: _sodium_signatures
                 item["not_a_use_rule"] = basis.get("not_a_use_rule", basis["evidence_kind"])
+            elif not uses:
+                item["family_named_by"] = basis["evidence_kind"]
             # The set the naming lines give, read as _tag_parameter_sets reads a line.
             rule = _PARAMETER_SETS.get(family)
             sets = {rule[1](m) for f in rows for m in rule[0].finditer(f.get("excerpt") or "")

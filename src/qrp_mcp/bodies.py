@@ -21,6 +21,8 @@ import re
 from pathlib import Path
 from typing import Any, Callable, NamedTuple
 
+from .literals import plain
+
 ROOTS = json.loads((Path(__file__).with_name("data") / "operation_roots.json").read_text(encoding="utf-8"))
 _LANG = {".c": "c", ".h": "c", ".cc": "c", ".cpp": "c", ".cxx": "c", ".hpp": "c", ".hh": "c", ".inc": "c",
          ".go": "go", ".rs": "rs", ".java": "java", ".cs": "cs", ".py": "py", ".kt": "kt", ".kts": "kt",
@@ -449,7 +451,7 @@ class Tree:
         if path not in self.kept:
             if len(self.kept) > 64:
                 self.kept.clear()
-            self.kept[path] = self.text_of(path) or ""
+            self.kept[path] = plain(self.text_of(path) or "", "." + path.rsplit(".", 1)[-1].lower())
         return self.kept[path]
 
     def bare(self, path: str) -> str:
@@ -466,7 +468,7 @@ class Tree:
             self.index = {}
             for path in self.files:
                 of = _LANG.get("." + path.rsplit(".", 1)[-1].lower())
-                text = self.text_of(path) if of else None
+                text = self.text(path) if of else None
                 if text:
                     if of in _TYPED:
                         for m in (_RS_TYPE if of == "rs" else _CLASS).finditer(text):

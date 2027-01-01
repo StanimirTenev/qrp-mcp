@@ -56,6 +56,8 @@ struct Ops {
     call_before: Regex,
     typed_argument: Regex,
     block_comment: Regex,
+    sodium_header: Regex,
+    sodium_call: Regex,
 }
 
 fn ops() -> &'static Ops {
@@ -72,6 +74,8 @@ fn ops() -> &'static Ops {
         call_before: dyn_rx(r"(?:^|[=(,!{;?:&|.]|->|\breturn|\(\s*\w+\s*\**\s*\))$"),
         typed_argument: dyn_rx(r"\b(?:u?int\d+_t|size_t|char|void|OQS_KEM|OQS_SIG|unsigned)\b[\s*]*\w+\s*[,)\[]|\b\w+\s+\*+\s*\w+\s*[,)]"),
         block_comment: dyn_rx(r"/\*.*?\*/"),
+        sodium_header: pyre::compile(r#"^\s*#\s*include\s*[<"]sodium\.h[>"]"#, "m").unwrap(),
+        sodium_call: dyn_rx(r"(?<![\w.>])crypto_sign(?:_keypair|_open)?\s*\("),
     })
 }
 
@@ -96,12 +100,14 @@ pub fn pq_operations(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> 
         return findings;
     }
     let mut added: Vec<Finding> = vec![];
-    for (index, line) in lines.iter().enumerate() {
+    let sodium = hit(&o.sodium_header, &lines.join("\n"));
+    let shown = crate::literals::without_comments(&lines.join("\n"), &crate::preproc::suffix_lower(ctx.rel_path));
+    for ((index, line), shown) in lines.iter().enumerate().zip(shown.split('\n')) {
         let stripped = line.trim_start();
-        if !hit(&o.any, line) || ["//", "/*", "*", "#"].iter().any(|p| stripped.starts_with(p)) {
+        if !hit(&o.any, shown) || ["//", "/*", "*", "#"].iter().any(|p| stripped.starts_with(p)) {
             continue;
         }
-        let blanked = o.block_comment.replace_all(line, |c: &fancy_regex::Captures<'_, str>| " ".repeat(c[0].chars().count()));
+        let blanked = o.block_comment.replace_all(shown, |c: &fancy_regex::Captures<'_, str>| " ".repeat(c[0].chars().count()));
         let code = blanked.split("//").next().unwrap_or("").to_string();
         for (pattern, schemes) in &o.calls {
             let Ok(Some(m)) = pattern.captures(code.as_str()) else { continue };
@@ -139,9 +145,13 @@ pub fn pq_operations(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> 
             let mut extra = Map::new();
             extra.insert("operation".into(), json!(operation));
             extra.insert("family_named_at".into(), json!(format!("{}:{}", ctx.rel_path, basis.line)));
-            if uses.is_empty() {
-                let rule = str_field(basis, "not_a_use_rule").map(str::to_string).unwrap_or_else(|| basis.evidence_kind.clone());
+            let mut kind = "call".to_string();
+            if uses.is_empty() && sodium && hit(&o.sodium_call, &code) {
+                kind = basis.evidence_kind.clone(); // libsodium's Ed25519: `_sodium_signatures`
+                let rule = str_field(basis, "not_a_use_rule").map(str::to_string).unwrap_or_else(|| kind.clone());
                 extra.insert("not_a_use_rule".into(), json!(rule));
+            } else if uses.is_empty() {
+                extra.insert("family_named_by".into(), json!(basis.evidence_kind)); // the call runs; its family is not proven
             }
             let mut sets: Vec<String> = vec![];
             for &i in &rows {
@@ -154,7 +164,6 @@ pub fn pq_operations(mut findings: Vec<Finding>, ctx: &FileCtx) -> Vec<Finding> 
             if sets.len() == 1 {
                 extra.insert("parameter_set".into(), json!(sets.pop().unwrap()));
             }
-            let kind = if uses.is_empty() { basis.evidence_kind.clone() } else { "call".to_string() };
             added.push(Finding {
                 path: ctx.rel_path.to_string(),
                 line: line_no,

@@ -1662,7 +1662,7 @@
     "declaration",
     null,
     "not_established",
-    "no_operation_seen"
+    "key_material"
    ]
   ],
   "twins/4/not_established/signed_js/token.js": [

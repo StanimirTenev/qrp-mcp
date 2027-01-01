@@ -72,7 +72,7 @@ fn lexed(line: &str, comment: &str) -> (String, Vec<(usize, usize)>) {
 fn code_lines(lines: &[String], comment: &str) -> Code {
     let (perl, mut inside) = (comment == "#", false);
     let mut out: Code = vec![];
-    for line in lines {
+    for line in if perl { lines.into() } else { crate::literals::quiet(lines, ".swift") }.iter() {
         if perl {
             if line.starts_with("__END__") || line.starts_with("__DATA__") {
                 break;
