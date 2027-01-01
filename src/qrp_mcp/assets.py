@@ -2212,7 +2212,8 @@ def scan_protocols(line: str) -> list[dict[str, Any]]:
 _TLS_GROUP_SETTING = re.compile(
     # Batch 0.61.0: `ecdhCurve` as a whole word -- `iso20_ecdhCurveType_X448 = 1` (EVerest) is an
     # enum member, not Node's option.
-    r"ssl_ecdh_curve|set_ecdh_curve|ecdhCurve(?![A-Za-z0-9_])|ecdh_curves|"
+    # PostgreSQL 18 renamed ssl_ecdh_curve to ssl_groups (release notes of 18; row 1173).
+    r"ssl_ecdh_curve|(?<![A-Za-z0-9_])ssl_groups(?![A-Za-z0-9_])|set_ecdh_curve|ecdhCurve(?![A-Za-z0-9_])|ecdh_curves|"
     # nginx's upstream directives, proxy_/grpc_/uwsgi_ssl_conf_command, set the groups of the
     # connection to the upstream, not of the listener: the setting is named as written.
     r"(?:(?:proxy_|grpc_|uwsgi_)?ssl_conf_command|SSLOpenSSLConfCmd)\s+(?:groups|curves)|"
@@ -2486,8 +2487,16 @@ def _group_constants(line: str) -> list[dict[str, Any]]:
     return out
 
 
-def _before_its_comment(line: str, at: int) -> str:
-    """nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide)."""
+# PostgreSQL's setting by its two names, the first also nginx's: `#` begins a comment there, as the files of both document it.
+_HASH_COMMENT = ("ssl_ecdh_curve", "ssl_groups")
+
+
+def _before_its_comment(line: str, setting: re.Match) -> str:
+    """nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
+    PostgreSQL ends it at the `#` (row 1173)."""
+    at = setting.end()
+    if setting.group(0).lower() in _HASH_COMMENT and (comment := re.compile(r"[ \t'\"]#").search(line, at)):
+        return line[:comment.start() + 1]
     end = line.find(";", at)
     return line[:end] if end >= 0 and line[end + 1:].lstrip(" \t").startswith("#") else line
 
@@ -2500,7 +2509,7 @@ def scan_tls_groups(line: str) -> list[dict[str, Any]]:
     if not setting:
         return _group_constants(line) if "_" in line or "::" in line else []
     name = " ".join(setting.group(0).replace("=", " ").split())
-    line = _before_its_comment(line, setting.end())
+    line = _before_its_comment(line, setting)
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for token in _GROUP_TOKEN.finditer(line, setting.end()):
@@ -2742,7 +2751,7 @@ def scan_hybrid_groups(line: str) -> list[str]:
     setting = _group_setting(line)
     if not setting:
         return []
-    line = _before_its_comment(line, setting.end())
+    line = _before_its_comment(line, setting)
     out: list[str] = []
     for token in _GROUP_TOKEN.finditer(line, setting.end()):
         if token.start() > 0 and line[token.start() - 1] in "-!":

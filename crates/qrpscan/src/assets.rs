@@ -441,7 +441,14 @@ fn group_row(group: &str, family: &str, setting: &str, description: String) -> M
 }
 
 /// nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
-fn before_its_comment(line: &str, at: usize) -> &str {
+/// PostgreSQL ends it at the `#` (row 1173): `ssl_groups`, before 18 `ssl_ecdh_curve`.
+fn before_its_comment<'a>(line: &'a str, at: usize, setting: &str) -> &'a str {
+    if ["ssl_ecdh_curve", "ssl_groups"].contains(&setting.to_lowercase().as_str()) {
+        let b = line.as_bytes();
+        if let Some(i) = (at..b.len().saturating_sub(1)).find(|&i| matches!(b[i], b' ' | b'\t' | b'\'' | b'"') && b[i + 1] == b'#') {
+            return &line[..i + 1];
+        }
+    }
     let end = line[at..].find(';').map(|i| i + at).filter(|e| line[e + 1..].trim_start_matches([' ', '\t']).starts_with('#'));
     &line[..end.unwrap_or(line.len())]
 }
@@ -481,7 +488,7 @@ pub fn scan_tls_groups(line: &str) -> Vec<Map<String, Value>> {
     let mut out: Vec<Map<String, Value>> = vec![];
     let mut seen: Vec<String> = vec![];
     let norm = |s: &str| s.to_lowercase().replace(['-', '_'], "");
-    let line = before_its_comment(line, end);
+    let line = before_its_comment(line, end, &text);
     let mut at = end;
     while let Ok(Some(tok)) = p.group_token.find_from_pos(line, at) {
         at = tok.end().max(at + 1);
@@ -649,10 +656,10 @@ pub fn scan_hybrid_groups(line: &str) -> Vec<String> {
     if starts_comment(line) {
         return vec![];
     }
-    let Some((_, end, _)) = group_setting(line) else { return vec![] };
+    let Some((_, end, text)) = group_setting(line) else { return vec![] };
     const HYBRIDS: [&str; 9] = ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "SecP256r1MLKEM512", "MLKEM512X25519", "curveSM2MLKEM768", "MLKEM1024X448", "X25519Kyber768Draft00", "SecP256r1Kyber768Draft00"];
     let token = &kp().group_token;
-    let line = before_its_comment(line, end);
+    let line = before_its_comment(line, end, &text);
     let mut out: Vec<String> = vec![];
     let mut pos = end;
     while pos <= line.len() {

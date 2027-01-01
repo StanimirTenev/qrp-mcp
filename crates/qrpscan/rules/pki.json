@@ -3010,7 +3010,7 @@
    "flags": ""
   },
   "tls_group_setting": {
-   "pattern": "ssl_ecdh_curve|set_ecdh_curve|ecdhCurve(?![A-Za-z0-9_])|ecdh_curves|(?:(?:proxy_|grpc_|uwsgi_)?ssl_conf_command|SSLOpenSSLConfCmd)\\s+(?:groups|curves)|^\\s*(?:groups|curves)\\s*=|CurvePreferences|namedGroups|set1_(?:groups|curves)|supported_groups|ssl-default-(?:bind|server)-curves|ssl-ecdh-curve\\s*:|^\\s*ssl_curve_list\\s*=|^\\s*(?:--)?(?:tls-groups|ecdh-curve)[ \\t]+|^\\s*curves(?=(?:\\s+[a-z][a-z0-9]*\\d[a-z0-9]*)+\\s*$)|^\\s*tls_(?:eecdh_auto_curves|ffdhe_auto_groups)\\s*=",
+   "pattern": "ssl_ecdh_curve|(?<![A-Za-z0-9_])ssl_groups(?![A-Za-z0-9_])|set_ecdh_curve|ecdhCurve(?![A-Za-z0-9_])|ecdh_curves|(?:(?:proxy_|grpc_|uwsgi_)?ssl_conf_command|SSLOpenSSLConfCmd)\\s+(?:groups|curves)|^\\s*(?:groups|curves)\\s*=|CurvePreferences|namedGroups|set1_(?:groups|curves)|supported_groups|ssl-default-(?:bind|server)-curves|ssl-ecdh-curve\\s*:|^\\s*ssl_curve_list\\s*=|^\\s*(?:--)?(?:tls-groups|ecdh-curve)[ \\t]+|^\\s*curves(?=(?:\\s+[a-z][a-z0-9]*\\d[a-z0-9]*)+\\s*$)|^\\s*tls_(?:eecdh_auto_curves|ffdhe_auto_groups)\\s*=",
    "flags": "i"
   },
   "haproxy_line": {

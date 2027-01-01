@@ -85,6 +85,10 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   Where the half is offered alone too, its clause has the dates of that group in `also_offered_alone`. And every row of
   `tls_groups` and `ssh_kex` has a clause: `prime256v1` and `secp384r1` in OpenVPN, Postfix, HAProxy and Traefik had none.
   *To do:* the gate may fail today on a P-256 that was not dated before. It was offered before, too.
+- PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups`, and the new name was not read as a list of TLS groups (row 1173). It is
+  now: each group, which one is offered alone (`tls_groups`) and the note where TLS ends. `P-256` there is a use. What stands behind
+  ` #` on the line is a comment, under both names and in nginx: `ssl_ecdh_curve = 'X25519'  # not prime256v1` offered P-256 too.
+  Not read: `ALTER SYSTEM SET` in a `.sql` file, which the scanner does not open.
 - OpenSSL's names `dh_1024_160`, `dh_2048_224` and `dh_2048_256` (IKE groups 22, 23, 24) are read where a group is set by
   name, in C and on the command line (row 1171). Handed over in a parameter list (`OSSL_PARAM_construct_utf8_string`) the
   name is only a mention, as `ffdhe2048` is; the mandate counts both.

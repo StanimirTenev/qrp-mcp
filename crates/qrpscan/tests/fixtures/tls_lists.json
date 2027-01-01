@@ -1,0 +1,616 @@
+{
+ "pg_default": {
+  "files": {
+   "postgresql.conf": "ssl = on\nssl_groups = 'X25519:prime256v1'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     2,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     2,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "ECDH",
+     null,
+     "prime256v1",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_nist_name": {
+  "files": {
+   "postgresql.conf": "ssl = on\nssl_groups = 'P-256'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     2,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     2,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "ECDH",
+     null,
+     "P-256",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_hybrid": {
+  "files": {
+   "postgresql.conf": "ssl_groups = 'X25519MLKEM768:X25519:prime256v1'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ML-KEM",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "prime256v1",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "hybrid_partial",
+   "termination": true
+  }
+ },
+ "pg_hybrid_alone": {
+  "files": {
+   "postgresql.conf": "ssl_groups = 'X25519MLKEM768'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ML-KEM",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "hybrid_partial",
+   "termination": true
+  }
+ },
+ "pg_bare": {
+  "files": {
+   "postgresql.conf": "ssl_groups = X25519\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_no_sign": {
+  "files": {
+   "postgresql.conf": "ssl_groups 'X25519:P-384'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ECDH",
+     "P-384",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "P-384",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_capitals": {
+  "files": {
+   "postgresql.conf": "SSL_GROUPS='secp521r1'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-521",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "secp521r1",
+     "SSL_GROUPS",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_commented": {
+  "files": {
+   "postgresql.conf": "#ssl_groups = 'X25519:prime256v1'\nssl_groups = 'X25519'   # not prime256v1\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     2,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     2,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     2,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_comment_glued": {
+  "files": {
+   "postgresql.conf": "ssl_groups = 'X25519'# prime256v1\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_command": {
+  "files": {
+   "run.sh": "exec postgres -c ssl=on -c ssl_groups='X25519:prime256v1'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_groups",
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "prime256v1",
+     "ssl_groups",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_old_name": {
+  "files": {
+   "postgresql.conf": "ssl_ecdh_curve = 'prime256v1'\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "ECDH",
+     null,
+     "prime256v1",
+     "ssl_ecdh_curve",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "pg_old_name_comment": {
+  "files": {
+   "postgresql.conf": "ssl_ecdh_curve = 'X25519'   # not prime256v1\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     1,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     1,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_ecdh_curve",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "nginx_comment": {
+  "files": {
+   "nginx.conf": "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519 # prime256v1\n    ;\n}\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     3,
+     "EC",
+     "P-256",
+     null,
+     null,
+     "mention",
+     "text"
+    ],
+    [
+     "source_code",
+     3,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "source_code",
+     3,
+     "ECDH",
+     "P-256",
+     null,
+     null,
+     "use",
+     "setting"
+    ],
+    [
+     "tls_groups",
+     3,
+     "X25519",
+     null,
+     "X25519",
+     "ssl_ecdh_curve",
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": true
+  }
+ },
+ "another_name": {
+  "files": {
+   "app.ini": "my_ssl_groups = admin,x25519\nssl_groups_enabled = p256\nssl_groups = admin,users\n"
+  },
+  "said": {
+   "rows": [
+    [
+     "source_code",
+     1,
+     "X25519",
+     null,
+     null,
+     null,
+     "use",
+     "setting"
+    ]
+   ],
+   "readiness": "classical_only",
+   "termination": false
+  }
+ }
+}
