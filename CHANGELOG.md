@@ -68,6 +68,9 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   reason `literals_not_read`, or, where a later pass met it, `passes_not_finished` and the verdict say it without the name.
   Not claimed: that every form of these languages is known. A `/` that may be a division or a regular expression is read as
   the one that hides less, and can be read wrongly.
+  Not claimed either: code put into a string. A call in `` `${md5(x)}` `` of JavaScript, `"${...}"` of Kotlin and Scala, `"{$f(md5($x))}"`
+  of PHP, `"$(openssl dgst -md5 f)"` of a shell, or a Python f-string or C# string with another string or format nested in it is listed as a mention, so `--fail-on weak`
+  passes on it, and in Ruby's `"#{...}"` it may not be listed. 0.63.0 does the same.
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
   without the name of the setting.
   Not claimed: a pointer assignment with a space after the star (`* out = ...`) or a quoted string before the `=`
