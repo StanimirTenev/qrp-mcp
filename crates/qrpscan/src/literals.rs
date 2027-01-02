@@ -261,7 +261,10 @@ impl Walk<'_> {
                 while i > 0 && b[i - 1] == b'#' {
                     i -= 1;
                 }
-                let three: &[u8] = if self.has(at, b"\"\"\"") { b"\"\"\"" } else { b"\"" };
+                let line = memchr::memchr(b'\n', &b[at..]).map_or(b.len(), |x| at + x);
+                // #"""#: closed on its own line, a string that holds a quote
+                let single = || memchr::memmem::find(&b[at + 2..line], &[vec![b'"'], vec![b'#'; at - i]].concat()).is_some();
+                let three: &[u8] = if self.has(at, b"\"\"\"") && !single() { b"\"\"\"" } else { b"\"" };
                 let closer = [three.to_vec(), vec![b'#'; at - i]].concat();
                 let end = self.find(&closer, at + three.len())?;
                 return (three.len() == 3 || !b[at..end].contains(&b'\n')).then_some(end + closer.len());
@@ -669,6 +672,8 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
             continue;
         }
         let q = b[a];
+        // r#"..."# stays one: what is made here is read again
+        let z = if whole && s.kind != b'r' { a + text[a..z].trim_end_matches('#').len() } else { z };
         if s.kind != b'r' && whole && (matches!(q, b'`' | b'}') || q != b'<' && b[z - 1] != b'>' && !(1..z - a - 1).any(|i| quote(&b[a..z], i))) {
             continue;
         }

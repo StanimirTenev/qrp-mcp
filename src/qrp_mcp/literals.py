@@ -222,6 +222,9 @@ class _Walk:
             while i and text[i - 1] == "#":
                 i -= 1
             three = '"""' if text.startswith('"""', at) else '"'
+            line = text.find("\n", at)
+            if len(three) == 3 and text.find('"' + "#" * (at - i), at + 2, line if line >= 0 else len(text)) >= 0:
+                three = '"'                                             # #"""#: closed on its own line, a string that holds a quote
             closer = three + "#" * (at - i)
             end = self.find(closer, at + len(three))
             return -1 if end < 0 or three == '"' and "\n" in text[at:end] else end + len(closer)
@@ -527,13 +530,17 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
         if kind == "r":
             part = "/" + _IN_EXPRESSION.sub(" ", part[1:-1]) + "/"
         elif whole:
-            if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, end - start - 1):
+            tail = part[len(part.rstrip("#")):]                         # r#"..."# stays one: what is made here is read again
+            part = part[:len(part) - len(tail)]
+            if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, len(part) - 1):
                 continue                                                # a reader of strings reads it
+            triple = part.startswith(quote * 3) and part.endswith(quote * 3) and len(part) > 5
             part = _QUOTE.sub(" ", part[1:-1])
-            if quote != "<" and text.startswith(quote * 3, start) and end - start > 5 and text[start:end].rstrip("#").endswith(quote * 3) and not _verbatim(text, start, _LANG[ext]):
+            if quote != "<" and triple and not _verbatim(text, start, _LANG[ext]):
                 part = ' @"' + part[2:-2] + '  "' if ext == ".cs" else quote * 3 + part[2:-2] + quote * 3
             else:
                 part = '"' + part + '"'
+            part += tail
         elif "\n" in part:
             head, _, tail = part.rpartition("\n")
             if head.startswith(quote * 3) and quote in "\"'":           # a reader that knows no """ sees a quote left open
