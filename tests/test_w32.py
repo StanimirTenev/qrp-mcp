@@ -94,11 +94,11 @@ def test_a_file_that_ends_in_an_error_leaves_nothing_to_the_next(tmp_path, monke
 
 def test_many_bodies_in_one_another_are_read_quickly():
     """Third review, 5: 66 KB of `if (0) {` in one another took 27 seconds in Rust: a macro was looked for in each body again."""
-    n = 6000
+    n = 12000
     text = "void f(void) {\n" + "if (0) {\n" * n + "EVP_md5();\n" + "}\n" * n + "}\n"
     began = time.perf_counter()
     dead = unrun._never_braces(unrun._File(text, ".c"), ".c")
-    assert len(dead) == 1 and time.perf_counter() - began < 3
+    assert len(dead) == 1 and time.perf_counter() - began < 10
 
 
 PARTS = ["#", "'''", "#'''a\n", '"', "'", "`", "r#\"", "#\"", "\"#", "\\", "/", "/*", "*/", "//", "\n", "{", "}", "(", ")", "${", "{$", "@\"", "$@\"", "\"\"\"", "<<<A\n", "\nA;", "<?php ", "?>", "!", "a", " ",

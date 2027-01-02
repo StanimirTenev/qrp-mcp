@@ -292,6 +292,10 @@ TABLES: dict[str, tuple[str, str, str, dict[int, str]]] = {
     "ids_in_braces": ("b.cc", _SETS % "_ids(c, {SSL_GROUP_X25519, SSL_GROUP_SECP256R1})", "tls_groups", {2: "use"}),
     "block_in_a_block": ("v.c", "void f(SSL_CTX *c) {\n  {\n    {\n      c->min_version = TLS1_VERSION;\n    }\n  }\n}\n", "protocols", {4: "use"}),
     "block_in_a_macro": ("v.c", "void f(SSL_CTX *c) {\n  TRY(x, { c->min_version = TLS1_VERSION; });\n}\n", "protocols", {2: "use"}),
+    # Known: these braces read as a row too.
+    "version_in_an_array": ("a.cc", "#include <array>\nstd::array<int, 2> k = {{TLS1_VERSION, 0}};\n", "protocols", {2: "not_established"}),
+    "version_in_a_pair": ("a.cc", 'std::map<std::string, int> m = {\n  {"min", TLS1_VERSION},\n};\n', "protocols", {2: "not_established"}),
+    "version_in_a_profile": ("a.c", 'static const struct profile p[] = {\n  { .name = "old", .min = TLS1_VERSION },\n};\n', "protocols", {2: "not_established"}),
     "version_set": ("v.c", "void f(SSL_CTX *c) {\n  SSL_CTX_set_min_proto_version(c, TLS1_2_VERSION);\n}\n", "protocols", {2: "use"}),
 }
 
