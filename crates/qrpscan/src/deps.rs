@@ -91,7 +91,7 @@ fn build(pattern: &str) -> Regex {
 impl Rx {
     fn new(pattern: &str, flags: &str) -> Rx {
         assert!(flags.chars().all(|c| "ims".contains(c)), "flags {flags:?}");
-        let body = crate::pyre::translate(&py_whitespace(pattern), "");
+        let body = crate::pyre::translate_body(&py_whitespace(pattern), flags);
         let prefix = if flags.is_empty() { String::new() } else { format!("(?{flags})") };
         Rx {
             search: build(&format!("{prefix}{body}")),

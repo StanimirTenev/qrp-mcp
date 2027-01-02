@@ -26,7 +26,7 @@ fn compile(v: &Value) -> Regex {
 /// `\A(?:pattern)`: Python's `pattern.match(s, pos)` on `s[pos..]` (none of these looks behind).
 fn anchored(v: &Value) -> Regex {
     let flags = v["flags"].as_str().unwrap();
-    let body = crate::pyre::translate(v["pattern"].as_str().unwrap(), "");
+    let body = crate::pyre::translate_body(v["pattern"].as_str().unwrap(), flags);
     let prefix = if flags.is_empty() { String::new() } else { format!("(?{flags})") };
     Regex::new(&format!(r"{prefix}\A(?:{body})")).unwrap()
 }
@@ -742,7 +742,7 @@ fn file_rows(rel: &String, root: &Path) -> FileRows {
 /// `_rows`, file by file across threads.
 fn rows(files_read: &[String], root: &Path, texts: &mut HashMap<String, (String, String)>, counts: &mut (i64, i64)) -> Vec<Call> {
     let mut calls: Vec<Call> = vec![];
-    for (rel, f) in files_read.iter().zip(crate::text::par_map(files_read, |rel| file_rows(rel, root))) {
+    for (rel, f) in files_read.iter().zip(crate::each::par_map(files_read, |rel| file_rows(rel, root))) {
         counts.0 += i64::from(f.looked_at);
         counts.1 += f.not_classified;
         if let Some(t) = f.text {

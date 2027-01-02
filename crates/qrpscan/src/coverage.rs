@@ -295,6 +295,23 @@ pub fn document(target: &str, r: &mut ScanResult, seconds: f64) -> Value {
 
 /// The document, and with `symmetric` the section of the --symmetric module (symuse.rs) in it.
 pub fn document_with(target: &str, r: &mut ScanResult, seconds: f64, symmetric: bool) -> Value {
+    let mut stopped: Vec<String> = vec![];
+    loop {
+        let why = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| document_of(target, r, seconds, symmetric))) {
+            Ok(doc) => return doc,
+            Err(why) => why,
+        };
+        let more: Vec<String> = why.downcast_ref::<crate::each::Failed>().map_or(vec![], |f| f.0.iter().filter(|p| !stopped.contains(p)).cloned().collect());
+        if more.is_empty() {
+            std::panic::resume_unwind(why);
+        }
+        eprintln!("qrpscan: {} could not be decoded (panic); the scan goes on without", more.join(", "));
+        stopped.extend(more);
+        *r = crate::scan::scan_without(std::path::Path::new(target), &stopped);
+    }
+}
+
+fn document_of(target: &str, r: &mut ScanResult, seconds: f64, symmetric: bool) -> Value {
     crate::pyre::take_gave_up();
     crate::pyre::take_literals_gave_up();
     crate::srcpasses::join_properties(r);

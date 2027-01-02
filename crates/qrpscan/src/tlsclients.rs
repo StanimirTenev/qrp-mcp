@@ -100,7 +100,7 @@ pub fn tls_client_groups(doc: &Value, root: &Path) -> Value {
         }
         places
     };
-    let places: Vec<Value> = crate::text::par_map(&files_read, per_file).into_iter().flatten().collect();
+    let places: Vec<Value> = crate::each::par_map(&files_read, per_file).into_iter().flatten().collect();
     if places.is_empty() {
         return Value::Null;
     }
@@ -212,7 +212,7 @@ pub fn trust_stores(doc: &Value, root: &Path) -> Value {
         }
         places
     };
-    let places: Vec<Value> = crate::text::par_map(&owned, per_file).into_iter().flatten().collect();
+    let places: Vec<Value> = crate::each::par_map(&owned, per_file).into_iter().flatten().collect();
     if places.is_empty() {
         return Value::Null;
     }

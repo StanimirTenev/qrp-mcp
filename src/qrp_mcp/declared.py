@@ -234,12 +234,17 @@ def _template(text: str, at: int, inner: list[int], deep: int, words: bool) -> i
     return -1
 
 
+def folded(text: str) -> str:
+    """ASCII, each other character as `_`: the text that `_File` takes the names of a file from, so a name is looked for in this."""
+    return text if text.isascii() else re.sub(r"[^\x00-\x7f]", "_", text)
+
+
 class _File:
     """A file folded to ASCII, with its strings and comments, its brackets and its lines."""
 
     def __init__(self, text: str, suffix: str):
         self.ext = suffix
-        self.text = text if text.isascii() else re.sub(r"[^\x00-\x7f]", "_", text)
+        self.text = folded(text)
         kind = _TOKENS_OF.get(suffix) or ("c" if suffix in _C_LIKE else None)
         self.kind = kind
         if kind == "js":
@@ -653,7 +658,7 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
     # row, file, shape, the names that must not be read with their kind, the display keys,
     # whether the row's own file counts
     wait: list[tuple[dict[str, Any], str, str, set[tuple[str, str]], set[str], bool]] = [
-        (item, path, "constant", {(name, "var")}, set(), own) for item, path, name, own in constants]
+        (item, path, "constant", {(folded(name), "var")}, set(), own) for item, path, name, own in constants]
     files: dict[str, _File] = {}
     for path in {path for _, path, _, _ in constants} - set(by_file):
         files[path] = _File(texts[path], pathname.suffix(path).lower())
@@ -717,11 +722,11 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
             except OSError:
                 continue
             raw = raw.replace(b"\0", b"")               # UTF-16
-            lowered = raw.lower() if keys else b""
-            if (not any(name.encode() in raw for name, _ in names)
-                    and not any(key.encode() in lowered for key in keys)):
+            text = folded(raw.decode("utf-8", "replace"))
+            lowered = text.lower() if keys else ""
+            if not any(name in text for name, _ in names) and not any(key in lowered for key in keys):
                 continue
-            f = _File(raw.decode("utf-8", "replace"), suffix)
+            f = _File(text, suffix)
         for name in names:
             if name[0] in f.code and _refers(f, *name):
                 read.setdefault(name, set()).add(path)

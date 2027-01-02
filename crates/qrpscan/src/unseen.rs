@@ -331,7 +331,7 @@ pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read:
     let read = |path: &str| std::fs::read(root.join(path)).ok().map(|raw| crate::text::splitlines(&crate::text::decode_text(&raw)).join("\n"));
     let paths: Vec<String> = groups.keys().cloned().collect();
     // By file: the rows that change, and those that wait for the other files.
-    let answers: Vec<(Vec<Row>, Vec<Wait>, Vec<Row>)> = crate::text::par_map(&paths, |path| {
+    let answers: Vec<(Vec<Row>, Vec<Wait>, Vec<Row>)> = crate::each::par_map(&paths, |path| {
         let (ext, families) = (suffix_lower(path), &groups[path]);
         let (mut now, mut waits, mut uses, mut file) = (vec![], vec![], vec![], None);
         for (family, rows) in families {
@@ -434,8 +434,9 @@ pub fn settle(evidence: &mut Map<String, Value>, counts: &mut Value, files_read:
 fn abroad(waits: &[Wait], files_read: &[String], read: &(impl Fn(&str) -> Option<String> + Sync)) -> Vec<Row> {
     let wanted: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).map(String::as_str).collect();
     let files: Vec<String> = files_read.iter().filter(|p| code(&suffix_lower(p))).cloned().collect();
-    let found = crate::text::par_map(&files, |path| {
+    let found = crate::each::par_map(&files, |path| {
         let Some(text) = read(path) else { return vec![] };
+        let text = crate::declared::folded(&text);
         let here: Vec<&str> = wanted.iter().copied().filter(|n| memchr::memmem::find(text.as_bytes(), n.as_bytes()).is_some()).collect();
         if here.is_empty() {
             return vec![];

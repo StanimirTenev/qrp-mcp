@@ -36,7 +36,7 @@ fn fullmatch(v: &Value, s: &str) -> bool {
     let key = format!("{flags}|{}", v["pattern"].as_str().unwrap());
     let mut cache = C.get_or_init(Default::default).lock().unwrap();
     let re = cache.entry(key).or_insert_with(|| {
-        let body = crate::pyre::translate(v["pattern"].as_str().unwrap(), "");
+        let body = crate::pyre::translate_body(v["pattern"].as_str().unwrap(), flags);
         let prefix = if flags.is_empty() { String::new() } else { format!("(?{flags})") };
         Regex::new(&format!(r"{prefix}\A(?:{body})\z")).unwrap()
     });
@@ -625,7 +625,7 @@ pub fn leads(doc: &Value, root: &Path) -> Value {
         }
         items
     };
-    let mut items: Vec<Map<String, Value>> = crate::text::par_map(&files_read, per_file).into_iter().flatten().collect();
+    let mut items: Vec<Map<String, Value>> = crate::each::par_map(&files_read, per_file).into_iter().flatten().collect();
     items.sort_by(|a, b| {
         let k = |m: &Map<String, Value>| (m["path"].as_str().unwrap_or("").to_string(), m["line"].as_i64().unwrap_or(0), m["rule"].as_str().unwrap_or("").to_string(), m["target"].as_str().unwrap_or("").to_string());
         k(a).cmp(&k(b))
@@ -758,7 +758,7 @@ pub fn angles(doc: &Value, root: &Path, leads: &[Value]) -> Value {
             }
             found
         };
-        for (eco, package, rel, n) in crate::text::par_map(&owned, per_file).into_iter().flatten() {
+        for (eco, package, rel, n) in crate::each::par_map(&owned, per_file).into_iter().flatten() {
             let key = (eco, package);
             first.entry(key.clone()).or_insert((rel, n));
             *count.entry(key).or_default() += 1;

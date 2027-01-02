@@ -231,12 +231,15 @@ impl Regex {
 /// Translate a Python pattern: `\Z` -> `\z`, `{,n}` -> `{0,n}`, a literal `[` or a doubled
 /// `&&`/`~~`/`--` inside a class escaped, and the flags as a leading inline group.
 pub fn translate(pattern: &str, flags: &str) -> String {
+    let body = translate_body(pattern, flags);
+    if flags.is_empty() { body } else { format!("(?{flags}){body}") }
+}
+
+/// `translate` without the leading group, for a caller that writes something before the pattern.
+pub fn translate_body(pattern: &str, flags: &str) -> String {
     let mut out = String::with_capacity(pattern.len() + 8);
-    if !flags.is_empty() {
-        out.push_str("(?");
-        out.push_str(flags);
-        out.push(')');
-    }
+    // whether case counts here, and in the groups around: `(?-i:[a-z])`, `(?i:...)`
+    let (mut any_case, mut around) = (flags.contains('i'), vec![]);
     let chars: Vec<char> = pattern.chars().collect();
     let mut i = 0;
     let mut in_class = false;
@@ -256,6 +259,9 @@ pub fn translate(pattern: &str, flags: &str) -> String {
         if in_class {
             if c == ']' {
                 in_class = false;
+            } else if any_case && matches!(c, 'a' | 'A') && chars.get(i + 1) == Some(&'-') && matches!(chars.get(i + 2), Some('z' | 'Z')) {
+                // Python finds these two in `[a-z]` where case does not count: they are an `i` to it.
+                out.push_str("\u{130}\u{131}");
             } else if c == '[' {
                 // A literal `[` inside a class: regex-syntax would read it as a nested class.
                 out.push_str("\\[");
@@ -286,6 +292,19 @@ pub fn translate(pattern: &str, flags: &str) -> String {
                 i += 1;
             }
             continue;
+        }
+        if c == '(' {
+            around.push(any_case);
+            let said: String = chars[i + 1..].iter().take(8).take_while(|c| !matches!(c, ':' | ')')).collect();
+            if let Some((on, off)) = said.strip_prefix('?').map(|f| f.split_once('-').unwrap_or((f, ""))).filter(|(on, off)| on.chars().chain(off.chars()).all(|c| c.is_ascii_alphabetic())) {
+                any_case = (any_case || on.contains('i')) && !off.contains('i');
+                if chars.get(i + 1 + said.chars().count()) == Some(&')') {
+                    around.pop(); // `(?i)` holds for what comes behind it
+                    around.push(any_case);
+                }
+            }
+        } else if c == ')' {
+            any_case = around.pop().unwrap_or(any_case);
         }
         if c == '{' && i + 1 < chars.len() && chars[i + 1] == ',' {
             out.push_str("{0");
@@ -420,7 +439,7 @@ pub struct PyRe {
 impl PyRe {
     pub fn new(pattern: &str, flags: &str) -> Result<PyRe, String> {
         let search = compile(pattern, flags)?;
-        let body = translate(pattern, "");
+        let body = translate_body(pattern, flags);
         let prefix = if flags.is_empty() { String::new() } else { format!("(?{flags})") };
         let at_start = Regex::new(&format!("{prefix}\\A(?:{body})"))
             .map_err(|e| format!("{e}"))?;
@@ -444,6 +463,16 @@ mod tests {
         assert_eq!(translate(r"a\Z", ""), r"a\z");
         assert_eq!(translate(r"x{,3}", "i"), r"(?i)x{0,3}");
         assert_eq!(translate(r"[[a]", ""), r"[\[a]");
+        // `İ` and `ı` are in Python's `[a-z]` where case does not count
+        for (pattern, flags, text, found) in [
+            (r"(?<![a-z])rsa", "i", "\u{130}RSA", false), (r"(?<![a-z])rsa", "i", "\u{131}rsa", false), (r"(?<![a-z])rsa", "", "\u{130}rsa", true),
+            (r"des(?!(?-i:[a-z]))", "i", "des\u{130}", true), (r"(?-i:x)(?![A-Z])", "i", "x\u{130}", false), (r"(?i:des(?![a-z]))", "", "DES\u{131}", false),
+            (r"(?i)des(?![a-z])", "", "DES\u{131}", false), (r"(?<![a-z])rsa", "i", "\u{436}rsa", true),
+        ] {
+            assert_eq!(compile(pattern, flags).unwrap().is_match(text).unwrap(), found, "{pattern} {flags} {text}");
+            let whole = PyRe::new(&format!(".*{pattern}"), flags).unwrap();
+            assert_eq!(flags.is_empty() || whole.is_match(text) == found, true, "{pattern} {flags} {text}");
+        }
         assert_eq!(translate(r"[]a]", ""), r"[\]a]");
     }
 

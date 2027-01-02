@@ -35,7 +35,7 @@ from typing import Any, Callable
 
 from . import headline, narrowed, offers, pathname
 from .declared import _LONGEST_LINE
-from .notuse import _calls_dotnet, _CONTROL, _CPP, _FUNCTION_WORD, _KEYED, _LABEL_CODE, _NOT_TYPE, _SPACE, _WORD, _flat, _hits, _Places, _split, _words_of
+from .notuse import _calls_dotnet, _CONTROL, _CPP, _FUNCTION_WORD, _KEYED, _LABEL_CODE, _NOT_TYPE, _SPACE, _WORD, _flat, _hits, _lowered, _Places, _split, _words_of
 from .unseen import _count
 
 REASON = "no_operation_seen"
@@ -184,7 +184,7 @@ def _command(text: str, family: str) -> str:
     tool = ""
     said, named, apart = "", family.startswith("public-key"), False
     for w in words:
-        low = w.lower()
+        low = _lowered(w)
         bare = low.rsplit("/", 1)[-1].removesuffix(".exe").strip("$\"'")
         if low in _SAYS:
             tool = ""                                                   # || die "openssl genrsa failed"

@@ -78,7 +78,7 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
 
 /// `places`: each call of `calls` in the code that is no test: path, line, call.
 fn places(files_read: &[String], root: &Path) -> Vec<(String, usize, &'static str)> {
-    let found = crate::text::par_map(files_read, |path| {
+    let found = crate::each::par_map(files_read, |path| {
         let ext = suffix_lower(path);
         let asked = if code(&ext) { calls(language(&ext)) } else { &[] };
         if asked.is_empty() || crate::claim::claim().in_test_code(path) {

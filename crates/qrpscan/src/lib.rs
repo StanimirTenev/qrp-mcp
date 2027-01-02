@@ -151,6 +151,7 @@ pub mod libsupport;
 pub mod listeners;
 pub mod names;
 pub mod namedkeys;
+mod each;
 pub mod keybody;
 pub mod pyast;
 pub use qrpcore::pyre;
@@ -200,6 +201,7 @@ mod tests_w29;
 mod tests_w30;
 mod tests_w31;
 mod tests_w32;
+mod tests_w33;
 mod tests_tls_lists;
 mod tests_0640;
 #[cfg(test)]

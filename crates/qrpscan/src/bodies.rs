@@ -707,7 +707,7 @@ impl Tree {
             return t.clone();
         }
         let ext = format!(".{}", last_of(path, '.').to_lowercase());
-        let t = Arc::new(crate::declared::File::new(&self.text(path), &ext).bare);
+        let t = Arc::new(crate::declared::File::new(&self.text(path).replace('\u{1}', "_"), &ext).bare);
         let mut kept = self.bared.lock().unwrap();
         if kept.len() > 64 {
             kept.clear();
@@ -719,7 +719,7 @@ impl Tree {
     fn index(&self) -> &Index {
         self.index.get_or_init(|| {
             let files: Vec<String> = self.files.iter().filter(|p| lang_of(&crate::preproc::suffix_lower(p)).is_some()).cloned().collect();
-            let found = crate::text::par_map(&files, |path| {
+            let found = crate::each::par_map(&files, |path| {
                 let lang = lang_of(&crate::preproc::suffix_lower(path)).unwrap();
                 let text = self.read(path);
                 let class = if lang == "rs" { &re().rs_type } else { &re().class };

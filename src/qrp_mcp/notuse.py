@@ -34,7 +34,7 @@ from typing import Any, Callable
 from . import filecalls, keyuse, noise, pathname, symuse
 from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
-                       _File, _display_value, _declared_name, _list_name, _refers, _selects_with)
+                       _File, _display_value, _declared_name, _list_name, _refers, _selects_with, folded)
 
 _HCL = frozenset({".tf", ".tfvars", ".hcl"})
 # No key of a C literal has a value: `_display_value` answers none there.
@@ -332,11 +332,11 @@ def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], fil
                 raw = (repo_path / path).read_bytes().replace(b"\0", b"")
             except OSError:
                 continue
-            lowered = raw.lower()
-            if (not any(n.encode() in raw for n, _ in names)
-                    and not any(k.encode() in lowered for k in keys)):
+            text = folded(raw.decode("utf-8", "replace"))
+            lowered = text.lower()
+            if not any(n in text for n, _ in names) and not any(k in lowered for k in keys):
                 continue
-            f = _File(raw.decode("utf-8", "replace"), suffix)
+            f = _File(text, suffix)
             read |= {n for n in names - read if n[0] in f.code and _refers(f, *n)}
             selects |= {k for k in keys - selects if _selects_with(f, k)}
     for path, (t, lines) in texts.items():
@@ -1541,6 +1541,11 @@ def _hits(text: str, low: str, start: int, end: int, family: str) -> list[int]:
     return sorted(set(out))
 
 
+def _lowered(text: str) -> str:
+    """Lower case, a character for each of the text's, so that a place in one is a place in the other (`\u0130` alone gives two)."""
+    return text.replace("\u0130", "i").lower()
+
+
 def _word_edge(text: str, at: int) -> bool:
     if at <= 0 or at >= len(text):
         return True
@@ -2201,7 +2206,7 @@ def _calls_dotnet(line: str, family: str) -> str:
     """PowerShell: `[Namespace.Type]::Method(arguments)` whose type or arguments are of the family:
     "command", "creates" where the type only holds numbers, or ""."""
     holds = False
-    low, at = line.lower(), line.find("]::")
+    low, at = _lowered(line), line.find("]::")
     made = low.find("new-object ")                                      # New-Object Namespace.Type 1024
     if made >= 0 and family and not low.lstrip(" \t").startswith(("write-", "echo ")) \
             and any(h >= 0 for h in _hits(line, low, made, len(line), family)):
@@ -2505,7 +2510,7 @@ def _of_setting(path: str, ext: str, line: str, row: dict[str, Any]) -> _Said:
         return ("mention", "text") if key in _SHOWN and not held else ("not_established", "not_settled")
     if ext in _DIRECTIVES or "." not in name:
         # `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
-        hit = min((h for h in _hits(line, line.lower(), 0, len(line), str(row.get("algorithm") or "")) if h >= 0), default=0)
+        hit = min((h for h in _hits(line, _lowered(line), 0, len(line), str(row.get("algorithm") or "")) if h >= 0), default=0)
         said = line[:hit].lower().split()
         if said and said[0][:1] not in ("#", ";", "/", "!") and any(
                 w in _OPTION or w in _SETTING or w in _NAMED_LISTS for token in said for w in token.replace("_", " ").replace("-", " ").split()):
@@ -3099,7 +3104,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
             lines = lines_of(path)
             if lines is None:
                 continue
-            text = "\n".join(lines)
+            text = folded("\n".join(lines))
             if not any(n in text for n in wanted) and not any("." + n in text for n in short):
                 continue
             p = _Places(text, ext, path, tree)

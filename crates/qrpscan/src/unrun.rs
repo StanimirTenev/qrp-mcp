@@ -455,7 +455,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path)
     }
     let mut paths: Vec<String> = by_file.keys().map(|p| p.to_string()).collect();
     paths.sort();
-    let answers = crate::text::par_map(&paths, |path| {
+    let answers = crate::each::par_map(&paths, |path| {
         let Ok(raw) = std::fs::read(root.join(path)) else { return vec![] };
         let lines = crate::text::splitlines(&crate::text::decode_text(&raw));
         if lines.iter().any(|l| l.chars().count() > MOST) {

@@ -243,9 +243,14 @@ fn template(b: &[u8], at: usize, inner: &mut Vec<usize>, deep: usize, words: boo
     None
 }
 
+/// ASCII, each other character as `_`: the text that `File` takes the names of a file from, so a name is looked for in this.
+pub(crate) fn folded(text: &str) -> std::borrow::Cow<'_, str> {
+    if text.is_ascii() { text.into() } else { text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect::<String>().into() }
+}
+
 impl<'a> File<'a> {
     pub(crate) fn new(text: &str, suffix: &'a str) -> File<'a> {
-        let mut text: String = text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect();
+        let mut text = folded(text).into_owned();
         if JS.contains(&suffix) {
             text = whole_templates(crate::literals::plain(text, suffix), false);
         }
@@ -772,7 +777,7 @@ pub fn mark(findings: &mut [Finding], by_file: &[(String, String, Vec<usize>)], 
     let files: Vec<File> = by_file.iter().zip(&suffixes).map(|((_, text, _), s)| File::new(text, s)).collect();
     let mut wait: Vec<Waiting> = constants
         .iter()
-        .map(|c| Waiting { row: c.row, path: &c.path, shape: "constant", names: [(c.name.clone(), Kind::Var)].into(), keys: BTreeSet::new(), own: c.own })
+        .map(|c| Waiting { row: c.row, path: &c.path, shape: "constant", names: [(folded(&c.name).into_owned(), Kind::Var)].into(), keys: BTreeSet::new(), own: c.own })
         .collect();
     for (f, (path, _, items)) in files.iter().zip(by_file) {
         for &row in items {
@@ -835,19 +840,21 @@ pub fn mark(findings: &mut [Finding], by_file: &[(String, String, Vec<usize>)], 
         let lowered = f.code.to_ascii_lowercase();
         (read, keys.iter().copied().filter(|k| f.selects_with(k, &lowered)).collect())
     };
-    let answers = crate::text::par_map(&paths, |path| {
+    let answers = crate::each::par_map(&paths, |path| {
         let suffix = crate::preproc::suffix_lower(path);
         if PROSE.contains(&suffix.as_str()) || at.contains_key(path.as_str()) {
             return (vec![], vec![]);
         }
         let Ok(mut raw) = std::fs::read(root.join(path)) else { return (vec![], vec![]) };
         raw.retain(|b| *b != 0); // UTF-16
-        let lowered = if keys.is_empty() { vec![] } else { raw.to_ascii_lowercase() };
-        let holds = |data: &[u8], n: &str| memchr::memmem::find(data, n.as_bytes()).is_some();
-        if !names.iter().any(|(n, _)| holds(&raw, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
+        let text = crate::text::decode_text_replace(&raw);
+        let text = folded(&text);
+        let lowered = if keys.is_empty() { String::new() } else { text.to_ascii_lowercase() };
+        let holds = |data: &str, n: &str| memchr::memmem::find(data.as_bytes(), n.as_bytes()).is_some();
+        if !names.iter().any(|(n, _)| holds(&text, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
             return (vec![], vec![]);
         }
-        ask(&File::new(&crate::text::decode_text_replace(&raw), &suffix))
+        ask(&File::new(&text, &suffix))
     });
     let mut read: BTreeMap<&(String, Kind), BTreeSet<&str>> = BTreeMap::new();
     let mut selects: BTreeSet<&str> = BTreeSet::new();

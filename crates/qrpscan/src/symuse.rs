@@ -2289,7 +2289,7 @@ pub fn section(files_read: &[String], read: impl Fn(&str) -> Option<String> + Sy
     let mut waiting: Vec<(&str, Row)> = vec![];
     let mut everywhere: HashMap<String, BTreeSet<String>> = HashMap::new();
     let mut not_read: BTreeMap<&str, u64> = BTreeMap::new();
-    let done = crate::text::par_map(files_read, |path| match language(path) {
+    let done = crate::each::par_map(files_read, |path| match language(path) {
         None => Err(t["no_table"].get(suffix(path)).map(st)),
         Some(lang) => Ok(read(path).map(|raw| file(path, lang, &raw))),
     });

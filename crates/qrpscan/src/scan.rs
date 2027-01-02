@@ -202,6 +202,11 @@ fn yaml_is_iac(lines: &[String]) -> bool {
 const PARALLEL_FROM: usize = 32;
 
 pub fn scan_repo(root: &Path) -> ScanResult {
+    scan_without(root, &[])
+}
+
+/// The scan where these files are named and not read: a pass behind the reading stopped at them (each.rs).
+pub(crate) fn scan_without(root: &Path, stopped: &[String]) -> ScanResult {
     let mut r = ScanResult::default();
     let timing = std::env::var("QRPSCAN_TIMING").is_ok();
     let t0 = std::time::Instant::now();
@@ -275,7 +280,7 @@ pub fn scan_repo(root: &Path) -> ScanResult {
                     }
                     let mut part = ScanResult::default();
                     for f in batches[i] {
-                        read_one(&mut part, f, root);
+                        read_one(&mut part, f, root, stopped);
                     }
                     *parts[i].lock().unwrap() = Some(part);
                 });
@@ -286,7 +291,7 @@ pub fn scan_repo(root: &Path) -> ScanResult {
         }
     } else {
         for f in &files {
-            read_one(&mut r, f, root);
+            read_one(&mut r, f, root, stopped);
         }
     }
     if timing {
@@ -470,7 +475,12 @@ fn resolve_lax(path: &Path) -> Option<std::path::PathBuf> {
 
 /// One file of the walk. A panic while it is read costs that file, never the others (S5): it is
 /// named as not decoded, with nothing of what it gave before.
-fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path) {
+fn read_one(r: &mut ScanResult, f: &walk::WalkedFile, root: &Path, stopped: &[String]) {
+    if stopped.contains(&f.rel) {
+        let mut part = failed_reading(f);
+        part.files_read.clear(); // no pass is asked about it again
+        return join(r, part);
+    }
     guarded(r, f, |part| read_whole(part, f, root));
 }
 

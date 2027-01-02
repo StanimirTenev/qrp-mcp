@@ -413,10 +413,11 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
     // Another file: one that defines the name itself reads its own.
     let candidates: Vec<String> = files_read.iter().filter(|p| { let e = suffix_lower(p); code(&e) && wanted.iter().any(|k| k.0 == language(&e)) }).cloned().collect();
     // By file: (the name's number, position, whether it is defined there).
-    let found: Vec<(Option<Source>, Vec<(usize, usize, bool)>)> = crate::text::par_map(&candidates, |path| {
+    let found: Vec<(Option<Source>, Vec<(usize, usize, bool)>)> = crate::each::par_map(&candidates, |path| {
         let Some(s) = load(root, path) else { return (None, vec![]) };
+        let text = crate::declared::folded(&s.text);
         let mine: Vec<usize> = (0..wanted.len())
-            .filter(|i| wanted[*i].0 == language(&s.ext) && definitions[wanted[*i]][0].0.path != *path && memchr::memmem::find(s.text.as_bytes(), wanted[*i].1.as_bytes()).is_some())
+            .filter(|i| wanted[*i].0 == language(&s.ext) && definitions[wanted[*i]][0].0.path != *path && memchr::memmem::find(text.as_bytes(), wanted[*i].1.as_bytes()).is_some())
             .collect();
         if mine.is_empty() {
             return (None, vec![]);
@@ -507,7 +508,7 @@ pub fn label(evidence: &mut Map<String, Value>, root: &Path) {
         }
     }
     let paths: Vec<String> = asked.keys().cloned().collect();
-    let answers = crate::text::par_map(&paths, |path| {
+    let answers = crate::each::par_map(&paths, |path| {
         let Some(s) = load(root, path) else { return vec![] };
         let f = File::new(&s.text, &s.ext);
         let java = language(&s.ext) == "java";

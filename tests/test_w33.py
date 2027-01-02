@@ -1,0 +1,37 @@
+"""W33, the third round of fixes of 0.64.0: letters that are not ASCII, strings in a row, a padding with a name."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from _cases_w33 import CONSTANTS, FIXTURE, NAMED, PADDINGS, documents, raw
+
+
+@pytest.fixture(scope="module")
+def docs(tmp_path_factory):
+    return documents(tmp_path_factory.mktemp("docs"))
+
+
+@pytest.mark.parametrize("name", raw())
+def test_a_string_hides_nothing_of_what_stands_beside_it(name, docs):
+    runs = {n for n, line in enumerate(raw()[name][1].split("\n"), 1) if "RUNS" in line}
+    assert {r[1] for r in docs[f"raw/{name}"]["said"] if r[0] == "symmetric" and r[2] == "SHA-256" and r[4] == "use"} == runs
+
+
+@pytest.mark.parametrize("ext", CONSTANTS)
+def test_the_letters_of_a_name_change_nothing(ext, docs):
+    first, *others = [docs[f"names/{ext}/{n}"]["said"] for n in range(len(NAMED))]
+    assert all(said == first for said in others) and any(r[0] == "source_code" and r[4] != "mention" for r in first)
+
+
+@pytest.mark.parametrize("name", PADDINGS)
+def test_a_padding_with_a_name(name, docs):
+    """RSA is used at these lines; at no other line is it said to be."""
+    rows = [r for r in docs[f"padding/{name}"]["said"] if r[0] == "source_code" and r[2] == "RSA"]
+    assert {r[1] for r in rows if r[4] == "use"} == PADDINGS[name][1], rows
+
+
+def test_the_stored_answers_are_these(docs):
+    """The Rust twin (tests_w33.rs) is held to the same file."""
+    assert json.loads(FIXTURE.read_text(encoding="utf-8")) == json.loads(json.dumps(docs))

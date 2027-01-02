@@ -3,7 +3,7 @@
 //! was. A port function by function; what is asked of each reason, and why, is written there.
 
 use crate::declared::{JS, LONGEST_LINE};
-use crate::notuse::{CONTROL, FUNCTION_WORD, KEYED, NOT_TYPE, Places, calls_dotnet, cpp, flat, hits, label_code, space, split, verb, words_of, wordy};
+use crate::notuse::{CONTROL, FUNCTION_WORD, KEYED, NOT_TYPE, Places, calls_dotnet, cpp, flat, hits, hits_in, label_code, one_byte, space, split, verb, words_of, wordy};
 use crate::offers::Where;
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
@@ -193,11 +193,11 @@ fn file_word(word: &str) -> bool {
 
 /// The tool and its subcommand in a statement of a shell, where the family stands in the command itself or nowhere.
 fn command(text: &str, family: &str) -> String {
-    let text: String = text.chars().map(|c| if "=\"'`(),;[]{}@".contains(c) { ' ' } else if c.is_ascii() { c } else { '\u{1}' }).collect();
+    let text: String = text.chars().map(|c| if "=\"'`(),;[]{}@".contains(c) { ' ' } else { c }).collect();
     let text = text.replace("\\n", " ").replace('|', " | ");
     let (mut tool, mut said, mut named, mut apart) = (String::new(), String::new(), family.starts_with("public-key"), false);
     for w in text.split_whitespace() {
-        let low = w.to_ascii_lowercase();
+        let (kinds, w, low) = one_byte(w);
         let bare = low.rsplit('/').next().unwrap();
         let bare = bare.strip_suffix(".exe").unwrap_or(bare).trim_matches(['$', '"', '\'']);
         if is_in(SAYS, &low) {
@@ -223,7 +223,7 @@ fn command(text: &str, family: &str) -> String {
             said = format!("{tool} {low}");
             named |= is_in(DEFAULTED, &low);
         }
-        named |= !file_word(w) && hits(w, &low, 0, w.len(), family).iter().any(|h| *h >= 0);
+        named |= !file_word(&w) && hits_in(&kinds, &low, 0, w.len(), family).iter().any(|h| *h >= 0);
     }
     if named { said } else { String::new() }
 }
@@ -1105,7 +1105,7 @@ pub fn label(evidence: &mut Map<String, Value>, counts: &mut Value, root: &Path,
     let mut paths: Vec<String> = by_file.keys().cloned().collect();
     paths.sort();
     let read = |path: &str| std::fs::read(root.join(path)).ok().map(|raw| crate::text::splitlines(&crate::text::decode_text(&raw)));
-    let answers = crate::text::par_map(&paths, |path| {
+    let answers = crate::each::par_map(&paths, |path| {
         let lines = read(path);
         let ext = crate::preproc::suffix_lower(path);
         let tree = crate::bodies::Tree::new(&[], Path::new(""), verb);

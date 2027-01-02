@@ -395,7 +395,7 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
     }
     let paths: Vec<String> = by_file.keys().cloned().collect();
     let exts: BTreeMap<&str, String> = paths.iter().map(|p| (p.as_str(), suffix_lower(p))).collect();
-    let texts: Vec<Option<(Texts, Vec<String>)>> = crate::text::par_map(&paths, |path| {
+    let texts: Vec<Option<(Texts, Vec<String>)>> = crate::each::par_map(&paths, |path| {
         let ext = exts[path.as_str()].as_str();
         let raw = std::fs::read(root.join(path)).ok()?;
         let lines = crate::text::splitlines(&crate::text::decode_text(&raw));
@@ -417,19 +417,21 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
         let mut all: Vec<String> = files_read.iter().chain(files_skipped.iter().filter(|p| UNREAD_COMPONENTS.contains(&suffix_lower(p).as_str()))).cloned().collect();
         all.sort();
         all.dedup();
-        let answers = crate::text::par_map(&all, |path| {
+        let answers = crate::each::par_map(&all, |path| {
             let suffix = suffix_lower(path);
             if PROSE.contains(&suffix.as_str()) {
                 return (vec![], vec![]);
             }
             let Ok(mut raw) = std::fs::read(root.join(path)) else { return (vec![], vec![]) };
             raw.retain(|b| *b != 0);
-            let lowered = raw.to_ascii_lowercase();
-            let holds = |data: &[u8], n: &str| memchr::memmem::find(data, n.as_bytes()).is_some();
-            if !names.iter().any(|(n, _)| holds(&raw, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
+            let text = crate::text::decode_text_replace(&raw);
+            let text = crate::declared::folded(&text);
+            let lowered = text.to_ascii_lowercase();
+            let holds = |data: &str, n: &str| memchr::memmem::find(data.as_bytes(), n.as_bytes()).is_some();
+            if !names.iter().any(|(n, _)| holds(&text, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
                 return (vec![], vec![]);
             }
-            let f = File::new(&crate::text::decode_text_replace(&raw), &suffix);
+            let f = File::new(&text, &suffix);
             let code = suffix != ".json" && (JS.contains(&suffix.as_str()) || C_LIKE.contains(&suffix.as_str()) || [".py", ".rb", ".rake", ".php", ".go"].contains(&suffix.as_str()));
             let low = f.code.to_ascii_lowercase();
             (
@@ -1619,7 +1621,7 @@ impl<'a> Places<'a> {
         i
     }
 
-    fn argument(&self, opener: i64, a: i64, _b: i64, names: Option<&mut Names>, depth: usize) -> Said {
+    fn argument(&self, opener: i64, a: i64, b: i64, names: Option<&mut Names>, depth: usize) -> Said {
         let word = self.callee(opener).map_or("", |c| self.last(c));
         if self.callee(opener).is_some_and(|c| self.cut(c.0, c.1) == "case") {
             return self.branch(self.close(opener) + 1, names.is_some()); // case (self::HMAC_SHA1):
@@ -2026,13 +2028,36 @@ fn word_edge(text: &[u8], at: usize) -> bool {
         return true;
     }
     let (a, b) = (text[at - 1], text[at]);
-    !a.is_ascii_alphanumeric() || !b.is_ascii_alphanumeric() || a.is_ascii_digit() != b.is_ascii_digit() || a.is_ascii_lowercase() && b.is_ascii_uppercase()
-        || a.is_ascii_uppercase() && b.is_ascii_uppercase() && text.get(at + 1).is_some_and(u8::is_ascii_lowercase)
+    let (lower, upper, digit) = (|c: u8| c.is_ascii_lowercase() || c == LOWER, |c: u8| c.is_ascii_uppercase() || c == UPPER, |c: u8| c.is_ascii_digit() || c == DIGIT);
+    let letter_or_digit = |c: u8| c.is_ascii_alphanumeric() || matches!(c, LOWER | UPPER | DIGIT | LETTER);
+    !letter_or_digit(a) || !letter_or_digit(b) || digit(a) != digit(b) || lower(a) && upper(b) || upper(a) && upper(b) && text.get(at + 1).is_some_and(|c| lower(*c))
+}
+
+/// What a character that is not ASCII is, where a line is read a byte for each character (`one_byte`).
+const LOWER: u8 = 0x80;
+const UPPER: u8 = 0x81;
+const LETTER: u8 = 0x82;
+const DIGIT: u8 = 0x83;
+const OTHER: u8 = 0x84;
+
+/// A line for `hits`, as it stands and in lower case, a byte for each character: a place in one is then a place in the other, as in Python,
+/// whatever letters stand before it. Of all characters only `\u{130}` gives two in lower case; here it is `i`.
+pub(crate) fn one_byte(line: &str) -> (Vec<u8>, String, String) {
+    let kind = |c: char| match c {
+        c if c.is_ascii() => c as u8,
+        c if c.is_lowercase() => LOWER,
+        c if c.is_uppercase() => UPPER,
+        c if c.is_numeric() => DIGIT,
+        c if c.is_alphabetic() => LETTER,
+        _ => OTHER,
+    };
+    let plain = |s: &str| s.chars().map(|c| if c.is_ascii() { c } else if c.is_whitespace() { ' ' } else { '\x01' }).collect::<String>();
+    (line.chars().map(kind).collect(), plain(line), plain(&line.replace('\u{130}', "i").to_lowercase()))
 }
 
 /// Whether the `des` at [at, to) is 3DES's: `3des`, `triple_des`, `desede`, `des-ede3`, `des3`.
 fn triple(low: &str, at: usize, to: usize) -> bool {
-    let (before, after) = (&low[at.saturating_sub(7)..at], &low[to..]);
+    let (before, after) = (&low[..at], &low[to..]);
     ["3", "3-", "3_", "triple", "triple_", "triple-", "triple "].iter().any(|s| before.ends_with(s)) || ["ede", "_ede", "-ede", "3", "_3"].iter().any(|s| after.starts_with(s))
 }
 
@@ -2048,6 +2073,10 @@ pub(crate) fn reads_the_constant(text: &str, ext: &str, own: usize, places: &[(&
 /// Where a spelling of the family stands in this part of the text; negative (-1 - position) where
 /// it is a neighbour's name (the DES of TripleDES).
 pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str) -> Vec<i64> {
+    hits_in(text.as_bytes(), low, start, end, family)
+}
+
+pub(crate) fn hits_in(t: &[u8], low: &str, start: usize, end: usize, family: &str) -> Vec<i64> {
     let lower = family.to_lowercase();
     let own = [lower.clone(), lower.replace('-', ""), lower.replace('-', "_")];
     let mut spellings: Vec<&str> = SPELLED.iter().find(|(f, _)| *f == family).map_or_else(|| own.iter().map(String::as_str).collect(), |(_, s)| s.to_vec());
@@ -2057,7 +2086,7 @@ pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str
     } else if family == "ElGamal" {
         spellings.push("secp256k1_mpt.h"); // mpt-crypto's header (row 1106)
     }
-    let (t, mut out) = (text.as_bytes(), BTreeSet::new());
+    let mut out = BTreeSet::new();
     for spelled in spellings {
         let mut from = start;
         while let Some(i) = low.get(from..end).and_then(|part| part.find(spelled)) {
@@ -2069,7 +2098,7 @@ pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str
             if spelled.len() <= 4 && !word_edge(t, at) && !word_edge(t, to) {
                 continue;
             }
-            let before = &low[at.saturating_sub(4)..at];
+            let before = &low[..at]; // only asked how it ends: four bytes may begin inside a letter
             let next = t.get(to).copied().unwrap_or(0);
             let whole = &low[to..end];
             if family == "DSA" && (before.ends_with("red") || spelled == "dsa" && (whole.starts_with("digestsigner") || whole.starts_with("encoding")) && low[start..end].contains("ecdsa"))
@@ -2086,7 +2115,7 @@ pub(crate) fn hits(text: &str, low: &str, start: usize, end: usize, family: &str
                     out.insert(-1 - at as i64);
                     continue;
                 }
-                if next.is_ascii_lowercase() && !["cbc", "ecb", "key"].iter().any(|s| low[to..].starts_with(s)) {
+                if (next.is_ascii_lowercase() || matches!(next, LOWER | LETTER)) && !["cbc", "ecb", "key"].iter().any(|s| low[to..].starts_with(s)) {
                     continue;
                 }
             }
@@ -2930,10 +2959,11 @@ pub(crate) fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
     // .NET types that only hold a key's numbers: made, but nothing is computed.
     let holds_numbers = |t: &str| t.ends_with("parameters") || t.ends_with("ecpoint");
     let mut holds = false;
-    let (low, b) = (line.to_lowercase(), line.as_bytes());
+    let (text, line, low) = one_byte(line);
+    let b = line.as_bytes();
     if let Some(made) = low.find("new-object ").filter(|_| !family.is_empty()) {
         let start = low.trim_start_matches([' ', '\t']);
-        if !start.starts_with("write-") && !start.starts_with("echo ") && hits(line, &low, made, line.len(), family).iter().any(|h| *h >= 0) {
+        if !start.starts_with("write-") && !start.starts_with("echo ") && hits_in(&text, &low, made, line.len(), family).iter().any(|h| *h >= 0) {
             if !low[made + 11..].split_whitespace().take(2).any(holds_numbers) {
                 return Some("command"); // New-Object Namespace.Type 1024
             }
@@ -2949,7 +2979,7 @@ pub(crate) fn calls_dotnet(line: &str, family: &str) -> Option<&'static str> {
         if end > at + 3 && b.get(end) == Some(&b'(') && !family.is_empty() {
             if let Some(start) = line[..at].rfind('[') {
                 let close = line[end..].find(')').map_or(line.len(), |i| i + end);
-                if hits(line, &low, start, close, family).iter().any(|h| *h >= 0) {
+                if hits_in(&text, &low, start, close, family).iter().any(|h| *h >= 0) {
                     if !line[at + 3..end].eq_ignore_ascii_case("new") || !holds_numbers(&line[..at].to_lowercase()) {
                         return Some("command");
                     }
@@ -3168,7 +3198,8 @@ fn of_setting(path: &str, ext: &str, line: &str, row: &Map<String, Value>) -> Sa
     if matches!(ext, ".conf" | ".cfg" | ".cnf" | ".ovpn" | ".ini" | ".vhost") || !name.contains('.') {
         // `bind :443 ssl curves X25519MLKEM768`, `proxy_ssl_conf_command Groups X25519`: words and no sign between them.
         let family = row.get("algorithm").and_then(Value::as_str).unwrap_or("");
-        let hit = hits(line, &line.to_lowercase(), 0, line.len(), family).into_iter().filter(|h| *h >= 0).min().unwrap_or(0) as usize;
+        let (text, line, low) = one_byte(line);
+        let hit = hits_in(&text, &low, 0, line.len(), family).into_iter().filter(|h| *h >= 0).min().unwrap_or(0) as usize;
         let before = line.get(..hit).unwrap_or("").to_lowercase();
         let said: Vec<&str> = before.split_whitespace().collect();
         if said.first().is_some_and(|w| !w.starts_with(['#', ';', '/', '!']))
@@ -3931,7 +3962,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     let tree = Tree::new(files_read, root, verb);
     // By file: what each row says, the constants that wait, and how the file reads their names.
     type Answer = (Said, Names, (Vec<&'static str>, bool, bool));
-    let answers: Vec<Vec<Answer>> = crate::text::par_map(&paths, |path| {
+    let answers: Vec<Vec<Answer>> = crate::each::par_map(&paths, |path| {
         let items = &by_file[index[path]].1;
         let ext = suffix_lower(path);
         let lines = items.iter().any(|(c, i)| matches!(c.as_str(), "source_code" | "iac" | "ci_pipeline") || c == "protocols" && cpp(&ext) || c == "symmetric" && (evidence_ref[c][*i]["how"] != "call" || crate::post::truthy(evidence_ref[c][*i].get("defined_here")))).then(|| read(path)).flatten();
@@ -3975,7 +4006,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
     if !wanted.is_empty() || !short.is_empty() {
         let component = |p: &str| UNREAD_COMPONENTS.contains(&suffix_lower(p).as_str());
         let code: Vec<String> = files_read.iter().chain(files_skipped).filter(|p| label_code(&suffix_lower(p)) || component(p)).cloned().collect();
-        let reads = crate::text::par_map(&code, |path| {
+        let reads = crate::each::par_map(&code, |path| {
             let ext = suffix_lower(path);
             let Some(lines) = read(path) else { return vec![] };
             let text = lines.join("\n");
@@ -3983,6 +4014,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
                 // Its text shows who reads the name, not how.
                 return split(&text).into_iter().filter_map(|w| wanted.get(w).map(|n| (*n, "not_established"))).collect();
             }
+            let text = crate::declared::folded(&text);
             let here: Vec<&str> = wanted.iter().copied().filter(|n| memchr::memmem::find(text.as_bytes(), n.as_bytes()).is_some()).collect();
             let dotted: Vec<&str> = short.iter().copied().filter(|n| text.contains(&format!(".{n}"))).collect();
             if here.is_empty() && dotted.is_empty() {

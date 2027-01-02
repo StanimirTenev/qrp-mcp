@@ -444,7 +444,7 @@ fn lower(evidence: &Map<String, Value>, read: &Read) -> Vec<(String, usize, Said
     }
     let mut paths: Vec<String> = by_file.keys().cloned().collect();
     paths.sort();
-    let answers = crate::text::par_map(&paths, |path| {
+    let answers = crate::each::par_map(&paths, |path| {
         let Some(lines) = read(path) else { return vec![] };
         let ext = crate::preproc::suffix_lower(path);
         let tree = crate::bodies::Tree::new(&[], Path::new(""), verb);

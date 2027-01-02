@@ -124,6 +124,18 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   of an imported function is `not_established`; a name given anew behind the function that calls it, from an
   attribute, a parameter or a call, or in a file with `from x import *`, settles nothing and stays a use.
 - `"git_commit_signature_hash": "sha1"` beside a `git_commit` names the hash of a signature, not of the object, and is a use again.
+- A letter that is not ASCII, some characters before a name, stopped `qrpscan`: exit 2 and no document. `openssl genrsa 2048 # ключ за rsa`
+  in a `.sh` file and `ключ = rsa-2048` in an `.ini` file did it in 0.63.0. The Python engine was not affected.
+  And a file that stops a pass now costs that file alone: it is named under `claimed_but_not_decoded`, the message stands on stderr, and the
+  scan is made again without it. Not claimed: for every step; one that looks at the whole tree at once still ends the scan with exit 2.
+- A constant whose name holds a letter that is not ASCII (`ALG_ключ = "ES256"`) was not found in the other files that use it: the use in
+  `jwt.encode(p, k, algorithm=ALG_ключ)` was missing. It reads as any other name now. Both engines, 0.63.0 too.
+- Both engines read `İ` and `ı` beside a name alike, and `ssh-keygen -t` with such a letter in the word.
+- In Python, `_PADDING = padding.PKCS1v15()` at the top of a file and `self._key.sign(m, _PADDING, h)` in a method that is itself called `sign`
+  (the same with `verify`, `encrypt` and `decrypt`) is a use of RSA at the call. Read only where the name is given once, outside of any function, and
+  `padding` comes from `cryptography`. Not read: a name of fewer than six letters, such as `_PAD`; it stays `not_established`.
+- In Swift `#"""#` is a string that holds one quote. What stood behind it, up to the next such string, was read as its text: a use there
+  was missing, in 0.63.0 too.
 - The Rust engine ran out of stack on a literal of about a megabyte on one line, and its document then said that a pass had not
   finished. Both engines give the same document there again.
 - PHP: `openssl_pkey_get_public`, `openssl_pkey_get_private` and their older names read a key, and the line that hands a certificate
