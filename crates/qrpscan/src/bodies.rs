@@ -991,6 +991,11 @@ impl Tree {
         }
     }
 
+    /// Python: what the file imports under this name, in full, or the empty string.
+    pub fn import_of(&self, name: &str, path: &str) -> String {
+        self.imported(path, "py").of.get(name).cloned().unwrap_or_default()
+    }
+
     /// Python and JavaScript write no types: `rsa_key.sign(data)` in a file that imports a known library with keys, where the
     /// tree has no function of that name, is that library's.
     fn of_the_import(&self, parts: &[&str], path: &str, lang: &str) -> bool {

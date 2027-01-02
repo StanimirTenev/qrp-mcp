@@ -1679,6 +1679,9 @@ impl<'a> Places<'a> {
         if !matches!(does, "holder" | "idle" | "open") && is_in(ALGORITHM_CALLS, &flat(word)) && self.called(called) == "use" {
             return ("use", "argument_of_an_operation");
         }
+        if matches!(does, "idle" | "open") && self.takes_a_padding(a, b, called) {
+            return ("use", "argument_of_an_operation");
+        }
         if does == "idle" {
             return ("mention", "body_does_not_operate");
         }
@@ -1689,6 +1692,41 @@ impl<'a> Places<'a> {
             "cast" => ("mention", "cast"),
             _ => ("not_established", "argument"),
         }
+    }
+
+    /// Python: `self._key.sign(m, _PADDING, h)` in a `sign` of the file's own, where `_PADDING = padding.PKCS1v15()` stands once,
+    /// outside of any function: only a key of pyca/cryptography takes such an object, so the call is not the file's own `sign`.
+    fn takes_a_padding(&self, a: i64, b: i64, called: (i64, i64)) -> bool {
+        let (name, parts) = (self.cut(a, b), self.segments(called.0, called.1));
+        let n = parts.len();
+        if self.ext() != ".py" || n < 2 || !matches!(parts[n - 1], "sign" | "verify" | "encrypt" | "decrypt") || matches!(parts[n - 2], "self" | "cls" | "super")
+            || name.is_empty() || !name.bytes().all(wordy) || self.hidden(name, a)
+        {
+            return false;
+        }
+        let mut given = -1;
+        for (i, j) in self.stands(name, 0, self.len()) {
+            if self.char(i - 1) == b'.' {
+                continue;
+            }
+            let opener = self.opener(i);
+            if opener < 0 {
+                if given >= 0 || self.statement(i) != i || self.char(self.after(j)) != b'=' || !self.scope(i).0.is_empty() {
+                    return false; // another value, or one that only a function gives
+                }
+                given = self.after(self.after(j) + 1);
+            } else if self.word_before(i) == "for" || self.char(opener) == b'(' && self.callee(opener).is_none() {
+                return false;
+            }
+        }
+        if given < 0 {
+            return false;
+        }
+        let (from, to) = self.chain(given);
+        let made = self.segments(from, to);
+        let whole = self.tree.import_of(made[0], self.path);
+        self.char(self.after(to)) == b'(' && std::iter::once(whole.as_str()).chain(made[1..].iter().copied()).collect::<Vec<_>>().join(".")
+            .strip_prefix("cryptography.hazmat.primitives.asymmetric.padding.").is_some_and(|n| matches!(n, "PKCS1v15" | "PSS" | "OAEP"))
     }
 
     /// The key or the keyword the value at `a` is written under, or the empty string.

@@ -674,6 +674,9 @@ def _verb_of(segments: tuple[str, ...], ext: str) -> str:
     return ""
 
 
+_PADDINGS = frozenset("cryptography.hazmat.primitives.asymmetric.padding." + n for n in ("PKCS1v15", "PSS", "OAEP"))
+
+
 class _Places:
     """One source file, read for the place each word stands in."""
 
@@ -1213,6 +1216,8 @@ class _Places:
             return "mention", "type"
         if does not in ("holder", "idle", "open") and _flat(self.segments(*called)[-1]) in _ALGORITHM_CALLS and self.called(called) == "use":
             return "use", "argument_of_an_operation"
+        if does in ("idle", "open") and self.takes_a_padding(a, b, called):
+            return "use", "argument_of_an_operation"
         if does == "idle":
             return "mention", "body_does_not_operate"
         if does == "holder":
@@ -1222,6 +1227,31 @@ class _Places:
         if does in ("accessor", "cast"):
             return "mention", does
         return "not_established", "argument"
+
+    def takes_a_padding(self, a: int, b: int, called: tuple[int, int]) -> bool:
+        """Python: `self._key.sign(m, _PADDING, h)` in a `sign` of the file's own, where `_PADDING = padding.PKCS1v15()` stands once,
+        outside of any function: only a key of pyca/cryptography takes such an object, so the call is not the file's own `sign`."""
+        name, parts = self.bare[a:b], self.segments(*called)
+        if self.ext != ".py" or self.tree is None or len(parts) < 2 or parts[-1] not in ("sign", "verify", "encrypt", "decrypt") \
+                or parts[-2] in ("self", "cls", "super") or not name or set(name) - _WORD or self.hidden(name, a):
+            return False
+        given, i = -1, self.bare.find(name)
+        while i >= 0:
+            j = i + len(name)
+            if self.char(i - 1) not in _WORD | {"."} and self.char(j) not in _WORD | {""}:
+                opener = self.f.opener(i)
+                if opener < 0:
+                    if given >= 0 or self.statement(i) != i or self.char(self.after(j)) != "=" or self.scope(i)[0]:
+                        return False                                    # another value, or one that only a function gives
+                    given = self.after(self.after(j) + 1)
+                elif self.word_before(i) == "for" or self.bare[opener] == "(" and self.callee(opener) is None:
+                    return False
+            i = self.bare.find(name, j)
+        if given < 0:
+            return False
+        made = self.segments(*self.chain(given))
+        whole = self.tree.import_of(made[0], self.path)
+        return self.char(self.after(self.chain(given)[1])) == "(" and ".".join([whole, *made[1:]]) in _PADDINGS
 
     def shown_is_read(self, key: str, a: int) -> bool:
         """Whether the value under a label may choose something: the file reads the label back

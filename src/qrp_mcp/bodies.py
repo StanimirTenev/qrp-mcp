@@ -598,6 +598,10 @@ class Tree:
                 or head in _CLASSES and head not in found
         return head in _CS_CLASSES
 
+    def import_of(self, name: str, path: str) -> str:
+        """Python: what the file imports under this name, in full, or the empty string."""
+        return str(self._imported(path, "py").get(name) or "")
+
     @staticmethod
     def _of_library(module: str | None, roots: tuple[str, ...], by: str) -> bool:
         module = (module or "").removeprefix("node:")
