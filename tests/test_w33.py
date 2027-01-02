@@ -25,6 +25,10 @@ def test_the_letters_of_a_name_change_nothing(ext, docs):
     assert all(said == first for said in others) and any(r[0] == "source_code" and r[4] != "mention" for r in first)
 
 
+def test_the_blank_name_of_go_is_read_by_nobody(docs):
+    assert docs["blank/ρ"]["said"] == docs["blank/r"]["said"]
+
+
 @pytest.mark.parametrize("name", PADDINGS)
 def test_a_padding_with_a_name(name, docs):
     """RSA is used at these lines; at no other line is it said to be."""

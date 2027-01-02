@@ -81,6 +81,11 @@ def named() -> dict[str, dict[str, str]]:
     return {f"{ext}/{n}": {f"a.{ext}": a % (name, name), f"b.{ext}": b % (name, name)} for ext, (a, b) in CONSTANTS.items() for n, name in enumerate(NAMED)}
 
 
+# `_` of Go names nothing: a field with a letter for a name, `dk.ρ`, in another file does not read it.
+_KEY = 'package a\n\nimport "crypto/mldsa"\n\nvar (\n\ttestMLDSA44Cert = parse(a, b)\n\ttestMLDSA44Key, _ = testMLDSA44Cert.PrivateKey.(*mldsa.PrivateKey)\n)\n'
+BLANK = {n: {"a.go": _KEY, "b.go": f"package a\n\nfunc f(dk, ek *K) {{\n\tdk.{n} = ek.{n}\n}}\n"} for n in ("r", "ρ")}
+
+
 # -- Point 2: strings in a row --------------------------------------------------------------------------------------------------
 # language: (file, head, the call with its string, the hash that runs, tail, the forms of a string)
 _FORMS: dict[str, tuple[str, str, str, str, str, tuple[tuple[str, str], ...]]] = {
@@ -156,7 +161,8 @@ def documents(tmp: Path) -> dict[str, Any]:
     return {**{f"everyday/{n}": d for n, d in answers(tmp / "e", EVERYDAY).items()}, **{f"raw/{n}": d for n, d in answers(tmp / "r", raw()).items()},
             **{f"padding/{n}": d for n, d in answers(tmp / "p", {n: ("a.py", c[0]) for n, c in PADDINGS.items()}).items()},
             **{f"letters/{n}": {"files": files, "said": said(scan(write(tmp / "l" / n, files)))} for n, files in letters().items()},
-            **{f"names/{n}": {"files": files, "said": said(scan(write(tmp / "n" / n, files)))} for n, files in named().items()}}
+            **{f"names/{n}": {"files": files, "said": said(scan(write(tmp / "n" / n, files)))} for n, files in named().items()},
+            **{f"blank/{n}": {"files": files, "said": said(scan(write(tmp / "b" / n, files)))} for n, files in BLANK.items()}}
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["fixture"]:

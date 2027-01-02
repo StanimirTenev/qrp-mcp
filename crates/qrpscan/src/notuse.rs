@@ -4002,7 +4002,10 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
         }
     }
     let wanted: BTreeSet<&str> = waits.iter().filter(|w| w.beyond).flat_map(|w| &w.names).map(|n| n.0.as_str()).filter(|n| n.chars().count() >= 6).collect();
-    let short: BTreeSet<&str> = waits.iter().filter(|w| w.beyond).flat_map(|w| &w.names).map(|n| n.0.as_str()).filter(|n| n.chars().count() < 6).collect();
+    // `key, _ = ...` of Go names nothing, and `dk.ρ` folds to `dk._`
+    let go = |w: &Wait| evidence_ref[&w.row.0][w.row.1]["path"].as_str().is_some_and(|p| suffix_lower(p) == ".go");
+    let short: BTreeSet<&str> = waits.iter().filter(|w| w.beyond)
+        .flat_map(|w| w.names.iter().map(|n| n.0.as_str()).filter(|n| n.chars().count() < 6 && !(*n == "_" && go(w)))).collect();
     if !wanted.is_empty() || !short.is_empty() {
         let component = |p: &str| UNREAD_COMPONENTS.contains(&suffix_lower(p).as_str());
         let code: Vec<String> = files_read.iter().chain(files_skipped).filter(|p| label_code(&suffix_lower(p)) || component(p)).cloned().collect();

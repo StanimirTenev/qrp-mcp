@@ -3088,7 +3088,8 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
         weak.append(held or scope[0] == "type" and any(n != n.upper() for n in names))
         if row["use"] != "use" and scope[0] != "function":
             wanted |= {n for n in names if len(n) >= 6}
-            short |= {n for n in names if len(n) < 6}
+            # `key, _ = ...` of Go names nothing, and `dk.ρ` folds to `dk._`
+            short |= {n for n in names if len(n) < 6 and not (n == "_" and path.lower().endswith(".go"))}
     if not wanted and not short:
         return
     for path in files_read:
