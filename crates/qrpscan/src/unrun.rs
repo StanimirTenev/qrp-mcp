@@ -12,8 +12,6 @@ use std::sync::OnceLock;
 
 type Span = (usize, usize);
 
-/// Where what stands behind a jump is read.
-const SEMICOLONS: &[&str] = &[".cs", ".php", ".rs"];
 const C: &[&str] = &[".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"];
 const MOST: usize = 20000;
 
@@ -28,16 +26,14 @@ macro_rules! rule {
 // A template of another program, a merge not finished, a script of a page in a literal: lines of more than one program.
 rule!(two_programs, r"(?m)\{%|<%|\{\{#|<script|^<{7} ");
 rule!(never_py, r"\A(?:if|elif|while)(?:[ \t]*\([ \t]*(?:False|0)[ \t]*\)|[ \t]+(?:False|0))[ \t]*:");
-rule!(jump_py, r"\A(?:return|raise|break|continue)(?![A-Za-z0-9_])");
 rule!(never, r"(?<![A-Za-z0-9_.$#])(if|while)(?:[ \t]*\([ \t]*(?:false|0)[ \t]*\)|[ \t]+false)[ \t\r\n]*\{");
-rule!(jump, r"(?<![A-Za-z0-9_.$])(?:return|throw|break|continue)(?![A-Za-z0-9_$])");
 rule!(reached_rx, r"(?m)(?<![A-Za-z0-9_$.])(?:case|default|function|fn|class|struct|impl|interface|enum|mod|trait|union|record|namespace|template)(?![A-Za-z0-9_$])|^[ \t]*#");
 rule!(label_rx, r"(?m)(?:^|[;{}])[ \t]*([A-Za-z_$][A-Za-z0-9_$]*)[ \t\r\n]*:(?!:)");
 rule!(reached_rust, r"(?<![A-Za-z0-9_$.])(?:const|static|use|type|macro_rules|extern|pub)(?![A-Za-z0-9_$])|[A-Za-z0-9_][ \t]*![ \t\r\n]*[(\[{]");
 rule!(reached_php, r"(?i)(?<![A-Za-z0-9_$>])(?:case|default|function|class|interface|trait|enum|else|elseif|endif|endwhile|endfor|endforeach|endswitch|enddeclare)(?![A-Za-z0-9_$])|\?>");
 rule!(page, r"\?>[ \t\r\n]*[^ \t\r\n]");
-// A macro of C alone: `CASE_ALL;`
-rule!(may_hide, r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|\r?$)");
+// A macro of C alone may hide a label or a brace: `CASE_ALL;`. One in front of a `}` counts for the body that ends there.
+rule!(may_hide, r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|(\})|\r?$)");
 rule!(directive, r"(?m)^[ \t]*#(?:\\\r?\n|[^\n])*");
 rule!(name_rx, r"[A-Za-z_][A-Za-z0-9_]*");
 rule!(whole_name, r"\A[A-Za-z_][A-Za-z0-9_]*\z");
@@ -115,9 +111,9 @@ fn never_python(f: &File, all: &[Statement]) -> Vec<Span> {
         let never = first(never_py(), text);
         if let Some((_, end, _)) = never.filter(|m| !text[m.1..].trim_matches(BLANK).is_empty()) {
             out.push((s.start + end, s.end)); // if False: md5(x)
-        } else if never.is_some() || is(jump_py(), text) {
+        } else if never.is_some() {
             let mut last = n + 1;
-            while last < all.len() && (all[last].column > s.column || never.is_none() && all[last].column == s.column) {
+            while last < all.len() && all[last].column > s.column {
                 last += 1;
             }
             if last > n + 1 {
@@ -130,34 +126,21 @@ fn never_python(f: &File, all: &[Statement]) -> Vec<Span> {
     out
 }
 
-const HEADS: &[&str] = &["if", "while", "for", "foreach", "switch", "catch", "using", "lock", "fixed", "synchronized", "match", "with", "elseif"];
-const BARE_HEADS: &[&str] = &["else", "do", "try", "finally", "unsafe", "checked", "unchecked", "loop"];
-const CARRIES_ON: &[&str] = &["instanceof", "in", "as", "is", "and", "or", "xor"];
-const VALUE: &[&str] = &["=", ",", "(", ":", "?", "|", "&", "return", "throw"]; // a `{` behind it begins a value
-
-fn wordy(c: u8) -> bool {
-    c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$')
-}
-
-/// The brackets of a file in a language with braces, and the places in it that may be reached from elsewhere.
-struct Blocks<'a> {
-    bare: &'a str,
-    b: &'a [u8],
-    rust: bool,
+/// The brackets of a file, and the places in it that may be reached from elsewhere.
+struct Blocks {
     /// A literal read wrongly leaves a bracket without its other.
     paired: bool,
-    places: Vec<usize>,
-    around: Vec<Option<usize>>,
     closers: HashMap<usize, usize>,
     reached: Vec<usize>,
+    /// The `}` a macro of C stands in front of.
+    hidden: HashSet<usize>,
 }
 
-impl<'a> Blocks<'a> {
-    fn new(bare: &'a str, ext: &str) -> Blocks<'a> {
+impl Blocks {
+    fn new(bare: &str, ext: &str) -> Blocks {
         let b = bare.as_bytes();
-        let places: Vec<usize> = (0..b.len()).filter(|i| matches!(b[*i], b'(' | b')' | b'[' | b']' | b'{' | b'}')).collect();
-        let (mut around, mut closers, mut stack, mut paired): (_, _, Vec<usize>, _) = (vec![], HashMap::new(), vec![], true);
-        for &i in &places {
+        let (mut closers, mut stack, mut paired): (_, Vec<usize>, _) = (HashMap::new(), vec![], true);
+        for i in (0..b.len()).filter(|i| matches!(b[*i], b'(' | b')' | b'[' | b']' | b'{' | b'}')) {
             if matches!(b[i], b'(' | b'[' | b'{') {
                 stack.push(i);
             } else if let Some(o) = stack.pop().filter(|o| matches!((b[*o], b[i]), (b'(', b')') | (b'[', b']') | (b'{', b'}'))) {
@@ -166,7 +149,6 @@ impl<'a> Blocks<'a> {
                 paired = false;
                 break;
             }
-            around.push(stack.last().copied());
         }
         let mut reached: Vec<usize> = label_rx().captures_iter(bare).filter_map(Result::ok).map(|c| c.get(1).unwrap().start()).collect();
         let more = match ext {
@@ -177,84 +159,22 @@ impl<'a> Blocks<'a> {
         for rx in std::iter::once(reached_rx()).chain(more) {
             reached.extend(rx.find_iter(bare).filter_map(Result::ok).map(|m| m.start()));
         }
-        reached.sort_unstable();
-        Blocks { bare, b, rust: ext == ".rs", paired: paired && stack.is_empty(), places, around, closers, reached }
-    }
-
-    /// Where the block around this place closes.
-    fn block(&self, at: usize) -> Option<usize> {
-        let n = self.places.partition_point(|p| *p < at).checked_sub(1)?;
-        let opener = self.around[n].filter(|o| self.b[*o] == b'{')?;
-        self.closers.get(&opener).copied()
-    }
-
-    /// The first place from `start` on that may be reached from elsewhere, or `end`.
-    fn until(&self, start: usize, end: usize) -> usize {
-        self.reached.get(self.reached.partition_point(|p| *p < start)).map_or(end, |r| end.min(*r))
-    }
-
-    fn next(&self, at: usize) -> usize {
-        at + self.b[at..].iter().take_while(|c| matches!(c, b' ' | b'\t' | b'\r' | b'\n')).count()
-    }
-
-    /// Behind the statement that begins at `start`, where it is one of those this reads.
-    fn statement(&self, start: usize, end: usize) -> Option<usize> {
-        let (b, mut i, mut asked) = (self.b, start, 0usize);
-        let (mut before, mut callee, mut first, mut second) = ("", "", "", "");
-        let word_at = |i: usize| &self.bare[i..i + b[i..].iter().take_while(|c| wordy(**c)).count()];
-        while i < end {
-            let c = b[i];
-            if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
-                i += 1;
-                continue;
-            }
-            let word = word_at(i);
-            if !word.is_empty() {
-                if before == ")" && !callee.is_empty() && !HEADS.contains(&callee) && !CARRIES_ON.contains(&word) {
-                    return None;
+        let mut hidden = HashSet::new();
+        if C.contains(&ext) {
+            for m in may_hide().captures_iter(bare).filter_map(Result::ok) {
+                match m.get(1) {
+                    Some(close) => _ = hidden.insert(close.start()),
+                    None => reached.push(m.get(0).unwrap().start()),
                 }
-                if before.is_empty() {
-                    first = word;
-                } else if before == first && second.is_empty() {
-                    second = word;
-                }
-                (i, before) = (i + word.len(), word);
-            } else if matches!(c, b'(' | b'[' | b'{') {
-                let close = self.closers.get(&i).copied().filter(|x| *x < end)?;
-                if c == b'{' {
-                    if before.is_empty() || before == first && BARE_HEADS.contains(&first) || HEADS.contains(&first) || first == "else" && second == "if" {
-                        return Some(close + 1);
-                    }
-                    if !VALUE.contains(&before) {
-                        return None;
-                    }
-                }
-                callee = if c == b'(' && before.bytes().next().is_some_and(wordy) { before } else { "" };
-                (i, before) = (close + 1, &self.bare[close..close + 1]);
-            } else if c == b';' {
-                return Some(i + 1);
-            } else if matches!(c, b')' | b']' | b'}') {
-                return None;
-            } else if c == b'"' {
-                let shut = memchr::memchr(b'"', &b[i + 1..end]).map_or(i, |x| i + 1 + x);
-                (i, before) = (shut + 1, "\"");
-            } else if b[i..].starts_with(b"=>") {
-                return None;
-            } else if b[i..].starts_with(b"::") {
-                (i, before) = (i + 2, "::");
-            } else {
-                if c == b'?' {
-                    asked += 1;
-                } else if c == b':' {
-                    if asked == 0 && first != "let" {
-                        return None; // `let x: T = f();`
-                    }
-                    asked = asked.saturating_sub(1);
-                }
-                (i, before) = (i + 1, self.bare.get(i..i + 1).unwrap_or("?"));
             }
         }
-        self.rust.then_some(end) // its last statement needs no `;`
+        reached.sort_unstable();
+        Blocks { paired: paired && stack.is_empty(), closers, reached, hidden }
+    }
+
+    /// Whether a place of this body, which closes at `end`, may be reached from elsewhere.
+    fn reaches(&self, start: usize, end: usize) -> bool {
+        self.reached.get(self.reached.partition_point(|p| *p < start)).is_some_and(|r| *r < end) || self.hidden.contains(&end)
     }
 }
 
@@ -266,7 +186,7 @@ fn uncertain(text: &str, ext: &str) -> bool {
         || crate::literals::knows(ext) && !crate::literals::certain(text, ext)
 }
 
-/// Where a file cannot run. Behind a jump only what is understood is said to be dead.
+/// Where a file cannot run: the bodies of `if (false) {` in which nothing may be reached from elsewhere.
 fn never_braces(f: &File, ext: &str) -> Vec<Span> {
     let mut bare = crate::literals::bare(&f.text, ext);
     if ext == ".php" && is(page(), &bare) {
@@ -291,35 +211,12 @@ fn never_braces(f: &File, ext: &str) -> Vec<Span> {
         let m = c.get(0).unwrap();
         let brace = m.end() - 1;
         if let Some(&close) = b.closers.get(&brace) {
-            if !(c.get(1).unwrap().as_str() == "while" && behind(m.start()) == Some(b'}')) && b.until(brace + 1, close) == close && !(C.contains(&ext) && hides(&bare, brace + 1, close)) {
+            if !(c.get(1).unwrap().as_str() == "while" && behind(m.start()) == Some(b'}')) && !b.reaches(brace + 1, close) {
                 out.push((brace + 1, close));
             }
         }
     }
-    let mut dead_to = 0;
-    for m in jump().find_iter(&bare).filter_map(Result::ok).filter(|_| SEMICOLONS.contains(&ext)) {
-        if m.start() < dead_to || !matches!(behind(m.start()), Some(b';' | b'{' | b'}')) || matches!(b.b.get(b.next(m.end())), Some(b'=' | b':' | b'.' | b',')) {
-            continue;
-        }
-        let Some(close) = b.block(m.start()) else { continue };
-        let Some(end) = b.statement(m.start(), close) else { continue };
-        let (stop, mut i) = (b.until(end, close), b.next(end));
-        while i < stop {
-            let Some(next) = b.statement(i, stop) else { break };
-            i = b.next(next);
-        }
-        dead_to = i.min(stop);
-        if b.next(end) < dead_to {
-            out.push((end, dead_to));
-        }
-    }
     together(out)
-}
-
-/// Whether a macro that stands alone in the body may hide a label or a brace.
-fn hides(bare: &str, start: usize, end: usize) -> bool {
-    let wordy_before = bare[..start].bytes().next_back().is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_');
-    !wordy_before && is(may_hide(), &bare[start..end])
 }
 
 fn together(mut spans: Vec<Span>) -> Vec<Span> {

@@ -2497,17 +2497,21 @@ def _group_constants(line: str) -> list[dict[str, Any]]:
 # PostgreSQL's setting by its two names, the first also nginx's, HAProxy's two and OpenVPN's two: `#` begins a comment
 # there, as the files of all four document it. `#{` is Ruby's interpolation.
 _HASH_COMMENT = ("ssl_ecdh_curve", "ssl_groups", "ssl-default-bind-curves", "ssl-default-server-curves", "tls-groups", "ecdh-curve")
+_BEFORE_A_HASH = re.compile(r"\"[^\"]*\"|'[^']*'|[ \t'\"]")
 
 
 def _before_its_comment(line: str, setting: re.Match) -> str:
     """nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
-    PostgreSQL ends it at the `#` (row 1173), and NTPsec with the word: another option may follow (row 1172)."""
+    PostgreSQL ends it at the `#` (row 1173), and NTPsec with the word: another option may follow (row 1172). A `#` inside quotes
+    begins none."""
     at = setting.end()
     if setting.group(0) == "tlsecdhcurves":
         value = _NTS_VALUE.match(line, at)
         return line[:value.end()] if value else line[:at]
-    if setting.group(0).strip(" \t-").lower() in _HASH_COMMENT and (comment := re.compile(r"[ \t'\"]#(?!\{)").search(line, at)):
-        return line[:comment.start() + 1]
+    if setting.group(0).strip(" \t-").lower() in _HASH_COMMENT:
+        for before in _BEFORE_A_HASH.finditer(line, at):
+            if line.startswith("#", before.end()) and not line.startswith("#{", before.end()):
+                return line[:before.end()]
     end = line.find(";", at)
     return line[:end] if end >= 0 and line[end + 1:].lstrip(" \t").startswith("#") else line
 

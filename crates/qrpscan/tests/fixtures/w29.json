@@ -1676,28 +1676,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -1713,7 +1705,7 @@
      null,
      null,
      "hashlib.md5",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -1721,8 +1713,8 @@
      "a.py",
      8,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],
@@ -1737,28 +1729,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -1774,7 +1758,7 @@
      null,
      null,
      "hashlib.md5",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -1782,8 +1766,8 @@
      "a.py",
      7,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],
@@ -1798,28 +1782,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -1835,7 +1811,7 @@
      null,
      null,
      "hashlib.md5",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -1843,8 +1819,8 @@
      "a.py",
      7,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],
@@ -1859,28 +1835,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -1896,7 +1864,7 @@
      null,
      null,
      "hashlib.md5",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -1904,8 +1872,8 @@
      "a.py",
      9,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],
@@ -2343,28 +2311,20 @@
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     },
     {
      "meaning": "use: the code creates, loads or agrees a key, signs, verifies, encrypts, decrypts, hashes or derives, or a setting selects the algorithm; mention: the line names it and does none of these, `use_reason` says what it does instead; not_established: the file does not settle it",
      "occurrences": {
-      "mention": 1,
+      "mention": 0,
       "not_established": 0,
-      "use": 0
+      "use": 1
      },
-     "reasons": {
-      "mention": {
-       "cannot_run": 1
-      }
-     }
+     "reasons": {}
     }
    ],
    "files": {
@@ -2380,7 +2340,7 @@
      null,
      null,
      "md5.compute",
-     "mention"
+     "use"
     ]
    ],
    "rows": [
@@ -2388,8 +2348,8 @@
      "a.rs",
      4,
      "MD5",
-     "mention",
-     "cannot_run",
+     "use",
+     "operation",
      "MD5 usage"
     ]
    ],

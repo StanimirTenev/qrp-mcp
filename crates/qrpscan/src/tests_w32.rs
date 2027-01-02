@@ -51,4 +51,13 @@ mod tests {
         let after = document(&json!({"b.py": "import hashlib\nhashlib.md5(b'a')\n"}));
         assert!(after["passes"].is_null(), "taken once");
     }
+
+    /// Third review, 5: 66 KB took 27 seconds, a macro was looked for in each body again.
+    #[test]
+    fn many_bodies_in_one_another_are_read_quickly() {
+        let text = format!("void f(void) {{\n{}EVP_md5();\n{}}}\n", "if (0) {\n".repeat(6000), "}\n".repeat(6000));
+        let began = std::time::Instant::now();
+        document(&json!({"a.c": text}));
+        assert!(began.elapsed().as_secs() < 10);
+    }
 }

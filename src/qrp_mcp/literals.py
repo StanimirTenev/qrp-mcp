@@ -7,8 +7,8 @@ characters blanked inside the literals, so that walk finds the comments of the l
 
 Regular expression or division: a `/` begins an expression where a value is expected and after the `)` of `if`, `while`, `for`
 and `with`, if it closes on its line and no `{ f(` stands in it, which is code between two slashes of JSX. After a `}` and after
-`a!` both may be: an expression only where a quote or a `/*` stands in it and no call. A template or a raw string that does not
-close is none.
+`a!` both may be: an expression only where a quote, a `/*` or, with its last slash, a `//` stands in it and no call. A template
+or a raw string that does not close is none.
 
 No input stops a scan: where the reader itself fails, the file is read as it stands, and the document says so (`gave_up`).
 
@@ -69,7 +69,8 @@ def _verbatim(text: str, at: int, lang: str) -> bool:
 
 
 def _holds_a_call(body: str, in_braces: bool) -> bool:
-    """Whether `f(` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open."""
+    """Whether `f(` or `f (` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open. The letter of
+    `\\s(` is no name."""
     at, open_ = body.find("("), False
     if at < 0 or in_braces and "{" not in body:
         return False
@@ -78,8 +79,11 @@ def _holds_a_call(body: str, in_braces: bool) -> bool:
             open_ = open_ or body[i - 1:i] != "\\"
         elif c == "}":
             open_ = False
-        elif c == "(" and i and _word(body[i - 1]) and (open_ or not in_braces):
-            return True
+        elif c == "(" and (open_ or not in_braces):
+            while i and body[i - 1] in " \t":
+                i -= 1
+            if i and _word(body[i - 1]) and body[i - 2:i - 1] != "\\":
+                return True
     return False
 
 
@@ -159,7 +163,7 @@ class _Walk:
             if inside and deep < 3 and text.startswith(inside, i) and not (i < self.lost[0] and self.lost[1] >= _FAILS):
                 end = self.code(i + 2, ")" if text[i + 1] == "(" else "}", deep)
                 if end < 0 and i >= self.lost[0]:
-                    eol = text.find("\n", i)
+                    eol = i + _CODE if self.lang == "php" else text.find("\n", i)     # as far as `code` looks
                     self.lost = (n if eol < 0 else eol), 0
                 if end < 0:
                     self.lost = self.lost[0], self.lost[1] + 1
@@ -175,9 +179,9 @@ class _Walk:
         return -1
 
     def code(self, at: int, close: str, deep: int) -> int:
-        """Behind the bracket that closes the code inside a string, on the same line, or -1."""
+        """Behind the bracket that closes the code inside a string, on the same line but in PHP, or -1."""
         text, i, depth, open_ = self.text, at, 0, "(" if close == ")" else "{"
-        while i < len(text) and i < at + _CODE and text[i] != "\n":
+        while i < len(text) and i < at + _CODE and (text[i] != "\n" or self.lang == "php"):
             c = text[i]
             if c == close:
                 if not depth:
@@ -292,6 +296,13 @@ class _Walk:
                 break
         return i, k >= 0 and self.out[k].end == i + 1
 
+    def expects(self, end: int) -> bool:
+        """Whether the word that ends at `end` stands before a value, `return` and the like."""
+        start = end
+        while start and _word(self.text[start - 1]):
+            start -= 1
+        return self.text[start:end] in _BEFORE_A_VALUE and not (start and self.text[start - 1] == ".")
+
     def expression(self, at: int, head: bool) -> int:
         """The end of the regular expression that opens at `at`, or -1 for a division. `head`: the `)` before it closes the
         condition of a statement."""
@@ -302,13 +313,9 @@ class _Walk:
             if literal or c == "]" or c == ")" and not head \
                     or c in "+-" and i and text[i - 1] == c or c == "<" and i == at - 1 or c == "}" and text[at + 1:at + 2] == ">":
                 return -1
-            if _word(c):
-                start = i
-                while start and _word(text[start - 1]):
-                    start -= 1
-                if text[start:i + 1] not in _BEFORE_A_VALUE or start and text[start - 1] == ".":
-                    return -1
-            doubt = c == "}" or c == "!" and i > 0 and (_word(text[i - 1]) or text[i - 1] in ")]")
+            if _word(c) and not self.expects(i + 1):
+                return -1
+            doubt = c == "}" or c == "!" and i > 0 and (_word(text[i - 1]) and not self.expects(i) or text[i - 1] in ")]")
         if at < self.failed[0] and self.failed[1] >= _FAILS:
             return -1
         i, inside, n = at + 1, False, len(text)
@@ -321,7 +328,7 @@ class _Walk:
             elif c == "]":
                 inside = False
             elif c == "/" and not inside:
-                body = text[at + 1:i]
+                body = text[at + 1:i + 1]
                 if _holds_a_call(body, not doubt) or doubt and not (_QUOTES.search(body) or _MARK.search(body)):
                     return -1
                 return i + 1

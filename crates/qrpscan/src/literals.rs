@@ -177,7 +177,8 @@ impl Walk<'_> {
                 let end = self.code(i + 2, if b[i + 1] == b'(' { b')' } else { b'}' }, deep);
                 if end.is_none() {
                     let (eol, lost) = self.lost.get();
-                    self.lost.set(if i >= eol { (self.line_end(i), 1) } else { (eol, lost + 1) });
+                    let far = if self.lang == Php { (0..CODE).fold(i, |k, _| k + self.char_len(k)) } else { self.line_end(i) }; // as far as `code` looks
+                    self.lost.set(if i >= eol { (far, 1) } else { (eol, lost + 1) });
                 }
                 i = end.unwrap_or(i + 2);
             } else if c == b'\\' {
@@ -205,7 +206,7 @@ impl Walk<'_> {
     fn code(&self, at: usize, close: u8, deep: usize) -> Option<usize> {
         let (b, mut i, mut depth, open) = (self.b, at, 0, if close == b')' { b'(' } else { b'{' });
         let mut left = CODE as isize;
-        while i < b.len() && left > 0 && b[i] != b'\n' {
+        while i < b.len() && left > 0 && (b[i] != b'\n' || self.lang == Php) {
             let c = b[i];
             if c == close {
                 if depth == 0 {
@@ -384,6 +385,12 @@ impl Walk<'_> {
         (i.checked_sub(1), k > 0 && self.out[k - 1].end == i)
     }
 
+    /// Whether the word that ends at `end` stands before a value, `return` and the like.
+    fn expects(&self, end: usize) -> bool {
+        let start = self.word_from(end);
+        BEFORE_A_VALUE.contains(&&self.b[start..end]) && !(start > 0 && self.b[start - 1] == b'.')
+    }
+
     fn expression(&mut self, at: usize, head: bool) -> Option<usize> {
         let b = self.b;
         let (before, literal) = self.back(at);
@@ -399,13 +406,10 @@ impl Walk<'_> {
             {
                 return None;
             }
-            if word(c) {
-                let start = self.word_from(i + 1);
-                if !BEFORE_A_VALUE.contains(&&b[start..=i]) || start > 0 && b[start - 1] == b'.' {
-                    return None;
-                }
+            if word(c) && !self.expects(i + 1) {
+                return None;
             }
-            doubt = c == b'}' || c == b'!' && i > 0 && (word(b[i - 1]) || matches!(b[i - 1], b')' | b']'));
+            doubt = c == b'}' || c == b'!' && i > 0 && (word(b[i - 1]) && !self.expects(i) || matches!(b[i - 1], b')' | b']'));
         }
         if at < self.failed.0 && self.failed.1 >= FAILS {
             return None;
@@ -417,7 +421,7 @@ impl Walk<'_> {
                 b'[' => inside = true,
                 b']' => inside = false,
                 b'/' if !inside => {
-                    let body = &b[at + 1..i];
+                    let body = &b[at + 1..=i];
                     let quoted = || body.iter().any(|c| matches!(c, b'"' | b'\'' | b'`')) || body.windows(2).any(|w| matches!(w, b"//" | b"/*"));
                     return (!holds_a_call(body, !doubt) && (!doubt || quoted())).then_some(i + 1);
                 }
@@ -496,14 +500,20 @@ fn verbatim(b: &[u8], at: usize, lang: Lang) -> bool {
     matches!(lang, Cs | Fs) && b[..at].ends_with(b"@") || lang == Cs && b[..at].ends_with(b"@$")
 }
 
-/// Whether `f(` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open.
+/// Whether `f(` or `f (` stands in it, and with `in_braces` behind a `{` that has no backslash and is still open. The letter of
+/// `\s(` is no name.
 fn holds_a_call(body: &[u8], in_braces: bool) -> bool {
     let mut open = false;
     for (i, c) in body.iter().enumerate() {
         match c {
             b'{' => open |= i == 0 || body[i - 1] != b'\\',
             b'}' => open = false,
-            b'(' if i > 0 && word(body[i - 1]) && (open || !in_braces) => return true,
+            b'(' if open || !in_braces => {
+                let last = body[..i].iter().rposition(|c| !matches!(c, b' ' | b'\t' | 0x80..=0xbf)); // of a letter its first byte
+                if last.is_some_and(|k| word(body[k]) && (k == 0 || body[k - 1] != b'\\')) {
+                    return true;
+                }
+            }
             _ => {}
         }
     }

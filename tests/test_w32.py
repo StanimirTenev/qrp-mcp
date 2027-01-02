@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import random
+import time
 
 import pytest
 from _cases_w28 import scan, write
 from _cases_w32 import CURVES, FAILED, FAILS, FIXTURE, JUMPS, LOADED, TABLES, UNPROVEN, answers, document, failing, read, scanned
 
-from qrp_mcp import literals, scan as _scan, unrun  # noqa: F401 -- scan first: its modules import each other
+from qrp_mcp import detectors, literals, scan as _scan, unrun  # noqa: F401 -- scan first: its modules import each other
 
 
 @pytest.fixture(scope="module")
@@ -33,10 +34,6 @@ def test_what_runs_is_a_use(name, jumps):
             asked += 1
             assert rows and all((r[5] == "cannot_run") if want == "cannot_run" else r[4] == want for r in rows), (n, rows)
     assert asked
-
-
-def test_only_four_languages_are_read_behind_a_jump():
-    assert unrun._SEMICOLONS == {".cs", ".php", ".rs"}                  # and Python by its columns
 
 
 @pytest.mark.parametrize("name", CURVES)
@@ -80,6 +77,28 @@ def test_a_reader_that_fails_costs_the_file_its_literals_only(tmp_path, monkeypa
     fine = scan(write(again, {k: v.replace(FAILS, "x") for k, v in FAILED.items()}))
     assert "passes_not_finished" not in fine["coverage"] and not literals.take_gave_up()
     assert fine["coverage_fingerprint"] != result["coverage_fingerprint"]
+
+
+def test_a_file_that_ends_in_an_error_leaves_nothing_to_the_next(tmp_path, monkeypatch):
+    """Third review, 10: the reader fails on a file, and another error then ends the same file."""
+    def ends(*args):
+        literals.spans.cache_clear()
+        whole(*args)
+        raise ValueError("another")
+    whole = detectors._read_whole
+    monkeypatch.setattr(literals, "_read", failing(literals._read))
+    monkeypatch.setattr(detectors, "_read_whole", ends)
+    detectors._read_one(detectors._new_reading(), write(tmp_path, {"a.go": FAILED["a.go"]}) / "a.go", tmp_path, set(), None)
+    assert not literals.take_gave_up()
+
+
+def test_many_bodies_in_one_another_are_read_quickly():
+    """Third review, 5: 66 KB of `if (0) {` in one another took 27 seconds in Rust: a macro was looked for in each body again."""
+    n = 6000
+    text = "void f(void) {\n" + "if (0) {\n" * n + "EVP_md5();\n" + "}\n" * n + "}\n"
+    began = time.perf_counter()
+    dead = unrun._never_braces(unrun._File(text, ".c"), ".c")
+    assert len(dead) == 1 and time.perf_counter() - began < 3
 
 
 PARTS = ["#", "'''", "#'''a\n", '"', "'", "`", "r#\"", "#\"", "\"#", "\\", "/", "/*", "*/", "//", "\n", "{", "}", "(", ")", "${", "{$", "@\"", "$@\"", "\"\"\"", "<<<A\n", "\nA;", "<?php ", "?>", "!", "a", " ",

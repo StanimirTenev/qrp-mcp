@@ -10085,6 +10085,7 @@ def _read_one(r: dict[str, Any], path: Path, repo_path: Path, resolved_exclude: 
                                               "reason": "literals_not_read"})
     except Exception as exc:  # noqa: BLE001 -- whatever it is, the scan goes on
         part = _failed_reading(path, repo_path, exc)
+        literals_gave_up()
     _join_reading(r, part)
 
 

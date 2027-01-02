@@ -90,7 +90,7 @@ CS: Texts = _in("a.cs", _CS_OPEN, "    return d;\n  }\n}\n", {
     "conflict": "    n++;\n<<<<<<< HEAD\n    return d;\n=======\n    return MD5.HashData(d); // RUNS\n>>>>>>> b\n",
     "template": "    n++;\n<% if a %>\n    return d;\n<% else %>\n    return MD5.HashData(d); // RUNS\n<% end %>\n",
     "two_lines": "    n++; return\n      MD5.HashData(d); // RUNS\n",
-    "dead": "    n++; throw new E($\"{n}\");\n    MD5.HashData(d); // DEAD\n",
+    "dead": "    n++; throw new E($\"{n}\");\n    MD5.HashData(d); // RUNS\n",
 })
 RS: Texts = _in("a.rs", _RS_OPEN, "}\n", {
     "macro_makes_a_function": "    n += 1; return g(d);\n    make_fn!(g, md5::compute); // RUNS\n",
@@ -115,7 +115,7 @@ RS: Texts = _in("a.rs", _RS_OPEN, "}\n", {
     "template": "    n += 1;\n{% if a %}\n    return;\n{% else %}\n    md5::compute(d); // RUNS\n{% endif %}\n",
     "never": "    if false { md5::compute(d); } // DEAD\n",
     "never_macro": "    if false { items!(g, md5::compute); } // RUNS\n",
-    "dead": "    loop { n += 1; break;\n      md5::compute(d); // DEAD\n    }\n",
+    "dead": "    loop { n += 1; break;\n      md5::compute(d); // RUNS\n    }\n",
 })
 PHP: Texts = _in("a.php", _PHP_OPEN, "}\n", {
     "script_in_a_string": "  $a = <<<E\n<script>\n  x(); return false;\n</script>\nE;\n  $h = md5($x); // RUNS\n",
@@ -142,7 +142,7 @@ PHP: Texts = _in("a.php", _PHP_OPEN, "}\n", {
     "template": "  $n++;\n{% if a %}\n  return 1;\n{% else %}\n  return md5($x); // RUNS\n{% endif %}\n",
     "never": "  if (false) { $h = md5($x); } // DEAD\n",
     "never_function": "  if (false) { function g($y) { return md5($y); } } // RUNS\n",
-    "dead": "  while ($n) { $n--; continue;\n    $h = md5($x); // DEAD\n  }\n",
+    "dead": "  while ($n) { $n--; continue;\n    $h = md5($x); // RUNS\n  }\n",
 })
 PY: Texts = _in("a.py", _PY_OPEN, "", {
     "template": "    x = 1\n    {% if a %}\n    return x\n    {% else %}\n    return hashlib.md5(d)  # RUNS\n    {% endif %}\n",
@@ -168,8 +168,15 @@ PY: Texts = _in("a.py", _PY_OPEN, "", {
     "lambda": "    f = lambda: (\n        d)\n    for x in d:\n        continue\n    hashlib.md5(d)  # RUNS\n",
     "crlf": "    if d:\r\n        return d\r\n\r\n    hashlib.md5(d)  # RUNS\r\n",
     "deeper_function": "    def g():\n        return d\n    hashlib.md5(d)  # RUNS\n",
-    "dead": "    for x in d:\n        break\n        hashlib.md5(d)  # DEAD\n",
+    "dead": "    for x in d:\n        break\n        hashlib.md5(d)  # RUNS\n",
 })
+# Third review, 1: a cell of a notebook is run by itself, and the words in a macro's braces are the macro's.
+ALONE: Texts = {
+    "py_cells": ("a.py", 'import hashlib\n# %%\nraise SystemExit("run the cells below by hand")\n# %%\nhashlib.md5(d)  # RUNS\n'),
+    "py_cells_databricks": ("a.py", 'import hashlib\n# COMMAND ----------\nraise SystemExit("stop")\n# COMMAND ----------\nhashlib.md5(d)  # RUNS\n'),
+    "rs_macro_around": ("a.rs", "fn f(d: &[u8]) { sm! { init; continue; md5::compute(d); } } // RUNS\n"),
+    "rs_macro_around_break": ("a.rs", "fn f(d: &[u8]) { loop { my! { n; break; md5::compute(d); } } } // RUNS\n"),
+}
 # Findings 3, 4, 5, 6, 8: a literal ends where its language ends it, and where that is in doubt nothing is hidden.
 _SCALA = "import java.security.MessageDigest\nobject A { def f(t: String, x: Array[Byte]) = {\n"
 _KT = "import java.security.*\nfun f(t: String, x: ByteArray) {\n"
@@ -202,11 +209,18 @@ LITERALS: Texts = {
         "block_then_regex": "  if (a) { b++ }\n  /[/*]/.test(a)\n  createHash('md5'); // RUNS\n  /* a */\n",
         "block_then_quote": "  if (a) { b++ }\n  /\"/.test(a) && createHash('md5'); // RUNS\n",
         "not_a_regex": "  if (!/[/*]/.test(a)) b++;\n  createHash('md5'); // RUNS\n  /* a */\n",
+        # Third review, 2 and 7: the last slash of the expression closes it, and a letter behind a `\\` is no name.
+        "regex_slash_at_the_end": "  if (a) { b++ }\n  /^\\//.test(b) && md5(a); // RUNS\n",
+        "regex_slash_minified": "  if(a){b++}/^\\//.test(b)&&g(a)}function h(x){return md5(x) // RUNS\n",
+        "regex_behind_return_not": "  return!/^\\//.test(b);return createHash('md5').update(a); // RUNS\n",
+        "regex_escape_and_bracket": "  if (a) { b++ }\n  /\\s([\"'`])/.test(b);\n  md5(a); // RUNS\n  return `a`;\n",
+        "call_behind_a_space": "  const r = {a} / 2 + \"\" + [md5 (b)] + \"/\"; // RUNS\n",
         "regex_of_braces": "  a = b.replace(/\\{f(x)\\/*/, '');\n  createHash('md5'); // RUNS\n  /* a */\n",
     }),
     **_in("b.groovy", _GROOVY, "}\n", {
         "hash_quote": "  m(#'''a\n/*''')\n  byte[] h = MessageDigest.getInstance('MD5').digest(d) // RUNS\n",
         "closure": "  a.sum { it } / g(MessageDigest.getInstance('MD5')) / 2 // RUNS\n",
+        "closure_space": "  a.sum { it } / 2; def h = MessageDigest.getInstance ('MD5') // a/b RUNS\n",
         "slashy": "  def s = /{'\"/; MessageDigest.getInstance('MD5') // RUNS\n",
     }),
     "rs_hash_quote": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { m!(#"a\\"b"); Md5::digest(x); } // RUNS\n'),
@@ -231,6 +245,8 @@ LITERALS: Texts = {
         "quote_in_dollar": "  $a = \"${f(\"'\")}\";\n  $h = md5($x); // RUNS\n",
         "double_in_code": "  $a = \"{$f('\"')}\";\n  $h = md5($x); // RUNS\n",
         "double_in_code_twice": "  $a = \"{$f('\"')}{$f(\"}'\")}\"; $h = md5($x); // RUNS\n",
+        "code_over_lines": "  $a = \"{$this->t([\"a\" =>\n    \"it's\"])}\";\n  $h = md5($x); // RUNS\n",
+        "code_over_lines_call": "  $a = \"{$f($\n \"'\")}\";\n  $h = md5($x); // RUNS\n",
         "backticks": "  $b = `echo don\\'t`;\n  $h = md5($x); // RUNS\n",
         "backticks_double": "  $b = `echo \\\"`; $h = md5($x); // RUNS\n",
         "backticks_lines": "  $b = `echo don't\n  a`;\n  $h = md5($x); // RUNS\n",
@@ -239,7 +255,7 @@ LITERALS: Texts = {
     }),
     "kt_inside": ("a.kt", _KT + '  val a = "${g("/*")}"\n  MessageDigest.getInstance("MD5") // RUNS\n  val b = "*/"\n}\n'),
 }
-JUMPS: Texts = {**{f"literal_{n}": t for n, t in LITERALS.items()}, **SCRIPTS, **C, **CS, **RS, **PHP, **PY}
+JUMPS: Texts = {**{f"literal_{n}": t for n, t in LITERALS.items()}, **SCRIPTS, **C, **CS, **RS, **PHP, **PY, **ALONE}
 
 # Finding 10: a curve in the comment of a setting's line. What each row says: (section, algorithm, curve or group, use).
 _X = ("tls_groups", "X25519", "X25519", "use")
@@ -252,6 +268,10 @@ CURVES: dict[str, tuple[str, str, set[tuple[str, str, str | None, str]]]] = {
     "openvpn": ("server.conf", "tls-groups X25519 # not P-256\n", {("source_code", "X25519", None, "use"), _X}),
     "all_offered": ("nginx.conf", "ssl_ecdh_curve X25519:P-256:P-384;\n", {("source_code", "X25519", None, "use"), ("source_code", "ECDH", "P-256", "use"), ("source_code", "ECDH", "P-384", "use"), _X,
                                                                          ("tls_groups", "ECDH", "P-256", "use"), ("tls_groups", "ECDH", "P-384", "use")}),
+    "hash_in_quotes": ("nginx.conf", 'server { ssl_ecdh_curve X25519; set $a "#b"; } server { ssl_ecdh_curve P-256; }\n',
+                       {("source_code", "X25519", None, "use"), ("source_code", "ECDH", "P-256", "use"), _X, ("tls_groups", "ECDH", "P-256", "use")}),
+    "hash_in_code": ("a.cs", 'using System.Security.Cryptography;\nclass A { void F() { var ssl_ecdh_curve = ECDsa.Create(ECCurve.NamedCurves.nistP256); Log(" #"); var k = ECDsa.Create(ECCurve.NamedCurves.nistP384); } }\n',
+                     {("source_code", a, c, "use") for a in ("EC", "ECDH", "ECDSA") for c in ("P-256", "P-384")}),
 }
 
 # Finding 13: a table of what is known of the groups is not a list that is offered. By line: the `use` of the group or the TLS version.
@@ -268,6 +288,10 @@ TABLES: dict[str, tuple[str, str, str, dict[int, str]]] = {
     "list_in_the_call": ("c.c", _SETS % 's_list(c, "X25519:P-256")', "tls_groups", {2: "use"}),
     "nids_handed_over": ("c.c", "static const int nids[] = {NID_X25519, NID_X9_62_prime256v1};\n" + _SETS % "s(c, nids, 2)", "source_code", {1: "use"}),
     "mbedtls": ("a.c", "static const uint16_t groups[] = {\n    MBEDTLS_SSL_IANA_TLS_GROUP_X25519,\n    MBEDTLS_SSL_IANA_TLS_GROUP_NONE\n};\nvoid f(mbedtls_ssl_config *conf) {\n    mbedtls_ssl_conf_groups(conf, groups);\n}\n", "tls_groups", {2: "use"}),
+    "versions_handed_over": ("a.cc", "void f(SSL_CTX *c) {\n  SetVersions(c, {TLS1_VERSION, TLS1_2_VERSION});\n}\n", "protocols", {2: "use"}),
+    "ids_in_braces": ("b.cc", _SETS % "_ids(c, {SSL_GROUP_X25519, SSL_GROUP_SECP256R1})", "tls_groups", {2: "use"}),
+    "block_in_a_block": ("v.c", "void f(SSL_CTX *c) {\n  {\n    {\n      c->min_version = TLS1_VERSION;\n    }\n  }\n}\n", "protocols", {4: "use"}),
+    "block_in_a_macro": ("v.c", "void f(SSL_CTX *c) {\n  TRY(x, { c->min_version = TLS1_VERSION; });\n}\n", "protocols", {2: "use"}),
     "version_set": ("v.c", "void f(SSL_CTX *c) {\n  SSL_CTX_set_min_proto_version(c, TLS1_2_VERSION);\n}\n", "protocols", {2: "use"}),
 }
 

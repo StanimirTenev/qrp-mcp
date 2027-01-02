@@ -39,7 +39,7 @@ def test_what_stands_below_changes_no_row_above(tmp_path):
 
 @pytest.mark.parametrize("symmetric", [True, False])
 @pytest.mark.parametrize("body, stops", [
-    ("hashlib.md5(d)", True), ("return d\n    hashlib.md5(d)", False), ("if False:\n        hashlib.md5(d)", False),
+    ("hashlib.md5(d)", True), ("return d\n    hashlib.md5(d)", True), ("if False:\n        hashlib.md5(d)", False),
     ("if DEBUG:\n        hashlib.md5(d)", True), ('hashlib.sha256(b"md5")', False), ('h = hashlib.sha256()\n    h.update(b"md5")', False),
     ("if d:\n        return d\n    hashlib.md5(d)", True)])
 def test_the_gate_follows_the_code_that_runs(body, stops, symmetric, tmp_path):

@@ -10,7 +10,7 @@ import pytest
 from _cases_w28 import scan, write
 from _cases_w31 import BOUND, FIXTURE, HANDED, JUMPS, LANGUAGE, LITERAL, LONG, NAMED, ODD, REPORT, SETTINGS, STAYS, TAIL, answers, documents, line, literal_cases, read
 
-from qrp_mcp import failon, literals, mandates, nist_status, notuse, symuse, unrun
+from qrp_mcp import failon, literals, mandates, nist_status, notuse, symuse
 from qrp_mcp.scan import scan_directory
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -151,7 +151,7 @@ def test_a_literal_over_lines_and_one_cut_off():
 
 
 @pytest.mark.parametrize("ext, text", [(".js", "x = `" + "${`" * 30000), (".js", "=/[" * 60000), (".js", "`a${" * 30000 + "}`" * 30000), (".js", "a / b /* c */ " * 20000), (".kt", '"${' * 40000), (".rs", 'r#"' * 40000), (".rs", "/*" * 60000),
-                                       (".php", "<?php " + "<<<A\n" * 30000), (".cs", '"""' * 40001), (".cpp", 'R"a(' * 40000), (".java", '\\"""' * 40000), (".swift", '#"' * 40000), (".js", "(" * 100000 + "/a/")])
+                                       (".php", "<?php " + "<<<A\n" * 30000), (".php", '<?php "' + "{$\n" * 30000), (".cs", '"""' * 40001), (".cpp", 'R"a(' * 40000), (".java", '\\"""' * 40000), (".swift", '#"' * 40000), (".js", "(" * 100000 + "/a/")])
 def test_hostile_literals_are_read_quickly(ext, text):
     import time
     began = time.perf_counter()
@@ -186,11 +186,3 @@ def test_many_calls_on_one_name_are_read_once(monkeypatch, tmp_path):
     text = "import hmac\n\ndef f(k):\n    h = hmac.new(k, b'', 'sha256')\n" + '    h.update("md5")\n' * 400
     rows = [r for r in scan(write(tmp_path, {"a.py": text}))["evidence"]["source_code"] if r["algorithm"] == "MD5"]
     assert len(calls) < 40 and {r["use"] for r in rows} == {"mention"}
-
-
-def test_many_jumps_in_one_block_are_read_once(monkeypatch):
-    """Finding 9: 3,000 lines `; return a` in one block took 17 seconds."""
-    calls = _counted(monkeypatch, unrun._Blocks, "statement")
-    text = "int F(int a) {\n c();\n" + "return a;\n" * 3000 + "}\n"
-    dead = unrun._never_braces(unrun._File(text, ".cs"), ".cs")
-    assert len(dead) == 1 and len(calls) < 9100

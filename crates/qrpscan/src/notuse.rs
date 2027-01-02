@@ -3856,7 +3856,8 @@ fn chosen_in_a_list(lines: &[String], at: usize) -> bool {
 }
 
 /// `_in_a_record`: whether the group or the TLS version stands in a row of a C table, `{NID_X25519, SSL_GROUP_X25519, "X25519"},`:
-/// what is known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row.
+/// what is known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row, nor
+/// are those of an argument, `f(c, {...})`, or of a block, which holds a `;`.
 fn in_a_record(p: &Places, row: &Map<String, Value>) -> bool {
     static VERSION: OnceLock<regex::Regex> = OnceLock::new();
     let (start, end) = p.f.span(row["line"].as_u64().unwrap() as usize - 1);
@@ -3866,7 +3867,8 @@ fn in_a_record(p: &Places, row: &Map<String, Value>) -> bool {
         None => VERSION.get_or_init(|| regex::Regex::new(r"\bD?TLS1[A-Z0-9_]*_VERSION\b").unwrap()).find(line).map(|m| m.start()),
     };
     let opener = at.map_or(-1, |at| p.opener((start + at) as i64));
-    opener >= 0 && p.char(opener) == b'{' && matches!(p.char(p.before(opener)), b'{' | b',') && p.opener(opener) >= 0
+    opener >= 0 && p.char(opener) == b'{' && matches!(p.char(p.before(opener)), b'{' | b',') && p.char(p.opener(opener)) == b'{'
+        && !p.f.bare.as_bytes()[opener as usize..p.f.closer(opener as usize)].contains(&b';')
 }
 
 /// Set `use` and `use_reason` on every located row, and give the counts.

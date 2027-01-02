@@ -451,6 +451,7 @@ fn group_row(group: &str, family: &str, setting: &str, description: String) -> M
 
 /// nginx ends a directive with `;`: what a `#` begins after it is a comment (nginx.org, Beginner's Guide).
 /// PostgreSQL ends it at the `#` (row 1173): `ssl_groups`, before 18 `ssl_ecdh_curve`. NTPsec ends it with the word (row 1172).
+/// A `#` inside quotes begins none.
 pub(crate) fn before_its_comment<'a>(line: &'a str, at: usize, setting: &str) -> &'a str {
     if setting == "tlsecdhcurves" {
         let value = kp().nts_value.find_from_pos(line, at).ok().flatten().filter(|m| m.start() == at);
@@ -458,9 +459,16 @@ pub(crate) fn before_its_comment<'a>(line: &'a str, at: usize, setting: &str) ->
     }
     let directive = setting.trim_matches([' ', '\t', '-']).to_lowercase();
     if ["ssl_ecdh_curve", "ssl_groups", "ssl-default-bind-curves", "ssl-default-server-curves", "tls-groups", "ecdh-curve"].contains(&directive.as_str()) {
-        let b = line.as_bytes();
-        if let Some(i) = (at..b.len().saturating_sub(1)).find(|&i| matches!(b[i], b' ' | b'\t' | b'\'' | b'"') && b[i + 1] == b'#' && b.get(i + 2) != Some(&b'{')) {
-            return &line[..i + 1];
+        let (b, mut i) = (line.as_bytes(), at);
+        while i < b.len() {
+            let blank = matches!(b[i], b' ' | b'\t' | b'\'' | b'"');
+            if matches!(b[i], b'\'' | b'"') {
+                i += memchr::memchr(b[i], &b[i + 1..]).map_or(0, |n| n + 1);
+            }
+            i += 1;
+            if blank && b.get(i) == Some(&b'#') && b.get(i + 1) != Some(&b'{') {
+                return &line[..i];
+            }
         }
     }
     let end = line[at..].find(';').map(|i| i + at).filter(|e| line[e + 1..].trim_start_matches([' ', '\t']).starts_with('#'));

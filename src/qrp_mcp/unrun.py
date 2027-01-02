@@ -1,10 +1,9 @@
 """Two places where a row said `use` and the file itself shows that the library is not reached there (W29, row 1165). `scan` asks
 after `lowered`, and once more for the hash and cipher section. It only lowers; every row stays where it was.
 
-* `cannot_run`: the body of `if False:` and `while False:` (and of 0), and what stands behind `return`, `raise`, `throw`, `break` or
-  `continue` in the same block. Behind a jump only Python, C#, Rust and PHP are read, and only as far as the statements are understood
-  (`_Blocks`). In the others only `if (false) {` and `while (false) {` are: in JavaScript a line may or may not end a statement, in C
-  a macro may hide a label or a brace, and a Java compiler refuses such code. Ruby and the shells are not read.
+* `cannot_run`: the body of `if False:` and `while False:` (and of 0), with braces `if (false) {` and `while (false) {`. What stands
+  behind `return`, `raise` or `break` is not read: a cell of a notebook is run by itself, and in the braces of a macro such a word is
+  the macro's. Ruby and the shells are not read.
   Nothing is said of a file whose brackets do not pair, or that is a template or a page (`_uncertain`).
 * `bound_again` (Python): a call of a name that is not the library's any more: one that is given another function before the call
   (`md5 = my_function`). A value that names the family, comes from an import, a parameter or an attribute (`self.impl`) or is made by
@@ -26,13 +25,10 @@ from .notuse import _LABEL_CODE, _hits
 from .symuse import _call_end
 from .unseen import _count
 
-_SEMICOLONS = frozenset({".cs", ".php", ".rs"})                         # where what stands behind a jump is read
 # A template of another program, a merge not finished, a script of a page in a literal: lines of more than one program.
 _TWO_PROGRAMS = re.compile(r"(?m)\{%|<%|\{\{#|<script|^<{7} ")
 _NEVER_PY = re.compile(r"(?:if|elif|while)(?:[ \t]*\([ \t]*(?:False|0)[ \t]*\)|[ \t]+(?:False|0))[ \t]*:")
-_JUMP_PY = re.compile(r"(?:return|raise|break|continue)(?![A-Za-z0-9_])")
 _NEVER = re.compile(r"(?<![A-Za-z0-9_.$#])(if|while)(?:[ \t]*\([ \t]*(?:false|0)[ \t]*\)|[ \t]+false)[ \t\r\n]*\{")
-_JUMP = re.compile(r"(?<![A-Za-z0-9_.$])(?:return|throw|break|continue)(?![A-Za-z0-9_$])")
 # What can be reached from elsewhere, or is lifted out of its block: a `case`, a label, a line of the preprocessor, a function or
 # a type; Rust's items; the words PHP closes a block with that has no braces. By the languages' references:
 # C 6.8.1, C++ [stmt.label], C# 13.5 and 13.6.4 (local functions), ECMAScript 14.13 and 8.2 (hoisting), Rust Reference "Items"
@@ -47,15 +43,11 @@ _REACHED_IN = {
 }
 _PAGE = re.compile(r"\?>[ \t\r\n]*[^ \t\r\n]")
 _C = frozenset({".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".inc"})
-_MAY_HIDE = re.compile(r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|\r?$)")     # a macro of C alone: `CASE_ALL;`
+# A macro of C alone may hide a label or a brace: `CASE_ALL;`. One in front of a `}` counts for the body that ends there.
+_MAY_HIDE = re.compile(r"(?m)(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]+[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:;]|(\})|\r?$)")
 _DIRECTIVE = re.compile(r"(?m)^[ \t]*#(?:\\\r?\n|[^\n])*")
 _INK = re.compile(r"[^\n]")
 _BRACKET = re.compile(r"[()\[\]{}]")
-_WORD = re.compile(r"[A-Za-z0-9_$]+")
-_HEADS = frozenset("if while for foreach switch catch using lock fixed synchronized match with elseif".split())
-_BARE_HEADS = frozenset("else do try finally unsafe checked unchecked loop".split())
-_CARRIES_ON = frozenset("instanceof in as is and or xor".split())
-_VALUE = frozenset(("=", ",", "(", ":", "?", "|", "&", "return", "throw"))     # a `{` behind it begins a value
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
 _DEF = re.compile(r"(?:async[ \t]+)?def[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(")
@@ -112,9 +104,9 @@ def _never_python(f: _File, all_: list[_Statement]) -> list[tuple[int, int]]:
         never = _NEVER_PY.match(f.bare, s.start, s.end)
         if never and f.bare[never.end():s.end].strip(" \t\r\n"):
             out.append((never.end(), s.end))                            # if False: md5(x)
-        elif never or _JUMP_PY.match(f.bare, s.start, s.end):
+        elif never:
             last = n + 1
-            while last < len(all_) and (all_[last].column > s.column or not never and all_[last].column == s.column):
+            while last < len(all_) and all_[last].column > s.column:
                 last += 1
             if last > n + 1:
                 out.append((all_[n + 1].start, all_[last - 1].end))
@@ -124,16 +116,13 @@ def _never_python(f: _File, all_: list[_Statement]) -> list[tuple[int, int]]:
 
 
 class _Blocks:
-    """The brackets of a file in a language with braces, and the places in it that may be reached from elsewhere."""
+    """The brackets of a file, and the places in it that may be reached from elsewhere."""
 
     def __init__(self, bare: str, ext: str):
-        self.bare, self.rust = bare, ext == ".rs"
-        self.places = [m.start() for m in _BRACKET.finditer(bare)]
-        self.around: list[int] = []                                     # behind each of them, the bracket open there, or -1
         self.closers: dict[int, int] = {}
         self.paired = True                                              # a literal read wrongly leaves a bracket without its other
         stack: list[int] = []
-        for i in self.places:
+        for i in (m.start() for m in _BRACKET.finditer(bare)):
             if bare[i] in "([{":
                 stack.append(i)
             elif stack and bare[stack[-1]] + bare[i] in ("()", "[]", "{}"):
@@ -141,79 +130,17 @@ class _Blocks:
             else:
                 self.paired = False
                 return
-            self.around.append(stack[-1] if stack else -1)
         self.paired = not stack
+        hides = list(_MAY_HIDE.finditer(bare)) if ext in _C else []
         self.reached = sorted([m.start(1) for m in _LABEL.finditer(bare)]
-                              + [m.start() for p in (_REACHED, _REACHED_IN.get(ext)) if p for m in p.finditer(bare)])
+                              + [m.start() for p in (_REACHED, _REACHED_IN.get(ext)) if p for m in p.finditer(bare)]
+                              + [m.start() for m in hides if not m[1]])
+        self.hidden = {m.start(1) for m in hides if m[1]}               # the `}` a macro stands in front of
 
-    def block(self, at: int) -> int:
-        """Where the block around this place closes, or -1."""
-        n = bisect.bisect_left(self.places, at) - 1
-        opener = self.around[n] if n >= 0 else -1
-        return self.closers.get(opener, -1) if opener >= 0 and self.bare[opener] == "{" else -1
-
-    def until(self, start: int, end: int) -> int:
-        """The first place from `start` on that may be reached from elsewhere, or `end`."""
+    def reaches(self, start: int, end: int) -> bool:
+        """Whether a place of this body, which closes at `end`, may be reached from elsewhere."""
         n = bisect.bisect_left(self.reached, start)
-        return min(end, self.reached[n]) if n < len(self.reached) else end
-
-    def next(self, at: int) -> int:
-        while at < len(self.bare) and self.bare[at] in " \t\r\n":
-            at += 1
-        return at
-
-    def statement(self, start: int, end: int) -> int:
-        """Behind the statement that begins at `start`, or -1 where it is none of those this reads: what ends in `;`, and a
-        block, alone or of `if`, `for`, `try` and the like. A name with parameters and a body is a function that may be called
-        from above: -1."""
-        bare, i, asked = self.bare, start, 0
-        before = callee = first = second = ""                           # `before`: the word or the sign in front; `callee`: of its `)`
-        while i < end:
-            c = bare[i]
-            if c in " \t\r\n":
-                i += 1
-                continue
-            m = _WORD.match(bare, i)
-            if m:
-                word = m[0]
-                if before == ")" and callee and callee not in _HEADS and word not in _CARRIES_ON:
-                    return -1
-                if not before:
-                    first = word
-                elif before == first and not second:
-                    second = word
-                i, before = m.end(), word
-            elif c in "([{":
-                close = self.closers.get(i, end)
-                if close >= end:
-                    return -1
-                if c == "{":
-                    if not before or before == first and first in _BARE_HEADS or first in _HEADS or first == "else" and second == "if":
-                        return close + 1
-                    if before not in _VALUE:
-                        return -1
-                callee = before if c == "(" and _WORD.match(before) else ""
-                i, before = close + 1, bare[close]
-            elif c == ";":
-                return i + 1
-            elif c in ")]}":
-                return -1
-            elif c == '"':
-                shut = bare.find('"', i + 1, end)
-                i, before = (shut if shut >= 0 else i) + 1, c
-            elif bare.startswith("=>", i):
-                return -1
-            elif bare.startswith("::", i):
-                i, before = i + 2, "::"
-            else:
-                if c == "?":
-                    asked += 1
-                elif c == ":":
-                    if not asked and first != "let":                    # `let x: T = f();`
-                        return -1
-                    asked = max(0, asked - 1)
-                i, before = i + 1, c
-        return end if self.rust else -1                                 # its last statement needs no `;`
+        return n < len(self.reached) and self.reached[n] < end or end in self.hidden
 
 
 def _uncertain(text: str, ext: str) -> bool:
@@ -223,8 +150,7 @@ def _uncertain(text: str, ext: str) -> bool:
 
 
 def _never_braces(f: _File, ext: str) -> list[tuple[int, int]]:
-    """Where a file cannot run. Behind a jump only what is understood is said to be dead: from the first statement `_Blocks`
-    does not read, or that may be reached from elsewhere, everything is code again."""
+    """Where a file cannot run: the bodies of `if (false) {` in which nothing may be reached from elsewhere."""
     bare = literals.bare(f.text, ext)
     if ext == ".php" and _PAGE.search(bare):
         return []                                                       # a page of HTML between the code: its quotes and braces are text
@@ -238,29 +164,8 @@ def _never_braces(f: _File, ext: str) -> list[tuple[int, int]]:
         while i >= 0 and bare[i] in " \t\r\n":
             i -= 1
         close = b.closers.get(brace)
-        if close is not None and not (m[1] == "while" and i >= 0 and bare[i] == "}") and b.until(brace + 1, close) == close \
-                and not (ext in _C and _MAY_HIDE.search(bare, brace + 1, close)):
+        if close is not None and not (m[1] == "while" and i >= 0 and bare[i] == "}") and not b.reaches(brace + 1, close):
             out.append((brace + 1, close))
-    dead_to = -1
-    for m in _JUMP.finditer(bare) if ext in _SEMICOLONS else ():
-        i = m.start() - 1
-        while i >= 0 and bare[i] in " \t\r\n":
-            i -= 1
-        if m.start() < dead_to or i < 0 or bare[i] not in ";{}" or bare[b.next(m.end()):b.next(m.end()) + 1] in ("=", ":", ".", ","):
-            continue
-        close = b.block(m.start())
-        end = b.statement(m.start(), close)
-        if end < 0:
-            continue
-        stop, i = b.until(end, close), b.next(end)
-        while i < stop:
-            behind = b.statement(i, stop)
-            if behind < 0:
-                break
-            i = b.next(behind)
-        dead_to = min(i, stop)
-        if b.next(end) < dead_to:
-            out.append((end, dead_to))
     return _together(out)
 
 

@@ -2967,11 +2967,13 @@ def label(evidence: dict[str, list[dict[str, Any]]], files_read: list[str],
 
 def _in_a_record(p: _Places, row: dict[str, Any]) -> bool:
     """Whether the group or the TLS version stands in a row of a C table, `{NID_X25519, SSL_GROUP_X25519, "X25519"},`: what is
-    known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row."""
+    known of a group, not a list that is offered. The braces of a member's value, `.groups = {...}`, are no such row, nor are those
+    of an argument, `f(c, {...})`, or of a block, which holds a `;`."""
     start, end = p.f.span(row["line"] - 1)
     at = p.bare.find(row["group"], start, end) if row.get("group") else next((m.start() for m in _TLS_CONSTANT.finditer(p.bare, start, end)), -1)
     opener = p.f.opener(at) if at >= 0 else -1
-    return opener >= 0 and p.bare[opener] == "{" and p.char(p.before(opener)) in ("{", ",") and p.f.opener(opener) >= 0
+    return opener >= 0 and p.bare[opener] == "{" and p.char(p.before(opener)) in ("{", ",") and p.char(p.f.opener(opener)) == "{" \
+        and p.bare.find(";", opener, p.close(opener)) < 0
 
 
 def functions_of(files_read: list[str], lines_of: Callable[[str], list[str] | None]) -> Tree:
