@@ -71,9 +71,13 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   Not claimed either: code put into a string. A call in `` `${md5(x)}` `` of JavaScript, `"${...}"` of Kotlin and Scala, `"{$f(md5($x))}"`
   of PHP, `"$(openssl dgst -md5 f)"` of a shell, or a Python f-string or C# string with another string or format nested in it is listed as a mention, so `--fail-on weak`
   passes on it, and in Ruby's `"#{...}"` it may not be listed. 0.63.0 does the same.
-  **Changed for PHP:** `MD5('x')` in the SQL of a string over several lines, or of a heredoc, was a use in `source_code` in 0.63.0 and is a mention
-  now, as it already was in a string on one line and in Python and JavaScript. `--fail-on weak` no longer stops on it. `symmetric` still
-  lists it as a use (`SQL md5`).
+  A call with an argument in a string that goes over several lines (`MD5('x')` on the second line of an `INSERT`) stays a use in PHP, `@"..."`
+  of C# and `R"(...)"` of C++, as in 0.63.0, and is one in every `"..."` of Rust; so is a sentence there that writes `MD5('x')`. In all four
+  `HASHBYTES('MD5', x)`, `STANDARD_HASH(x, 'MD5')`, `digest(x, 'sha1')` and their like are uses, a name in quotes that another function takes is
+  `not_established`, and `md5()` with nothing in it is a mention.
+  Not claimed: SQL in a string on one line, in `r#"..."#` of Rust, `"""` of C#, or the strings of Python, JavaScript, Go, Java, Kotlin, Scala
+  and Swift is a mention in `source_code`, as in 0.63.0, so `--fail-on weak` passes on it; where the string holds a whole statement, `symmetric`
+  lists the call as a use (`SQL md5`). Changed: a call in a `$@"..."` of C# that stands behind a string nested in it (`{F("k")}`) was a use and may be a mention.
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
   without the name of the setting.
   Not claimed: a pointer assignment with a space after the star (`* out = ...`) or a quoted string before the `=`
@@ -136,7 +140,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
 - Both engines read `İ` and `ı` beside a name alike, and `ssh-keygen -t` with such a letter in the word.
 - In Python, `_PADDING = padding.PKCS1v15()` at the top of a file and `self._key.sign(m, _PADDING, h)` in a method that is itself called `sign`
   (the same with `verify`, `encrypt` and `decrypt`) is a use of RSA at the call. Read only where the name is given once, outside of any function, and
-  `padding` comes from `cryptography`. Not read: a name of fewer than six letters, such as `_PAD`; it stays `not_established`.
+  `padding` comes from `cryptography`. Not read: some names, such as `_PAD` or `_PKCS1V15`, one given with a type (`_PADDING: Final =`), and
+  a key that a call returns (`cert.public_key().verify(...)`); the padding stays `not_established`, as in 0.63.0.
 - In Swift `#"""#` is a string that holds one quote. What stood behind it, up to the next such string, was read as its text: a use there
   was missing, in 0.63.0 too.
 - The Rust engine ran out of stack on a literal of about a megabyte on one line, and its document then said that a pass had not

@@ -2137,6 +2137,100 @@ fn commanded(text: &str, command: &str) -> bool {
     text.find(command).is_some_and(|i| !text[i + command.len()..].starts_with('$'))
 }
 
+const BY_NAME: [&str; 19] = [
+    "hashbytes", "standard_hash", "digest", "hmac", "hash", "crypt_hash", "get_digest", "create_digest", "hash_hmac", "encrypt", "decrypt", "encrypt_iv", "decrypt_iv",
+    "gen_salt", "encryptbykey", "asymmetric_sign", "asymmetric_verify", "create_asymmetric_priv_key", "create_asymmetric_pub_key",
+];
+
+/// `"INSERT INTO users VALUES\n  (1, MD5('x'))"`: what a string over several lines calls, a database computes. Whether the text is SQL is not
+/// asked: a statement is made of parts. Only for the strings of which 0.63.0 said so: PHP, `@"` of C#, `"` of Rust and `R"(` of C++.
+fn in_lines(p: &Places, a: usize, b: usize, at: usize) -> Option<Said> {
+    let (text, ext) = (p.f.text.as_bytes(), p.ext());
+    let before = &text[a.saturating_sub(2)..a];
+    let read = ext == ".php"
+        || ext == ".rs" && text[a] == b'"'
+        || cpp(ext) && before.ends_with(b"R")
+        || ext == ".cs" && (!text[a..].starts_with(b"\"\"\"") || before.contains(&b'@'));
+    if !read || !text[a..b].contains(&b'\n') {
+        return None;
+    }
+    let gap = |c: &u8| matches!(c, b' ' | b'\t' | b'\r' | b'\n');
+    let word = |c: &u8| c.is_ascii_alphanumeric() || *c == b'_';
+    let named = |c: &u8| word(c) || *c == b'$';
+    // the end of what is not white space, and the word that ends there
+    let ends = |to: usize| a + text[a..to].iter().rposition(|c| !gap(c)).map_or(0, |n| n + 1);
+    let begins = |to: usize| a + text[a..to].iter().rposition(|c| !named(c)).map_or(0, |n| n + 1);
+    let is = |from: usize, to: usize, names: &[&str]| names.iter().any(|n| text[from..to].eq_ignore_ascii_case(n.as_bytes()));
+    let line = text[a..at].rsplit(|c| *c == b'\n').next().unwrap_or(b"");
+    let line = &line[line.iter().take_while(|c| gap(c)).count()..];
+    if let Some(noted) = memchr::memmem::rfind(line, b"/*")
+        && memchr::memmem::find(&line[noted..], b"*/").is_none()
+        && line.get(noted + 2) != Some(&b'!')
+        && (noted == 0 || line.get(noted + 2) == Some(&b' '))
+        && memchr::memmem::find(&text[at..b], b"*/").is_some()
+    {
+        return None; // /* MD5(a) */, but not /*! MD5(a) */, which MySQL runs
+    }
+    let to = match text[b - 1] {
+        _ if cpp(ext) => text[at..b].iter().rposition(|c| *c == b')').map_or(at, |n| at + n),
+        b'\'' | b'"' => b - 1,
+        _ => b,
+    };
+    let unsure = Some(("not_established", "argument"));
+    let name = at + text[at..to].iter().take_while(|c| word(c)).count();
+    let open = name + text[name..to].iter().take_while(|c| gap(c)).count();
+    if text[open..to].first() == Some(&b'(') && text[open + 1..to].iter().find(|c| !gap(c)) != Some(&b')') {
+        // "RSA (2048 bits)" is a sentence, MD5 (x) is a call: where a space stands between them, PHP alone was said to call.
+        return if open > name && ext != ".php" { unsure } else { Some(("use", "operation")) };
+    }
+    let start = begins(at);
+    if is(a.max(start.saturating_sub(12)), start, &["dbms_crypto."]) {
+        return Some(("use", "operation")); // DBMS_CRYPTO.HMAC_MD5
+    }
+    let mut opens = at;
+    while opens > (a + 1).max(at.saturating_sub(60)) && (named(&text[opens - 1]) || b"=-,:/".contains(&text[opens - 1])) {
+        opens -= 1;
+    }
+    opens -= 1; // HASHBYTES('MD5', x), pgp_sym_encrypt(x, k, 'cipher-algo=3des')
+    let mark = (opens > a && matches!(text[opens], b'\'' | b'"')).then(|| text[opens]);
+    let from = if mark.is_some() { opens } else { start };
+    let (end, given) = match ends(from) {
+        e if e > a && text[e - 1] == b'=' => (ends(e - 1), true),
+        e => (e, false),
+    };
+    let key = a + text[a..end].iter().rposition(|c| !word(c)).map_or(0, |n| n + 1);
+    if given && is(key, end, &["algorithm", "algo", "password_encryption", "encryption"])
+        || !given && mark.is_some() && is(key, end, &["using"])
+        || is(a.max(start.saturating_sub(5)), start, &["algo="])
+    {
+        return Some(("not_established", "option")); // WITH ALGORITHM = RSA_2048, ENCRYPT USING '3DES168'
+    }
+    let mark = mark?;
+    let (mut depth, mut quoted, mut inside) = (0, false, false);
+    for i in (a.max(opens.saturating_sub(2000)) + 1..opens).rev() {
+        match text[i] {
+            c if c == mark => quoted = !quoted,
+            _ if quoted => {}
+            b';' => break,
+            b')' => depth += 1,
+            b'(' if depth > 0 => depth -= 1,
+            b'(' => {
+                let end = ends(i);
+                let start = begins(end);
+                if is(start, end, &BY_NAME) {
+                    return if end < i && ext != ".php" { unsure } else { Some(("use", "operation")) };
+                }
+                if is(start, end, &["values", "in", "enum", "set"]) {
+                    return None;
+                }
+                inside |= end > start;
+            }
+            _ => {}
+        }
+    }
+    if inside { unsure } else { None }
+}
+
 pub(crate) fn of_string(p: &Places, a: usize, b: usize, names: &mut Names, hit: usize) -> Said {
     let text = &p.f.text;
     let value = if b - a >= 2 { &text[a + 1..b - 1] } else { "" };
@@ -3460,6 +3554,10 @@ fn by_place(p: Option<&Places>, path: &str, ext: &str, lines: &[String], row: &M
         let mut names = vec![];
         let i = at as usize;
         if let Some((a, b)) = p.f.string_at(i) {
+            if let Some(called) = in_lines(p, a, b, i) {
+                said.push((called, names));
+                continue;
+            }
             if done.insert((a as i64, b as i64)) {
                 let s = of_string(p, a, b, &mut names, at as usize);
                 said.push((s, names));

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from _cases_w33 import BLANK, CONSTANTS, FIXTURE, NAMED, PADDINGS, documents, raw
+from _cases_w33 import BLANK, CONSTANTS, CONTINUED, FIXTURE, NAMED, PADDINGS, SQL, UNSETTLED, documents, raw
 
 
 @pytest.fixture(scope="module")
@@ -35,6 +35,24 @@ def test_a_padding_with_a_name(name, docs):
     """RSA is used at these lines; at no other line is it said to be."""
     rows = [r for r in docs[f"padding/{name}"]["said"] if r[0] == "source_code" and r[2] == "RSA"]
     assert {r[1] for r in rows if r[4] == "use"} == PADDINGS[name][1], rows
+
+
+@pytest.mark.parametrize("name", SQL)
+def test_what_a_database_computes(name, docs):
+    """At these lines the hash is used; at no other line is it said to be."""
+    rows = [r for r in docs[f"sql/{name}"]["said"] if r[0] == "source_code"]
+    assert {r[1] for r in rows if r[4] == "use"} == SQL[name][2], rows
+
+
+@pytest.mark.parametrize("name", UNSETTLED)
+def test_a_name_in_quotes_that_is_not_settled(name, docs):
+    rows = [r for r in docs[f"unsettled/{name}"]["said"] if r[0] == "source_code" and r[1] == UNSETTLED[name][2]]
+    assert rows and {r[4] for r in rows} == {"not_established"}, rows
+
+
+@pytest.mark.parametrize("name", CONTINUED)
+def test_a_string_that_goes_on_behind_a_backslash(name, docs):
+    assert [r[1] for r in docs[f"continued/{name}"]["said"] if r[0] == "symmetric" and r[2] == "MD5" and r[4] == "use"] == [2]
 
 
 def test_the_stored_answers_are_these(docs):

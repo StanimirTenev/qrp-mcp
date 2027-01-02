@@ -48,6 +48,7 @@ _MARKERS = re.compile(r"[\"'`/*\\#;]")
 _MARK = re.compile(r"/[/*]")
 _IN_EXPRESSION = re.compile(r"[\"'`/*\\#()\[\]{};]")
 _QUOTE = re.compile(r"[\"'`\\]")
+_QUOTE_JS = re.compile(r"[\"'`]|\\(?!\r?\n)")          # a string of JavaScript goes on behind a `\` at the end of its line
 _QUOTES = re.compile(r"[\"'`]")
 _INK = re.compile(r"[^\n]")
 
@@ -535,7 +536,7 @@ def _blanked(text: str, ext: str, whole: bool) -> str:
             if quote in "`}" or quote != "<" and part[-1] != ">" and not _QUOTE.search(part, 1, len(part) - 1):
                 continue                                                # a reader of strings reads it
             triple = part.startswith(quote * 3) and part.endswith(quote * 3) and len(part) > 5
-            part = _QUOTE.sub(" ", part[1:-1])
+            part = (_QUOTE_JS if ext in _JS else _QUOTE).sub(" ", part[1:-1])
             if quote != "<" and triple and not _verbatim(text, start, _LANG[ext]):
                 part = ' @"' + part[2:-2] + '  "' if ext == ".cs" else quote * 3 + part[2:-2] + quote * 3
             else:

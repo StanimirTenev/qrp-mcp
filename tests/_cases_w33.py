@@ -4,6 +4,7 @@ LETTERS: names of algorithms with letters of two, three and four bytes beside th
 RAW: in each text every SHA-256 on a line with RUNS is a use in the `symmetric` section, whatever string stands before or behind it.
 CONSTANTS: a constant that another file uses; what is said does not depend on the letters of its name.
 PADDINGS: a padding of pyca/cryptography that is given once at the level of the file, and the line where it is an argument.
+SQL: statements in strings over several lines, and the lines where the database computes a hash.
 """
 
 from __future__ import annotations
@@ -165,12 +166,64 @@ PADDINGS: dict[str, tuple[str, set[int]]] = {
 }
 
 
+# -- SQL in a string over several lines -----------------------------------------------------------------------------------------
+# What the database computes is a use, as 0.63.0 said for these strings, also where only a part of the statement stands in the string.
+_ROWS = "INSERT INTO users VALUES\n  (1, 'Иван ж', MD5('x')),\n  (2, '密', SHA1('y'));"
+_STRINGS = {"php": ("a.php", '<?php\n$q = "%s";\n'), "cs": ("a.cs", 'class A {\n string Q() { return @"%s"; } }\n'),
+            "rs": ("a.rs", 'fn f() {\n  c.execute("%s"); }\n'), "cpp": ("a.cpp", 'void f() {\n  run(R"(%s)"); }\n')}
+SQL: dict[str, tuple[str, str, set[int]]] = {
+    "php": ("a.php", f'<?php\n$q = "{_ROWS}";\n', {3, 4}),
+    "php_single": ("a.php", "<?php\n$q = 'UPDATE users SET a = 1,\n  p = MD5(\"x\")';\n", {3}),
+    "php_heredoc": ("a.php", f"<?php\n$q = <<<SQL\n{_ROWS}\nSQL;\n", {4, 5}),
+    "php_nowdoc": ("a.php", f"<?php\n$q = <<<'SQL'\n{_ROWS}\nSQL;\n", {4, 5}),
+    "php_put_in": ("a.php", "<?php\n$q = \"INSERT INTO u VALUES\n  (1,'{$a}',MD5('x'),'{$b}x.jpg'),\n  (2,'{$a['k']}',MD5('y'),'z');\";\n", {3, 4}),
+    "php_part": ("a.php", "<?php\n$q .= \"\n  AND p = MD5('x')\";\n", {3}),
+    "php_select": ("a.php", "<?php\n$q = \"SELECT\n  MD5('x')\";\n", {3}),
+    "php_hmac": ("a.php", "<?php\n$q = \"SELECT\n  hmac('x', 'k', 'sha1')\";\n", {3}),
+    "cs": ("a.cs", f'class A {{ void F() {{ var q = @"{_ROWS}"; c.Run(q); }} }}\n', {2, 3}),
+    "cs_put_in": ("a.cs", f'class A {{ void F() {{ var q = $@"{_ROWS}"; c.Run(q); }} }}\n', {2, 3}),
+    "rs": ("a.rs", f'fn f() {{ c.execute("{_ROWS}"); }}\n', {2, 3}),
+    "cpp": ("a.cpp", f'void f() {{ run(R"({_ROWS})"); }}\n', {2, 3}),
+    "cpp_named": ("a.cpp", f'void f() {{ run(R"sql({_ROWS})sql"); }}\n', {2, 3}),
+    **{f"part_{k}": (path, text % "\n  AND MD5(CONCAT(id, email)) = 'x'", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"begins_{k}": (path, text % '\n  MD5(a.email) AS h,\n  b.c', {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"function_{k}": (path, text % 'CREATE OR REPLACE FUNCTION h(t text) RETURNS text AS $f$\nBEGIN\n  RETURN md5(t);\nEND $f$', {4}) for k, (path, text) in _STRINGS.items()},
+    **{f"sql_server_{k}": (path, text % "SELECT * FROM u\n  WHERE h = CONVERT(varchar(32), HASHBYTES('MD5', @e), 2)", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"oracle_{k}": (path, text % "SELECT\n  STANDARD_HASH(CONCAT(a, LOWER(b)), 'SHA1') FROM u", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"of_a_part_{k}": (path, text % "\n  AND p = encode(digest(x, 'sha1'), 'hex')", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"semicolon_{k}": (path, text % "SELECT\n  digest(a || ';' || b || ')', 'sha1') FROM t", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"long_{k}": (path, text % ("SELECT\n  digest(" + "coalesce(a_column, '') ||\n" * 20 + "'z', 'sha1') FROM t"), {23}) for k, (path, text) in _STRINGS.items()},
+    **{f"hash_{k}": (path, text % "SELECT\n  HASH('MD5', x, 1), ASYMMETRIC_SIGN('RSA', d, @k, 'SHA1') FROM t", {3}) for k, (path, text) in _STRINGS.items()},
+    **{f"dbms_crypto_{k}": (path, text % 'BEGIN\n  m := DBMS_CRYPTO.MAC(x, DBMS_CRYPTO.HMAC_MD5, k);\nEND;', {3}) for k, (path, text) in _STRINGS.items()},
+    "cpp_cut": ("a.cpp", 'void f() {\n  run(R"(\n AND token = MD5()" + t + R"())"); }\n', {3}),
+    "php_cut": ("a.php", '<?php\n$q = "\n  AND p = MD5(" . $x . ")";\n', {3}),
+    # Controls
+    **{f"page_{k}": (path, text % '<h1>Security</h1>\n<p>Please select a stronger function than md5() or sha1() where you can.</p>', set()) for k, (path, text) in _STRINGS.items()},
+    **{f"in_a_list_{k}": (path, text % "INSERT INTO algorithms VALUES\n  ('MD5'), ('SHA1')", set()) for k, (path, text) in _STRINGS.items()},
+    **{f"behind_a_comment_{k}": (path, text % 'SELECT a /* MD5(a) */,\n  b /* MD5(b) */ FROM t', set()) for k, (path, text) in _STRINGS.items()},
+    **{f"in_a_comment_{k}": (path, text % 'SELECT a\n  /* MD5(a) */ FROM t', set()) for k, (path, text) in _STRINGS.items()},
+}
+# A name in quotes that is not settled: never a mention.
+UNSETTLED: dict[str, tuple[str, str, int]] = {
+    **{f"key_{k}": (path, text % 'CREATE ASYMMETRIC KEY k\n  WITH ALGORITHM = RSA_2048', 3) for k, (path, text) in _STRINGS.items()},
+    **{f"setting_{k}": (path, text % "SET a = 1;\n  SET password_encryption = 'md5'", 3) for k, (path, text) in _STRINGS.items()},
+    **{f"using_{k}": (path, text % "ALTER TABLE t MODIFY (c\n  ENCRYPT USING '3DES168')", 3) for k, (path, text) in _STRINGS.items()},
+    **{f"pgp_{k}": (path, text % "SELECT\n  pgp_sym_encrypt(x, 'k', 'cipher-algo=3des') FROM t", 3) for k, (path, text) in _STRINGS.items()},
+    **{f"unknown_{k}": (path, text % "SELECT\n  my_sum(x, 'md5') FROM t", 3) for k, (path, text) in _STRINGS.items()},
+}
+# A string of JavaScript that goes on behind a backslash.
+CONTINUED = {f"{ext}_{n}": (f"a.{ext}", f'db.query("INSERT INTO users VALUES \\{end}  (1, MD5(\'x\'))");{end}let c = f("a");{end}') for ext in ("js", "ts") for n, end in (("lf", "\n"), ("crlf", "\r\n"))}
+
+
 def documents(tmp: Path) -> dict[str, Any]:
     return {**{f"everyday/{n}": d for n, d in answers(tmp / "e", EVERYDAY).items()}, **{f"raw/{n}": d for n, d in answers(tmp / "r", raw()).items()},
             **{f"padding/{n}": d for n, d in answers(tmp / "p", {n: ("a.py", c[0]) for n, c in PADDINGS.items()}).items()},
             **{f"letters/{n}": {"files": files, "said": said(scan(write(tmp / "l" / n, files)))} for n, files in letters().items()},
             **{f"names/{n}": {"files": files, "said": said(scan(write(tmp / "n" / n, files)))} for n, files in named().items()},
-            **{f"blank/{n}": {"files": files, "said": said(scan(write(tmp / "b" / n, files)))} for n, files in BLANK.items()}}
+            **{f"blank/{n}": {"files": files, "said": said(scan(write(tmp / "b" / n, files)))} for n, files in BLANK.items()},
+            **{f"sql/{n}": d for n, d in answers(tmp / "q", {n: c[:2] for n, c in SQL.items()}).items()},
+            **{f"unsettled/{n}": d for n, d in answers(tmp / "u", {n: c[:2] for n, c in UNSETTLED.items()}).items()},
+            **{f"continued/{n}": d for n, d in answers(tmp / "c", CONTINUED).items()}}
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["fixture"]:

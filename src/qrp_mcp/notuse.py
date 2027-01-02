@@ -1570,6 +1570,73 @@ def _random_text(value: str) -> bool:
     return odd * 8 > len(value)
 
 
+_CALLED = re.compile(r"[A-Za-z0-9_]*([ \t\r\n]*)\([ \t\r\n]*(?:[^) \t\r\n]|\Z)")
+_BY_NAME = frozenset("""hashbytes standard_hash digest hmac hash crypt_hash get_digest create_digest hash_hmac encrypt decrypt encrypt_iv decrypt_iv
+gen_salt encryptbykey asymmetric_sign asymmetric_verify create_asymmetric_priv_key create_asymmetric_pub_key""".split())
+_KEY_BEFORE = re.compile(r"[A-Za-z0-9_]+\Z")
+_LISTED = frozenset(("values", "in", "enum", "set"))
+_SQL_OPTION = frozenset(("algorithm", "algo", "password_encryption", "encryption"))
+
+
+def _in_lines(p: _Places, a: int, b: int, at: int) -> _Said | None:
+    """`"INSERT INTO users VALUES\n  (1, MD5('x'))"`: what a string over several lines calls, a database computes. Whether the text is SQL is not
+    asked: a statement is made of parts. Only for the strings of which 0.63.0 said so: PHP, `@"` of C#, `"` of Rust and `R"(` of C++."""
+    text, before = p.f.text, p.f.text[max(0, a - 2):a]
+    if text.find("\n", a, b) < 0 or not (p.ext == ".php" or p.ext == ".rs" and text[a] == '"' or p.ext in _CPP and before[-1:] == "R"
+                                         or p.ext == ".cs" and (text[a:a + 3] != '"""' or "@" in before)):
+        return None
+    line = text[max(a, text.rfind("\n", 0, at) + 1):at].lstrip(_SPACE)
+    noted = line.rfind("/*")
+    if noted >= 0 and "*/" not in line[noted:] and line[noted + 2:noted + 3] != "!" and (noted == 0 or line[noted + 2:noted + 3] == " ") \
+            and text.find("*/", at, b) >= 0:
+        return None                                                     # /* MD5(a) */, but not /*! MD5(a) */, which MySQL runs
+    called = _CALLED.match(text, at, text.rfind(")", at, b) if p.ext in _CPP else b - 1 if text[b - 1] in "'\"" else b)
+    if called:
+        # "RSA (2048 bits)" is a sentence, MD5 (x) is a call: where a space stands between them, PHP alone was said to call.
+        return ("not_established", "argument") if called[1] and p.ext != ".php" else ("use", "operation")
+    start = at
+    while start > a and text[start - 1] in _WORD:
+        start -= 1
+    if text[max(a, start - 12):start].lower() == "dbms_crypto.":
+        return "use", "operation"                                       # DBMS_CRYPTO.HMAC_MD5
+    opens = at
+    while opens > max(a + 1, at - 60) and (text[opens - 1] in _WORD or text[opens - 1] in "=-,:/"):
+        opens -= 1
+    opens -= 1                                                          # HASHBYTES('MD5', x), pgp_sym_encrypt(x, k, 'cipher-algo=3des')
+    mark = text[opens] if opens > a and text[opens] in "'\"" else ""
+    head = text[max(a, (opens if mark else start) - 300):opens if mark else start].rstrip(_SPACE)
+    given = head.endswith("=")
+    key = _KEY_BEFORE.search(head[:-1].rstrip(_SPACE) if given else head)
+    if given and key and key[0].lower() in _SQL_OPTION or not given and mark and key and key[0].lower() == "using" \
+            or text[max(a, start - 5):start].lower() == "algo=":
+        return "not_established", "option"                              # WITH ALGORITHM = RSA_2048, ENCRYPT USING '3DES168'
+    if not mark:
+        return None
+    depth, quoted, inside = 0, False, False
+    for i in range(opens - 1, max(a, opens - 2000), -1):
+        if text[i] == mark:
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif text[i] == ";":
+            break
+        elif text[i] == ")":
+            depth += 1
+        elif text[i] == "(" and depth:
+            depth -= 1
+        elif text[i] == "(":
+            start = end = a + len(text[a:i].rstrip(_SPACE))
+            while start > a and text[start - 1] in _WORD:
+                start -= 1
+            name = text[start:end].lower()
+            if name in _BY_NAME:
+                return ("not_established", "argument") if end < i and p.ext != ".php" else ("use", "operation")
+            if name in _LISTED:
+                return None
+            inside = inside or bool(name)
+    return ("not_established", "argument") if inside else None
+
+
 def _of_string(p: _Places, a: int, b: int, names: list[tuple[str, int]], at: int) -> _Said:
     f = p.f
     value = f.text[a + 1:b - 1]
@@ -2631,6 +2698,9 @@ def _by_place(p: _Places | None, path: str, lines: list[str], row: dict[str, Any
         names: list[tuple[str, int]] = []
         string = f.string_at(at)
         if string:
+            if called := _in_lines(p, *string, at):
+                said.append((called, names))
+                continue
             if string in done:
                 continue
             done.add(string)

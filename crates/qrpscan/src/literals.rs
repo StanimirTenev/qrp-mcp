@@ -681,7 +681,10 @@ fn blanked(text: &str, ext: &str, whole: bool) -> Option<String> {
         if s.kind == b'r' {
             blank(o, a + 1, z - 1, |b, i| b"\"'`/*\\#()[]{};".contains(&b[i]));
         } else if whole {
-            blank(o, a + 1, z - 1, quote);
+            // a string of JavaScript goes on behind a `\` at the end of its line
+            let goes_on = |b: &[u8], i: usize| b[i] == b'\\' && (b[i + 1..].starts_with(b"\n") || b[i + 1..].starts_with(b"\r\n"));
+            let js = lang_of(ext) == lang_of(".js");
+            blank(o, a + 1, z - 1, |b, i| quote(b, i) && !(js && goes_on(b, i)));
             let triple = b[a..].starts_with(&[q; 3]) && text[a..z].trim_end_matches('#').as_bytes().ends_with(&[q; 3]);
             if q != b'<' && triple && z - a > 5 && !lang_of(ext).is_some_and(|l| verbatim(b, a, l)) {
                 if ext == ".cs" {
