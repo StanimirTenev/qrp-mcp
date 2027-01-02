@@ -1161,7 +1161,7 @@ impl<'a> Places<'a> {
         if cpp(self.ext()) && wordy(c) && split(head).iter().rev().take(2).any(|w| *w == "namespace") {
             return "scope"; // BSSL_NAMESPACE_BEGIN, and below it `namespace {`
         }
-        if is_in(TYPE_WORD, first) || first == "template" {
+        if is_in(TYPE_WORD, first) && (first != "object" || matches!(self.ext(), ".kt" | ".kts" | ".scala" | ".sc")) || first == "template" {
             let an_enum = split(head).contains(&"enum");
             if head.contains('=') && !an_enum {
                 return "literal";

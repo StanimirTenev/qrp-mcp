@@ -215,6 +215,8 @@ LITERALS: Texts = {
     "rs_hash_quote_first": ("a.rs", '#"a\\"b"\nuse md5::{Md5, Digest};\nfn f() { Md5::digest(x); } // RUNS\n'),
     "rs_raw": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { let s = br##"a"#/*"##; let t = cr#"\"/*"#; Md5::digest(x); } // RUNS\n'),
     "rs_raw_quotes": ("a.rs", 'use md5::{Md5, Digest};\nfn f() { let s = r#""""\u0436"#; Md5::digest(x); } // RUNS\nfn g() { let s = r##"""/*"""##; Md5::digest(x); } // RUNS\n'),
+    "cs_object_result": ("a.cs", "using System.Security.Cryptography;\nclass A {\n  object F(byte[] d) {\n    MD5.HashData(d); // RUNS\n    return d;\n  }\n}\n"),
+    "kt_object": ("a.kt", 'object A {\n  fun f(d: ByteArray) {\n    val h = MessageDigest.getInstance("MD5").digest(d) // RUNS\n  }\n}\n'),
     "swift_hash_name": ("a.swift", 'import CryptoKit\nfunc f(d: Data) {\n  #`x`\n  let h = Insecure.MD5.hash(data: d) // RUNS\n}\n'),
     **_in("b.cs", _CS_OPEN, "  return d;\n  }\n}\n", {
         "verbatim_quote": '    Start(@"""C:\\x"" /y");\n    MD5.HashData(d); // RUNS\n    Start(@"""C:\\z"" /y");\n',

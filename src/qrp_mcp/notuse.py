@@ -838,7 +838,7 @@ class _Places:
         first = self.first_word(start)
         if self.ext in _CPP and c in _WORD and "namespace" in _split(self.bare[start:opener])[-2:]:
             return "scope"                                              # BSSL_NAMESPACE_BEGIN, and below it `namespace {`
-        if first in _TYPE_WORD or first == "template":
+        if first in _TYPE_WORD and (first != "object" or self.ext in (".kt", ".kts", ".scala", ".sc")) or first == "template":   # object F() { in C#
             head = _split(self.bare[start:opener])
             if "=" in self.bare[start:opener] and "enum" not in head:
                 return "literal"
