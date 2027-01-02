@@ -316,8 +316,10 @@ def trees() -> dict[str, dict[str, str]]:
 
 
 def document(result: dict[str, Any]) -> dict[str, Any]:
-    """The parts of a document the two engines are compared in."""
-    return {"evidence": result["evidence"], "summary": result["summary"], "lines": result["named_but_not_used_lines"], "verdict": result["verdict"],
+    """The parts of a document the two engines are compared in. Of a certificate not its record, which has the day of the scan."""
+    evidence = {c: [{k: v for k, v in r.items() if k != "certificate"} if isinstance(r, dict) else r for r in rows] if isinstance(rows, list) else rows
+                for c, rows in result["evidence"].items()}
+    return {"evidence": evidence, "summary": result["summary"], "lines": result["named_but_not_used_lines"], "verdict": result["verdict"],
             "fingerprint": result["coverage_fingerprint"], "partly": result["coverage"].get("examined_partly"), "passes": result["coverage"].get("passes_not_finished")}
 
 

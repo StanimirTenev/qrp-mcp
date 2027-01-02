@@ -520,7 +520,7 @@
      "source_code",
      1,
      "ECDH",
-     "P-256",
+     null,
      null,
      null,
      "use",
@@ -643,7 +643,7 @@
      "source_code",
      3,
      "ECDH",
-     "P-256",
+     null,
      null,
      null,
      "use",
@@ -903,8 +903,8 @@
      "P-256",
      null,
      null,
-     "use",
-     "setting"
+     "mention",
+     "text"
     ],
     [
      "source_code",

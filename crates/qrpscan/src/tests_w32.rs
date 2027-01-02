@@ -9,7 +9,10 @@ mod tests {
     }
 
     fn document(files: &Value) -> Value {
-        let doc = crate::testtree::document_with(files, true);
+        let mut doc = crate::testtree::document_with(files, true);
+        for row in doc["evidence"].as_object_mut().unwrap().values_mut().filter_map(Value::as_array_mut).flatten().filter_map(Value::as_object_mut) {
+            row.remove("certificate"); // it has the day of the scan
+        }
         json!({"evidence": doc["evidence"], "summary": doc["summary"], "lines": doc["named_but_not_used_lines"], "verdict": doc["verdict"],
             "fingerprint": doc["coverage_fingerprint"], "partly": doc["coverage"]["examined_partly"], "passes": doc["coverage"]["passes_not_finished"]})
     }

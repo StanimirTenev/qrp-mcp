@@ -42,7 +42,7 @@ NTPSEC = {
     "nts_three": (NTP, "nts enable\nnts key /etc/ntp/key.pem\nnts mintls TLS1.3\nnts tlsecdhcurves X25519MLKEM768:X25519:P-256\nserver time.example.org nts\n",
                   {"X25519": 4, "P-256": 4}, {4: {"use"}}),
     "nts_one_line": (NTP, "nts enable mintls TLS1.3 tlsecdhcurves X25519:secp384r1 tlsciphersuites TLS_AES_256_GCM_SHA384 cert /etc/p-256/x25519.pem\n",
-                     {"X25519": 1, "secp384r1": 1}, {1: {"use"}}),
+                     {"X25519": 1, "secp384r1": 1}, {1: {"use", "mention"}}),         # the P-256 of the path is no curve that is set
     "nts_quoted": (NTP, 'nts tlsecdhcurves "X25519:secp384r1"\n', {"X25519": 1, "secp384r1": 1}, {1: {"use"}}),
     "nts_commented": (NTP, "#nts tlsecdhcurves P-256\nnts tlsecdhcurves X25519 # prime256v1\nnts enable # tlsecdhcurves P-384\n", {"X25519": 2}, {}),
     "nts_included": ("tls.conf", "nts tlsecdhcurves X25519:P-256\n", {"X25519": 1, "P-256": 1}, {1: {"use"}}),
