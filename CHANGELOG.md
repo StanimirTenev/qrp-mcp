@@ -66,8 +66,8 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   Rust, Swift, PHP, Dart, Groovy and F# the strings, regular expressions and comments are now told apart over the whole file.
   Where that reading fails, the scan goes on with the file as it stands and says so: `examined_partly` names the file with the
   reason `literals_not_read`, or, where a later pass met it, `passes_not_finished` and the verdict say it without the name.
-  Not claimed: that every form of these languages is known. A `/` that may be a division or a regular expression is read as
-  the one that hides less, and can be read wrongly.
+  Not claimed: that every form of these languages is known. Whether a `/` is a division or begins a regular expression is told
+  by what stands beside it, and can be read wrongly.
   Not claimed either: code put into a string. A call in `` `${md5(x)}` `` of JavaScript, `"${...}"` of Kotlin and Scala, `"{$f(md5($x))}"`
   of PHP, `"$(openssl dgst -md5 f)"` of a shell, or a Python f-string or C# string with another string or format nested in it is listed as a mention, so `--fail-on weak`
   passes on it, and in Ruby's `"#{...}"` it may not be listed. 0.63.0 does the same.
@@ -91,13 +91,18 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   The same held for SSH (`mlkem768x25519-sha256` beside `ecdh-sha2-nistp256`) and for a strongSwan proposal beside a hybrid one.
   Where the half is offered alone too, its clause has the dates of that group in `also_offered_alone`. And every row of
   `tls_groups` and `ssh_kex` has a clause: `prime256v1` and `secp384r1` in OpenVPN, Postfix, HAProxy and Traefik had none.
-  And a hybrid that stands only in a comment or a message on the line excuses nothing:
+  And a hybrid that only the comment of the line names excuses nothing:
   `X25519PrivateKey.generate()  # replace with X25519MLKEM768` was `composite_allowed`, and has its date.
+  Not claimed: a hybrid in some messages (`X25519PrivateKey.generate() or fail("use X25519MLKEM768")`), in a URL on the line, or
+  in the comment of a Caddyfile still gives `composite_allowed`. The class and its key on one line
+  (`class X25519MLKEM768: k = X25519PrivateKey.generate()`) have a date.
   *To do:* the gate may fail today on a P-256 that was not dated before. It was offered before, too.
 - PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups`, and the new name was not read as a list of TLS groups (row 1173). It is
   now: each group, which one is offered alone (`tls_groups`) and the note where TLS ends. `P-256` there is a use.
-  A curve behind a ` #` on the line of a group setting is no offer and has no date, under both names and in nginx, HAProxy and
-  OpenVPN; it is a mention where it has a row: `ssl_ecdh_curve = 'X25519'  # not prime256v1` offered P-256 too.
+  A curve behind a ` #` on the line of a group setting is no offer and has no date, under both names and in nginx, HAProxy's
+  `ssl-default-bind-curves` and `ssl-default-server-curves`, and OpenVPN; it is a mention where it has a row:
+  `ssl_ecdh_curve = 'X25519'  # not prime256v1` offered P-256 too. A `#` inside quotes begins no comment.
+  Not read: the comment behind `curves` on a `bind` or `server` line of HAProxy, and OpenVPN's `;`. What they name is offered.
   Not read: `ALTER SYSTEM SET` in a `.sql` file, a type the scanner does not claim (`type_not_claimed` in the coverage).
 - NTPsec's `nts tlsecdhcurves X25519MLKEM768:X25519:P-256` is read as a list of TLS groups (row 1172), alone or among other options of
   the line. X25519 and ML-KEM were `not_established`, and P-256 was not found. An `ntp.conf` without the option says nothing of groups.
@@ -110,12 +115,11 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   message (row 1161). The MD5 in `hashlib.sha256(b"md5")` is a mention.
 - A joined name such as `"sha" "384"` is no longer SHA-1 (row 1162).
 - `sha256RSA` and the other names Windows and .NET use are read (row 1166).
-- Some code that cannot run stays listed as a mention, with the reason `cannot_run` (row 1165): the body of `if False:`,
-  `if (false) {` and `while (false) {`, and in Python, C#, Rust and PHP also what stands behind `return`, `raise`, `throw`, `break` or
-  `continue` in the same block, up to the first statement that may be reached from elsewhere or is not understood.
-  In JavaScript, TypeScript, Java, C, C++, Go, Kotlin, Swift and Scala code behind a jump stays a use, and in Ruby, the shells and
-  Objective-C all of it does. So does everything in a file that is a template, has markup of JSX, or has a quote or a bracket
-  without its other. Not claimed: that all dead code is found.
+- The body of `if False:`, `while False:`, `if (false) {` and `while (false) {` (and of 0) cannot run. It stays listed as a mention,
+  with the reason `cannot_run` (row 1165), unless something in it may be reached from elsewhere, such as a label or a function.
+  It stays a use in Ruby, the shells and Objective-C, and in a file that is a template, has markup of JSX, or has a quote or a
+  bracket without its other. Not claimed: that dead code is found. What stands behind `return`, `raise` or `break` is a use in every
+  language: a cell of a notebook behind `raise SystemExit` is run by itself.
 - In Python a name that is given another function before the call is a mention, `bound_again` (row 1165). A parameter with the name
   of an imported function is `not_established`; a name given anew behind the function that calls it, from an
   attribute, a parameter or a call, or in a file with `from x import *`, settles nothing and stays a use.
@@ -131,7 +135,9 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   `call_of_unproven_family`. The readiness stays `unknown`, as before, since the family itself is not proven;
   `readiness_open` says that the call runs, and what the tree could read with it.
 - A row of a C table about groups or versions, `{NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},`, offers nothing: in `tls_groups`
-  and `protocols` it is `not_established`. A list that is handed to `SSL_CTX_set1_groups` and the like stays a use.
+  and `protocols` it is `not_established`. A list that is handed to `SSL_CTX_set1_groups` and the like stays a use, also where it is
+  written into the call in braces. Other braces inside braces read as such a row too: `std::array<int, 2> k = {{TLS1_VERSION, 0}};`,
+  a pair in a map, a profile in an array of them.
 - A certificate in a raw or verbatim string (`R"(...)"`, `@"..."`, `r#"..."#`) is a use where the string is handed to what loads it,
   by name or written into the call. Not read: one written into JavaScript's `new X509Certificate(...)` stays `not_established`.
 - The scripts of a web page that stands in a string or heredoc of PHP, C, C++ or C# are read as code, and the rest of the page is not.

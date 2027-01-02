@@ -283,7 +283,7 @@ errs toward counting it rather than reading `pqc_ready` (second re-review of 0.5
 
 **The readiness is of what is used** (0.63.0). `use_counts` of each finding says how many of its rows are a use, a
 mention and not established. A family with at least one use decides, as before: a key or a certificate in the tree, a
-TLS group, an SSH or IKE list and a protocol setting are always one, but for a row of a C table of groups (0.64.0). A family that is only mentioned (`if alg ==
+TLS group, an SSH or IKE list and a protocol setting are always one, but for a row of a C table of groups or TLS versions (0.64.0). A family that is only mentioned (`if alg ==
 "RSA"`) decides nothing and is in no part of `by_role`. A family whose use no row settles does not make the tree
 `classical_only` or `hybrid_partial`: beside something in use it adds nothing, and alone, or beside a reassuring
 value, the readiness is `not_established`, `would_read` says what it would make of the tree, `because` names the family
