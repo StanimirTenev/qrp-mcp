@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable, Iterator
 
 from . import pathname
-from .declared import _C_LIKE, _LONGEST_LINE, _TOKENS_OF, JS, _File, folded
+from .declared import _C_LIKE, _LONGEST_LINE, _TOKENS_OF, JS, _File, folded, holds_name
 
 _BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/="
 REASON = "consumer_not_seen"
@@ -369,8 +369,9 @@ def _abroad(waits: list[tuple[dict[str, Any], str, list[str]]], files: dict[str,
             lines = lines_of(path)
             if lines is None:
                 continue
-            text = folded("\n".join(lines))
-            here = [n for n in wanted if n in text]
+            raw = "\n".join(lines)
+            text = folded(raw)
+            here = [n for n in wanted if holds_name(n, text, raw)]
             if not here:
                 continue
             f = _File(text, ext)

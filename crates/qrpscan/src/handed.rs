@@ -417,7 +417,7 @@ pub fn rows(findings: &[Finding], files_read: &[String], root: &Path, in_test: &
         let Some(s) = load(root, path) else { return (None, vec![]) };
         let text = crate::declared::folded(&s.text);
         let mine: Vec<usize> = (0..wanted.len())
-            .filter(|i| wanted[*i].0 == language(&s.ext) && definitions[wanted[*i]][0].0.path != *path && memchr::memmem::find(text.as_bytes(), wanted[*i].1.as_bytes()).is_some())
+            .filter(|i| wanted[*i].0 == language(&s.ext) && definitions[wanted[*i]][0].0.path != *path && crate::declared::holds_name(&wanted[*i].1, &text, &s.text))
             .collect();
         if mine.is_empty() {
             return (None, vec![]);

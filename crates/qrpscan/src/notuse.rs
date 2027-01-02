@@ -12,7 +12,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::bodies::Tree;
-use crate::declared::{C_LIKE, File, JS, Kind, LONGEST_LINE, PROSE, UNREAD_COMPONENTS, rx};
+use crate::declared::{C_LIKE, File, JS, Kind, LONGEST_LINE, PROSE, UNREAD_COMPONENTS, holds_name, rx};
 use crate::detect::{FileCtx, Finding, scan_source_file};
 use crate::preproc::suffix_lower;
 
@@ -424,11 +424,10 @@ pub fn closed(rows: &[&Finding], files_read: &[String], files_skipped: &[String]
             }
             let Ok(mut raw) = std::fs::read(root.join(path)) else { return (vec![], vec![]) };
             raw.retain(|b| *b != 0);
-            let text = crate::text::decode_text_replace(&raw);
-            let text = crate::declared::folded(&text);
+            let written = crate::text::decode_text_replace(&raw);
+            let text = crate::declared::folded(&written);
             let lowered = text.to_ascii_lowercase();
-            let holds = |data: &str, n: &str| memchr::memmem::find(data.as_bytes(), n.as_bytes()).is_some();
-            if !names.iter().any(|(n, _)| holds(&text, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
+            if !names.iter().any(|(n, _)| holds_name(n, &text, &written)) && !keys.iter().any(|k| holds_name(k, &lowered, &lowered)) {
                 return (vec![], vec![]);
             }
             let f = File::new(&text, &suffix);
@@ -3783,6 +3782,13 @@ fn gives(p: &Places, name: &str) -> bool {
     })
 }
 
+/// Whether `a._` stands in the text as it is written: `a.ρ` is folded to it.
+fn blank(text: &str) -> bool {
+    text.match_indices("._").any(|(i, _)| {
+        text.as_bytes()[i + 1..].iter().find(|b| **b != b'_').is_none_or(|b| !(b.is_ascii_alphanumeric() || *b >= 0x80))
+    })
+}
+
 /// Whether the file reads this name of another module: `a.words`, where `a` begins with a small letter.
 fn qualified(p: &Places, name: &str) -> bool {
     p.f.bare.match_indices(&format!(".{name}")).any(|(i, dotted)| {
@@ -4002,10 +4008,7 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
         }
     }
     let wanted: BTreeSet<&str> = waits.iter().filter(|w| w.beyond).flat_map(|w| &w.names).map(|n| n.0.as_str()).filter(|n| n.chars().count() >= 6).collect();
-    // `key, _ = ...` of Go names nothing, and `dk.ρ` folds to `dk._`
-    let go = |w: &Wait| evidence_ref[&w.row.0][w.row.1]["path"].as_str().is_some_and(|p| suffix_lower(p) == ".go");
-    let short: BTreeSet<&str> = waits.iter().filter(|w| w.beyond)
-        .flat_map(|w| w.names.iter().map(|n| n.0.as_str()).filter(|n| n.chars().count() < 6 && !(*n == "_" && go(w)))).collect();
+    let short: BTreeSet<&str> = waits.iter().filter(|w| w.beyond).flat_map(|w| &w.names).map(|n| n.0.as_str()).filter(|n| n.chars().count() < 6).collect();
     if !wanted.is_empty() || !short.is_empty() {
         let component = |p: &str| UNREAD_COMPONENTS.contains(&suffix_lower(p).as_str());
         let code: Vec<String> = files_read.iter().chain(files_skipped).filter(|p| label_code(&suffix_lower(p)) || component(p)).cloned().collect();
@@ -4017,9 +4020,10 @@ pub fn label(evidence: &mut Map<String, Value>, files_read: &[String], files_ski
                 // Its text shows who reads the name, not how.
                 return split(&text).into_iter().filter_map(|w| wanted.get(w).map(|n| (*n, "not_established"))).collect();
             }
+            let blank = blank(&text);
             let text = crate::declared::folded(&text);
             let here: Vec<&str> = wanted.iter().copied().filter(|n| memchr::memmem::find(text.as_bytes(), n.as_bytes()).is_some()).collect();
-            let dotted: Vec<&str> = short.iter().copied().filter(|n| text.contains(&format!(".{n}"))).collect();
+            let dotted: Vec<&str> = short.iter().copied().filter(|n| text.contains(&format!(".{n}")) && (blank || n.bytes().any(|b| b != b'_'))).collect();
             if here.is_empty() && dotted.is_empty() {
                 return vec![];
             }

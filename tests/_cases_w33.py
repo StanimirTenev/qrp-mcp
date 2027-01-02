@@ -81,9 +81,17 @@ def named() -> dict[str, dict[str, str]]:
     return {f"{ext}/{n}": {f"a.{ext}": a % (name, name), f"b.{ext}": b % (name, name)} for ext, (a, b) in CONSTANTS.items() for n, name in enumerate(NAMED)}
 
 
-# `_` of Go names nothing: a field with a letter for a name, `dk.ρ`, in another file does not read it.
-_KEY = 'package a\n\nimport "crypto/mldsa"\n\nvar (\n\ttestMLDSA44Cert = parse(a, b)\n\ttestMLDSA44Key, _ = testMLDSA44Cert.PrivateKey.(*mldsa.PrivateKey)\n)\n'
-BLANK = {n: {"a.go": _KEY, "b.go": f"package a\n\nfunc f(dk, ek *K) {{\n\tdk.{n} = ek.{n}\n}}\n"} for n in ("r", "ρ")}
+# A field with a letter for a name, `x.ρ`, in another file does not read a constant named `_`.
+_BLANKS: dict[str, tuple[str, str]] = {
+    "go": ('package a\n\nimport "crypto/mldsa"\n\nvar (\n\ttestMLDSA44Cert = parse(a, b)\n\ttestMLDSA44Key, _ = testMLDSA44Cert.PrivateKey.(*mldsa.PrivateKey)\n)\n', "package a\n\nfunc f(x, y *K) {\n\tx.%s = y.%s\n}\n"),
+    "py": ('ALG_NAMED, _ = "ES256", 1\n_ = "RS256"\n', "def f(x, y):\n    x.%s = y.%s\n"),
+    "js": ('const [ALG_NAMED, _] = ["ES256", 1];\nconst _ = "RS256";\n', "function f(x, y) { x.%s = y.%s; }\n"),
+    "cs": ('class A {\n  const string ALG_NAMED = "ES256", _ = "RS256";\n}\n', "class B { void F(K x, K y) { x.%s = y.%s; } }\n"),
+    "java": ('class A {\n  static final String _ = "SHA256withRSA";\n}\n', "class B { void f(K x, K y) { x.%s = y.%s; } }\n"),
+    "rb": ('ALG_NAMED, _ = "ES256", 1\n_ = "RS256"\n', "def f(x, y)\n  x.%s = y.%s\nend\n"),
+    "c": ('static const char *_ = "ML-KEM-768";\n', "void f(K x, K y) { x.%s = y.%s; }\n"),
+}
+BLANK = {f"{ext}/{n}": {f"a.{ext}": a, f"b.{ext}": b % (n, n)} for ext, (a, b) in _BLANKS.items() for n in ("r", "ρ", "_")}
 
 
 # -- Point 2: strings in a row --------------------------------------------------------------------------------------------------

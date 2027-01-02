@@ -239,6 +239,11 @@ def folded(text: str) -> str:
     return text if text.isascii() else re.sub(r"[^\x00-\x7f]", "_", text)
 
 
+def holds_name(name: str, text: str, raw: str) -> bool:
+    """Whether the folded `text` holds the name. `_` is looked for as it is written: the `ρ` of `a.ρ` is folded to it."""
+    return name in (text if name.strip("_") else raw)
+
+
 class _File:
     """A file folded to ASCII, with its strings and comments, its brackets and its lines."""
 
@@ -722,9 +727,10 @@ def mark(repo_path: Path, by_file: dict[str, list[dict[str, Any]]], texts: dict[
             except OSError:
                 continue
             raw = raw.replace(b"\0", b"")               # UTF-16
-            text = folded(raw.decode("utf-8", "replace"))
+            written = raw.decode("utf-8", "replace")
+            text = folded(written)
             lowered = text.lower() if keys else ""
-            if not any(name in text for name, _ in names) and not any(key in lowered for key in keys):
+            if not any(holds_name(name, text, written) for name, _ in names) and not any(key in lowered for key in keys):
                 continue
             f = _File(text, suffix)
         for name in names:

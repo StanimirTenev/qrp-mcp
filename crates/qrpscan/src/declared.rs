@@ -248,6 +248,11 @@ pub(crate) fn folded(text: &str) -> std::borrow::Cow<'_, str> {
     if text.is_ascii() { text.into() } else { text.chars().map(|c| if c.is_ascii() { c } else { '_' }).collect::<String>().into() }
 }
 
+/// Whether the folded `text` holds the name. `_` is looked for as it is written: the `ρ` of `a.ρ` is folded to it.
+pub(crate) fn holds_name(name: &str, text: &str, raw: &str) -> bool {
+    memchr::memmem::find(if name.bytes().all(|b| b == b'_') { raw } else { text }.as_bytes(), name.as_bytes()).is_some()
+}
+
 impl<'a> File<'a> {
     pub(crate) fn new(text: &str, suffix: &'a str) -> File<'a> {
         let mut text = folded(text).into_owned();
@@ -847,11 +852,10 @@ pub fn mark(findings: &mut [Finding], by_file: &[(String, String, Vec<usize>)], 
         }
         let Ok(mut raw) = std::fs::read(root.join(path)) else { return (vec![], vec![]) };
         raw.retain(|b| *b != 0); // UTF-16
-        let text = crate::text::decode_text_replace(&raw);
-        let text = folded(&text);
+        let written = crate::text::decode_text_replace(&raw);
+        let text = folded(&written);
         let lowered = if keys.is_empty() { String::new() } else { text.to_ascii_lowercase() };
-        let holds = |data: &str, n: &str| memchr::memmem::find(data.as_bytes(), n.as_bytes()).is_some();
-        if !names.iter().any(|(n, _)| holds(&text, n)) && !keys.iter().any(|k| holds(&lowered, k)) {
+        if !names.iter().any(|(n, _)| holds_name(n, &text, &written)) && !keys.iter().any(|k| holds_name(k, &lowered, &lowered)) {
             return (vec![], vec![]);
         }
         ask(&File::new(&text, &suffix))

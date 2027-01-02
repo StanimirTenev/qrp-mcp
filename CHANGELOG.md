@@ -71,6 +71,9 @@ Fewer rows that only look like a use, and names that were missed. Python and Rus
   Not claimed either: code put into a string. A call in `` `${md5(x)}` `` of JavaScript, `"${...}"` of Kotlin and Scala, `"{$f(md5($x))}"`
   of PHP, `"$(openssl dgst -md5 f)"` of a shell, or a Python f-string or C# string with another string or format nested in it is listed as a mention, so `--fail-on weak`
   passes on it, and in Ruby's `"#{...}"` it may not be listed. 0.63.0 does the same.
+  **Changed for PHP:** `MD5('x')` in the SQL of a string over several lines, or of a heredoc, was a use in `source_code` in 0.63.0 and is a mention
+  now, as it already was in a string on one line and in Python and JavaScript. `--fail-on weak` no longer stops on it. `symmetric` still
+  lists it as a use (`SQL md5`).
   A TLS version set behind a comment now reads as the same line does without one: still a use, `medium` instead of `high`,
   without the name of the setting.
   Not claimed: a pointer assignment with a space after the star (`* out = ...`) or a quoted string before the `=`

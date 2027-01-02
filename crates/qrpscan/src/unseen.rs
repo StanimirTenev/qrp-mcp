@@ -435,9 +435,9 @@ fn abroad(waits: &[Wait], files_read: &[String], read: &(impl Fn(&str) -> Option
     let wanted: BTreeSet<&str> = waits.iter().flat_map(|w| &w.names).map(String::as_str).collect();
     let files: Vec<String> = files_read.iter().filter(|p| code(&suffix_lower(p))).cloned().collect();
     let found = crate::each::par_map(&files, |path| {
-        let Some(text) = read(path) else { return vec![] };
-        let text = crate::declared::folded(&text);
-        let here: Vec<&str> = wanted.iter().copied().filter(|n| memchr::memmem::find(text.as_bytes(), n.as_bytes()).is_some()).collect();
+        let Some(raw) = read(path) else { return vec![] };
+        let text = crate::declared::folded(&raw);
+        let here: Vec<&str> = wanted.iter().copied().filter(|n| crate::declared::holds_name(n, &text, &raw)).collect();
         if here.is_empty() {
             return vec![];
         }

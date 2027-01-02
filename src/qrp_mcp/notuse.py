@@ -34,7 +34,7 @@ from typing import Any, Callable
 from . import filecalls, keyuse, noise, pathname, symuse
 from .bodies import Tree
 from .declared import (_DEFINES_FUNCTION, _LONGEST_LINE, _PROSE, _SELECTS, _TOKENS_OF, _C_LIKE, _WORDS,
-                       _File, _display_value, _declared_name, _list_name, _refers, _selects_with, folded)
+                       _File, _display_value, _declared_name, _list_name, _refers, _selects_with, folded, holds_name)
 
 _HCL = frozenset({".tf", ".tfvars", ".hcl"})
 # No key of a C literal has a value: `_display_value` answers none there.
@@ -332,9 +332,10 @@ def mark(repo_path: Path, rows: list[dict[str, Any]], files_read: list[str], fil
                 raw = (repo_path / path).read_bytes().replace(b"\0", b"")
             except OSError:
                 continue
-            text = folded(raw.decode("utf-8", "replace"))
+            written = raw.decode("utf-8", "replace")
+            text = folded(written)
             lowered = text.lower()
-            if not any(n in text for n, _ in names) and not any(k in lowered for k in keys):
+            if not any(holds_name(n, text, written) for n, _ in names) and not any(k in lowered for k in keys):
                 continue
             f = _File(text, suffix)
             read |= {n for n in names - read if n[0] in f.code and _refers(f, *n)}
@@ -3088,8 +3089,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
         weak.append(held or scope[0] == "type" and any(n != n.upper() for n in names))
         if row["use"] != "use" and scope[0] != "function":
             wanted |= {n for n in names if len(n) >= 6}
-            # `key, _ = ...` of Go names nothing, and `dk.ρ` folds to `dk._`
-            short |= {n for n in names if len(n) < 6 and not (n == "_" and path.lower().endswith(".go"))}
+            short |= {n for n in names if len(n) < 6}
     if not wanted and not short:
         return
     for path in files_read:
@@ -3110,7 +3110,7 @@ def _follow(waits: list[tuple[dict[str, Any], str, list[tuple[str, int]]]], plac
                 continue
             p = _Places(text, ext, path, tree)
         for n in short:
-            if not read.get(n) and _qualified(p, n):
+            if not read.get(n) and _qualified(p, n) and (n.strip("_") or _BLANK.search("\n".join(lines_of(path) or []))):
                 read[n] = "not_established"                             # for w in a.words: a short name, written with its module's
         for n in wanted:
             if read.get(n) != "option" and n in p.bare and not _gives(p, n):
@@ -3141,6 +3141,9 @@ def _gives(p: _Places, name: str) -> bool:
                 return True
         i = p.bare.find(name, j)
     return False
+
+
+_BLANK = re.compile(r"\._+(?![0-9A-Za-z_\x80-\U0010ffff])")           # `a._` as it is written: `a.ρ` is folded to it
 
 
 def _qualified(p: _Places, name: str) -> bool:

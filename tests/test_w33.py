@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from _cases_w33 import CONSTANTS, FIXTURE, NAMED, PADDINGS, documents, raw
+from _cases_w33 import BLANK, CONSTANTS, FIXTURE, NAMED, PADDINGS, documents, raw
 
 
 @pytest.fixture(scope="module")
@@ -25,8 +25,9 @@ def test_the_letters_of_a_name_change_nothing(ext, docs):
     assert all(said == first for said in others) and any(r[0] == "source_code" and r[4] != "mention" for r in first)
 
 
-def test_the_blank_name_of_go_is_read_by_nobody(docs):
-    assert docs["blank/ρ"]["said"] == docs["blank/r"]["said"]
+@pytest.mark.parametrize("ext", sorted({n.split("/")[0] for n in BLANK}))
+def test_a_letter_is_not_the_blank_name(ext, docs):
+    assert docs[f"blank/{ext}/ρ"]["said"] == docs[f"blank/{ext}/r"]["said"] != docs[f"blank/{ext}/_"]["said"]
 
 
 @pytest.mark.parametrize("name", PADDINGS)

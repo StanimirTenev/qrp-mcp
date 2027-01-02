@@ -23,7 +23,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from . import libcalls, notuse, pathname, plain
-from .declared import _LONGEST_LINE, _File, folded
+from .declared import _LONGEST_LINE, _File, folded, holds_name
 from .certificates import PUBLIC_KEY_IN_CODE
 from .unseen import REASON, _material, _C, _CODE, _LANGUAGE, _SPACE, _WORD, _enum, _flat, _table, _words
 
@@ -357,8 +357,9 @@ def rows(findings: list[dict[str, Any]], files_read: list[str], lines_of: Callab
         if not names:
             continue
         if path not in files:
-            text = folded("\n".join(lines_of(path) or []))
-            names = [k for k in names if k[1] in text]
+            raw = "\n".join(lines_of(path) or [])
+            text = folded(raw)
+            names = [k for k in names if holds_name(k[1], text, raw)]
             if not names:
                 continue
         f = read(path)
