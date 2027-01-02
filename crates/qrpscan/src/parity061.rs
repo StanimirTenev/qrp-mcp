@@ -57,6 +57,19 @@ mod tests {
         crate::tail::at_level(&mut d, "masked");
         let bom = crate::cbom::build(&d);
         let _ = std::fs::remove_dir_all(&dir);
+        // The answers were stored on another day: whether a certificate has expired is asked of its own date and of today.
+        fn on(v: &mut Value, day: &str) {
+            match v {
+                Value::Object(m) => {
+                    if m.contains_key("expired") {
+                        m["expired"] = (day > m["not_after"].as_str().unwrap()).into();
+                    }
+                    m.values_mut().for_each(|x| on(x, day));
+                }
+                Value::Array(a) => a.iter_mut().for_each(|x| on(x, day)),
+                _ => {}
+            }
+        }
         fn drop(v: &mut Value) {
             match v {
                 Value::Object(m) => {
@@ -69,6 +82,9 @@ mod tests {
             }
         }
         let mut want: Value = serde_json::from_str(want).unwrap();
+        if let Some((_, day)) = d.to_string().split_once("\"expired_as_of\":\"") {
+            on(&mut want, &day[..20]);
+        }
         drop(&mut want);
         drop(&mut d);
         for k in want.as_object().unwrap().keys() {
